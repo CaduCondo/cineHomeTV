@@ -1,0 +1,10 @@
+{
+  "versao": "0.5.1",
+  "data": "2026-11-29",
+  "notas": [
+    "Listagens com ordenação, busca e menu com contagens",
+    "Voltar para a lista no mesmo lugar",
+    "Contas de teste do pagante de 4 telas",
+    "Configurações, Minhas informações e Versão do sistema"
+  ]
+}

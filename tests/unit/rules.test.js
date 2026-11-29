@@ -1,0 +1,321 @@
+// Testes (escritos ANTES do código — TDD) das regras de negócio: ver docs/REGRAS_DE_NEGOCIO.md
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const R = require('../../js/rules.js');
+
+const D = (s) => new Date(s + 'T12:00:00Z'); // data fixa para os testes
+
+// ---------- planos ----------
+test('existem os 8 planos com a duração certa', () => {
+  const ids = Object.keys(R.PLANOS);
+  assert.deepEqual(ids, ['gratis', 'degustacao', 'mensal', 'trimestral', 'semestral', 'anual', '2anos', '3anos']);
+  assert.equal(R.PLANOS.mensal.meses, 1);
+  assert.equal(R.PLANOS.trimestral.meses, 3);
+  assert.equal(R.PLANOS.semestral.meses, 6);
+  assert.equal(R.PLANOS.anual.meses, 12);
+  assert.equal(R.PLANOS['2anos'].meses, 24);
+  assert.equal(R.PLANOS['3anos'].meses, 36);
+  assert.equal(R.PLANOS.degustacao.horas, 2);
+  assert.equal(R.PLANOS.gratis.permanente, true);
+});
+
+test('usuário comum não vê Grátis nem Degustação; administrador vê todos', () => {
+  assert.deepEqual(R.planosDisponiveis('cliente').map((p) => p.id), ['mensal', 'trimestral', 'semestral', 'anual', '2anos', '3anos']);
+  assert.equal(R.planosDisponiveis('admin').length, 8);
+});
+
+// ---------- datas ----------
+test('adicionarMeses respeita o fim do mês', () => {
+  assert.equal(R.adicionarMeses(D('2026-01-31'), 1).toISOString().slice(0, 10), '2026-02-28');
+  assert.equal(R.adicionarMeses(D('2026-11-27'), 12).toISOString().slice(0, 10), '2027-11-27');
+});
+
+// ---------- períodos e empilhamento ----------
+test('sem plano ativo, o novo plano começa agora', () => {
+  const p = R.novoPeriodo([], 'mensal', 2, D('2026-11-27'));
+  assert.equal(p.inicio.toISOString().slice(0, 10), '2026-11-27');
+  assert.equal(p.fim.toISOString().slice(0, 10), '2026-12-27');
+  assert.equal(p.telas, 2);
+});
+
+test('faltam 2 meses e contrata 1 ano: começa no fim do atual e dura 1 ano (total 1 ano e 2 meses)', () => {
+  const atual = [{ plano: 'mensal', telas: 3, inicio: D('2026-10-27'), fim: D('2027-01-27') }];
+  const p = R.novoPeriodo(atual, 'anual', 1, D('2026-11-27'));
+  assert.equal(p.inicio.toISOString().slice(0, 10), '2027-01-27');
+  assert.equal(p.fim.toISOString().slice(0, 10), '2028-01-27');
+});
+
+test('plano vencido não empilha: o novo começa agora', () => {
+  const velho = [{ plano: 'mensal', telas: 1, inicio: D('2026-01-01'), fim: D('2026-02-01') }];
+  assert.equal(R.novoPeriodo(velho, 'mensal', 1, D('2026-11-27')).inicio.toISOString().slice(0, 10), '2026-11-27');
+});
+
+test('as telas do plano novo só valem quando ele começa', () => {
+  const atual = { plano: 'mensal', telas: 3, inicio: D('2026-11-01'), fim: D('2027-01-27') };
+  const novo = R.novoPeriodo([atual], 'anual', 1, D('2026-11-27'));
+  const lista = [atual, novo];
+  assert.equal(R.telasPermitidas(lista, 'cliente', D('2026-12-01')), 3);
+  assert.equal(R.telasPermitidas(lista, 'cliente', D('2027-02-01')), 1);
+});
+
+test('administrador não tem limite de telas', () => {
+  assert.equal(R.telasPermitidas([], 'admin', D('2026-11-27')), Infinity);
+});
+
+test('sem plano ativo, o usuário comum tem 0 telas (plano vencido)', () => {
+  assert.equal(R.telasPermitidas([], 'cliente', D('2026-11-27')), 0);
+  assert.equal(R.planoAtivo([], D('2026-11-27')), null);
+});
+
+test('degustação dura 2 horas, tem 1 tela e ignora as telas pedidas', () => {
+  const agora = new Date('2026-11-27T10:00:00Z');
+  const p = R.novoPeriodo([], 'degustacao', 5, agora);
+  assert.equal(p.telas, 1);
+  assert.equal(p.fim.toISOString(), '2026-11-27T12:00:00.000Z');
+});
+
+test('grátis é para sempre', () => {
+  const p = R.novoPeriodo([], 'gratis', 3, D('2026-11-27'));
+  assert.equal(p.fim, null);
+  assert.equal(R.planoAtivo([p], D('2099-01-01')).plano, 'gratis');
+});
+
+test('telas inválidas (0 ou 6) são recusadas', () => {
+  assert.throws(() => R.novoPeriodo([], 'mensal', 0, D('2026-11-27')), /telas/i);
+  assert.throws(() => R.novoPeriodo([], 'mensal', 6, D('2026-11-27')), /telas/i);
+});
+
+// ---------- credenciais ----------
+test('senha automática tem 6 números', () => {
+  for (let i = 0; i < 50; i++) assert.match(R.gerarSenha(), /^\d{6}$/);
+});
+
+test('usuário automático tem 6 números e é único', () => {
+  const usados = new Set();
+  for (let i = 0; i < 200; i++) {
+    const u = R.gerarUsuarioAutomatico((x) => usados.has(x));
+    assert.match(u, /^\d{6}$/);
+    assert.ok(!usados.has(u));
+    usados.add(u);
+  }
+});
+
+test('usuário automático sorteia de novo quando já existe', () => {
+  const seq = [0.1, 0.1, 0.5];
+  let i = 0;
+  const rng = () => seq[Math.min(i++, seq.length - 1)];
+  const u = R.gerarUsuarioAutomatico((x) => x === '100000', rng);
+  assert.notEqual(u, '100000');
+});
+
+test('usuário manual precisa ter exatamente 11 números', () => {
+  assert.equal(R.validarUsuarioManual('11999998888').ok, true);
+  assert.equal(R.validarUsuarioManual('1199999888').ok, false);
+  assert.equal(R.validarUsuarioManual('119999988888').ok, false);
+  assert.equal(R.validarUsuarioManual('1199999888a').ok, false);
+  assert.equal(R.validarUsuarioManual('').ok, false);
+  assert.match(R.validarUsuarioManual('123').erro, /11/);
+});
+
+// ---------- telas online ----------
+test('aparelho novo entra se há vaga; sem vaga é recusado', () => {
+  const agora = 1_000_000;
+  const online = [{ id: 'a', ultimoSinal: agora - 10_000 }];
+  assert.equal(R.podeEntrar(online, 'b', 1, agora).ok, false);
+  assert.equal(R.podeEntrar(online, 'b', 2, agora).ok, true);
+});
+
+test('o mesmo aparelho pode voltar a entrar mesmo com o limite cheio', () => {
+  const agora = 1_000_000;
+  assert.equal(R.podeEntrar([{ id: 'a', ultimoSinal: agora - 10_000 }], 'a', 1, agora).ok, true);
+});
+
+test('aparelho sem sinal há mais de 2 minutos deixa de contar como online', () => {
+  const agora = 1_000_000;
+  const online = [{ id: 'a', ultimoSinal: agora - 121_000 }];
+  assert.equal(R.podeEntrar(online, 'b', 1, agora).ok, true);
+});
+
+test('administrador entra sempre; limite 0 (plano vencido) nunca', () => {
+  const agora = 1;
+  assert.equal(R.podeEntrar([{ id: 'a', ultimoSinal: agora }, { id: 'b', ultimoSinal: agora }], 'c', Infinity, agora).ok, true);
+  assert.equal(R.podeEntrar([], 'a', 0, agora).ok, false);
+});
+
+// ---------- bloqueio por tentativas ----------
+test('bloqueia depois de 5 falhas e libera depois do tempo', () => {
+  const b = new R.BloqueioTentativas();
+  const t0 = 1_000_000;
+  for (let i = 0; i < 4; i++) b.registrarFalha('u1', t0);
+  assert.equal(b.estado('u1', t0).bloqueado, false);
+  b.registrarFalha('u1', t0);
+  assert.equal(b.estado('u1', t0 + 1000).bloqueado, true);
+  assert.equal(b.estado('u1', t0 + 5 * 60_000 + 1).bloqueado, false);
+});
+
+test('o bloqueio cresce a cada nova rodada de falhas e o sucesso zera', () => {
+  const b = new R.BloqueioTentativas();
+  let t = 1_000_000;
+  for (let i = 0; i < 5; i++) b.registrarFalha('u', t);
+  t += 5 * 60_000 + 1;
+  for (let i = 0; i < 5; i++) b.registrarFalha('u', t);
+  assert.ok(b.estado('u', t + 1).restanteMs > 5 * 60_000);
+  b.registrarSucesso('u');
+  assert.equal(b.estado('u', t + 1).bloqueado, false);
+});
+
+test('o estado do bloqueio pode ser salvo e restaurado', () => {
+  const b = new R.BloqueioTentativas();
+  for (let i = 0; i < 5; i++) b.registrarFalha('u', 1000);
+  const b2 = R.BloqueioTentativas.restaurar(JSON.parse(JSON.stringify(b.salvar())));
+  assert.equal(b2.estado('u', 2000).bloqueado, true);
+});
+
+// ---------- mensagens ----------
+test('qualquer erro de login mostra a mesma mensagem (não revela qual errou)', () => {
+  const m = R.MENSAGENS;
+  assert.equal(R.mensagemDeErro('usuario_inexistente'), m.credenciais);
+  assert.equal(R.mensagemDeErro('senha_errada'), m.credenciais);
+  assert.equal(m.credenciais, 'Usuário ou senha incorretos.');
+});
+
+test('as demais mensagens são claras', () => {
+  assert.match(R.mensagemDeErro('bloqueado'), /Muitas tentativas/);
+  assert.match(R.mensagemDeErro('plano_vencido'), /plano venceu/i);
+  assert.match(R.mensagemDeErro('sem_rede'), /conectar/i);
+  assert.match(R.mensagemDeErro('limite_telas', { telas: 2 }), /2 tela\(s\)/);
+  assert.equal(R.mensagemDeErro('qualquer_coisa_nova'), R.MENSAGENS.generico);
+});
+
+// ---------- WhatsApp ----------
+test('mensagem de degustação fala das 2 horas e inclui usuário e senha', () => {
+  const t = R.textoBoasVindas({ app: 'CineHomeTV', plano: 'degustacao', usuario: '123456', senha: '654321' });
+  assert.match(t, /Bem Vindo\(a\) a CineHomeTV/);
+  assert.match(t, /2 horas/);
+  assert.match(t, /Usuário: 123456/);
+  assert.match(t, /Senha: 654321/);
+});
+
+test('mensagem de plano pago informa plano, telas e validade', () => {
+  const t = R.textoBoasVindas({ app: 'CineHomeTV', plano: 'anual', telas: 2, ate: D('2027-11-27'), usuario: '11999998888', senha: '111222' });
+  assert.match(t, /Plano Anual/);
+  assert.match(t, /2 tela/);
+  assert.match(t, /27\/11\/2027/);
+});
+
+test('link do WhatsApp usa o telefone quando o usuário é de 11 números', () => {
+  assert.match(R.linkWhatsApp('11999998888', 'oi'), /^https:\/\/wa\.me\/5511999998888\?text=oi$/);
+  assert.match(R.linkWhatsApp('123456', 'olá mundo'), /^https:\/\/wa\.me\/\?text=ol%C3%A1%20mundo$/);
+});
+
+// ---------- player: classificar erros e trocar de canal (issue #2) ----------
+test('erro do vídeo HTML5: formato, rede e decodificação', () => {
+  assert.equal(R.classificarErroDeMidia({ tipo: 'html5', codigo: 4 }), 'formato_nao_suportado');
+  assert.equal(R.classificarErroDeMidia({ tipo: 'html5', codigo: 2 }), 'rede_falhou');
+  assert.equal(R.classificarErroDeMidia({ tipo: 'html5', codigo: 3 }), 'decodificacao');
+  assert.equal(R.classificarErroDeMidia({ tipo: 'html5', codigo: 1 }), 'abortado');
+});
+
+test('erro de canal HLS: playlist que não existe é canal fora do ar; falha de rede é rede', () => {
+  assert.equal(R.classificarErroDeMidia({ tipo: 'hls', hlsTipo: 'networkError', status: 404 }), 'canal_fora_do_ar');
+  assert.equal(R.classificarErroDeMidia({ tipo: 'hls', hlsTipo: 'networkError', status: 403 }), 'canal_fora_do_ar');
+  assert.equal(R.classificarErroDeMidia({ tipo: 'hls', hlsTipo: 'networkError', status: 0 }), 'rede_falhou');
+  assert.equal(R.classificarErroDeMidia({ tipo: 'hls', hlsTipo: 'mediaError' }), 'decodificacao');
+  assert.equal(R.classificarErroDeMidia({ tipo: 'hls', hlsTipo: 'otherError' }), 'generico');
+});
+
+test('mensagens do player são claras e dizem o que fazer', () => {
+  assert.match(R.mensagemDeErro('formato_nao_suportado'), /formato/i);
+  assert.match(R.mensagemDeErro('rede_falhou'), /conexão|internet/i);
+  assert.match(R.mensagemDeErro('canal_fora_do_ar'), /fora do ar/i);
+  assert.match(R.mensagemDeErro('decodificacao'), /reproduzir/i);
+});
+
+test('próximo/anterior canal dá a volta nas pontas e ignora id desconhecido', () => {
+  const lista = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+  assert.equal(R.canalVizinho(lista, 'a', 1).id, 'b');
+  assert.equal(R.canalVizinho(lista, 'c', 1).id, 'a');
+  assert.equal(R.canalVizinho(lista, 'a', -1).id, 'c');
+  assert.equal(R.canalVizinho(lista, 'zzz', 1), null);
+  assert.equal(R.canalVizinho([], 'a', 1), null);
+});
+
+test('só retoma o vídeo se já passou de 2 segundos e não está nos últimos 10', () => {
+  assert.equal(R.posicaoParaRetomar({ pos: 1, dur: 100 }), 0);
+  assert.equal(R.posicaoParaRetomar({ pos: 50, dur: 100 }), 50);
+  assert.equal(R.posicaoParaRetomar({ pos: 95, dur: 100 }), 0);
+  assert.equal(R.posicaoParaRetomar(null), 0);
+});
+
+// ---------- responsividade (issue #43) ----------
+test('regime de tela: TV/computador, tablet e celular', () => {
+  assert.equal(R.regimeDeTela(1280, 720), 'tv');
+  assert.equal(R.regimeDeTela(1920, 1080), 'tv');
+  assert.equal(R.regimeDeTela(3840, 2160), 'tv');
+  assert.equal(R.regimeDeTela(1024, 768), 'tv');
+  assert.equal(R.regimeDeTela(960, 540), 'tablet');   // TV Full HD com tela "dobrada" (960 px de CSS)
+  assert.equal(R.regimeDeTela(768, 1024), 'tablet');
+  assert.equal(R.regimeDeTela(844, 390), 'tablet');   // celular deitado
+  assert.equal(R.regimeDeTela(600, 900), 'tablet');
+  assert.equal(R.regimeDeTela(599, 900), 'phone');
+  assert.equal(R.regimeDeTela(390, 844), 'phone');
+  assert.equal(R.regimeDeTela(360, 740), 'phone');
+});
+
+test('fator de ampliação da TV: 1280 px = 1x, 4K = 3x, com teto', () => {
+  assert.equal(R.fatorDeZoom(1280), 1);
+  assert.equal(R.fatorDeZoom(1920), 1.5);
+  assert.equal(R.fatorDeZoom(3840), 3);
+  assert.equal(R.fatorDeZoom(7680), 3);
+});
+
+test('itens por página do carrossel mudam com o regime', () => {
+  assert.equal(R.itensPorPagina(6, 'tv'), 6);
+  assert.equal(R.itensPorPagina(6, 'tablet'), 4);
+  assert.equal(R.itensPorPagina(6, 'phone'), 2);
+  assert.equal(R.itensPorPagina(4, 'phone'), 2);
+  assert.equal(R.itensPorPagina(1, 'phone'), 1);
+  assert.equal(R.itensPorPagina({ tv: 5, tablet: 3, phone: 1 }, 'phone'), 1);
+  assert.equal(R.itensPorPagina({ tv: 5, tablet: 3 }, 'phone'), 5);
+});
+
+// ---------- versão do sistema e minhas informações (issue #61) ----------
+test('comparar versões: 0.5.0 < 0.10.0 e 1.0.0 > 0.9.9', () => {
+  assert.equal(R.compararVersoes('0.4.0', '0.5.0'), -1);
+  assert.equal(R.compararVersoes('0.5.0', '0.5.0'), 0);
+  assert.equal(R.compararVersoes('0.10.0', '0.9.0'), 1);
+  assert.equal(R.compararVersoes('1.0.0', '0.9.9'), 1);
+  assert.equal(R.compararVersoes('1.2', '1.2.0'), 0);
+});
+
+test('resumo do usuário: ativação, expiração, plano atual e próximos planos', () => {
+  const p1 = { plano: 'mensal', telas: 3, inicio: D('2026-11-01'), fim: D('2026-12-01') };
+  const p2 = R.novoPeriodo([p1], 'anual', 1, D('2026-11-20'));
+  const r = R.resumoDoUsuario([p2, p1], 'cliente', D('2026-11-20'));
+  assert.equal(r.ativacao.toISOString().slice(0, 10), '2026-11-01');
+  assert.equal(r.expiracao.toISOString().slice(0, 10), '2027-12-01');
+  assert.equal(r.planoAtual.plano, 'mensal');
+  assert.equal(r.proximos.length, 1);
+  assert.equal(r.proximos[0].plano, 'anual');
+  assert.equal(r.semVencimento, false);
+});
+
+test('resumo do usuário: Grátis não tem vencimento; sem plano não tem datas', () => {
+  const g = R.resumoDoUsuario([{ plano: 'gratis', telas: 1, inicio: D('2026-11-01'), fim: null }], 'admin', D('2026-11-27'));
+  assert.equal(g.semVencimento, true);
+  assert.equal(g.expiracao, null);
+  const v = R.resumoDoUsuario([], 'cliente', D('2026-11-27'));
+  assert.equal(v.planoAtual, null);
+  assert.equal(v.ativacao, null);
+});
+
+test('limparTelefone: aceita telefone colado com máscara, +55 e espaços', () => {
+  assert.equal(R.limparTelefone('(11) 99999-8888'), '11999998888');
+  assert.equal(R.limparTelefone('+55 11 99999-8888'), '11999998888');
+  assert.equal(R.limparTelefone('abc'), '');
+  assert.equal(R.limparTelefone('119999988889999'), '11999998888'); // corta no 11º número
+});
+
+test('dataHoraBR: mostra data e hora (Degustação dura 2 horas)', () => {
+  assert.match(R.dataHoraBR(new Date(2026, 10, 29, 9, 5)), /^29\/11\/2026 às 09:05$/);
+});

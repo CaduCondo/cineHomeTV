@@ -1,0 +1,65 @@
+Language: pt-BR
+
+*** Settings ***
+Documentation     Funcionalidade: tela Configurações (todos os usuários): Minhas informações, Versão do sistema e atalhos.
+Resource          ../resources/passos.resource
+Suite Setup       Preparar Ambiente
+Suite Teardown    Desligar Ambiente
+Test Setup        Abrir Aparelho Novo
+Test Teardown     Fechar Aparelho
+Force Tags        configuracoes
+
+*** Test Cases ***
+Cenário: Perfil leva à tela Configurações com os cinco botões
+    Dado que entrei como cliente com o perfil "Ana"
+    Quando toco no meu perfil
+    E toco em "Configurações"
+    Então estou na página "configuracoes.html"
+    E vejo o texto "Linguagem do sistema"
+    E vejo o texto "Mensagens"
+    E vejo o texto "Versão do sistema"
+    E vejo o texto "Minhas informações"
+    E vejo o texto "Planos"
+
+Cenário: Minhas informações mostra ativação, expiração e plano do cliente
+    Dado que entrei como cliente com o perfil "Ana"
+    Quando abro a página "/minhas-informacoes.html"
+    Então vejo o texto "Mensal"
+    E vejo o texto "Data de ativação"
+    E vejo o texto "Data de expiração"
+    E não vejo o texto "Sem vencimento"
+
+Cenário: Minhas informações do administrador não tem vencimento
+    Dado que entrei pela demonstração com o perfil "Admin"
+    Quando abro a página "/minhas-informacoes.html"
+    Então vejo o texto "Sem vencimento"
+    E vejo o texto "Administrador"
+
+Cenário: Minhas informações do pagante de 4 telas mostra o próximo plano
+    Dado que entrei como pagante de 4 telas com o perfil "Pagante"
+    Quando abro a página "/minhas-informacoes.html"
+    Então vejo o texto "Trimestral"
+    E vejo o texto "Próximos planos"
+
+Cenário: Versão do sistema mostra a versão e confirma que está atualizada
+    Dado que entrei como cliente com o perfil "Ana"
+    Quando abro a página "/versao.html"
+    Então vejo o texto "VERSÃO INSTALADA"
+    Quando toco em "Verificar versão"
+    Então vejo o texto "versão mais recente"
+    E não vejo o texto "Nova versão disponível"
+
+Cenário: Havendo versão mais nova aparece o botão Atualizar
+    Dado que entrei como cliente com o perfil "Ana"
+    Quando abro a página "/versao.html?versaoRemota=9.9.9"
+    E toco em "Verificar versão"
+    Então vejo o texto "Nova versão disponível: 9.9.9"
+    E vejo o botão "Atualizar"
+
+Cenário: A caixa Atualizar automaticamente guarda a escolha
+    Dado que entrei como cliente com o perfil "Ana"
+    Quando abro a página "/versao.html"
+    E marco a caixa "#auto"
+    E abro a página "/configuracoes.html"
+    E abro a página "/versao.html"
+    Então a caixa "#auto" está marcada

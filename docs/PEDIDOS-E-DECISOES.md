@@ -1,0 +1,101 @@
+# Pedidos e decisões do Cadu
+
+Registro do que foi pedido e decidido, em ordem. O Claude atualiza este arquivo sempre que o Cadu pedir ou decidir algo novo.
+
+## 25/nov/2026 — começo do projeto
+
+- **Objetivo:** app de filmes e séries a partir de uma lista, que depois será alimentada por uma lista de IPTV assinada (provedor ainda não escolhido). Primeira ideia foi só conteúdo gratuito e legal; depois ficou "deixar pronto para importar a lista e tudo funcionar". O app é um player genérico; nenhuma lista entra no repositório.
+- **Referências de layout:** prints de apps de TV (Zuxo, Cortex Player, Funplay) e das telas de listagem, detalhe e ator. O Cadu pode mandar mais telas; **primeiro o esqueleto, depois o refinamento**.
+- **Dados reais no demo:** pode usar pôsteres, fotos e notas reais só para demonstração; depois a carga de uma lista traz tudo.
+
+### Telas pedidas
+
+1. **Login / importar lista:** login, senha, algum código, algum jeito de importar a lista. Depois de entrar, o usuário já tem todo o conteúdo da lista. *(feito: usuário e senha, link M3U, arquivo, demonstração; "código" ainda não — issue no backlog)*
+2. **Perfis:** o usuário cria o próprio perfil, com favoritos e configurações só dele (referência: tela "Quem está assistindo?" do Zuxo). *(feito: criar, editar, excluir, cor; favoritos e histórico por perfil)*
+3. **Home (hub):** botões de TV ao Vivo, Filmes, Séries, Configurações e Conta. Gosta de ter **mais informação**: jogos do dia (decidir o que acontece ao clicar depois), últimos filmes/séries assistidos, últimos incluídos na lista. *(feito: continuar assistindo, adicionados recentemente, tiles com contagem; jogos do dia é só um espaço "em breve")*
+4. **Listagem de Filmes e Séries:** categorias (filtros pré-definidos) em botões à esquerda; à direita os títulos da categoria. Cada título mostra o **pôster oficial**, nome embaixo e **a nota no canto superior esquerdo**. Séries é igual a Filmes. *(feito)*
+5. **Detalhe do título:** imagem, nome, dados (data, nota, faixa etária, categorias), sinopse, fotos dos atores com o nome do personagem; em série: botões de temporadas e, abaixo, os episódios com **print real do episódio**, "Temporada 02 - Episódio 05" e uma pequena sinopse. *(feito com o que a lista traz; elenco com foto, print real e sinopse de episódio dependem de uma base de catálogo — issue no backlog)*
+6. **Detalhe do ator:** informações do ator e, abaixo, os filmes em que atuou. *(só o modelo estático; depende da base de catálogo)*
+
+### Decisões de processo
+
+- O Claude desenvolve o ciclo todo: issue no GitHub, kanban, código, testes unitários e funcionais (Robot Framework com Python), CI no GitHub Actions, análise do resultado, issue para defeito do sistema com gravidade, backlog ordenado por importância e risco, e recomeça com a próxima issue. Tudo documentado.
+- O Cadu não é programador: tudo explicado em linguagem simples.
+- Links de referência que o Cadu achou: megacubo.tv (guia de lista IPTV), noticiasdoes.com.br, dicas.zone, lumi.new (IA que gera players IPTV). Lista a assinar: growthtech.com.br (depois do app pronto).
+
+## 25/nov/2026 — navegar na demonstração
+
+- Cadu quer abrir e navegar pelo app, mesmo com conteúdo mockado, para ir ajustando o visual. Decisão: demonstração publicada no GitHub Pages (https://caducondo.github.io/appIPTV/) e catálogo de exemplo maior (issue #17).
+- Cadu quer respostas curtas e diretas, só com o importante e as decisões dele (issue #16, regra no `CLAUDE.md`).
+
+## 27/nov/2026 — processo, segurança e sistema de usuários
+
+### Processo e engenharia (pedido)
+- Processo de desenvolvimento "muito bem feito" com as melhores ferramentas; GitHub (código/issues/Actions), Supabase (banco; já tem 2 projetos, talvez não possa criar mais — pode usar outros e-mails/contas ou outra ferramenta), Vercel.
+- Segurança forte: senhas criptografadas, rotas de API com autenticação, limite de tentativas de login, RLS nas tabelas. "Não pode ser invadido de jeito nenhum" → ver `docs/SEGURANCA.md`.
+- Testes: unitários, funcionais, carga, estresse, pentest, em BDD, com Page Objects; TDD; código comentado, orientado a objeto, reuso e refatoração contínua; regras de negócio documentadas.
+- Esteira da issue: **BACKLOG → TO-DO → WIP → WTT → DONE → IN (In Production)**. Só publica se o CI passar; erro vira issue e ganha teste para nunca voltar.
+
+### Tela de login (pedido)
+- Usuário e senha. Usuário automático de 6 números e senha de 6 números; manual com 11 números (telefone). Usuário é chave única.
+- Controlar onde o app foi instalado e se está online (limite de telas ao mesmo tempo, que o administrador define). MAC não dá para ler: usar código do aparelho (ver `docs/REGRAS_DE_NEGOCIO.md`).
+- Administrador: usuário `010101`, plano Grátis, sem limite de dispositivos, com botão **Criar usuário** na home. A senha dele **não** vai para o repositório.
+- Criação de usuário: automático/manual → plano (Grátis, Degustação 2h, Mensal, Trimestral, Semestral, Anual, 2 Anos, 3 Anos) → telas (1 a 5; Degustação é 1) → Criar → **Compartilhar por WhatsApp** com mensagem pronta.
+- Mensagens de erro de login sempre iguais (não dizer qual errou); tratar todas as possibilidades. Tem **Esqueci minha senha** (método escolhido: código por e-mail + redefinição pelo administrador).
+- Futuro: usuário recarrega o plano sozinho com **Pix** automático; planos empilham (novo começa quando o atual acaba).
+
+### Perfil e favoritos (pedido)
+- Perfil só separa favoritos (TV ao Vivo, Filmes, Séries). Decisão do Claude: salvar **no banco**, ligado a usuário+perfil (vale em qualquer aparelho), com cópia local.
+
+### Home (pedido)
+- Juntar o melhor de vários apps em layout simples e bonito, com foco em **TV online, Filmes e Séries**.
+- **Sem barra de rolagem lateral: usar carrossel.**
+- Botão **Perfil** (Trocar perfil, Configurações, Ajustes, **Plano**: atual à esquerda, disponíveis à direita; sem Grátis/Degustação, só o administrador vê).
+- Bloco **Últimos adicionados** (10–20 títulos, filmes e séries; etiqueta "Filme"/"Série" no topo esquerdo, nota "X,XX" no topo direito). Bloco **Jogos do dia** (leva ao canal; antes do início mostra o horário).
+
+## 27/nov/2026 — respostas do Cadu (nome, TV, banco)
+
+- **Nome do app: CineHomeTV** (antes "Cinema Livre"/"IPTVHome"). Issue #40.
+- **TV:** TCL com Android TV (confirmar o modelo). Decisão: o destino é um **app de Android TV** (instalado na TV, sem depender de computador); o `iniciar.bat` serve de ponte para testar. Issues #1 e #9.
+- **Banco:** conta nova no Supabase com outro e-mail do Cadu. A conta precisa ser criada por ele (confirmação por e-mail e aceite dos termos); depois conectamos. Issue #22.
+- **Modelo da TV:** Smart TV TCL 55" QLED Mini LED 4K **C6K** (Google TV/Android TV). Base para o app de TV (issue #9).
+
+## 28/nov/2026 — responsivo
+
+- O app deve ser **totalmente responsivo**: TVs de vários tamanhos e celulares de vários tamanhos, se encaixando na tela, qualquer que seja o tamanho (issue #43, `docs/RESPONSIVIDADE.md`).
+
+## 28/nov/2026 — pedidos de telas (home, listagens, detalhe, player, TV ao vivo)
+
+Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas issues e as regras em `docs/REGRAS_DE_NEGOCIO.md` (seções 11 a 16).
+
+- **Home** (#45, pronto): sem "Criar usuário"; carrosséis "Últimos filmes/séries adicionados" (~20), título-link para a lista com "Adicionados recentemente".
+- **Listagens** (#46, pronto): título, combo de ordenação, uma rolagem só, busca a partir da 3ª letra, menu com contagens (Continuar, Favoritos, Recentes 100, Todos, ano atual, ano anterior, gêneros A–Z, streamings A–Z). Em todas as telas de lista, combo de ordenação no canto superior direito.
+- **Detalhe do filme/série** (#47): player pequeno que começa sozinho, botões-filtro, Assistir/Voltar a assistir/Assistir novamente, Favorito vermelho, sem Relacionadas/Ouvir. A série mantém o bloco de temporadas e episódios, que não pode ser afetado.
+- **Player cheio** (#48): barra de tempo com prévia da cena, menu pela seta ↓, áudio e legendas (prints de referência).
+- **Avaliação** (#49): 10 estrelas no fim do filme, entra na nota do título.
+- **TV ao Vivo** (#50, #51, #52): colunas em cascata, guia de programação (7 dias atrás e à frente), assistir passado, agendar futuro, qualidade automática ou manual.
+- **Decisão do Claude:** o botão de coração será um ícone vermelho (o app não usa emoji).
+- **Segurança:** o Cadu colou códigos de backup do Vercel no chat; orientado a gerar novos. Nunca guardados.
+
+## 29/nov/2026 — voltar para a lista, player, configurações, mensagens, pagamentos
+
+- **Voltar para a lista no mesmo lugar** (#54, pronto): ao voltar de um título, a lista volta com o mesmo filtro, busca, ordem e altura da rolagem.
+- **Barra de opções do player** (#55): Vídeo/qualidade (Automático = sempre a melhor sem travar), Áudio e Legenda (só filme/série), Reportar problema; sobe de baixo ao pausar ou apertar ↓.
+- **Tela de novidades** antes das listas (#56) e **abas do topo** TV, Jogos, Filmes, Séries, Kids (#57): Kids = desenhos e animes; cada aba liga/desliga em Configurações (TV das crianças).
+- **Reportar problema e Mensagens** (#58): e-mail do administrador, caixa Recebidas/Enviadas com a resposta embaixo da mensagem original, aviso do administrador para todos.
+- **Configurações** (#61): Linguagem (PT/EN/ES, #59), Mensagens, Versão do sistema (verificar, atualizar, automático), Minhas informações, Planos.
+- **Pix com baixa manual** (#60, bloqueada): cada Pix é um pedido; o administrador confirma cada um e só aquele tempo é somado; as telas do plano novo valem quando ele começa. Falta: chave Pix, nome e cidade do recebedor e a tabela de preços.
+- **Dispositivos online:** o sistema controla (resposta registrada na issue #26).
+- **Contas de teste** (#62): administrador e pagantes. A senha real do administrador não vai para o código.
+
+- **Lista única do administrador** (#62, depende do banco #22): só o administrador inclui e atualiza listas; os usuários veem só a lista que ele importou e atualizou. Lista de terceiros sugerida (iptv-com, canais abertos do Brasil): só para teste, nada dela no repositório.
+- **Colar telefone** (#65): na criação manual, o campo "Ou cole o telefone aqui" aceita `(11) 99999-8888` e `+55`.
+
+## 29/nov/2026 (tarde) — visual, login, preços, dados dos títulos
+
+- **Visual** (#68): cinza e azul-escuro, tiles menores e sem aparência de "clicado"; vale para todas as telas. Imagens de referência (#69) em `assets/referencias`.
+- **Login** (#70): cursor piscando no campo ativo, bolinhas da senha sempre cheias, botão do olho para mostrar a senha.
+- **Plano é da conta**, não do perfil; Degustação mostra data e hora de fim (2 h).
+- **Pix** (#60): nome do pagador vem do cadastro (campo opcional); chave Pix e cidade ficam no banco, não no código. Tabela de preços em rascunho na seção 20 de REGRAS_DE_NEGOCIO (aguardando confirmação).
+- **Dados dos títulos** (#71): OMDb, Fanart.tv e TVmaze; gênero é link que filtra; data DD/MM/AAAA. Chaves só no servidor.
+- **Lista de teste:** iptv-com (canais abertos do Brasil); nada dela no repositório.

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/rules.js"></script><script src="js/auth.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><title>Início · CineHomeTV</title></head>
+<body>
+<div class="page"><div id="root"></div></div>
+<script>
+/* Home: foco em TV ao Vivo, Filmes e Séries. Listas que não cabem viram CARROSSEL (nunca barra de rolagem lateral). */
+if (!CL.guard(true)) throw new Error('redirect');
+var h = React.createElement, C = window.CinemaLivre;
+var meta = CL.meta(), prof = CL.profile(), counts = meta.counts || {};
+var DEMO = meta.kind === 'demo';
+if (DEMO && CL.seedDemoHistory) CL.seedDemoHistory();
+
+function hora(ms) { var d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+
+/* Jogos de EXEMPLO (só na demonstração): horários relativos a agora para mostrar os dois casos. */
+function jogosDeExemplo() {
+  var agora = Date.now(), m = 60000;
+  return [
+    { liga: 'Campeonato de Exemplo', a: 'Atlético Norte', b: 'Real Sul', placar: '2 x 1', inicio: agora - 70 * m, canal: 'l1' },
+    { liga: 'Copa de Exemplo', a: 'União FC', b: 'Porto Azul', placar: '0 x 0', inicio: agora - 20 * m, canal: 'l1' },
+    { liga: 'Campeonato de Exemplo', a: 'Estrela do Vale', b: 'Nacional EC', inicio: agora + 120 * m, canal: 'l2' },
+    { liga: 'Liga de Exemplo', a: 'Costa Verde', b: 'Montanha FC', inicio: agora + 300 * m, canal: 'l2' }
+  ];
+}
+
+function Wide(props) {
+  var x = props.x;
+  return h('button', { type: 'button', className: 'wide-card', style: { width: '100%' }, onClick: props.onClick },
+    x.p ? h('img', { src: x.p, alt: '', loading: 'lazy', onError: function (e) { e.target.style.display = 'none'; } }) : null,
+    h('span', { className: 'kind' }, props.kind),
+    h('span', { className: 'cap' }, props.title || x.n),
+    props.progress ? h('span', { className: 'bar', style: { width: props.progress + '%' } }) : null);
+}
+
+function App() {
+  var s = React.useState({ now: new Date(), aviso: '' }), st = s[0];
+  function set(p) { s[1](function (o) { return Object.assign({}, o, p); }); }
+  React.useEffect(function () { var i = setInterval(function () { set({ now: new Date() }); }, 30000); return function () { clearInterval(i); }; }, []);
+
+  var hist = CL.history().slice(0, 12);
+  var rec = meta.recent || {};
+  var filmes = (rec.movie || []).slice(0, 20), series = (rec.series || []).slice(0, 20);
+  var jogos = DEMO ? jogosDeExemplo() : [];
+
+  function abrirJogo(j) {
+    if (Date.now() < j.inicio) return set({ aviso: 'O jogo ' + j.a + ' x ' + j.b + ' começa às ' + hora(j.inicio) + '.' });
+    CL.loadKind('live').then(function (lista) {
+      var canal = lista.filter(function (c) { return c.id === j.canal; })[0];
+      var u = canal && CL.streamUrl('live', canal);
+      if (!u) return set({ aviso: 'Não achei o canal deste jogo.' });
+      location.href = 'player.html?' + new URLSearchParams({ u: u, title: j.a + ' x ' + j.b, p: '', t: 'live', id: canal.id, key: 'live:' + canal.id });
+    });
+  }
+
+  return h('div', null,
+    h('div', { className: 'topbar' },
+      h('div', null, h('div', { className: 'brand-mark' }, 'CineHome', h('b', null, 'TV')),
+        h('div', { className: 'muted', style: { font: '600 16px/22px var(--font-sans)' } }, CL.greeting() + ', ' + prof.name + ' · ' + st.now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + st.now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }))),
+      h('div', { className: 'btns', style: { alignItems: 'center' } },
+        DEMO && h('span', { className: 'badge-demo' }, 'Demonstração'),
+        h(C.ProfileItem, { name: prof.name, color: prof.color, onClick: function () { location.href = 'perfil.html'; } }))),
+
+    h('div', { className: 'hub3' },
+      h(C.HubTile, { icon: 'live', title: 'TV ao Vivo', subtitle: CL.num(counts.live) + ' canais', onClick: function () { location.href = 'tv.html'; } }),
+      h(C.HubTile, { icon: 'film', title: 'Filmes', subtitle: CL.num(counts.movie) + ' títulos', onClick: function () { location.href = 'filmes.html'; } }),
+      h(C.HubTile, { icon: 'series', title: 'Séries', subtitle: CL.num(counts.series) + ' séries', onClick: function () { location.href = 'series.html'; } })),
+
+    filmes.length > 0 && h('div', { className: 'bloco' },
+      h(C.Carousel, { titulo: 'Últimos filmes adicionados', tituloHref: 'filmes.html?c=new', perPage: 6 }, filmes.map(function (x) {
+        return h(C.PosterCard, { key: x.id, title: x.n, year: x.y || undefined, rating: x.r || undefined, src: x.p, kind: 'Filme', onClick: function () { location.href = 'detalhe.html?t=movie&id=' + encodeURIComponent(x.id); } });
+      }))),
+
+    series.length > 0 && h('div', { className: 'bloco' },
+      h(C.Carousel, { titulo: 'Últimas séries adicionadas', tituloHref: 'series.html?c=new', perPage: 6 }, series.map(function (x) {
+        return h(C.PosterCard, { key: x.id, title: x.n, year: x.y || undefined, rating: x.r || undefined, src: x.p, kind: 'Série', onClick: function () { location.href = 'detalhe.html?t=series&id=' + encodeURIComponent(x.id); } });
+      }))),
+
+    hist.length > 0 && h('div', { className: 'bloco' },
+      h(C.Carousel, { titulo: 'Continuar assistindo', perPage: 4 }, hist.map(function (e) {
+        return h(Wide, { key: e.key, x: { p: e.p, n: e.title }, kind: e.t === 'movie' ? 'Filme' : e.t === 'series' ? 'Série' : 'Canal', progress: e.dur ? Math.round(e.pos / e.dur * 100) : 0, title: e.title,
+          onClick: function () { location.href = 'player.html?key=' + encodeURIComponent(e.key) + (e.t === 'live' ? '' : '&resume=1'); } });
+      }))),
+
+    h('div', { className: 'bloco' },
+      jogos.length > 0
+        ? h('div', null,
+          st.aviso && h('div', { className: 'msg', role: 'status', style: { marginBottom: 10 } }, st.aviso),
+          h(C.Carousel, { titulo: 'Jogos do dia', selo: h('span', { className: 'badge-demo' }, 'Exemplo'), perPage: 4 }, jogos.map(function (j, i) {
+            var comecou = Date.now() >= j.inicio;
+            return h('button', { key: i, type: 'button', className: 'match', style: { width: '100%' }, onClick: function () { abrirJogo(j); } },
+              h('span', { className: 'match__league' }, j.liga),
+              h('span', { className: 'match__teams' }, h('b', null, j.a), h('span', { className: 'match__score' }, comecou ? j.placar : 'x'), h('b', null, j.b)),
+              h('span', { className: 'match__status' }, comecou ? 'Ao vivo · toque para assistir' : 'Começa às ' + hora(j.inicio)));
+          })))
+        : h('div', null, h('div', { className: 'sec-label', style: { marginTop: 0 } }, 'Jogos do dia'), h('div', { className: 'soon' }, h(C.Icon, { name: 'live', size: 24 }), 'Em breve: placares e transmissões dos jogos do dia.'))));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+CL.initNav();
+</script></body></html>
