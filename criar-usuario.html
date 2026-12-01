@@ -9,7 +9,7 @@ CL.startHeartbeat();
 var h = React.createElement, C = window.CinemaLivre, R = window.CLRules, APP = 'CineHomeTV';
 
 var PLANOS = R.planosDisponiveis('admin');
-var DUR = { gratis: 'para sempre', degustacao: '2 horas', mensal: '1 mês', trimestral: '3 meses', semestral: '6 meses', anual: '1 ano', '2anos': '2 anos', '3anos': '3 anos' };
+var DUR = { gratis: 'para sempre', degustacao: '2 horas', mensal: '1 mês', trimestral: '3 meses', semestral: '6 meses', anual: '1 ano', '2anos': '2 anos' };
 
 function Escolha(props) {
   return h('button', { type: 'button', className: 'choice' + (props.on ? ' is-on' : ''), onClick: props.onClick }, h('b', null, props.titulo), props.sub && h('span', null, props.sub));

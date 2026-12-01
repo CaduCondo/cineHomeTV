@@ -4,7 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const REPO = 'CaduCondo/appIPTV';
+const REPO = 'CaduCondo/cineHomeTV';
 const apply = process.argv.includes('--apply');
 const dir = path.join(__dirname, '..', 'docs', 'backlog');
 const gh = (args) => execFileSync('gh', args, { encoding: 'utf8' });

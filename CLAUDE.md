@@ -19,7 +19,7 @@
 - Telas prontas: entrar (usuário e senha numéricos, teclado para controle remoto), criar usuário (só administrador), esqueci minha senha, importar lista (só administrador), perfis, home (hub), listagem de Filmes/Séries/TV ao Vivo (categorias à esquerda, pôsteres à direita), detalhe de filme/série (elenco, temporadas, episódios), player, favoritos/histórico, contas. A tela de ator é só um modelo estático (`modelo-ator.html`).
 - Stack hoje: HTML + JavaScript puro + React (arquivos locais em `js/`, sem build), componentes em `js/bundle.js`/`css/bundle.css` (design system "CineHomeTV"), dados no navegador (localStorage + IndexedDB). `servidor.py` serve o app e faz o proxy `/proxy?url=` (evita o bloqueio CORS dos provedores).
 - Design system: https://claude.ai/artifact/L9nrpLdS1CPqMBYFFa9MDV (tokens, componentes, 3 telas de exemplo). O que mudar em `js/bundle.js` ou `css/bundle.css` deve ser refletido lá.
-- Repositório: https://github.com/CaduCondo/appIPTV
+- Repositório: https://github.com/CaduCondo/cineHomeTV
 
 ## Visão de engenharia (pedido do Cadu, 27/nov/2026)
 
@@ -49,15 +49,15 @@ Processo de desenvolvimento muito bem feito, com as melhores ferramentas. Detalh
 
 ## Ambiente do usuário
 
-- Pasta local: `C:\Users\debor\Documents\automacao\projetoIPTV` (Windows). Para rodar: duplo clique em `iniciar.bat` (precisa do Python) e abrir http://localhost:8080.
+- Pasta local: `C:\Users\debor\Documents\automacao\CineHomeTV` (Windows). Para rodar: duplo clique em `iniciar.bat` (precisa do Python) e abrir http://localhost:8080.
 - Cadu usa o Claude Code no VS Code nos outros projetos. Quando a sessão é **local** (pasta aberta no VS Code), o Claude lê e escreve a pasta direto e Cadu não precisa de `git pull`. Quando a sessão é na **nuvem** (claude.ai), o Claude **não** enxerga a pasta do computador: o código vai pelo GitHub e Cadu atualiza a pasta com `git pull` (passo a passo em `docs/COMECAR_AQUI.md`).
-- Sessão na nuvem: o `gh` só funciona pela **API REST** (`gh api repos/CaduCondo/appIPTV/...`); o GraphQL (`gh issue`, `gh label`, `gh pr` direto) é bloqueado. Criar PR: `gh api repos/CaduCondo/appIPTV/pulls -f title=... -f head=BRANCH -f base=main -f body=...`.
+- Sessão na nuvem: o `gh` só funciona pela **API REST** (`gh api repos/CaduCondo/cineHomeTV/...`); o GraphQL (`gh issue`, `gh label`, `gh pr` direto) é bloqueado. Criar PR: `gh api repos/CaduCondo/cineHomeTV/pulls -f title=... -f head=BRANCH -f base=main -f body=...`.
 
 ## Acessos do Claude
 
 | Onde | Situação |
 |---|---|
-| GitHub: código, issues, PRs, Actions | CaduCondo/appIPTV — push, issues e PRs pela API REST |
+| GitHub: código, issues, PRs, Actions | CaduCondo/cineHomeTV — push, issues e PRs pela API REST |
 | GitHub Project (quadro) | Precisa do segredo `PROJECT_TOKEN` (ver `docs/KANBAN.md`). Enquanto não existir, o quadro vive nas etiquetas `estado:*` das issues |
 | Pasta local do Cadu | Só em sessão local (VS Code) |
 
