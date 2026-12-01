@@ -1,6 +1,6 @@
 // Ferramenta do quadro: node tools/kanban.js estado <n> <estado> | comentar <n> "texto" | fila
 const { execFileSync } = require('node:child_process');
-const REPO = 'CaduCondo/appIPTV';
+const REPO = 'CaduCondo/cineHomeTV';
 const ESTADOS = ['backlog', 'todo', 'wip', 'wtt', 'done', 'in-production', 'bloqueado'];
 
 function gh(args, input) {

@@ -6,22 +6,22 @@ const R = require('../../js/rules.js');
 const D = (s) => new Date(s + 'T12:00:00Z'); // data fixa para os testes
 
 // ---------- planos ----------
-test('existem os 8 planos com a duração certa', () => {
+test('existem os 7 planos com a duração certa', () => {
   const ids = Object.keys(R.PLANOS);
-  assert.deepEqual(ids, ['gratis', 'degustacao', 'mensal', 'trimestral', 'semestral', 'anual', '2anos', '3anos']);
+  assert.deepEqual(ids, ['gratis', 'degustacao', 'mensal', 'trimestral', 'semestral', 'anual', '2anos']);
   assert.equal(R.PLANOS.mensal.meses, 1);
   assert.equal(R.PLANOS.trimestral.meses, 3);
   assert.equal(R.PLANOS.semestral.meses, 6);
   assert.equal(R.PLANOS.anual.meses, 12);
   assert.equal(R.PLANOS['2anos'].meses, 24);
-  assert.equal(R.PLANOS['3anos'].meses, 36);
+  assert.equal(R.PLANOS['3anos'], undefined); // plano de 3 anos foi retirado
   assert.equal(R.PLANOS.degustacao.horas, 2);
   assert.equal(R.PLANOS.gratis.permanente, true);
 });
 
 test('usuário comum não vê Grátis nem Degustação; administrador vê todos', () => {
-  assert.deepEqual(R.planosDisponiveis('cliente').map((p) => p.id), ['mensal', 'trimestral', 'semestral', 'anual', '2anos', '3anos']);
-  assert.equal(R.planosDisponiveis('admin').length, 8);
+  assert.deepEqual(R.planosDisponiveis('cliente').map((p) => p.id), ['mensal', 'trimestral', 'semestral', 'anual', '2anos']);
+  assert.equal(R.planosDisponiveis('admin').length, 7);
 });
 
 // ---------- datas ----------

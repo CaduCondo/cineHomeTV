@@ -23,8 +23,7 @@
     trimestral: { nome: 'Trimestral', meses: 3 },
     semestral: { nome: 'Semestral', meses: 6 },
     anual: { nome: 'Anual', meses: 12 },
-    '2anos': { nome: '2 Anos', meses: 24 },
-    '3anos': { nome: '3 Anos', meses: 36 }
+    '2anos': { nome: '2 Anos', meses: 24 }
   };
 
   var TELAS_MIN = 1;

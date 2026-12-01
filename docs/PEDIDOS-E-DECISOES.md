@@ -25,7 +25,7 @@ Registro do que foi pedido e decidido, em ordem. O Claude atualiza este arquivo 
 
 ## 25/nov/2026 — navegar na demonstração
 
-- Cadu quer abrir e navegar pelo app, mesmo com conteúdo mockado, para ir ajustando o visual. Decisão: demonstração publicada no GitHub Pages (https://caducondo.github.io/appIPTV/) e catálogo de exemplo maior (issue #17).
+- Cadu quer abrir e navegar pelo app, mesmo com conteúdo mockado, para ir ajustando o visual. Decisão: demonstração publicada no GitHub Pages (https://caducondo.github.io/cineHomeTV/) e catálogo de exemplo maior (issue #17).
 - Cadu quer respostas curtas e diretas, só com o importante e as decisões dele (issue #16, regra no `CLAUDE.md`).
 
 ## 27/nov/2026 — processo, segurança e sistema de usuários

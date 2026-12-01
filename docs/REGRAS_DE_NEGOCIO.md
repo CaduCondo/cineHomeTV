@@ -21,7 +21,6 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 | Semestral | 6 meses | todos |
 | Anual | 1 ano | todos |
 | 2 Anos | 2 anos | todos |
-| 3 Anos | 3 anos | todos |
 
 ## 3. Telas (dispositivos online ao mesmo tempo)
 
@@ -139,5 +138,5 @@ Preço por plano e número de telas. Mensal e a 1 tela dos demais planos foram d
 | Anual | R$ 159,90 | R$ 247,90 | R$ 359,90 | R$ 471,90 | R$ 583,90 |
 | 2 Anos | R$ 271,90 | R$ 399,90 | R$ 575,90 | R$ 751,90 | R$ 927,90 |
 
-- Desconto por telas no Mensal: R$ 0, 6, 10, 14 e 18. Plano de 3 anos ainda sem preço.
+- Desconto por telas no Mensal: R$ 0, 6, 10, 14 e 18. O plano de 3 anos foi retirado (decisão do Cadu, 29/nov).
 - Pix: o nome no Pix vem do cadastro (campo opcional do usuário; se vazio, usa o nome do administrador). A chave Pix e a cidade ficam na configuração do sistema (banco), não no código.
