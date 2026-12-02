@@ -32,3 +32,7 @@
 ## Decisões em aberto
 
 Ver issues `area:infra` (hospedagem na Vercel, Pix).
+
+## Funções seguras na Vercel (pasta `api/`)
+- `api/criar-usuario.js` (lógica em `lib/criarUsuario.js`): só o administrador (confere o token de login e o papel no banco). Cria a conta no Firebase Auth (`usuario@cinehometv.app`), grava o plano e devolve usuário e senha **uma vez**. Testada nos emuladores (`npm run test:api`).
+- A chave de serviço do Firebase fica só na variável `FIREBASE_SERVICE_ACCOUNT` da Vercel. Nunca no repositório.
