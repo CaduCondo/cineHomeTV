@@ -1,0 +1,83 @@
+rules_version = '2';
+// Regras de segurança do CineHomeTV (substituem o "RLS" do Supabase).
+// Princípio: TUDO é proibido, a menos que uma regra abaixo libere.
+// O que mexe em dinheiro, plano, usuário ou segredo é feito só pelo servidor (funções da Vercel),
+// que usa a chave de serviço e por isso não passa por estas regras. O aparelho nunca escreve nisso.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado() { return request.auth != null; }
+    function ehDono(uid) { return logado() && request.auth.uid == uid; }
+    // O papel vem do documento do usuário (gravado só pelo servidor).
+    function ehAdmin() {
+      return logado() && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
+        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.papel == 'admin';
+    }
+
+    // Conta: o dono lê a sua; o administrador lê todas. Ninguém escreve pelo aparelho
+    // (se pudesse, qualquer um viraria administrador).
+    match /usuarios/{uid} {
+      allow read: if ehDono(uid) || ehAdmin();
+      allow write: if false;
+
+      // Períodos de plano (empilhados): só leitura; quem grava é o servidor depois da baixa do Pix.
+      match /periodos/{id} {
+        allow read: if ehDono(uid) || ehAdmin();
+        allow write: if false;
+      }
+
+      // Aparelhos conectados (controle de telas): só o servidor grava.
+      match /aparelhos/{id} {
+        allow read: if ehDono(uid) || ehAdmin();
+        allow write: if false;
+      }
+
+      // Perfis, favoritos e histórico: o dono da conta mexe livremente nos seus.
+      match /perfis/{pid} {
+        allow read, write: if ehDono(uid);
+        match /{sub}/{id} {
+          allow read, write: if ehDono(uid);
+        }
+      }
+
+      // Mensagens (caixa de entrada e enviadas): o dono cria e lê; o administrador lê e responde.
+      match /mensagens/{id} {
+        allow read: if ehDono(uid) || ehAdmin();
+        allow create: if ehDono(uid) && request.resource.data.origem == 'cliente';
+        allow update, delete: if ehAdmin();
+      }
+    }
+
+    // Pedidos de pagamento Pix: o cliente cria PENDENTE para si; só o administrador confirma.
+    match /pedidosPix/{id} {
+      allow read: if ehAdmin() || (logado() && resource.data.uid == request.auth.uid);
+      allow create: if logado() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.estado == 'pendente';
+      allow update: if ehAdmin();
+      allow delete: if false;
+    }
+
+    // Catálogo da lista única do administrador: todos os logados leem; só o administrador grava.
+    // Aqui fica SÓ o catálogo (títulos, canais). Link e senha do provedor ficam em "segredos".
+    match /catalogo/{doc} {
+      allow read: if logado();
+      allow write: if ehAdmin();
+    }
+
+    // Segredos (link e senha da lista, chaves de API): nenhum aparelho lê nem escreve, nem o administrador.
+    match /segredos/{doc} {
+      allow read, write: if false;
+    }
+
+    // Avisos do administrador para todos.
+    match /avisos/{id} {
+      allow read: if logado();
+      allow write: if ehAdmin();
+    }
+
+    // Todo o resto: proibido.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

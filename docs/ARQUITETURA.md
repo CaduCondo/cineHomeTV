@@ -3,32 +3,32 @@
 ## Visão geral (alvo)
 
 ```
- TV / celular / navegador            Vercel                    Supabase
- ┌────────────────────┐   HTTPS   ┌───────────────┐   ┌───────────────────────────┐
- │ App (HTML/JS/React)│──────────▶│ Site + funções│──▶│ Auth (login, senha com hash)│
- │ dados locais:      │           │ (proxy de     │   │ Postgres + RLS              │
- │  lista do provedor │◀──────────│  lista, API)  │   │ Edge Functions (admin,      │
- └────────────────────┘           └───────────────┘   │  heartbeat, webhooks Pix)   │
-        │                                              └───────────────────────────┘
-        └─────────────▶ servidor do provedor da lista (vídeo/lista) — direto do aparelho
+ TV / celular / navegador         Vercel (funções, grátis)         Firebase (Spark, grátis)
+ ┌────────────────────┐  HTTPS  ┌──────────────────────────┐    ┌──────────────────────────────┐
+ │ App (HTML/JS/React)│────────▶│ Servidor seguro:         │───▶│ Authentication (e-mail/senha) │
+ │ login + leitura    │         │  criar usuário, Pix,     │    │ Firestore + regras de acesso  │
+ │ dos próprios dados │◀────────│  chaves OMDb/Fanart,     │    │ (firestore.rules)             │
+ └────────────────────┘         │  proxy da lista, limites │    └──────────────────────────────┘
+        │  (lê o catálogo direto)└──────────────────────────┘
+        └──────────▶ Firestore (só leitura, com login)
 ```
 
-- **Vercel** = onde o site fica publicado e a lógica de servidor roda (ela publica sozinha a cada versão aprovada). Em uma frase: "a hospedagem do site".
-- **Supabase** = banco de dados + login + regras de quem vê o quê (RLS) + funções de servidor.
-- **GitHub** = código, fila de trabalho (issues), testes automáticos (Actions) e a trava de qualidade.
-- **A lista do provedor e a senha dela ficam no aparelho do usuário**, nunca no nosso banco.
+- **Dois ambientes:** `cinehometv-dev` (testes, localhost) e `cinehometv-prod` (site oficial). `js/firebase-config.js` escolhe pelo endereço.
+- **Firebase** = login e banco. As **regras de segurança** (`firestore.rules`) são a trava: o aparelho só lê o que é dele; plano, Pix, papel de administrador e segredos só o servidor grava.
+- **Vercel** = site e funções seguras. Guarda os segredos (chaves de API, chave de serviço do Firebase, link e senha da lista) como variáveis de ambiente.
+- **Lista única do administrador:** o catálogo (títulos, canais) fica em `catalogo`, lido por todos os logados. **Link e senha do provedor ficam em `segredos`, que nenhum aparelho lê**; a função da Vercel é quem os usa.
+- **GitHub** = código, issues, testes (Actions). Regras testadas no emulador local (`npm run test:rules`).
 
-## Dados (Supabase) — tabelas principais
+## Dados (Firestore) — coleções principais
 
-`usuarios` (usuário numérico único, papel, e-mail opcional) · `planos_usuario` (plano, telas, início, fim; empilha) · `aparelhos` (código do aparelho, último sinal) · `perfis` · `favoritos` (por perfil: tv/filme/série) · `historico` · `eventos_seguranca`.
-**Toda tabela com RLS ligado.** Regras em `docs/SEGURANCA.md`; regras de negócio em `docs/REGRAS_DE_NEGOCIO.md`.
+`usuarios/{uid}` (usuário numérico, papel) com subcoleções `periodos` (plano empilhado), `aparelhos`, `perfis` (com `favoritos` e `historico`) e `mensagens` · `pedidosPix` · `catalogo` · `avisos` · `segredos` (ninguém lê). Regras de negócio em `docs/REGRAS_DE_NEGOCIO.md`; segurança em `docs/SEGURANCA.md`.
 
 ## Código (hoje)
 
 - **Páginas** (`*.html`) + React local; `js/bundle.js` (componentes), `js/app.js` (núcleo, `window.CL`), `js/catalog.js` (leitura de listas, testável no Node), `js/listing.js`, `js/demo.js`, `servidor.py` (proxy local).
-- **Alvo de organização (orientado a objeto, reuso, comentado):** `js/rules.js` (regras de negócio puras: planos, telas, senhas, bloqueio — **sem** navegador, testadas no Node) · `js/auth.js` (serviço de login, hoje com dados de teste; troca para Supabase sem mexer nas telas) · `js/services/*` (acesso ao banco).
+- **Alvo de organização (orientado a objeto, reuso, comentado):** `js/rules.js` (regras de negócio puras: planos, telas, senhas, bloqueio — **sem** navegador, testadas no Node) · `js/auth.js` (serviço de login, hoje com dados de teste; troca para Firebase sem mexer nas telas) · `js/services/*` (acesso ao banco).
 - **Testes:** `tests/unit` (regras), `tests/robot` (BDD com **Page Objects**), `tests/security` (RLS/API/ZAP), `tests/load` (k6).
 
 ## Decisões em aberto
 
-Ver issues `area:infra` (conta/projeto do Supabase, hospedagem, Pix).
+Ver issues `area:infra` (hospedagem na Vercel, Pix).

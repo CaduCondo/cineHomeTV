@@ -8,7 +8,7 @@ Login/importar lista · Perfis · Home · Filmes · Séries · TV ao Vivo · Det
 
 ## Fila (ordem dentro de cada prioridade)
 
-Fundação (sem isso nada do resto é seguro): arquitetura segura (Supabase + RLS), regras de negócio testadas, login, usuários/planos, aparelhos/telas, recuperar senha, home nova, perfil/plano, segurança nos testes, carga/estresse, deploy com trava de CI.
+Fundação (sem isso nada do resto é seguro): arquitetura segura (Firebase + regras de segurança), regras de negócio testadas, login, usuários/planos, aparelhos/telas, recuperar senha, home nova, perfil/plano, segurança nos testes, carga/estresse, deploy com trava de CI.
 
 A fila de verdade é o quadro do GitHub (`node tools/kanban.js fila`). Ordem: **P0 > P1 > P2 > P3**; dentro do nível, a ordem de criação das issues.
 
