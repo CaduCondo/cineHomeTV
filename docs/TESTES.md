@@ -6,7 +6,7 @@
 |---|---|---|---|
 | Unitário (regras de negócio) | `node --test` | `tests/unit` | todo push/PR |
 | Funcional / regressão (BDD) | Robot Framework + Playwright (Python), **Page Objects** | `tests/robot` | todo push/PR |
-| Integração (app + banco com RLS) | Robot/pytest contra Supabase de teste | `tests/integration` | PR |
+| Integração (app + banco com RLS) | regras no emulador do Firebase (`tests/rules`, `npm run test:rules`) | `tests/integration` | PR |
 | Segurança / pentest | testes de RLS e API que devem falhar, OWASP ZAP | `tests/security` | PR + antes de publicar |
 | Carga e estresse | k6 | `tests/load` | manual/agendado + antes de publicar |
 | Homologação | ambiente de prévia na Vercel | — | todo PR |

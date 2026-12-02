@@ -18,8 +18,8 @@ Meta: o sistema **não pode ser invadido**. Nenhum sistema é 100% invulnerável
 
 1. **Nada de segredo no repositório** (senha do admin, chaves, tokens). Ficam em variáveis seguras (Vercel/Supabase/GitHub Secrets).
 2. **O servidor decide, a tela só mostra.** Esconder botão não é segurança.
-3. **Menor permissão possível:** a chave pública do Supabase só faz o que o RLS permite; a chave de serviço só roda no servidor.
-4. **Senha:** hash com bcrypt/argon2 (o Supabase Auth já faz); troca de senha invalida as sessões.
+3. **Menor permissão possível:** a chave pública do Firebase só faz o que as regras de segurança permite; a chave de serviço só roda no servidor.
+4. **Senha:** hash com bcrypt/argon2 (o Firebase Authentication já faz); troca de senha invalida as sessões.
 5. **Mensagem de erro igual** para usuário inexistente e senha errada; tempo de resposta parecido.
 6. **Limite de tentativas** por usuário e por IP; bloqueio temporário crescente.
 7. **Sessão por aparelho** com expiração; o administrador pode derrubar um aparelho.
