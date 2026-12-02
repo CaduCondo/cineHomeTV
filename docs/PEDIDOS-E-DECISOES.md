@@ -99,3 +99,9 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - **Pix** (#60): nome do pagador vem do cadastro (campo opcional); chave Pix e cidade ficam no banco, não no código. Tabela de preços em rascunho na seção 20 de REGRAS_DE_NEGOCIO (aguardando confirmação).
 - **Dados dos títulos** (#71): OMDb, Fanart.tv e TVmaze; gênero é link que filtra; data DD/MM/AAAA. Chaves só no servidor.
 - **Lista de teste:** iptv-com (canais abertos do Brasil); nada dela no repositório.
+
+## 01/dez/2026 — banco e login: Firebase (substitui o Supabase)
+- O Cadu criou dois projetos Firebase no plano Spark (grátis): **cinehometv-dev** (testes) e **cinehometv-prod** (produção).
+- **Login e banco:** Firebase Authentication (e-mail/senha; o usuário numérico vira `usuario@cinehometv.app` por trás) e Firestore. A regra de acesso por linha (antes RLS) passa a ser as **regras de segurança do Firestore**, testadas no emulador local e no CI.
+- **Parte segura (chaves, Pix, criar usuário, limite de tentativas):** o plano Spark não tem Cloud Functions; usaremos **funções da Vercel** (grátis), que guardam os segredos. Chave de serviço do Firebase só como variável da Vercel, nunca no repositório nem no chat.
+- Substitui as menções a Supabase em CLAUDE.md, ARQUITETURA.md e SEGURANCA.md (ajustar em PR próprio, issue #17).
