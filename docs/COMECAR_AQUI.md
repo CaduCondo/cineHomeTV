@@ -21,10 +21,11 @@ O app entra pelas **contas de verdade** (Firebase). No seu computador ele usa o 
 
 **Primeira vez: criar o administrador no Firebase** (uma vez por projeto, a senha só você sabe):
 
-1. Abra o [console do Firebase](https://console.firebase.google.com) → projeto **cinehometv-dev** → **Authentication** → aba **Sign-in method** → ligue **E-mail/senha**.
+1. Abra o [console do Firebase](https://console.firebase.google.com) → projeto **cinehometv-dev** → **Authentication** (o login por **E-mail/senha** já está ligado nos dois projetos).
 2. Aba **Users** → **Add user**: e-mail `SEU_USUARIO@cinehometv.app` (ex.: `010101@cinehometv.app`) e a sua senha de 6 números. Copie o **User UID** que aparece na lista.
 3. **Firestore Database** → **Iniciar coleção** `usuarios` → ID do documento = o **User UID** copiado → campos `papel` (string) = `admin` e `usuario` (string) = o seu usuário.
-4. Pronto: entre no app com o seu usuário e a senha. Os clientes você cria pela tela **Criar usuário** (ela funciona no site publicado na Vercel).
+4. No **cinehometv-prod** o banco (Firestore) ainda não foi criado: crie em **Firestore Database → Criar banco** antes de repetir os passos lá.
+5. Pronto: entre no app com o seu usuário e a senha. Os clientes você cria pela tela **Criar usuário** (ela funciona no site publicado na Vercel).
 
 **Contas de teste (exemplo, não são as contas de verdade):** só no computador, abrindo `http://localhost:8080/entrar.html?modoLogin=teste` (para voltar às contas de verdade: `?modoLogin=firebase`).
 
