@@ -1,0 +1,234 @@
+/**
+ * CineHomeTV — LOGIN DE VERDADE PELO FIREBASE (issues #17 e #19).
+ *
+ * Mesmos métodos do serviço de teste (js/auth.js), para as telas não mudarem:
+ * entrar, sessao, sair, batimento, planoAtual, periodos, contratar, criarUsuario, pedirRecuperacao.
+ *
+ * Por que falar com o Firebase pelos endereços REST (fetch) e não pelo pacote do Firebase:
+ *  - o app não tem "build"; o pacote do Firebase tem mais de 1 MB e pesaria em TV fraca;
+ *  - com fetch dá para testar tudo com um Firebase falso (tests/unit/auth-firebase.test.js)
+ *    e com o emulador (tests/api/login-firebase.test.js).
+ *
+ * Segurança (docs/SEGURANCA.md):
+ *  - a senha vai só para o Firebase (HTTPS); nada de senha guardada no aparelho;
+ *  - usuário inexistente, senha errada ou conta sem cadastro: SEMPRE a mesma resposta;
+ *  - bloqueio por tentativas no aparelho (reusa CLRules.BloqueioTentativas) + o bloqueio do próprio Firebase;
+ *  - o papel (admin/cliente) e o plano vêm do banco, protegidos pelas regras (firestore.rules);
+ *  - criar usuário e contratar plano são feitos SÓ pelo servidor (funções da Vercel).
+ */
+(function (root) {
+  'use strict';
+
+  var R = root.CLRules || (typeof require === 'function' ? require('./rules.js') : null);
+  /** O usuário numérico vira um e-mail interno só para o Firebase (igual a lib/criarUsuario.js). */
+  var DOMINIO = '@cinehometv.app';
+  var CHAVE_SESSAO = 'cl.sessao';
+  var CHAVE_TOKEN = 'cl.fb.token';
+  var CHAVE_BLOQUEIO = 'cl.fb.bloqueio';
+  /** Renova o token um minuto antes de vencer (evita chamada recusada no meio do caminho). */
+  var FOLGA_TOKEN_MS = 60000;
+
+  /** Endereços oficiais do Google. Nos testes com emulador trocamos por http://127.0.0.1:... */
+  var URLS_PADRAO = {
+    auth: 'https://identitytoolkit.googleapis.com',
+    token: 'https://securetoken.googleapis.com',
+    firestore: 'https://firestore.googleapis.com'
+  };
+
+  /* ---------- leitura dos documentos do Firestore (formato REST) ---------- */
+
+  /** Converte um valor do Firestore REST ({stringValue:..}, {timestampValue:..}) para JS. Datas viram milissegundos. */
+  function valor(v) {
+    if (!v) return undefined;
+    if ('stringValue' in v) return v.stringValue;
+    if ('integerValue' in v) return Number(v.integerValue);
+    if ('doubleValue' in v) return v.doubleValue;
+    if ('booleanValue' in v) return v.booleanValue;
+    if ('nullValue' in v) return null;
+    if ('timestampValue' in v) return Date.parse(v.timestampValue);
+    return undefined;
+  }
+  function campos(doc) {
+    var f = (doc && doc.fields) || {}, o = {};
+    Object.keys(f).forEach(function (k) { o[k] = valor(f[k]); });
+    return o;
+  }
+  /** Períodos guardados (milissegundos) -> com Date, que é o que js/rules.js espera. */
+  function periodosComoDatas(lista) {
+    return (lista || []).map(function (p) {
+      return { plano: p.plano, telas: p.telas, inicio: new Date(p.inicio), fim: p.fim === null || p.fim === undefined ? null : new Date(p.fim) };
+    });
+  }
+
+  /**
+   * opcoes: { storage, config: {apiKey, projectId}, fetch?, relogio?, apiBase?, urls? }
+   *  - apiBase: onde estão as funções do servidor (vazio = mesmo endereço do site).
+   *  - urls: só para os testes com emulador.
+   */
+  function ServicoAuthFirebase(opcoes) {
+    this.storage = opcoes.storage;
+    this.config = opcoes.config;
+    this.fetch = opcoes.fetch || (root.fetch ? root.fetch.bind(root) : null);
+    this.agora = opcoes.relogio || function () { return Date.now(); };
+    this.apiBase = opcoes.apiBase || '';
+    this.urls = Object.assign({}, URLS_PADRAO, opcoes.urls || {});
+    this.modo = 'firebase';
+    this.MSG_RECUPERACAO = 'Se houver um cadastro, enviamos um código para o e-mail dele.';
+  }
+
+  /* ---------- armazenamento local (só sessão e token; nunca a senha) ---------- */
+
+  ServicoAuthFirebase.prototype._ler = function (chave) {
+    var v = this.storage.getItem(chave);
+    return v ? JSON.parse(v) : null;
+  };
+  ServicoAuthFirebase.prototype._gravar = function (chave, v) { this.storage.setItem(chave, JSON.stringify(v)); };
+
+  ServicoAuthFirebase.prototype._bloqueio = function () {
+    var o = this._ler(CHAVE_BLOQUEIO);
+    return o ? R.BloqueioTentativas.restaurar(o) : new R.BloqueioTentativas();
+  };
+
+  /* ---------- chamadas ao Firebase ---------- */
+
+  /** POST JSON e devolve { ok, status, corpo }. Se a rede cair, a promessa é rejeitada (a tela mostra "sem rede"). */
+  ServicoAuthFirebase.prototype._post = function (url, corpo, cabecalhos) {
+    var h = Object.assign({ 'Content-Type': 'application/json' }, cabecalhos || {});
+    return this.fetch(url, { method: 'POST', headers: h, body: typeof corpo === 'string' ? corpo : JSON.stringify(corpo) })
+      .then(function (r) { return r.json().then(function (c) { return { ok: r.ok, status: r.status, corpo: c }; }, function () { return { ok: false, status: r.status, corpo: null }; }); });
+  };
+
+  /** Lê um documento (ou uma coleção) do Firestore com o token de quem está logado. As regras decidem se pode. */
+  ServicoAuthFirebase.prototype._lerDoc = function (caminho, idToken) {
+    var url = this.urls.firestore + '/v1/projects/' + this.config.projectId + '/databases/(default)/documents/' + caminho;
+    return this.fetch(url, { method: 'GET', headers: { Authorization: 'Bearer ' + idToken } })
+      .then(function (r) { return r.ok ? r.json() : null; });
+  };
+
+  /** Token válido de quem está logado (renova se venceu). null se não há login ou a renovação falhou. */
+  ServicoAuthFirebase.prototype._token = function () {
+    var t = this._ler(CHAVE_TOKEN), self = this;
+    if (!t) return Promise.resolve(null);
+    if (t.expiraEm - FOLGA_TOKEN_MS > this.agora()) return Promise.resolve(t.idToken);
+    var url = this.urls.token + '/v1/token?key=' + encodeURIComponent(this.config.apiKey);
+    return this.fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(t.refreshToken) })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (c) {
+        if (!c || !c.id_token) return null;
+        self._gravar(CHAVE_TOKEN, { idToken: c.id_token, refreshToken: c.refresh_token, expiraEm: self.agora() + Number(c.expires_in) * 1000 });
+        return c.id_token;
+      });
+  };
+
+  /* ---------- login ---------- */
+
+  /**
+   * Tenta entrar. Resultados iguais aos do serviço de teste:
+   * { ok:true, papel } ou { ok:false, codigo } com codigo em credenciais | bloqueado | plano_vencido.
+   * O limite de telas ao mesmo tempo depende de o servidor registrar o aparelho (issue #20).
+   */
+  ServicoAuthFirebase.prototype.entrar = function (usuario, senha, aparelhoId) {
+    var self = this, agora = this.agora();
+    usuario = String(usuario || '');
+    var bloq = this._bloqueio(), chaves = ['u:' + usuario, 'd:' + aparelhoId];
+    var salvarBloqueio = function () { self._gravar(CHAVE_BLOQUEIO, bloq.salvar()); };
+    var falhou = function (codigo) {
+      chaves.forEach(function (k) { bloq.registrarFalha(k, agora); });
+      salvarBloqueio();
+      return { ok: false, codigo: codigo };
+    };
+
+    if (chaves.some(function (k) { return bloq.estado(k, agora).bloqueado; })) return Promise.resolve({ ok: false, codigo: 'bloqueado' });
+
+    var url = this.urls.auth + '/v1/accounts:signInWithPassword?key=' + encodeURIComponent(this.config.apiKey);
+    return this._post(url, { email: usuario + DOMINIO, password: String(senha || ''), returnSecureToken: true }).then(function (r) {
+      if (!r.ok) {
+        var msg = (r.corpo && r.corpo.error && r.corpo.error.message) || '';
+        // O Firebase também bloqueia sozinho depois de muitas tentativas: mesma mensagem de bloqueio.
+        if (msg.indexOf('TOO_MANY_ATTEMPTS') === 0) return { ok: false, codigo: 'bloqueado' };
+        // Qualquer outro erro (usuário não existe, senha errada, conta desativada): mensagem ÚNICA.
+        return falhou('credenciais');
+      }
+      var tk = r.corpo, uid = tk.localId;
+      return Promise.all([self._lerDoc('usuarios/' + uid, tk.idToken), self._lerDoc('usuarios/' + uid + '/periodos', tk.idToken)]).then(function (docs) {
+        // Conta sem cadastro no banco: não deveria existir; trata como credencial inválida (não revela nada).
+        if (!docs[0]) return falhou('credenciais');
+        chaves.forEach(function (k) { bloq.registrarSucesso(k); });
+        salvarBloqueio();
+
+        var u = campos(docs[0]);
+        var periodos = ((docs[1] && docs[1].documents) || []).map(campos);
+        var limite = R.telasPermitidas(periodosComoDatas(periodos), u.papel, new Date(agora));
+        if (R.podeEntrar([], aparelhoId, limite, agora).motivo === 'plano_vencido') return { ok: false, codigo: 'plano_vencido' };
+
+        self._gravar(CHAVE_TOKEN, { idToken: tk.idToken, refreshToken: tk.refreshToken, expiraEm: agora + Number(tk.expiresIn) * 1000 });
+        self._gravar(CHAVE_SESSAO, { usuario: usuario, uid: uid, papel: u.papel, aparelhoId: aparelhoId, entrouEm: agora, periodos: periodos });
+        return { ok: true, papel: u.papel };
+      });
+    });
+  };
+
+  /** Sessão atual ({usuario, uid, papel, aparelhoId, periodos}) ou null. Síncrono: as telas usam no carregamento. */
+  ServicoAuthFirebase.prototype.sessao = function () { return this._ler(CHAVE_SESSAO); };
+
+  /** Sai: apaga sessão e token do aparelho. */
+  ServicoAuthFirebase.prototype.sair = function () {
+    this.storage.removeItem(CHAVE_SESSAO);
+    this.storage.removeItem(CHAVE_TOKEN);
+    return Promise.resolve();
+  };
+
+  /** Batimento: por enquanto só confere se há sessão. O controle de telas no servidor é a issue #20. */
+  ServicoAuthFirebase.prototype.batimento = function () { return !!this.sessao(); };
+  ServicoAuthFirebase.prototype.derrubarAparelho = function () { /* issue #20: feito pelo servidor */ };
+
+  /* ---------- planos (lidos no login) ---------- */
+
+  ServicoAuthFirebase.prototype.periodos = function () {
+    var s = this.sessao();
+    return s ? periodosComoDatas(s.periodos) : [];
+  };
+  ServicoAuthFirebase.prototype.planoAtual = function () {
+    return this.sessao() ? R.planoAtivo(this.periodos(), new Date(this.agora())) : null;
+  };
+
+  /** Contratar plano grava dinheiro/plano: só o servidor, depois da baixa do Pix (issues #29 e #59). */
+  ServicoAuthFirebase.prototype.contratar = function () {
+    return Promise.resolve({ ok: false, codigo: 'pelo_servidor' });
+  };
+
+  /* ---------- administrador: criar usuário (função /api/criar-usuario) ---------- */
+
+  /**
+   * dados: { modo:'auto'|'manual', usuario?, plano, telas }
+   * Resultado: { ok:true, usuario, senha, periodo } ou { ok:false, codigo, erro? }
+   * Quem confere se é administrador é o SERVIDOR (o token prova quem está pedindo).
+   */
+  ServicoAuthFirebase.prototype.criarUsuario = function (dados) {
+    var self = this;
+    if (!this.sessao()) return Promise.resolve({ ok: false, codigo: 'nao_autorizado' });
+    return this._token().then(function (idToken) {
+      if (!idToken) return { ok: false, codigo: 'nao_autorizado' };
+      var corpo = { modo: dados.modo, plano: dados.plano, telas: dados.telas };
+      if (dados.modo === 'manual') corpo.usuario = dados.usuario;
+      return self._post(self.apiBase + '/api/criar-usuario', corpo, { Authorization: 'Bearer ' + idToken }).then(function (r) {
+        if (!r.corpo) return { ok: false, codigo: 'servidor_indisponivel', erro: 'O servidor de criar usuário não respondeu. Ele funciona no site publicado (Vercel).' };
+        if (!r.ok || !r.corpo.ok) return { ok: false, codigo: r.corpo.codigo || 'erro_interno', erro: r.corpo.erro };
+        var p = r.corpo.periodo;
+        return { ok: true, usuario: r.corpo.usuario, senha: r.corpo.senha, periodo: { plano: p.plano, telas: p.telas, inicio: new Date(p.inicio), fim: p.fim ? new Date(p.fim) : null } };
+      });
+    }).catch(function () {
+      return { ok: false, codigo: 'sem_rede', erro: R.MENSAGENS.semRede };
+    });
+  };
+
+  /* ---------- esqueci minha senha ---------- */
+
+  /** Sempre a mesma resposta, exista ou não o usuário (não revela cadastros). Envio de verdade: issue #21. */
+  ServicoAuthFirebase.prototype.pedirRecuperacao = function () {
+    return Promise.resolve({ ok: true, mensagem: this.MSG_RECUPERACAO });
+  };
+
+  var API = { ServicoAuthFirebase: ServicoAuthFirebase, DOMINIO: DOMINIO };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLAuthFirebase = API;
+})(typeof window !== 'undefined' ? window : globalThis);
