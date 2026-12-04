@@ -41,7 +41,7 @@ Para o BDD, uma vez: `pip install -r tests/robot/requirements.txt` e `python -m 
 |---|---|
 | `smoke` | Poucos cenários rápidos e críticos (cai no login, entra com usuário e senha, cria perfil e vê a home). Roda primeiro. |
 | (sem `smoke`) | **Regressão**: o resto. Só roda se o smoke passar. |
-| `configuracoes`, `listagem`, `responsivo`, `player`, `lista`, `login`, `firebase`, `usuarios`, `perfis`, `home`, `catalogo`, `demonstracao` | Uma tag por assunto/tela. Ex.: `python -m robot --include catalogo tests/robot/features` |
+| `configuracoes`, `listagem`, `tvaovivo`, `responsivo`, `player`, `lista`, `login`, `firebase`, `usuarios`, `perfis`, `home`, `catalogo`, `demonstracao` | Uma tag por assunto/tela. Ex.: `python -m robot --include catalogo tests/robot/features` |
 
 Cenário novo: exatamente uma rodada (smoke ou regressão) e a tag da tela. Vira `smoke` só se for rápido, confiável, criar o próprio dado e for crítico.
 

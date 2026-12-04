@@ -343,3 +343,33 @@ Vejo ${n} episódios
 A página não tem erros de script
     ${erros}=    App.Erros De Script
     Should Be Empty    ${erros}
+
+# ---------- TV ao Vivo: prévia e canais vistos (issue #61) ----------
+Paro o foco no canal "${nome}"
+    App.Focar Poster    ${nome}
+
+A prévia está tocando "${nome}" sem som
+    App.Esperar Previa Tocando    1
+    ${n}=    App.Nome Na Previa
+    Should Be Equal    ${n}    ${nome}
+
+Assisti aos canais "${a}", "${b}" e "${c}"
+    App.Assistir Canal    ${a}
+    App.Assistir Canal    ${b}
+    App.Assistir Canal    ${c}
+
+Os canais aparecem nesta ordem: "${a}", "${b}" e "${c}"
+    @{t}=    App.Titulos Da Grade
+    ${esperado}=    Create List    ${a}    ${b}    ${c}
+    Lists Should Be Equal    ${t}    ${esperado}
+
+Abro a TV ao Vivo
+    App.Abrir Pagina    /tv.html
+    App.Esperar Elementos    .cl-poster
+
+Percorro a tela e nada passa da largura
+    App.Conferir Sem Estouro
+
+A prévia avisa "${texto}"
+    ${a}=    App.Aviso Da Previa
+    Should Contain    ${a}    ${texto}    ignore_case=True

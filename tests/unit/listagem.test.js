@@ -115,3 +115,43 @@ test('o limite de itens restaurado cobre a altura da rolagem', () => {
   assert.ok(L.limiteParaRolagem(3000, 5, 300, 40) >= 50);
   assert.equal(L.limiteParaRolagem(0, 5, 300, 40), 40);
 });
+
+/* ---------- TV ao Vivo: Canais vistos recentemente e prévia (issue #61) — escritos ANTES do código ---------- */
+
+test('TV ao Vivo: o primeiro botão do menu é "Canais vistos recentemente", com a contagem', () => {
+  const ctx = { itens: [it(1, 'Canal 1'), it(2, 'Canal 2'), it(3, 'Canal 3')], categorias: [], historico: ['3', '1'], aoVivo: true, semAnos: true };
+  const m = L.montarMenu(ctx);
+  assert.equal(m[0].id, 'cont');
+  assert.equal(m[0].rotulo, 'Canais vistos recentemente');
+  assert.equal(m[0].n, 2);
+});
+
+test('Filmes e Séries continuam com "Continuar assistindo"', () => {
+  const m = L.montarMenu({ itens: [it(1, 'A')], categorias: [], historico: [], anoAtual: 2026 });
+  assert.equal(m[0].rotulo, 'Continuar assistindo');
+});
+
+test('Canais vistos recentemente: do mais recente para o mais antigo, no máximo 20', () => {
+  const itens = Array.from({ length: 30 }, (_, i) => it(i, 'Canal ' + i));
+  const historico = Array.from({ length: 25 }, (_, i) => String(29 - i)); // 29 é o mais recente
+  const r = L.itensDoMenu('cont', { itens, historico, aoVivo: true });
+  assert.equal(r.length, L.LIMITE_VISTOS);
+  assert.equal(r[0].id, '29');
+  assert.equal(r[19].id, '10');
+});
+
+test('ordem padrão: Continuar/Canais vistos mantém a ordem do histórico; Recentes por data; o resto A–Z', () => {
+  assert.equal(L.ordemPadrao('cont'), 'historico');
+  assert.equal(L.ordemPadrao('new'), 'recentes');
+  assert.equal(L.ordemPadrao('all'), 'az');
+  assert.equal(L.ordemPadrao('c:1'), 'az');
+});
+
+test('ordenar por "historico" não mexe na ordem (o mais recente continua primeiro)', () => {
+  const lista = [it(1, 'Zeta'), it(2, 'Alfa'), it(3, 'Meio')];
+  assert.deepEqual(L.ordenar(lista, 'historico').map((x) => x.n), ['Zeta', 'Alfa', 'Meio']);
+});
+
+test('prévia do canal: espera o foco parar um instante antes de carregar o vídeo', () => {
+  assert.ok(L.ATRASO_PREVIA_MS >= 300 && L.ATRASO_PREVIA_MS <= 1500);
+});

@@ -42,6 +42,35 @@
     } else location.href = 'detalhe.html?t=' + KIND + '&id=' + encodeURIComponent(x.id);
   }
 
+  /* ----- prévia do canal em foco (só TV ao Vivo, issue #61) -----
+     Quando o foco PARA num canal (L.ATRASO_PREVIA_MS), a janelinha toca esse canal sem som e mostra
+     "Aperte OK para assistir". OK (Enter) no canal ou toque na janelinha abre a tela cheia (open). */
+  function Previa(props) {
+    var x = props.canal;
+    var video = React.useRef(null), fonte = React.useRef(null);
+    var e = React.useState(''), erro = e[0], setErro = e[1];
+    React.useEffect(function () {
+      fonte.current = new FonteDeVideo(video.current, function (info) {
+        var cod = window.CLRules.classificarErroDeMidia(info);
+        if (cod !== 'abortado') setErro(window.CLRules.mensagemDeErro(cod)); // nunca em silêncio: avisa na própria janelinha
+      });
+      return function () { fonte.current.parar(); };
+    }, []);
+    React.useEffect(function () {
+      setErro('');
+      var u = x && CL.streamUrl('live', x);
+      if (!u) { fonte.current.parar(); if (x) setErro('Canal de exemplo, sem transmissão.'); return; }
+      fonte.current.carregar(u);
+    }, [x && x.id]);
+    return h('div', { className: 'previa', 'aria-live': 'polite' },
+      h('div', { className: 'previa__tela', onClick: function () { if (x) open(x); } },
+        h('video', { ref: video, className: 'previa__video', muted: true, playsInline: true, autoPlay: true, 'aria-label': x ? 'Prévia de ' + x.n : 'Prévia do canal' }),
+        erro && h('div', { className: 'previa__erro', role: 'alert' }, erro)),
+      h('div', { className: 'previa__info' },
+        x ? h('b', { className: 'previa__nome' }, x.n) : null,
+        h('span', { className: 'previa__dica' }, x ? 'Aperte OK para assistir' : 'Pare num canal para ver a prévia')));
+  }
+
   function App() {
     var s = React.useState({
       items: null, cats: [],
@@ -54,6 +83,9 @@
     var sentinel = React.useRef(null);
     var regime = C.useRegime();
     var menuAberto = React.useState(false), aberto = menuAberto[0], setAberto = menuAberto[1];
+    var pv = React.useState(null), canalPrevia = pv[0], setCanalPrevia = pv[1];
+    var esperaPrevia = React.useRef(0);
+    React.useEffect(function () { return function () { clearTimeout(esperaPrevia.current); }; }, []);
 
     React.useEffect(function () {
       Promise.all([CL.loadKind(KIND), CL.loadCats()]).then(function (r) { set({ items: r[0], cats: r[1][KIND] || [] }); });
@@ -66,14 +98,14 @@
         itens: st.items, categorias: st.cats,
         favoritos: CL.favs().filter(function (k) { return k.indexOf(KIND + ':') === 0; }).map(function (k) { return k.slice(KIND.length + 1); }),
         historico: CL.history().filter(function (e) { return e.t === KIND; }).map(function (e) { return e.id; }),
-        anoAtual: new Date().getFullYear(), semAnos: KIND === 'live'
+        anoAtual: new Date().getFullYear(), semAnos: KIND === 'live', aoVivo: KIND === 'live'
       };
     }, [st.items, st.cats]);
     var menu = React.useMemo(function () { return ctx ? L.montarMenu(ctx) : []; }, [ctx]);
 
     var catEf = menu.some(function (m) { return m.id === st.cat; }) ? st.cat : 'all';
     var busca = ctx ? L.filtrarPorBusca(st.items, st.q) : { ativo: false, itens: [] };
-    var ordemEf = st.ordem || (catEf === 'new' ? 'recentes' : 'az');
+    var ordemEf = st.ordem || L.ordemPadrao(catEf);
     var list = React.useMemo(function () {
       if (!ctx) return [];
       return L.ordenar(busca.ativo ? busca.itens : L.itensDoMenu(catEf, ctx), ordemEf);
@@ -107,9 +139,9 @@
       h('div', { className: 'topbar' },
         h('h1', { className: 'h-title' }, TITLE),
         h('div', { className: 'topbar__tools' },
-          h(C.Select, { label: 'Ordenar', value: ordemEf, options: ORDENS, onChange: function (v) { set({ ordem: v, limit: PAGE }); } }),
+          h(C.Select, { label: 'Ordenar', value: ordemEf === 'historico' ? '' : ordemEf, options: ORDENS, onChange: function (v) { set({ ordem: v, limit: PAGE }); } }),
           h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início'))),
-      h('div', { className: 'list' },
+      h('div', { className: 'list' + (KIND === 'live' ? ' list--previa' : '') },
         h('div', { className: 'list__side' },
           h(C.Field, { label: 'Buscar', value: st.q, placeholder: 'Digite 3 letras ou mais…', onChange: function (v) { set({ q: v, limit: PAGE }); }, hint: tocouPouco ? 'Digite pelo menos 3 letras para filtrar.' : undefined }),
           regime !== 'tv' && h(C.ActionButton, { icon: 'film', onClick: function () { setAberto(!aberto); } }, 'Categorias · ' + curto),
@@ -119,11 +151,22 @@
               onSelect: function (id) { CL.set('cat.' + KIND, id); set({ cat: id, q: '', ordem: '', limit: PAGE }); setAberto(false); window.scrollTo(0, 0); }
             })
             : null),
-        h('div', null,
+        // TV: a prévia fica numa coluna fixa à direita. Celular/tablet: aparece em cima da grade só depois do primeiro foco.
+        KIND === 'live' && (regime === 'tv' || canalPrevia) ? h(Previa, { canal: canalPrevia }) : null,
+        h('div', { className: 'list__conteudo' },
           h('div', { className: 'sec-label', style: { marginTop: 0 } }, rotuloAtivo + ' · ' + CL.num(list.length) + ' ' + UNIT),
           list.length === 0
             ? h('div', { className: 'msg' }, catEf === 'cont' && !busca.ativo ? 'Você ainda não começou nada aqui.' : catEf === 'fav' && !busca.ativo ? 'Nenhum favorito ainda. Abra um título e use o botão Favorito.' : 'Nada encontrado.')
-            : h('div', { className: 'grid5' + (KIND === 'live' ? ' live' : '') }, shown.map(function (x) {
+            : h('div', {
+              className: 'grid5' + (KIND === 'live' ? ' live' : ''),
+              // TV ao Vivo: o foco que para num canal liga a prévia (o pôster não sabe disso; o foco "sobe" até a grade)
+              onFocus: KIND !== 'live' ? undefined : function (ev) {
+                var i = Array.prototype.indexOf.call(ev.currentTarget.children, ev.target);
+                if (i < 0 || !shown[i]) return;
+                clearTimeout(esperaPrevia.current);
+                esperaPrevia.current = setTimeout(function () { setCanalPrevia(shown[i]); }, L.ATRASO_PREVIA_MS);
+              }
+            }, shown.map(function (x) {
               return h(C.PosterCard, { key: x.id, title: x.n, year: KIND === 'live' ? undefined : x.y || undefined, rating: x.r || undefined, src: x.p, ratio: KIND === 'live' ? '1/1' : undefined, fit: KIND === 'live' ? 'contain' : undefined, onClick: function () { open(x); } });
             })),
           h('div', { ref: sentinel, className: 'more muted' }, shown.length < list.length ? 'Carregando mais…' : ''))));

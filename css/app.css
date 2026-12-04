@@ -60,6 +60,18 @@ textarea.cl-field__input { min-height: 120px; font: 400 14px/18px monospace; res
 .grid5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 16px; align-content: start; }
 .grid5.live { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .more { text-align: center; padding: 24px; }
+/* TV ao Vivo: prévia do canal em foco (issue #61). Na TV é uma 3ª coluna que acompanha a rolagem. */
+.list--previa { grid-template-columns: var(--sidebar-w, 300px) minmax(0, 1fr) minmax(280px, 26vw); }
+.list--previa .list__conteudo { grid-column: 2; grid-row: 1; }
+.list--previa .previa { grid-column: 3; grid-row: 1; }
+html:not([data-layout="tablet"]):not([data-layout="phone"]) .list--previa .grid5.live { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.previa { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 10px; background: var(--surface-100); z-index: 2; }
+.previa__tela { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-md); overflow: hidden; background: #000; border: 2px solid var(--line-strong); cursor: pointer; }
+.previa__video { width: 100%; height: 100%; object-fit: contain; display: block; }
+.previa__erro { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 12px; color: var(--ink-muted); font: 500 15px/20px var(--font-sans); background: rgba(0, 0, 0, .7); }
+.previa__info { display: flex; flex-direction: column; gap: 2px; }
+.previa__nome { font: 600 18px/24px var(--font-sans); overflow-wrap: anywhere; }
+.previa__dica { color: var(--ink-muted); font: 500 15px/20px var(--font-sans); }
 
 /* detalhe */
 .detail-top { display: grid; grid-template-columns: 190px 1fr; column-gap: 32px; align-items: start; }
@@ -140,6 +152,10 @@ html:not([data-layout="tv"]) .cl-carousel__btn { min-width: 44px; }
 html:not([data-layout="tv"]) .devcode { position: static; padding: 8px 16px 16px; }
 html:not([data-layout="tv"]) .list { grid-template-columns: minmax(0, 1fr); }
 html:not([data-layout="tv"]) .list__side { position: static; max-height: none; overflow: visible; margin-bottom: 12px; }
+html:not([data-layout="tv"]) .list--previa { grid-template-columns: minmax(0, 1fr); }
+html:not([data-layout="tv"]) .list--previa .list__conteudo, html:not([data-layout="tv"]) .list--previa .previa { grid-column: auto; grid-row: auto; }
+html:not([data-layout="tv"]) .previa { top: 0; padding: 8px 0; margin-bottom: 12px; flex-direction: row; align-items: center; }
+html:not([data-layout="tv"]) .previa__tela { flex: 0 0 min(56%, 360px); }
 html:not([data-layout="tv"]) .plano { grid-template-columns: minmax(0, 1fr); }
 
 /* tablet */

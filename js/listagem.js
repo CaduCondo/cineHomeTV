@@ -10,6 +10,8 @@
 
   var LIMITE_LISTA = 100; // "Adicionados recentemente" e cada ano mostram no máximo 100 títulos
   var MIN_LETRAS_BUSCA = 3;
+  var LIMITE_VISTOS = 20;      // "Canais vistos recentemente" guarda só os 20 últimos (issue #61)
+  var ATRASO_PREVIA_MS = 700;  // a prévia só carrega quando o foco PARA no canal: passar rápido pelas setas não abre 20 vídeos
 
   /** Minúsculas e sem acento: "Ação" e "acao" são iguais na busca e na ordem. */
   function normalizarTexto(s) {
@@ -38,10 +40,11 @@
     };
   }
 
-  /** Ordena SEM alterar a lista original. criterio: az | za | lancamento | nota | recentes */
+  /** Ordena SEM alterar a lista original. criterio: az | za | lancamento | nota | recentes | historico */
   function ordenar(itens, criterio) {
     var copia = itens.slice();
     switch (criterio) {
+      case 'historico': return copia; // já vem do mais recente para o mais antigo (histórico do perfil)
       case 'za': return copia.sort(function (a, b) { return porNome(b, a); });
       case 'lancamento': return copia.sort(porNumero('y', true));
       case 'nota': return copia.sort(porNumero('r', true));
@@ -74,6 +77,17 @@
   function recentes(itens) { return ordenar(itens, 'recentes'); }
 
   /**
+   * Ordem usada quando a pessoa ainda não escolheu nenhuma no combo:
+   * Continuar assistindo / Canais vistos recentemente seguem o histórico (mais recente primeiro),
+   * Adicionados recentemente segue a data, o resto fica de A até Z.
+   */
+  function ordemPadrao(idMenu) {
+    if (idMenu === 'cont') return 'historico';
+    if (idMenu === 'new') return 'recentes';
+    return 'az';
+  }
+
+  /**
    * Itens de um botão do menu.
    * ids: cont | fav | new | all | ano:AAAA | c:ID
    * ctx: { itens, favoritos[ids], historico[ids em ordem], anoAtual }
@@ -85,7 +99,8 @@
     if (id === 'fav') return itens.filter(function (x) { return (ctx.favoritos || []).indexOf(x.id) >= 0; });
     if (id === 'cont') {
       var por = {}; itens.forEach(function (x) { por[x.id] = x; });
-      return (ctx.historico || []).map(function (i) { return por[i]; }).filter(Boolean);
+      var vistos = (ctx.historico || []).map(function (i) { return por[i]; }).filter(Boolean);
+      return ctx.aoVivo ? vistos.slice(0, LIMITE_VISTOS) : vistos;
     }
     if (id.indexOf('ano:') === 0) {
       var ano = Number(id.slice(4));
@@ -99,11 +114,12 @@
    * Menu da esquerda, na ordem pedida pelo Cadu:
    * Continuar assistindo, Favoritos, Adicionados recentemente, Todos, ano atual, ano anterior,
    * gêneros (A–Z) e streamings (A–Z). Cada botão traz a contagem `n`.
-   * ctx: { itens, categorias, favoritos, historico, anoAtual, semAnos }
+   * ctx: { itens, categorias, favoritos, historico, anoAtual, semAnos, aoVivo }
+   * Na TV ao Vivo (aoVivo) o primeiro botão se chama "Canais vistos recentemente" (issue #61).
    */
   function montarMenu(ctx) {
     var item = function (id, rotulo) { return { id: id, rotulo: rotulo, n: itensDoMenu(id, ctx).length }; };
-    var menu = [item('cont', 'Continuar assistindo'), item('fav', 'Favoritos'), item('new', 'Adicionados recentemente'), item('all', 'Todos')];
+    var menu = [item('cont', ctx.aoVivo ? 'Canais vistos recentemente' : 'Continuar assistindo'), item('fav', 'Favoritos'), item('new', 'Adicionados recentemente'), item('all', 'Todos')];
     if (!ctx.semAnos) {
       [ctx.anoAtual, ctx.anoAtual - 1].forEach(function (a) {
         var m = item('ano:' + a, String(a));
@@ -136,7 +152,8 @@
 
   var API = {
     estadoParaRestaurar: estadoParaRestaurar, limiteParaRolagem: limiteParaRolagem,
-    LIMITE_LISTA: LIMITE_LISTA, MIN_LETRAS_BUSCA: MIN_LETRAS_BUSCA,
+    LIMITE_LISTA: LIMITE_LISTA, MIN_LETRAS_BUSCA: MIN_LETRAS_BUSCA, LIMITE_VISTOS: LIMITE_VISTOS, ATRASO_PREVIA_MS: ATRASO_PREVIA_MS,
+    ordemPadrao: ordemPadrao,
     normalizarTexto: normalizarTexto, filtrarPorBusca: filtrarPorBusca, ordenar: ordenar,
     limparNomeCategoria: limparNomeCategoria, ehStreaming: ehStreaming, ordenarCategorias: ordenarCategorias,
     itensDoMenu: itensDoMenu, montarMenu: montarMenu
