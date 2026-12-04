@@ -70,8 +70,10 @@ class AppLib:
                 p.kill()
         self._procs = []
 
-    def abrir_contexto(self, largura=1280, altura=720, celular=False):
-        """Navegador limpo (sem login, sem lista), como um aparelho novo. `celular` liga toque e tela de celular."""
+    def abrir_contexto(self, largura=1280, altura=720, celular=False, login_de_verdade=False):
+        """Navegador limpo (sem login, sem lista), como um aparelho novo. `celular` liga toque e tela de celular.
+        Por padrão usa o login de TESTE (contas de exemplo no navegador). `login_de_verdade` usa o login do Firebase
+        (aí o cenário precisa do Firebase falso: `usar_firebase_falso`)."""
         if self._ctx:  # trocou de aparelho no meio do cenário: fecha o anterior sem guardar evidência
             try:
                 self._ctx.close()
@@ -91,6 +93,9 @@ class AppLib:
                 self._ctx.close()
             self._ctx = self._browser.new_context(viewport=tamanho, **extra)
             self.page = self._ctx.new_page()
+        if not login_de_verdade:
+            # roda antes de cada página: liga o modo de teste (só vale em localhost; ver js/firebase-config.js)
+            self._ctx.add_init_script("try { localStorage.setItem('cl.modoLogin', 'teste'); } catch (e) {}")
         self._erros = []
         self.page.on('pageerror', lambda e: self._erros.append(str(e)))
         self.page.set_default_timeout(15000)
@@ -124,6 +129,53 @@ class AppLib:
     def tirar_print(self, nome):
         os.makedirs(os.path.join(RAIZ, 'results', 'prints'), exist_ok=True)
         self.page.screenshot(path=os.path.join(RAIZ, 'results', 'prints', nome + '.png'))
+
+    # ---------- Firebase falso (login de verdade sem internet nem conta real) ----------
+    def usar_firebase_falso(self):
+        """Responde no lugar do Google (login, banco) e da função /api/criar-usuario, como eles responderiam.
+        Contas: administrador 010101/123456 e cliente 111111/222222. Guarda o que a tela mandou para a API."""
+        import json
+        contas = {
+            '010101': {'senha': '123456', 'uid': 'uid-adm', 'papel': 'admin', 'periodo': {'plano': 'gratis', 'telas': 1, 'fim': None}},
+            '111111': {'senha': '222222', 'uid': 'uid-cli', 'papel': 'cliente', 'periodo': {'plano': 'mensal', 'telas': 2, 'fim': '2099-01-01T00:00:00Z'}},
+        }
+        por_uid = {c['uid']: (u, c) for u, c in contas.items()}
+        self.pedidos_api = []
+
+        def responder(route, status, corpo):
+            route.fulfill(status=status, content_type='application/json', body=json.dumps(corpo), headers={'Access-Control-Allow-Origin': '*'})
+
+        def login(route):
+            b = json.loads(route.request.post_data or '{}')
+            usuario = b.get('email', '').split('@')[0]
+            c = contas.get(usuario)
+            if not c or c['senha'] != b.get('password'):
+                return responder(route, 400, {'error': {'message': 'INVALID_LOGIN_CREDENTIALS'}})
+            responder(route, 200, {'idToken': 'tk-' + c['uid'], 'refreshToken': 'rf', 'localId': c['uid'], 'expiresIn': '3600'})
+
+        def banco(route):
+            url = route.request.url
+            uid = url.split('/usuarios/')[1].split('/')[0]
+            usuario, c = por_uid[uid]
+            if url.endswith('/periodos'):
+                p = c['periodo']
+                fim = {'nullValue': None} if p['fim'] is None else {'timestampValue': p['fim']}
+                return responder(route, 200, {'documents': [{'fields': {'plano': {'stringValue': p['plano']}, 'telas': {'integerValue': str(p['telas'])}, 'inicio': {'timestampValue': '2026-01-01T00:00:00Z'}, 'fim': fim}}]})
+            responder(route, 200, {'fields': {'papel': {'stringValue': c['papel']}, 'usuario': {'stringValue': usuario}}})
+
+        def api(route):
+            self.pedidos_api.append({'auth': route.request.headers.get('authorization'), 'corpo': json.loads(route.request.post_data or '{}')})
+            d = self.pedidos_api[-1]['corpo']
+            responder(route, 200, {'ok': True, 'usuario': d.get('usuario') or '654321', 'senha': '987654', 'periodo': {'plano': d['plano'], 'telas': d['telas'], 'inicio': '2026-12-03T12:00:00Z', 'fim': '2027-01-03T12:00:00Z'}})
+
+        self._ctx.route('**/identitytoolkit.googleapis.com/**', login)
+        self._ctx.route('**/firestore.googleapis.com/**', banco)
+        self._ctx.route('**/api/criar-usuario', api)
+
+    def a_api_recebeu_o_token_do_administrador(self):
+        """Confere que a tela chamou /api/criar-usuario com o token de login do administrador."""
+        if not self.pedidos_api or self.pedidos_api[-1]['auth'] != 'Bearer tk-uid-adm':
+            raise AssertionError(f'A API não recebeu o token do administrador: {self.pedidos_api}')
 
     # ---------- ações ----------
     def abrir_pagina(self, caminho):

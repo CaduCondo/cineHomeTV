@@ -41,6 +41,11 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 - Muitas tentativas erradas: bloqueio temporário com a mensagem "Muitas tentativas. Tente novamente em alguns minutos." (também igual para usuário que não existe).
 - Plano vencido: "Seu plano venceu. Escolha um plano para continuar."
 - Sem internet / servidor fora: "Não consegui conectar. Verifique a internet e tente de novo."
+- Login de verdade pelo **Firebase** (issues #17 e #19): o usuário numérico vira o e-mail interno `usuario@cinehometv.app`. Conta sem cadastro no banco, conta desativada, usuário inexistente ou senha errada dão **a mesma** mensagem. O bloqueio do aparelho (5 erros) vale antes de chamar o Firebase; se o próprio Firebase bloquear, aparece a mesma mensagem de bloqueio.
+- O **papel** (administrador ou cliente) e o **plano** vêm do banco no login, nunca da tela. Plano vencido não deixa entrar.
+- **Criar usuário** e **contratar plano** só pelo servidor: a tela de criar usuário chama a função `/api/criar-usuario` com o token de login, e o servidor confere de novo se é administrador.
+- **Contas de exemplo** (modo de teste) só existem no computador local (`localhost`), ligadas por `?modoLogin=teste`. No site publicado esse pedido é ignorado.
+- Ainda **pendente no login de verdade**: limite de telas ao mesmo tempo (o servidor precisa registrar o aparelho, issue #20) e envio do código de "Esqueci minha senha" (issue #21).
 
 ## 6. Esqueci minha senha
 

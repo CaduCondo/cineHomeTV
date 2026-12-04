@@ -12,6 +12,10 @@ Desligar Ambiente
 Abrir Aparelho Novo
     App.Abrir Contexto
 
+Abrir Aparelho Novo No Login De Verdade
+    App.Abrir Contexto    login_de_verdade=${True}
+    App.Usar Firebase Falso
+
 Fechar Aparelho
     App.Fechar Contexto    ${TEST STATUS}    ${TEST NAME}
 
@@ -316,6 +320,9 @@ Estou na página "${nome}"
 
 Vejo o texto "${texto}"
     App.Ver Texto    ${texto}
+
+A função do servidor recebeu o token do administrador
+    App.A Api Recebeu O Token Do Administrador
 
 Não vejo o texto "${texto}"
     App.Nao Ver Texto    ${texto}

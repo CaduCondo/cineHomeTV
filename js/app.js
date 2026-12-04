@@ -211,7 +211,22 @@
   };
 
   /* ---------- conta (login) ---------- */
-  CL.auth = new window.CLAuth.ServicoAuth({ storage: LS });
+  /**
+   * Qual login usar (js/firebase-config.js decide):
+   *  - 'firebase': contas de verdade (padrão em todo lugar);
+   *  - 'teste': contas de exemplo no navegador. Só no computador local, ligado por ?modoLogin=teste
+   *    (fica lembrado; ?modoLogin=firebase desliga). Os testes automáticos usam esse modo.
+   */
+  (function () {
+    var pedido = new URLSearchParams(location.search).get('modoLogin');
+    if (pedido === 'teste') LS.setItem('cl.modoLogin', 'teste');
+    if (pedido === 'firebase') LS.removeItem('cl.modoLogin');
+    var FC = window.CLFirebaseConfig;
+    CL.modoLogin = FC.modoLogin(location.hostname, LS.getItem('cl.modoLogin'));
+    CL.auth = CL.modoLogin === 'teste'
+      ? new window.CLAuth.ServicoAuth({ storage: LS })
+      : new window.CLAuthFirebase.ServicoAuthFirebase({ storage: LS, config: FC.atual(location.hostname) });
+  })();
   /** Código do aparelho: gerado na instalação (o MAC não pode ser lido por navegador nem pelo Android atual). */
   CL.deviceId = function () {
     var d = CL.get('deviceid');
