@@ -160,6 +160,21 @@
     return '';
   };
 
+  /**
+   * Endereço do player para um filme ou episódio (usado pelo Detalhe e pelo "Próximo episódio" do player).
+   * Devolve '' quando o título não tem vídeo (vitrine de demonstração).
+   */
+  CL.urlDoPlayer = function (tipo, item, ep, temporada) {
+    var url = CL.streamUrl(tipo, item, ep);
+    if (!url) return '';
+    var key = tipo === 'movie' ? 'movie:' + item.id : 'series:' + item.id + ':' + ep.id;
+    var title = tipo === 'movie' ? item.n : item.n + ' · T' + temporada + ' E' + ep.num;
+    var q = { u: url, title: title, p: ep && ep.img ? ep.img : item.p || '', t: tipo, id: item.id, key: key };
+    if (tipo === 'series') { q.s = temporada; q.n = ep.num; q.eid = ep.id; q.pp = item.p || ''; }
+    var pct = CL.progressOf(key);
+    return 'player.html?' + new URLSearchParams(q) + (pct > 0 && pct < 95 ? '&resume=1' : '');
+  };
+
   /* Detalhes (plot, elenco, episódios) — Xtream sob demanda; cache simples */
   CL.fetchInfo = function (type, item) {
     var m = CL.meta();

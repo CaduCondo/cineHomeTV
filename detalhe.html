@@ -38,13 +38,9 @@ function App() {
   var rating = item.r || info.r || null;
 
   function play(ep, seasonKey) {
-    var url = CL.streamUrl(T, item, ep);
+    var url = CL.urlDoPlayer(T, item, ep, seasonKey); // mesmo endereço que o "Próximo episódio" do player monta
     if (!url) return set({ msg: 'Este título é só uma vitrine de demonstração e não tem vídeo. Experimente os títulos da categoria "Cinema livre".' });
-    var key = T === 'movie' ? 'movie:' + item.id : 'series:' + item.id + ':' + ep.id;
-    var title = T === 'movie' ? item.n : item.n + ' · T' + seasonKey + ' E' + ep.num;
-    var q = { u: url, title: title, p: ep && ep.img ? ep.img : item.p || '', t: T, id: item.id, key: key };
-    if (T === 'series') { q.s = seasonKey; q.n = ep.num; q.eid = ep.id; q.pp = item.p || ''; }
-    location.href = 'player.html?' + new URLSearchParams(q) + (CL.progressOf(key) > 0 && CL.progressOf(key) < 95 ? '&resume=1' : '');
+    location.href = url;
   }
   function playMain() {
     if (T === 'movie') return play(null);

@@ -104,6 +104,12 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 
 - Seta ↓ mostra a barra de tempo (atual e total), título e opções; ao avançar mostra **prévia da cena**. Configurações: áudio, legenda (ligar/desligar, idioma, tempo, tamanho Normal/Grande/Pequeno, estilo).
 
+### Próximo episódio (issue #62) — pronto
+- No player de **série**, a barra de cima tem **Próximo episódio ›**: abre o episódio seguinte; no último da temporada, o primeiro da temporada seguinte (temporadas em ordem numérica: 2 antes de 10).
+- Quando faltam **30 s** (padrão; vai poder mudar em Ajustes, #54) aparece a contagem **"Próximo episódio em N s"** com **Assistir agora** (já em foco: OK assiste) e **Cancelar**. Chegando a zero, o próximo começa sozinho. Em episódio muito curto a contagem dura no máximo **1/3** do episódio.
+- **Cancelar:** o episódio atual termina e o player fica nele.
+- **Último episódio da série** e **filme**: sem botão e sem contagem.
+
 ## 15. Avaliação no fim do filme — a fazer (issue #49)
 
 - No fim aparece uma telinha pequena: **"Qual sua nota?"** com 10 estrelas (setas, mouse ou toque; cada estrela sobe e fica amarela). A nota entra na conta da nota do título.

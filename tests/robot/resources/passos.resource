@@ -366,3 +366,34 @@ Percorro a tela e nada passa da largura
 A prévia avisa "${texto}"
     ${a}=    App.Aviso Da Previa
     Should Contain    ${a}    ${texto}    ignore_case=True
+
+# ---------- Player: próximo episódio (issue #62) ----------
+Abro o episódio ${n} da temporada ${t}
+    App.Abrir Episodio    ${t}    ${n}
+
+O player mostra "${trecho}"
+    App.Esperar Titulo Do Player    ${trecho}
+
+Toco em Próximo episódio
+    App.Esperar Botao Proximo
+    App.Mexer O Mouse
+    App.Clicar No Elemento    \#proximo
+
+Pulo o vídeo para faltar ${n} segundos
+    App.Pular Para Faltar    ${n}
+
+O vídeo termina
+    App.Esperar Video Terminar
+
+Não há botão Próximo episódio
+    ${b}=    App.Tem Botao Proximo
+    Should Not Be True    ${b}
+
+Não há contagem do próximo episódio
+    ${c}=    App.Tem Contagem
+    Should Not Be True    ${c}
+
+Abro a primeira série
+    App.Clicar No Elemento    .cl-hub:has-text("Séries")
+    App.Esperar Elementos    .cl-poster
+    App.Clicar No Elemento    .cl-poster    0
