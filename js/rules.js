@@ -366,6 +366,17 @@
     return Object.keys(temporadas || {}).sort(function (a, b) { return Number(a) - Number(b); });
   }
 
+  /** Episódios de uma temporada em ordem de número (lista do atalho Episódios do player, issue #63). */
+  function episodiosDaTemporada(temporadas, s) {
+    return ((temporadas || {})[String(s)] || []).slice().sort(function (a, b) { return (a.num || 0) - (b.num || 0); });
+  }
+
+  /** Recarregar (issue #63): filme/episódio volta do mesmo ponto; canal ao vivo reabre no ao vivo. */
+  function posicaoAoRecarregar(tipo, pos) {
+    if (tipo === 'live' || !(pos > 0)) return 0;
+    return pos;
+  }
+
   /**
    * Episódio seguinte ao `eid` da temporada `s`: o próximo da mesma temporada ou, no último,
    * o primeiro da temporada seguinte. Último episódio da série (ou dados faltando) → null.
@@ -374,15 +385,14 @@
    */
   function proximoEpisodio(temporadas, s, eid) {
     var chaves = ordemDasTemporadas(temporadas);
-    var porNumero = function (a, b) { return (a.num || 0) - (b.num || 0); };
     var t = chaves.indexOf(String(s));
     if (t < 0) return null;
-    var eps = (temporadas[chaves[t]] || []).slice().sort(porNumero);
+    var eps = episodiosDaTemporada(temporadas, chaves[t]);
     var i = eps.findIndex(function (e) { return String(e.id) === String(eid); });
     if (i < 0) return null;
     if (i + 1 < eps.length) return { temporada: chaves[t], ep: eps[i + 1] };
     for (var k = t + 1; k < chaves.length; k++) {
-      var seguinte = (temporadas[chaves[k]] || []).slice().sort(porNumero);
+      var seguinte = episodiosDaTemporada(temporadas, chaves[k]);
       if (seguinte.length) return { temporada: chaves[k], ep: seguinte[0] };
     }
     return null;
@@ -474,8 +484,10 @@
   var API = {
     compararVersoes: compararVersoes, resumoDoUsuario: resumoDoUsuario,
     regimeDeTela: regimeDeTela, fatorDeZoom: fatorDeZoom, itensPorPagina: itensPorPagina,
-    classificarErroDeMidia: classificarErroDeMidia, canalVizinho: canalVizinho, posicaoParaRetomar: posicaoParaRetomar, idDoTrailer: idDoTrailer,
-    CONTAGEM_PROXIMO_S: CONTAGEM_PROXIMO_S, proximoEpisodio: proximoEpisodio, segundosDaContagem: segundosDaContagem,
+    classificarErroDeMidia: classificarErroDeMidia, canalVizinho: canalVizinho, posicaoParaRetomar: posicaoParaRetomar,
+    CONTAGEM_PROXIMO_S: CONTAGEM_PROXIMO_S, proximoEpisodio: proximoEpisodio,
+    ordemDasTemporadas: ordemDasTemporadas, episodiosDaTemporada: episodiosDaTemporada, posicaoAoRecarregar: posicaoAoRecarregar, segundosDaContagem: segundosDaContagem,
+    idDoTrailer: idDoTrailer, // trailer (issue #65)
     PLANOS: PLANOS, TELAS_MIN: TELAS_MIN, TELAS_MAX: TELAS_MAX, JANELA_ONLINE_MS: JANELA_ONLINE_MS, MENSAGENS: MENSAGENS,
     planosDisponiveis: planosDisponiveis, adicionarMeses: adicionarMeses, novoPeriodo: novoPeriodo, planoAtivo: planoAtivo,
     telasPermitidas: telasPermitidas, gerarSenha: gerarSenha, gerarUsuarioAutomatico: gerarUsuarioAutomatico,
