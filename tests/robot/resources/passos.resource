@@ -418,6 +418,42 @@ Abro a primeira série
     App.Esperar Elementos    .cl-poster
     App.Clicar No Elemento    .cl-poster    0
 
+# ---------- Teclado na tela (issue #64) ----------
+O foco entra no campo de busca
+    App.Focar Campo De Busca
+
+Toco no campo de busca
+    App.Tocar Campo De Busca
+
+O teclado na tela está aberto
+    ${a}=    App.Teclado Aberto
+    Should Be True    ${a}
+
+O teclado na tela está fechado
+    ${a}=    App.Teclado Aberto
+    Should Not Be True    ${a}
+
+A tecla em foco é "${rotulo}"
+    ${t}=    App.Texto Em Foco
+    Should Be Equal    ${t}    ${rotulo}
+
+Digito no teclado da tela as teclas ${teclas}
+    @{lista}=    Split String    ${teclas}    ,
+    FOR    ${t}    IN    @{lista}
+        App.Tocar Tecla    ${t.strip()}
+    END
+
+Toco na tecla "${rotulo}"
+    App.Tocar Tecla    ${rotulo}
+
+O campo de busca mostra "${texto}"
+    ${v}=    App.Valor Do Campo    0
+    Should Be Equal    ${v}    ${texto}
+
+O campo de busca está vazio
+    ${v}=    App.Valor Do Campo    0
+    Should Be Equal    ${v}    ${EMPTY}
+
 # ---------- Player: Episódios e Recarregar (issue #63) ----------
 Toco em Episódios na barra do player
     App.Clicar Na Barra Do Player    episodios
