@@ -197,7 +197,13 @@ class AppLib:
         self.page.get_by_role('button', name=texto, exact=True).first.click()
 
     def digitar(self, texto):
-        """Digita números como no teclado do computador/controle."""
+        """Digita números como no teclado do computador/controle.
+        Na tela Entrar, espera o teclado numérico estar pronto: digitar antes de a tela escutar o teclado
+        perdia os números e o login não acontecia (teste instável, issue #73)."""
+        if '/entrar.html' in self.page.url:
+            self.page.wait_for_selector('.cl-digits__caret', timeout=15000)
+            self.page.wait_for_load_state('load')
+            self.page.wait_for_timeout(150)
         self.page.keyboard.type(texto, delay=20)
 
     def pressionar(self, tecla):
