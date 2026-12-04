@@ -342,6 +342,50 @@
     return lista[(i + direcao + lista.length) % lista.length];
   }
 
+  /* ---------- Próximo episódio (issue #62) ---------- */
+
+  var CONTAGEM_PROXIMO_S = 30; // padrão; o tempo vai poder ser mudado em Ajustes (issue #54)
+
+  /** Chaves das temporadas em ordem NUMÉRICA ("2" antes de "10"). */
+  function ordemDasTemporadas(temporadas) {
+    return Object.keys(temporadas || {}).sort(function (a, b) { return Number(a) - Number(b); });
+  }
+
+  /**
+   * Episódio seguinte ao `eid` da temporada `s`: o próximo da mesma temporada ou, no último,
+   * o primeiro da temporada seguinte. Último episódio da série (ou dados faltando) → null.
+   * temporadas: { "1": [{ id, num, ... }], "2": [...] } (como vem de CL.fetchInfo).
+   * Devolve { temporada, ep }.
+   */
+  function proximoEpisodio(temporadas, s, eid) {
+    var chaves = ordemDasTemporadas(temporadas);
+    var porNumero = function (a, b) { return (a.num || 0) - (b.num || 0); };
+    var t = chaves.indexOf(String(s));
+    if (t < 0) return null;
+    var eps = (temporadas[chaves[t]] || []).slice().sort(porNumero);
+    var i = eps.findIndex(function (e) { return String(e.id) === String(eid); });
+    if (i < 0) return null;
+    if (i + 1 < eps.length) return { temporada: chaves[t], ep: eps[i + 1] };
+    for (var k = t + 1; k < chaves.length; k++) {
+      var seguinte = (temporadas[chaves[k]] || []).slice().sort(porNumero);
+      if (seguinte.length) return { temporada: chaves[k], ep: seguinte[0] };
+    }
+    return null;
+  }
+
+  /**
+   * Segundos mostrados na contagem para o próximo episódio, ou null quando ela não deve aparecer.
+   * Aparece quando falta `segundos` (padrão 30) ou menos. Em episódio muito curto, a janela é no
+   * máximo um terço da duração, para a contagem não aparecer logo no começo.
+   */
+  function segundosDaContagem(pos, dur, segundos) {
+    if (!(dur > 0)) return null;
+    var janela = Math.min(segundos, Math.floor(dur / 3));
+    var falta = Math.max(0, dur - pos);
+    if (falta > janela) return null;
+    return Math.ceil(falta);
+  }
+
   /** Posição (s) para retomar um vídeo: só se passou de 2 s e não está nos últimos 10 s. */
   function posicaoParaRetomar(h) {
     if (!h || !h.dur || h.pos <= 2 || h.pos >= h.dur - 10) return 0;
@@ -416,6 +460,7 @@
     compararVersoes: compararVersoes, resumoDoUsuario: resumoDoUsuario,
     regimeDeTela: regimeDeTela, fatorDeZoom: fatorDeZoom, itensPorPagina: itensPorPagina,
     classificarErroDeMidia: classificarErroDeMidia, canalVizinho: canalVizinho, posicaoParaRetomar: posicaoParaRetomar,
+    CONTAGEM_PROXIMO_S: CONTAGEM_PROXIMO_S, proximoEpisodio: proximoEpisodio, segundosDaContagem: segundosDaContagem,
     PLANOS: PLANOS, TELAS_MIN: TELAS_MIN, TELAS_MAX: TELAS_MAX, JANELA_ONLINE_MS: JANELA_ONLINE_MS, MENSAGENS: MENSAGENS,
     planosDisponiveis: planosDisponiveis, adicionarMeses: adicionarMeses, novoPeriodo: novoPeriodo, planoAtivo: planoAtivo,
     telasPermitidas: telasPermitidas, gerarSenha: gerarSenha, gerarUsuarioAutomatico: gerarUsuarioAutomatico,

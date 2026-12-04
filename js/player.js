@@ -38,8 +38,10 @@
       document.title = this.titulo + ' · CineHomeTV';
       document.getElementById('back').onclick = function () { self.voltar(); };
       if (this.tipo === 'live') this._prepararTroca();
+      if (this.tipo === 'series') this._prepararProximo();
       this.v.addEventListener('loadedmetadata', function () { self._retomar(); });
-      this.v.addEventListener('timeupdate', function () { var n = Date.now(); if (n - self.ultimoSalvo > 5000) { self.ultimoSalvo = n; self._salvar(); } });
+      this.v.addEventListener('timeupdate', function () { var n = Date.now(); if (n - self.ultimoSalvo > 5000) { self.ultimoSalvo = n; self._salvar(); } self._contagem(); });
+      this.v.addEventListener('ended', function () { if (self.proximo && !self.cancelado) self.irParaProximo(); });
       this.v.addEventListener('pause', function () { self._salvar(); });
       window.addEventListener('pagehide', function () { self._salvar(); });
       this._teclas(); this._despertar();
@@ -103,6 +105,66 @@
       if (!prox) return;
       var u = CL.streamUrl('live', prox);
       location.replace('player.html?' + new URLSearchParams({ u: u, title: prox.n, p: prox.p || '', t: 'live', id: prox.id, key: 'live:' + prox.id }));
+    }
+
+    /* ---------- Próximo episódio (issue #62) ----------
+       Série: descobre o episódio seguinte (mesma temporada ou a próxima). Se existir, a barra ganha o
+       botão "Próximo episódio" e, perto do fim, aparece a contagem com "Assistir agora" e "Cancelar".
+       Último episódio da série ou filme: nada disso aparece. As regras ficam em js/rules.js. */
+    _prepararProximo() {
+      var self = this;
+      this.proximo = null; this.cancelado = false; this.caixa = null;
+      this.segundos = Number(CL.prefGet('contagemProximo', R.CONTAGEM_PROXIMO_S)) || R.CONTAGEM_PROXIMO_S;
+      CL.loadKind('series').then(function (todas) {
+        var item = todas.filter(function (x) { return x.id === self.q.get('id'); })[0];
+        if (!item) return null;
+        if (item.eps) return { item: item, eps: item.eps };
+        return CL.fetchInfo('series', item).then(function (info) { return { item: item, eps: info && info.eps }; });
+      }).then(function (r) {
+        var p = r && R.proximoEpisodio(r.eps, self.q.get('s'), self.q.get('eid'));
+        if (!p || !CL.urlDoPlayer('series', r.item, p.ep, p.temporada)) return;
+        self.proximo = { item: r.item, ep: p.ep, temporada: p.temporada };
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'cl-btn'; b.id = 'proximo'; b.textContent = 'Próximo episódio ›';
+        b.title = 'T' + p.temporada + ' E' + p.ep.num + (p.ep.title ? ' · ' + p.ep.title : '');
+        b.onclick = function () { self.irParaProximo(); };
+        self.ov.insertBefore(b, document.getElementById('dica'));
+      }).catch(function (e) {
+        // Sem os episódios não há "próximo"; o vídeo atual continua. Registrado para não sumir em silêncio.
+        console.warn('Próximo episódio indisponível:', e);
+      });
+    }
+
+    irParaProximo() {
+      if (!this.proximo) return;
+      this._salvar();
+      location.replace(CL.urlDoPlayer('series', this.proximo.item, this.proximo.ep, this.proximo.temporada));
+    }
+
+    /** Mostra/atualiza/esconde a contagem a cada passo do vídeo. */
+    _contagem() {
+      if (!this.proximo) return;
+      var n = this.cancelado ? null : R.segundosDaContagem(this.v.currentTime, this.v.duration, this.segundos);
+      if (n == null) { if (this.caixa) { this.caixa.remove(); this.caixa = null; } return; }
+      if (!this.caixa) this._criarCaixa();
+      this.caixa.querySelector('.contagem__texto').textContent = 'Próximo episódio em ' + n + ' s';
+    }
+
+    _criarCaixa() {
+      var self = this, c = document.createElement('div');
+      c.className = 'contagem'; c.setAttribute('role', 'status');
+      c.innerHTML = '<div class="contagem__texto"></div><div class="contagem__titulo"></div><div class="btns"></div>';
+      c.querySelector('.contagem__titulo').textContent = 'T' + this.proximo.temporada + ' E' + this.proximo.ep.num + (this.proximo.ep.title ? ' · ' + this.proximo.ep.title : '');
+      var agora = document.createElement('button'), cancelar = document.createElement('button');
+      agora.type = cancelar.type = 'button';
+      agora.className = 'cl-btn cl-btn--primary'; agora.textContent = 'Assistir agora';
+      cancelar.className = 'cl-btn'; cancelar.textContent = 'Cancelar';
+      agora.onclick = function () { self.irParaProximo(); };
+      cancelar.onclick = function () { self.cancelado = true; self._contagem(); self.v.focus(); };
+      c.querySelector('.btns').append(agora, cancelar);
+      document.body.appendChild(c);
+      this.caixa = c;
+      agora.focus(); // controle remoto: OK já assiste; seta para o lado chega no Cancelar
     }
 
     voltar() { history.length > 1 ? history.back() : (location.href = 'home.html'); }
