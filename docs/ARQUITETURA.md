@@ -26,7 +26,7 @@
 ## Código (hoje)
 
 - **Páginas** (`*.html`) + React local; `js/bundle.js` (componentes), `js/app.js` (núcleo, `window.CL`), `js/catalog.js` (leitura de listas, testável no Node), `js/listing.js`, `js/demo.js`, `servidor.py` (proxy local).
-- **Alvo de organização (orientado a objeto, reuso, comentado):** `js/rules.js` (regras de negócio puras: planos, telas, senhas, bloqueio — **sem** navegador, testadas no Node) · `js/auth.js` (serviço de login, hoje com dados de teste; troca para Firebase sem mexer nas telas) · `js/services/*` (acesso ao banco).
+- **Alvo de organização (orientado a objeto, reuso, comentado):** `js/rules.js` (regras de negócio puras: planos, telas, senhas, bloqueio — **sem** navegador, testadas no Node) · `js/auth.js` (login de TESTE, contas de exemplo no navegador) e `js/auth-firebase.js` (login de verdade pelo Firebase, pelos endereços REST, sem o pacote pesado); os dois têm os mesmos métodos e `js/app.js` escolhe qual usar (`CLFirebaseConfig.modoLogin`) · `js/services/*` (acesso ao banco).
 - **Testes:** `tests/unit` (regras), `tests/robot` (BDD com **Page Objects**), `tests/security` (RLS/API/ZAP), `tests/load` (k6).
 
 ## Decisões em aberto
@@ -36,3 +36,4 @@ Ver issues `area:infra` (hospedagem na Vercel, Pix).
 ## Funções seguras na Vercel (pasta `api/`)
 - `api/criar-usuario.js` (lógica em `lib/criarUsuario.js`): só o administrador (confere o token de login e o papel no banco). Cria a conta no Firebase Auth (`usuario@cinehometv.app`), grava o plano e devolve usuário e senha **uma vez**. Testada nos emuladores (`npm run test:api`).
 - A chave de serviço do Firebase fica só na variável `FIREBASE_SERVICE_ACCOUNT` da Vercel. Nunca no repositório.
+- A tela **Criar usuário** chama essa função pelo `js/auth-firebase.js` (mesmo endereço do site). No `servidor.py` local ela não existe: a tela mostra um aviso claro.
