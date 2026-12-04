@@ -335,3 +335,44 @@ test('trailer: sem trailer (vazio, lixo ou outro site) → sem botão', () => {
   assert.equal(R.idDoTrailer('https://exemplo.com/watch?v=dQw4w9WgXcQ'), '');
   assert.equal(R.idDoTrailer('"><script>'), '');
 });
+
+/* ---------- Player: Próximo episódio e contagem automática (issue #62) — escritos ANTES do código ---------- */
+const temporadas = { '2': [{ id: 'b1', num: 1 }, { id: 'b2', num: 2 }], '1': [{ id: 'a2', num: 2 }, { id: 'a1', num: 1 }], '10': [{ id: 'z1', num: 1 }] };
+
+test('próximo episódio: o seguinte da mesma temporada (mesmo se a lista vier fora de ordem)', () => {
+  const p = R.proximoEpisodio(temporadas, '1', 'a1');
+  assert.equal(p.temporada, '1');
+  assert.equal(p.ep.id, 'a2');
+});
+
+test('próximo episódio: no último da temporada passa para a próxima (2 vem antes de 10)', () => {
+  assert.deepEqual([R.proximoEpisodio(temporadas, '1', 'a2').ep.id, R.proximoEpisodio(temporadas, '2', 'b2').ep.id], ['b1', 'z1']);
+});
+
+test('próximo episódio: no último episódio da série não há próximo', () => {
+  assert.equal(R.proximoEpisodio(temporadas, '10', 'z1'), null);
+  assert.equal(R.proximoEpisodio(temporadas, '1', 'nao-existe'), null);
+  assert.equal(R.proximoEpisodio(null, '1', 'a1'), null);
+});
+
+test('contagem: padrão de 30 s', () => {
+  assert.equal(R.CONTAGEM_PROXIMO_S, 30);
+});
+
+test('contagem: aparece só quando faltam 30 s ou menos, com os segundos que faltam', () => {
+  assert.equal(R.segundosDaContagem(100, 1200, 30), null);
+  assert.equal(R.segundosDaContagem(1169, 1200, 30), null);
+  assert.equal(R.segundosDaContagem(1170, 1200, 30), 30);
+  assert.equal(R.segundosDaContagem(1189.2, 1200, 30), 11);
+  assert.equal(R.segundosDaContagem(1200, 1200, 30), 0);
+});
+
+test('contagem: episódio curto usa no máximo um terço da duração (não aparece logo no começo)', () => {
+  assert.equal(R.segundosDaContagem(5, 30, 30), null);
+  assert.equal(R.segundosDaContagem(21, 30, 30), 9);
+});
+
+test('contagem: sem duração (ainda carregando) não aparece', () => {
+  assert.equal(R.segundosDaContagem(0, 0, 30), null);
+  assert.equal(R.segundosDaContagem(10, NaN, 30), null);
+});

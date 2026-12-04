@@ -402,6 +402,39 @@ class AppLib:
         """Os dados do título (sinopse, trailer) chegam do provedor um pouco depois da tela abrir."""
         self.page.wait_for_timeout(2000)
 
+    # ---------- Próximo episódio (issue #62) ----------
+    def abrir_episodio(self, temporada, numero):
+        """No detalhe da série, abre o episódio N da temporada T (o carrossel pode esconder o card; o clique vai direto nele)."""
+        self.page.locator('.cl-season', has_text=f'Temporada {int(temporada):02d}').first.click()
+        self.page.wait_for_selector('.cl-ep')
+        self.page.locator('.cl-ep').nth(int(numero) - 1).evaluate('e => e.click()')
+        self.esperar_pagina('player.html')
+
+    def titulo_do_player(self):
+        return self.page.locator('#ttl').inner_text().strip()
+
+    def esperar_titulo_do_player(self, trecho, tempo_ms=30000):
+        self.page.wait_for_function("(t) => (document.getElementById('ttl') || {}).textContent.includes(t)", arg=trecho, timeout=int(tempo_ms))
+
+    def pular_para_faltar(self, segundos):
+        """Leva o vídeo para perto do fim (faltando N segundos), como se a pessoa tivesse assistido até ali."""
+        self.page.wait_for_function("() => { const v = document.querySelector('video'); return v && v.duration > 0; }", timeout=20000)
+        self.page.evaluate("(n) => { const v = document.querySelector('video'); v.currentTime = Math.max(0, v.duration - n); v.play(); }", float(segundos))
+
+    def esperar_video_terminar(self, tempo_ms=30000):
+        self.page.wait_for_function("() => document.querySelector('video').ended", timeout=int(tempo_ms))
+        self.page.wait_for_timeout(1500)  # dá tempo de um eventual pulo indevido acontecer (e o teste pegar)
+
+    def esperar_botao_proximo(self):
+        self.page.wait_for_selector('#proximo', state='attached', timeout=20000)
+
+    def tem_botao_proximo(self):
+        self.page.wait_for_timeout(2000)  # os episódios carregam em segundo plano; espera antes de dizer que não há
+        return self.page.locator('#proximo').count() > 0
+
+    def tem_contagem(self):
+        return self.page.locator('.contagem').count() > 0
+
     # ---------- voltar para a lista no mesmo lugar ----------
     def rolar_para(self, y):
         self.page.evaluate("(y) => window.scrollTo(0, y)", int(y))

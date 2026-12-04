@@ -85,6 +85,11 @@ body.player { background: #000; }
 .player .overlay.fade { opacity: 0; pointer-events: none; }
 .player .status { position: fixed; inset: auto 0 40% 0; text-align: center; z-index: 4; }
 .player .status .msg { display: inline-block; max-width: 640px; }
+/* contagem para o próximo episódio (issue #62): cartão no canto de baixo, acima dos controles do vídeo */
+.player .contagem { position: fixed; right: 24px; bottom: 72px; z-index: 6; max-width: min(420px, calc(100vw - 48px)); padding: 16px 20px; border-radius: var(--radius-md); background: var(--surface-200); border: 1px solid var(--line-strong); color: var(--ink); display: flex; flex-direction: column; gap: 6px; }
+.player .contagem__texto { font: 600 20px/26px var(--font-sans); }
+.player .contagem__titulo { color: var(--ink-muted); font: 500 16px/22px var(--font-sans); overflow-wrap: anywhere; }
+.player .contagem .btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
 
 /* jogos do dia (exemplo) */
 .match { flex: none; width: 300px; display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: var(--radius-md); border: 2px solid var(--line-strong); background: var(--surface-200); color: var(--ink); text-align: left; font-family: var(--font-sans); cursor: pointer; }
