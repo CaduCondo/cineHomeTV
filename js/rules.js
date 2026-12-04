@@ -342,6 +342,21 @@
     return lista[(i + direcao + lista.length) % lista.length];
   }
 
+  /* ---------- Trailer (issue #65) ---------- */
+
+  /**
+   * Código do vídeo do YouTube (11 letras/números/-/_) a partir do que a lista traz: o código puro
+   * ou um link do YouTube (watch?v=, youtu.be/, embed/). Qualquer outra coisa → '' (sem botão).
+   * Só aceita o formato exato: o código vai para o endereço do vídeo, então nada estranho passa.
+   */
+  function idDoTrailer(valor) {
+    var v = String(valor == null ? '' : valor).trim();
+    var ID = /^[A-Za-z0-9_-]{11}$/;
+    if (ID.test(v)) return v;
+    var m = v.match(/^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&#].*)?$/);
+    return m ? m[1] : '';
+  }
+
   /* ---------- Próximo episódio (issue #62) ---------- */
 
   var CONTAGEM_PROXIMO_S = 30; // padrão; o tempo vai poder ser mudado em Ajustes (issue #54)
@@ -472,6 +487,7 @@
     classificarErroDeMidia: classificarErroDeMidia, canalVizinho: canalVizinho, posicaoParaRetomar: posicaoParaRetomar,
     CONTAGEM_PROXIMO_S: CONTAGEM_PROXIMO_S, proximoEpisodio: proximoEpisodio,
     ordemDasTemporadas: ordemDasTemporadas, episodiosDaTemporada: episodiosDaTemporada, posicaoAoRecarregar: posicaoAoRecarregar, segundosDaContagem: segundosDaContagem,
+    idDoTrailer: idDoTrailer, // trailer (issue #65)
     PLANOS: PLANOS, TELAS_MIN: TELAS_MIN, TELAS_MAX: TELAS_MAX, JANELA_ONLINE_MS: JANELA_ONLINE_MS, MENSAGENS: MENSAGENS,
     planosDisponiveis: planosDisponiveis, adicionarMeses: adicionarMeses, novoPeriodo: novoPeriodo, planoAtivo: planoAtivo,
     telasPermitidas: telasPermitidas, gerarSenha: gerarSenha, gerarUsuarioAutomatico: gerarUsuarioAutomatico,

@@ -320,6 +320,22 @@ test('dataHoraBR: mostra data e hora (Degustação dura 2 horas)', () => {
   assert.match(R.dataHoraBR(new Date(2026, 10, 29, 9, 5)), /^29\/11\/2026 às 09:05$/);
 });
 
+/* ---------- Detalhe: Assistir trailer (issue #65) — escritos ANTES do código ---------- */
+test('trailer: aceita o código do YouTube ou um link do YouTube', () => {
+  assert.equal(R.idDoTrailer('dQw4w9WgXcQ'), 'dQw4w9WgXcQ');
+  assert.equal(R.idDoTrailer(' https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10 '), 'dQw4w9WgXcQ');
+  assert.equal(R.idDoTrailer('https://youtu.be/dQw4w9WgXcQ'), 'dQw4w9WgXcQ');
+  assert.equal(R.idDoTrailer('https://www.youtube.com/embed/dQw4w9WgXcQ'), 'dQw4w9WgXcQ');
+});
+
+test('trailer: sem trailer (vazio, lixo ou outro site) → sem botão', () => {
+  assert.equal(R.idDoTrailer(''), '');
+  assert.equal(R.idDoTrailer(null), '');
+  assert.equal(R.idDoTrailer('abc'), '');
+  assert.equal(R.idDoTrailer('https://exemplo.com/watch?v=dQw4w9WgXcQ'), '');
+  assert.equal(R.idDoTrailer('"><script>'), '');
+});
+
 /* ---------- Player: Próximo episódio e contagem automática (issue #62) — escritos ANTES do código ---------- */
 const temporadas = { '2': [{ id: 'b1', num: 1 }, { id: 'b2', num: 2 }], '1': [{ id: 'a2', num: 2 }, { id: 'a1', num: 1 }], '10': [{ id: 'z1', num: 1 }] };
 

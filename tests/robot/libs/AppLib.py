@@ -197,7 +197,13 @@ class AppLib:
         self.page.get_by_role('button', name=texto, exact=True).first.click()
 
     def digitar(self, texto):
-        """Digita números como no teclado do computador/controle."""
+        """Digita números como no teclado do computador/controle.
+        Na tela Entrar, espera o teclado numérico estar pronto: digitar antes de a tela escutar o teclado
+        perdia os números e o login não acontecia (teste instável, issue #73)."""
+        if '/entrar.html' in self.page.url:
+            self.page.wait_for_selector('.cl-digits__caret', timeout=15000)
+            self.page.wait_for_load_state('load')
+            self.page.wait_for_timeout(150)
         self.page.keyboard.type(texto, delay=20)
 
     def pressionar(self, tecla):
@@ -388,6 +394,19 @@ class AppLib:
         self.esperar_pagina('player.html')
         self.esperar_video_tocando(1)
         self.page.wait_for_timeout(300)
+
+    # ---------- Assistir trailer (issue #65) ----------
+    def endereco_do_trailer(self):
+        self.page.wait_for_selector('iframe#trailer', state='attached', timeout=15000)
+        return self.page.locator('iframe#trailer').get_attribute('src')
+
+    def largura_do_trailer(self):
+        """Percentual da largura da tela que o trailer ocupa (tela cheia = 100%)."""
+        return self.page.evaluate("() => document.querySelector('iframe#trailer').getBoundingClientRect().width / window.innerWidth * 100")
+
+    def esperar_um_instante(self):
+        """Os dados do título (sinopse, trailer) chegam do provedor um pouco depois da tela abrir."""
+        self.page.wait_for_timeout(2000)
 
     # ---------- Próximo episódio (issue #62) ----------
     def abrir_episodio(self, temporada, numero):

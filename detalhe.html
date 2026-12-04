@@ -69,6 +69,7 @@ function App() {
         st.msg && h('div', { className: 'msg', role: 'status', style: { marginBottom: 12 } }, st.msg),
         h('div', { className: 'btns' },
           h(C.ActionButton, { variant: 'primary', icon: 'play', onClick: playMain }, T === 'movie' ? (CL.progressOf('movie:' + item.id) > 0 ? 'Continuar' : 'Assistir') : 'Assistir'),
+          info.trailer && h(C.ActionButton, { icon: 'film', onClick: function () { location.href = 'trailer.html?' + new URLSearchParams({ v: info.trailer, title: item.n }); } }, 'Assistir trailer'),
           h(C.ActionButton, { icon: 'heart', onClick: function () { set({ fav: CL.toggleFav(T, item.id) }); } }, st.fav ? 'Nos favoritos' : 'Favorito'),
           h(C.ActionButton, { icon: 'back', onClick: function () { history.length > 1 ? history.back() : (location.href = T === 'movie' ? 'filmes.html' : 'series.html'); } }, T === 'movie' ? 'Filmes' : 'Séries'),
           h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início'),
