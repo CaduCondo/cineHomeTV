@@ -85,6 +85,7 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 - **Buscar:** só filtra a partir da **3ª letra** e procura em **qualquer parte do nome**, sem ligar para acento ou maiúscula ("amo" acha "Amor te amo", "amorzinho", "eu falei amor").
 - **Menu, nesta ordem, cada botão com a contagem "(N)":** Continuar assistindo · Favoritos · Adicionados recentemente (os últimos 100) · Todos · ano atual (até 100) · ano anterior (até 100) · gêneros em ordem alfabética · streamings em ordem alfabética (AMC+, Apple TV+, Disney+, Netflix...). Botão sem título dentro não aparece.
 - Um título com mais de um gênero aparece em todos (depende da base de catálogo, issue #7; a lista do provedor traz uma categoria só).
+- **Teclado na tela (issue #64):** na TV, o foco no campo **Buscar** abre um teclado com letras em ordem alfabética (a–z e ç), **123** (números e símbolos), **áã** (acentos), **⇧ Aa** (maiúsculas), Espaço, Apagar, Limpar, **‹ Voltar** (fecha e o texto fica; Esc faz o mesmo) e **Avançar ›** (vai para os resultados). ↓ no campo leva à tecla "a". No celular e no tablet vale o teclado do próprio aparelho.
 - **Continuar assistindo** mostra do **mais recente para o mais antigo** (não em A–Z), até a pessoa escolher outra ordem no combo.
 
 ### TV ao Vivo: prévia e Canais vistos recentemente (issue #61) — pronto

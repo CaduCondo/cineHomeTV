@@ -83,6 +83,8 @@
     var sentinel = React.useRef(null);
     var regime = C.useRegime();
     var menuAberto = React.useState(false), aberto = menuAberto[0], setAberto = menuAberto[1];
+    var tk = React.useState(false), teclado = tk[0], setTeclado = tk[1];
+    var buscaRef = React.useRef(null), semReabrir = React.useRef(false);
     var pv = React.useState(null), canalPrevia = pv[0], setCanalPrevia = pv[1];
     var esperaPrevia = React.useRef(0);
     React.useEffect(function () { return function () { clearTimeout(esperaPrevia.current); }; }, []);
@@ -143,7 +145,28 @@
           h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início'))),
       h('div', { className: 'list' + (KIND === 'live' ? ' list--previa' : '') },
         h('div', { className: 'list__side' },
-          h(C.Field, { label: 'Buscar', value: st.q, placeholder: 'Digite 3 letras ou mais…', onChange: function (v) { set({ q: v, limit: PAGE }); }, hint: tocouPouco ? 'Digite pelo menos 3 letras para filtrar.' : undefined }),
+          // Busca. Na TV, o foco no campo abre o teclado na tela (issue #64); celular/tablet usam o teclado do aparelho.
+          h('div', {
+            ref: buscaRef,
+            // ↓ no campo com o teclado aberto vai para a 1ª tecla ("a"), não para a tecla que estiver mais perto do meio
+            onKeyDown: function (ev) {
+              if (!teclado || ev.key !== 'ArrowDown' || ev.target.tagName !== 'INPUT') return;
+              var k = buscaRef.current.querySelector('.cl-kb__key');
+              if (k) { ev.preventDefault(); ev.stopPropagation(); k.focus(); }
+            },
+            onFocus: function (ev) {
+              if (ev.target.tagName !== 'INPUT' || !window.CLRules.usaTecladoNaTela(regime)) return;
+              if (semReabrir.current) { semReabrir.current = false; return; } // acabou de fechar: não reabre
+              setTeclado(true);
+            }
+          },
+            h(C.Field, { label: 'Buscar', value: st.q, placeholder: 'Digite 3 letras ou mais…', onChange: function (v) { set({ q: v, limit: PAGE }); }, hint: tocouPouco ? 'Digite pelo menos 3 letras para filtrar.' : undefined }),
+            teclado && h(C.TextKeyboard, {
+              value: st.q,
+              onChange: function (v) { set({ q: v, limit: PAGE }); },
+              onClose: function () { setTeclado(false); semReabrir.current = true; var i = buscaRef.current.querySelector('input'); if (i) i.focus(); },
+              onDone: function () { setTeclado(false); setTimeout(function () { var p = document.querySelector('.grid5 .cl-poster'); if (p) p.focus(); else { semReabrir.current = true; buscaRef.current.querySelector('input').focus(); } }, 0); }
+            })),
           regime !== 'tv' && h(C.ActionButton, { icon: 'film', onClick: function () { setAberto(!aberto); } }, 'Categorias · ' + curto),
           regime === 'tv' || aberto
             ? h(C.CategoryMenu, {

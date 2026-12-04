@@ -386,6 +386,27 @@
     return Math.ceil(falta);
   }
 
+  /* ---------- Teclado na tela (issue #64) ----------
+     Para escrever com o controle remoto. Letras em ordem alfabética (mais fácil de achar com as setas
+     do que o QWERTY), 6 por linha. As teclas especiais (Espaço, Apagar, Limpar, modos) são palavras. */
+  var TECLADO = {
+    abc: [['a', 'b', 'c', 'd', 'e', 'f'], ['g', 'h', 'i', 'j', 'k', 'l'], ['m', 'n', 'o', 'p', 'q', 'r'], ['s', 't', 'u', 'v', 'w', 'x'], ['y', 'z', 'ç', '-', "'", '.']],
+    num: [['1', '2', '3', '4', '5', '6'], ['7', '8', '9', '0', '@', '#'], ['&', '!', '?', ',', ':', '/'], ['(', ')', '+', '_', '"', '*']],
+    acentos: [['á', 'à', 'â', 'ã', 'é', 'ê'], ['í', 'ó', 'ô', 'õ', 'ú', 'ü'], ['ç', 'ñ', '-', "'", '.', ',']]
+  };
+
+  /** Texto depois de apertar `tecla`: letra/símbolo entra no fim; espaco, apagar e limpar fazem o que dizem. */
+  function aplicarTecla(texto, tecla, maiusculas) {
+    var t = String(texto || '');
+    if (tecla === 'espaco') return t + ' ';
+    if (tecla === 'apagar') return Array.from(t).slice(0, -1).join(''); // Array.from: não corta acento ao meio
+    if (tecla === 'limpar') return '';
+    return t + (maiusculas ? String(tecla).toLocaleUpperCase('pt-BR') : String(tecla));
+  }
+
+  /** O teclado na tela só aparece na TV; celular e tablet têm o teclado do próprio aparelho. */
+  function usaTecladoNaTela(regime) { return regime === 'tv'; }
+
   /** Posição (s) para retomar um vídeo: só se passou de 2 s e não está nos últimos 10 s. */
   function posicaoParaRetomar(h) {
     if (!h || !h.dur || h.pos <= 2 || h.pos >= h.dur - 10) return 0;
@@ -460,6 +481,7 @@
     compararVersoes: compararVersoes, resumoDoUsuario: resumoDoUsuario,
     regimeDeTela: regimeDeTela, fatorDeZoom: fatorDeZoom, itensPorPagina: itensPorPagina,
     classificarErroDeMidia: classificarErroDeMidia, canalVizinho: canalVizinho, posicaoParaRetomar: posicaoParaRetomar,
+    TECLADO: TECLADO, aplicarTecla: aplicarTecla, usaTecladoNaTela: usaTecladoNaTela,
     CONTAGEM_PROXIMO_S: CONTAGEM_PROXIMO_S, proximoEpisodio: proximoEpisodio, segundosDaContagem: segundosDaContagem,
     PLANOS: PLANOS, TELAS_MIN: TELAS_MIN, TELAS_MAX: TELAS_MAX, JANELA_ONLINE_MS: JANELA_ONLINE_MS, MENSAGENS: MENSAGENS,
     planosDisponiveis: planosDisponiveis, adicionarMeses: adicionarMeses, novoPeriodo: novoPeriodo, planoAtivo: planoAtivo,

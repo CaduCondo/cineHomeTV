@@ -360,3 +360,34 @@ test('contagem: sem duração (ainda carregando) não aparece', () => {
   assert.equal(R.segundosDaContagem(0, 0, 30), null);
   assert.equal(R.segundosDaContagem(10, NaN, 30), null);
 });
+
+/* ---------- Teclado na tela (issue #64) — escritos ANTES do código ---------- */
+test('teclado: três modos (letras, números/símbolos, acentos) com letras de a a z e ç', () => {
+  const letras = R.TECLADO.abc.flat();
+  'abcdefghijklmnopqrstuvwxyzç'.split('').forEach((l) => assert.ok(letras.includes(l), 'falta ' + l));
+  const num = R.TECLADO.num.flat();
+  '0123456789'.split('').forEach((n) => assert.ok(num.includes(n), 'falta ' + n));
+  const ac = R.TECLADO.acentos.flat();
+  ['á', 'à', 'â', 'ã', 'é', 'ê', 'í', 'ó', 'ô', 'õ', 'ú', 'ç'].forEach((a) => assert.ok(ac.includes(a), 'falta ' + a));
+});
+
+test('teclado: digitar "ação" letra por letra (com acento e cedilha)', () => {
+  let t = '';
+  ['a', 'ç', 'ã', 'o'].forEach((k) => { t = R.aplicarTecla(t, k, false); });
+  assert.equal(t, 'ação');
+});
+
+test('teclado: maiúsculas, Espaço, Apagar e Limpar', () => {
+  assert.equal(R.aplicarTecla('', 'a', true), 'A');
+  assert.equal(R.aplicarTecla('', 'ç', true), 'Ç');
+  assert.equal(R.aplicarTecla('casa', 'espaco', false), 'casa ');
+  assert.equal(R.aplicarTecla('ação', 'apagar', false), 'açã');
+  assert.equal(R.aplicarTecla('', 'apagar', false), '');
+  assert.equal(R.aplicarTecla('ação', 'limpar', false), '');
+});
+
+test('teclado: só aparece na TV (celular e tablet usam o teclado do aparelho)', () => {
+  assert.equal(R.usaTecladoNaTela('tv'), true);
+  assert.equal(R.usaTecladoNaTela('phone'), false);
+  assert.equal(R.usaTecladoNaTela('tablet'), false);
+});

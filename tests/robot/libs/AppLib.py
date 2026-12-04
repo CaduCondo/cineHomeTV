@@ -422,6 +422,26 @@ class AppLib:
     def tem_contagem(self):
         return self.page.locator('.contagem').count() > 0
 
+    # ---------- Teclado na tela (issue #64) ----------
+    def focar_campo_de_busca(self):
+        self.page.wait_for_selector('.cl-field__input')
+        self.page.locator('.cl-field__input').first.focus()
+
+    def tocar_campo_de_busca(self):
+        self.page.wait_for_selector('.cl-field__input')
+        self.page.locator('.cl-field__input').first.tap()
+
+    def teclado_aberto(self):
+        self.page.wait_for_timeout(300)
+        return self.page.locator('.cl-kb').count() > 0
+
+    def texto_em_foco(self):
+        return self.page.evaluate("() => (document.activeElement && (document.activeElement.getAttribute('aria-label') || document.activeElement.textContent) || '').trim()")
+
+    def tocar_tecla(self, rotulo):
+        """Toca na tecla do teclado na tela pelo nome (letra, "Apagar", "Limpar", "Acentos", "Letras"...)."""
+        self.page.locator('.cl-kb').get_by_role('button', name=rotulo, exact=True).first.click()
+
     # ---------- voltar para a lista no mesmo lugar ----------
     def rolar_para(self, y):
         self.page.evaluate("(y) => window.scrollTo(0, y)", int(y))
