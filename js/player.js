@@ -45,6 +45,7 @@
       this.v.addEventListener('pause', function () { self._salvar(); });
       window.addEventListener('pagehide', function () { self._salvar(); });
       this._teclas(); this._despertar();
+      if (this.url) this._botao('recarregar', '↻ Recarregar', function () { self.recarregar(); });
       if (!this.url) return this._mostrar('Este título é só demonstração e não tem vídeo. Os da categoria "Cinema livre" e os canais de teste tocam de verdade.', false);
       CL.ready.then(function () { self._carregar(); });
     }
@@ -76,6 +77,7 @@
 
     /** Retoma de onde parou (se o endereço pediu e a regra permitir). */
     _retomar() {
+      if (this.posRecarregar > 0) { this.v.currentTime = this.posRecarregar; this.posRecarregar = 0; return; } // Recarregar: mesmo ponto
       if (!this.q.get('resume') || this.tipo === 'live') return;
       var h = CL.get('p.' + (CL.profile() || {}).id + '.hist', {})[this.key];
       var pos = R.posicaoParaRetomar(h);
@@ -113,7 +115,7 @@
        Último episódio da série ou filme: nada disso aparece. As regras ficam em js/rules.js. */
     _prepararProximo() {
       var self = this;
-      this.proximo = null; this.cancelado = false; this.caixa = null;
+      this.proximo = null; this.cancelado = false; this.caixa = null; this.serie = null;
       this.segundos = Number(CL.prefGet('contagemProximo', R.CONTAGEM_PROXIMO_S)) || R.CONTAGEM_PROXIMO_S;
       CL.loadKind('series').then(function (todas) {
         var item = todas.filter(function (x) { return x.id === self.q.get('id'); })[0];
@@ -121,18 +123,92 @@
         if (item.eps) return { item: item, eps: item.eps };
         return CL.fetchInfo('series', item).then(function (info) { return { item: item, eps: info && info.eps }; });
       }).then(function (r) {
-        var p = r && R.proximoEpisodio(r.eps, self.q.get('s'), self.q.get('eid'));
+        if (!r || !r.eps) return;
+        self.serie = r;
+        // Atalho Episódios (issue #63): trocar de episódio sem sair do vídeo
+        self._botao('episodios', '☰ Episódios', function () { self.abrirEpisodios(self.q.get('s')); }, document.getElementById('recarregar'));
+        var p = R.proximoEpisodio(r.eps, self.q.get('s'), self.q.get('eid'));
         if (!p || !CL.urlDoPlayer('series', r.item, p.ep, p.temporada)) return;
         self.proximo = { item: r.item, ep: p.ep, temporada: p.temporada };
-        var b = document.createElement('button');
-        b.type = 'button'; b.className = 'cl-btn'; b.id = 'proximo'; b.textContent = 'Próximo episódio ›';
+        var b = self._botao('proximo', 'Próximo episódio ›', function () { self.irParaProximo(); }, document.getElementById('recarregar'));
         b.title = 'T' + p.temporada + ' E' + p.ep.num + (p.ep.title ? ' · ' + p.ep.title : '');
-        b.onclick = function () { self.irParaProximo(); };
-        self.ov.insertBefore(b, document.getElementById('dica'));
       }).catch(function (e) {
-        // Sem os episódios não há "próximo"; o vídeo atual continua. Registrado para não sumir em silêncio.
-        console.warn('Próximo episódio indisponível:', e);
+        // Sem os episódios não há "próximo" nem lista; o vídeo atual continua. Registrado para não sumir em silêncio.
+        console.warn('Episódios indisponíveis:', e);
       });
+    }
+
+    /** Cria um botão na barra de cima (antes de `antes`, ou antes da dica). Reaproveitado por todos os atalhos. */
+    _botao(id, texto, acao, antes) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'cl-btn'; b.id = id; b.textContent = texto;
+      b.onclick = acao;
+      this.ov.insertBefore(b, antes || document.getElementById('dica'));
+      return b;
+    }
+
+    /* ---------- Recarregar e Episódios (issue #63) ---------- */
+
+    /** Reabre o vídeo quando trava: filme/episódio do mesmo ponto; ao vivo, no ao vivo. */
+    recarregar() {
+      this.posRecarregar = R.posicaoAoRecarregar(this.tipo, this.v.currentTime);
+      this._carregar();
+    }
+
+    /** Painel por cima do vídeo com os episódios da temporada `s` (o atual destacado). */
+    abrirEpisodios(s) {
+      var self = this, r = this.serie;
+      this.fecharEpisodios();
+      var painel = document.createElement('div');
+      painel.className = 'episodios'; painel.setAttribute('role', 'dialog'); painel.setAttribute('aria-label', 'Episódios');
+      var topo = document.createElement('div'); topo.className = 'episodios__topo';
+      R.ordemDasTemporadas(r.eps).forEach(function (t) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'cl-btn' + (t === String(s) ? ' cl-btn--primary' : ''); b.textContent = 'Temporada ' + (t.length < 2 ? '0' + t : t);
+        b.onclick = function () { self.abrirEpisodios(t); };
+        topo.appendChild(b);
+      });
+      var fechar = document.createElement('button');
+      fechar.type = 'button'; fechar.className = 'cl-btn'; fechar.textContent = 'Fechar';
+      fechar.onclick = function () { self.fecharEpisodios(); };
+      topo.appendChild(fechar);
+      painel.appendChild(topo);
+      var lista = document.createElement('div'); lista.className = 'episodios__lista';
+      var foco = null;
+      R.episodiosDaTemporada(r.eps, s).forEach(function (ep) {
+        var atual = String(ep.id) === String(self.q.get('eid'));
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'episodios__item' + (atual ? ' is-atual' : '');
+        b.textContent = 'E' + ep.num + (ep.title ? ' · ' + ep.title : '') + (atual ? ' (assistindo)' : '');
+        if (atual) { b.setAttribute('aria-current', 'true'); foco = b; }
+        b.onclick = function () {
+          if (atual) return self.fecharEpisodios();
+          var u = CL.urlDoPlayer('series', r.item, ep, s);
+          if (!u) return self._mostrar('Este episódio não tem vídeo.', false);
+          self._salvar();
+          location.replace(u);
+        };
+        lista.appendChild(b);
+      });
+      painel.appendChild(lista);
+      document.body.appendChild(painel);
+      this.painel = painel;
+      (foco || lista.firstChild || fechar).focus();
+    }
+
+    fecharEpisodios() {
+      if (this.painel) { this.painel.remove(); this.painel = null; }
+    }
+
+    /** Setas ↑ ↓ andam pelos botões do painel de episódios; Esc fecha. */
+    _teclasDoPainel(e) {
+      if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); this.fecharEpisodios(); return; }
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      var bs = [].slice.call(this.painel.querySelectorAll('button')), i = bs.indexOf(document.activeElement);
+      var passo = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1;
+      var alvo = bs[Math.max(0, Math.min(bs.length - 1, i + passo))];
+      if (alvo) { alvo.focus(); alvo.scrollIntoView({ block: 'nearest' }); }
     }
 
     irParaProximo() {
@@ -172,6 +248,7 @@
     _teclas() {
       var self = this;
       document.addEventListener('keydown', function (e) {
+        if (self.painel) return self._teclasDoPainel(e); // painel de episódios aberto: as teclas são dele
         var foco = document.activeElement;
         if (e.key === 'Escape' || e.key === 'Backspace') return self.voltar();
         if (foco && foco.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;

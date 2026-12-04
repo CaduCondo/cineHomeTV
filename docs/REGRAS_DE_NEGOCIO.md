@@ -106,6 +106,11 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 - **Assistir** (nunca começou) · **Voltar a assistir** (começou: abre dica com "Voltar a assistir" e "Começar novamente") · **Assistir novamente** (terminou). O progresso só é gravado em **tela cheia**.
 - **Favorito** vira **Desfavoritar** com coração vermelho. Sem Relacionadas e sem Ouvir.
 
+### Assistir trailer (issue #65) — pronto
+- O botão **Assistir trailer** aparece no detalhe **só** quando a lista traz o trailer (código ou link do YouTube no campo `youtube_trailer`). Sem trailer, sem botão.
+- OK abre o trailer em **tela cheia** (player do YouTube sem cookies); Voltar/Esc retorna ao detalhe.
+- Só um código de YouTube válido é aceito (nada estranho entra no endereço); se vier inválido, aparece um aviso em vez de tela preta.
+
 ## 14. Player em tela cheia — a fazer (issue #48)
 
 - Seta ↓ mostra a barra de tempo (atual e total), título e opções; ao avançar mostra **prévia da cena**. Configurações: áudio, legenda (ligar/desligar, idioma, tempo, tamanho Normal/Grande/Pequeno, estilo).
@@ -115,6 +120,11 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 - Quando faltam **30 s** (padrão; vai poder mudar em Ajustes, #54) aparece a contagem **"Próximo episódio em N s"** com **Assistir agora** (já em foco: OK assiste) e **Cancelar**. Chegando a zero, o próximo começa sozinho. Em episódio muito curto a contagem dura no máximo **1/3** do episódio.
 - **Cancelar:** o episódio atual termina e o player fica nele.
 - **Último episódio da série** e **filme**: sem botão e sem contagem.
+
+### Episódios e Recarregar no player (issue #63) — pronto
+- **☰ Episódios** (só série): abre por cima do vídeo a lista da temporada, com o episódio atual destacado "(assistindo)" e botões das outras temporadas. Escolher outro episódio começa ele **sem voltar para o detalhe**. Esc/Voltar fecha a lista.
+- **↻ Recarregar** (filme, série e canal): reabre o vídeo quando trava. Filme/episódio voltam **do mesmo ponto**; canal ao vivo reabre **no ao vivo**.
+- No celular a barra de cima quebra em duas linhas em vez de passar da largura.
 
 ## 15. Avaliação no fim do filme — a fazer (issue #49)
 

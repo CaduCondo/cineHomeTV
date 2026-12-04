@@ -197,7 +197,13 @@ class AppLib:
         self.page.get_by_role('button', name=texto, exact=True).first.click()
 
     def digitar(self, texto):
-        """Digita números como no teclado do computador/controle."""
+        """Digita números como no teclado do computador/controle.
+        Na tela Entrar, espera o teclado numérico estar pronto: digitar antes de a tela escutar o teclado
+        perdia os números e o login não acontecia (teste instável, issue #73)."""
+        if '/entrar.html' in self.page.url:
+            self.page.wait_for_selector('.cl-digits__caret', timeout=15000)
+            self.page.wait_for_load_state('load')
+            self.page.wait_for_timeout(150)
         self.page.keyboard.type(texto, delay=20)
 
     def pressionar(self, tecla):
@@ -389,6 +395,19 @@ class AppLib:
         self.esperar_video_tocando(1)
         self.page.wait_for_timeout(300)
 
+    # ---------- Assistir trailer (issue #65) ----------
+    def endereco_do_trailer(self):
+        self.page.wait_for_selector('iframe#trailer', state='attached', timeout=15000)
+        return self.page.locator('iframe#trailer').get_attribute('src')
+
+    def largura_do_trailer(self):
+        """Percentual da largura da tela que o trailer ocupa (tela cheia = 100%)."""
+        return self.page.evaluate("() => document.querySelector('iframe#trailer').getBoundingClientRect().width / window.innerWidth * 100")
+
+    def esperar_um_instante(self):
+        """Os dados do título (sinopse, trailer) chegam do provedor um pouco depois da tela abrir."""
+        self.page.wait_for_timeout(2000)
+
     # ---------- Próximo episódio (issue #62) ----------
     def abrir_episodio(self, temporada, numero):
         """No detalhe da série, abre o episódio N da temporada T (o carrossel pode esconder o card; o clique vai direto nele)."""
@@ -441,6 +460,42 @@ class AppLib:
     def tocar_tecla(self, rotulo):
         """Toca na tecla do teclado na tela pelo nome (letra, "Apagar", "Limpar", "Acentos", "Letras"...)."""
         self.page.locator('.cl-kb').get_by_role('button', name=rotulo, exact=True).first.click()
+
+    # ---------- Episódios e Recarregar (issue #63) ----------
+    def clicar_na_barra_do_player(self, id_botao):
+        """Mostra a barra do player (mexendo o mouse) e toca no botão dela."""
+        self.page.wait_for_selector(f'#{id_botao}', state='attached', timeout=20000)
+        self.mexer_o_mouse()
+        self.page.locator(f'#{id_botao}').click()
+
+    def episodios_no_painel(self):
+        self.page.wait_for_selector('.episodios__item')
+        return [t.strip() for t in self.page.locator('.episodios__item').all_inner_texts()]
+
+    def episodio_destacado(self):
+        return self.page.locator('.episodios__item[aria-current="true"]').inner_text().strip()
+
+    def escolher_episodio_no_painel(self, trecho):
+        self.page.locator('.episodios__item', has_text=trecho).first.click()
+
+    def pular_para(self, segundos):
+        self.page.wait_for_function("() => { const v = document.querySelector('video'); return v && v.duration > 0; }", timeout=20000)
+        self.page.evaluate("(n) => { const v = document.querySelector('video'); v.currentTime = n; }", float(segundos))
+        self.page.wait_for_timeout(300)
+
+    def marcar_video(self):
+        """Marca o vídeo: se ele for recarregado, o navegador esvazia o vídeo e a marca registra isso."""
+        self.page.evaluate("() => { window.__recarregou = false; document.querySelector('video').addEventListener('emptied', () => { window.__recarregou = true; }); }")
+
+    def esperar_recarregar_em(self, segundos):
+        """O vídeo foi reaberto (esvaziado e carregado de novo) e está tocando a partir de `segundos` (0 = qualquer ponto)."""
+        self.page.wait_for_function("() => window.__recarregou === true", timeout=15000)
+        self.page.wait_for_function(
+            "(s) => { const v = document.querySelector('video'); return v.readyState >= 2 && !v.paused && v.currentTime >= s; }",
+            arg=float(segundos), timeout=20000)
+        pos = self.page.evaluate("() => document.querySelector('video').currentTime")
+        if float(segundos) > 0 and pos > float(segundos) + 5:
+            raise AssertionError(f'Esperava voltar perto de {segundos}s e está em {pos:.1f}s')
 
     # ---------- voltar para a lista no mesmo lugar ----------
     def rolar_para(self, y):

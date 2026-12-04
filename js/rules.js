@@ -342,6 +342,21 @@
     return lista[(i + direcao + lista.length) % lista.length];
   }
 
+  /* ---------- Trailer (issue #65) ---------- */
+
+  /**
+   * Código do vídeo do YouTube (11 letras/números/-/_) a partir do que a lista traz: o código puro
+   * ou um link do YouTube (watch?v=, youtu.be/, embed/). Qualquer outra coisa → '' (sem botão).
+   * Só aceita o formato exato: o código vai para o endereço do vídeo, então nada estranho passa.
+   */
+  function idDoTrailer(valor) {
+    var v = String(valor == null ? '' : valor).trim();
+    var ID = /^[A-Za-z0-9_-]{11}$/;
+    if (ID.test(v)) return v;
+    var m = v.match(/^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&#].*)?$/);
+    return m ? m[1] : '';
+  }
+
   /* ---------- Próximo episódio (issue #62) ---------- */
 
   var CONTAGEM_PROXIMO_S = 30; // padrão; o tempo vai poder ser mudado em Ajustes (issue #54)
@@ -349,6 +364,17 @@
   /** Chaves das temporadas em ordem NUMÉRICA ("2" antes de "10"). */
   function ordemDasTemporadas(temporadas) {
     return Object.keys(temporadas || {}).sort(function (a, b) { return Number(a) - Number(b); });
+  }
+
+  /** Episódios de uma temporada em ordem de número (lista do atalho Episódios do player, issue #63). */
+  function episodiosDaTemporada(temporadas, s) {
+    return ((temporadas || {})[String(s)] || []).slice().sort(function (a, b) { return (a.num || 0) - (b.num || 0); });
+  }
+
+  /** Recarregar (issue #63): filme/episódio volta do mesmo ponto; canal ao vivo reabre no ao vivo. */
+  function posicaoAoRecarregar(tipo, pos) {
+    if (tipo === 'live' || !(pos > 0)) return 0;
+    return pos;
   }
 
   /**
@@ -359,15 +385,14 @@
    */
   function proximoEpisodio(temporadas, s, eid) {
     var chaves = ordemDasTemporadas(temporadas);
-    var porNumero = function (a, b) { return (a.num || 0) - (b.num || 0); };
     var t = chaves.indexOf(String(s));
     if (t < 0) return null;
-    var eps = (temporadas[chaves[t]] || []).slice().sort(porNumero);
+    var eps = episodiosDaTemporada(temporadas, chaves[t]);
     var i = eps.findIndex(function (e) { return String(e.id) === String(eid); });
     if (i < 0) return null;
     if (i + 1 < eps.length) return { temporada: chaves[t], ep: eps[i + 1] };
     for (var k = t + 1; k < chaves.length; k++) {
-      var seguinte = (temporadas[chaves[k]] || []).slice().sort(porNumero);
+      var seguinte = episodiosDaTemporada(temporadas, chaves[k]);
       if (seguinte.length) return { temporada: chaves[k], ep: seguinte[0] };
     }
     return null;
@@ -481,8 +506,10 @@
     compararVersoes: compararVersoes, resumoDoUsuario: resumoDoUsuario,
     regimeDeTela: regimeDeTela, fatorDeZoom: fatorDeZoom, itensPorPagina: itensPorPagina,
     classificarErroDeMidia: classificarErroDeMidia, canalVizinho: canalVizinho, posicaoParaRetomar: posicaoParaRetomar,
-    TECLADO: TECLADO, aplicarTecla: aplicarTecla, usaTecladoNaTela: usaTecladoNaTela,
-    CONTAGEM_PROXIMO_S: CONTAGEM_PROXIMO_S, proximoEpisodio: proximoEpisodio, segundosDaContagem: segundosDaContagem,
+    CONTAGEM_PROXIMO_S: CONTAGEM_PROXIMO_S, proximoEpisodio: proximoEpisodio,
+    ordemDasTemporadas: ordemDasTemporadas, episodiosDaTemporada: episodiosDaTemporada, posicaoAoRecarregar: posicaoAoRecarregar, segundosDaContagem: segundosDaContagem,
+    idDoTrailer: idDoTrailer, // trailer (issue #65)
+    TECLADO: TECLADO, aplicarTecla: aplicarTecla, usaTecladoNaTela: usaTecladoNaTela, // teclado na tela (issue #64)
     PLANOS: PLANOS, TELAS_MIN: TELAS_MIN, TELAS_MAX: TELAS_MAX, JANELA_ONLINE_MS: JANELA_ONLINE_MS, MENSAGENS: MENSAGENS,
     planosDisponiveis: planosDisponiveis, adicionarMeses: adicionarMeses, novoPeriodo: novoPeriodo, planoAtivo: planoAtivo,
     telasPermitidas: telasPermitidas, gerarSenha: gerarSenha, gerarUsuarioAutomatico: gerarUsuarioAutomatico,

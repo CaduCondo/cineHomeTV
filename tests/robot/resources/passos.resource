@@ -374,6 +374,19 @@ A prévia avisa "${texto}"
     ${a}=    App.Aviso Da Previa
     Should Contain    ${a}    ${texto}    ignore_case=True
 
+# ---------- Detalhe: Assistir trailer (issue #65) ----------
+O trailer do YouTube "${codigo}" está em tela cheia
+    ${src}=    App.Endereco Do Trailer
+    Should Contain    ${src}    youtube-nocookie.com/embed/${codigo}
+    ${p}=    App.Largura Do Trailer
+    Should Be True    ${p} >= 99
+
+Não vejo o botão "${nome}"
+    App.Esperar Elementos    .cl-btn
+    App.Esperar Um Instante
+    ${c}=    App.Contar Elementos    button:has-text("${nome}")
+    Should Be Equal As Integers    ${c}    0
+
 # ---------- Player: próximo episódio (issue #62) ----------
 Abro o episódio ${n} da temporada ${t}
     App.Abrir Episodio    ${t}    ${n}
@@ -440,3 +453,31 @@ O campo de busca mostra "${texto}"
 O campo de busca está vazio
     ${v}=    App.Valor Do Campo    0
     Should Be Equal    ${v}    ${EMPTY}
+
+# ---------- Player: Episódios e Recarregar (issue #63) ----------
+Toco em Episódios na barra do player
+    App.Clicar Na Barra Do Player    episodios
+
+Toco em Recarregar na barra do player
+    App.Clicar Na Barra Do Player    recarregar
+
+Vejo ${n} episódios no painel
+    @{e}=    App.Episodios No Painel
+    Length Should Be    ${e}    ${n}
+
+O episódio destacado é "${trecho}"
+    ${d}=    App.Episodio Destacado
+    Should Contain    ${d}    ${trecho}
+
+Escolho o episódio "${trecho}" no painel
+    App.Escolher Episodio No Painel    ${trecho}
+
+O vídeo está em ${n} segundos
+    App.Pular Para    ${n}
+    App.Marcar Video
+
+O vídeo recarrega e volta a tocar de ${n} segundos
+    App.Esperar Recarregar Em    ${n}
+
+O vídeo recarrega e volta a tocar
+    App.Esperar Recarregar Em    0

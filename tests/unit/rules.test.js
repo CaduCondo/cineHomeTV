@@ -320,6 +320,22 @@ test('dataHoraBR: mostra data e hora (Degustação dura 2 horas)', () => {
   assert.match(R.dataHoraBR(new Date(2026, 10, 29, 9, 5)), /^29\/11\/2026 às 09:05$/);
 });
 
+/* ---------- Detalhe: Assistir trailer (issue #65) — escritos ANTES do código ---------- */
+test('trailer: aceita o código do YouTube ou um link do YouTube', () => {
+  assert.equal(R.idDoTrailer('dQw4w9WgXcQ'), 'dQw4w9WgXcQ');
+  assert.equal(R.idDoTrailer(' https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10 '), 'dQw4w9WgXcQ');
+  assert.equal(R.idDoTrailer('https://youtu.be/dQw4w9WgXcQ'), 'dQw4w9WgXcQ');
+  assert.equal(R.idDoTrailer('https://www.youtube.com/embed/dQw4w9WgXcQ'), 'dQw4w9WgXcQ');
+});
+
+test('trailer: sem trailer (vazio, lixo ou outro site) → sem botão', () => {
+  assert.equal(R.idDoTrailer(''), '');
+  assert.equal(R.idDoTrailer(null), '');
+  assert.equal(R.idDoTrailer('abc'), '');
+  assert.equal(R.idDoTrailer('https://exemplo.com/watch?v=dQw4w9WgXcQ'), '');
+  assert.equal(R.idDoTrailer('"><script>'), '');
+});
+
 /* ---------- Player: Próximo episódio e contagem automática (issue #62) — escritos ANTES do código ---------- */
 const temporadas = { '2': [{ id: 'b1', num: 1 }, { id: 'b2', num: 2 }], '1': [{ id: 'a2', num: 2 }, { id: 'a1', num: 1 }], '10': [{ id: 'z1', num: 1 }] };
 
@@ -390,4 +406,19 @@ test('teclado: só aparece na TV (celular e tablet usam o teclado do aparelho)',
   assert.equal(R.usaTecladoNaTela('tv'), true);
   assert.equal(R.usaTecladoNaTela('phone'), false);
   assert.equal(R.usaTecladoNaTela('tablet'), false);
+});
+
+/* ---------- Player: atalho Episódios e Recarregar (issue #63) — escritos ANTES do código ---------- */
+test('episódios: temporadas em ordem numérica e episódios em ordem de número', () => {
+  assert.deepEqual(R.ordemDasTemporadas(temporadas), ['1', '2', '10']);
+  assert.deepEqual(R.episodiosDaTemporada(temporadas, '1').map((e) => e.id), ['a1', 'a2']);
+  assert.deepEqual(R.episodiosDaTemporada(temporadas, '99'), []);
+  assert.deepEqual(R.episodiosDaTemporada(null, '1'), []);
+});
+
+test('recarregar: filme/episódio volta do mesmo ponto; ao vivo reabre ao vivo (sem posição)', () => {
+  assert.equal(R.posicaoAoRecarregar('series', 750.4), 750.4);
+  assert.equal(R.posicaoAoRecarregar('movie', 0), 0);
+  assert.equal(R.posicaoAoRecarregar('live', 300), 0);
+  assert.equal(R.posicaoAoRecarregar('movie', NaN), 0);
 });

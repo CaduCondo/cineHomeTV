@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/rules.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><title>Trailer · CineHomeTV</title></head>
+<body class="player trailer">
+<div class="overlay" id="ov"><button class="cl-btn" id="back" type="button">‹ Voltar</button><span id="ttl"></span></div>
+<div class="status" id="st"></div>
+<script>
+/*
+ * Trailer em tela cheia (issue #65). O trailer vem da lista como código do YouTube e toca no
+ * player do YouTube (modo sem cookies). O código passa de novo por CLRules.idDoTrailer: só um
+ * código válido entra no endereço; qualquer outra coisa mostra um aviso em vez de tela preta.
+ * Voltar (botão, Esc ou Backspace) volta para o detalhe.
+ */
+if (!CL.guard(true)) throw new Error('redirect');
+(function () {
+  var id = CLRules.idDoTrailer(CL.q('v')), titulo = CL.q('title') || '';
+  document.getElementById('ttl').textContent = titulo ? 'Trailer · ' + titulo : 'Trailer';
+  document.title = 'Trailer · ' + (titulo || 'CineHomeTV');
+  function voltar() { history.length > 1 ? history.back() : (location.href = 'home.html'); }
+  document.getElementById('back').onclick = voltar;
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.key === 'Backspace') { e.preventDefault(); voltar(); } });
+  if (!id) {
+    var m = document.createElement('div'); m.className = 'msg err'; m.setAttribute('role', 'alert');
+    m.textContent = 'Este título não tem um trailer que dê para tocar.';
+    document.getElementById('st').appendChild(m);
+    document.getElementById('back').focus();
+    return;
+  }
+  var f = document.createElement('iframe');
+  f.id = 'trailer'; f.title = 'Trailer de ' + titulo;
+  f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&modestbranding=1';
+  f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+  f.allowFullscreen = true;
+  document.body.insertBefore(f, document.getElementById('ov'));
+  document.getElementById('back').focus(); // controle remoto: OK no Voltar volta ao detalhe
+})();
+</script></body></html>

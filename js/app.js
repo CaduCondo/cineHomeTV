@@ -187,7 +187,8 @@
       var info = d.info || {}, out = {
         plot: info.plot || info.description || '', cast: info.cast || info.actors || '', genre: info.genre || '',
         director: info.director || '', date: info.releasedate || info.releaseDate || '', backdrop: (info.backdrop_path && info.backdrop_path[0]) || '',
-        r: K.rate(info.rating, info.rating_5based), duration: info.duration || ''
+        r: K.rate(info.rating, info.rating_5based), duration: info.duration || '',
+        trailer: window.CLRules.idDoTrailer(info.youtube_trailer || info.trailer) // código do YouTube ou '' (issue #65)
       };
       if (type === 'series') {
         var seasons = {};

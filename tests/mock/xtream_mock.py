@@ -78,6 +78,8 @@ class H(http.server.BaseHTTPRequestHandler):
                 out = {"user_info": {"auth": 1, "status": "Active", "exp_date": str(int(time.time()) + 86400 * 200)}, "server_info": {}}
             if a == "get_vod_info":
                 out = {"info": {"plot": "Sinopse do filme vinda do provedor.", "cast": "Ana Souza, Bruno Lima, Clara Reis", "genre": "Ação, Drama", "rating": "7.4"}}
+                if q.get("vod_id", [""])[0] == "1000":  # só o "Título Único" tem trailer (cenários do botão Assistir trailer)
+                    out["info"]["youtube_trailer"] = "aqz-KE-bpKQ"
             if a == "get_series_info":
                 out = info_serie()
             return self._send(json.dumps(out).encode())
