@@ -27,7 +27,9 @@
       this.q = lerParametros();
       this.url = this.q.get('u'); this.titulo = this.q.get('title') || '';
       this.tipo = this.q.get('t') || 'movie'; this.key = this.q.get('key');
-      this.hls = null; this.ultimoSalvo = 0; this.lista = [];
+      this.ultimoSalvo = 0; this.lista = [];
+      var self = this;
+      this.fonte = new FonteDeVideo(this.v, function (info) { self._erro(info); });
     }
 
     iniciar() {
@@ -36,7 +38,6 @@
       document.title = this.titulo + ' · CineHomeTV';
       document.getElementById('back').onclick = function () { self.voltar(); };
       if (this.tipo === 'live') this._prepararTroca();
-      this.v.addEventListener('error', function () { self._erro({ tipo: 'html5', codigo: self.v.error ? self.v.error.code : 0 }); });
       this.v.addEventListener('loadedmetadata', function () { self._retomar(); });
       this.v.addEventListener('timeupdate', function () { var n = Date.now(); if (n - self.ultimoSalvo > 5000) { self.ultimoSalvo = n; self._salvar(); } });
       this.v.addEventListener('pause', function () { self._salvar(); });
@@ -46,22 +47,10 @@
       CL.ready.then(function () { self._carregar(); });
     }
 
-    /** Liga o vídeo à fonte (arquivo direto ou HLS). Usado também por "Tentar de novo". */
+    /** Liga o vídeo à fonte (arquivo direto ou HLS, ver js/fonte-video.js). Usado também por "Tentar de novo". */
     _carregar() {
       this._limpar();
-      var isHls = /\.m3u8(\?|$)/i.test(this.url), self = this;
-      if (this.hls) { this.hls.destroy(); this.hls = null; }
-      if (isHls && window.Hls && Hls.isSupported()) {
-        var src = CL.hasProxy ? '/proxy?url=' + encodeURIComponent(this.url) : this.url;
-        this.hls = new Hls({ maxBufferLength: 30 });
-        this.hls.on(Hls.Events.ERROR, function (ev, d) {
-          if (d.fatal) self._erro({ tipo: 'hls', hlsTipo: d.type, status: d.response ? d.response.code : 0 });
-        });
-        this.hls.loadSource(src); this.hls.attachMedia(this.v);
-      } else {
-        this.v.src = this.url;
-      }
-      this.v.play().catch(function () { /* o navegador pode exigir toque para começar; os controles aparecem */ });
+      this.fonte.carregar(this.url);
     }
 
     _erro(info) {

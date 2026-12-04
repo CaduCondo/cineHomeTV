@@ -80,6 +80,12 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 - **Buscar:** só filtra a partir da **3ª letra** e procura em **qualquer parte do nome**, sem ligar para acento ou maiúscula ("amo" acha "Amor te amo", "amorzinho", "eu falei amor").
 - **Menu, nesta ordem, cada botão com a contagem "(N)":** Continuar assistindo · Favoritos · Adicionados recentemente (os últimos 100) · Todos · ano atual (até 100) · ano anterior (até 100) · gêneros em ordem alfabética · streamings em ordem alfabética (AMC+, Apple TV+, Disney+, Netflix...). Botão sem título dentro não aparece.
 - Um título com mais de um gênero aparece em todos (depende da base de catálogo, issue #7; a lista do provedor traz uma categoria só).
+- **Continuar assistindo** mostra do **mais recente para o mais antigo** (não em A–Z), até a pessoa escolher outra ordem no combo.
+
+### TV ao Vivo: prévia e Canais vistos recentemente (issue #61) — pronto
+- **Prévia:** quando o foco **para** num canal (0,7 s; passar rápido pelas setas não carrega nada), uma janelinha toca o canal **sem som** com o nome e **"Aperte OK para assistir"**. OK no canal (ou toque na janelinha) abre a **tela cheia**. Canal fora do ar avisa **dentro da janelinha**.
+- Na TV a janelinha fica numa coluna à direita (a grade passa a ter 4 colunas) e acompanha a rolagem. No celular/tablet ela aparece em cima da grade só depois do primeiro foco, sem barra de rolagem lateral.
+- **Canais vistos recentemente** é o primeiro botão do menu da TV ao Vivo (no lugar de "Continuar assistindo"), com a contagem, do mais recente para o mais antigo, **no máximo 20** canais.
 
 ## 12. Home — pronto
 

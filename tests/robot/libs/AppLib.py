@@ -305,6 +305,38 @@ class AppLib:
         self.page.wait_for_selector('.cl-cat.is-active')
         return self.page.locator('.cl-cat.is-active').first.inner_text().strip()
 
+    # ---------- TV ao Vivo: prévia do canal (issue #61) ----------
+    def focar_poster(self, titulo):
+        """Põe o foco (como o controle remoto faria) no pôster com esse título, sem clicar."""
+        alvo = self.page.locator('.grid5 .cl-poster', has=self.page.locator('.cl-poster__title', has_text=titulo)).first
+        alvo.wait_for()
+        alvo.focus()
+
+    def esperar_previa_tocando(self, segundos=1):
+        """A janelinha da prévia está tocando (o tempo andou) e SEM som."""
+        self.page.wait_for_function(
+            "(s) => { const v = document.querySelector('.previa__video'); return v && !v.paused && v.currentTime >= s; }",
+            arg=float(segundos), timeout=20000)
+        if not self.page.evaluate("() => document.querySelector('.previa__video').muted"):
+            raise AssertionError('A prévia deveria estar sem som')
+
+    def aviso_da_previa(self):
+        alvo = self.page.locator('.previa__erro')
+        alvo.wait_for(timeout=20000)
+        return alvo.inner_text().strip()
+
+    def nome_na_previa(self):
+        return self.page.locator('.previa__nome').inner_text().strip()
+
+    def assistir_canal(self, nome):
+        """Abre o canal pela TV ao Vivo, espera tocar e volta (fica no histórico de canais vistos)."""
+        self.abrir_pagina('/tv.html')
+        self.preencher_campo(0, nome)
+        self.page.locator('.grid5 .cl-poster', has=self.page.locator('.cl-poster__title', has_text=nome)).first.click()
+        self.esperar_pagina('player.html')
+        self.esperar_video_tocando(1)
+        self.page.wait_for_timeout(300)
+
     # ---------- voltar para a lista no mesmo lugar ----------
     def rolar_para(self, y):
         self.page.evaluate("(y) => window.scrollTo(0, y)", int(y))

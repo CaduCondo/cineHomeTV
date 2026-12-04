@@ -105,3 +105,8 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - **Login e banco:** Firebase Authentication (e-mail/senha; o usuário numérico vira `usuario@cinehometv.app` por trás) e Firestore. A regra de acesso por linha (antes RLS) passa a ser as **regras de segurança do Firestore**, testadas no emulador local e no CI.
 - **Parte segura (chaves, Pix, criar usuário, limite de tentativas):** o plano Spark não tem Cloud Functions; usaremos **funções da Vercel** (grátis), que guardam os segredos. Chave de serviço do Firebase só como variável da Vercel, nunca no repositório nem no chat.
 - Substitui as menções a Supabase em CLAUDE.md, ARQUITETURA.md e SEGURANCA.md (ajustar em PR próprio, issue #17).
+
+## 03/dez/2026 — ideias das fotos de referência (aprovadas pelo Cadu)
+- **TV ao Vivo** (#61): janelinha com a prévia do canal em foco ("Aperte OK para assistir") e categoria **Canais vistos recentemente** com contagem.
+- **Player** (#62): botão **Próximo episódio** e contagem automática (30 s) no fim do episódio, com Cancelar.
+- **P2:** atalho Episódios e Recarregar no player (#63), teclado na tela completo (#64), Assistir trailer (#65).
