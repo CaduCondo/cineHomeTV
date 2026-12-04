@@ -6,10 +6,12 @@
 |---|---|---|---|
 | Unitário (regras de negócio) | `node --test` | `tests/unit` | todo push/PR |
 | Funcional / regressão (BDD) | Robot Framework + Playwright (Python), **Page Objects** | `tests/robot` | todo push/PR |
-| Integração (app + banco com RLS) | regras no emulador do Firebase (`tests/rules`, `npm run test:rules`) | `tests/integration` | PR |
+| Integração (app + banco com RLS) | emuladores do Firebase: regras (`npm run test:rules`) e servidor + login do app (`npm run test:api`) | `tests/rules`, `tests/api` | todo push/PR |
 | Segurança / pentest | testes de RLS e API que devem falhar, OWASP ZAP | `tests/security` | PR + antes de publicar |
 | Carga e estresse | k6 | `tests/load` | manual/agendado + antes de publicar |
 | Homologação | ambiente de prévia na Vercel | — | todo PR |
+
+**Login nos testes de tela:** o Robot usa por padrão as **contas de exemplo** (modo de teste, só em localhost). O arquivo `13_login_firebase.robot` testa o **login de verdade** com um Google/servidor **falso** (respostas iguais às reais), sem internet. O login contra o Firebase de verdade roda nos emuladores (`tests/api/login-firebase.test.js`).
 
 Escrita dos cenários sempre em **BDD** (Dado/Quando/Então). Page Objects: cada tela tem uma classe com seus elementos e ações; os cenários só falam a linguagem do negócio.
 
@@ -39,7 +41,7 @@ Para o BDD, uma vez: `pip install -r tests/robot/requirements.txt` e `python -m 
 |---|---|
 | `smoke` | Poucos cenários rápidos e críticos (cai no login, entra com usuário e senha, cria perfil e vê a home). Roda primeiro. |
 | (sem `smoke`) | **Regressão**: o resto. Só roda se o smoke passar. |
-| `configuracoes`, `listagem`, `responsivo`, `player`, `lista`, `login`, `usuarios`, `perfis`, `home`, `catalogo`, `demonstracao` | Uma tag por assunto/tela. Ex.: `python -m robot --include catalogo tests/robot/features` |
+| `configuracoes`, `listagem`, `responsivo`, `player`, `lista`, `login`, `firebase`, `usuarios`, `perfis`, `home`, `catalogo`, `demonstracao` | Uma tag por assunto/tela. Ex.: `python -m robot --include catalogo tests/robot/features` |
 
 Cenário novo: exatamente uma rodada (smoke ou regressão) e a tag da tela. Vira `smoke` só se for rápido, confiável, criar o próprio dado e for crítico.
 

@@ -19,6 +19,14 @@
   function ambienteDoHost(host) {
     return host === 'caducondo.github.io' ? 'prod' : 'dev';
   }
-  var api = { CONFIG: CONFIG, ambienteDoHost: ambienteDoHost, atual: function (host) { return CONFIG[ambienteDoHost(host)]; } };
+  /**
+   * Qual login usar: 'firebase' (contas de verdade) ou 'teste' (contas de exemplo guardadas no navegador).
+   * O modo de teste só existe no computador local (localhost), para os testes automáticos e para demonstração.
+   * Por quê: no site publicado ninguém pode "pular" o login de verdade pedindo o modo de teste.
+   */
+  function modoLogin(host, pedido) {
+    return /^(localhost|127\.0\.0\.1)$/.test(host) && pedido === 'teste' ? 'teste' : 'firebase';
+  }
+  var api = { CONFIG: CONFIG, ambienteDoHost: ambienteDoHost, modoLogin: modoLogin, atual: function (host) { return CONFIG[ambienteDoHost(host)]; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CLFirebaseConfig = api;
 })(typeof window !== 'undefined' ? window : this);
