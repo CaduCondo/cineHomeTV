@@ -404,3 +404,31 @@ Abro a primeira série
     App.Clicar No Elemento    .cl-hub:has-text("Séries")
     App.Esperar Elementos    .cl-poster
     App.Clicar No Elemento    .cl-poster    0
+
+# ---------- Player: Episódios e Recarregar (issue #63) ----------
+Toco em Episódios na barra do player
+    App.Clicar Na Barra Do Player    episodios
+
+Toco em Recarregar na barra do player
+    App.Clicar Na Barra Do Player    recarregar
+
+Vejo ${n} episódios no painel
+    @{e}=    App.Episodios No Painel
+    Length Should Be    ${e}    ${n}
+
+O episódio destacado é "${trecho}"
+    ${d}=    App.Episodio Destacado
+    Should Contain    ${d}    ${trecho}
+
+Escolho o episódio "${trecho}" no painel
+    App.Escolher Episodio No Painel    ${trecho}
+
+O vídeo está em ${n} segundos
+    App.Pular Para    ${n}
+    App.Marcar Video
+
+O vídeo recarrega e volta a tocar de ${n} segundos
+    App.Esperar Recarregar Em    ${n}
+
+O vídeo recarrega e volta a tocar
+    App.Esperar Recarregar Em    0

@@ -115,6 +115,11 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 - **Cancelar:** o episódio atual termina e o player fica nele.
 - **Último episódio da série** e **filme**: sem botão e sem contagem.
 
+### Episódios e Recarregar no player (issue #63) — pronto
+- **☰ Episódios** (só série): abre por cima do vídeo a lista da temporada, com o episódio atual destacado "(assistindo)" e botões das outras temporadas. Escolher outro episódio começa ele **sem voltar para o detalhe**. Esc/Voltar fecha a lista.
+- **↻ Recarregar** (filme, série e canal): reabre o vídeo quando trava. Filme/episódio voltam **do mesmo ponto**; canal ao vivo reabre **no ao vivo**.
+- No celular a barra de cima quebra em duas linhas em vez de passar da largura.
+
 ## 15. Avaliação no fim do filme — a fazer (issue #49)
 
 - No fim aparece uma telinha pequena: **"Qual sua nota?"** com 10 estrelas (setas, mouse ou toque; cada estrela sobe e fica amarela). A nota entra na conta da nota do título.

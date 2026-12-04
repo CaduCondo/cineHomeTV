@@ -360,3 +360,18 @@ test('contagem: sem duração (ainda carregando) não aparece', () => {
   assert.equal(R.segundosDaContagem(0, 0, 30), null);
   assert.equal(R.segundosDaContagem(10, NaN, 30), null);
 });
+
+/* ---------- Player: atalho Episódios e Recarregar (issue #63) — escritos ANTES do código ---------- */
+test('episódios: temporadas em ordem numérica e episódios em ordem de número', () => {
+  assert.deepEqual(R.ordemDasTemporadas(temporadas), ['1', '2', '10']);
+  assert.deepEqual(R.episodiosDaTemporada(temporadas, '1').map((e) => e.id), ['a1', 'a2']);
+  assert.deepEqual(R.episodiosDaTemporada(temporadas, '99'), []);
+  assert.deepEqual(R.episodiosDaTemporada(null, '1'), []);
+});
+
+test('recarregar: filme/episódio volta do mesmo ponto; ao vivo reabre ao vivo (sem posição)', () => {
+  assert.equal(R.posicaoAoRecarregar('series', 750.4), 750.4);
+  assert.equal(R.posicaoAoRecarregar('movie', 0), 0);
+  assert.equal(R.posicaoAoRecarregar('live', 300), 0);
+  assert.equal(R.posicaoAoRecarregar('movie', NaN), 0);
+});
