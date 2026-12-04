@@ -18,3 +18,15 @@ test('nenhuma chave de serviço ou segredo vai no arquivo de configuração', ()
   const texto = JSON.stringify(F.CONFIG);
   assert.doesNotMatch(texto, /private_key|client_secret|BEGIN PRIVATE/i);
 });
+
+test('Dado o site publicado, quando alguém pede o modo de teste, então continua no login de verdade (Firebase)', () => {
+  assert.equal(F.modoLogin('caducondo.github.io', 'teste'), 'firebase');
+  assert.equal(F.modoLogin('cinehometv.vercel.app', 'teste'), 'firebase');
+});
+
+test('Dado o computador local, quando pede o modo de teste, então usa as contas de exemplo; sem pedir, usa o Firebase', () => {
+  assert.equal(F.modoLogin('localhost', 'teste'), 'teste');
+  assert.equal(F.modoLogin('127.0.0.1', 'teste'), 'teste');
+  assert.equal(F.modoLogin('localhost', null), 'firebase');
+  assert.equal(F.modoLogin('localhost', 'qualquer'), 'firebase');
+});
