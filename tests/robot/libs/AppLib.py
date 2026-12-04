@@ -389,6 +389,19 @@ class AppLib:
         self.esperar_video_tocando(1)
         self.page.wait_for_timeout(300)
 
+    # ---------- Assistir trailer (issue #65) ----------
+    def endereco_do_trailer(self):
+        self.page.wait_for_selector('iframe#trailer', state='attached', timeout=15000)
+        return self.page.locator('iframe#trailer').get_attribute('src')
+
+    def largura_do_trailer(self):
+        """Percentual da largura da tela que o trailer ocupa (tela cheia = 100%)."""
+        return self.page.evaluate("() => document.querySelector('iframe#trailer').getBoundingClientRect().width / window.innerWidth * 100")
+
+    def esperar_um_instante(self):
+        """Os dados do título (sinopse, trailer) chegam do provedor um pouco depois da tela abrir."""
+        self.page.wait_for_timeout(2000)
+
     # ---------- voltar para a lista no mesmo lugar ----------
     def rolar_para(self, y):
         self.page.evaluate("(y) => window.scrollTo(0, y)", int(y))

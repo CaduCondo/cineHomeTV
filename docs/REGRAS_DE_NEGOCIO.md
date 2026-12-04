@@ -105,6 +105,11 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 - **Assistir** (nunca começou) · **Voltar a assistir** (começou: abre dica com "Voltar a assistir" e "Começar novamente") · **Assistir novamente** (terminou). O progresso só é gravado em **tela cheia**.
 - **Favorito** vira **Desfavoritar** com coração vermelho. Sem Relacionadas e sem Ouvir.
 
+### Assistir trailer (issue #65) — pronto
+- O botão **Assistir trailer** aparece no detalhe **só** quando a lista traz o trailer (código ou link do YouTube no campo `youtube_trailer`). Sem trailer, sem botão.
+- OK abre o trailer em **tela cheia** (player do YouTube sem cookies); Voltar/Esc retorna ao detalhe.
+- Só um código de YouTube válido é aceito (nada estranho entra no endereço); se vier inválido, aparece um aviso em vez de tela preta.
+
 ## 14. Player em tela cheia — a fazer (issue #48)
 
 - Seta ↓ mostra a barra de tempo (atual e total), título e opções; ao avançar mostra **prévia da cena**. Configurações: áudio, legenda (ligar/desligar, idioma, tempo, tamanho Normal/Grande/Pequeno, estilo).

@@ -373,3 +373,16 @@ Percorro a tela e nada passa da largura
 A prévia avisa "${texto}"
     ${a}=    App.Aviso Da Previa
     Should Contain    ${a}    ${texto}    ignore_case=True
+
+# ---------- Detalhe: Assistir trailer (issue #65) ----------
+O trailer do YouTube "${codigo}" está em tela cheia
+    ${src}=    App.Endereco Do Trailer
+    Should Contain    ${src}    youtube-nocookie.com/embed/${codigo}
+    ${p}=    App.Largura Do Trailer
+    Should Be True    ${p} >= 99
+
+Não vejo o botão "${nome}"
+    App.Esperar Elementos    .cl-btn
+    App.Esperar Um Instante
+    ${c}=    App.Contar Elementos    button:has-text("${nome}")
+    Should Be Equal As Integers    ${c}    0
