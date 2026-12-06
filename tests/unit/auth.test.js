@@ -2,8 +2,8 @@
 // O serviço usa dados de TESTE em memória; depois troca para o Supabase sem mudar as telas.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { ServicoAuth, CONTAS_DE_TESTE } = require('../../js/auth.js');
-const R = require('../../js/rules.js');
+const { ServicoAuth, CONTAS_DE_TESTE } = require('../../app/js/auth.js');
+const R = require('../../app/js/rules.js');
 
 /** Armazenamento em memória e relógio controlado, para o teste não depender do navegador. */
 function criar(agoraInicial = Date.parse('2026-11-27T12:00:00Z')) {

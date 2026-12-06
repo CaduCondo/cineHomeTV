@@ -3,8 +3,8 @@
 // O teste de integração com o Firebase de verdade (emulador) fica em tests/api/login-firebase.test.js.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { ServicoAuthFirebase, DOMINIO } = require('../../js/auth-firebase.js');
-const R = require('../../js/rules.js');
+const { ServicoAuthFirebase, DOMINIO } = require('../../app/js/auth-firebase.js');
+const R = require('../../app/js/rules.js');
 
 const AGORA = Date.parse('2026-12-03T12:00:00Z');
 const DIA = 86400000;

@@ -40,6 +40,7 @@ class AppLib:
         self.page = None
         self._erros = []
         self.app = ''
+        self.raiz = ''
         self.provedor = ''
 
     # ---------- ambiente ----------
@@ -48,7 +49,9 @@ class AppLib:
         pa, pm = _porta_livre(), _porta_livre()
         self._procs.append(subprocess.Popen([sys.executable, os.path.join(RAIZ, 'servidor.py')], env=dict(os.environ, PORT=str(pa)), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=RAIZ))
         self._procs.append(subprocess.Popen([sys.executable, os.path.join(RAIZ, 'tests', 'mock', 'xtream_mock.py'), str(pm)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
-        self.app, self.provedor = f'http://127.0.0.1:{pa}', f'http://127.0.0.1:{pm}'
+        # As telas ficam em app/ (a raiz do projeto guarda só configuração e o redirecionamento).
+        self.raiz = f'http://127.0.0.1:{pa}'
+        self.app, self.provedor = self.raiz + '/app', f'http://127.0.0.1:{pm}'
         _esperar(self.app + '/index.html')
         _esperar(self.provedor + '/lista.m3u')
         self._pw = sync_playwright().start()
@@ -178,6 +181,10 @@ class AppLib:
             raise AssertionError(f'A API não recebeu o token do administrador: {self.pedidos_api}')
 
     # ---------- ações ----------
+    def abrir_endereco_da_raiz(self, caminho='/'):
+        """Abre um endereço fora de app/ (raiz do site ou endereço antigo, de antes da pasta app/)."""
+        self.page.goto(self.raiz + caminho)
+
     def abrir_pagina(self, caminho):
         self.page.goto(self.app + caminho)
 

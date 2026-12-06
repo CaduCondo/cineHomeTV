@@ -93,7 +93,7 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 
 ## 29/nov/2026 (tarde) — visual, login, preços, dados dos títulos
 
-- **Visual** (#68): cinza e azul-escuro, tiles menores e sem aparência de "clicado"; vale para todas as telas. Imagens de referência (#69) em `assets/referencias`.
+- **Visual** (#68): cinza e azul-escuro, tiles menores e sem aparência de "clicado"; vale para todas as telas. Imagens de referência (#69): analisadas em `docs/REFERENCIAS.md`; as fotos foram apagadas do projeto a pedido do Cadu (06/dez/2026).
 - **Login** (#70): cursor piscando no campo ativo, bolinhas da senha sempre cheias, botão do olho para mostrar a senha.
 - **Plano é da conta**, não do perfil; Degustação mostra data e hora de fim (2 h).
 - **Pix** (#60): nome do pagador vem do cadastro (campo opcional); chave Pix e cidade ficam no banco, não no código. Tabela de preços em rascunho na seção 20 de REGRAS_DE_NEGOCIO (aguardando confirmação).
@@ -110,3 +110,9 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - **TV ao Vivo** (#61): janelinha com a prévia do canal em foco ("Aperte OK para assistir") e categoria **Canais vistos recentemente** com contagem.
 - **Player** (#62): botão **Próximo episódio** e contagem automática (30 s) no fim do episódio, com Cancelar.
 - **P2:** atalho Episódios e Recarregar no player (#63), teclado na tela completo (#64), Assistir trailer (#65).
+
+## 06/dez/2026 — limpeza da pasta do projeto
+- Cadu disse que o sistema **não atendeu** as melhorias das fotos de referência e que vai explicar **foto por foto**.
+- Pediu para **apagar a pasta `referencias`** com as fotos e **organizar a raiz** (muitos arquivos soltos).
+- Feito: as telas, `js/`, `css/`, `assets/` e `version.json` foram para a pasta **`app/`**. Na raiz ficou só configuração, documentação, testes, `servidor.py` e `iniciar.bat`. O endereço da raiz e os endereços antigos (`/entrar.html` etc.) levam para `app/` sozinhos.
+- Pediu **produção igual a desenvolvimento e ao repositório**: tudo sai da `main` (Vercel e GitHub Pages publicam a `main`; a pasta do computador acompanha a `main`).

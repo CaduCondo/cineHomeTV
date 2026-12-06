@@ -1,5 +1,12 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/rules.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><title>CineHomeTV</title></head>
-<body><script>
-location.replace(!CL.auth.sessao() ? 'entrar.html' : !CL.hasList() ? 'lista.html' : !CL.profile() ? 'perfis.html' : 'home.html');
-</script></body></html>
+<!--
+  Porta de entrada do site. As telas do app ficam na pasta app/ (assim a raiz do projeto
+  guarda só configuração, documentação e testes). Esta página só manda o visitante para lá,
+  levando junto o que vier depois do "?" (ex.: ?modoLogin=teste) para nada se perder.
+-->
+<html lang="pt-BR"><head><meta charset="utf-8"><link rel="icon" href="data:,"><title>CineHomeTV</title>
+<meta http-equiv="refresh" content="0; url=app/index.html">
+<script>location.replace('app/index.html' + location.search + location.hash);</script>
+</head><body style="background:#111;color:#eee;font-family:sans-serif">
+<p>Abrindo o CineHomeTV… Se não abrir, <a href="app/index.html" style="color:#8cf">toque aqui</a>.</p>
+</body></html>

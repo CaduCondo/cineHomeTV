@@ -2,7 +2,7 @@
 
 App para assistir **filmes, séries e TV ao vivo** a partir de uma lista que você importa (usuário e senha do provedor, link M3U ou arquivo `.m3u`). Pensado para TV (controle remoto) e funciona no navegador.
 
-> Os pôsteres e fotos da pasta `assets/` são só de demonstração. Nenhuma lista, usuário ou senha de provedor deve ser colocado neste repositório.
+> Os pôsteres e fotos da pasta `app/assets/` são só de demonstração. Nenhuma lista, usuário ou senha de provedor deve ser colocado neste repositório.
 
 ## Demonstração online (sem instalar nada)
 
@@ -20,9 +20,16 @@ Passo a passo completo, com como atualizar a pasta: [`docs/COMECAR_AQUI.md`](doc
 
 Administrador `010101` / `123456` · Cliente `111111` / `222222`. Servem só para navegar no computador local, com `?modoLogin=teste`. O padrão é o login de verdade pelo Firebase (issues #17 e #19); a senha do administrador nunca entra no código.
 
+## Como a pasta está organizada
+
+- `app/` — o app em si: as telas (`*.html`), `js/`, `css/`, `assets/` (pôsteres de demonstração) e `version.json`.
+- `api/` e `lib/` — funções de servidor da Vercel (ex.: criar usuário).
+- `tests/` — testes (lógica, BDD em Robot Framework, regras do banco, API) · `docs/` — documentação · `tools/` — scripts de apoio.
+- Raiz: `index.html` (só leva para `app/`), `servidor.py` + `iniciar.bat` (rodar no computador), `vercel.json`, configuração do Firebase e do Node.
+
 ## Telas
 
-Entrar · Criar usuário · Importar lista · Perfis · Home · Filmes · Séries · TV ao Vivo · Detalhe (elenco, temporadas, episódios) · Player · Favoritos/Histórico · Contas. A tela de ator ainda é só um modelo (`modelo-ator.html`).
+Entrar · Criar usuário · Importar lista · Perfis · Home · Filmes · Séries · TV ao Vivo · Detalhe (elenco, temporadas, episódios) · Player · Favoritos/Histórico · Contas. A tela de ator ainda é só um modelo (`app/modelo-ator.html`).
 
 ## Testes
 

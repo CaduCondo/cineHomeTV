@@ -7,7 +7,7 @@ const { test, before, beforeEach, after } = require('node:test');
 const assert = require('node:assert/strict');
 const admin = require('firebase-admin');
 const { criarUsuario } = require('../../lib/criarUsuario');
-const { ServicoAuthFirebase } = require('../../js/auth-firebase.js');
+const { ServicoAuthFirebase } = require('../../app/js/auth-firebase.js');
 
 const PROJETO = 'cinehometv-teste';
 const AUTH = 'http://' + (process.env.FIREBASE_AUTH_EMULATOR_HOST || '127.0.0.1:9099');

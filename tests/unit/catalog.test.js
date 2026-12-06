@@ -1,7 +1,7 @@
 // Testes de lógica: leitura de listas (M3U e painel Xtream). Rodar: npm run test:unit
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const K = require('../../js/catalog.js');
+const K = require('../../app/js/catalog.js');
 
 test('yearOf e cleanName entendem o ano entre parênteses ou colchetes', () => {
   assert.equal(K.yearOf('Filme Bom (2019)'), 2019);

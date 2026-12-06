@@ -23,6 +23,9 @@ Fechar Aparelho
 Que abri o app
     App.Abrir Pagina    /index.html
 
+Que abri o endereço da raiz do site "${caminho}"
+    App.Abrir Endereco Da Raiz    ${caminho}
+
 Que estou na tela de entrar
     App.Abrir Pagina    /entrar.html
 

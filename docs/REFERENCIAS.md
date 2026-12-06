@@ -1,6 +1,6 @@
 # Referências visuais (fotos da TV do Cadu)
 
-62 fotos em `referencias/` (HEIC/JPG), de um app de IPTV em TV Android. Usamos como **modelo de ideias** (organização, fluxo, botões). Não copiamos nome, logo nem marca: o visual segue o design system CineHomeTV.
+62 fotos (HEIC/JPG; apagadas do projeto em 06/dez/2026 a pedido do Cadu, que vai explicar foto por foto), de um app de IPTV em TV Android. Usamos como **modelo de ideias** (organização, fluxo, botões). Não copiamos nome, logo nem marca: o visual segue o design system CineHomeTV.
 
 ## O que vimos e o que vamos copiar
 

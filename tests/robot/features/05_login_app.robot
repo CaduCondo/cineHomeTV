@@ -17,6 +17,15 @@ Cenário: Entrar com usuário e senha certos leva à escolha de perfil
     Quando entro com o usuário "111111" e a senha "222222"
     Então estou na página "perfis.html"
 
+Cenário: A raiz do site leva às telas que ficam na pasta app
+    [Tags]    smoke
+    Dado que abri o endereço da raiz do site "/"
+    Então estou na página "app/entrar.html"
+
+Cenário: Endereço antigo de uma tela continua funcionando
+    Dado que abri o endereço da raiz do site "/entrar.html"
+    Então estou na página "app/entrar.html"
+
 Cenário: Digitar pelo teclado da tela, como no controle remoto
     Dado que estou na tela de entrar
     Quando toco nas teclas "111111"
