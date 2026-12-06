@@ -26,7 +26,7 @@ Unitário · funcional (BDD) · integração · homologação (ambiente de teste
 ## Qualidade do código
 
 - **TDD:** teste antes do código.
-- **Orientação a objetos e reuso:** regras de negócio em classes/módulos puros (`js/rules.js`), telas só chamam; nada de copiar e colar.
+- **Orientação a objetos e reuso:** regras de negócio em classes/módulos puros (`app/js/rules.js`), telas só chamam; nada de copiar e colar.
 - **Comentários:** todo módulo, classe e função explica o porquê (em português), principalmente regras de negócio.
 - **Refatorar sempre:** ao mexer numa área, deixa melhor do que achou; dívida pequena paga na hora, nunca acumula.
 - **Documentar regras de negócio** em `docs/REGRAS_DE_NEGOCIO.md` junto com cada mudança.

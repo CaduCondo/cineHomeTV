@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const F = require('../../js/firebase-config.js');
+const F = require('../../app/js/firebase-config.js');
 
 test('o site oficial usa PROD; localhost e outros usam DEV', () => {
   assert.equal(F.ambienteDoHost('caducondo.github.io'), 'prod');

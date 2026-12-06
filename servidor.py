@@ -45,6 +45,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         p = urllib.parse.urlparse(self.path)
         if p.path == "/proxy":
             return self.proxy(urllib.parse.parse_qs(p.query))
+        # Endereço antigo (/entrar.html etc., de antes da pasta app/): manda para app/,
+        # igual ao vercel.json no site, para favorito salvo não dar "página não encontrada".
+        if re.fullmatch(r"/[a-z0-9-]+\.html", p.path) and p.path != "/index.html":
+            self.send_response(302)
+            self.send_header("Location", "/app" + p.path + ("?" + p.query if p.query else ""))
+            self.end_headers()
+            return
         return super().do_GET()
 
     def proxy(self, q):

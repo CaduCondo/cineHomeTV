@@ -16,9 +16,9 @@
 ## O projeto
 
 - **CineHomeTV**: app para assistir filmes, séries e TV ao vivo a partir de uma **lista** que o usuário importa (painel Xtream com usuário e senha, link M3U ou arquivo .m3u). Feito primeiro para TV (controle remoto), mas funciona no navegador.
-- Telas prontas: entrar (usuário e senha numéricos, teclado para controle remoto), criar usuário (só administrador), esqueci minha senha, importar lista (só administrador), perfis, home (hub), listagem de Filmes/Séries/TV ao Vivo (categorias à esquerda, pôsteres à direita), detalhe de filme/série (elenco, temporadas, episódios), player, favoritos/histórico, contas. A tela de ator é só um modelo estático (`modelo-ator.html`).
-- Stack hoje: HTML + JavaScript puro + React (arquivos locais em `js/`, sem build), componentes em `js/bundle.js`/`css/bundle.css` (design system "CineHomeTV"), dados no navegador (localStorage + IndexedDB). `servidor.py` serve o app e faz o proxy `/proxy?url=` (evita o bloqueio CORS dos provedores).
-- Design system: https://claude.ai/artifact/L9nrpLdS1CPqMBYFFa9MDV (tokens, componentes, 3 telas de exemplo). O que mudar em `js/bundle.js` ou `css/bundle.css` deve ser refletido lá.
+- Telas prontas: entrar (usuário e senha numéricos, teclado para controle remoto), criar usuário (só administrador), esqueci minha senha, importar lista (só administrador), perfis, home (hub), listagem de Filmes/Séries/TV ao Vivo (categorias à esquerda, pôsteres à direita), detalhe de filme/série (elenco, temporadas, episódios), player, favoritos/histórico, contas. A tela de ator é só um modelo estático (`app/modelo-ator.html`).
+- Stack hoje: HTML + JavaScript puro + React (arquivos locais em `app/js/`, sem build), componentes em `app/js/bundle.js`/`app/css/bundle.css` (design system "CineHomeTV"), dados no navegador (localStorage + IndexedDB). `servidor.py` serve o app e faz o proxy `/proxy?url=` (evita o bloqueio CORS dos provedores).
+- Design system: https://claude.ai/artifact/L9nrpLdS1CPqMBYFFa9MDV (tokens, componentes, 3 telas de exemplo). O que mudar em `app/js/bundle.js` ou `app/css/bundle.css` deve ser refletido lá.
 - Repositório: https://github.com/CaduCondo/cineHomeTV
 
 ## Visão de engenharia (pedido do Cadu, 27/nov/2026)
@@ -29,7 +29,7 @@ Processo de desenvolvimento muito bem feito, com as melhores ferramentas. Detalh
 - **Segurança em primeiro lugar** ("não pode ser invadido"): senhas só como hash, rotas de API com login, limite de tentativas, **regras de segurança em toda coleção (antigo RLS)**, mensagem de erro de login **sempre igual** (nunca dizer se errou usuário ou senha), nenhum segredo no repositório (a senha do admin não entra em código, docs ou testes). Honestidade: nenhum sistema é 100% invulnerável; reduzimos risco em camadas e testamos sempre.
 - **Testes:** unitários, funcionais, integração, homologação, **regressão**, segurança/pentest, carga e estresse, sempre escritos em **BDD**, com **Page Objects** nos testes de tela. A regressão roda no CI e **só vai para produção se o CI passar**.
 - **TDD:** escrever o teste antes do código.
-- **Código:** sempre **comentado** (em português, explicando o porquê), o mais **orientado a objeto** possível, **reusando** o máximo e **refatorando** sempre (nunca acumular dívida até a refatoração ficar inviável). Regras de negócio em módulos puros (`js/rules.js`), telas só chamam.
+- **Código:** sempre **comentado** (em português, explicando o porquê), o mais **orientado a objeto** possível, **reusando** o máximo e **refatorando** sempre (nunca acumular dívida até a refatoração ficar inviável). Regras de negócio em módulos puros (`app/js/rules.js`), telas só chamam.
 - **Documentação:** toda regra de negócio nova ou alterada vai para `docs/REGRAS_DE_NEGOCIO.md` no mesmo PR.
 - **Esteira da issue (colunas do quadro):** `BACKLOG → TO-DO → WIP → WTT → DONE → IN`. WIP = desenvolvendo; WTT = Working on The Tests; DONE = CI verde e mergeado; IN = em produção e conferido (**aí a issue fecha**). Só avança com a evidência da coluna; teste que falha volta a issue para WIP.
 - **Issue com o melhor conteúdo:** cenário, teste, resultado esperado, resultado obtido (bug), BDD, tudo ligado. Erro achado vira issue com gravidade e um teste que o impede de voltar.
@@ -45,7 +45,7 @@ Processo de desenvolvimento muito bem feito, com as melhores ferramentas. Detalh
 
 - O app é um **player genérico**. Nunca colocar no repositório: links, usuários, senhas ou listas de provedores, nem conteúdo de vídeo. Listas e credenciais ficam só no navegador do usuário.
 - Cadu pretende assinar uma lista de terceiros. O Claude não consegue verificar a procedência dela; se surgir dúvida sobre licenciamento, avisar em uma linha e seguir construindo o player genérico.
-- Pôsteres e fotos em `assets/` (Wikipedia/Wikimedia) são só para demonstração e teste.
+- Pôsteres e fotos em `app/assets/` (Wikipedia/Wikimedia) são só para demonstração e teste.
 
 ## Ambiente do usuário
 
@@ -118,7 +118,7 @@ O Cadu não vai ficar pedindo passo a passo. O Claude toca o backlog do início 
 - Mudanças pequenas e fáceis de revisar. Português nas mensagens ao usuário e nos commits.
 - Não deixar erro engolido em silêncio: se algo falha, mostrar mensagem clara ao usuário (e o teste deve cobrir).
 - Navegação por controle remoto: todo item interativo é focável, com anel de foco visível (`focus`), e funciona com setas/Enter/Esc (`CL.initNav`).
-- Componentes novos vão para o design system (README + preview) e para `js/bundle.js`/`css/bundle.css`.
+- Componentes novos vão para o design system (README + preview) e para `app/js/bundle.js`/`app/css/bundle.css`.
 
 ## Documentação (sempre atualizada)
 

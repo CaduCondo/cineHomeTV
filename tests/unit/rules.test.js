@@ -1,7 +1,7 @@
 // Testes (escritos ANTES do código — TDD) das regras de negócio: ver docs/REGRAS_DE_NEGOCIO.md
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const R = require('../../js/rules.js');
+const R = require('../../app/js/rules.js');
 
 const D = (s) => new Date(s + 'T12:00:00Z'); // data fixa para os testes
 

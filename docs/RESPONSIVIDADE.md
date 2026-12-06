@@ -4,7 +4,7 @@ O app roda em TVs de vários tamanhos (720p, 1080p, 4K), em tablets e em celular
 
 ## Os três regimes
 
-A página escolhe sozinha (`CL.layout` em `js/app.js`, regra `regimeDeTela` em `js/rules.js`) e marca `<html data-layout="...">`:
+A página escolhe sozinha (`CL.layout` em `app/js/app.js`, regra `regimeDeTela` em `app/js/rules.js`) e marca `<html data-layout="...">`:
 
 | Regime | Quando | Como se comporta |
 |---|---|---|
@@ -15,7 +15,7 @@ A página escolhe sozinha (`CL.layout` em `js/app.js`, regra `regimeDeTela` em `
 ## Regras para quem mexe no código
 
 - Nunca fixar largura em px num bloco que precisa caber no celular: use `width: 100%` + `max-width`.
-- Regras só de um regime ficam em `css/app.css`, no fim, com `html[data-layout="phone"]` etc. Fora da TV, todo botão tem pelo menos 44 px de altura.
+- Regras só de um regime ficam em `app/css/app.css`, no fim, com `html[data-layout="phone"]` etc. Fora da TV, todo botão tem pelo menos 44 px de altura.
 - Carrossel: `perPage` é o valor da TV (ex.: 6); nos outros regimes diminui sozinho (`itensPorPagina`). Pode passar `{ tv, tablet, phone }`. No celular o carrossel avança com o **deslize do dedo**.
 - Listagens: fora da TV, as categorias ficam atrás do botão **Categorias**.
 

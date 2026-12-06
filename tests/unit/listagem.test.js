@@ -1,7 +1,7 @@
 // Testes (escritos ANTES do código — TDD) da lógica das listagens de Filmes/Séries/TV (issue #46).
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const L = require('../../js/listagem.js');
+const L = require('../../app/js/listagem.js');
 
 const it = (id, n, extra) => Object.assign({ id: String(id), n: n, y: null, r: null, a: 0, c: '1' }, extra || {});
 

@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/:tela([a-z0-9-]+\\.html)", "destination": "/app/:tela", "permanent": false }
+  ]
+}

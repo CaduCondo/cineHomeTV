@@ -27,7 +27,7 @@ O app entra pelas **contas de verdade** (Firebase). No seu computador ele usa o 
 4. No **cinehometv-prod** o banco (Firestore) ainda não foi criado: crie em **Firestore Database → Criar banco** antes de repetir os passos lá.
 5. Pronto: entre no app com o seu usuário e a senha. Os clientes você cria pela tela **Criar usuário** (ela funciona no site publicado na Vercel).
 
-**Contas de teste (exemplo, não são as contas de verdade):** só no computador, abrindo `http://localhost:8080/entrar.html?modoLogin=teste` (para voltar às contas de verdade: `?modoLogin=firebase`).
+**Contas de teste (exemplo, não são as contas de verdade):** só no computador, abrindo `http://localhost:8080/app/entrar.html?modoLogin=teste` (para voltar às contas de verdade: `?modoLogin=firebase`).
 
 | Conta | Usuário | Senha | O que testa |
 |---|---|---|---|
@@ -66,7 +66,7 @@ git pull
 ## 4. Se o app abrir "igual ao antigo"
 
 - Apertou **Ctrl+F5** na página? (limpa o que o navegador guardou.)
-- Os arquivos novos foram para a pasta certa? A pasta tem que ter `index.html`, `login.html`, `perfis.html`, `home.html`, `iniciar.bat` **na raiz** (não dentro de outra pasta `projetoIPTV`).
+- Os arquivos novos foram para a pasta certa? A pasta tem que ter `index.html`, `iniciar.bat`, `servidor.py` e a pasta `app/` (com as telas) **na raiz** (não dentro de outra pasta `projetoIPTV`).
 - Você abriu pelo `iniciar.bat` (endereço `localhost:8080`)? Abrir o arquivo direto pelo Windows usa outro "espaço" do navegador e pode mostrar dados antigos.
 
 ## 5. Ajuda

@@ -141,7 +141,7 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 Perfil → **Configurações** abre cinco botões:
 - **Linguagem do sistema** (Português, Inglês, Espanhol): a fazer (#59).
 - **Mensagens** (Recebidas e Enviadas; resposta do administrador abaixo da mensagem original; avisos do administrador para todos): a fazer (#58).
-- **Versão do sistema:** mostra a versão instalada; **Verificar versão**; se houver mais nova, aparece **Atualizar**; caixinha **Atualizar automaticamente** (o app confere de tempos em tempos e atualiza sozinho). A versão fica em `version.json`, `package.json` e `js/app.js` (um teste confere que são iguais).
+- **Versão do sistema:** mostra a versão instalada; **Verificar versão**; se houver mais nova, aparece **Atualizar**; caixinha **Atualizar automaticamente** (o app confere de tempos em tempos e atualiza sozinho). A versão fica em `app/version.json`, `package.json` e `app/js/app.js` (um teste confere que são iguais).
 - **Minhas informações:** usuário, tipo, plano atual, telas, **data de ativação** (início do primeiro plano), **data de expiração** (fim do último plano; Grátis = sem vencimento) e próximos planos.
 - **Planos:** a tela de planos (seção 3 e 4).
 
