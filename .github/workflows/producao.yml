@@ -4,11 +4,15 @@
 # só abrem telas, tentam login com conta que não existe e chamam a API sem login. Nada é criado no banco;
 # o que ficar no navegador some quando o cenário fecha.
 #
-# E-mail: UM por publicação de produção. As publicações de prévia (Preview) da Vercel não rodam nada aqui.
+# Gatilho: a Vercel marca cada commit com o status "Vercel" quando termina de publicar. Quando esse status fica
+# "success" num commit da main, é a publicação de PRODUÇÃO (as prévias de PR são de commits fora da main).
+# (A Vercel deste projeto não cria "deployments" no GitHub, por isso não usamos o evento deployment_status.)
+#
+# E-mail: UM por publicação de produção. As prévias (Preview) da Vercel não rodam nada aqui.
 name: Testes (PROD)
 
 on:
-  deployment_status:
+  status:
   workflow_dispatch:
     inputs:
       enviar_email:
@@ -29,14 +33,17 @@ env:
 jobs:
   producao:
     name: Produção (site publicado)
-    # só a publicação de PRODUÇÃO que deu certo; prévias e "em andamento" são ignoradas
+    # só a publicação de PRODUÇÃO que deu certo; prévias, "em andamento" e outros status são ignorados
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+      (github.event.context == 'Vercel' && github.event.state == 'success' &&
+       contains(github.event.branches.*.name, 'main'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.sha || github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -73,8 +80,8 @@ jobs:
       - uses: ./.github/actions/relatorio
         with:
           ambiente: PROD
-          publicar: ${{ (github.event_name == 'deployment_status' || inputs.enviar_email) && 'true' || 'false' }}
-          sha: ${{ github.event.deployment.sha || github.sha }}
+          publicar: ${{ (github.event_name == 'status' || inputs.enviar_email) && 'true' || 'false' }}
+          sha: ${{ github.event.sha || github.sha }}
           etapas: |
             Produção=${{ needs.producao.result }}
           github-token: ${{ secrets.GITHUB_TOKEN }}

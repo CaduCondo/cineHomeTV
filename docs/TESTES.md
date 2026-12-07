@@ -92,7 +92,7 @@ Em `results/` (o Actions anexa a pasta na rodada):
 ## GitHub Actions
 
 - `.github/workflows/ci.yml` (**Testes (DEV)**): lógica + regras → **portão (smoke + sanity, 5 min no máximo)** → regressão → relatório. Push na `main`, PR e manual. Um PR que recebe outro push cancela a rodada antiga.
-- `.github/workflows/producao.yml` (**Testes (PROD)**): depois da publicação de produção da Vercel (evento `deployment_status`) e manual.
+- `.github/workflows/producao.yml` (**Testes (PROD)**): quando a Vercel marca um commit da `main` com o status "Vercel" = success (publicação de produção; evento `status`) e manual.
 - `.github/actions/relatorio/`: o passo de relatório, usado pelos dois.
 
 Pull Request vermelho não entra.
