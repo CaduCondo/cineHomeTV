@@ -5,6 +5,7 @@ Guarda um JSON por rodada em <pasta>/<AMBIENTE>/. Mantém só as MAX últimas: a
 """
 import json
 import os
+import shutil
 from dataclasses import dataclass, field
 
 
@@ -36,6 +37,11 @@ class Historico:
     def __init__(self, pasta, ambiente):
         self.pasta = os.path.join(pasta, ambiente)
         self.ambiente = ambiente
+        # gráficos de cada rodada guardada (o relatório no GitHub aponta para eles); somem junto com a rodada
+        self.pasta_graficos = os.path.join(pasta, 'graficos', ambiente)
+
+    def pasta_dos_graficos(self, rodada):
+        return os.path.join(self.pasta_graficos, str(rodada))
 
     def _arquivos(self):
         if not os.path.isdir(self.pasta):
@@ -67,7 +73,16 @@ class Historico:
             velho = arquivos.pop(0)
             os.remove(os.path.join(self.pasta, velho))
             apagados.append(velho)
+        self._apagar_graficos_sem_rodada()
         return apagados
+
+    def _apagar_graficos_sem_rodada(self):
+        if not os.path.isdir(self.pasta_graficos):
+            return
+        guardadas = {r.rodada for r in self.anteriores()}
+        for nome in os.listdir(self.pasta_graficos):
+            if nome not in guardadas:
+                shutil.rmtree(os.path.join(self.pasta_graficos, nome), ignore_errors=True)
 
 
 class Comparacao:

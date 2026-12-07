@@ -6,7 +6,8 @@ import tempfile
 import unittest
 
 from tools.relatorio import formato
-from tools.relatorio.email_relatorio import MontadorDoEmail, assunto, novos_cids
+from tools.relatorio.publicacao import PublicadorDeDiscussao, RepositorioDoHistorico
+from tools.relatorio.relatorio_md import MontadorDoRelatorio, titulo
 from tools.relatorio.historico import Comparacao, Historico, RegistroDaRodada
 from tools.relatorio.issues import AbridorDeIssues, Contexto, GeradorDeIssue
 from tools.relatorio.resultados import Cenario, Etapa, Passo, ResultadoDaRodada
@@ -27,12 +28,12 @@ def registro(rodada, data, tempo_total, tempos, aprovados=None):
                             {k: {'status': 'PASS', 'tempo': v} for k, v in tempos.items()})
 
 
-class TituloDoEmail(unittest.TestCase):
+class TituloDoRelatorio(unittest.TestCase):
     def test_dado_dev_que_passou_entao_titulo_com_check_e_passou(self):
-        self.assertEqual(assunto('DEV', True), '✅ Projeto CineHomeTV - DEV - PASSOU')
+        self.assertEqual(titulo('DEV', True), '✅ Projeto CineHomeTV - DEV - PASSOU')
 
     def test_dado_prod_que_falhou_entao_titulo_com_x_e_falhou(self):
-        self.assertEqual(assunto('PROD', False), '❌ Projeto CineHomeTV - PROD - FALHOU')
+        self.assertEqual(titulo('PROD', False), '❌ Projeto CineHomeTV - PROD - FALHOU')
 
 
 class ResultadoDaRodadaTeste(unittest.TestCase):
@@ -125,21 +126,84 @@ class IssueDeFalha(unittest.TestCase):
         self.assertEqual([(n, nova) for _, n, _, nova in saida], [(9, False), (10, True)])
 
 
-class EmailCompreensivel(unittest.TestCase):
-    def test_dado_falha_entao_email_lista_issue_kanban_commits_e_comparacao(self):
-        falho = cenario(status='FAIL', msg='quebrou')
+class RelatorioCompreensivel(unittest.TestCase):
+    def test_dado_falha_entao_relatorio_lista_issue_kanban_commits_graficos_e_comparacao(self):
+        falho = cenario(status='FAIL', msg='quebrou | feio')
         r = ResultadoDaRodada([Etapa('Smoke/Sanity', 3, [falho])], {'Smoke/Sanity': 'failure', 'Regressão': 'skipped'})
         reg = registro(3, '2026-12-07T01:00:00Z', 200, {falho.chave: 1.5}, aprovados=0)
         cmp = Comparacao(reg, [registro(1, '2026-12-01T10:00:00Z', 100, {falho.chave: 1.0})])
         links = {'repo': 'https://github.com/x/y', 'rodada': 'https://run', 'issues_ci': 'https://issues', 'kanban': 'https://kanban'}
-        m = MontadorDoEmail('DEV', r, reg, cmp, [(falho, 42, 'https://issue/42', True)],
-                            [{'sha': 'abcdef1234', 'assunto': 'Corrige o player'}], links, novos_cids(['tempo_total']))
-        h = m.html()
-        self.assertEqual(m.assunto, '❌ Projeto CineHomeTV - DEV - FALHOU')
-        for trecho in ('https://issue/42', 'https://kanban', 'Corrige o player', 'não rodou porque o smoke',
-                       'mais lento', 'cid:', 'Cenários mais demorados'):
-            self.assertIn(trecho, h)
+        m = MontadorDoRelatorio('DEV', r, reg, cmp, [(falho, 42, 'https://issue/42', True)],
+                                [{'sha': 'abcdef1234', 'assunto': 'Corrige o player'}], links,
+                                {'tempo_total': 'https://raw/tempo_total.png'})
+        md = m.markdown()
+        self.assertEqual(m.titulo, '❌ Projeto CineHomeTV - DEV - FALHOU')
+        for trecho in ('[#42](https://issue/42)', 'https://kanban', 'Corrige o player', 'não rodou porque o smoke',
+                       'mais lento', '![Tempo total do CI nas últimas rodadas](https://raw/tempo_total.png)',
+                       'Cenários mais demorados', '@CaduCondo'):
+            self.assertIn(trecho, md)
+        self.assertIn('quebrou / feio', md)  # a barra "|" quebraria a tabela
+        self.assertNotIn('@CaduCondo', m.markdown(mencionar=False))  # resumo do Actions não menciona ninguém
         self.assertIn('1,0', m.csv_de_tempos())
+
+
+class GitHubFalsoDeDiscussoes:
+    def __init__(self, existentes):
+        self.existentes, self.criadas, self.apagadas = existentes, [], []
+
+    def categoria_de_discussao(self, preferidas):
+        return 'repo', 'cat'
+
+    def criar_discussao(self, repo, cat, titulo, corpo):
+        nova = {'id': 'novo', 'number': 99, 'title': titulo, 'url': 'u99'}
+        self.criadas.append(nova)
+        self.existentes.insert(0, nova)
+        return nova
+
+    def discussoes(self, cat):
+        return list(self.existentes)
+
+    def apagar_discussao(self, i):
+        self.apagadas.append(i)
+
+
+class UmRelatorioPorRodada(unittest.TestCase):
+    def test_dado_5_relatorios_de_dev_quando_publico_o_6o_entao_cria_um_e_apaga_o_mais_antigo(self):
+        antigos = [{'id': f'd{n}', 'number': n, 'title': '✅ Projeto CineHomeTV - DEV - PASSOU', 'url': ''} for n in (5, 4, 3, 2, 1)]
+        antigos.insert(2, {'id': 'p1', 'number': 50, 'title': '✅ Projeto CineHomeTV - PROD - PASSOU', 'url': ''})
+        gh = GitHubFalsoDeDiscussoes(antigos)
+        nova, apagadas = PublicadorDeDiscussao(gh).publicar('DEV', '❌ Projeto CineHomeTV - DEV - FALHOU', 'corpo')
+        self.assertEqual(len(gh.criadas), 1)  # um relatório = um e-mail
+        self.assertEqual(gh.apagadas, ['d1'])  # o de PROD não entra na conta do DEV
+        self.assertEqual(apagadas, [1])
+
+
+class GravarHistorico(unittest.TestCase):
+    def test_dado_push_recusado_uma_vez_entao_junta_e_tenta_de_novo(self):
+        chamadas = []
+
+        class Ret:
+            def __init__(self, c):
+                self.returncode = c
+
+        respostas = {'diff': 1, 'push': iter([1, 0])}
+
+        def executar(cmd, **kw):
+            chamadas.append(cmd[3])
+            r = respostas.get(cmd[3], 0)
+            return Ret(next(r) if hasattr(r, '__next__') else r)
+
+        ok = RepositorioDoHistorico('h', executar=executar, esperar=lambda s: None).gravar('msg')
+        self.assertTrue(ok)
+        self.assertEqual(chamadas, ['add', 'diff', 'commit', 'push', 'pull', 'push'])
+
+    def test_dado_graficos_de_rodada_apagada_entao_somem_junto(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            h = Historico(pasta, 'DEV')
+            for i in range(1, 7):
+                os.makedirs(h.pasta_dos_graficos(i))
+                h.guardar(registro(i, f'2026-12-0{i}T10:00:00Z', 60, {}))
+            self.assertEqual(sorted(os.listdir(h.pasta_graficos)), ['2', '3', '4', '5', '6'])
 
 
 class EscolhaDoSanity(unittest.TestCase):

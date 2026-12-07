@@ -39,3 +39,46 @@ class GitHub:
 
     def rodada(self, run_id):
         return self._pedir('GET', f'actions/runs/{run_id}')
+
+    # ---------- Discussões (o relatório da rodada; o GitHub avisa por e-mail quem acompanha o repositório) ----------
+    def _graphql(self, consulta, variaveis):
+        req = urllib.request.Request(f'{self.api}/graphql', method='POST',
+                                     data=json.dumps({'query': consulta, 'variables': variaveis}).encode(),
+                                     headers={'Authorization': f'Bearer {self.token}', 'User-Agent': 'cinehometv-relatorio'})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            resposta = json.loads(r.read().decode())
+        if resposta.get('errors'):
+            # erro do GitHub não pode sumir calado: sobe com a mensagem dele
+            raise RuntimeError('GitHub GraphQL: ' + '; '.join(e.get('message', '') for e in resposta['errors']))
+        return resposta['data']
+
+    def _dono_e_nome(self):
+        return self.repo.split('/', 1)
+
+    def categoria_de_discussao(self, preferidas):
+        """Id do repositório e da categoria de Discussões (a primeira das preferidas que existir)."""
+        dono, nome = self._dono_e_nome()
+        d = self._graphql('query($o:String!,$n:String!){repository(owner:$o,name:$n){id hasDiscussionsEnabled '
+                          'discussionCategories(first:25){nodes{id name}}}}', {'o': dono, 'n': nome})['repository']
+        if not d['hasDiscussionsEnabled']:
+            raise RuntimeError('As Discussões estão desligadas no repositório (Settings → General → Features → Discussions).')
+        categorias = {c['name']: c['id'] for c in d['discussionCategories']['nodes']}
+        for p in preferidas:
+            if p in categorias:
+                return d['id'], categorias[p]
+        return d['id'], next(iter(categorias.values()))
+
+    def criar_discussao(self, repo_id, categoria_id, titulo, corpo):
+        return self._graphql('mutation($r:ID!,$c:ID!,$t:String!,$b:String!){createDiscussion(input:'
+                             '{repositoryId:$r,categoryId:$c,title:$t,body:$b}){discussion{id number url}}}',
+                             {'r': repo_id, 'c': categoria_id, 't': titulo, 'b': corpo})['createDiscussion']['discussion']
+
+    def discussoes(self, categoria_id, quantidade=100):
+        dono, nome = self._dono_e_nome()
+        d = self._graphql('query($o:String!,$n:String!,$c:ID!,$q:Int!){repository(owner:$o,name:$n){discussions('
+                          'first:$q,categoryId:$c,orderBy:{field:CREATED_AT,direction:DESC}){nodes{id number title url createdAt}}}}',
+                          {'o': dono, 'n': nome, 'c': categoria_id, 'q': quantidade})
+        return d['repository']['discussions']['nodes']
+
+    def apagar_discussao(self, discussao_id):
+        self._graphql('mutation($i:ID!){deleteDiscussion(input:{id:$i}){clientMutationId}}', {'i': discussao_id})

@@ -1,9 +1,9 @@
 """Linha de comando do relatório do CI.
 
   python -m tools.relatorio sanity <arquivos alterados...>      -> imprime os --include do primeiro portão
-  python -m tools.relatorio relatorio --ambiente DEV ...         -> relatório, histórico, issues e e-mail
+  python -m tools.relatorio relatorio --ambiente DEV ...         -> relatório, histórico, issues e Discussão (e-mail)
 
-Usado pelos workflows em .github/workflows/. Funciona também no computador (sem enviar e-mail nem abrir issue).
+Usado pelos workflows em .github/workflows/. Funciona também no computador (sem --publicar não grava nem avisa ninguém).
 """
 import argparse
 import glob
@@ -14,10 +14,11 @@ import sys
 from datetime import datetime, timezone
 
 from . import formato
-from .email_relatorio import EnviadorDeEmail, MontadorDoEmail, novos_cids
 from .github import GitHub
 from .historico import Comparacao, Historico, RegistroDaRodada
 from .issues import AbridorDeIssues, Contexto, GeradorDeIssue
+from .publicacao import PublicadorDeDiscussao, RepositorioDoHistorico
+from .relatorio_md import MontadorDoRelatorio
 from .resultados import LeitorRobot, ResultadoDaRodada
 from .sanity import argumentos_da_regressao, argumentos_do_robot
 # Os gráficos (matplotlib) só são carregados dentro de relatorio(): o comando `sanity` roda no job do portão,
@@ -73,12 +74,15 @@ def relatorio(a):
     run_id = os.environ.get('GITHUB_RUN_ID', '')
     token = os.environ.get('GITHUB_TOKEN', '')
     gh = GitHub(repo, token) if token else None
+    if a.publicar and not gh:
+        raise SystemExit('Para publicar o relatório é preciso o GITHUB_TOKEN (o próprio Actions fornece).')
     sha = a.sha or os.environ.get('GITHUB_SHA', '')
     data = formato.agora_iso()
 
     historico = Historico(a.historico, a.ambiente)
     anterior = historico.ultima()
-    registro = RegistroDaRodada.de_resultado(resultado, a.ambiente, run_id or 'local', data, sha,
+    rodada = run_id or 'local'
+    registro = RegistroDaRodada.de_resultado(resultado, a.ambiente, rodada, data, sha,
                                              _duracao_total(gh, run_id, resultado.duracao_dos_testes))
     rodadas = (historico.anteriores() + [registro])[-Historico.MAX:]
     comparacao = Comparacao(registro, historico.anteriores())
@@ -89,58 +93,55 @@ def relatorio(a):
         'issues_ci': f'{servidor}/{repo}/issues?q=is%3Aissue+is%3Aopen+label%3Aci%3Afalha',
         'kanban': a.kanban or f'{servidor}/{repo}/issues?q=is%3Aissue+is%3Aopen+sort%3Acreated-desc',
     }
+    raw = f'https://raw.githubusercontent.com/{repo}/{a.branch_historico}/'
 
-    # Evidências e issues (só quando pedido: DEV na main e PROD; nunca em Pull Request)
-    pasta_ev = os.path.join(a.historico, 'evidencias', a.ambiente, f'{data[:10]}-{run_id or "local"}')
-    issues = []
-    if resultado.falhas and a.abrir_issues:
-        _copiar_evidencias(a.resultados, pasta_ev)
-        ctx = Contexto(a.ambiente, sha, data, links['rodada'],
-                       f'{servidor}/{repo}/blob/{a.branch_historico}/' + os.path.relpath(pasta_ev, a.historico).replace(os.sep, '/'), repo)
-        if gh:
-            issues = AbridorDeIssues(gh, GeradorDeIssue(ctx)).abrir(resultado.falhas)
-            for c, n, url, nova in issues:
-                print(f'Issue {"aberta" if nova else "comentada"}: #{n} {c.nome_curto}')
-        else:
-            print('Aviso: sem GITHUB_TOKEN, não abri issues.')
-
-    # Gráficos
-    g = Graficos(os.path.join(a.saida, 'graficos'))
+    # Gráficos: na rodada publicada vão para o histórico (o relatório no GitHub aponta para eles)
+    pasta_graficos = historico.pasta_dos_graficos(rodada) if a.publicar else os.path.join(a.saida, 'graficos')
+    g = Graficos(pasta_graficos)
     caminhos = {'tempo_total': g.tempo_total(rodadas), 'resultado_rodadas': g.resultado_das_rodadas(rodadas)}
     var = g.variacao_por_cenario(comparacao.variacoes())
     if var:
         caminhos['variacao_cenarios'] = var
 
+    issues, urls_graficos = [], {}
+    pasta_ev = os.path.join(a.historico, 'evidencias', a.ambiente, f'{data[:10]}-{rodada}')
+    if a.publicar:
+        # 1) grava histórico, gráficos e evidências ANTES de abrir issue/relatório, para as imagens já existirem
+        if resultado.falhas:
+            _copiar_evidencias(a.resultados, pasta_ev)
+        for v in historico.guardar(registro):
+            print(f'Histórico: apaguei a rodada mais antiga ({v}).')
+        RepositorioDoHistorico(a.historico, a.branch_historico).gravar(f'Histórico {a.ambiente}: rodada {rodada}')
+        urls_graficos = {k: raw + os.path.relpath(c, a.historico).replace(os.sep, '/') for k, c in caminhos.items()}
+        # 2) uma issue por cenário que falhou (ou comentário na que já existe)
+        if resultado.falhas:
+            ctx = Contexto(a.ambiente, sha, data, links['rodada'],
+                           f'{servidor}/{repo}/blob/{a.branch_historico}/' + os.path.relpath(pasta_ev, a.historico).replace(os.sep, '/'), repo)
+            issues = AbridorDeIssues(gh, GeradorDeIssue(ctx)).abrir(resultado.falhas)
+            for c, n, url, nova in issues:
+                print(f'Issue {"aberta" if nova else "comentada"}: #{n} {c.nome_curto}')
+
     commits = _commits(anterior.sha if anterior else '', sha) if sha else []
-    montador = MontadorDoEmail(a.ambiente, resultado, registro, comparacao, issues, commits, links, novos_cids(caminhos))
+    montador = MontadorDoRelatorio(a.ambiente, resultado, registro, comparacao, issues, commits, links, urls_graficos)
     os.makedirs(a.saida, exist_ok=True)
-    with open(os.path.join(a.saida, 'email.html'), 'w', encoding='utf-8') as f:
-        f.write(montador.html())
+    with open(os.path.join(a.saida, 'relatorio.md'), 'w', encoding='utf-8') as f:
+        f.write(montador.markdown())
     with open(os.path.join(a.saida, 'tempos.csv'), 'w', encoding='utf-8') as f:
         f.write(montador.csv_de_tempos())
-    print(montador.assunto)
+    print(montador.titulo)
 
     # Resumo na própria página da rodada do Actions (aparece também em Pull Request, sem e-mail)
     resumo = os.environ.get('GITHUB_STEP_SUMMARY')
     if resumo:
         with open(resumo, 'a', encoding='utf-8') as f:
-            f.write(f'## {montador.assunto}\n\n{resultado.aprovados}/{resultado.total} cenários passaram · '
-                    f'tempo total {formato.tempo(registro.duracao_total)}\n\n')
-            for c in resultado.falhas:
-                f.write(f'- ❌ **{c.nome_curto}** ({c.etapa}): `{(c.mensagem or "")[:200]}`\n')
+            f.write(f'# {montador.titulo}\n\n' + montador.markdown(mencionar=False))
 
-    if a.guardar_historico:
-        apagados = historico.guardar(registro)
-        for v in apagados:
-            print(f'Histórico: apaguei a rodada mais antiga ({v}).')
-
-    if a.enviar_email:
-        env = EnviadorDeEmail()
-        if not env.configurado:
-            print('::warning::E-mail não enviado: faltam os segredos EMAIL_USUARIO e EMAIL_SENHA_APP (ver docs/TESTES.md).')
-        else:
-            env.enviar(montador.mensagem(env.usuario, env.para, caminhos))
-            print(f'E-mail enviado para {len(env.para)} destinatário(s).')
+    # 3) o relatório vira uma Discussão: o GitHub manda o e-mail (um por rodada) sem precisar de segredo
+    if a.publicar:
+        nova, apagadas = PublicadorDeDiscussao(gh).publicar(a.ambiente, montador.titulo, montador.markdown())
+        print(f'Relatório publicado: {nova["url"]}')
+        if apagadas:
+            print('Relatórios antigos apagados (fica só os 5 últimos): ' + ', '.join(f'#{n}' for n in apagadas))
     return 0
 
 
@@ -159,9 +160,8 @@ def main(argv=None):
     r.add_argument('--sha', default='')
     r.add_argument('--kanban', default='')
     r.add_argument('--etapa', action='append', default=[], help='"Nome=success|failure|skipped" de cada job')
-    r.add_argument('--abrir-issues', action='store_true')
-    r.add_argument('--guardar-historico', action='store_true')
-    r.add_argument('--enviar-email', action='store_true')
+    r.add_argument('--publicar', action='store_true',
+                   help='grava o histórico, abre issues das falhas e publica o relatório (o GitHub manda o e-mail)')
     a = p.parse_args(argv)
     if a.cmd == 'sanity':
         f = argumentos_da_regressao if a.regressao else argumentos_do_robot
