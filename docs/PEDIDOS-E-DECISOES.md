@@ -116,3 +116,10 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - Pediu para **apagar a pasta `referencias`** com as fotos e **organizar a raiz** (muitos arquivos soltos).
 - Feito: as telas, `js/`, `css/`, `assets/` e `version.json` foram para a pasta **`app/`**. Na raiz ficou só configuração, documentação, testes, `servidor.py` e `iniciar.bat`. O endereço da raiz e os endereços antigos (`/entrar.html` etc.) levam para `app/` sozinhos.
 - Pediu **produção igual a desenvolvimento e ao repositório**: tudo sai da `main` (Vercel e GitHub Pages publicam a `main`; a pasta do computador acompanha a `main`).
+
+## 07/dez/2026 — testes em duas camadas e e-mail do CI (issue #77)
+- **Primeiro portão (até 5 min): Smoke + Sanity.** Smoke = caminhos E2E que não podem quebrar; Sanity = caminho principal da área que o pacote mexeu (definição do Cadu). Falhou: abre issue (uma por cenário) e o pacote não segue.
+- **Smoke falhou → a regressão não roda** (decisão pela prática de QA: build verification test; detalhe em `docs/TESTES.md`).
+- **Testes em produção** sem nunca mexer em dado real: o que for criado é cancelado/apagado.
+- **E-mail do CI de DEV e de PROD**, um por rodada, título `✅/❌ Projeto CineHomeTV - DEV/PROD - PASSOU/FALHOU`, gráficos de KPI e desempenho, comparação com as **5 últimas rodadas** (a 6ª apaga a mais antiga), evidências, issues abertas com link e link do quadro, lista de commits do pacote.
+- **Sem e-mail desnecessário:** o Cadu foi bombardeado de e-mails de CI. PR não manda e-mail; rodadas repetidas do mesmo PR se cancelam.

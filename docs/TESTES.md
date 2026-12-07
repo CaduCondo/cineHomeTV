@@ -35,27 +35,67 @@ Para o BDD, uma vez: `pip install -r tests/robot/requirements.txt` e `python -m 
 - Cada rodada sobe o app (`servidor.py`) e um **provedor de lista falso** (`tests/mock/xtream_mock.py`: usuário `test`, senha `123`, 300 filmes, 40 séries, 20 canais). Nada acessa provedor real.
 - Cada cenário começa com um "aparelho novo" (sem lista, sem perfil).
 
+## As rodadas de teste (issue #77)
+
+O CI roda em **duas camadas**, nesta ordem:
+
+| Camada | O que é | Tempo | Quando |
+|---|---|---|---|
+| **1. Primeiro portão: Smoke + Sanity** | **Smoke** (tag `smoke`): os 11 caminhos E2E que nunca podem quebrar. **Sanity** (tag `sanity`): o caminho principal de cada área que o pacote mexeu. | até **5 min** (hoje ~20 s de smoke; com todo o sanity ~1 min 30 s) | todo PR, todo push na `main` |
+| **2. Regressão** | todo o resto (`--exclude smoke` e o sanity que já rodou) | ~5 min | só se o portão passar |
+| **Produção** | tag `producao`, contra o site publicado | < 1 min | depois de cada publicação de produção na Vercel |
+
+### Smoke: os caminhos que não podem quebrar
+Entrar no app (cair na tela de entrar, raiz do site, entrar com usuário e senha, mensagem única de senha errada, login de verdade pelo Firebase) → importar a lista do provedor → criar o perfil e ver a home → ver os filmes → abrir uma série com temporadas e episódios → **tocar um filme** → **tocar um canal ao vivo**. São as três funções principais (TV ao Vivo, Filmes, Séries) de ponta a ponta.
+
+### Sanity: o caminho principal do que mudou
+Cada funcionalidade (arquivo `.robot`) tem **um** cenário com a tag `sanity`. O CI olha os arquivos alterados no PR (ou no push) e roda o sanity só das áreas mexidas (`tools/relatorio/sanity.py`). Mexeu na base de todas as telas (`app/css`, `bundle.js`, `app.js`, `rules.js`, `servidor.py`, a infraestrutura dos testes) → roda todo o sanity. Só documentação → só o smoke.
+
+### Se o portão falhar, a regressão roda?
+**Não.** O smoke é o *teste de verificação do pacote* (build verification test): se o básico quebrou, o pacote é **rejeitado** ali e volta para correção; rodar a regressão inteira num pacote reprovado só gasta tempo e gera falhas em cascata que escondem a causa. Esse é o uso descrito na literatura de QA (ISTQB trata smoke/sanity/intake test como a entrada para os testes seguintes; ver [Wikipedia: Smoke testing / Build verification test](https://en.wikipedia.org/wiki/Smoke_testing_(software)), [Tricentis: build verification testing](https://www.tricentis.com/learn/build-verification-testing), [TechTarget: smoke vs sanity](https://www.techtarget.com/searchsoftwarequality/tip/Smoke-testing-vs-sanity-testing-explainer-on-key-differences)). No CI: o job da regressão tem `needs: portao`, então fica "não rodou" e o e-mail explica por quê.
+
+Cenário novo: exatamente uma camada (`smoke` ou regressão) e a tag da tela. Vira `smoke` só se for rápido, confiável, criar o próprio dado e for crítico. Ganha `sanity` se passar a ser o caminho principal da sua área (no máximo 1 ou 2 por arquivo).
+
+## Testes em produção
+- Arquivo `tests/robot/features/19_producao.robot` (tag `producao`), rodado pelo workflow **Testes (PROD)** (`.github/workflows/producao.yml`) sempre que a Vercel publica a produção, com `APP_URL=https://cinehometv.vercel.app` (sem `APP_URL` roda contra o app local, junto da regressão).
+- **Regra de ouro: nunca mexer em dado real.** Só abrir telas, tentar login com conta que **não existe** (`000001`) e chamar a API **sem login** (tem de responder 401). Nada é gravado no banco; o navegador é descartado no fim de cada cenário.
+- Cenário de produção que precisar **criar** algo (no futuro) só pode usar uma conta de teste exclusiva (segredo do GitHub, nunca no código), e o próprio cenário **cancela/apaga** tudo o que criou no `Test Teardown`, mesmo se falhar.
+
 ## Tags
 
 | Tag | O que é |
 |---|---|
-| `smoke` | Poucos cenários rápidos e críticos (cai no login, entra com usuário e senha, cria perfil e vê a home). Roda primeiro. |
-| (sem `smoke`) | **Regressão**: o resto. Só roda se o smoke passar. |
-| `configuracoes`, `listagem`, `tvaovivo`, `responsivo`, `player`, `lista`, `login`, `firebase`, `usuarios`, `perfis`, `home`, `catalogo`, `demonstracao` | Uma tag por assunto/tela. Ex.: `python -m robot --include catalogo tests/robot/features` |
-
-Cenário novo: exatamente uma rodada (smoke ou regressão) e a tag da tela. Vira `smoke` só se for rápido, confiável, criar o próprio dado e for crítico.
+| `smoke` | caminho crítico (primeiro portão, sempre) |
+| `sanity` | caminho principal de uma área (primeiro portão, se a área mudou) |
+| `producao` | roda também contra o site publicado (só leitura) |
+| (nenhuma das acima) | **regressão** |
+| `configuracoes`, `listagem`, `tvaovivo`, `responsivo`, `player`, `lista`, `login`, `firebase`, `usuarios`, `perfis`, `home`, `plano`, `catalogo`, `demonstracao` | uma por assunto/tela. Ex.: `python -m robot --include catalogo tests/robot/features` |
 
 ## Evidência
 
-Em `results/` (o Actions anexa a pasta no relatório):
+Em `results/` (o Actions anexa a pasta na rodada):
 
-- `results/prints/OK-*.png`: print do último passo de cada cenário que passou.
-- `results/prints/FALHOU-*.png` e `results/videos/FALHOU-*.webm`: print e vídeo (quando o gravador de vídeo está instalado) de cada cenário que falhou.
-- `results/**/report.html` e `log.html`: relatório do Robot.
+- `results/prints/OK-*.png`: print do último passo de **cada** cenário que passou.
+- `results/prints/FALHOU-*.png` e `results/videos/FALHOU-*.webm`: print e vídeo de cada cenário que falhou.
+- `results/**/report.html` e `log.html`: relatório do Robot, passo a passo.
+
+## Relatório por e-mail, histórico e issues (`tools/relatorio/`)
+
+- **Um e-mail por rodada**, só no push na `main` (DEV) e em cada publicação de produção (PROD). **Pull Request não manda e-mail** (o resumo aparece na página da rodada). Rodada manual só manda se marcar "enviar e-mail".
+- Título: `✅ Projeto CineHomeTV - DEV - PASSOU`, `❌ Projeto CineHomeTV - DEV - FALHOU`, `✅ ... - PROD - PASSOU`, `❌ ... - PROD - FALHOU`.
+- Corpo: cartões (cenários, falhas, taxa de sucesso, tempo total comparado com a média), etapas, **falhas com o link de cada issue + link de todas as issues do CI e do quadro**, gráficos (tempo total das últimas rodadas, passaram/falharam por rodada, cenários que mais mudaram de tempo), os 10 cenários mais demorados com a diferença, **commits do pacote** e o link das evidências. Anexo `tempos.csv` com o tempo de todos os cenários.
+- **Histórico:** as **5 últimas rodadas** de cada ambiente ficam na branch `historico-ci` (`DEV/` e `PROD/`, um JSON por rodada). Ao guardar a 6ª, a mais antiga é apagada.
+- **Issue automática** (DEV na `main` e PROD): uma por cenário que falhou, etiqueta `ci:falha`, com passo a passo BDD, massa usada (valores dos passos + massa do ambiente), esperado × obtido, print e vídeo (guardados em `historico-ci/evidencias/`) e como reproduzir. Se já existe issue aberta para o mesmo cenário, só **comenta** nela (não duplica). Gravidade: PROD = P0, smoke = P1, regressão = P2.
+- **E-mail:** enviado pelo Gmail com **senha de app**. Segredos do GitHub (Settings → Secrets and variables → Actions): `EMAIL_USUARIO` (o Gmail que envia), `EMAIL_SENHA_APP` (senha de app de 16 letras), `EMAIL_PARA` (quem recebe; vazio = o mesmo Gmail). Sem eles, o relatório é gerado e anexado na rodada, mas o e-mail não sai (aviso amarelo no Actions).
+- Testes do próprio relatório: `npm run test:relatorio`.
 
 ## GitHub Actions
 
-`.github/workflows/ci.yml`: **lógica → smoke → regressão**, em todo push na `main`, em todo Pull Request e manualmente (aba Actions → Testes → Run workflow). Pull Request vermelho não entra.
+- `.github/workflows/ci.yml` (**Testes (DEV)**): lógica + regras → **portão (smoke + sanity, 5 min no máximo)** → regressão → relatório. Push na `main`, PR e manual. Um PR que recebe outro push cancela a rodada antiga.
+- `.github/workflows/producao.yml` (**Testes (PROD)**): depois da publicação de produção da Vercel (evento `deployment_status`) e manual.
+- `.github/actions/relatorio/`: o passo de relatório, usado pelos dois.
+
+Pull Request vermelho não entra.
 
 ## Meta
 
