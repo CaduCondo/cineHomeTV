@@ -5,3 +5,4 @@ __pycache__/
 config.local.js
 .env
 *.log
+historico/
