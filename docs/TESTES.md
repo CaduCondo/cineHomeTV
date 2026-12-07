@@ -41,7 +41,7 @@ O CI roda em **duas camadas**, nesta ordem:
 
 | Camada | O que é | Tempo | Quando |
 |---|---|---|---|
-| **1. Primeiro portão: Smoke + Sanity** | **Smoke** (tag `smoke`): os 11 caminhos E2E que nunca podem quebrar. **Sanity** (tag `sanity`): o caminho principal de cada área que o pacote mexeu. | até **5 min** (hoje ~20 s de smoke; com todo o sanity ~1 min 30 s) | todo PR, todo push na `main` |
+| **1. Primeiro portão: Smoke + Sanity** | **Smoke** (tag `smoke`): os 11 caminhos E2E que nunca podem quebrar. **Sanity** (tag `sanity`): o caminho principal de cada área que o pacote mexeu. | até **5 min** (hoje ~20 s de smoke; com todo o sanity ~1 min 30 s) | todo PR, todo push na `develop` |
 | **2. Regressão** | todo o resto (`--exclude smoke` e o sanity que já rodou) | ~5 min | só se o portão passar |
 | **Produção** | tag `producao`, contra o site publicado | < 1 min | depois de cada publicação de produção na Vercel |
 
@@ -81,17 +81,16 @@ Em `results/` (o Actions anexa a pasta na rodada):
 
 ## Relatório por e-mail, histórico e issues (`tools/relatorio/`)
 
-- **Um e-mail por rodada**, só no push na `main` (DEV) e em cada publicação de produção (PROD). **Pull Request não manda e-mail** (o resumo aparece na página da rodada). Rodada manual só manda se marcar "enviar e-mail".
+- **Sem segredo nenhum:** o relatório é publicado como uma **Discussão** do GitHub (uma por rodada) e o próprio GitHub manda o e-mail para quem acompanha o repositório (o relatório menciona o dono). Só no **push na `develop`** (DEV) e em cada **publicação de produção** (PROD). **Pull Request não gera relatório por e-mail** (o resumo aparece na página da rodada). Rodada manual só publica se marcar a opção.
 - Título: `✅ Projeto CineHomeTV - DEV - PASSOU`, `❌ Projeto CineHomeTV - DEV - FALHOU`, `✅ ... - PROD - PASSOU`, `❌ ... - PROD - FALHOU`.
-- Corpo: cartões (cenários, falhas, taxa de sucesso, tempo total comparado com a média), etapas, **falhas com o link de cada issue + link de todas as issues do CI e do quadro**, gráficos (tempo total das últimas rodadas, passaram/falharam por rodada, cenários que mais mudaram de tempo), os 10 cenários mais demorados com a diferença, **commits do pacote** e o link das evidências. Anexo `tempos.csv` com o tempo de todos os cenários.
-- **Histórico:** as **5 últimas rodadas** de cada ambiente ficam na branch `historico-ci` (`DEV/` e `PROD/`, um JSON por rodada). Ao guardar a 6ª, a mais antiga é apagada.
-- **Issue automática** (DEV na `main` e PROD): uma por cenário que falhou, etiqueta `ci:falha`, com passo a passo BDD, massa usada (valores dos passos + massa do ambiente), esperado × obtido, print e vídeo (guardados em `historico-ci/evidencias/`) e como reproduzir. Se já existe issue aberta para o mesmo cenário, só **comenta** nela (não duplica). Gravidade: PROD = P0, smoke = P1, regressão = P2.
-- **E-mail:** enviado pelo Gmail com **senha de app**. Segredos do GitHub (Settings → Secrets and variables → Actions): `EMAIL_USUARIO` (o Gmail que envia), `EMAIL_SENHA_APP` (senha de app de 16 letras), `EMAIL_PARA` (quem recebe; vazio = o mesmo Gmail). Sem eles, o relatório é gerado e anexado na rodada, mas o e-mail não sai (aviso amarelo no Actions).
+- Corpo: quadro de KPIs (cenários, falhas, taxa de sucesso, tempo total comparado com a média), etapas, **falhas com o link de cada issue + link de todas as issues do CI e do quadro**, gráficos (tempo total das últimas rodadas, passaram/falharam por rodada, cenários que mais mudaram de tempo), os 10 cenários mais demorados com a diferença, **commits do pacote** e o link das evidências.
+- **Histórico:** as **5 últimas rodadas** de cada ambiente ficam na branch `historico-ci` (`DEV/`, `PROD/`, um JSON por rodada, e os gráficos em `graficos/`). Ao guardar a 6ª, a mais antiga é apagada, com os gráficos dela; o relatório (Discussão) mais antigo também é apagado.
+- **Issue automática** (DEV e PROD): uma por cenário que falhou, etiqueta `ci:falha`, com passo a passo BDD, massa usada (valores dos passos + massa do ambiente), esperado × obtido, print e vídeo (em `historico-ci/evidencias/`) e como reproduzir. Se já existe issue aberta para o mesmo cenário, só **comenta** nela (não duplica). Gravidade: PROD = P0, smoke = P1, regressão = P2.
 - Testes do próprio relatório: `npm run test:relatorio`.
 
 ## GitHub Actions
 
-- `.github/workflows/ci.yml` (**Testes (DEV)**): lógica + regras → **portão (smoke + sanity, 5 min no máximo)** → regressão → relatório. Push na `main`, PR e manual. Um PR que recebe outro push cancela a rodada antiga.
+- `.github/workflows/ci.yml` (**Testes (DEV)**): lógica + regras → **portão (smoke + sanity, 5 min no máximo)** → regressão → relatório. Todo PR para `develop`/`main`, push na `develop` e manual. Um PR que recebe outro push cancela a rodada antiga. Fluxo completo em `docs/FLUXO-DE-BRANCHES.md`.
 - `.github/workflows/producao.yml` (**Testes (PROD)**): quando a Vercel marca um commit da `main` com o status "Vercel" = success (publicação de produção; evento `status`) e manual.
 - `.github/actions/relatorio/`: o passo de relatório, usado pelos dois.
 

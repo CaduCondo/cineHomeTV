@@ -69,16 +69,15 @@ git pull
 - Os arquivos novos foram para a pasta certa? A pasta tem que ter `index.html`, `iniciar.bat`, `servidor.py` e a pasta `app/` (com as telas) **na raiz** (não dentro de outra pasta `projetoIPTV`).
 - Você abriu pelo `iniciar.bat` (endereço `localhost:8080`)? Abrir o arquivo direto pelo Windows usa outro "espaço" do navegador e pode mostrar dados antigos.
 
-## 4b. Receber o e-mail do relatório dos testes (uma vez só)
+## 4b. Relatório dos testes por e-mail
 
-O GitHub manda **um** e-mail por rodada de DEV (quando algo entra na `main`) e de PROD (quando o site é publicado). Para ele conseguir enviar:
+Não precisa configurar nada. A cada pacote que entra na `develop` (DEV) e a cada publicação da produção (PROD), o GitHub cria um relatório na aba **Discussions** do repositório e te manda **um** e-mail com o título `✅/❌ Projeto CineHomeTV - DEV/PROD - PASSOU/FALHOU`.
 
-1. No Gmail que vai **enviar**: https://myaccount.google.com/apppasswords → crie uma senha de app chamada `CineHomeTV CI` e copie as 16 letras (precisa da verificação em duas etapas ligada).
-2. No GitHub: https://github.com/CaduCondo/cineHomeTV/settings/secrets/actions → **New repository secret**, três vezes:
-   - `EMAIL_USUARIO` = o Gmail que envia
-   - `EMAIL_SENHA_APP` = as 16 letras (sem espaços)
-   - `EMAIL_PARA` = quem recebe (pode ser o mesmo Gmail; vários separados por vírgula)
-3. Para **parar os e-mails repetidos do próprio GitHub** (um por rodada que falha): https://github.com/settings/notifications → **Actions** → desmarque **Email** (o nosso relatório já avisa).
+Se quiser parar os e-mails repetidos do próprio GitHub sobre cada rodada que falha: https://github.com/settings/notifications → **Actions** → desmarque **Email** (o nosso relatório já avisa).
+
+## 4c. Fluxo das alterações (localhost → develop → produção)
+
+Passo a passo em `docs/FLUXO-DE-BRANCHES.md`.
 
 ## 5. Ajuda
 
