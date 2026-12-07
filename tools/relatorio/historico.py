@@ -22,13 +22,16 @@ class RegistroDaRodada:
     total: int
     aprovados: int
     cenarios: dict = field(default_factory=dict)  # chave do cenário -> {"status": "PASS", "tempo": 1.23}
+    numero: str = ''   # número da rodada no Actions (#245), o que aparece no relatório
+    branch: str = ''
 
     @classmethod
-    def de_resultado(cls, resultado, ambiente, rodada, data, sha, duracao_total):
+    def de_resultado(cls, resultado, ambiente, rodada, data, sha, duracao_total, numero='', branch=''):
         return cls(ambiente=ambiente, rodada=str(rodada), data=data, sha=sha, passou=resultado.passou,
                    duracao_total=round(duracao_total, 2), duracao_dos_testes=round(resultado.duracao_dos_testes, 2),
                    total=resultado.total, aprovados=resultado.aprovados,
-                   cenarios={c.chave: {'status': c.status, 'tempo': round(c.duracao, 2)} for c in resultado.cenarios})
+                   cenarios={c.chave: {'status': c.status, 'tempo': round(c.duracao, 2)} for c in resultado.cenarios},
+                   numero=str(numero), branch=branch)
 
 
 class Historico:
@@ -37,11 +40,11 @@ class Historico:
     def __init__(self, pasta, ambiente):
         self.pasta = os.path.join(pasta, ambiente)
         self.ambiente = ambiente
-        # gráficos de cada rodada guardada (o relatório no GitHub aponta para eles); somem junto com a rodada
-        self.pasta_graficos = os.path.join(pasta, 'graficos', ambiente)
+        # imagem e relatório completo de cada rodada guardada (o e-mail aponta para eles); somem junto com a rodada
+        self.pasta_rodadas = os.path.join(pasta, 'rodadas', ambiente)
 
-    def pasta_dos_graficos(self, rodada):
-        return os.path.join(self.pasta_graficos, str(rodada))
+    def pasta_da_rodada(self, rodada):
+        return os.path.join(self.pasta_rodadas, str(rodada))
 
     def _arquivos(self):
         if not os.path.isdir(self.pasta):
@@ -73,24 +76,37 @@ class Historico:
             velho = arquivos.pop(0)
             os.remove(os.path.join(self.pasta, velho))
             apagados.append(velho)
-        self._apagar_graficos_sem_rodada()
+        self._apagar_pastas_sem_rodada()
         return apagados
 
-    def _apagar_graficos_sem_rodada(self):
-        if not os.path.isdir(self.pasta_graficos):
+    def _apagar_pastas_sem_rodada(self):
+        if not os.path.isdir(self.pasta_rodadas):
             return
         guardadas = {r.rodada for r in self.anteriores()}
-        for nome in os.listdir(self.pasta_graficos):
+        for nome in os.listdir(self.pasta_rodadas):
             if nome not in guardadas:
-                shutil.rmtree(os.path.join(self.pasta_graficos, nome), ignore_errors=True)
+                shutil.rmtree(os.path.join(self.pasta_rodadas, nome), ignore_errors=True)
 
 
 class Comparacao:
-    """Compara a rodada atual com as anteriores: tempo total e tempo de cada cenário (média das anteriores)."""
+    """Compara a rodada atual com as anteriores. O relatório mostra a diferença para a RODADA ANTERIOR
+    (pedido do Cadu: "vs. rodada anterior"); a média das anteriores fica para quem quiser."""
 
     def __init__(self, atual, anteriores):
         self.atual = atual
         self.anteriores = [r for r in anteriores if r.rodada != atual.rodada]
+
+    @property
+    def anterior(self):
+        return self.anteriores[-1] if self.anteriores else None
+
+    def tempo_total_anterior(self):
+        return self.anterior.duracao_total if self.anterior else None
+
+    def tempo_anterior(self, chave):
+        if self.anterior and chave in self.anterior.cenarios:
+            return self.anterior.cenarios[chave]['tempo']
+        return None
 
     def media_total(self):
         tempos = [r.duracao_total for r in self.anteriores if r.duracao_total]
@@ -101,13 +117,25 @@ class Comparacao:
         return sum(tempos) / len(tempos) if tempos else None
 
     def variacoes(self):
-        """Lista (chave, tempo atual, média anterior, diferença em segundos), maiores mudanças primeiro."""
+        """Lista (chave, tempo atual, tempo na rodada anterior, diferença em segundos), maiores mudanças primeiro."""
         saida = []
         for chave, dado in self.atual.cenarios.items():
-            media = self.media_do_cenario(chave)
-            if media is not None:
-                saida.append((chave, dado['tempo'], media, dado['tempo'] - media))
+            antes = self.tempo_anterior(chave)
+            if antes is not None:
+                saida.append((chave, dado['tempo'], antes, dado['tempo'] - antes))
         return sorted(saida, key=lambda v: abs(v[3]), reverse=True)
+
+    def mais_lentos_que_antes(self, n=5, minimo=0.5):
+        """Os que mais ganharam tempo (ficaram lentos). Ignora mudança menor que `minimo` segundos (ruído)."""
+        return sorted([v for v in self.variacoes() if v[3] >= minimo], key=lambda v: v[3], reverse=True)[:n]
+
+    def mais_rapidos_que_antes(self, n=5, minimo=0.5):
+        return sorted([v for v in self.variacoes() if v[3] <= -minimo], key=lambda v: v[3])[:n]
+
+    def instaveis(self):
+        """Cenários que passaram agora mas falharam em alguma das rodadas guardadas: sinal de teste instável."""
+        return [c for c, d in self.atual.cenarios.items() if d['status'] == 'PASS'
+                and any(r.cenarios.get(c, {}).get('status') == 'FAIL' for r in self.anteriores)]
 
     def novos(self):
         """Cenários que não existiam nas rodadas anteriores (teste novo no pacote)."""

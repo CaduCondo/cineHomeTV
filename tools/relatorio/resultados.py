@@ -38,6 +38,11 @@ class Cenario:
         return re.sub(r'^Cen[aá]rio:\s*', '', self.nome)
 
     @property
+    def slug(self):
+        """Mesmo nome de arquivo que tests/robot/libs/AppLib.py usa para o print e o vídeo do cenário."""
+        return ''.join(ch if ch.isalnum() else '_' for ch in self.nome)[:80]
+
+    @property
     def passou(self):
         return self.status == 'PASS'
 

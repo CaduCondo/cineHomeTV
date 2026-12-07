@@ -18,11 +18,13 @@ from .github import GitHub
 from .historico import Comparacao, Historico, RegistroDaRodada
 from .issues import AbridorDeIssues, Contexto, GeradorDeIssue
 from .publicacao import PublicadorNaIssue, RepositorioDoHistorico
-from .relatorio_md import MontadorDoRelatorio
+from .dados import DadosDoRelatorio
+from .pagina import FotografoDaPagina, PaginaDoRelatorio
+from .relatorio_md import ComentarioDoRelatorio, RelatorioCompleto
 from .resultados import LeitorRobot, ResultadoDaRodada
 from .sanity import argumentos_da_regressao, argumentos_do_robot
-# Os gráficos (matplotlib) só são carregados dentro de relatorio(): o comando `sanity` roda no job do portão,
-# que não instala o matplotlib. Já aconteceu de esse import quebrar o `sanity` e o portão rodar TUDO (PR #78).
+# Nada pesado é importado aqui em cima (o Playwright só dentro de FotografoDaPagina): o comando `sanity` roda no
+# job do portão antes de instalar tudo. Já aconteceu de um import quebrar o `sanity` e o portão rodar TUDO (PR #78).
 
 # Ordem das etapas no relatório: (nome mostrado, pasta do output.xml dentro de --resultados)
 ETAPAS_ROBOT = [('Smoke/Sanity', 'smoke'), ('Regressão', 'regressao'), ('Produção', 'producao')]
@@ -59,7 +61,6 @@ def _copiar_evidencias(resultados, destino):
 
 
 def relatorio(a):
-    from .graficos import Graficos
     etapas_sem_robot = dict(e.split('=', 1) for e in a.etapa)
     leitor = LeitorRobot()
     etapas = []
@@ -82,63 +83,68 @@ def relatorio(a):
     historico = Historico(a.historico, a.ambiente)
     anterior = historico.ultima()
     rodada = run_id or 'local'
+    branch = a.branch or os.environ.get('GITHUB_HEAD_REF') or os.environ.get('GITHUB_REF_NAME', '')
     registro = RegistroDaRodada.de_resultado(resultado, a.ambiente, rodada, data, sha,
-                                             _duracao_total(gh, run_id, resultado.duracao_dos_testes))
+                                             _duracao_total(gh, run_id, resultado.duracao_dos_testes),
+                                             os.environ.get('GITHUB_RUN_NUMBER', ''), branch)
     rodadas = (historico.anteriores() + [registro])[-Historico.MAX:]
     comparacao = Comparacao(registro, historico.anteriores())
-
     links = {
         'repo': f'{servidor}/{repo}',
         'rodada': f'{servidor}/{repo}/actions/runs/{run_id}' if run_id else '',
         'issues_ci': f'{servidor}/{repo}/issues?q=is%3Aissue+is%3Aopen+label%3Aci%3Afalha',
-        'kanban': a.kanban or f'{servidor}/{repo}/issues?q=is%3Aissue+is%3Aopen+sort%3Acreated-desc',
+        'kanban': a.kanban or f'{servidor}/{repo}/issues?q=is%3Aissue+is%3Aopen+-label%3Arelatorio-ci+sort%3Acreated-desc',
     }
-    raw = f'https://raw.githubusercontent.com/{repo}/{a.branch_historico}/'
-
-    # Gráficos: na rodada publicada vão para o histórico (o relatório no GitHub aponta para eles)
-    pasta_graficos = historico.pasta_dos_graficos(rodada) if a.publicar else os.path.join(a.saida, 'graficos')
-    g = Graficos(pasta_graficos)
-    caminhos = {'tempo_total': g.tempo_total(rodadas), 'resultado_rodadas': g.resultado_das_rodadas(rodadas)}
-    var = g.variacao_por_cenario(comparacao.variacoes())
-    if var:
-        caminhos['variacao_cenarios'] = var
-
-    issues, urls_graficos = [], {}
-    pasta_ev = os.path.join(a.historico, 'evidencias', a.ambiente, f'{data[:10]}-{rodada}')
-    if a.publicar:
-        # 1) grava histórico, gráficos e evidências ANTES de abrir issue/relatório, para as imagens já existirem
-        if resultado.falhas:
-            _copiar_evidencias(a.resultados, pasta_ev)
-        for v in historico.guardar(registro):
-            print(f'Histórico: apaguei a rodada mais antiga ({v}).')
-        RepositorioDoHistorico(a.historico, a.branch_historico).gravar(f'Histórico {a.ambiente}: rodada {rodada}')
-        urls_graficos = {k: raw + os.path.relpath(c, a.historico).replace(os.sep, '/') for k, c in caminhos.items()}
-        # 2) uma issue por cenário que falhou (ou comentário na que já existe)
-        if resultado.falhas:
-            ctx = Contexto(a.ambiente, sha, data, links['rodada'],
-                           f'{servidor}/{repo}/blob/{a.branch_historico}/' + os.path.relpath(pasta_ev, a.historico).replace(os.sep, '/'), repo)
-            issues = AbridorDeIssues(gh, GeradorDeIssue(ctx)).abrir(resultado.falhas)
-            for c, n, url, nova in issues:
-                print(f'Issue {"aberta" if nova else "comentada"}: #{n} {c.nome_curto}')
-
     commits = _commits(anterior.sha if anterior else '', sha) if sha else []
-    montador = MontadorDoRelatorio(a.ambiente, resultado, registro, comparacao, issues, commits, links, urls_graficos)
-    os.makedirs(a.saida, exist_ok=True)
-    with open(os.path.join(a.saida, 'relatorio.md'), 'w', encoding='utf-8') as f:
-        f.write(montador.markdown())
-    with open(os.path.join(a.saida, 'tempos.csv'), 'w', encoding='utf-8') as f:
-        f.write(montador.csv_de_tempos())
-    print(montador.titulo)
+    dados = DadosDoRelatorio(a.ambiente, resultado, registro, comparacao, rodadas, [], commits, links)
 
-    # Resumo na própria página da rodada do Actions (aparece também em Pull Request, sem e-mail)
+    # Na rodada publicada, imagem e relatório completo vão para o histórico (o e-mail aponta para eles)
+    pasta = historico.pasta_da_rodada(rodada) if a.publicar else a.saida
+    os.makedirs(pasta, exist_ok=True)
+    os.makedirs(a.saida, exist_ok=True)
+    rel = lambda caminho: os.path.relpath(caminho, a.historico).replace(os.sep, '/')
+    pasta_ev = os.path.join(a.historico, 'evidencias', a.ambiente, f'{data[:10]}-{rodada}')
+    url_ev = f'{servidor}/{repo}/blob/{a.branch_historico}/{rel(pasta_ev)}' if a.publicar and resultado.falhas else ''
+
+    if a.publicar and resultado.falhas:
+        # 1) issues primeiro (o relatório lista o número delas); as imagens das issues sobem logo em seguida
+        _copiar_evidencias(a.resultados, pasta_ev)
+        ctx = Contexto(a.ambiente, sha, data, links['rodada'], url_ev, repo)
+        dados.issues = AbridorDeIssues(gh, GeradorDeIssue(ctx)).abrir(resultado.falhas)
+        for c, n, url, nova in dados.issues:
+            print(f'Issue {"aberta" if nova else "comentada"}: #{n} {c.nome_curto}')
+
+    # 2) a página do relatório (layout do modelo do Cadu) vira imagem; o relatório completo vira Markdown
+    pagina = PaginaDoRelatorio(dados).html()
+    caminho_html = os.path.join(a.saida, 'relatorio.html')
+    with open(caminho_html, 'w', encoding='utf-8') as f:
+        f.write(pagina)
+    caminho_png = os.path.join(pasta, 'relatorio.png')
+    FotografoDaPagina().fotografar(pagina, caminho_png)
+    completo = RelatorioCompleto(dados, url_ev)
+    caminho_md = os.path.join(pasta, 'relatorio-completo.md')
+    with open(caminho_md, 'w', encoding='utf-8') as f:
+        f.write(completo.markdown())
+    with open(os.path.join(a.saida, 'tempos.csv'), 'w', encoding='utf-8') as f:
+        f.write(completo.csv_de_tempos())
+    print(dados.titulo)
+
+    # Resumo na própria página da rodada do Actions (Pull Request também vê, sem e-mail)
     resumo = os.environ.get('GITHUB_STEP_SUMMARY')
     if resumo:
         with open(resumo, 'a', encoding='utf-8') as f:
-            f.write(f'# {montador.titulo}\n\n' + montador.markdown(mencionar=False))
+            f.write(completo.markdown())
 
-    # 3) o relatório entra na issue fixa do ambiente: o GitHub manda o e-mail (um por rodada) sem precisar de segredo
     if a.publicar:
-        url, apagados = PublicadorNaIssue(gh).publicar(a.ambiente, montador.titulo, f'# {montador.titulo}\n\n' + montador.markdown())
+        # 3) grava histórico, imagem, relatório completo e evidências ANTES de avisar, para tudo já existir no e-mail
+        for v in historico.guardar(registro):
+            print(f'Histórico: apaguei a rodada mais antiga ({v}).')
+        RepositorioDoHistorico(a.historico, a.branch_historico).gravar(f'Histórico {a.ambiente}: rodada {rodada}')
+        raw = f'https://raw.githubusercontent.com/{repo}/{a.branch_historico}/'
+        comentario = ComentarioDoRelatorio(dados, raw + rel(caminho_png),
+                                           f'{servidor}/{repo}/blob/{a.branch_historico}/{rel(caminho_md)}')
+        # 4) o relatório entra na issue fixa do ambiente: o GitHub manda o e-mail (um por rodada) sem segredo
+        url, apagados = PublicadorNaIssue(gh).publicar(a.ambiente, dados.titulo, comentario.markdown())
         print(f'Relatório publicado: {url}')
         if apagados:
             print(f'Relatórios antigos apagados (ficam só os 5 últimos): {len(apagados)}')
@@ -158,6 +164,7 @@ def main(argv=None):
     r.add_argument('--branch-historico', default='historico-ci')
     r.add_argument('--saida', default='results/relatorio')
     r.add_argument('--sha', default='')
+    r.add_argument('--branch', default='')
     r.add_argument('--kanban', default='')
     r.add_argument('--etapa', action='append', default=[], help='"Nome=success|failure|skipped" de cada job')
     r.add_argument('--publicar', action='store_true',

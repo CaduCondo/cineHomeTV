@@ -61,13 +61,9 @@ class GeradorDeIssue:
         areas = sorted({AREAS[t] for t in c.tags if t in AREAS})
         return [ETIQUETA_CI, 'tipo:bug', 'estado:todo', prioridade] + areas
 
-    def _slug(self, c):
-        # mesmo slug que tests/robot/libs/AppLib.py usa para o nome do print e do vídeo
-        return ''.join(ch if ch.isalnum() else '_' for ch in c.nome)[:80]
-
     def evidencias(self, c):
         base = self.ctx.url_evidencias.rstrip('/')
-        slug = self._slug(c)
+        slug = c.slug
         return (f'**Print do momento da falha:**\n\n![print da falha]({base}/FALHOU-{slug}.png?raw=true)\n\n'
                 f'- [Vídeo do cenário (passo a passo)]({base}/FALHOU-{slug}.webm?raw=true)\n'
                 f'- [Rodada no GitHub Actions, com relatório completo do Robot]({self.ctx.url_da_rodada})')

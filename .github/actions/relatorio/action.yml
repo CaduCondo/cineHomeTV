@@ -43,7 +43,8 @@ runs:
 
     - name: Instalar o que o relatório usa
       shell: bash
-      run: pip install -q robotframework matplotlib
+      # o navegador "fotografa" a página do relatório para ela aparecer como imagem no e-mail do GitHub
+      run: pip install -q -r tests/robot/requirements.txt && python -m playwright install --with-deps chromium
 
     - name: Montar e publicar o relatório
       shell: bash

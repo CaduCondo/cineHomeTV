@@ -7,7 +7,9 @@ import unittest
 
 from tools.relatorio import formato
 from tools.relatorio.publicacao import PublicadorNaIssue, RepositorioDoHistorico
-from tools.relatorio.relatorio_md import MontadorDoRelatorio, titulo
+from tools.relatorio.dados import DadosDoRelatorio, titulo
+from tools.relatorio.pagina import PaginaDoRelatorio
+from tools.relatorio.relatorio_md import ComentarioDoRelatorio, RelatorioCompleto
 from tools.relatorio.historico import Comparacao, Historico, RegistroDaRodada
 from tools.relatorio.issues import AbridorDeIssues, Contexto, GeradorDeIssue
 from tools.relatorio.resultados import Cenario, Etapa, Passo, ResultadoDaRodada
@@ -69,15 +71,25 @@ class HistoricoDeCincoRodadas(unittest.TestCase):
 
 
 class ComparacaoDeTempos(unittest.TestCase):
-    def test_dado_cenario_mais_lento_que_a_media_entao_a_variacao_e_positiva(self):
-        antes = [registro(1, '2026-12-01T10:00:00Z', 100, {'a': 2.0, 'b': 1.0}),
-                 registro(2, '2026-12-02T10:00:00Z', 120, {'a': 4.0, 'b': 1.0})]
-        agora = registro(3, '2026-12-03T10:00:00Z', 90, {'a': 6.0, 'b': 1.0, 'novo': 3.0})
-        c = Comparacao(agora, antes)
-        self.assertEqual(c.media_total(), 110)
-        self.assertEqual(c.variacoes()[0][0], 'a')
-        self.assertAlmostEqual(c.variacoes()[0][3], 3.0)
-        self.assertEqual(c.novos(), ['novo'])
+    def setUp(self):
+        self.antes = [registro(1, '2026-12-01T10:00:00Z', 100, {'a': 2.0, 'b': 1.0}),
+                      registro(2, '2026-12-02T10:00:00Z', 120, {'a': 4.0, 'b': 3.0})]
+        self.agora = registro(3, '2026-12-03T10:00:00Z', 90, {'a': 6.0, 'b': 1.0, 'novo': 3.0})
+        self.c = Comparacao(self.agora, self.antes)
+
+    def test_dado_rodadas_guardadas_entao_compara_com_a_rodada_anterior(self):
+        self.assertEqual(self.c.tempo_total_anterior(), 120)
+        self.assertEqual(self.c.tempo_anterior('a'), 4.0)
+        self.assertEqual(self.c.media_total(), 110)
+        self.assertEqual(self.c.novos(), ['novo'])
+
+    def test_dado_um_ficou_lento_e_outro_rapido_entao_cada_um_vai_para_sua_lista(self):
+        self.assertEqual([v[0] for v in self.c.mais_lentos_que_antes()], ['a'])
+        self.assertEqual([v[0] for v in self.c.mais_rapidos_que_antes()], ['b'])
+
+    def test_dado_cenario_que_falhou_antes_e_passou_agora_entao_e_instavel(self):
+        self.antes[0].cenarios['b']['status'] = 'FAIL'
+        self.assertEqual(Comparacao(self.agora, self.antes).instaveis(), ['b'])
 
 
 class IssueDeFalha(unittest.TestCase):
@@ -126,25 +138,60 @@ class IssueDeFalha(unittest.TestCase):
         self.assertEqual([(n, nova) for _, n, _, nova in saida], [(9, False), (10, True)])
 
 
-class RelatorioCompreensivel(unittest.TestCase):
-    def test_dado_falha_entao_relatorio_lista_issue_kanban_commits_graficos_e_comparacao(self):
-        falho = cenario(status='FAIL', msg='quebrou | feio')
-        r = ResultadoDaRodada([Etapa('Smoke/Sanity', 3, [falho])], {'Smoke/Sanity': 'failure', 'Regressão': 'skipped'})
-        reg = registro(3, '2026-12-07T01:00:00Z', 200, {falho.chave: 1.5}, aprovados=0)
-        cmp = Comparacao(reg, [registro(1, '2026-12-01T10:00:00Z', 100, {falho.chave: 1.0})])
-        links = {'repo': 'https://github.com/x/y', 'rodada': 'https://run', 'issues_ci': 'https://issues', 'kanban': 'https://kanban'}
-        m = MontadorDoRelatorio('DEV', r, reg, cmp, [(falho, 42, 'https://issue/42', True)],
-                                [{'sha': 'abcdef1234', 'assunto': 'Corrige o player'}], links,
-                                {'tempo_total': 'https://raw/tempo_total.png'})
-        md = m.markdown()
-        self.assertEqual(m.titulo, '❌ Projeto CineHomeTV - DEV - FALHOU')
-        for trecho in ('[#42](https://issue/42)', 'https://kanban', 'Corrige o player', 'não rodou porque o smoke',
-                       'mais lento', '![Tempo total do CI nas últimas rodadas](https://raw/tempo_total.png)',
-                       'Cenários mais demorados', '@CaduCondo'):
+def dados_de_exemplo(falhar=True):
+    smoke = cenario('Cenário: Entrar leva aos perfis', tempo=2.0)
+    sanity = cenario('Cenário: O filme toca', tags=['player', 'sanity'], status='FAIL' if falhar else 'PASS', msg='quebrou | feio', tempo=9.0)
+    etapas = {'Smoke/Sanity': 'failure' if falhar else 'success', 'Regressão': 'skipped' if falhar else 'success'}
+    r = ResultadoDaRodada([Etapa('Smoke/Sanity', 11, [smoke, sanity])], etapas)
+    reg = registro(3, '2026-12-07T01:00:00Z', 200, {smoke.chave: 2.0, sanity.chave: 9.0}, aprovados=1)
+    reg.numero, reg.branch = '245', 'develop'
+    antes = registro(2, '2026-12-06T10:00:00Z', 100, {smoke.chave: 2.0, sanity.chave: 6.0})
+    links = {'repo': 'https://github.com/x/y', 'rodada': 'https://run', 'issues_ci': 'https://issues', 'kanban': 'https://kanban'}
+    issues = [(sanity, 42, 'https://issue/42', True)] if falhar else []
+    return DadosDoRelatorio('DEV', r, reg, Comparacao(reg, [antes]), [antes, reg], issues,
+                            [{'sha': 'abcdef1234', 'assunto': 'Corrige o player'}], links)
+
+
+class RelatorioNoLayoutDoModelo(unittest.TestCase):
+    def test_dado_falha_no_sanity_entao_rodadas_separam_smoke_sanity_e_completo_nao_rodou(self):
+        rodadas = dados_de_exemplo().rodadas()
+        self.assertEqual([x.nome for x in rodadas], ['1ª rodada - Smoke', '2ª rodada - Sanity (telas mexidas)',
+                                                     '3ª rodada - Sistema completo', 'Produção (pós-publicação)'])
+        self.assertEqual((rodadas[0].aprovados, rodadas[0].total), (1, 1))
+        self.assertEqual((rodadas[1].aprovados, rodadas[1].total), (0, 1))
+        self.assertFalse(rodadas[2].rodou)
+        self.assertIn('primeiro portão falhou', rodadas[2].motivo)
+
+    def test_dado_tempo_maior_que_antes_entao_mostra_seta_vermelha_com_porcentagem(self):
+        d = dados_de_exemplo()
+        self.assertEqual(d.texto_da_diferenca((3.0, 6.0)), '▲ +3,0s (+50%)')
+        self.assertEqual(d.texto_da_diferenca((-0.2, 6.0)), '= igual')
+        self.assertEqual(d.tempo_vs_anterior(), (100, 100.0))
+        self.assertEqual(d.ficaram_lentos()[0][0], 'O filme toca')
+
+    def test_a_pagina_tem_todas_as_secoes_do_modelo(self):
+        h = PaginaDoRelatorio(dados_de_exemplo()).html()
+        for trecho in ('❌ Projeto CineHomeTV - DEV - FALHOU', 'Rodada #245', 'branch <b>develop</b>', 'instáveis',
+                       'Tempo do CI vs. rodada anterior', 'Rodadas de teste', '1ª rodada - Smoke', 'Últimas 2 rodadas (DEV)',
+                       'Taxa de sucesso', 'Os 10 cenários mais lentos', 'Os que mais ficaram lentos',
+                       'Os que mais ficaram rápidos', 'O que está neste pacote (1 commit)', 'Evidências', '#42'):
+            self.assertIn(trecho, h)
+
+    def test_o_comentario_do_email_tem_imagem_issues_e_links_clicaveis(self):
+        md = ComentarioDoRelatorio(dados_de_exemplo(), 'https://raw/relatorio.png', 'https://completo').markdown()
+        for trecho in ('# ❌ Projeto CineHomeTV - DEV - FALHOU', '](https://raw/relatorio.png)', '[#42](https://issue/42)',
+                       '(https://completo)', '[Kanban](https://kanban)', '(https://run)', '@CaduCondo'):
             self.assertIn(trecho, md)
+        self.assertNotIn('@CaduCondo', ComentarioDoRelatorio(dados_de_exemplo()).markdown(mencionar=False))
+
+    def test_o_relatorio_completo_lista_todos_os_cenarios_com_evidencia(self):
+        c = RelatorioCompleto(dados_de_exemplo(), 'https://ev')
+        md = c.markdown()
+        self.assertIn('Entrar leva aos perfis', md)
+        self.assertIn('https://ev/FALHOU-Cen', md)
         self.assertIn('quebrou / feio', md)  # a barra "|" quebraria a tabela
-        self.assertNotIn('@CaduCondo', m.markdown(mencionar=False))  # resumo do Actions não menciona ninguém
-        self.assertIn('1,0', m.csv_de_tempos())
+        self.assertIn('Corrige o player', md)
+        self.assertIn('9,00;6,00', c.csv_de_tempos())
 
 
 class GitHubFalsoDeRelatorios:
@@ -219,13 +266,13 @@ class GravarHistorico(unittest.TestCase):
         self.assertTrue(ok)
         self.assertEqual(chamadas, ['add', 'diff', 'commit', 'push', 'pull', 'push'])
 
-    def test_dado_graficos_de_rodada_apagada_entao_somem_junto(self):
+    def test_dado_imagem_de_rodada_apagada_entao_some_junto(self):
         with tempfile.TemporaryDirectory() as pasta:
             h = Historico(pasta, 'DEV')
             for i in range(1, 7):
-                os.makedirs(h.pasta_dos_graficos(i))
+                os.makedirs(h.pasta_da_rodada(i))
                 h.guardar(registro(i, f'2026-12-0{i}T10:00:00Z', 60, {}))
-            self.assertEqual(sorted(os.listdir(h.pasta_graficos)), ['2', '3', '4', '5', '6'])
+            self.assertEqual(sorted(os.listdir(h.pasta_rodadas)), ['2', '3', '4', '5', '6'])
 
 
 class EscolhaDoSanity(unittest.TestCase):

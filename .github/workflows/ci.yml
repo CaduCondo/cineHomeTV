@@ -43,7 +43,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Testes do relatório do CI
-        run: pip install -q robotframework matplotlib && npm run test:relatorio
+        run: pip install -q robotframework && npm run test:relatorio
 
   regras:
     name: Regras de segurança do banco (emulador)

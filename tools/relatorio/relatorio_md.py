@@ -1,138 +1,97 @@
-"""Monta o relatório da rodada em Markdown, o formato que o GitHub mostra e manda por e-mail.
+"""Textos do relatório em Markdown (o formato que o GitHub mostra e manda por e-mail).
 
-Por que Markdown e não um e-mail próprio: o relatório vira um comentário na issue de relatórios do ambiente, e o
-próprio GitHub manda o e-mail para o Cadu (ver publicacao.py). Assim não precisa de senha de e-mail nem de segredo.
-O mesmo texto vai para o resumo da rodada no Actions (Pull Request também vê, sem e-mail).
-Título no formato pedido: "✅ Projeto CineHomeTV - DEV - PASSOU" / "❌ Projeto CineHomeTV - PROD - FALHOU".
+- ComentarioDoRelatorio: o que vai no e-mail. A imagem da página (layout pedido pelo Cadu) + os links clicáveis.
+- RelatorioCompleto: todos os cenários, tempos e evidências. Fica na branch historico-ci e no resumo da rodada.
 """
 from . import formato
 
-PROJETO = 'CineHomeTV'
-DONO = 'CaduCondo'  # mencionado no relatório: a menção garante o e-mail mesmo se ele não "assistir" o repositório
+DONO = 'CaduCondo'  # mencionado no comentário: a menção garante o e-mail mesmo se ele não "assistir" o repositório
 
 
-def titulo(ambiente, passou):
-    return f"{'✅' if passou else '❌'} Projeto {PROJETO} - {ambiente} - {'PASSOU' if passou else 'FALHOU'}"
+def _limpo(texto, tam=160):
+    """Texto numa célula de tabela: uma linha só, sem a barra que quebra a tabela."""
+    t = ' '.join(str(texto or '').split()).replace('|', '/')
+    return t if len(t) <= tam else t[:tam - 1] + '…'
 
 
-class MontadorDoRelatorio:
-    """Recebe tudo já calculado (resultado, comparação, issues, commits, links dos gráficos) e só escreve o texto."""
+def _tabela(cabecalho, linhas):
+    saida = ['| ' + ' | '.join(cabecalho) + ' |', '|' + '---|' * len(cabecalho)]
+    saida += ['| ' + ' | '.join(str(v) for v in l) + ' |' for l in linhas]
+    return '\n'.join(saida)
 
-    ICONES = {'success': ('✅', 'passou'), 'failure': ('❌', 'falhou'), 'skipped': ('⏭️', 'não rodou'), 'cancelled': ('⛔', 'cancelada')}
 
-    def __init__(self, ambiente, resultado, registro, comparacao, issues, commits, links, graficos):
-        self.ambiente, self.r, self.reg, self.cmp = ambiente, resultado, registro, comparacao
-        self.issues, self.commits, self.links, self.graficos = issues, commits, links, graficos
+class ComentarioDoRelatorio:
+    def __init__(self, dados, url_imagem='', url_completo=''):
+        self.d, self.url_imagem, self.url_completo = dados, url_imagem, url_completo
 
-    @property
-    def titulo(self):
-        return titulo(self.ambiente, self.r.passou)
-
-    # ---------- pedaços ----------
-    @staticmethod
-    def _limpo(texto, tam=160):
-        """Texto numa célula de tabela: uma linha só, sem a barra que quebra a tabela."""
-        t = ' '.join(str(texto or '').split()).replace('|', '/')
-        return t if len(t) <= tam else t[:tam - 1] + '…'
-
-    @staticmethod
-    def _tabela(cabecalho, linhas):
-        saida = ['| ' + ' | '.join(cabecalho) + ' |', '|' + '---|' * len(cabecalho)]
-        saida += ['| ' + ' | '.join(str(v) for v in l) + ' |' for l in linhas]
-        return '\n'.join(saida)
-
-    def _comparacao_total(self):
-        media = self.cmp.media_total()
-        if media is None:
-            return 'primeira rodada guardada'
-        d = self.reg.duracao_total - media
-        return f"{formato.diferenca(d)}, {'mais lento' if d > 0 else 'mais rápido'} que a média"
-
-    def _cartoes(self):
-        n = len(self.r.falhas)
-        return self._tabela(
-            ['Cenários', 'Falharam', 'Taxa de sucesso', 'Tempo total'],
-            [[f'**{self.r.total}** ({self.r.aprovados} passaram)', f'**{n}**' + (' 🔴' if n else ' 🟢'),
-              f'**{formato.porcentagem(self.r.taxa_de_sucesso)}** (meta 100%)',
-              f'**{formato.tempo(self.reg.duracao_total)}** ({self._comparacao_total()})']])
-
-    def _etapas(self):
-        tempos = {e.nome: e for e in self.r.etapas}
-        linhas = []
-        for nome, estado in self.r.etapas_sem_robot.items():
-            icone, texto = self.ICONES.get(estado, ('❔', estado))
-            e = tempos.get(nome)
-            extra = f'{sum(c.passou for c in e.cenarios)}/{len(e.cenarios)} cenários em {formato.tempo(e.duracao)}' if e else ''
-            if nome.lower().startswith('regress') and estado == 'skipped':
-                extra = 'não rodou porque o smoke/sanity falhou (o pacote para no primeiro portão)'
-            linhas.append([f'{icone} {nome}', texto, extra])
-        return self._tabela(['Etapa', 'Resultado', 'Detalhe'], linhas)
-
-    def _falhas(self):
-        links = f"[Todas as issues abertas pelo CI]({self.links['issues_ci']}) · [Quadro (kanban)]({self.links['kanban']})"
-        if not self.r.falhas:
-            return 'Nenhum cenário falhou. 🎉\n\n' + links
-        por_cenario = {c.chave: (n, url, nova) for c, n, url, nova in self.issues}
-        linhas = []
-        for c in self.r.falhas:
-            n, url, nova = por_cenario.get(c.chave, (None, None, None))
-            issue = f"[#{n}]({url}) ({'nova' if nova else 'já existia, comentada'})" if n else 'não aberta (rodada de PR)'
-            linhas.append([self._limpo(c.nome_curto, 80), c.etapa, self._limpo(c.mensagem), issue])
-        return self._tabela(['Cenário', 'Etapa', 'Motivo', 'Issue'], linhas) + '\n\n' + links
-
-    def _graficos(self):
-        nomes = {'tempo_total': 'Tempo total do CI nas últimas rodadas',
-                 'resultado_rodadas': 'Cenários que passaram em cada rodada',
-                 'variacao_cenarios': 'Cenários que mais mudaram de tempo'}
-        partes = [f'![{nomes[k]}]({url})' for k, url in self.graficos.items() if k in nomes]
-        return '\n\n'.join(partes) if partes else '_Gráficos disponíveis só nas rodadas guardadas (DEV e PROD)._'
-
-    def _mais_lentos(self, n=10):
-        linhas = []
-        for c in sorted(self.r.cenarios, key=lambda c: c.duracao, reverse=True)[:n]:
-            media = self.cmp.media_do_cenario(c.chave)
-            if media is None:
-                comp = 'novo'
-            else:
-                d = c.duracao - media
-                comp = formato.diferenca(d) + (' 🔺' if d > 1 else (' 🔻' if d < -1 else ''))
-            linhas.append([('✅ ' if c.passou else '❌ ') + self._limpo(c.nome_curto, 70), formato.tempo(c.duracao),
-                           formato.tempo(media), comp])
-        return self._tabela(['Cenário', 'Agora', 'Média anterior', 'Diferença'], linhas)
-
-    def _commits(self):
-        if not self.commits:
-            return 'Nenhum commit novo desde a última rodada guardada.'
-        return '\n'.join(f"- [`{c['sha'][:7]}`]({self.links['repo']}/commit/{c['sha']}) {self._limpo(c['assunto'], 120)}"
-                         for c in self.commits)
-
-    # ---------- documento ----------
     def markdown(self, mencionar=True):
-        passou = self.r.passou
-        n = len(self.r.falhas)
-        resumo = ('Tudo certo: o pacote pode seguir.' if passou else
-                  f'**{n} cenário(s) falharam.** O pacote não deve seguir até a correção. As issues estão logo abaixo.')
-        cabeca = (f"## {'✅ PASSOU' if passou else '❌ FALHOU'} · ambiente {self.ambiente}\n\n"
-                  f"{formato.data_hora(self.reg.data)} (Brasília) · commit "
-                  f"[`{self.reg.sha[:7]}`]({self.links['repo']}/commit/{self.reg.sha})"
-                  + (f' · @{DONO}' if mencionar else '') + f'\n\n{resumo}')
-        secoes = [
-            cabeca, self._cartoes(),
-            '### Etapas\n' + self._etapas(),
-            '### Falhas e issues\n' + self._falhas(),
-            '### Desempenho (últimas rodadas guardadas)\n' + self._graficos(),
-            '### Cenários mais demorados\n' + self._mais_lentos(),
-            '### O que está neste pacote (commits)\n' + self._commits(),
-            ('### Evidências\nTodo cenário tem evidência: print de quem passou, print e vídeo de quem falhou. '
-             f"[Abrir a rodada no GitHub Actions]({self.links['rodada']}) e baixar em **Artifacts**."),
-            (f'<sub>Relatório automático, um por rodada de {self.ambiente}. Pull Requests não geram relatório por e-mail. '
-             'Ficam só as 5 últimas rodadas (histórico na branch historico-ci).</sub>'),
-        ]
-        return '\n\n'.join(secoes) + '\n'
+        d, links = self.d, self.d.links
+        partes = [f'# {d.titulo}']
+        if self.url_imagem:
+            partes.append(f'![Relatório da rodada: {d.titulo}]({self.url_imagem})')
+        else:
+            partes.append(f'{d.frase} {d.resultado.aprovados}/{d.resultado.total} cenários passaram em '
+                          f'{formato.tempo(d.registro.duracao_total)}.')
+        if d.issues:
+            partes.append('**Issues abertas por esta rodada:**\n' + '\n'.join(
+                f"- [#{n}]({url}) {_limpo(c.nome_curto, 100)}{'' if nova else ' (já existia, comentada)'}" for c, n, url, nova in d.issues))
+        elif d.resultado.falhas:
+            partes.append('**Falharam:** ' + ', '.join(_limpo(c.nome_curto, 80) for c in d.resultado.falhas))
+        atalhos = []
+        if self.url_completo:
+            atalhos.append(f'📊 [Abrir o relatório com TODOS os cenários e suas evidências]({self.url_completo})')
+        if links.get('rodada'):
+            atalhos.append(f"[Ver a rodada no GitHub Actions]({links['rodada']}) (prints e vídeos em Artifacts)")
+        atalhos.append(f"[Kanban]({links['kanban']}) · [Issues abertas pelo CI]({links['issues_ci']})")
+        partes.append('\n\n'.join(atalhos))
+        if mencionar:
+            partes.append(f'<sub>@{DONO} · relatório automático, um e-mail por rodada; ficam só os 5 últimos.</sub>')
+        return '\n\n'.join(partes) + '\n'
+
+
+class RelatorioCompleto:
+    def __init__(self, dados, url_evidencias=''):
+        self.d, self.url_evidencias = dados, url_evidencias
+
+    def _cenarios(self):
+        linhas = []
+        for c in sorted(self.d.resultado.cenarios, key=lambda c: (c.etapa, c.arquivo, c.nome)):
+            antes = self.d.comparacao.tempo_anterior(c.chave)
+            dif = self.d.texto_da_diferenca(None if antes is None else (c.duracao - antes, antes))
+            evid = 'print (Artifacts)' if c.passou else (
+                f'[print]({self.url_evidencias}/FALHOU-{c.slug}.png?raw=true) · [vídeo]({self.url_evidencias}/FALHOU-{c.slug}.webm?raw=true)'
+                if self.url_evidencias else 'print e vídeo (Artifacts)')
+            linhas.append([('✅' if c.passou else '❌'), _limpo(c.nome_curto, 90), c.etapa,
+                           c.arquivo.split('/')[-1], formato.tempo(c.duracao), formato.tempo(antes), dif, evid])
+        return _tabela(['', 'Cenário', 'Rodada', 'Arquivo', 'Hoje', 'Rodada anterior', 'Diferença', 'Evidência'], linhas)
+
+    def markdown(self):
+        d = self.d
+        r = d.resultado
+        cab = (f'# {d.titulo}\n\n{d.frase}\n\n{formato.data_hora(d.registro.data)} (Brasília) · commit '
+               f"[`{d.registro.sha[:7]}`]({d.links['repo']}/commit/{d.registro.sha})"
+               + (f" · [rodada no Actions]({d.links['rodada']})" if d.links.get('rodada') else ''))
+        resumo = _tabela(['Cenários', 'Passaram', 'Falharam', 'Instáveis', 'Sucesso', 'Tempo do CI'],
+                         [[r.total, r.aprovados, len(r.falhas), d.instaveis, formato.porcentagem(r.taxa_de_sucesso),
+                           formato.tempo(d.registro.duracao_total)]])
+        rodadas = _tabela(['Rodada', 'Resultado', 'Tempo'], [
+            [x.nome, f'{x.aprovados}/{x.total} passaram' if x.rodou else x.motivo, formato.tempo(x.duracao) if x.rodou else '—']
+            for x in d.rodadas()])
+        falhas = ''
+        if r.falhas:
+            por = {c.chave: (n, url) for c, n, url, _ in d.issues}
+            falhas = '## Falhas\n' + _tabela(['Cenário', 'Motivo', 'Issue'], [
+                [_limpo(c.nome_curto, 90), _limpo(c.mensagem, 200),
+                 f'[#{por[c.chave][0]}]({por[c.chave][1]})' if c.chave in por else '—'] for c in r.falhas]) + '\n\n'
+        commits = '\n'.join(f"- [`{c['sha'][:7]}`]({d.links['repo']}/commit/{c['sha']}) {_limpo(c['assunto'], 140)}"
+                            for c in d.commits) or 'Nenhum commit novo desde a rodada anterior.'
+        return (f'{cab}\n\n{resumo}\n\n## Rodadas\n{rodadas}\n\n{falhas}## Todos os cenários\n'
+                'Quem passou tem o print do último passo nos Artifacts da rodada; quem falhou tem print e vídeo aqui.\n\n'
+                f'{self._cenarios()}\n\n## Commits do pacote\n{commits}\n')
 
     def csv_de_tempos(self):
-        linhas = ['cenario;etapa;status;tempo_s;media_anterior_s']
-        for c in self.r.cenarios:
-            media = self.cmp.media_do_cenario(c.chave)
-            linhas.append(f'"{c.nome_curto}";{c.etapa};{c.status};{c.duracao:.2f};{"" if media is None else f"{media:.2f}"}'.replace('.', ','))
+        linhas = ['cenario;rodada;status;tempo_s;rodada_anterior_s']
+        for c in self.d.resultado.cenarios:
+            antes = self.d.comparacao.tempo_anterior(c.chave)
+            linhas.append(f'"{c.nome_curto}";{c.etapa};{c.status};{c.duracao:.2f};{"" if antes is None else f"{antes:.2f}"}'.replace('.', ','))
         return '\n'.join(linhas) + '\n'
