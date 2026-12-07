@@ -13,6 +13,7 @@ Force Tags        catalogo
 
 *** Test Cases ***
 Cenário: Título com trailer mostra o botão e o trailer abre em tela cheia
+    [Tags]    sanity
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Filmes"
     E busco por "Título Único"

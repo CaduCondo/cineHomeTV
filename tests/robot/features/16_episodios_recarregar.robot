@@ -20,6 +20,7 @@ Cenário: Episódios mostra a lista da temporada com o episódio atual destacado
     E o episódio destacado é "E2"
 
 Cenário: Escolher outro episódio no painel começa sem voltar para o detalhe
+    [Tags]    sanity
     Dado que entrei com a lista de teste e o perfil "CaDu"
     E abro a primeira série
     E abro o episódio 2 da temporada 1

@@ -21,6 +21,7 @@ Cenário: Parar o foco num canal toca a prévia sem som
     E a grade mostra 4 colunas
 
 Cenário: Apertar OK com a prévia tocando abre o canal em tela cheia
+    [Tags]    sanity
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "TV ao Vivo"
     E paro o foco no canal "Canal 1 HD"

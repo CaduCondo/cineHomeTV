@@ -12,6 +12,7 @@ Force Tags        player
 
 *** Test Cases ***
 Cenário: O filme toca e o tempo avança
+    [Tags]    smoke
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Filmes"
     E busco por "Título Único"
@@ -30,6 +31,7 @@ Cenário: Formato que o navegador não toca avisa e oferece tentar de novo
     E vejo o botão "Tentar de novo"
 
 Cenário: Canal ao vivo (HLS) toca
+    [Tags]    smoke
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "TV ao Vivo"
     E busco por "Canal 1 HD"
@@ -57,6 +59,7 @@ Cenário: Trocar de canal com as setas
     Então o vídeo está tocando há 1 segundos
 
 Cenário: Voltar ao filme retoma de onde parou
+    [Tags]    sanity
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Filmes"
     E busco por "Título Único"

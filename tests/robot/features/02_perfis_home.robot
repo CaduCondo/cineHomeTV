@@ -18,6 +18,7 @@ Cenário: Criar o primeiro perfil abre a home com saudação
     E a página não tem erros de script
 
 Cenário: A home mostra as seções com a contagem da lista
+    [Tags]    sanity
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Então vejo o texto "300 títulos"
     E vejo o texto "40 séries"

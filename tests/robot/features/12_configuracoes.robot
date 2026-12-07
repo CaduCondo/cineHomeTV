@@ -11,6 +11,7 @@ Force Tags        configuracoes
 
 *** Test Cases ***
 Cenário: Perfil leva à tela Configurações com os cinco botões
+    [Tags]    sanity
     Dado que entrei como cliente com o perfil "Ana"
     Quando toco no meu perfil
     E toco em "Configurações"

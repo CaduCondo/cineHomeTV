@@ -30,12 +30,14 @@ Cenário: Senha errada do provedor mostra a mensagem e não importa
     E estou na página "lista.html"
 
 Cenário: Importar com usuário e senha do provedor leva à criação do perfil
+    [Tags]    smoke
     Dado que estou na tela de importar a lista
     Quando preencho servidor, usuário "test" e senha "123"
     E toco em "Importar"
     Então estou na página "perfis.html"
 
 Cenário: Importar a lista por link M3U
+    [Tags]    sanity
     Dado que estou na tela de importar a lista
     Quando escolho a aba "Link M3U"
     E colo o link da lista M3U

@@ -17,6 +17,7 @@ Cenário: A tela mostra o título em maiúsculas e o combo de ordenação
     E vejo o texto "Ordenar"
 
 Cenário: O combo ordena de A até Z e de Z até A
+    [Tags]    sanity
     Dado que entrei pela demonstração com o perfil "CaDu"
     Quando abro a seção "Filmes"
     E escolho a ordem "De Z até A"

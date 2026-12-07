@@ -11,6 +11,7 @@ Force Tags        home    plano
 
 *** Test Cases ***
 Cenário: A home destaca TV ao Vivo, Filmes e Séries
+    [Tags]    sanity
     Dado que entrei como cliente com o perfil "Ana"
     Então vejo o texto "TV ao Vivo"
     E vejo o texto "Filmes"
@@ -69,6 +70,7 @@ Cenário: Administrador também vê Grátis e Degustação
     E vejo o texto "Grátis"
 
 Cenário: Contratar com plano ativo empilha para depois do atual
+    [Tags]    sanity
     Dado que entrei como cliente com o perfil "Ana"
     Quando abro a página "/plano.html"
     E escolho "Anual"

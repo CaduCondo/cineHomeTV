@@ -45,7 +45,14 @@ class AppLib:
 
     # ---------- ambiente ----------
     def iniciar_ambiente(self):
-        """Sobe o app (servidor.py) e o provedor falso em portas livres e abre o Chromium."""
+        """Sobe o app (servidor.py) e o provedor falso em portas livres e abre o Chromium.
+        Com a variável APP_URL (ex.: https://cinehometv.vercel.app) não sobe nada: testa o site publicado
+        (testes de produção, tag `producao`). Ali só se abre tela e tenta login que não existe: nenhum dado real."""
+        if os.environ.get('APP_URL'):
+            self.raiz = os.environ['APP_URL'].rstrip('/')
+            self.app, self.provedor = self.raiz + '/app', ''
+            self._abrir_navegador()
+            return self.provedor
         pa, pm = _porta_livre(), _porta_livre()
         self._procs.append(subprocess.Popen([sys.executable, os.path.join(RAIZ, 'servidor.py')], env=dict(os.environ, PORT=str(pa)), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=RAIZ))
         self._procs.append(subprocess.Popen([sys.executable, os.path.join(RAIZ, 'tests', 'mock', 'xtream_mock.py'), str(pm)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
@@ -54,10 +61,23 @@ class AppLib:
         self.app, self.provedor = self.raiz + '/app', f'http://127.0.0.1:{pm}'
         _esperar(self.app + '/index.html')
         _esperar(self.provedor + '/lista.m3u')
+        self._abrir_navegador()
+        return self.provedor
+
+    def _abrir_navegador(self):
         self._pw = sync_playwright().start()
         exe = os.environ.get('CHROMIUM_PATH') or None
         self._browser = self._pw.chromium.launch(headless=True, executable_path=exe, args=['--no-sandbox'])
-        return self.provedor
+
+    def em_producao(self):
+        """True quando o teste roda contra o site publicado (APP_URL), e não contra o app local."""
+        return bool(os.environ.get('APP_URL'))
+
+    def status_da_api_sem_login(self, caminho):
+        """Chama uma função do servidor SEM o token de login e devolve o código HTTP (tem de ser 401).
+        Corpo vazio: mesmo se a proteção falhasse, não haveria dado para criar."""
+        r = self.page.request.post(self.raiz + caminho, data='{}', headers={'Content-Type': 'application/json'})
+        return r.status
 
     def encerrar_ambiente(self):
         if self._browser:

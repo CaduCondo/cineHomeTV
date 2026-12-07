@@ -17,6 +17,7 @@ Cenário: No login de verdade a tela não mostra as contas de exemplo
     Então não vejo o texto "Modo de teste"
 
 Cenário: Entrar pelo Firebase leva à escolha de perfil
+    [Tags]    smoke
     Dado que estou na tela de entrar
     Quando entro com o usuário "111111" e a senha "222222"
     Então estou na página "perfis.html"
@@ -28,6 +29,7 @@ Cenário: Senha errada no Firebase mostra a mensagem única
     E estou na página "entrar.html"
 
 Cenário: Administrador cria usuário chamando a função do servidor com o seu token
+    [Tags]    sanity
     Dado que estou na tela de entrar
     Quando entro com o usuário "010101" e a senha "123456"
     E estou na página "perfis.html"
