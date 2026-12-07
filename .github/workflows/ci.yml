@@ -1,20 +1,23 @@
-# Testes do ambiente DEV (issue #77).
+# Testes do ambiente DEV (issues #77 e #80). Fluxo de branches em docs/FLUXO-DE-BRANCHES.md.
 #
 # Ordem: lógica + regras do banco -> PRIMEIRO PORTÃO (smoke + sanity, até 5 min) -> regressão -> relatório.
 # Se o primeiro portão falhar, a regressão NÃO roda: o pacote para ali (build verification test; ver docs/TESTES.md).
 #
-# E-mail: só UM por rodada, e só no push na main (o "pacote" que entrou) ou rodada manual pedindo e-mail.
-# Pull Request não manda e-mail nem abre issue: o resultado aparece na própria página da rodada e no PR.
+# Quando roda: todo Pull Request para develop ou main (confere antes de juntar) e todo push na develop (o pacote
+# que entrou no DEV). O push na main não roda aqui: ele só chega por PR já testado e quem testa a produção é o
+# workflow Testes (PROD), depois que a Vercel publica.
+# Relatório por e-mail: UM por push na develop (ou rodada manual pedindo). Pull Request não manda e-mail nem abre issue.
 name: Testes (DEV)
 
 on:
   push:
-    branches: [main]
+    branches: [develop]
   pull_request:
+    branches: [develop, main]
   workflow_dispatch:
     inputs:
       enviar_email:
-        description: Mandar o e-mail do relatório (e abrir issues das falhas)?
+        description: Publicar o relatório (o GitHub manda o e-mail) e abrir issues das falhas?
         type: boolean
         default: false
 
@@ -78,7 +81,7 @@ jobs:
       - name: Escolher o sanity pelas áreas alteradas
         id: escolha
         run: |
-          # PR: compara com a base do PR. Push na main: com o commit anterior. Manual: roda todo o sanity.
+          # PR: compara com a base do PR. Push na develop: com o commit anterior. Manual: roda todo o sanity.
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             arquivos=$(git diff --name-only ${{ github.event.pull_request.base.sha }} HEAD)
           elif [ "${{ github.event_name }}" = "push" ] && ! echo "${{ github.event.before }}" | grep -q '^0*$'; then
@@ -136,6 +139,7 @@ jobs:
     permissions:
       contents: write   # gravar o histórico na branch historico-ci
       issues: write     # abrir issue de cada falha
+      discussions: write  # publicar o relatório (o GitHub avisa por e-mail)
       actions: read     # ler o horário de início da rodada (tempo total)
     steps:
       - uses: actions/checkout@v4
@@ -154,6 +158,3 @@ jobs:
             Smoke/Sanity=${{ needs.portao.result }}
             Regressão=${{ needs.regressao.result }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          email-usuario: ${{ secrets.EMAIL_USUARIO }}
-          email-senha-app: ${{ secrets.EMAIL_SENHA_APP }}
-          email-para: ${{ secrets.EMAIL_PARA }}

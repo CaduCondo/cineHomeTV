@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       enviar_email:
-        description: Mandar o e-mail do relatório (e abrir issues das falhas)?
+        description: Publicar o relatório (o GitHub manda o e-mail) e abrir issues das falhas?
         type: boolean
         default: false
 
@@ -69,6 +69,7 @@ jobs:
     permissions:
       contents: write
       issues: write
+      discussions: write
       actions: read
     steps:
       - uses: actions/checkout@v4
@@ -85,6 +86,3 @@ jobs:
           etapas: |
             Produção=${{ needs.producao.result }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          email-usuario: ${{ secrets.EMAIL_USUARIO }}
-          email-senha-app: ${{ secrets.EMAIL_SENHA_APP }}
-          email-para: ${{ secrets.EMAIL_PARA }}
