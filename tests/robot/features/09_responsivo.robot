@@ -16,7 +16,7 @@ Cenário: Celular pequeno em pé (360x740) — nada passa da largura
     Então percorro todas as telas e nada passa da largura
 
 Cenário: Celular em pé (390x844) — nada passa da largura
-    [Tags]    smoke
+    [Tags]    sanity
     Dado que estou num celular de 390x844
     Então percorro todas as telas e nada passa da largura
 

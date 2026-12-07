@@ -23,6 +23,7 @@ Cenário: Na TV o foco na busca abre o teclado e as setas andam pelas teclas
     Então a tecla em foco é "b"
 
 Cenário: Digitar "ação" com acento e cedilha
+    [Tags]    sanity
     Dado que entrei pela demonstração com o perfil "CaDu"
     E abro a seção "Filmes"
     Quando o foco entra no campo de busca

@@ -11,6 +11,7 @@ Force Tags        demonstracao
 
 *** Test Cases ***
 Cenário: A home da demonstração mostra continuar assistindo e jogos de exemplo
+    [Tags]    sanity
     Dado que entrei pela demonstração com o perfil "CaDu"
     Então vejo o texto "Continuar assistindo"
     E vejo o texto "Últimos filmes adicionados"

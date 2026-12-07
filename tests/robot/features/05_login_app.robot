@@ -34,6 +34,7 @@ Cenário: Digitar pelo teclado da tela, como no controle remoto
     Então estou na página "perfis.html"
 
 Cenário: Senha errada mostra a mensagem única
+    [Tags]    smoke
     Dado que estou na tela de entrar
     Quando entro com o usuário "111111" e a senha "000000"
     Então vejo o texto "Usuário ou senha incorretos."
@@ -46,6 +47,7 @@ Cenário: Usuário que não existe mostra a MESMA mensagem
     E não vejo o texto "não existe"
 
 Cenário: Cinco erros seguidos bloqueiam por alguns minutos
+    [Tags]    sanity
     Dado que estou na tela de entrar
     Quando entro com o usuário "111111" e a senha "000000"
     E digito a senha "000001"

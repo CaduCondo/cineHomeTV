@@ -484,3 +484,19 @@ O vídeo recarrega e volta a tocar de ${n} segundos
 
 O vídeo recarrega e volta a tocar
     App.Esperar Recarregar Em    0
+
+# ---------- Produção (19_producao.robot, issue #77) ----------
+Abrir Aparelho De Produção
+    [Documentation]    Navegador limpo com o login de verdade. No site publicado (APP_URL) fala com o Firebase real,
+    ...                mas só com contas que NÃO existem; no app local usa o Firebase falso.
+    App.Abrir Contexto    login_de_verdade=${True}
+    ${prod}=    App.Em Producao
+    IF    not ${prod}    App.Usar Firebase Falso
+
+Que estou testando o site publicado
+    ${prod}=    App.Em Producao
+    Skip If    not ${prod}    Só roda contra o site publicado (APP_URL); no app local não existe a função do servidor.
+
+A função "${caminho}" recusa quem não entrou
+    ${status}=    App.Status Da Api Sem Login    ${caminho}
+    Should Be Equal As Integers    ${status}    401    A função do servidor aceitou um pedido sem login (esperado 401)

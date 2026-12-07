@@ -13,6 +13,7 @@ Force Tags        player
 
 *** Test Cases ***
 Cenário: Próximo episódio começa o episódio seguinte
+    [Tags]    sanity
     Dado que entrei com a lista de teste e o perfil "CaDu"
     E abro a primeira série
     E abro o episódio 1 da temporada 1

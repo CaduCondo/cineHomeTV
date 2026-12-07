@@ -11,6 +11,7 @@ Force Tags        listagem
 
 *** Test Cases ***
 Cenário: Voltar do título devolve a lista na mesma altura, com a mesma ordem e categoria
+    [Tags]    sanity
     Dado que entrei pela demonstração com o perfil "CaDu"
     Quando abro a seção "Filmes"
     E escolho a ordem "De Z até A"

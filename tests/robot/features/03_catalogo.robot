@@ -11,6 +11,7 @@ Force Tags        catalogo
 
 *** Test Cases ***
 Cenário: Filmes lista os pôsteres e a categoria muda a lista
+    [Tags]    smoke
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Filmes"
     Então vejo o texto "Todos · 300 títulos"
@@ -25,6 +26,7 @@ Cenário: A busca encontra o título pelo nome
     Então vejo 1 pôsteres
 
 Cenário: Favoritar um filme coloca ele em Favoritos
+    [Tags]    sanity
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Filmes"
     E busco por "Título Único"
@@ -35,6 +37,7 @@ Cenário: Favoritar um filme coloca ele em Favoritos
     Então vejo o texto "Título Único"
 
 Cenário: A série mostra temporadas e episódios
+    [Tags]    smoke
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Séries"
     E abro o primeiro título

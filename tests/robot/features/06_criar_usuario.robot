@@ -21,6 +21,7 @@ Cenário: Criar usuário automático com plano e telas
     E vejo o texto "Compartilhar por WhatsApp"
 
 Cenário: O usuário criado consegue entrar
+    [Tags]    sanity
     Dado que estou na tela de criar usuário
     Quando escolho "Criar usuário automaticamente"
     E escolho "Anual"

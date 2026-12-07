@@ -1,0 +1,189 @@
+"""Testes do relatório do CI (tools/relatorio), em BDD: cada teste diz Dado/Quando/Então no nome e no corpo.
+Rodar: python -m unittest discover -s tests/relatorio -t .
+"""
+import os
+import tempfile
+import unittest
+
+from tools.relatorio import formato
+from tools.relatorio.email_relatorio import MontadorDoEmail, assunto, novos_cids
+from tools.relatorio.historico import Comparacao, Historico, RegistroDaRodada
+from tools.relatorio.issues import AbridorDeIssues, Contexto, GeradorDeIssue
+from tools.relatorio.resultados import Cenario, Etapa, Passo, ResultadoDaRodada
+from tools.relatorio.sanity import argumentos_da_regressao, argumentos_do_robot
+
+
+def cenario(nome='Cenário: Entrar leva aos perfis', status='PASS', tempo=1.5, tags=('login', 'smoke'), msg=''):
+    passos = [Passo('Dado que estou na tela de entrar', 'PASS'),
+              Passo('Quando entro com o usuário "111111" e a senha "222222"', 'PASS'),
+              Passo('Então estou na página "perfis.html"', status, msg)]
+    return Cenario(nome, '05 Login App', '/x/tests/robot/features/05_login_app.robot', 'Smoke/Sanity', status, tempo,
+                   list(tags), msg, '', 'Funcionalidade: login', passos)
+
+
+def registro(rodada, data, tempo_total, tempos, aprovados=None):
+    return RegistroDaRodada('DEV', str(rodada), data, 'abc1234def', True, tempo_total, tempo_total, len(tempos),
+                            len(tempos) if aprovados is None else aprovados,
+                            {k: {'status': 'PASS', 'tempo': v} for k, v in tempos.items()})
+
+
+class TituloDoEmail(unittest.TestCase):
+    def test_dado_dev_que_passou_entao_titulo_com_check_e_passou(self):
+        self.assertEqual(assunto('DEV', True), '✅ Projeto CineHomeTV - DEV - PASSOU')
+
+    def test_dado_prod_que_falhou_entao_titulo_com_x_e_falhou(self):
+        self.assertEqual(assunto('PROD', False), '❌ Projeto CineHomeTV - PROD - FALHOU')
+
+
+class ResultadoDaRodadaTeste(unittest.TestCase):
+    def test_dado_um_cenario_falho_entao_a_rodada_falha(self):
+        r = ResultadoDaRodada([Etapa('Smoke/Sanity', 3, [cenario(), cenario(status='FAIL', msg='x')])])
+        self.assertFalse(r.passou)
+        self.assertEqual((r.total, r.aprovados), (2, 1))
+        self.assertEqual(formato.porcentagem(r.taxa_de_sucesso), '50,0%')
+
+    def test_dado_job_de_logica_falhou_entao_a_rodada_falha_mesmo_com_robot_verde(self):
+        r = ResultadoDaRodada([Etapa('Smoke/Sanity', 3, [cenario()])], {'Lógica (unit)': 'failure'})
+        self.assertFalse(r.passou)
+
+    def test_dado_nenhum_cenario_rodou_entao_nao_conta_como_passou(self):
+        self.assertFalse(ResultadoDaRodada([], {'Lógica (unit)': 'success'}).passou)
+
+
+class HistoricoDeCincoRodadas(unittest.TestCase):
+    def test_dado_5_guardadas_quando_guardo_a_6a_entao_a_mais_antiga_e_apagada(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            h = Historico(pasta, 'DEV')
+            for i in range(1, 6):
+                h.guardar(registro(i, f'2026-12-0{i}T10:00:00Z', 60, {}))
+            apagados = h.guardar(registro(6, '2026-12-06T10:00:00Z', 60, {}))
+            self.assertEqual(len(apagados), 1)
+            self.assertIn('2026-12-01', apagados[0])
+            self.assertEqual([r.rodada for r in h.anteriores()], ['2', '3', '4', '5', '6'])
+
+    def test_dado_dev_e_prod_entao_cada_ambiente_tem_o_seu_historico(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            Historico(pasta, 'DEV').guardar(registro(1, '2026-12-01T10:00:00Z', 60, {}))
+            self.assertEqual(Historico(pasta, 'PROD').anteriores(), [])
+
+
+class ComparacaoDeTempos(unittest.TestCase):
+    def test_dado_cenario_mais_lento_que_a_media_entao_a_variacao_e_positiva(self):
+        antes = [registro(1, '2026-12-01T10:00:00Z', 100, {'a': 2.0, 'b': 1.0}),
+                 registro(2, '2026-12-02T10:00:00Z', 120, {'a': 4.0, 'b': 1.0})]
+        agora = registro(3, '2026-12-03T10:00:00Z', 90, {'a': 6.0, 'b': 1.0, 'novo': 3.0})
+        c = Comparacao(agora, antes)
+        self.assertEqual(c.media_total(), 110)
+        self.assertEqual(c.variacoes()[0][0], 'a')
+        self.assertAlmostEqual(c.variacoes()[0][3], 3.0)
+        self.assertEqual(c.novos(), ['novo'])
+
+
+class IssueDeFalha(unittest.TestCase):
+    ctx = Contexto('DEV', 'abc1234def', '2026-12-07T01:00:00Z', 'https://run', 'https://ev/dev/1', 'CaduCondo/cineHomeTV')
+
+    def test_dado_cenario_smoke_falhou_entao_issue_tem_passos_massa_esperado_e_evidencia(self):
+        c = cenario(status='FAIL', msg='Timeout esperando perfis.html')
+        g = GeradorDeIssue(self.ctx)
+        corpo = g.corpo(c)
+        self.assertEqual(g.titulo(c), '❌ [DEV] Falhou: Entrar leva aos perfis')
+        self.assertIn('❌ Então estou na página "perfis.html"', corpo)
+        self.assertIn('`111111`', corpo)  # massa: o usuário usado
+        self.assertIn('provedor de lista **falso**'.lower(), corpo.lower())  # massa do ambiente
+        self.assertIn('Timeout esperando perfis.html', corpo)
+        self.assertIn('FALHOU-Cen', corpo)  # print e vídeo
+        self.assertIn('prioridade:p1', g.etiquetas(c))
+        self.assertIn('area:login', g.etiquetas(c))
+
+    def test_dado_falha_em_producao_entao_prioridade_p0(self):
+        ctx = Contexto('PROD', 'abc', '2026-12-07T01:00:00Z', 'u', 'e', 'r')
+        self.assertIn('prioridade:p0', GeradorDeIssue(ctx).etiquetas(cenario(status='FAIL', tags=['producao'])))
+
+    def test_dado_issue_aberta_para_o_mesmo_cenario_entao_so_comenta_e_nao_duplica(self):
+        class GitHubFalso:
+            def __init__(self):
+                self.criadas, self.comentarios = [], []
+
+            def garantir_etiqueta(self, *a):
+                pass
+
+            def issues_abertas(self, etiqueta):
+                return [{'title': '❌ [DEV] Falhou: Entrar leva aos perfis', 'number': 9, 'html_url': 'u9'}]
+
+            def comentar(self, n, corpo):
+                self.comentarios.append(n)
+
+            def criar_issue(self, titulo, corpo, etiquetas):
+                self.criadas.append(titulo)
+                return {'number': 10, 'html_url': 'u10'}
+
+        gh = GitHubFalso()
+        saida = AbridorDeIssues(gh, GeradorDeIssue(self.ctx)).abrir(
+            [cenario(status='FAIL'), cenario('Cenário: Outro', status='FAIL')])
+        self.assertEqual(gh.comentarios, [9])
+        self.assertEqual(gh.criadas, ['❌ [DEV] Falhou: Outro'])
+        self.assertEqual([(n, nova) for _, n, _, nova in saida], [(9, False), (10, True)])
+
+
+class EmailCompreensivel(unittest.TestCase):
+    def test_dado_falha_entao_email_lista_issue_kanban_commits_e_comparacao(self):
+        falho = cenario(status='FAIL', msg='quebrou')
+        r = ResultadoDaRodada([Etapa('Smoke/Sanity', 3, [falho])], {'Smoke/Sanity': 'failure', 'Regressão': 'skipped'})
+        reg = registro(3, '2026-12-07T01:00:00Z', 200, {falho.chave: 1.5}, aprovados=0)
+        cmp = Comparacao(reg, [registro(1, '2026-12-01T10:00:00Z', 100, {falho.chave: 1.0})])
+        links = {'repo': 'https://github.com/x/y', 'rodada': 'https://run', 'issues_ci': 'https://issues', 'kanban': 'https://kanban'}
+        m = MontadorDoEmail('DEV', r, reg, cmp, [(falho, 42, 'https://issue/42', True)],
+                            [{'sha': 'abcdef1234', 'assunto': 'Corrige o player'}], links, novos_cids(['tempo_total']))
+        h = m.html()
+        self.assertEqual(m.assunto, '❌ Projeto CineHomeTV - DEV - FALHOU')
+        for trecho in ('https://issue/42', 'https://kanban', 'Corrige o player', 'não rodou porque o smoke',
+                       'mais lento', 'cid:', 'Cenários mais demorados'):
+            self.assertIn(trecho, h)
+        self.assertIn('1,0', m.csv_de_tempos())
+
+
+class EscolhaDoSanity(unittest.TestCase):
+    def test_dado_pr_so_no_player_entao_roda_smoke_e_sanity_do_player(self):
+        self.assertEqual(argumentos_do_robot(['app/player.html', 'docs/TESTES.md']),
+                         ['--include', 'smoke', '--include', 'sanityANDplayer'])
+
+    def test_dado_pr_na_base_comum_entao_roda_todo_o_sanity(self):
+        self.assertEqual(argumentos_do_robot(['app/js/bundle.js']), ['--include', 'smoke', '--include', 'sanity'])
+
+    def test_dado_o_portao_rodou_o_sanity_do_player_entao_a_regressao_nao_repete(self):
+        self.assertEqual(argumentos_da_regressao(['app/player.html']),
+                         ['--exclude', 'smoke', '--exclude', 'sanityANDplayer'])
+
+    def test_dado_pr_so_de_documentacao_entao_roda_so_o_smoke(self):
+        self.assertEqual(argumentos_do_robot(['docs/ROADMAP.md']), ['--include', 'smoke'])
+
+    def test_dado_pr_mexeu_num_teste_entao_roda_o_sanity_da_area_do_teste(self):
+        raiz = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+        args = argumentos_do_robot(['tests/robot/features/14_tv_ao_vivo.robot'], raiz)
+        self.assertIn('sanityANDtvaovivo', args)
+
+
+class ComandoDoSanitySemGraficos(unittest.TestCase):
+    def test_dado_job_sem_matplotlib_quando_escolho_o_sanity_entao_funciona(self):
+        """Regressão do PR #78: o import do matplotlib quebrava o `sanity` e o portão rodava todos os testes."""
+        import subprocess
+        import sys
+        raiz = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+        codigo = ("import sys; sys.modules['matplotlib'] = None; "
+                  "from tools.relatorio.__main__ import main; main(['sanity', 'app/player.html'])")
+        saida = subprocess.run([sys.executable, '-c', codigo], cwd=raiz, capture_output=True, text=True)
+        self.assertEqual(saida.returncode, 0, saida.stderr)
+        self.assertEqual(saida.stdout.strip(), '--include smoke --include sanityANDplayer')
+
+
+class FormatoBrasileiro(unittest.TestCase):
+    def test_tempos_e_datas_em_portugues(self):
+        self.assertEqual(formato.tempo(4.25), '4,2s')
+        self.assertEqual(formato.tempo(90), '1min 30s')
+        self.assertEqual(formato.diferenca(-3.0), '-3,0s')
+        self.assertEqual(formato.diferenca(-0.01), '0,0s')
+        self.assertEqual(formato.data_hora('2026-12-07T01:30:00Z'), '06/12/2026 22:30')
+
+
+if __name__ == '__main__':
+    unittest.main()
