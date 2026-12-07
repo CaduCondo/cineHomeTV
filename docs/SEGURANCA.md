@@ -26,6 +26,13 @@ Meta: o sistema **não pode ser invadido**. Nenhum sistema é 100% invulnerável
 8. **Registro (log) de eventos sensíveis**: login, falha, criação de usuário, troca de plano, derrubada de aparelho (sem gravar senhas).
 9. **Dependências atualizadas** (Dependabot) e varredura de segredos no GitHub ligada.
 
+## Chaves de serviços de fora (ex.: Resend, issue #86)
+
+- Ficam **só** nas variáveis de ambiente da Vercel (DEV/Preview e Produção) e, se precisar rodar a função no computador, num arquivo `.env` local (já está no `.gitignore`). Modelo dos nomes, sem valores: `.env.example`.
+- **Chave colada em chat, e-mail ou print = chave vazada:** apagar no painel do serviço e criar outra. (Aconteceu em 07/dez/2026 com a primeira chave do Resend.)
+- Funções que gastam cota de serviço pago exigem login e têm limite por usuário (feedback: 5 por hora).
+- Texto escrito pelo usuário vai em e-mail como **texto puro** (nunca HTML), para não virar link falso ou código.
+
 ## Testes de segurança (rodam no CI)
 
 - **RLS:** testes que tentam ler/alterar dado de outro usuário e **devem falhar**.

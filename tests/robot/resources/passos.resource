@@ -233,7 +233,7 @@ Percorro todas as telas e nada passa da largura
     App.Clicar No Botao    Salvar
     App.Esperar Pagina    home.html
     App.Conferir Sem Estouro
-    FOR    ${pagina}    IN    /filmes.html    /series.html    /tv.html    /perfil.html    /plano.html    /criar-usuario.html    /contas.html    /lista.html?trocar=1    /favoritos.html    /configuracoes.html    /minhas-informacoes.html    /versao.html
+    FOR    ${pagina}    IN    /filmes.html    /series.html    /tv.html    /perfil.html    /plano.html    /criar-usuario.html    /contas.html    /lista.html?trocar=1    /favoritos.html    /configuracoes.html    /minhas-informacoes.html    /versao.html    /feedback.html
         App.Abrir Pagina    ${pagina}
         App.Esperar Elementos    .page
         App.Conferir Sem Estouro
@@ -326,6 +326,18 @@ Vejo o texto "${texto}"
 
 A função do servidor recebeu o token do administrador
     App.A Api Recebeu O Token Do Administrador
+
+Escrevo "${texto}" no feedback
+    App.Preencher Campo    0    ${texto}
+
+A função de feedback está no limite
+    App.A Funcao De Feedback Esta No Limite
+
+A função de feedback recebeu o tipo "${tipo}", a mensagem "${trecho}" e o token "${token}"
+    App.A Funcao De Feedback Recebeu    ${tipo}    ${trecho}    ${token}
+
+Nenhum feedback foi enviado
+    App.Nenhum Feedback Foi Enviado
 
 Não vejo o texto "${texto}"
     App.Nao Ver Texto    ${texto}

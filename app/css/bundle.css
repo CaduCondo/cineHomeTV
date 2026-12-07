@@ -80,6 +80,8 @@
 .cl-field { display: block; font-family: var(--font-sans); }
 .cl-field__label { display: block; margin-bottom: 6px; font: 600 14px/18px var(--font-sans); color: var(--ink-muted); }
 .cl-field__input { display: block; width: 100%; padding: 12px 16px; border-radius: var(--radius-md); border: 2px solid var(--line-strong); background: var(--surface-200); color: var(--ink); font: 400 18px/24px var(--font-sans); }
+/* texto livre (Feedback): mesma letra dos outros campos (a caixa de colar lista do app.css usa monoespaçada) */
+.cl-field textarea.cl-field__input--multi { resize: vertical; min-height: 120px; font: 400 18px/24px var(--font-sans); }
 .cl-field__input::placeholder { color: var(--ink-muted); }
 .cl-field__hint { display: block; margin-top: 6px; font: 500 14px/18px var(--font-sans); color: var(--ink-muted); }
 .cl-field.has-error .cl-field__input { border-color: var(--danger); }

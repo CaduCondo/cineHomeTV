@@ -227,6 +227,36 @@ class AppLib:
         self._ctx.route('**/firestore.googleapis.com/**', banco)
         self._ctx.route('**/api/criar-usuario', api)
 
+        # Função de feedback FALSA (issue #86): o Resend nunca é chamado nos testes, nenhum e-mail real sai.
+        self.pedidos_feedback = []
+        self.feedback_resposta = (200, {'ok': True, 'id': 'email-falso'})
+
+        def feedback(route):
+            self.pedidos_feedback.append({'auth': route.request.headers.get('authorization'), 'corpo': json.loads(route.request.post_data or '{}')})
+            status, corpo = self.feedback_resposta
+            responder(route, status, corpo)
+
+        self._ctx.route('**/api/enviar-feedback', feedback)
+
+    def a_funcao_de_feedback_esta_no_limite(self):
+        """Faz a função falsa responder como o servidor quando o usuário passou de 5 feedbacks na hora."""
+        self.feedback_resposta = (429, {'ok': False, 'codigo': 'limite', 'erro': 'Você já enviou muitos feedbacks. Tente de novo daqui a uma hora.'})
+
+    def a_funcao_de_feedback_recebeu(self, tipo, trecho, token):
+        """Confere o que a tela mandou para /api/enviar-feedback: tipo, mensagem e o token de login."""
+        if not self.pedidos_feedback:
+            raise AssertionError('A tela não chamou /api/enviar-feedback.')
+        p = self.pedidos_feedback[-1]
+        if p['auth'] != 'Bearer ' + token or p['corpo'].get('tipo') != tipo or trecho not in p['corpo'].get('mensagem', ''):
+            raise AssertionError(f'Pedido diferente do esperado: {p}')
+        self.evidencias.provar(f'Prova: /api/enviar-feedback recebeu tipo="{tipo}", a mensagem e "Authorization: Bearer {token}"')
+
+    def nenhum_feedback_foi_enviado(self):
+        n = len(getattr(self, 'pedidos_feedback', []))
+        if n:
+            raise AssertionError(f'A tela chamou /api/enviar-feedback {n} vez(es), mas não devia.')
+        self.evidencias.provar('Prova: /api/enviar-feedback NÃO foi chamada (0 pedidos)')
+
     def a_api_recebeu_o_token_do_administrador(self):
         """Confere que a tela chamou /api/criar-usuario com o token de login do administrador."""
         if not self.pedidos_api or self.pedidos_api[-1]['auth'] != 'Bearer tk-uid-adm':
