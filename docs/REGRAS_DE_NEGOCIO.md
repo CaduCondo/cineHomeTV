@@ -138,12 +138,20 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 
 ## 17. Configurações (todos os usuários) — pronto em parte (issue #61)
 
-Perfil → **Configurações** abre cinco botões:
+Perfil → **Configurações** abre os botões:
 - **Linguagem do sistema** (Português, Inglês, Espanhol): a fazer (#59).
 - **Mensagens** (Recebidas e Enviadas; resposta do administrador abaixo da mensagem original; avisos do administrador para todos): a fazer (#58).
 - **Versão do sistema:** mostra a versão instalada; **Verificar versão**; se houver mais nova, aparece **Atualizar**; caixinha **Atualizar automaticamente** (o app confere de tempos em tempos e atualiza sozinho). A versão fica em `app/version.json`, `package.json` e `app/js/app.js` (um teste confere que são iguais).
 - **Minhas informações:** usuário, tipo, plano atual, telas, **data de ativação** (início do primeiro plano), **data de expiração** (fim do último plano; Grátis = sem vencimento) e próximos planos.
 - **Planos:** a tela de planos (seção 3 e 4).
+- **Feedback** (issue #86): ver abaixo.
+
+### Feedback por e-mail (issue #86) — pronto
+- Todo usuário logado manda **Sugestão**, **Problema** ou **Elogio** com um texto de **5 a 2000 letras** (sem contar espaços nas pontas). Regra única: `CLRules.validarFeedback` (tela e servidor usam a mesma; o servidor confere de novo).
+- O e-mail vai para o endereço da variável `FEEDBACK_EMAIL_PARA` da Vercel, enviado pelo **Resend** (`RESEND_API_KEY`). Assunto: `[CineHomeTV] Feedback: <Tipo> (usuário <número>)`; corpo em **texto puro** com usuário, tipo, data e hora de Brasília e a mensagem.
+- **Limite:** 5 feedbacks por hora por usuário (contados no banco, em `usuarios/{uid}/limites/feedback`, que só o servidor grava). Passou disso: "Você já enviou muitos feedbacks. Tente de novo daqui a uma hora."
+- Sem a chave ou o destino cadastrados: "O envio de feedback ainda não está disponível." No app local (`servidor.py`, sem servidor de e-mail): "O envio de feedback funciona no site publicado (Vercel)." Nunca finge que enviou.
+- Na TV o campo abre o teclado na tela (#64); no celular usa o teclado do aparelho.
 
 ## 18. Pagamentos com baixa manual — a fazer (issue #60, bloqueada)
 

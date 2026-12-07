@@ -234,6 +234,7 @@
       {
         type: 'button',
         className: cx('cl-btn', props.variant === 'primary' && 'cl-btn--primary', props.focused && 'is-focused'),
+        id: props.id, // para a tela levar o foco até o botão (ex.: depois do teclado na tela)
         onClick: props.onClick
       },
       props.icon && h(Icon, { name: props.icon, size: 20 }),
@@ -246,9 +247,12 @@
       'label',
       { className: cx('cl-field', props.error && 'has-error', props.className) },
       h('span', { className: 'cl-field__label' }, props.label),
-      h('input', {
-        className: 'cl-field__input',
-        type: props.type || 'text',
+      // multiline (issue #86): caixa de várias linhas para textos longos (ex.: Feedback)
+      h(props.multiline ? 'textarea' : 'input', {
+        className: cx('cl-field__input', props.multiline && 'cl-field__input--multi'),
+        type: props.multiline ? undefined : (props.type || 'text'),
+        rows: props.multiline ? (props.rows || 5) : undefined,
+        maxLength: props.maxLength,
         value: props.value == null ? '' : props.value,
         placeholder: props.placeholder,
         autoComplete: 'off',
