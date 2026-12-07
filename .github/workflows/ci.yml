@@ -1,13 +1,30 @@
-name: Testes
+# Testes do ambiente DEV (issue #77).
+#
+# Ordem: lógica + regras do banco -> PRIMEIRO PORTÃO (smoke + sanity, até 5 min) -> regressão -> relatório.
+# Se o primeiro portão falhar, a regressão NÃO roda: o pacote para ali (build verification test; ver docs/TESTES.md).
+#
+# E-mail: só UM por rodada, e só no push na main (o "pacote" que entrou) ou rodada manual pedindo e-mail.
+# Pull Request não manda e-mail nem abre issue: o resultado aparece na própria página da rodada e no PR.
+name: Testes (DEV)
 
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      enviar_email:
+        description: Mandar o e-mail do relatório (e abrir issues das falhas)?
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+
+# Um PR que recebe outro push cancela a rodada antiga (evita rodadas e avisos repetidos).
+concurrency:
+  group: dev-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   logica:
@@ -19,6 +36,11 @@ jobs:
         with:
           node-version: 22
       - run: npm run test:unit
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Testes do relatório do CI
+        run: pip install -q robotframework matplotlib && npm run test:relatorio
 
   regras:
     name: Regras de segurança do banco (emulador)
@@ -36,12 +58,16 @@ jobs:
       - run: npm run test:rules
       - run: npm run test:api
 
-  smoke:
-    name: Smoke (BDD, caminho crítico)
+  portao:
+    name: Smoke + Sanity (primeiro portão, até 5 min)
     needs: logica
     runs-on: ubuntu-latest
+    outputs:
+      regressao: ${{ steps.escolha.outputs.regressao }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -49,19 +75,34 @@ jobs:
           cache-dependency-path: tests/robot/requirements.txt
       - run: pip install -r tests/robot/requirements.txt
       - run: python -m playwright install --with-deps chromium
-      - name: Rodar o smoke
-        run: python -m robot --include smoke --outputdir results/smoke tests/robot/features
+      - name: Escolher o sanity pelas áreas alteradas
+        id: escolha
+        run: |
+          # PR: compara com a base do PR. Push na main: com o commit anterior. Manual: roda todo o sanity.
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            arquivos=$(git diff --name-only ${{ github.event.pull_request.base.sha }} HEAD)
+          elif [ "${{ github.event_name }}" = "push" ] && ! echo "${{ github.event.before }}" | grep -q '^0*$'; then
+            arquivos=$(git diff --name-only ${{ github.event.before }} HEAD)
+          else
+            arquivos="app/js/bundle.js"  # "mexeu na base de todas as telas" = todo o sanity
+          fi
+          echo "Arquivos alterados:"; echo "$arquivos"
+          echo "portao=$(python -m tools.relatorio sanity $arquivos)" >> "$GITHUB_OUTPUT"
+          echo "regressao=$(python -m tools.relatorio sanity --regressao $arquivos)" >> "$GITHUB_OUTPUT"
+      - name: Rodar smoke + sanity
+        timeout-minutes: 5
+        run: python -m robot ${{ steps.escolha.outputs.portao }} --outputdir results/smoke tests/robot/features
       - name: Guardar relatório, prints e vídeos
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: relatorio-smoke
+          name: resultado-smoke
           path: results
           retention-days: 14
 
   regressao:
-    name: Regressão (BDD, todas as telas)
-    needs: smoke
+    name: Regressão (BDD, todo o resto)
+    needs: portao
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -73,11 +114,41 @@ jobs:
       - run: pip install -r tests/robot/requirements.txt
       - run: python -m playwright install --with-deps chromium
       - name: Rodar a regressão
-        run: python -m robot --exclude smoke --outputdir results/regressao tests/robot/features
+        run: python -m robot ${{ needs.portao.outputs.regressao }} --outputdir results/regressao tests/robot/features
       - name: Guardar relatório, prints e vídeos
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: relatorio-regressao
+          name: resultado-regressao
           path: results
           retention-days: 14
+
+  relatorio:
+    name: Relatório (e-mail único, histórico e issues)
+    needs: [logica, regras, portao, regressao]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # gravar o histórico na branch historico-ci
+      issues: write     # abrir issue de cada falha
+      actions: read     # ler o horário de início da rodada (tempo total)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: ./.github/actions/relatorio
+        with:
+          ambiente: DEV
+          publicar: ${{ (github.event_name == 'push' || inputs.enviar_email) && 'true' || 'false' }}
+          etapas: |
+            Lógica (unit)=${{ needs.logica.result }}
+            Regras do banco=${{ needs.regras.result }}
+            Smoke/Sanity=${{ needs.portao.result }}
+            Regressão=${{ needs.regressao.result }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          email-usuario: ${{ secrets.EMAIL_USUARIO }}
+          email-senha-app: ${{ secrets.EMAIL_SENHA_APP }}
+          email-para: ${{ secrets.EMAIL_PARA }}
