@@ -87,8 +87,9 @@ A tela **Configurações → Feedback** manda a mensagem para o seu e-mail pelo 
 2. Abra https://vercel.com → projeto **cinehometv** → **Settings** → **Environment Variables**.
 3. Crie `RESEND_API_KEY` = a chave copiada. Marque **Production** e **Preview** (o DEV). Se a Vercel perguntar, marque **Sensitive**.
 4. Crie `FEEDBACK_EMAIL_PARA` = o e-mail que vai receber (o mesmo da sua conta do Resend), também em **Production** e **Preview**.
-5. Em **Deployments**, no último deploy, toque em **⋯ → Redeploy** (a variável nova só vale depois disso).
-6. Teste: entre no site, **Configurações → Feedback**, escreva e envie. O e-mail chega com o assunto `[CineHomeTV] Feedback: ...` (confira o spam na primeira vez).
+5. Se ainda não existir `FIREBASE_SERVICE_ACCOUNT` (em 07/dez/2026 a Vercel não tinha nenhuma variável): no https://console.firebase.google.com abra o projeto **cinehometv-dev** (é o que o site usa hoje) → ⚙ **Configurações do projeto** → **Contas de serviço** → **Gerar nova chave privada**. Abre um arquivo .json: copie **todo** o conteúdo e cole como valor de `FIREBASE_SERVICE_ACCOUNT` (Production e Preview, Sensitive). Sem ela o servidor não consegue conferir o login (nem o Feedback nem o Criar usuário funcionam no site). Depois apague o .json do computador.
+6. Em **Deployments**, no último deploy, toque em **⋯ → Redeploy** (a variável nova só vale depois disso).
+7. Teste: entre no site, **Configurações → Feedback**, escreva e envie. O e-mail chega com o assunto `[CineHomeTV] Feedback: ...` (confira o spam na primeira vez).
 
 No app local (`iniciar.bat`) o envio não funciona (não há servidor de e-mail); a tela avisa isso.
 
