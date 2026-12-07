@@ -39,3 +39,23 @@ class GitHub:
 
     def rodada(self, run_id):
         return self._pedir('GET', f'actions/runs/{run_id}')
+
+    # ---------- Issue de relatórios (o GitHub avisa por e-mail cada comentário novo, sem segredo) ----------
+    def issues_com_etiqueta(self, etiqueta, estado='all'):
+        q = urllib.parse.urlencode({'state': estado, 'labels': etiqueta, 'per_page': 100})
+        return [i for i in self._pedir('GET', f'issues?{q}') if 'pull_request' not in i]
+
+    def editar_issue(self, numero, **campos):
+        return self._pedir('PATCH', f'issues/{numero}', campos)
+
+    def comentarios(self, numero):
+        saida, pagina = [], 1
+        while True:  # pagina na mão: a lista pode passar de 100
+            lote = self._pedir('GET', f'issues/{numero}/comments?per_page=100&page={pagina}')
+            saida += lote
+            if len(lote) < 100:
+                return saida
+            pagina += 1
+
+    def apagar_comentario(self, comentario_id):
+        self._pedir('DELETE', f'issues/comments/{comentario_id}')

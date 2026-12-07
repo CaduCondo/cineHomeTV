@@ -1,7 +1,8 @@
 # Passo reaproveitado pelos dois workflows (DEV e PROD): junta os resultados, compara com as 5 últimas rodadas,
-# abre issue de cada falha, guarda o histórico na branch historico-ci e manda UM e-mail.
+# abre issue de cada falha, guarda o histórico na branch historico-ci e publica o relatório na issue fixa do ambiente.
+# O "e-mail" é o aviso do próprio GitHub sobre o comentário novo: um por rodada, sem senha nem segredo.
 name: Relatório do CI
-description: Relatório, histórico (5 últimas), issues de falha e e-mail único da rodada
+description: Relatório, histórico (5 últimas), issues de falha e relatório publicado (o GitHub manda o e-mail)
 inputs:
   ambiente:
     description: DEV ou PROD
@@ -10,19 +11,13 @@ inputs:
     description: 'Uma por linha: "Nome=resultado" (success, failure, skipped, cancelled)'
     required: true
   publicar:
-    description: '"true" abre issues, guarda histórico e manda e-mail (DEV na main e PROD). Em PR fica "false".'
+    description: '"true" grava histórico, abre issues e publica o relatório (DEV na develop e PROD). Em PR fica "false".'
     default: 'false'
   sha:
     description: Commit testado
     default: ''
   github-token:
     required: true
-  email-usuario:
-    default: ''
-  email-senha-app:
-    default: ''
-  email-para:
-    default: ''
 runs:
   using: composite
   steps:
@@ -36,9 +31,9 @@ runs:
     - name: Abrir o histórico (branch historico-ci)
       shell: bash
       run: |
-        # O histórico fica numa branch só dele, separada do código, para não sujar a main.
-        git config user.name "cinehometv-ci"
-        git config user.email "cinehometv-ci@users.noreply.github.com"
+        # O histórico fica numa branch só dele, separada do código, para não sujar develop/main.
+        git config --global user.name "cinehometv-ci"
+        git config --global user.email "cinehometv-ci@users.noreply.github.com"
         if git fetch --depth=1 origin historico-ci 2>/dev/null; then
           git worktree add historico FETCH_HEAD
           git -C historico checkout -B historico-ci
@@ -48,41 +43,22 @@ runs:
 
     - name: Instalar o que o relatório usa
       shell: bash
-      run: pip install -q robotframework matplotlib
+      # o navegador "fotografa" a página do relatório para ela aparecer como imagem no e-mail do GitHub
+      run: pip install -q -r tests/robot/requirements.txt && python -m playwright install --with-deps chromium
 
-    - name: Montar o relatório
+    - name: Montar e publicar o relatório
       shell: bash
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
-        EMAIL_USUARIO: ${{ inputs.email-usuario }}
-        EMAIL_SENHA_APP: ${{ inputs.email-senha-app }}
-        EMAIL_PARA: ${{ inputs.email-para }}
         ETAPAS: ${{ inputs.etapas }}
       run: |
         args=(--ambiente "${{ inputs.ambiente }}" --resultados results --historico historico --saida results/relatorio)
         [ -n "${{ inputs.sha }}" ] && args+=(--sha "${{ inputs.sha }}")
         while IFS= read -r linha; do [ -n "$linha" ] && args+=(--etapa "$linha"); done <<< "$ETAPAS"
-        if [ "${{ inputs.publicar }}" = "true" ]; then
-          args+=(--abrir-issues --guardar-historico --enviar-email)
-        fi
+        [ "${{ inputs.publicar }}" = "true" ] && args+=(--publicar)
         python -m tools.relatorio relatorio "${args[@]}"
 
-    - name: Guardar o histórico
-      if: inputs.publicar == 'true'
-      shell: bash
-      run: |
-        cd historico
-        git add -A
-        git diff --cached --quiet && exit 0
-        git commit -q -m "Histórico ${{ inputs.ambiente }}: rodada ${{ github.run_id }}"
-        # DEV e PROD podem gravar ao mesmo tempo (pastas diferentes): se o push for recusado, junta e tenta de novo.
-        for i in 1 2 3 4; do
-          git push origin historico-ci && exit 0
-          sleep $((i * 3)); git pull --rebase -q origin historico-ci
-        done
-        echo "::error::Não consegui gravar o histórico na branch historico-ci"; exit 1
-
-    - name: Anexar o relatório e o e-mail na rodada
+    - name: Anexar o relatório na rodada
       if: always()
       uses: actions/upload-artifact@v4
       with:

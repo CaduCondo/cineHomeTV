@@ -9,6 +9,10 @@ import time
 import urllib.request
 
 from playwright.sync_api import sync_playwright
+from robot.api.deco import not_keyword
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from evidencias import Evidencias, slug  # noqa: E402  (mesma pasta da biblioteca)
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 
@@ -31,8 +35,13 @@ def _esperar(url, tentativas=60):
 
 class AppLib:
     ROBOT_LIBRARY_SCOPE = 'SUITE'
+    # A biblioteca também "ouve" o Robot: sabe quando começa cada cenário e cada passo, para tirar a evidência
+    # logo depois de cada passo de validação (Então / E), e não no fim do cenário (ver evidencias.py).
+    ROBOT_LISTENER_API_VERSION = 3
 
     def __init__(self):
+        self.ROBOT_LIBRARY_LISTENER = self
+        self.evidencias = Evidencias(RAIZ)
         self._procs = []
         self._pw = None
         self._browser = None
@@ -77,7 +86,28 @@ class AppLib:
         """Chama uma função do servidor SEM o token de login e devolve o código HTTP (tem de ser 401).
         Corpo vazio: mesmo se a proteção falhasse, não haveria dado para criar."""
         r = self.page.request.post(self.raiz + caminho, data='{}', headers={'Content-Type': 'application/json'})
+        self.evidencias.provar(f'Prova: POST {caminho} sem login respondeu HTTP {r.status}')
         return r.status
+
+    # ---------- ouvinte do Robot: evidência no passo de validação ----------
+    @staticmethod
+    def _eh_passo(result):
+        # passo do cenário = palavra-chave direto no corpo do teste (setup e teardown ficam de fora)
+        return type(result.parent).__name__ == 'TestCase' and getattr(result, 'type', '') == 'KEYWORD'
+
+    @not_keyword
+    def start_test(self, data, result):
+        self.evidencias.comecar_cenario(result.name)
+
+    @not_keyword
+    def start_keyword(self, data, result):
+        if self._eh_passo(result):
+            self.evidencias.comecar_passo(result.name)
+
+    @not_keyword
+    def end_keyword(self, data, result):
+        if self._eh_passo(result):
+            self.evidencias.terminar_passo(self.page if self._ctx else None, result.name, result.status == 'PASS')
 
     def encerrar_ambiente(self):
         if self._browser:
@@ -124,15 +154,17 @@ class AppLib:
         self.page.set_default_timeout(15000)
 
     def fechar_contexto(self, status='PASS', nome='cenario'):
-        """Fecha o navegador. Passou: guarda o print do último passo. Falhou: guarda print e vídeo."""
-        slug = ''.join(c if c.isalnum() else '_' for c in nome)[:80]
+        """Fecha o navegador. Passou: a evidência já foi tirada em cada passo de validação (evidencias.py).
+        Falhou: guarda o print do momento da falha e o vídeo do cenário inteiro."""
+        nome_arq = slug(nome)
         video = None
         if self._ctx:
             try:
                 video = self.page.video if os.path.isdir(self._videos) else None
-                prints = os.path.join(RAIZ, 'results', 'prints')
-                os.makedirs(prints, exist_ok=True)
-                self.page.screenshot(path=os.path.join(prints, ('OK-' if status == 'PASS' else 'FALHOU-') + slug + '.png'))
+                if status != 'PASS':
+                    prints = os.path.join(RAIZ, 'results', 'prints')
+                    os.makedirs(prints, exist_ok=True)
+                    self.page.screenshot(path=os.path.join(prints, 'FALHOU-' + nome_arq + '.png'))
             except Exception:
                 pass
             self._ctx.close()
@@ -145,7 +177,7 @@ class AppLib:
                 else:
                     destino = os.path.join(RAIZ, 'results', 'videos')
                     os.makedirs(destino, exist_ok=True)
-                    os.replace(caminho, os.path.join(destino, 'FALHOU-' + slug + '.webm'))
+                    os.replace(caminho, os.path.join(destino, 'FALHOU-' + nome_arq + '.webm'))
             except Exception:
                 pass
 
@@ -199,6 +231,7 @@ class AppLib:
         """Confere que a tela chamou /api/criar-usuario com o token de login do administrador."""
         if not self.pedidos_api or self.pedidos_api[-1]['auth'] != 'Bearer tk-uid-adm':
             raise AssertionError(f'A API não recebeu o token do administrador: {self.pedidos_api}')
+        self.evidencias.provar('Prova: /api/criar-usuario recebeu "Authorization: Bearer tk-uid-adm" (token do administrador)')
 
     # ---------- ações ----------
     def abrir_endereco_da_raiz(self, caminho='/'):
@@ -246,6 +279,7 @@ class AppLib:
 
     def ler_texto(self, seletor):
         self.page.wait_for_selector(seletor)
+        self.evidencias.marcar(self.page.locator(seletor))
         return self.page.inner_text(seletor).strip()
 
     def rolagens_laterais(self):
@@ -257,6 +291,7 @@ class AppLib:
 
     def textos(self, seletor):
         self.page.wait_for_selector(seletor)
+        self.evidencias.marcar(self.page.locator(seletor))
         return [t.strip() for t in self.page.locator(seletor).all_inner_texts()]
 
     def pagina_do_carrossel(self, titulo):
@@ -272,6 +307,12 @@ class AppLib:
         self.page.wait_for_function(
             "(s) => { const v = document.querySelector('video'); return v && !v.paused && v.currentTime >= s; }",
             arg=float(segundos), timeout=20000)
+        self._provar_video()
+
+    def _provar_video(self):
+        t = self.page.evaluate("() => { const v = document.querySelector('video'); return v ? v.currentTime : -1; }")
+        self.evidencias.marcar(self.page.locator('video'))
+        self.evidencias.provar(f'Prova: vídeo tocando, tempo em {t:.1f} s'.replace('.', ','))
 
     def esperar_video_comecar_em(self, segundos):
         """Prova que o vídeo RETOMOU: dentro de 1,5 s depois de pronto, o tempo já está em `segundos` ou mais
@@ -279,6 +320,7 @@ class AppLib:
         self.page.wait_for_function("() => { const v = document.querySelector('video'); return v && v.readyState >= 1; }", timeout=20000)
         self.page.wait_for_function(
             "(s) => document.querySelector('video').currentTime >= s", arg=float(segundos), timeout=1500)
+        self._provar_video()
 
     def mexer_o_mouse(self):
         """Mexe o mouse (no player, isso faz o cabeçalho com o botão Voltar reaparecer)."""
@@ -292,6 +334,9 @@ class AppLib:
         r = self.page.evaluate("() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth, url: location.pathname })")
         if r['sw'] > r['iw'] + 1:
             raise AssertionError(f"{r['url']}: conteúdo com {r['sw']}px passa da tela de {r['iw']}px")
+        prova = f"Prova: conteúdo com {r['sw']}px cabe na tela de {r['iw']}px"
+        self.evidencias.provar(prova)
+        self.evidencias.foto_extra(self.page, prova)  # passo que percorre várias telas: uma foto por tela
 
     def colunas_da_grade(self):
         """Quantas colunas de pôsteres a grade mostra."""
@@ -571,18 +616,26 @@ class AppLib:
         return self.page.url.split('/')[-1].split('?')[0]
 
     def ver_texto(self, texto):
-        self.page.get_by_text(texto, exact=False).first.wait_for(state='visible', timeout=15000)
+        alvo = self.page.get_by_text(texto, exact=False).first
+        alvo.wait_for(state='visible', timeout=15000)
+        self.evidencias.marcar(alvo)
 
     def nao_ver_texto(self, texto):
         if self.page.get_by_text(texto, exact=False).count() > 0:
             raise AssertionError(f'O texto "{texto}" não deveria aparecer')
+        self.evidencias.provar(f'Prova: o texto "{texto}" não aparece nesta tela')
 
     def esperar_elementos(self, seletor):
         self.page.wait_for_selector(seletor)
+        self.evidencias.marcar(self.page.locator(seletor))
 
     def contar_elementos(self, seletor):
         self.page.wait_for_timeout(300)
-        return self.page.locator(seletor).count()
+        n = self.page.locator(seletor).count()
+        self.evidencias.marcar(self.page.locator(seletor))
+        self.evidencias.provar(f'Prova: {n} item(ns) "{seletor}" na tela')
+        return n
 
     def erros_de_script(self):
+        self.evidencias.provar(f'Prova: {len(self._erros)} erro(s) de script na página')
         return list(self._erros)

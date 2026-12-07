@@ -67,8 +67,8 @@ Se um acesso falhar, avisar o Cadu em uma linha dizendo qual permissão falta, s
 
 - Pode alterar código, testes, documentação e configuração de Git, criar branches, issues, PRs e etiquetas.
 - **Commit:** sempre e sozinho, um commit por assunto, avisando em uma linha. Antes de terminar qualquer resposta, conferir `git status`; se houver arquivo modificado, commitar.
-- **Push:** liberado, na branch da issue. **Nunca commitar direto na `main`** (a exceção foi o commit inicial do projeto).
-- **Merge na `main`:** só por Pull Request com o GitHub Actions **verde**; o Claude pode fazer o merge quando estiver verde. Cadu pode mudar essa regra a qualquer momento.
+- **Push:** liberado, na branch da issue. **Nunca commitar direto na `develop` nem na `main`**.
+- **Fluxo (decisão do Cadu, 07/dez/2026; ver `docs/FLUXO-DE-BRANCHES.md`):** branch de trabalho → Cadu testa no **localhost** → PR para **`develop`** (o Claude junta com Actions verde **e** o ok do Cadu) → Cadu confere o DEV → PR `develop` → **`main`** (produção) só com o ok do Cadu. Nunca abrir PR de branch de trabalho direto para a `main`.
 - Antes de dizer "está no ar/entregue", conferir no GitHub que o commit e o Actions realmente chegaram lá.
 - Nunca commitar segredos (tokens, senhas, listas). `.gitignore` já protege `results/` e `config.local.js`.
 
@@ -107,10 +107,10 @@ O Cadu não vai ficar pedindo passo a passo. O Claude toca o backlog do início 
 - **Funcional/integração/regressão (BDD):** Robot Framework + Python/Playwright em `tests/robot/features/*.robot`, em português (Dado/Quando/Então), contra o app de verdade e um provedor de lista **falso** (`tests/mock/xtream_mock.py`).
   - **Primeiro portão (até 5 min):** tag **`smoke`** (caminhos E2E que nunca podem quebrar) + tag **`sanity`** (1 cenário principal por área; o CI roda só o das áreas que o PR mexeu). Se falhar, a **regressão não roda** e o pacote para.
   - Sem `smoke` = **regressão**: todo o resto. Tag **`producao`** = roda também contra o site publicado, só leitura (nunca dado real).
-  - Relatório: **um e-mail** por rodada de DEV (push na `main`) e de PROD (publicação), histórico das 5 últimas na branch `historico-ci`, issue automática por falha (`ci:falha`). PR não manda e-mail. Detalhe em `docs/TESTES.md`.
+  - Relatório: **um comentário na issue fixa do ambiente** (= um e-mail do GitHub, sem segredo) por rodada de DEV (push na `develop`) e de PROD (publicação), histórico das 5 últimas na branch `historico-ci`, issue automática por falha (`ci:falha`). PR não manda e-mail. Detalhe em `docs/TESTES.md`.
   - Tag por tela (`configuracoes`, `listagem`, `tvaovivo`, `responsivo`, `player`, `lista`, `login`, `usuarios`, `perfis`, `home`, `catalogo`, `demonstracao`) para rodar só uma: `python -m robot --include login tests/robot/features`.
 - **Meta: 100% verde.** Todo vermelho tem causa medida (log, print, vídeo) — nunca "corrigir por dedução".
-- **Evidência:** cenário que passa guarda **print**; cenário que falha guarda **vídeo** e print em `results/` (o Actions anexa a pasta no relatório).
+- **Evidência:** foto tirada **no passo de validação** (`Então`/`E` depois dele), com o item conferido em destaque e a prova escrita na foto: é ela que prova o título do cenário (`tests/robot/libs/evidencias.py`). Conferência nova no AppLib deve chamar `self.evidencias.marcar(...)` ou `provar(...)`. Cenário que falha guarda também **vídeo** e print do momento da falha em `results/`.
 - **GitHub Actions** (`.github/workflows/ci.yml`) roda tudo em todo push e Pull Request. Depois de cada push: conferir o resultado, comparar com o anterior e agir sozinho.
 - Além do Actions, **testar de verdade** a mudança no navegador (subir `servidor.py`, abrir a tela) antes de dar por concluído. Uma regressão já foi pega assim: erro engolido por `.catch` vazio escondeu um defeito.
 

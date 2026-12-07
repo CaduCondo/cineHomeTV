@@ -14,7 +14,7 @@ Issue → Planejar → TDD (teste primeiro) → Código → Testes (unit → fun
 | **TO-DO** | Priorizada (P0–P3 e risco) e com critérios claros; o Claude pega a primeira da fila |
 | **WIP** | Branch `tipo/N-assunto`; **TDD**: escreve o teste que falha, escreve o código mínimo, refatora |
 | **WTT** | Testes unitários, funcionais (BDD com Page Objects), integração, regressão, segurança; rodam local e no GitHub Actions |
-| **DONE** | CI verde, Pull Request mergeado na `main` |
+| **DONE** | CI verde, Pull Request mergeado na `develop` (DEV) e depois na `main` (produção), ver `docs/FLUXO-DE-BRANCHES.md` |
 | **IN** | Publicado em produção (Vercel) e conferido no ar; issue fechada |
 
 Regra de ouro: **só vai para produção se o CI passar.** Erro achado em qualquer fase vira issue, é corrigido e ganha um teste que garante que **nunca mais volte**; então o ciclo recomeça com a próxima issue.
@@ -47,7 +47,7 @@ Unitário · funcional (BDD) · integração · homologação (ambiente de teste
 ## Commits, branches, Pull Requests
 
 - Um commit = uma ideia; código, teste e documentação dessa ideia juntos. Mensagem em português, no imperativo, até 72 caracteres; prefixo `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`; no fim `Refs #N` ou `Closes #N`.
-- Branch por issue: `feat/12-ajustes`, `fix/7-player`. Nunca commitar direto na `main`.
+- Branch por issue: `feat/12-ajustes`, `fix/7-player`. Nunca commitar direto na `develop` nem na `main`; PR sempre para a `develop`.
 - O PR descreve o que mudou, como foi testado e o que ficou de fora.
 
 ## Documentação acompanha o código
