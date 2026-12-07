@@ -75,12 +75,13 @@ Cenário novo: exatamente uma camada (`smoke` ou regressão) e a tag da tela. Vi
 
 Em `results/` (o Actions anexa a pasta na rodada):
 
-- `results/prints/OK-*.png`: print do último passo de **cada** cenário que passou.
+- `results/evidencias/<cenário>/passo-NN.jpg`: **evidência no passo de validação** (lição do Cadu, 07/dez/2026). A foto é tirada logo depois de cada passo `Então` (e dos `E`/`Mas` que vêm depois dele), que é o momento em que o teste prova o que o título promete. O item conferido ganha **contorno verde** e uma **faixa embaixo** diz o passo, a tela e a prova (ex.: resposta do servidor, largura medida, tempo do vídeo). Passo que percorre várias telas (responsividade) tira uma foto por tela (`passo-NN-01.jpg`, `-02`...). Código: `tests/robot/libs/evidencias.py` (o AppLib "ouve" o Robot e as conferências dizem o que marcar).
 - `results/prints/FALHOU-*.png` e `results/videos/FALHOU-*.webm`: print e vídeo de cada cenário que falhou.
 - `results/**/report.html` e `log.html`: relatório do Robot, passo a passo.
 
 ## Relatório por e-mail, histórico e issues (`tools/relatorio/`)
 
+- **Relatório completo** (link no e-mail, na branch `historico-ci`): lista dos cenários por funcionalidade; clicar no título abre os passos (BDD); clicar no passo de conferência 📷 abre a foto da evidência. Quem falhou já vem aberto, com print e vídeo. A branch guarda só o retrato atual (um commit, 5 rodadas por ambiente com as fotos), para não crescer para sempre.
 - **Sem segredo nenhum:** cada ambiente tem uma issue fixa de relatórios (etiqueta `relatorio-ci`, fora da fila do quadro). A cada rodada o título dela vira o resultado e o relatório entra como **comentário** mencionando o dono; o próprio GitHub manda o e-mail, com o título no assunto. Só no **push na `develop`** (DEV) e em cada **publicação de produção** (PROD). **Pull Request não gera relatório por e-mail** (o resumo aparece na página da rodada). Rodada manual só publica se marcar a opção.
 - Título: `✅ Projeto CineHomeTV - DEV - PASSOU`, `❌ Projeto CineHomeTV - DEV - FALHOU`, `✅ ... - PROD - PASSOU`, `❌ ... - PROD - FALHOU`.
 - Corpo (layout pedido pelo Cadu, igual ao modelo do outro projeto dele): faixa de status com rodada, branch e commit; KPIs (cenários, passaram, falharam, **instáveis** = passaram agora mas falharam numa das rodadas guardadas, % de sucesso, tempo do CI × rodada anterior); **rodadas de teste** (1ª Smoke, 2ª Sanity das telas mexidas, 3ª Sistema completo, Produção pós-publicação) com barra e tempo; **últimas 3 rodadas** (tempo e taxa de sucesso); **10 cenários mais lentos**; os que **mais ficaram lentos** e **mais rápidos** × rodada anterior; **commits do pacote**; evidências. Como o GitHub não aceita cor nem barra em comentário, essa página vai como **imagem** (o navegador do Playwright a fotografa) e os links clicáveis (issues, relatório completo com todos os cenários, Actions, Kanban) ficam em texto logo abaixo.

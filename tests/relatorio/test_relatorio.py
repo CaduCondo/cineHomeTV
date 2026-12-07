@@ -12,7 +12,7 @@ from tools.relatorio.pagina import PaginaDoRelatorio
 from tools.relatorio.relatorio_md import ComentarioDoRelatorio, RelatorioCompleto
 from tools.relatorio.historico import Comparacao, Historico, RegistroDaRodada
 from tools.relatorio.issues import AbridorDeIssues, Contexto, GeradorDeIssue
-from tools.relatorio.resultados import Cenario, Etapa, Passo, ResultadoDaRodada
+from tools.relatorio.resultados import Cenario, Etapa, Passo, ResultadoDaRodada, montar_passos
 from tools.relatorio.sanity import argumentos_da_regressao, argumentos_do_robot
 
 
@@ -194,6 +194,41 @@ class RelatorioNoLayoutDoModelo(unittest.TestCase):
         self.assertIn('9,00;6,00', c.csv_de_tempos())
 
 
+class EvidenciaNoPassoDeValidacao(unittest.TestCase):
+    """Lição do Cadu (07/dez/2026): a evidência é a do passo que prova o título, não a de uma tela qualquer."""
+
+    def test_dado_entao_seguido_de_e_entao_os_dois_sao_validacao_e_o_e_do_quando_nao(self):
+        passos = montar_passos([('Dado que abri o app', 'PASS', ''), ('Quando entro', 'PASS', ''),
+                                ('E toco em Próximo', 'PASS', ''), ('Então vejo o texto "Oi"', 'PASS', ''),
+                                ('E não vejo o texto "Erro"', 'PASS', '')])
+        self.assertEqual([p.validacao for p in passos], [False, False, False, True, True])
+        self.assertEqual([p.indice for p in passos], [1, 2, 3, 4, 5])
+
+    def test_dado_a_regra_do_robot_entao_e_a_mesma_do_relatorio(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('ev', os.path.join('tests', 'robot', 'libs', 'evidencias.py'))
+        ev = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(ev)
+        from tools.relatorio.resultados import eh_validacao
+        for nome in ('Então x', 'E x', 'Mas x', 'Dado x', 'Quando x'):
+            for antes in (True, False):
+                self.assertEqual(ev.eh_validacao(nome, antes), eh_validacao(nome, antes), nome)
+        self.assertEqual(ev.slug('Cenário: A b'), Cenario('Cenário: A b', '', '', '', 'PASS', 0).slug)
+
+    def test_o_relatorio_completo_e_lista_de_titulos_que_abre_o_bdd_e_a_foto_do_passo(self):
+        d = dados_de_exemplo()
+        ok = [c for c in d.resultado.cenarios if c.passou][0]
+        ok.passos = montar_passos([(p.nome, p.status, p.mensagem) for p in ok.passos])
+        ok.passos[-1].evidencias = ['https://raw/ev/passo-03.jpg']
+        md = RelatorioCompleto(d, 'https://ev').markdown()
+        self.assertIn('<details><summary>✅ Entrar leva aos perfis', md)
+        self.assertIn('<details><summary>📷 <b>Então estou na página &quot;perfis.html&quot;</b></summary>'
+                      '<br><img src="https://raw/ev/passo-03.jpg"', md)
+        self.assertIn('<details open><summary>❌', md)  # quem falhou já vem aberto
+        self.assertIn('📷 print da falha', md)
+        self.assertNotIn('| Evidência |', md)  # a tabela comprida saiu
+
+
 class GitHubFalsoDeRelatorios:
     def __init__(self, issues=(), comentarios=()):
         self.issues, self.coments = list(issues), list(comentarios)
@@ -248,12 +283,12 @@ class UmRelatorioPorRodada(unittest.TestCase):
 
 
 class GravarHistorico(unittest.TestCase):
-    def test_dado_push_recusado_uma_vez_entao_junta_e_tenta_de_novo(self):
+    def test_dado_push_recusado_uma_vez_entao_guarda_um_commit_so_e_tenta_de_novo(self):
         chamadas = []
 
         class Ret:
             def __init__(self, c):
-                self.returncode = c
+                self.returncode, self.stdout = c, 'abc\n'
 
         respostas = {'diff': 1, 'push': iter([1, 0])}
 
@@ -264,7 +299,7 @@ class GravarHistorico(unittest.TestCase):
 
         ok = RepositorioDoHistorico('h', executar=executar, esperar=lambda s: None).gravar('msg')
         self.assertTrue(ok)
-        self.assertEqual(chamadas, ['add', 'diff', 'commit', 'push', 'pull', 'push'])
+        self.assertEqual(chamadas, ['add', 'diff', 'commit', 'rev-parse', 'commit-tree', 'reset', 'push', 'push'])
 
     def test_dado_imagem_de_rodada_apagada_entao_some_junto(self):
         with tempfile.TemporaryDirectory() as pasta:

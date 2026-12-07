@@ -65,6 +65,11 @@ jobs:
     name: Relatório (e-mail único, histórico e issues)
     needs: producao
     if: always() && needs.producao.result != 'skipped'
+    # A branch historico-ci guarda um commit só (push forçado): quem publica (DEV ou PROD) grava um de cada vez.
+    # Rodada que não publica (PR) não entra na fila.
+    concurrency:
+      group: ${{ (github.event_name == 'status' || inputs.enviar_email) && 'historico-ci' || format('relatorio-{0}', github.run_id) }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       contents: write

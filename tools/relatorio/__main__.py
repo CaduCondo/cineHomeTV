@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 from datetime import datetime, timezone
+from urllib.parse import quote
 
 from . import formato
 from .github import GitHub
@@ -58,6 +59,24 @@ def _copiar_evidencias(resultados, destino):
     os.makedirs(destino, exist_ok=True)
     for arq in glob.glob(os.path.join(resultados, '**', 'FALHOU-*'), recursive=True):
         shutil.copy2(arq, destino)
+
+
+def _ligar_evidencias(resultado, resultados, destino, url_base):
+    """Liga cada passo de conferência às fotos que o teste tirou (results/**/evidencias/<cenario>/passo-NN*.jpg).
+    Copia as fotos para `destino` (pasta da rodada no histórico) e guarda no passo o endereço público delas.
+    Ordem: as fotos de cada tela percorrida (passo-NN-01, -02...) e por último a do fim do passo (passo-NN)."""
+    for c in resultado.cenarios:
+        pastas = glob.glob(os.path.join(resultados, '**', 'evidencias', c.slug), recursive=True)
+        if not pastas:
+            continue
+        for p in c.passos:
+            if not p.validacao:
+                continue
+            for foto in sorted(glob.glob(os.path.join(pastas[0], f'passo-{p.indice:02d}*.jpg'))):
+                alvo = os.path.join(destino, c.slug)
+                os.makedirs(alvo, exist_ok=True)
+                shutil.copy2(foto, alvo)
+                p.evidencias.append(f'{url_base}/{quote(c.slug)}/{os.path.basename(foto)}')
 
 
 def relatorio(a):
@@ -113,6 +132,12 @@ def relatorio(a):
         dados.issues = AbridorDeIssues(gh, GeradorDeIssue(ctx)).abrir(resultado.falhas)
         for c, n, url, nova in dados.issues:
             print(f'Issue {"aberta" if nova else "comentada"}: #{n} {c.nome_curto}')
+
+    if a.publicar:
+        # evidência de TODOS os cenários (passo de conferência) ao lado do relatório completo, que mostra cada uma
+        pasta_fotos = os.path.join(pasta, 'evidencias')
+        _ligar_evidencias(resultado, a.resultados, pasta_fotos,
+                          f'https://raw.githubusercontent.com/{repo}/{a.branch_historico}/{quote(rel(pasta_fotos))}')
 
     # 2) a página do relatório (layout do modelo do Cadu) vira imagem; o relatório completo vira Markdown
     pagina = PaginaDoRelatorio(dados).html()

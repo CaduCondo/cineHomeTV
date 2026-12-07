@@ -1,8 +1,14 @@
 """Textos do relatório em Markdown (o formato que o GitHub mostra e manda por e-mail).
 
 - ComentarioDoRelatorio: o que vai no e-mail. A imagem da página (layout pedido pelo Cadu) + os links clicáveis.
-- RelatorioCompleto: todos os cenários, tempos e evidências. Fica na branch historico-ci e no resumo da rodada.
+- RelatorioCompleto: lista de cenários -> passos (BDD) -> evidência do passo de conferência. Fica na branch
+  historico-ci (com as fotos) e no resumo da rodada no Actions (sem as fotos).
 """
+import html
+import os
+import re
+from urllib.parse import quote
+
 from . import formato
 
 DONO = 'CaduCondo'  # mencionado no comentário: a menção garante o e-mail mesmo se ele não "assistir" o repositório
@@ -50,20 +56,56 @@ class ComentarioDoRelatorio:
 
 
 class RelatorioCompleto:
+    """Relatório com todos os cenários, curto de ler (pedido do Cadu, 07/dez/2026):
+    lista de títulos por funcionalidade -> clicar no título abre os passos (BDD) -> clicar no passo de
+    conferência (📷) abre a foto da evidência daquele momento. Quem falhou já vem aberto, com print e vídeo.
+    As fotos ficam ao lado deste arquivo (evidencias/<cenario>/passo-NN.jpg) na branch historico-ci."""
+
     def __init__(self, dados, url_evidencias=''):
         self.d, self.url_evidencias = dados, url_evidencias
 
+    @staticmethod
+    def _grupo(c):
+        """Nome da funcionalidade: a 1ª frase da documentação do arquivo .robot (ou o nome do arquivo)."""
+        doc = re.sub(r'^Funcionalidade:\s*', '', (c.doc_funcionalidade or '').split('\n')[0]).split(' (')[0].strip(' .')
+        return (doc[:1].upper() + doc[1:]) if doc else c.funcionalidade
+
+    def _passo(self, c, p):
+        nome = html.escape(p.nome)
+        if p.status == 'FAIL':
+            ev = (f'<br><a href="{self.url_evidencias}/FALHOU-{quote(c.slug)}.png?raw=true">📷 print da falha</a> · '
+                  f'<a href="{self.url_evidencias}/FALHOU-{quote(c.slug)}.webm?raw=true">🎬 vídeo</a>'
+                  if self.url_evidencias else '<br>print e vídeo nos Artifacts da rodada')
+            return f'<li>❌ <b>{nome}</b><br><i>{html.escape(_limpo(p.mensagem, 300))}</i>{ev}</li>'
+        if p.status == 'NOT RUN':
+            return f'<li>⏭️ <s>{nome}</s> (não rodou: um passo antes falhou)</li>'
+        if p.validacao and p.evidencias:
+            fotos = ''.join(f'<br><img src="{u}" width="640" alt="evidência: {nome}">' for u in p.evidencias)
+            return f'<li><details><summary>📷 <b>{nome}</b></summary>{fotos}</details></li>'
+        if p.validacao:
+            return f'<li>✔️ <b>{nome}</b></li>'
+        return f'<li>{nome}</li>'
+
+    def _cenario(self, c):
+        antes = self.d.comparacao.tempo_anterior(c.chave)
+        dif = self.d.texto_da_diferenca(None if antes is None else (c.duracao - antes, antes))
+        aberto = ' open' if c.falhou else ''
+        passos = '\n'.join(self._passo(c, p) for p in c.passos)
+        return (f'<details{aberto}><summary>{"✅" if c.passou else "❌"} {html.escape(c.nome_curto)} '
+                f'<sub>· {formato.tempo(c.duracao)} ({dif}) · {c.etapa}</sub></summary>\n\n<ul>\n{passos}\n</ul>\n</details>')
+
     def _cenarios(self):
-        linhas = []
-        for c in sorted(self.d.resultado.cenarios, key=lambda c: (c.etapa, c.arquivo, c.nome)):
-            antes = self.d.comparacao.tempo_anterior(c.chave)
-            dif = self.d.texto_da_diferenca(None if antes is None else (c.duracao - antes, antes))
-            evid = 'print (Artifacts)' if c.passou else (
-                f'[print]({self.url_evidencias}/FALHOU-{c.slug}.png?raw=true) · [vídeo]({self.url_evidencias}/FALHOU-{c.slug}.webm?raw=true)'
-                if self.url_evidencias else 'print e vídeo (Artifacts)')
-            linhas.append([('✅' if c.passou else '❌'), _limpo(c.nome_curto, 90), c.etapa,
-                           c.arquivo.split('/')[-1], formato.tempo(c.duracao), formato.tempo(antes), dif, evid])
-        return _tabela(['', 'Cenário', 'Rodada', 'Arquivo', 'Hoje', 'Rodada anterior', 'Diferença', 'Evidência'], linhas)
+        grupos = {}
+        for c in sorted(self.d.resultado.cenarios, key=lambda c: (c.arquivo, c.nome)):
+            grupos.setdefault((os.path.basename(c.arquivo), self._grupo(c)), []).append(c)
+        # funcionalidades com falha primeiro; dentro de cada uma, a ordem do arquivo
+        ordem = sorted(grupos.items(), key=lambda kv: (all(c.passou for c in kv[1]), kv[0][0]))
+        blocos = []
+        for (_, nome), lista in ordem:
+            ok = sum(1 for c in lista if c.passou)
+            blocos.append(f'### {"✅" if ok == len(lista) else "❌"} {html.escape(nome)} — {ok}/{len(lista)}\n\n'
+                          + '\n'.join(self._cenario(c) for c in lista))
+        return '\n\n'.join(blocos)
 
     def markdown(self):
         d = self.d
@@ -85,8 +127,9 @@ class RelatorioCompleto:
                  f'[#{por[c.chave][0]}]({por[c.chave][1]})' if c.chave in por else '—'] for c in r.falhas]) + '\n\n'
         commits = '\n'.join(f"- [`{c['sha'][:7]}`]({d.links['repo']}/commit/{c['sha']}) {_limpo(c['assunto'], 140)}"
                             for c in d.commits) or 'Nenhum commit novo desde a rodada anterior.'
-        return (f'{cab}\n\n{resumo}\n\n## Rodadas\n{rodadas}\n\n{falhas}## Todos os cenários\n'
-                'Quem passou tem o print do último passo nos Artifacts da rodada; quem falhou tem print e vídeo aqui.\n\n'
+        return (f'{cab}\n\n{resumo}\n\n## Rodadas\n{rodadas}\n\n{falhas}## Cenários\n'
+                'Clique no cenário para ver os passos (BDD). Clique no passo de conferência 📷 para ver a evidência '
+                'daquele momento: o item conferido fica com contorno verde e a faixa embaixo diz o que foi provado.\n\n'
                 f'{self._cenarios()}\n\n## Commits do pacote\n{commits}\n')
 
     def csv_de_tempos(self):
