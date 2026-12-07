@@ -1,6 +1,6 @@
 # Passo reaproveitado pelos dois workflows (DEV e PROD): junta os resultados, compara com as 5 últimas rodadas,
-# abre issue de cada falha, guarda o histórico na branch historico-ci e publica o relatório como Discussão.
-# O "e-mail" é o aviso do próprio GitHub sobre a Discussão nova: um por rodada, sem senha nem segredo.
+# abre issue de cada falha, guarda o histórico na branch historico-ci e publica o relatório na issue fixa do ambiente.
+# O "e-mail" é o aviso do próprio GitHub sobre o comentário novo: um por rodada, sem senha nem segredo.
 name: Relatório do CI
 description: Relatório, histórico (5 últimas), issues de falha e relatório publicado (o GitHub manda o e-mail)
 inputs:

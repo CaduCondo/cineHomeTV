@@ -1,7 +1,7 @@
 """Linha de comando do relatório do CI.
 
   python -m tools.relatorio sanity <arquivos alterados...>      -> imprime os --include do primeiro portão
-  python -m tools.relatorio relatorio --ambiente DEV ...         -> relatório, histórico, issues e Discussão (e-mail)
+  python -m tools.relatorio relatorio --ambiente DEV ...         -> relatório, histórico, issues e aviso por e-mail do GitHub
 
 Usado pelos workflows em .github/workflows/. Funciona também no computador (sem --publicar não grava nem avisa ninguém).
 """
@@ -17,7 +17,7 @@ from . import formato
 from .github import GitHub
 from .historico import Comparacao, Historico, RegistroDaRodada
 from .issues import AbridorDeIssues, Contexto, GeradorDeIssue
-from .publicacao import PublicadorDeDiscussao, RepositorioDoHistorico
+from .publicacao import PublicadorNaIssue, RepositorioDoHistorico
 from .relatorio_md import MontadorDoRelatorio
 from .resultados import LeitorRobot, ResultadoDaRodada
 from .sanity import argumentos_da_regressao, argumentos_do_robot
@@ -136,12 +136,12 @@ def relatorio(a):
         with open(resumo, 'a', encoding='utf-8') as f:
             f.write(f'# {montador.titulo}\n\n' + montador.markdown(mencionar=False))
 
-    # 3) o relatório vira uma Discussão: o GitHub manda o e-mail (um por rodada) sem precisar de segredo
+    # 3) o relatório entra na issue fixa do ambiente: o GitHub manda o e-mail (um por rodada) sem precisar de segredo
     if a.publicar:
-        nova, apagadas = PublicadorDeDiscussao(gh).publicar(a.ambiente, montador.titulo, montador.markdown())
-        print(f'Relatório publicado: {nova["url"]}')
-        if apagadas:
-            print('Relatórios antigos apagados (fica só os 5 últimos): ' + ', '.join(f'#{n}' for n in apagadas))
+        url, apagados = PublicadorNaIssue(gh).publicar(a.ambiente, montador.titulo, f'# {montador.titulo}\n\n' + montador.markdown())
+        print(f'Relatório publicado: {url}')
+        if apagados:
+            print(f'Relatórios antigos apagados (ficam só os 5 últimos): {len(apagados)}')
     return 0
 
 

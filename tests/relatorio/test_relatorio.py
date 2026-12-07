@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 from tools.relatorio import formato
-from tools.relatorio.publicacao import PublicadorDeDiscussao, RepositorioDoHistorico
+from tools.relatorio.publicacao import PublicadorNaIssue, RepositorioDoHistorico
 from tools.relatorio.relatorio_md import MontadorDoRelatorio, titulo
 from tools.relatorio.historico import Comparacao, Historico, RegistroDaRodada
 from tools.relatorio.issues import AbridorDeIssues, Contexto, GeradorDeIssue
@@ -147,35 +147,57 @@ class RelatorioCompreensivel(unittest.TestCase):
         self.assertIn('1,0', m.csv_de_tempos())
 
 
-class GitHubFalsoDeDiscussoes:
-    def __init__(self, existentes):
-        self.existentes, self.criadas, self.apagadas = existentes, [], []
+class GitHubFalsoDeRelatorios:
+    def __init__(self, issues=(), comentarios=()):
+        self.issues, self.coments = list(issues), list(comentarios)
+        self.criadas, self.editadas, self.comentados, self.apagados = [], [], [], []
 
-    def categoria_de_discussao(self, preferidas):
-        return 'repo', 'cat'
+    def garantir_etiqueta(self, *a):
+        pass
 
-    def criar_discussao(self, repo, cat, titulo, corpo):
-        nova = {'id': 'novo', 'number': 99, 'title': titulo, 'url': 'u99'}
-        self.criadas.append(nova)
-        self.existentes.insert(0, nova)
-        return nova
+    def issues_com_etiqueta(self, etiqueta):
+        return self.issues
 
-    def discussoes(self, cat):
-        return list(self.existentes)
+    def criar_issue(self, titulo, corpo, etiquetas):
+        self.criadas.append((titulo, corpo, etiquetas))
+        return {'number': 7, 'html_url': 'u7'}
 
-    def apagar_discussao(self, i):
-        self.apagadas.append(i)
+    def editar_issue(self, n, **campos):
+        self.editadas.append((n, campos))
+
+    def comentar(self, n, corpo):
+        self.comentados.append(n)
+        novo = {'id': 'novo', 'created_at': '2026-12-31T00:00:00Z', 'html_url': 'c-novo'}
+        self.coments.append(novo)
+        return novo
+
+    def comentarios(self, n):
+        return list(self.coments)
+
+    def apagar_comentario(self, i):
+        self.apagados.append(i)
 
 
 class UmRelatorioPorRodada(unittest.TestCase):
-    def test_dado_5_relatorios_de_dev_quando_publico_o_6o_entao_cria_um_e_apaga_o_mais_antigo(self):
-        antigos = [{'id': f'd{n}', 'number': n, 'title': '✅ Projeto CineHomeTV - DEV - PASSOU', 'url': ''} for n in (5, 4, 3, 2, 1)]
-        antigos.insert(2, {'id': 'p1', 'number': 50, 'title': '✅ Projeto CineHomeTV - PROD - PASSOU', 'url': ''})
-        gh = GitHubFalsoDeDiscussoes(antigos)
-        nova, apagadas = PublicadorDeDiscussao(gh).publicar('DEV', '❌ Projeto CineHomeTV - DEV - FALHOU', 'corpo')
-        self.assertEqual(len(gh.criadas), 1)  # um relatório = um e-mail
-        self.assertEqual(gh.apagadas, ['d1'])  # o de PROD não entra na conta do DEV
-        self.assertEqual(apagadas, [1])
+    def test_dado_primeira_rodada_entao_cria_a_issue_do_ambiente_com_o_relatorio_um_email_so(self):
+        gh = GitHubFalsoDeRelatorios()
+        url, _ = PublicadorNaIssue(gh).publicar('DEV', '✅ Projeto CineHomeTV - DEV - PASSOU', 'relatório')
+        self.assertEqual(len(gh.criadas), 1)
+        self.assertEqual(gh.comentados, [])  # criar a issue já é o e-mail: sem comentário extra
+        titulo, corpo, etiquetas = gh.criadas[0]
+        self.assertIn('<!-- relatorio-ci:DEV -->', corpo)
+        self.assertEqual(etiquetas, ['relatorio-ci'])
+
+    def test_dado_5_relatorios_quando_publico_o_6o_entao_titulo_muda_um_comentario_e_apaga_o_mais_antigo(self):
+        dev = {'number': 3, 'body': PublicadorNaIssue.apresentacao('DEV')}
+        prod = {'number': 4, 'body': PublicadorNaIssue.apresentacao('PROD')}
+        antigos = [{'id': f'c{n}', 'created_at': f'2026-12-0{n}T00:00:00Z'} for n in range(1, 6)]
+        gh = GitHubFalsoDeRelatorios([prod, dev], antigos)
+        PublicadorNaIssue(gh).publicar('DEV', '❌ Projeto CineHomeTV - DEV - FALHOU', 'relatório')
+        self.assertEqual(gh.editadas[0][0], 3)  # a issue do DEV, não a do PROD
+        self.assertEqual(gh.editadas[0][1]['title'], '❌ Projeto CineHomeTV - DEV - FALHOU')  # assunto do e-mail
+        self.assertEqual(gh.comentados, [3])  # um relatório = um comentário = um e-mail
+        self.assertEqual(gh.apagados, ['c1'])
 
 
 class GravarHistorico(unittest.TestCase):

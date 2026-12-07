@@ -25,7 +25,8 @@ if (cmd === 'estado') {
   api(`issues/${n}/comments`, [['body', resto.join(' ')]]);
   console.log(`comentário em #${n}`);
 } else if (cmd === 'fila') {
-  const issues = api('issues?state=open&per_page=100').filter((i) => !i.pull_request);
+  // issues de relatório do CI (etiqueta relatorio-ci) não são trabalho: ficam fora da fila
+  const issues = api('issues?state=open&per_page=100').filter((i) => !i.pull_request && !i.labels.some((l) => l.name === 'relatorio-ci'));
   const peso = (i) => { const p = i.labels.map((l) => l.name).find((l) => l.startsWith('prioridade:')); return p ? Number(p.slice(-1)) : 9; };
   issues.sort((a, b) => peso(a) - peso(b) || a.number - b.number)
     .forEach((i) => console.log(`#${i.number} [${i.labels.map((l) => l.name).filter((l) => /^(prioridade|estado):/.test(l)).join(' ')}] ${i.title}`));

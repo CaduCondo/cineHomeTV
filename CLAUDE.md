@@ -107,7 +107,7 @@ O Cadu não vai ficar pedindo passo a passo. O Claude toca o backlog do início 
 - **Funcional/integração/regressão (BDD):** Robot Framework + Python/Playwright em `tests/robot/features/*.robot`, em português (Dado/Quando/Então), contra o app de verdade e um provedor de lista **falso** (`tests/mock/xtream_mock.py`).
   - **Primeiro portão (até 5 min):** tag **`smoke`** (caminhos E2E que nunca podem quebrar) + tag **`sanity`** (1 cenário principal por área; o CI roda só o das áreas que o PR mexeu). Se falhar, a **regressão não roda** e o pacote para.
   - Sem `smoke` = **regressão**: todo o resto. Tag **`producao`** = roda também contra o site publicado, só leitura (nunca dado real).
-  - Relatório: **uma Discussão do GitHub** (= um e-mail do GitHub, sem segredo) por rodada de DEV (push na `develop`) e de PROD (publicação), histórico das 5 últimas na branch `historico-ci`, issue automática por falha (`ci:falha`). PR não manda e-mail. Detalhe em `docs/TESTES.md`.
+  - Relatório: **um comentário na issue fixa do ambiente** (= um e-mail do GitHub, sem segredo) por rodada de DEV (push na `develop`) e de PROD (publicação), histórico das 5 últimas na branch `historico-ci`, issue automática por falha (`ci:falha`). PR não manda e-mail. Detalhe em `docs/TESTES.md`.
   - Tag por tela (`configuracoes`, `listagem`, `tvaovivo`, `responsivo`, `player`, `lista`, `login`, `usuarios`, `perfis`, `home`, `catalogo`, `demonstracao`) para rodar só uma: `python -m robot --include login tests/robot/features`.
 - **Meta: 100% verde.** Todo vermelho tem causa medida (log, print, vídeo) — nunca "corrigir por dedução".
 - **Evidência:** cenário que passa guarda **print**; cenário que falha guarda **vídeo** e print em `results/` (o Actions anexa a pasta no relatório).

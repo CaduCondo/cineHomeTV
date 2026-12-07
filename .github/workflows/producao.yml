@@ -69,7 +69,6 @@ jobs:
     permissions:
       contents: write
       issues: write
-      discussions: write
       actions: read
     steps:
       - uses: actions/checkout@v4

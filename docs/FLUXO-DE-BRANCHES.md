@@ -37,7 +37,7 @@ Combinado com o Cadu em 07/dez/2026: **nada vai para produção sem passar pelo 
 | `main` | ninguém direto | só por PR vindo da `develop`, com ok do Cadu | Vercel publica → Testes (PROD) + relatório PROD | **1 por publicação** |
 | `historico-ci` | só o CI | — | histórico das 5 últimas rodadas, gráficos e evidências | — |
 
-- **Relatório = Discussão do GitHub** (aba Discussions, categoria "Relatórios do CI"/General). O GitHub avisa por e-mail quem acompanha o repositório; o relatório menciona o dono, então o e-mail chega mesmo que ele não "assista" o repositório. **Nenhum segredo** é necessário. Ficam só os 5 últimos relatórios de cada ambiente.
+- **Relatório = comentário na issue fixa do ambiente** (etiqueta `relatorio-ci`; uma issue para DEV e outra para PROD). O título da issue vira o resultado da rodada e o comentário menciona o dono, então o GitHub manda **um** e-mail com o título no assunto. **Nenhum segredo** nem configuração. Ficam só os 5 últimos relatórios de cada ambiente.
 - **Firebase:** localhost e prévias da Vercel usam o **cinehometv-dev**; só o endereço oficial usa o **cinehometv-prod** (`app/js/firebase-config.js`).
 - **Vercel:** a `main` é a produção; toda outra branch vira prévia (a da `develop` tem endereço fixo). As prévias pedem o login da Vercel (proteção do projeto), por isso o CI de DEV testa o app subindo o `servidor.py` no próprio Actions.
 

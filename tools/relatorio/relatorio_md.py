@@ -1,7 +1,7 @@
 """Monta o relatório da rodada em Markdown, o formato que o GitHub mostra e manda por e-mail.
 
-Por que Markdown e não um e-mail próprio: o relatório vira uma **Discussão** no GitHub, e o próprio GitHub manda
-o e-mail para quem acompanha o repositório (o Cadu). Assim não precisa de senha de e-mail nem de segredo nenhum.
+Por que Markdown e não um e-mail próprio: o relatório vira um comentário na issue de relatórios do ambiente, e o
+próprio GitHub manda o e-mail para o Cadu (ver publicacao.py). Assim não precisa de senha de e-mail nem de segredo.
 O mesmo texto vai para o resumo da rodada no Actions (Pull Request também vê, sem e-mail).
 Título no formato pedido: "✅ Projeto CineHomeTV - DEV - PASSOU" / "❌ Projeto CineHomeTV - PROD - FALHOU".
 """

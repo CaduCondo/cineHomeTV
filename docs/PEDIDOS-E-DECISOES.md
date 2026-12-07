@@ -125,5 +125,5 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - **Sem e-mail desnecessário:** o Cadu foi bombardeado de e-mails de CI. PR não manda e-mail; rodadas repetidas do mesmo PR se cancelam.
 
 ## 07/dez/2026 — e-mail sem segredo e fluxo localhost → develop → main (issue #80)
-- O Cadu não quer criar segredo de e-mail (nos outros projetos o GitHub manda e-mail sozinho). O relatório passa a ser uma **Discussão** do GitHub por rodada; o GitHub manda o e-mail. Os segredos `EMAIL_*` deixam de existir.
+- O Cadu não quer criar segredo de e-mail (nos outros projetos o GitHub manda e-mail sozinho). O relatório passa a ser um comentário numa issue fixa de relatórios (uma para DEV, outra para PROD); o GitHub manda o e-mail. (Discussões exigiriam ligar uma opção do repositório, que o Claude não tem permissão de mudar.) Os segredos `EMAIL_*` deixam de existir.
 - **Fluxo:** o Claude altera, o Cadu testa no localhost, se estiver certo sobe para a **develop** (testa de novo no DEV) e só então vai para a **main** (produção na Vercel). Detalhe em `docs/FLUXO-DE-BRANCHES.md`.

@@ -139,7 +139,6 @@ jobs:
     permissions:
       contents: write   # gravar o histórico na branch historico-ci
       issues: write     # abrir issue de cada falha
-      discussions: write  # publicar o relatório (o GitHub avisa por e-mail)
       actions: read     # ler o horário de início da rodada (tempo total)
     steps:
       - uses: actions/checkout@v4

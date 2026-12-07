@@ -71,7 +71,7 @@ git pull
 
 ## 4b. Relatório dos testes por e-mail
 
-Não precisa configurar nada. A cada pacote que entra na `develop` (DEV) e a cada publicação da produção (PROD), o GitHub cria um relatório na aba **Discussions** do repositório e te manda **um** e-mail com o título `✅/❌ Projeto CineHomeTV - DEV/PROD - PASSOU/FALHOU`.
+Não precisa configurar nada. A cada pacote que entra na `develop` (DEV) e a cada publicação da produção (PROD), o GitHub te manda **um** e-mail com o título `✅/❌ Projeto CineHomeTV - DEV/PROD - PASSOU/FALHOU` (é o relatório publicado na issue de relatórios daquele ambiente).
 
 Se quiser parar os e-mails repetidos do próprio GitHub sobre cada rodada que falha: https://github.com/settings/notifications → **Actions** → desmarque **Email** (o nosso relatório já avisa).
 
