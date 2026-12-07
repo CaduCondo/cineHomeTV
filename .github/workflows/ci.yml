@@ -87,8 +87,13 @@ jobs:
             arquivos="app/js/bundle.js"  # "mexeu na base de todas as telas" = todo o sanity
           fi
           echo "Arquivos alterados:"; echo "$arquivos"
-          echo "portao=$(python -m tools.relatorio sanity $arquivos)" >> "$GITHUB_OUTPUT"
-          echo "regressao=$(python -m tools.relatorio sanity --regressao $arquivos)" >> "$GITHUB_OUTPUT"
+          # Atribuição separada: se o comando falhar, o passo falha (dentro do echo o erro era engolido).
+          portao=$(python -m tools.relatorio sanity $arquivos)
+          regressao=$(python -m tools.relatorio sanity --regressao $arquivos)
+          case "$portao" in *"--include smoke"*) ;; *) echo "::error::Escolha do portão vazia: '$portao'"; exit 1 ;; esac
+          echo "Portão: $portao"; echo "Regressão: $regressao"
+          echo "portao=$portao" >> "$GITHUB_OUTPUT"
+          echo "regressao=$regressao" >> "$GITHUB_OUTPUT"
       - name: Rodar smoke + sanity
         timeout-minutes: 5
         run: python -m robot ${{ steps.escolha.outputs.portao }} --outputdir results/smoke tests/robot/features

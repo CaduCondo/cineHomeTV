@@ -25,6 +25,7 @@ REGRAS = [
     (r'^app/plano\.html', ['plano']),
     (r'^app/(configuracoes|versao|minhas-informacoes)\.html|^app/version\.json', ['configuracoes']),
     (r'^tests/(robot/(resources|libs)|mock)/', [TODAS]),
+    (r'^\.github/workflows/', [TODAS]),  # mudou o próprio CI: confere todos os caminhos principais
 ]
 
 

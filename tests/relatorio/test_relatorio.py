@@ -163,6 +163,19 @@ class EscolhaDoSanity(unittest.TestCase):
         self.assertIn('sanityANDtvaovivo', args)
 
 
+class ComandoDoSanitySemGraficos(unittest.TestCase):
+    def test_dado_job_sem_matplotlib_quando_escolho_o_sanity_entao_funciona(self):
+        """Regressão do PR #78: o import do matplotlib quebrava o `sanity` e o portão rodava todos os testes."""
+        import subprocess
+        import sys
+        raiz = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+        codigo = ("import sys; sys.modules['matplotlib'] = None; "
+                  "from tools.relatorio.__main__ import main; main(['sanity', 'app/player.html'])")
+        saida = subprocess.run([sys.executable, '-c', codigo], cwd=raiz, capture_output=True, text=True)
+        self.assertEqual(saida.returncode, 0, saida.stderr)
+        self.assertEqual(saida.stdout.strip(), '--include smoke --include sanityANDplayer')
+
+
 class FormatoBrasileiro(unittest.TestCase):
     def test_tempos_e_datas_em_portugues(self):
         self.assertEqual(formato.tempo(4.25), '4,2s')

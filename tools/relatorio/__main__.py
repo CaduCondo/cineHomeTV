@@ -16,11 +16,12 @@ from datetime import datetime, timezone
 from . import formato
 from .email_relatorio import EnviadorDeEmail, MontadorDoEmail, novos_cids
 from .github import GitHub
-from .graficos import Graficos
 from .historico import Comparacao, Historico, RegistroDaRodada
 from .issues import AbridorDeIssues, Contexto, GeradorDeIssue
 from .resultados import LeitorRobot, ResultadoDaRodada
 from .sanity import argumentos_da_regressao, argumentos_do_robot
+# Os gráficos (matplotlib) só são carregados dentro de relatorio(): o comando `sanity` roda no job do portão,
+# que não instala o matplotlib. Já aconteceu de esse import quebrar o `sanity` e o portão rodar TUDO (PR #78).
 
 # Ordem das etapas no relatório: (nome mostrado, pasta do output.xml dentro de --resultados)
 ETAPAS_ROBOT = [('Smoke/Sanity', 'smoke'), ('Regressão', 'regressao'), ('Produção', 'producao')]
@@ -57,6 +58,7 @@ def _copiar_evidencias(resultados, destino):
 
 
 def relatorio(a):
+    from .graficos import Graficos
     etapas_sem_robot = dict(e.split('=', 1) for e in a.etapa)
     leitor = LeitorRobot()
     etapas = []
