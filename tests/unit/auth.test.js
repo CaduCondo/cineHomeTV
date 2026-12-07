@@ -198,3 +198,11 @@ test('o pagante de 4 telas tem um plano na fila (próximo plano)', async () => {
   assert.equal(futuros[0].telas, 2);
 });
 function relogioDe(s) { return s.agora(); }
+
+// ---------- feedback no modo de teste (issue #86) ----------
+test('Dado o modo de teste (app local), quando envia feedback válido, então avisa que só funciona no site publicado (não finge que enviou)', async () => {
+  const { s } = criar();
+  const r = await s.enviarFeedback({ tipo: 'elogio', mensagem: 'Muito bom!' });
+  assert.equal(r.ok, false); assert.equal(r.codigo, 'servidor_indisponivel');
+  assert.equal((await s.enviarFeedback({ tipo: 'elogio', mensagem: 'oi' })).codigo, 'feedback_invalido');
+});

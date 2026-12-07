@@ -502,6 +502,24 @@
     };
   }
 
+  /* =====================================================================
+   * FEEDBACK (issue #86) — a mesma regra na tela e no servidor (lib/feedback.js).
+   * O servidor valida de novo: nunca confiar só no que o aparelho manda.
+   * ===================================================================== */
+  var FEEDBACK_TIPOS = { sugestao: 'Sugestão', problema: 'Problema', elogio: 'Elogio' };
+  var FEEDBACK_MIN = 5;     // menos que isso não dá para entender o que a pessoa quis dizer
+  var FEEDBACK_MAX = 2000;  // mensagem enorme vira abuso (e o e-mail fica ilegível)
+
+  /** dados: { tipo, mensagem } -> { ok:true, dados:{tipo, mensagem} } ou { ok:false, erro } */
+  function validarFeedback(dados) {
+    dados = dados || {};
+    if (!Object.prototype.hasOwnProperty.call(FEEDBACK_TIPOS, dados.tipo)) return { ok: false, erro: 'Escolha o tipo: Sugestão, Problema ou Elogio.' };
+    var mensagem = String(dados.mensagem == null ? '' : dados.mensagem).trim();
+    if (mensagem.length < FEEDBACK_MIN) return { ok: false, erro: 'Escreva pelo menos ' + FEEDBACK_MIN + ' letras.' };
+    if (mensagem.length > FEEDBACK_MAX) return { ok: false, erro: 'A mensagem pode ter no máximo ' + FEEDBACK_MAX + ' letras.' };
+    return { ok: true, dados: { tipo: dados.tipo, mensagem: mensagem } };
+  }
+
   var API = {
     compararVersoes: compararVersoes, resumoDoUsuario: resumoDoUsuario,
     regimeDeTela: regimeDeTela, fatorDeZoom: fatorDeZoom, itensPorPagina: itensPorPagina,
@@ -509,6 +527,7 @@
     CONTAGEM_PROXIMO_S: CONTAGEM_PROXIMO_S, proximoEpisodio: proximoEpisodio,
     ordemDasTemporadas: ordemDasTemporadas, episodiosDaTemporada: episodiosDaTemporada, posicaoAoRecarregar: posicaoAoRecarregar, segundosDaContagem: segundosDaContagem,
     idDoTrailer: idDoTrailer, // trailer (issue #65)
+    FEEDBACK_TIPOS: FEEDBACK_TIPOS, FEEDBACK_MIN: FEEDBACK_MIN, FEEDBACK_MAX: FEEDBACK_MAX, validarFeedback: validarFeedback, // feedback (issue #86)
     TECLADO: TECLADO, aplicarTecla: aplicarTecla, usaTecladoNaTela: usaTecladoNaTela, // teclado na tela (issue #64)
     PLANOS: PLANOS, TELAS_MIN: TELAS_MIN, TELAS_MAX: TELAS_MAX, JANELA_ONLINE_MS: JANELA_ONLINE_MS, MENSAGENS: MENSAGENS,
     planosDisponiveis: planosDisponiveis, adicionarMeses: adicionarMeses, novoPeriodo: novoPeriodo, planoAtivo: planoAtivo,

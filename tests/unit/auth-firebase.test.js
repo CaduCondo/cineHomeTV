@@ -66,6 +66,12 @@ function firebaseFalso(opcoes = {}) {
       if (d.usuario === '11999998888') return resposta(409, { ok: false, codigo: 'usuario_existente', erro: 'Esse usuário já existe.' });
       return resposta(200, { ok: true, usuario: d.modo === 'manual' ? d.usuario : '654321', senha: '987654', periodo: { plano: d.plano, telas: d.telas, inicio: iso(AGORA), fim: iso(AGORA + 30 * DIA) } });
     }
+    if (url.endsWith('/api/enviar-feedback')) {
+      if (opcoes.apiAusente) return { ok: false, status: 404, json: () => Promise.reject(new SyntaxError('not json')) };
+      if (!quem) return resposta(401, { ok: false, codigo: 'nao_autorizado' });
+      if (opcoes.feedbackLimite) return resposta(429, { ok: false, codigo: 'limite', erro: 'Você já enviou muitos feedbacks. Tente de novo daqui a uma hora.' });
+      return resposta(200, { ok: true, id: 'email-1' });
+    }
     return resposta(404, {});
   }
   return { fetch, chamadas };
@@ -205,6 +211,54 @@ test('Dado que a função do servidor não existe neste endereço, quando cria, 
   assert.equal(r.ok, false);
   assert.equal(r.codigo, 'servidor_indisponivel');
   assert.match(r.erro, /servidor/i);
+});
+
+/* ---------- feedback pela função /api/enviar-feedback (issue #86) ---------- */
+
+test('Dado um cliente logado, quando envia feedback, então chama a função do servidor com o token e só tipo e mensagem', async () => {
+  const { s, fb } = criar();
+  await s.entrar('111111', '222222', 'ap-1');
+  const r = await s.enviarFeedback({ tipo: 'sugestao', mensagem: '  Coloquem legendas  ' });
+  assert.deepEqual(r, { ok: true });
+  const api = fb.chamadas.find((c) => c.url.endsWith('/api/enviar-feedback'));
+  assert.equal(api.init.headers.Authorization, 'Bearer tk-uid-cli');
+  assert.deepEqual(JSON.parse(api.init.body), { tipo: 'sugestao', mensagem: 'Coloquem legendas' });
+});
+
+test('Dado mensagem curta, quando envia feedback, então a tela recebe o aviso sem chamar o servidor', async () => {
+  const { s, fb } = criar();
+  await s.entrar('111111', '222222', 'ap-1');
+  const antes = fb.chamadas.length;
+  const r = await s.enviarFeedback({ tipo: 'sugestao', mensagem: 'oi' });
+  assert.equal(r.ok, false); assert.equal(r.codigo, 'feedback_invalido'); assert.match(r.erro, /pelo menos 5/);
+  assert.equal(fb.chamadas.length, antes);
+});
+
+test('Dado o limite de envios, quando envia feedback, então a tela recebe o aviso do servidor', async () => {
+  const { s } = criar({ feedbackLimite: true });
+  await s.entrar('111111', '222222', 'ap-1');
+  const r = await s.enviarFeedback({ tipo: 'problema', mensagem: 'O canal travou' });
+  assert.equal(r.codigo, 'limite'); assert.match(r.erro, /uma hora/);
+});
+
+test('Dado ninguém logado, quando envia feedback, então é negado sem chamar o servidor', async () => {
+  const { s, fb } = criar();
+  assert.equal((await s.enviarFeedback({ tipo: 'elogio', mensagem: 'Muito bom!' })).codigo, 'nao_autorizado');
+  assert.equal(fb.chamadas.length, 0);
+});
+
+test('Dado que a função do servidor não existe (app local), quando envia feedback, então volta um erro claro', async () => {
+  const { s } = criar({ apiAusente: true });
+  await s.entrar('111111', '222222', 'ap-1');
+  const r = await s.enviarFeedback({ tipo: 'elogio', mensagem: 'Muito bom!' });
+  assert.equal(r.codigo, 'servidor_indisponivel'); assert.match(r.erro, /site publicado/);
+});
+
+test('Dado que a rede cai, quando envia feedback, então volta "sem rede"', async () => {
+  const { s } = criar();
+  await s.entrar('111111', '222222', 'ap-1');
+  s.fetch = () => Promise.reject(new TypeError('Failed to fetch'));
+  assert.equal((await s.enviarFeedback({ tipo: 'elogio', mensagem: 'Muito bom!' })).codigo, 'sem_rede');
 });
 
 /* ---------- itens que ainda dependem do servidor ---------- */
