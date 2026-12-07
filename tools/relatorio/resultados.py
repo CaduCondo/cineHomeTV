@@ -6,10 +6,34 @@ from dataclasses import dataclass, field
 
 @dataclass
 class Passo:
-    """Um passo BDD do cenário (Dado/Quando/Então/E), com o status e, se falhou, o motivo."""
+    """Um passo BDD do cenário (Dado/Quando/Então/E), com o status e, se falhou, o motivo.
+    `indice` é a posição no cenário (1, 2, 3...): é o NN do arquivo de evidência passo-NN.jpg.
+    `validacao` diz se o passo é uma conferência (Então, e os E/Mas que vêm depois dele): só esses têm evidência.
+    `evidencias` são os caminhos das fotos do passo (o relatório preenche depois de achar os arquivos)."""
     nome: str
     status: str
     mensagem: str = ''
+    indice: int = 0
+    validacao: bool = False
+    evidencias: list = field(default_factory=list)
+
+
+def eh_validacao(nome, anterior_era_validacao):
+    """Mesma regra de tests/robot/libs/evidencias.py: "Então" é validação; "E"/"Mas" herdam do passo anterior."""
+    if nome.startswith(('Então ', 'Entao ')):
+        return True
+    if nome.startswith(('E ', 'Mas ')):
+        return anterior_era_validacao
+    return False
+
+
+def montar_passos(itens):
+    """[(nome, status, mensagem), ...] na ordem do cenário -> [Passo] com índice e validação."""
+    passos, validando = [], False
+    for i, (nome, status, msg) in enumerate(itens, 1):
+        validando = eh_validacao(nome, validando)
+        passos.append(Passo(nome, status, msg, i, validando))
+    return passos
 
 
 @dataclass
@@ -82,7 +106,8 @@ class LeitorRobot:
         for t in suite.tests:
             if t.status == 'SKIP':
                 continue  # pulado de propósito (ex.: só vale em produção): fica fora da conta de passou/falhou
-            passos = [Passo(k.name, k.status, getattr(k, 'message', '') or '') for k in t.body if hasattr(k, 'name') and k.name]
+            passos = montar_passos([(k.name, k.status, getattr(k, 'message', '') or '')
+                                    for k in t.body if hasattr(k, 'name') and k.name])
             saida.append(Cenario(
                 nome=t.name, funcionalidade=suite.name, arquivo=str(suite.source or ''), etapa=etapa,
                 status=t.status, duracao=t.elapsed_time.total_seconds(), tags=[str(x) for x in t.tags],

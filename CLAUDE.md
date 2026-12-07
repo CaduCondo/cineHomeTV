@@ -110,7 +110,7 @@ O Cadu não vai ficar pedindo passo a passo. O Claude toca o backlog do início 
   - Relatório: **um comentário na issue fixa do ambiente** (= um e-mail do GitHub, sem segredo) por rodada de DEV (push na `develop`) e de PROD (publicação), histórico das 5 últimas na branch `historico-ci`, issue automática por falha (`ci:falha`). PR não manda e-mail. Detalhe em `docs/TESTES.md`.
   - Tag por tela (`configuracoes`, `listagem`, `tvaovivo`, `responsivo`, `player`, `lista`, `login`, `usuarios`, `perfis`, `home`, `catalogo`, `demonstracao`) para rodar só uma: `python -m robot --include login tests/robot/features`.
 - **Meta: 100% verde.** Todo vermelho tem causa medida (log, print, vídeo) — nunca "corrigir por dedução".
-- **Evidência:** cenário que passa guarda **print**; cenário que falha guarda **vídeo** e print em `results/` (o Actions anexa a pasta no relatório).
+- **Evidência:** foto tirada **no passo de validação** (`Então`/`E` depois dele), com o item conferido em destaque e a prova escrita na foto: é ela que prova o título do cenário (`tests/robot/libs/evidencias.py`). Conferência nova no AppLib deve chamar `self.evidencias.marcar(...)` ou `provar(...)`. Cenário que falha guarda também **vídeo** e print do momento da falha em `results/`.
 - **GitHub Actions** (`.github/workflows/ci.yml`) roda tudo em todo push e Pull Request. Depois de cada push: conferir o resultado, comparar com o anterior e agir sozinho.
 - Além do Actions, **testar de verdade** a mudança no navegador (subir `servidor.py`, abrir a tela) antes de dar por concluído. Uma regressão já foi pega assim: erro engolido por `.catch` vazio escondeu um defeito.
 

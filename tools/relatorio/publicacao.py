@@ -17,8 +17,12 @@ def _marca(ambiente):
 
 
 class RepositorioDoHistorico:
-    """A pasta do histórico é um "worktree" git da branch historico-ci. Gravar = commit + push (com nova tentativa,
-    porque DEV e PROD podem gravar ao mesmo tempo, cada um na sua pasta)."""
+    """A pasta do histórico é um "worktree" git da branch historico-ci. Gravar = commit + push.
+
+    A branch guarda só o retrato ATUAL (5 rodadas por ambiente, com as fotos de evidência): cada gravação vira um
+    commit único, sem os commits antigos. Sem isso, toda foto já apagada continuaria pesando no git para sempre.
+    Por isso o push é forçado; DEV e PROD não gravam ao mesmo tempo porque o job do relatório usa o mesmo grupo
+    de `concurrency` (historico-ci) nos dois workflows: um espera o outro terminar."""
 
     def __init__(self, pasta, branch='historico-ci', executar=subprocess.run, esperar=time.sleep):
         self.pasta, self.branch, self._run, self._esperar = pasta, branch, executar, esperar
@@ -31,11 +35,14 @@ class RepositorioDoHistorico:
         if self._git('diff', '--cached', '--quiet', checar=False).returncode == 0:
             return False  # nada novo
         self._git('commit', '-q', '-m', mensagem)
+        # troca o histórico inteiro por um commit só com o conteúdo de agora
+        arvore = self._git('rev-parse', 'HEAD^{tree}').stdout.strip()
+        unico = self._git('commit-tree', arvore, '-m', mensagem).stdout.strip()
+        self._git('reset', '-q', '--soft', unico)
         for i in range(1, tentativas + 1):
-            if self._git('push', 'origin', self.branch, checar=False).returncode == 0:
+            if self._git('push', '--force', 'origin', self.branch, checar=False).returncode == 0:
                 return True
-            self._esperar(i * 3)
-            self._git('pull', '--rebase', '-q', 'origin', self.branch, checar=False)
+            self._esperar(i * 3)  # falha de rede: espera e tenta de novo
         raise RuntimeError(f'Não consegui gravar o histórico na branch {self.branch} depois de {tentativas} tentativas.')
 
 
