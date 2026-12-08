@@ -13,13 +13,53 @@
     return s;
   }
 
+  /**
+   * Provedores mandam um link principal e links "alternativos" (outro endereço, mesmo usuário e senha).
+   * Aceita texto (um por linha, vírgula ou espaço) ou lista; devolve só o endereço base, sem repetir,
+   * na ordem em que veio (o primeiro é o preferido). Issue #88.
+   */
+  function listaDeServidores(entrada) {
+    var partes = Array.isArray(entrada) ? entrada : String(entrada || '').split(/[\s,;]+/);
+    var vistos = {}, out = [];
+    partes.forEach(function (p) {
+      p = String(p || '').trim();
+      if (!p) return;
+      var m = /^(https?:\/\/)?([^\/?#\s]+)/i.exec(p); // só esquema + host[:porta]
+      if (!m) return;
+      var base = normServer((m[1] || '') + m[2]);
+      if (!vistos[base.toLowerCase()]) { vistos[base.toLowerCase()] = true; out.push(base); }
+    });
+    return out;
+  }
+
+  /** Link get.php/player_api.php com usuário e senha → { server, user, pass }; outro link → null. */
+  function credenciaisDoLink(url) {
+    var m = /^(https?:\/\/[^\/]+)\/(?:get|player_api)\.php\?(.*)$/i.exec(String(url || '').trim());
+    if (!m) return null;
+    var q = new URLSearchParams(m[2]), u = q.get('username'), p = q.get('password');
+    return u && p ? { server: m[1], user: u, pass: p } : null;
+  }
+
+  /**
+   * Formato do vídeo ao vivo: o painel diz quais libera (allowed_output_formats).
+   * m3u8 (HLS) toca no navegador; se o provedor só liberar ts, usamos ts. Lista vazia = sem restrição.
+   */
+  function formatoAoVivo(userInfo) {
+    var f = (userInfo && Array.isArray(userInfo.allowed_output_formats)) ? userInfo.allowed_output_formats : [];
+    if (!f.length || f.indexOf('m3u8') >= 0) return 'm3u8';
+    return f.indexOf('ts') >= 0 ? 'ts' : f[0];
+  }
+
+  /** Extensão do arquivo de vídeo: provedores mandam "mp4", "MP4", "mkv" ou nada (amostra real, issue #88). */
+  function extensao(e) { return String(e || 'mp4').toLowerCase(); }
+
   /* raw: respostas do painel Xtream já em JSON */
   function normalizeXtream(raw) {
     var ui = raw.userInfo || {};
     function arr(a) { return Array.isArray(a) ? a : []; }
     function cats(a) { return arr(a).map(function (c) { return { id: String(c.category_id), name: c.category_name }; }); }
     var movie = arr(raw.vod).map(function (x) {
-      return { id: String(x.stream_id), n: cleanName(x.name), y: yearOf(x.name) || (parseInt(x.year, 10) || null), r: rate(x.rating, x.rating_5based), p: x.stream_icon || '', c: String(x.category_id || ''), a: Number(x.added) || 0, e: x.container_extension || 'mp4' };
+      return { id: String(x.stream_id), n: cleanName(x.name), y: yearOf(x.name) || (parseInt(x.year, 10) || null), r: rate(x.rating, x.rating_5based), p: x.stream_icon || '', c: String(x.category_id || ''), a: Number(x.added) || 0, e: extensao(x.container_extension) };
     });
     var series = arr(raw.series).map(function (x) {
       return { id: String(x.series_id), n: cleanName(x.name), y: yearOf(x.name) || yearOf(x.releaseDate) || (parseInt(String(x.releaseDate || x.release_date || '').slice(0, 4), 10) || null), r: rate(x.rating, x.rating_5based), p: x.cover || '', c: String(x.category_id || ''), a: Number(x.last_modified) || 0 };
@@ -28,7 +68,14 @@
       return { id: String(x.stream_id), n: x.name, p: x.stream_icon || '', c: String(x.category_id || ''), a: Number(x.added) || 0 };
     });
     return {
-      meta: { kind: 'xtream', server: raw.server, user: raw.user, pass: raw.pass, name: raw.user, status: ui.status === 'Active' ? 'Ativa' : ui.status === 'Expired' ? 'Vencida' : (ui.status || ''), exp: Number(ui.exp_date) || 0 },
+      meta: {
+        kind: 'xtream', server: raw.server, user: raw.user, pass: raw.pass, name: raw.user,
+        status: ui.status === 'Active' ? 'Ativa' : ui.status === 'Expired' ? 'Vencida' : (ui.status || ''), exp: Number(ui.exp_date) || 0,
+        // issue #88: endereços reserva, limite de telas ao mesmo tempo, conta de teste, formato do ao vivo e falhas parciais
+        servers: raw.servers && raw.servers.length ? raw.servers.slice() : [raw.server],
+        conexoes: Number(ui.max_connections) || 0, teste: String(ui.is_trial) === '1',
+        liveExt: formatoAoVivo(ui), avisos: arr(raw.avisos)
+      },
       movie: movie, series: series, live: live,
       cats: { movie: cats(raw.catMovie), series: cats(raw.catSeries), live: cats(raw.catLive) }
     };
@@ -73,6 +120,6 @@
     };
   }
 
-  var K = { yearOf: yearOf, cleanName: cleanName, rate: rate, normServer: normServer, normalizeXtream: normalizeXtream, parseM3U: parseM3U };
+  var K = { listaDeServidores: listaDeServidores, credenciaisDoLink: credenciaisDoLink, formatoAoVivo: formatoAoVivo, extensao: extensao, yearOf: yearOf, cleanName: cleanName, rate: rate, normServer: normServer, normalizeXtream: normalizeXtream, parseM3U: parseM3U };
   if (typeof module !== 'undefined' && module.exports) module.exports = K; else root.CLCatalog = K;
 })(typeof window !== 'undefined' ? window : globalThis);

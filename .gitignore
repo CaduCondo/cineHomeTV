@@ -10,3 +10,4 @@ historico/
 # Amostras de catálogo e credenciais locais (tools/amostra_xtream.py): nunca vão para o GitHub
 amostras/
 .env.*
+!.env.exemplo

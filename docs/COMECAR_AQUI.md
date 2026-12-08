@@ -13,6 +13,15 @@ Abra https://caducondo.github.io/cineHomeTV/ no navegador (computador, celular o
 
 Se aparecer "Python não encontrado", refaça o passo 1 (a caixinha do PATH é a que costuma faltar).
 
+### Importar a lista do seu provedor
+
+1. Entre como administrador → **Importar lista** (ou Contas → **Trocar lista**).
+2. Aba **Link M3U** → cole o link principal que o provedor mandou. Se ele mandou links alternativos, cole depois, separados por espaço: se o primeiro cair, o app usa o próximo.
+3. **Importar**. Uma lista grande (dezenas de milhares de filmes) leva alguns segundos.
+4. Se aparecer "A lista foi importada, mas faltou uma parte", toque em **Continuar** e depois tente **Contas → Atualizar lista**.
+
+**Amostra do catálogo (para desenvolver):** crie o arquivo `.env` na pasta do projeto (modelo em `.env.exemplo`) com `XTREAM_LINK=` e o link, e dê dois cliques em `tools\amostra_xtream.bat`. O resultado vai para a pasta `amostras\`, **sem** usuário e senha, e nunca sobe para o GitHub.
+
 ## 2. Entrar no app
 
 Na tela **Entrar**, digite o usuário e a senha (números) pelo teclado da tela, pelas setas + Enter, ou pelo teclado do computador.

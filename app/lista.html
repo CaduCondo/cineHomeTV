@@ -16,8 +16,14 @@ function App() {
   function set(p) { s[1](Object.assign({}, st, p)); }
   function patch(p) { s[1](function (o) { return Object.assign({}, o, p); }); }
 
+  function seguir() { location.href = CL.profiles().length ? 'perfis.html' : 'perfis.html?novo=1'; }
+  /* Se parte do catálogo falhou (ex.: séries), mostra o aviso e espera o "Continuar" em vez de esconder (issue #88). */
   function finish(data) {
-    return CL.saveCatalog(data).then(function () { location.href = CL.profiles().length ? 'perfis.html' : 'perfis.html?novo=1'; });
+    return CL.saveCatalog(data).then(function () {
+      var avisos = (data.meta && data.meta.avisos) || [];
+      if (avisos.length) patch({ busy: false, status: '', avisos: avisos });
+      else seguir();
+    });
   }
   function run(fn) {
     patch({ busy: true, error: '', status: 'Conectando…' });
@@ -51,11 +57,11 @@ function App() {
 
   var form;
   if (st.tab === 'xtream') form = [
-    h(C.Field, { key: 's', label: 'Servidor', placeholder: 'http://servidor.exemplo:8080', value: st.server, onChange: function (v) { set({ server: v }); }, onKeyDown: onKey, autoFocus: true }),
+    h(C.Field, { key: 's', label: 'Servidor', placeholder: 'http://servidor.exemplo:8080', value: st.server, onChange: function (v) { set({ server: v }); }, onKeyDown: onKey, autoFocus: true, hint: 'Tem endereço alternativo? Coloque depois, separado por vírgula: se o primeiro cair, o app usa o próximo.' }),
     h(C.Field, { key: 'u', label: 'Usuário', value: st.user, onChange: function (v) { set({ user: v }); }, onKeyDown: onKey }),
     h(C.Field, { key: 'p', label: 'Senha', type: 'password', value: st.pass, onChange: function (v) { set({ pass: v }); }, onKeyDown: onKey })
   ];
-  else if (st.tab === 'url') form = [h(C.Field, { key: 'l', label: 'Link da lista (M3U)', placeholder: 'http://…/get.php?username=…&password=…&type=m3u_plus', value: st.url, onChange: function (v) { set({ url: v }); }, onKeyDown: onKey, autoFocus: true, hint: 'Links de provedor com usuário e senha usam o modo completo (filmes, séries e canais separados).' })];
+  else if (st.tab === 'url') form = [h(C.Field, { key: 'l', label: 'Link da lista (M3U)', placeholder: 'http://…/get.php?username=…&password=…&type=m3u_plus', value: st.url, onChange: function (v) { set({ url: v }); }, onKeyDown: onKey, autoFocus: true, hint: 'Links de provedor com usuário e senha usam o modo completo (filmes, séries e canais separados). Links alternativos: cole depois do principal, separados por espaço.' })];
   else form = [
     h('label', { key: 'f', className: 'cl-field' }, h('span', { className: 'cl-field__label' }, 'Arquivo da lista (.m3u)'), h('input', { type: 'file', accept: '.m3u,.m3u8,.txt', onChange: pickFile, className: 'cl-field__input' })),
     h('label', { key: 't', className: 'cl-field' }, h('span', { className: 'cl-field__label' }, 'ou cole o conteúdo'), h('textarea', { className: 'cl-field__input', value: st.text, onChange: function (e) { set({ text: e.target.value }); } }))
@@ -70,6 +76,9 @@ function App() {
       form,
       st.error && h('div', { className: 'msg err', role: 'alert' }, st.error),
       st.status && !st.error && h('div', { className: 'msg', role: 'status' }, st.status),
+      st.avisos && h('div', { className: 'msg err', role: 'alert', 'data-testid': 'avisos-importacao' },
+        'A lista foi importada, mas faltou uma parte: ', st.avisos.join(' '), ' Você pode tentar de novo depois em Contas → Atualizar lista.'),
+      st.avisos ? h('div', { className: 'btns' }, h(C.ActionButton, { variant: 'primary', icon: 'check', onClick: seguir, autoFocus: true }, 'Continuar')) :
       h('div', { className: 'btns' },
         h(C.ActionButton, { variant: 'primary', icon: 'check', onClick: submit }, st.busy ? 'Importando…' : 'Importar'),
         h(C.ActionButton, { icon: 'play', onClick: function () { if (st.busy) return; run(function (say) { say('Preparando a demonstração…'); return Promise.resolve(CL.demoCatalog()); }); } }, 'Usar demonstração')
