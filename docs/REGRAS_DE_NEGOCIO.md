@@ -168,3 +168,21 @@ Preço por plano e número de telas. Mensal e a 1 tela dos demais planos foram d
 
 - Desconto por telas no Mensal: R$ 0, 6, 10, 14 e 18. O plano de 3 anos foi retirado (decisão do Cadu, 29/nov).
 - Pix: o nome no Pix vem do cadastro (campo opcional do usuário; se vazio, usa o nome do administrador). A chave Pix e a cidade ficam na configuração do sistema (banco), não no código.
+
+## 21. Importar lista do provedor (issue #88) — pronto
+- O administrador importa por **usuário e senha** (painel Xtream), por **link M3U** ou por **arquivo**. Link M3U com usuário e senha (`get.php?username=…&password=…`) usa o modo completo do painel (filmes, séries com episódios, canais, categorias, capas).
+- **Servidores alternativos:** o provedor costuma mandar um link principal e links reserva (outro endereço, mesmo usuário e senha). O administrador cola todos (no campo Servidor separados por vírgula, ou no campo Link separados por espaço). O app tenta em ordem e usa o primeiro que aceitar o login; "Atualizar lista" tenta todos de novo.
+- **Senha errada** não tenta os outros endereços (o login é o mesmo): mostra "Usuário ou senha incorretos."
+- **Falha numa parte** (ex.: as séries) **não some em silêncio:** a lista é salva com o que veio e a tela mostra "A lista foi importada, mas faltou uma parte: Não consegui baixar as séries (…)" com o botão **Continuar**.
+- **Formato do ao vivo:** usa `.m3u8` quando o provedor libera; se ele só liberar `ts`, usa `.ts`.
+- O app guarda do provedor: situação da conta, vencimento, **limite de conexões** e se é **conta de teste**. Usuário, senha e links **nunca** vão para o repositório; ficam só no navegador do administrador (e, no futuro, no servidor — item 19).
+- Conta do provedor ≠ usuário do CineHomeTV: ver `docs/USUARIOS-E-PROVEDOR.md`.
+
+## 22. Vídeo que não toca: motivo certo e outra versão (issue #94) — pronto
+- Quando o aparelho não toca um filme, o app testa o endereço no provedor (pelo servidor local, pedindo só 1 byte) e mostra o motivo:
+  - provedor recusou (401/403/429): "O provedor da lista recusou este vídeo agora…" (assinatura vencida ou conexão em uso em outra tela);
+  - vídeo sumiu (404/410): "Este vídeo não está mais disponível no provedor.";
+  - sem resposta: falha de conexão;
+  - respondeu normal: é o formato. Se o nome tem 4K/UHD/HDR/HEVC/H265: "Este vídeo é 4K/HDR, um formato que este aparelho não consegue tocar."
+- Se a lista tem o **mesmo título em outra versão** (sem aspas, ano, 4K, HDR, [L], dublado/legendado), aparece o botão **Assistir outra versão: …**, preferindo a versão comum, depois a legendada, depois outra de alta qualidade.
+- No site publicado (sem servidor local) não há teste do endereço: vale a mensagem de formato (com o aviso de 4K pelo nome).

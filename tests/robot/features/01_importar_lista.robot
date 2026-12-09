@@ -44,6 +44,23 @@ Cenário: Importar a lista por link M3U
     E toco em "Importar"
     Então estou na página "perfis.html"
 
+Cenário: Servidor principal fora do ar usa o link alternativo
+    [Documentation]    Issue #88: o provedor manda link principal e alternativos; se o primeiro cair, o app usa o próximo.
+    Dado que estou na tela de importar a lista
+    Quando escolho a aba "Link M3U"
+    E colo o link de um servidor fora do ar e depois o link alternativo do provedor
+    E toco em "Importar"
+    Então estou na página "perfis.html"
+
+Cenário: Falha do provedor numa parte do catálogo aparece como aviso
+    [Documentation]    Issue #88: antes, séries que falhavam sumiam em silêncio (0 séries, sem aviso).
+    Dado que estou na tela de importar a lista
+    Quando preencho servidor, usuário "serie-quebra" e senha "123"
+    E toco em "Importar"
+    Então vejo o texto "Não consegui baixar as séries"
+    E toco em "Continuar"
+    E estou na página "perfis.html"
+
 Cenário: Cliente não consegue abrir a importação de lista
     Dado que entrei como cliente com o perfil "Ana"
     Quando abro a página "/lista.html"

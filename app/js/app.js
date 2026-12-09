@@ -74,48 +74,79 @@
   /* ---------- utilidades de catálogo ---------- */
   function enc(s) { return encodeURIComponent(s); }
   var K = window.CLCatalog;
-  var normServer = K.normServer;
   function byAddedDesc(a, b) { return (b.a || 0) - (a.a || 0); }
   CL.cleanName = K.cleanName;
 
   /* ---------- importar: Xtream ---------- */
+  /**
+   * Importa do painel Xtream. `server` pode ter vários endereços (principal + alternativos, um por linha
+   * ou separados por vírgula): tenta cada um em ordem até um aceitar o login (issue #88).
+   * Senha errada para de tentar na hora (os alternativos usam o mesmo usuário e senha).
+   */
   CL.importXtream = function (server, user, pass, progress) {
-    server = normServer(server);
-    var base = server + '/player_api.php?username=' + enc(user) + '&password=' + enc(pass);
+    var servidores = K.listaDeServidores(server);
     var say = progress || function () {};
-    function api(a) { return getJson(base + '&action=' + a).catch(function () { return []; }); }
-    say('Verificando usuário e senha…');
-    return getJson(base).then(function (auth) {
-      var ui = auth && auth.user_info;
-      if (!ui || ui.auth === 0 || ui.auth === '0') throw new Error('inválida: Usuário ou senha incorretos.');
-      say('Baixando categorias…');
-      return Promise.all([api('get_vod_categories'), api('get_series_categories'), api('get_live_categories')]).then(function (c) {
-        say('Baixando filmes…');
-        return api('get_vod_streams').then(function (vod) {
-          say('Baixando séries…');
-          return api('get_series').then(function (ser) {
-            say('Baixando canais…');
-            return api('get_live_streams').then(function (live) {
-              say('Organizando…');
-              return K.normalizeXtream({ userInfo: ui, server: server, user: user, pass: pass, vod: vod, series: ser, live: live, catMovie: c[0], catSeries: c[1], catLive: c[2] });
-            });
+    if (!servidores.length) return Promise.reject(new Error('inválida: Informe o endereço do servidor.'));
+    function tentar(i, ultimoErro) {
+      if (i >= servidores.length) return Promise.reject(ultimoErro);
+      var srv = servidores[i];
+      say(servidores.length > 1 ? 'Verificando usuário e senha (servidor ' + (i + 1) + ' de ' + servidores.length + ')…' : 'Verificando usuário e senha…');
+      return getJson(apiBase(srv, user, pass)).then(function (auth) {
+        var ui = auth && auth.user_info;
+        if (!ui || ui.auth === 0 || ui.auth === '0') throw new Error('inválida: Usuário ou senha incorretos.');
+        return baixarCatalogo(srv, servidores, user, pass, ui, say);
+      }, function (e) { return tentar(i + 1, e); }); // servidor fora do ar: tenta o próximo
+    }
+    return tentar(0, null);
+  };
+  function apiBase(server, user, pass) { return server + '/player_api.php?username=' + enc(user) + '&password=' + enc(pass); }
+
+  /**
+   * Baixa categorias, filmes, séries e canais. Uma parte que falha NÃO some em silêncio:
+   * vira aviso em meta.avisos (mostrado na importação) e o resto do catálogo segue (issue #88).
+   */
+  function baixarCatalogo(server, servidores, user, pass, ui, say) {
+    var base = apiBase(server, user, pass), avisos = [];
+    function api(acao, nome) {
+      return getJson(base + '&action=' + acao).then(function (r) {
+        if (!Array.isArray(r)) throw new Error('Resposta inválida do servidor.');
+        return r;
+      }).catch(function (e) {
+        avisos.push('Não consegui baixar ' + nome + ' (' + ((e && e.message) || 'erro') + ').');
+        return [];
+      });
+    }
+    say('Baixando categorias…');
+    return Promise.all([api('get_vod_categories', 'as categorias de filmes'), api('get_series_categories', 'as categorias de séries'), api('get_live_categories', 'as categorias de canais')]).then(function (c) {
+      say('Baixando filmes…');
+      return api('get_vod_streams', 'os filmes').then(function (vod) {
+        say('Baixando séries…');
+        return api('get_series', 'as séries').then(function (ser) {
+          say('Baixando canais…');
+          return api('get_live_streams', 'os canais').then(function (live) {
+            say('Organizando…');
+            return K.normalizeXtream({ userInfo: ui, server: server, servers: servidores, user: user, pass: pass, vod: vod, series: ser, live: live, catMovie: c[0], catSeries: c[1], catLive: c[2], avisos: avisos });
           });
         });
       });
     });
-  };
+  }
 
   /* ---------- importar: M3U (texto) ---------- */
   CL.parseM3U = K.parseM3U;
 
-  /* Aceita link M3U: se for get.php com usuário e senha, usa o fluxo Xtream (mais completo). */
+  /**
+   * Aceita link M3U. Se for get.php com usuário e senha, usa o fluxo Xtream (mais completo: episódios,
+   * elenco, notas). Várias linhas = link principal + alternativos do mesmo login (issue #88).
+   */
   CL.importUrl = function (url, progress) {
-    url = String(url || '').trim();
-    var m = /^(https?:\/\/[^\/]+)\/(?:get|player_api)\.php\?(.*)$/i.exec(url);
-    if (m) {
-      var q = new URLSearchParams(m[2]), u = q.get('username'), p = q.get('password');
-      if (u && p) return CL.importXtream(m[1], u, p, progress);
+    var linhas = String(url || '').split(/[\s,;]+/).filter(Boolean);
+    var cred = K.credenciaisDoLink(linhas[0]);
+    if (cred) {
+      var mesmos = linhas.map(K.credenciaisDoLink).filter(function (c) { return c && c.user === cred.user && c.pass === cred.pass; });
+      return CL.importXtream(mesmos.map(function (c) { return c.server; }), cred.user, cred.pass, progress);
     }
+    url = linhas[0] || '';
     if (progress) progress('Baixando a lista…');
     return getText(url).then(function (t) {
       if (t.indexOf('#EXTM3U') < 0 && t.indexOf('#EXTINF') < 0) throw new Error('inválida: O link não devolveu uma lista M3U.');
@@ -142,7 +173,7 @@
   CL.reload = function (progress) {
     var m = CL.meta();
     if (!m) return Promise.reject(new Error('inválida: Nenhuma lista importada.'));
-    if (m.kind === 'xtream') return CL.importXtream(m.server, m.user, m.pass, progress).then(CL.saveCatalog);
+    if (m.kind === 'xtream') return CL.importXtream(m.servers || m.server, m.user, m.pass, progress).then(CL.saveCatalog); // tenta os reservas também
     return Promise.reject(new Error('inválida: Listas de arquivo precisam ser importadas de novo.'));
   };
   CL.signOut = function () { CL.del('meta'); CL.del('detail'); return CL.idbClear(); };
@@ -155,7 +186,7 @@
     if (m.kind !== 'xtream') return '';
     var b = m.server + '/', cred = enc(m.user) + '/' + enc(m.pass) + '/';
     if (type === 'movie') return b + 'movie/' + cred + item.id + '.' + (item.e || 'mp4');
-    if (type === 'live') return b + 'live/' + cred + item.id + '.m3u8';
+    if (type === 'live') return b + 'live/' + cred + item.id + '.' + (m.liveExt || 'm3u8'); // formato liberado pelo provedor (#88)
     if (type === 'series' && ep) return b + 'series/' + cred + ep.id + '.' + (ep.ext || 'mp4');
     return '';
   };
@@ -195,7 +226,7 @@
         var eps = d.episodes || {};
         Object.keys(eps).forEach(function (s) {
           seasons[s] = (eps[s] || []).map(function (e) {
-            return { id: String(e.id), num: Number(e.episode_num) || 0, title: e.title || ('Episódio ' + e.episode_num), ext: e.container_extension || 'mp4', img: (e.info && e.info.movie_image) || '', plot: (e.info && e.info.plot) || '' };
+            return { id: String(e.id), num: Number(e.episode_num) || 0, title: e.title || ('Episódio ' + e.episode_num), ext: K.extensao(e.container_extension), img: (e.info && e.info.movie_image) || '', plot: (e.info && e.info.plot) || '' };
           });
         });
         out.eps = seasons;

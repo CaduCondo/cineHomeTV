@@ -257,6 +257,12 @@
         return MENSAGENS.semRede;
       case 'formato_nao_suportado':
         return 'Este vídeo está em um formato que o aparelho não toca (por exemplo .mkv ou .avi). Tente outro título.';
+      case 'formato_4k':
+        return 'Este vídeo é 4K/HDR, um formato que este aparelho não consegue tocar. Tente a versão comum do mesmo título.';
+      case 'acesso_recusado':
+        return 'O provedor da lista recusou este vídeo agora. A assinatura pode ter vencido ou outra tela já está usando a conexão. Feche o vídeo nos outros aparelhos e tente de novo.';
+      case 'video_nao_encontrado':
+        return 'Este vídeo não está mais disponível no provedor. Escolha outro título.';
       case 'rede_falhou':
         return 'A conexão com o servidor falhou. Verifique a internet e tente de novo.';
       case 'canal_fora_do_ar':
@@ -333,6 +339,49 @@
       if (e.hlsTipo === 'mediaError') return 'decodificacao';
     }
     return 'generico';
+  }
+
+  /* ---------- Vídeo que não toca (issue #94) ---------- */
+
+  /**
+   * Quando o navegador diz "formato não suportado" (código 4), ele diz o mesmo para um 403 do provedor
+   * (conta vencida ou a única conexão em uso). O player testa o endereço pelo servidor local (sonda) e
+   * esta regra traduz a resposta no motivo de verdade. nome = título, para reconhecer 4K/HDR.
+   */
+  function classificarSonda(sonda) {
+    var st = sonda ? Number(sonda.status) || 0 : 200;
+    if (st === 404 || st === 410) return 'video_nao_encontrado';
+    if (st >= 400 && st < 500) return 'acesso_recusado';
+    if (st === 0 || st >= 500) return 'rede_falhou';
+    return sonda && ehAltaQualidade(sonda.nome) ? 'formato_4k' : 'formato_nao_suportado';
+  }
+
+  /* Marcas de qualidade que os provedores põem no nome (4K, HDR, HEVC...). Palavra inteira: "4 Kamaradas" não conta. */
+  var MARCA_ALTA = /(^|[^a-z0-9])(4k|uhd|2160p|hdr10?|hevc|h\.?265|x265)([^a-z0-9]|$)/i;
+  function ehAltaQualidade(nome) { return MARCA_ALTA.test(String(nome || '')); }
+
+  /** Nome "puro" do título, sem aspas, ano, marcas de qualidade ou de legenda: serve para achar o mesmo filme em outra versão. */
+  function nomeBase(nome) {
+    return String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/["'“”‘’]/g, ' ')
+      .replace(/[\[(][^\])]*[\])]/g, ' ') // [HDR], [L], (2024)...
+      .replace(/(^|\s)(4k|uhd|2160p|1080p|720p|fhd|hd|sd|hdr10?|hevc|h\.?265|x265|dublado|legendado|dub|leg)(?=\s|$)/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+
+  /**
+   * Outras versões do mesmo título na lista (ex.: o 4K não toca → oferecer a versão comum).
+   * Ordem: versão comum, depois legendada, depois as de alta qualidade.
+   */
+  function outrasVersoes(lista, item) {
+    if (!Array.isArray(lista) || !item) return [];
+    var base = nomeBase(item.n);
+    if (!base) return [];
+    function peso(x) { return ehAltaQualidade(x.n) ? 2 : /\[l\]|legendado|\bleg\b/i.test(x.n) ? 1 : 0; }
+    return lista.filter(function (x) { return x.id !== item.id && nomeBase(x.n) === base; })
+      .map(function (x, i) { return { x: x, p: peso(x), i: i }; })
+      .sort(function (a, b) { return a.p - b.p || a.i - b.i; })
+      .map(function (o) { return o.x; });
   }
 
   /** Canal anterior (-1) ou próximo (+1) na lista; dá a volta nas pontas; null se não achar. */
@@ -505,7 +554,7 @@
   var API = {
     compararVersoes: compararVersoes, resumoDoUsuario: resumoDoUsuario,
     regimeDeTela: regimeDeTela, fatorDeZoom: fatorDeZoom, itensPorPagina: itensPorPagina,
-    classificarErroDeMidia: classificarErroDeMidia, canalVizinho: canalVizinho, posicaoParaRetomar: posicaoParaRetomar,
+    classificarErroDeMidia: classificarErroDeMidia, classificarSonda: classificarSonda, ehAltaQualidade: ehAltaQualidade, nomeBase: nomeBase, outrasVersoes: outrasVersoes, canalVizinho: canalVizinho, posicaoParaRetomar: posicaoParaRetomar,
     CONTAGEM_PROXIMO_S: CONTAGEM_PROXIMO_S, proximoEpisodio: proximoEpisodio,
     ordemDasTemporadas: ordemDasTemporadas, episodiosDaTemporada: episodiosDaTemporada, posicaoAoRecarregar: posicaoAoRecarregar, segundosDaContagem: segundosDaContagem,
     idDoTrailer: idDoTrailer, // trailer (issue #65)

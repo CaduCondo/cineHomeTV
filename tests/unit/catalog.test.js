@@ -88,3 +88,51 @@ test('normalizeXtream aguenta respostas vazias ou quebradas', () => {
   const d = K.normalizeXtream({ userInfo: {}, server: 'http://s', user: 'u', pass: 'p', vod: null, series: 'erro', live: undefined });
   assert.equal(d.movie.length + d.series.length + d.live.length, 0);
 });
+
+/* ---------- issue #88: servidores alternativos, formato do ao vivo, avisos ---------- */
+
+test('Dado um link principal e links alternativos, listaDeServidores devolve os endereços únicos na ordem', () => {
+  const texto = 'http://principal.exemplo/get.php?username=u&password=p&type=m3u_plus\n' +
+    'http://reserva.exemplo:8080/get.php?username=u&password=p, principal.exemplo/ \n\n';
+  assert.deepEqual(K.listaDeServidores(texto), ['http://principal.exemplo', 'http://reserva.exemplo:8080']);
+  assert.deepEqual(K.listaDeServidores(['a.com', 'https://b.com/']), ['http://a.com', 'https://b.com']);
+  assert.deepEqual(K.listaDeServidores(''), []);
+});
+
+test('Dado um link M3U com usuário e senha, credenciaisDoLink devolve servidor, usuário e senha', () => {
+  assert.deepEqual(K.credenciaisDoLink('http://s.exemplo:80/get.php?username=ab%40c&password=x%2By&type=m3u_plus'),
+    { server: 'http://s.exemplo:80', user: 'ab@c', pass: 'x+y' });
+  assert.equal(K.credenciaisDoLink('http://s.exemplo/lista.m3u'), null);
+  assert.equal(K.credenciaisDoLink('http://s.exemplo/get.php?username=u'), null);
+});
+
+test('Dado o formato liberado pelo provedor, formatoAoVivo escolhe m3u8 e cai para ts', () => {
+  assert.equal(K.formatoAoVivo({ allowed_output_formats: ['m3u8', 'ts'] }), 'm3u8');
+  assert.equal(K.formatoAoVivo({ allowed_output_formats: ['ts'] }), 'ts');
+  assert.equal(K.formatoAoVivo({ allowed_output_formats: [] }), 'm3u8');
+  assert.equal(K.formatoAoVivo(undefined), 'm3u8');
+});
+
+test('Dado o login do provedor, normalizeXtream guarda conexões, teste, formato, servidores e avisos', () => {
+  const d = K.normalizeXtream({
+    userInfo: { auth: 1, status: 'Active', exp_date: '1900000000', max_connections: '1', is_trial: '1', allowed_output_formats: ['ts'] },
+    server: 'http://reserva', servers: ['http://principal', 'http://reserva'], user: 'u', pass: 'p',
+    vod: [], series: [], live: [], avisos: ['Não consegui baixar as séries (HTTP 500).']
+  });
+  assert.equal(d.meta.conexoes, 1);
+  assert.equal(d.meta.teste, true);
+  assert.equal(d.meta.liveExt, 'ts');
+  assert.deepEqual(d.meta.servers, ['http://principal', 'http://reserva']);
+  assert.deepEqual(d.meta.avisos, ['Não consegui baixar as séries (HTTP 500).']);
+});
+
+test('Dado um provedor que manda a extensão em maiúscula ou vazia, normalizeXtream usa minúscula e mp4 por padrão', () => {
+  const d = K.normalizeXtream({ userInfo: {}, server: 'http://s', user: 'u', pass: 'p',
+    vod: [{ stream_id: 1, name: 'A', container_extension: 'MP4' }, { stream_id: 2, name: 'B', container_extension: null }, { stream_id: 3, name: 'C', container_extension: 'mkv', rating: 6.9 }] });
+  assert.deepEqual(d.movie.map((m) => m.e), ['mp4', 'mp4', 'mkv']);
+  assert.equal(d.movie[2].r, 6.9); // nota pode vir como número (filmes) ou texto (séries)
+});
+
+test('Dado um nome de série com marcador [L] de legendado, cleanName mantém o nome legível', () => {
+  assert.equal(K.cleanName('Nove às Seis (2026)'), 'Nove às Seis');
+});

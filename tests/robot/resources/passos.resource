@@ -149,6 +149,11 @@ Colo o link da lista M3U
     ${srv}=    App.Provedor Url
     App.Preencher Campo    0    ${srv}/lista.m3u
 
+Colo o link de um servidor fora do ar e depois o link alternativo do provedor
+    # porta 1 não tem ninguém escutando: simula o servidor principal fora do ar (issue #88)
+    ${srv}=    App.Provedor Url
+    App.Preencher Campo    0    http://127.0.0.1:1/get.php?username=test&password=123&type=m3u_plus ${srv}/get.php?username=test&password=123&type=m3u_plus
+
 Crio o perfil "${nome}"
     App.Preencher Campo    0    ${nome}
     App.Clicar No Botao    Salvar
