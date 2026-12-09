@@ -102,13 +102,28 @@ Deslizo o dedo no carrossel "${titulo}"
     App.Deslizar Carrossel    ${titulo}
 
 Entro com o usuário "${usuario}" e a senha "${senha}"
+    # O login só acontece com Enter (ou o botão Entrar): digitar a senha certa não entra sozinho (issue #92).
     App.Abrir Pagina    /entrar.html
     App.Digitar    ${usuario}
     App.Pressionar    Enter
     App.Digitar    ${senha}
+    App.Pressionar    Enter
+
+Digito o usuário "${usuario}"
+    App.Digitar    ${usuario}
 
 Digito a senha "${senha}"
     App.Digitar    ${senha}
+
+Digito a senha "${senha}" e aperto Enter
+    App.Digitar    ${senha}
+    App.Pressionar    Enter
+
+Aperto a tecla "${tecla}"
+    App.Pressionar    ${tecla}
+
+O foco do controle está no campo "${rotulo}"
+    App.Focar Campo Do Login    ${rotulo}
 
 Toco nas teclas "${digitos}"
     App.Tocar Teclas    ${digitos}
@@ -320,6 +335,15 @@ Fico na mesma tela mesmo depois de ${n} tentativas
 
 Estou na página "${nome}"
     App.Esperar Pagina    ${nome}
+
+Continuo na página "${nome}"
+    App.Continuar Na Pagina    ${nome}
+
+O campo "${rotulo}" mostra "${numeros}"
+    App.Conferir Campo Do Login    ${rotulo}    ${numeros}
+
+Os números entram no campo "${rotulo}"
+    App.Conferir Campo Que Recebe Os Numeros    ${rotulo}
 
 Vejo o texto "${texto}"
     App.Ver Texto    ${texto}
