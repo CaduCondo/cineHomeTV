@@ -256,6 +256,42 @@ class AppLib:
     def clicar_no_botao_exato(self, texto):
         self.page.get_by_role('button', name=texto, exact=True).first.click()
 
+    # ---------- Painel do administrador (issue #95): page object do cartão de usuário ----------
+    def _cartao_usuario(self, usuario):
+        return self.page.locator(f'.adm-usuario[data-usuario="{usuario}"]')
+
+    def clicar_no_botao_do_usuario(self, usuario, texto):
+        self._cartao_usuario(usuario).get_by_role('button', name=texto, exact=True).click()
+
+    def situacao_do_usuario_e(self, usuario, texto):
+        sit = self._cartao_usuario(usuario).locator('.adm-sit')
+        sit.wait_for(state='visible', timeout=15000)
+        self.page.wait_for_function(
+            '([u, t]) => { const e = document.querySelector(`.adm-usuario[data-usuario="${u}"] .adm-sit`); return e && e.textContent.trim() === t; }',
+            arg=[usuario, texto], timeout=15000)
+        self.evidencias.marcar(self._cartao_usuario(usuario))
+
+    def fui_tirado_da_pagina(self, nome):
+        """A tela mandou embora (ex.: cliente no painel): espera sair da página e confere que nenhum dado apareceu."""
+        self.page.wait_for_function('n => !location.pathname.endsWith("/" + n)', arg=nome, timeout=15000)
+        if self.page.locator('.adm-usuario').count():
+            raise AssertionError('Dados de usuários apareceram para quem não é administrador.')
+        self.evidencias.provar(f'Saiu de {nome}; agora em {self.pagina_atual()}; nenhum dado de usuário na tela')
+
+    def usuario_sem_botao(self, usuario, texto):
+        n = self._cartao_usuario(usuario).get_by_role('button', name=texto, exact=True).count()
+        if n:
+            raise AssertionError(f'O usuário {usuario} não deveria ter o botão "{texto}".')
+        self.evidencias.marcar(self._cartao_usuario(usuario))
+
+    def indicador_vale(self, chave, valor):
+        alvo = self.page.locator(f'.adm-kpi[data-kpi="{chave}"] b')
+        alvo.wait_for(state='visible', timeout=15000)
+        atual = alvo.inner_text().strip()
+        if atual != str(valor):
+            raise AssertionError(f'Indicador {chave}: esperado {valor}, veio {atual}.')
+        self.evidencias.marcar(alvo)
+
     def digitar(self, texto):
         """Digita números como no teclado do computador/controle.
         Na tela Entrar, espera o teclado numérico estar pronto: digitar antes de a tela escutar o teclado

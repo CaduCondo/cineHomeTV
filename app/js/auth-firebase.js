@@ -222,6 +222,30 @@
     });
   };
 
+  /* ---------- painel do administrador (issue #95): função /api/admin ---------- */
+
+  /** Chama /api/admin com o token de quem está logado. O SERVIDOR confere se é administrador. */
+  ServicoAuthFirebase.prototype._admin = function (corpo) {
+    var self = this;
+    if (!this.sessao()) return Promise.resolve({ ok: false, codigo: 'nao_autorizado' });
+    return this._token().then(function (idToken) {
+      if (!idToken) return { ok: false, codigo: 'nao_autorizado' };
+      return self._post(self.apiBase + '/api/admin', corpo, { Authorization: 'Bearer ' + idToken }).then(function (r) {
+        if (!r.corpo) return { ok: false, codigo: 'servidor_indisponivel', erro: 'O painel funciona no site publicado (Vercel).' };
+        if (!r.ok || !r.corpo.ok) return { ok: false, codigo: r.corpo.codigo || 'erro_interno', erro: r.corpo.erro };
+        return r.corpo;
+      });
+    }).catch(function () {
+      return { ok: false, codigo: 'sem_rede', erro: R.MENSAGENS.semRede };
+    });
+  };
+  /** { ok, usuarios, relatorio } */
+  ServicoAuthFirebase.prototype.adminListar = function () { return this._admin({ acao: 'listar' }); };
+  /** Bloqueia (true) ou libera (false). { ok, uid, bloqueado } */
+  ServicoAuthFirebase.prototype.adminBloqueio = function (uid, bloquear) {
+    return this._admin({ acao: bloquear ? 'bloquear' : 'liberar', uid: uid });
+  };
+
   /* ---------- esqueci minha senha ---------- */
 
   /** Sempre a mesma resposta, exista ou não o usuário (não revela cadastros). Envio de verdade: issue #21. */

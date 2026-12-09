@@ -11,7 +11,7 @@ ETIQUETA_CI = 'ci:falha'
 
 # Tag do cenário -> etiqueta de área do quadro
 AREAS = {
-    'login': 'area:login', 'firebase': 'area:login', 'usuarios': 'area:login',
+    'login': 'area:login', 'firebase': 'area:login', 'usuarios': 'area:login', 'admin': 'area:seguranca',
     'player': 'area:player', 'tvaovivo': 'area:player',
     'catalogo': 'area:catalogo', 'listagem': 'area:catalogo', 'demonstracao': 'area:catalogo',
     'lista': 'area:lista', 'perfis': 'area:perfis', 'home': 'area:home', 'plano': 'area:home',

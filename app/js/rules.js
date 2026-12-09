@@ -502,8 +502,82 @@
     };
   }
 
+  /* =====================================================================
+   * PAINEL DO ADMINISTRADOR (issue #95)
+   * Regras puras: o servidor (lib/adminUsuarios.js) e o modo de teste (js/auth.js) usam as mesmas,
+   * então a tela mostra a mesma situação e os mesmos totais em qualquer ambiente.
+   * ===================================================================== */
+  var DIA_MS = 86400000;
+  var SITUACOES = { admin: 'Administrador', ativo: 'Ativo', vencido: 'Vencido', bloqueado: 'Bloqueado' };
+
+  /** Data em que o acesso termina somando os planos empilhados (null = não vence, ex.: Grátis). */
+  function fimDoAcesso(periodos) {
+    var fim = 0;
+    for (var i = 0; i < (periodos || []).length; i++) {
+      if (periodos[i].fim === null) return null;
+      if (periodos[i].fim.getTime() > fim) fim = periodos[i].fim.getTime();
+    }
+    return fim ? new Date(fim) : null;
+  }
+
+  /**
+   * Situação de um usuário para o painel. u = { papel, bloqueado?, periodos (com Date) }.
+   * Ordem de importância: bloqueado > administrador > plano ativo > vencido.
+   * Devolve { codigo, texto, venceEmDias } (venceEmDias null quando não vence ou já venceu).
+   */
+  function situacaoDoUsuario(u, agora) {
+    var codigo, vence = null;
+    if (u.bloqueado) codigo = 'bloqueado';
+    else if (u.papel === 'admin') codigo = 'admin';
+    else if (planoAtivo(u.periodos, agora)) {
+      codigo = 'ativo';
+      var fim = fimDoAcesso(u.periodos);
+      if (fim) vence = Math.ceil((fim.getTime() - agora.getTime()) / DIA_MS);
+    } else codigo = 'vencido';
+    return { codigo: codigo, texto: SITUACOES[codigo], venceEmDias: vence };
+  }
+
+  /**
+   * Totais da tela Relatórios. Cada item: { papel, bloqueado?, periodos, criadoEm (ms), ultimoAcesso (ms|null) }.
+   * "Vencendo em 7 dias" só conta quem está ativo; "acessaram" conta todo mundo (inclusive o administrador).
+   */
+  function relatorioDeUsuarios(lista, agora) {
+    var t = agora.getTime(), r = { total: 0, clientes: 0, ativos: 0, vencidos: 0, bloqueados: 0, vencendo7: 0, criadosNoMes: 0, acessaram7: 0, nuncaAcessaram: 0 };
+    (lista || []).forEach(function (u) {
+      var s = situacaoDoUsuario(u, agora);
+      r.total++;
+      if (u.papel !== 'admin') r.clientes++;
+      if (s.codigo === 'ativo') r.ativos++;
+      if (s.codigo === 'vencido') r.vencidos++;
+      if (s.codigo === 'bloqueado') r.bloqueados++;
+      if (s.codigo === 'ativo' && s.venceEmDias !== null && s.venceEmDias <= 7) r.vencendo7++;
+      var c = u.criadoEm ? new Date(u.criadoEm) : null;
+      if (c && c.getFullYear() === agora.getFullYear() && c.getMonth() === agora.getMonth()) r.criadosNoMes++;
+      if (!u.ultimoAcesso) r.nuncaAcessaram++;
+      else if (t - u.ultimoAcesso <= 7 * DIA_MS) r.acessaram7++;
+    });
+    return r;
+  }
+
+  /** Bloquear/liberar: nunca um administrador (nem o próprio), para o dono não se trancar fora do sistema. */
+  function podeAlterarBloqueio(admin, alvo) {
+    if (!alvo) return { ok: false, codigo: 'usuario_inexistente' };
+    if (alvo.papel === 'admin' || alvo.uid === admin.uid) return { ok: false, codigo: 'nao_bloqueia_admin' };
+    return { ok: true };
+  }
+
+  /** Busca da lista de usuários: parte do número + situação ('todos' = qualquer uma). */
+  function filtrarUsuarios(lista, busca, situacao) {
+    var b = String(busca || '').replace(/\D/g, '');
+    return (lista || []).filter(function (u) {
+      return (!b || String(u.usuario).indexOf(b) >= 0) && (!situacao || situacao === 'todos' || u.situacao === situacao);
+    });
+  }
+
   var API = {
     compararVersoes: compararVersoes, resumoDoUsuario: resumoDoUsuario,
+    situacaoDoUsuario: situacaoDoUsuario, relatorioDeUsuarios: relatorioDeUsuarios, podeAlterarBloqueio: podeAlterarBloqueio, // painel admin (#95)
+    filtrarUsuarios: filtrarUsuarios, fimDoAcesso: fimDoAcesso, SITUACOES: SITUACOES,
     regimeDeTela: regimeDeTela, fatorDeZoom: fatorDeZoom, itensPorPagina: itensPorPagina,
     classificarErroDeMidia: classificarErroDeMidia, canalVizinho: canalVizinho, posicaoParaRetomar: posicaoParaRetomar,
     CONTAGEM_PROXIMO_S: CONTAGEM_PROXIMO_S, proximoEpisodio: proximoEpisodio,

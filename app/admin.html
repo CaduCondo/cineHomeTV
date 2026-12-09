@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/rules.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><title>Administração · CineHomeTV</title></head>
+<body><div class="page"><div id="root"></div></div>
+<script>
+/* Painel do administrador (issue #95). Endereço próprio: /admin/ (redireciona para cá).
+   A tela só MOSTRA; quem confere se é administrador e faz a mudança é o servidor (/api/admin) ou, no modo de teste,
+   js/auth.js. Situação, filtros e totais vêm de js/rules.js (as mesmas regras no servidor e no teste). */
+if (!CL.auth.sessao()) { location.replace('entrar.html'); throw new Error('redirect'); }
+if (!CL.isAdmin()) { location.replace('home.html'); throw new Error('redirect'); }
+CL.startHeartbeat();
+var h = React.createElement, C = window.CinemaLivre, R = window.CLRules;
+
+var ABAS = [{ id: 'usuarios', nome: 'Usuários' }, { id: 'relatorios', nome: 'Relatórios' }, { id: 'lista', nome: 'Minha lista' }];
+var FILTROS = [{ id: 'todos', nome: 'Todos' }, { id: 'ativo', nome: 'Ativos' }, { id: 'vencido', nome: 'Vencidos' }, { id: 'bloqueado', nome: 'Bloqueados' }];
+var MSG_ERRO = {
+  nao_autorizado: 'Você não tem permissão para usar o painel.',
+  nao_bloqueia_admin: 'O administrador não pode ser bloqueado.',
+  usuario_inexistente: 'Usuário não encontrado.'
+};
+function textoDoErro(r) { return MSG_ERRO[r.codigo] || r.erro || 'Não foi possível concluir. Tente de novo.'; }
+function quando(ms) { return ms ? R.dataHoraBR(new Date(ms)) : 'nunca'; }
+
+/** Botão de escolha (aba ou filtro): reusa o visual .choice das outras telas de administrador. */
+function Escolha(props) {
+  return h('button', { type: 'button', className: 'choice' + (props.on ? ' is-on' : ''), onClick: props.onClick, 'aria-pressed': !!props.on }, h('b', null, props.titulo));
+}
+
+/** Cartão de um usuário. Bloquear pede confirmação na própria tela (sem janela do navegador, que trava a TV). */
+function CartaoUsuario(props) {
+  var u = props.u, conf = React.useState(false), confirmando = conf[0];
+  var plano = u.plano ? (R.PLANOS[u.plano] || {}).nome || u.plano : 'Sem plano ativo';
+  var vence = u.venceEm ? (u.situacao === 'vencido' ? 'Venceu em ' : 'Vence em ') + R.dataBR(new Date(u.venceEm)) + (u.venceEmDias !== null ? ' (' + u.venceEmDias + ' dia' + (u.venceEmDias === 1 ? '' : 's') + ')' : '') : (u.papel === 'admin' || u.plano === 'gratis' ? 'Não vence' : '');
+  var bloqueado = u.situacao === 'bloqueado';
+  var acao = u.papel === 'admin' ? null
+    : confirmando ? h('div', { className: 'btns' },
+        h(C.ActionButton, { variant: 'primary', icon: 'check', onClick: function () { conf[1](false); props.onBloqueio(u, true); } }, 'Confirmar bloqueio'),
+        h(C.ActionButton, { icon: 'back', onClick: function () { conf[1](false); } }, 'Cancelar'))
+    : h(C.ActionButton, { icon: bloqueado ? 'check' : 'eyeoff', onClick: function () { bloqueado ? props.onBloqueio(u, false) : conf[1](true); } }, props.ocupado ? 'Aguarde…' : bloqueado ? 'Liberar' : 'Bloquear');
+  return h('div', { className: 'adm-usuario', 'data-usuario': u.usuario },
+    h('div', { className: 'num' }, u.usuario),
+    h('span', { className: 'adm-sit ' + u.situacao }, u.situacaoTexto),
+    h('div', { className: 'linha' }, plano + (u.telas ? ' · ' + u.telas + ' tela(s)' : '')),
+    vence && h('div', { className: 'linha' }, vence),
+    h('div', { className: 'linha' }, 'Último acesso: ' + quando(u.ultimoAcesso)),
+    acao);
+}
+
+function Relatorios(props) {
+  var r = props.r;
+  var kpis = [['total', 'Usuários'], ['ativos', 'Ativos'], ['vencidos', 'Vencidos'], ['bloqueados', 'Bloqueados'], ['vencendo7', 'Vencem em 7 dias'],
+    ['criadosNoMes', 'Criados neste mês'], ['acessaram7', 'Entraram nos últimos 7 dias'], ['nuncaAcessaram', 'Nunca entraram']];
+  return h('div', { className: 'adm-kpis' }, kpis.map(function (k) {
+    return h('div', { key: k[0], className: 'adm-kpi', 'data-kpi': k[0] }, h('b', null, String(r[k[0]])), h('span', null, k[1]));
+  }));
+}
+
+function App() {
+  var s = React.useState({ aba: 'usuarios', carregando: true, erro: '', aviso: '', dados: null, busca: '', filtro: 'todos', ocupado: null }), st = s[0];
+  function set(p) { s[1](function (o) { return Object.assign({}, o, p); }); }
+
+  function carregar() {
+    set({ carregando: true, erro: '' });
+    CL.auth.adminListar().then(function (r) {
+      if (!r.ok) return set({ carregando: false, erro: textoDoErro(r) });
+      set({ carregando: false, dados: r });
+    }).catch(function () { set({ carregando: false, erro: R.MENSAGENS.semRede }); }); // nada engolido em silêncio
+  }
+  React.useEffect(carregar, []);
+
+  function alterarBloqueio(u, bloquear) {
+    if (st.ocupado) return; // evita dois cliques seguidos
+    set({ ocupado: u.uid, erro: '', aviso: '' });
+    CL.auth.adminBloqueio(u.uid, bloquear).then(function (r) {
+      if (!r.ok) return set({ ocupado: null, erro: textoDoErro(r) });
+      set({ ocupado: null, aviso: 'Usuário ' + u.usuario + (bloquear ? ' bloqueado.' : ' liberado.') });
+      carregar();
+    }).catch(function () { set({ ocupado: null, erro: R.MENSAGENS.semRede }); });
+  }
+
+  var topo = h('div', { className: 'topbar' },
+    h('h1', { className: 'h-title' }, 'Administração'),
+    h('div', { className: 'btns' },
+      h(C.ActionButton, { icon: 'refresh', onClick: carregar }, 'Atualizar'),
+      h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início')));
+  var abas = h('div', { className: 'adm-filtros', role: 'tablist' }, ABAS.map(function (a) {
+    return h(Escolha, { key: a.id, titulo: a.nome, on: st.aba === a.id, onClick: function () { set({ aba: a.id, aviso: '' }); } });
+  }));
+  var avisos = [
+    st.erro && h('div', { key: 'e', className: 'msg err', role: 'alert', style: { marginTop: 16 } }, st.erro),
+    st.aviso && h('div', { key: 'a', className: 'msg ok', role: 'status', style: { marginTop: 16 } }, st.aviso)
+  ];
+
+  var corpo = null;
+  if (st.aba === 'lista') {
+    corpo = h('div', { style: { maxWidth: 640, display: 'flex', flexDirection: 'column', gap: 12, marginTop: 16 } },
+      h('p', { className: 'muted' }, 'A sua lista (do seu uso) fica guardada só neste aparelho. Aqui você importa ou atualiza a lista quando quiser.'),
+      h('div', { className: 'btns' },
+        h(C.ActionButton, { variant: 'primary', icon: 'refresh', onClick: function () { location.href = 'lista.html?trocar=1'; } }, 'Atualizar minha lista'),
+        h(C.ActionButton, { icon: 'settings', onClick: function () { location.href = 'contas.html'; } }, 'Conta e lista')));
+  } else if (st.carregando && !st.dados) {
+    corpo = h('p', { className: 'muted', style: { marginTop: 16 } }, 'Carregando…');
+  } else if (st.dados && st.aba === 'relatorios') {
+    corpo = h('div', { style: { marginTop: 16 } }, h(Relatorios, { r: st.dados.relatorio }));
+  } else if (st.dados) {
+    var lista = R.filtrarUsuarios(st.dados.usuarios, st.busca, st.filtro);
+    corpo = h('div', null,
+      h('div', { className: 'adm-filtros', style: { marginTop: 16 } },
+        h('div', { style: { minWidth: 220, flex: '1 1 220px', maxWidth: 360 } },
+          h(C.Field, { label: 'Buscar usuário', value: st.busca, placeholder: 'Parte do número', type: 'tel', name: 'busca-usuario', onChange: function (v) { set({ busca: v }); } })),
+        FILTROS.map(function (f) { return h(Escolha, { key: f.id, titulo: f.nome, on: st.filtro === f.id, onClick: function () { set({ filtro: f.id }); } }); }),
+        h(C.ActionButton, { variant: 'primary', icon: 'plus', onClick: function () { location.href = 'criar-usuario.html'; } }, 'Criar usuário')),
+      lista.length
+        ? h('div', { className: 'adm-usuarios' }, lista.map(function (u) { return h(CartaoUsuario, { key: u.uid, u: u, ocupado: st.ocupado === u.uid, onBloqueio: alterarBloqueio }); }))
+        : h('p', { className: 'muted', style: { marginTop: 16 } }, 'Nenhum usuário encontrado.'));
+  }
+  return h('div', null, topo, abas, avisos, corpo);
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+CL.initNav();
+</script></body></html>

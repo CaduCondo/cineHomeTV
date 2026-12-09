@@ -76,6 +76,12 @@ Que estou na tela de criar usuário
     Que entrei como administrador
     App.Abrir Pagina    /criar-usuario.html
 
+Que estou no painel do administrador
+    Que entrei como administrador
+    App.Abrir Endereco Da Raiz    /admin/
+    App.Esperar Pagina    admin.html
+    App.Esperar Elementos    .adm-usuario
+
 Que estou num aparelho de ${l}x${a}
     App.Abrir Contexto    ${l}    ${a}
 
@@ -115,6 +121,9 @@ Toco nas teclas "${digitos}"
 
 Toco no botão do teclado "${nome}"
     App.Tocar No Botao Do Teclado    ${nome}
+
+Toco em "${botao}" no usuário "${usuario}"
+    App.Clicar No Botao Do Usuario    ${usuario}    ${botao}
 
 Escolho "${texto}"
     App.Clicar No Elemento    .choice:has(b:text-is("${texto}"))
@@ -233,7 +242,7 @@ Percorro todas as telas e nada passa da largura
     App.Clicar No Botao    Salvar
     App.Esperar Pagina    home.html
     App.Conferir Sem Estouro
-    FOR    ${pagina}    IN    /filmes.html    /series.html    /tv.html    /perfil.html    /plano.html    /criar-usuario.html    /contas.html    /lista.html?trocar=1    /favoritos.html    /configuracoes.html    /minhas-informacoes.html    /versao.html
+    FOR    ${pagina}    IN    /filmes.html    /series.html    /tv.html    /perfil.html    /plano.html    /criar-usuario.html    /admin.html    /contas.html    /lista.html?trocar=1    /favoritos.html    /configuracoes.html    /minhas-informacoes.html    /versao.html
         App.Abrir Pagina    ${pagina}
         App.Esperar Elementos    .page
         App.Conferir Sem Estouro
@@ -323,6 +332,18 @@ Estou na página "${nome}"
 
 Vejo o texto "${texto}"
     App.Ver Texto    ${texto}
+
+O usuário "${usuario}" aparece como "${situacao}"
+    App.Situacao Do Usuario E    ${usuario}    ${situacao}
+
+Sou mandado embora da página "${nome}" sem ver dados de usuários
+    App.Fui Tirado Da Pagina    ${nome}
+
+O usuário "${usuario}" não tem o botão "${botao}"
+    App.Usuario Sem Botao    ${usuario}    ${botao}
+
+O indicador "${chave}" mostra ${valor}
+    App.Indicador Vale    ${chave}    ${valor}
 
 A função do servidor recebeu o token do administrador
     App.A Api Recebeu O Token Do Administrador

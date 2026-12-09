@@ -198,3 +198,45 @@ test('o pagante de 4 telas tem um plano na fila (próximo plano)', async () => {
   assert.equal(futuros[0].telas, 2);
 });
 function relogioDe(s) { return s.agora(); }
+
+/* ---------- painel do administrador (#95), modo de teste ---------- */
+
+test('Dado o administrador, quando lista usuários no modo de teste, então vê as contas de exemplo com situação e relatório', async () => {
+  const { s } = criar();
+  await s.entrar(ADM.usuario, ADM.senha, 'a');
+  const r = await s.adminListar();
+  assert.equal(r.ok, true);
+  const cli = r.usuarios.find((u) => u.usuario === CLI.usuario);
+  assert.equal(cli.situacao, 'ativo');
+  assert.equal(r.usuarios.find((u) => u.usuario === VEN.usuario).situacao, 'vencido');
+  assert.equal(r.relatorio.total, r.usuarios.length);
+});
+
+test('Dado um cliente bloqueado pelo administrador, quando tenta entrar, então vê a MESMA mensagem de senha errada', async () => {
+  const { s } = criar();
+  await s.entrar(ADM.usuario, ADM.senha, 'a');
+  assert.deepEqual(await s.adminBloqueio(CLI.usuario, true), { ok: true, uid: CLI.usuario, bloqueado: true });
+  await s.sair();
+  const bloqueado = await s.entrar(CLI.usuario, CLI.senha, 'b');
+  const errado = await s.entrar(VEN.usuario, '000000', 'c');
+  assert.deepEqual(bloqueado, errado);
+});
+
+test('Dado um cliente liberado de novo, quando entra, então consegue', async () => {
+  const { s } = criar();
+  await s.entrar(ADM.usuario, ADM.senha, 'a');
+  await s.adminBloqueio(CLI.usuario, true);
+  await s.adminBloqueio(CLI.usuario, false);
+  await s.sair();
+  assert.equal((await s.entrar(CLI.usuario, CLI.senha, 'b')).ok, true);
+});
+
+test('Dado o modo de teste, quando o administrador tenta se bloquear ou um cliente tenta bloquear, então é recusado', async () => {
+  const { s } = criar();
+  await s.entrar(ADM.usuario, ADM.senha, 'a');
+  assert.equal((await s.adminBloqueio(ADM.usuario, true)).codigo, 'nao_bloqueia_admin');
+  await s.sair();
+  await s.entrar(CLI.usuario, CLI.senha, 'b');
+  assert.equal((await s.adminBloqueio(VEN.usuario, true)).codigo, 'nao_autorizado');
+  assert.equal((await s.adminListar()).codigo, 'nao_autorizado');
+});

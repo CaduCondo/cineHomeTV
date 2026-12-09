@@ -79,6 +79,18 @@ Se quiser parar os e-mails repetidos do próprio GitHub sobre cada rodada que fa
 
 Passo a passo em `docs/FLUXO-DE-BRANCHES.md`.
 
+## 4d. Painel do administrador
+
+Entre como administrador e abra **/admin/** (no computador: http://localhost:8080/admin/; no site: https://cinehometv.vercel.app/admin/), ou toque em **Painel do administrador** na tela Contas.
+- **Usuários:** busque pelo número, filtre (Ativos, Vencidos, Bloqueados), toque em **Bloquear** e depois em **Confirmar bloqueio**; para desfazer, **Liberar**. **Criar usuário** abre a tela de sempre.
+- **Relatórios:** totais de usuários, ativos, vencidos, bloqueados, quem vence em 7 dias, quem entrou na semana.
+- **Minha lista:** atualizar a sua lista (fica só no seu aparelho).
+- No computador, com o login de teste (`?modoLogin=teste`), o painel usa as contas de exemplo. Bloquear de verdade só funciona no site publicado (Vercel).
+
+## 4e. Instalar o app (celular, TV, Firestick)
+
+Passo a passo completo em `docs/APP-INSTALAVEL.md`. Resumo: o GitHub gera o APK de teste sozinho (aba **Actions** > **App instalável** > rodada com ✅ > **Artifacts**). O mesmo APK serve para celular Android, Android TV e Firestick.
+
 ## 5. Ajuda
 
 Algo não funcionou? Conte para o Claude o que apareceu na tela (de preferência com print). Ele abre uma issue no GitHub e trata na fila.

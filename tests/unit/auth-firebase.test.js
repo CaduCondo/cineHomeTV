@@ -66,6 +66,14 @@ function firebaseFalso(opcoes = {}) {
       if (d.usuario === '11999998888') return resposta(409, { ok: false, codigo: 'usuario_existente', erro: 'Esse usuário já existe.' });
       return resposta(200, { ok: true, usuario: d.modo === 'manual' ? d.usuario : '654321', senha: '987654', periodo: { plano: d.plano, telas: d.telas, inicio: iso(AGORA), fim: iso(AGORA + 30 * DIA) } });
     }
+    if (url.endsWith('/api/admin')) {
+      if (!quem) return resposta(401, { ok: false, codigo: 'nao_autorizado' });
+      if (quem.papel !== 'admin') return resposta(403, { ok: false, codigo: 'nao_autorizado' });
+      const d = JSON.parse(init.body);
+      if (d.acao === 'listar') return resposta(200, { ok: true, usuarios: [{ uid: 'u1', usuario: '111111', situacao: 'ativo' }], relatorio: { total: 1 } });
+      if (d.uid === 'u-admin') return resposta(400, { ok: false, codigo: 'nao_bloqueia_admin', erro: 'O administrador não pode ser bloqueado.' });
+      return resposta(200, { ok: true, uid: d.uid, bloqueado: d.acao === 'bloquear' });
+    }
     return resposta(404, {});
   }
   return { fetch, chamadas };
@@ -220,4 +228,42 @@ test('Esqueci minha senha responde sempre igual', async () => {
   const a = await s.pedirRecuperacao('111111');
   const b = await s.pedirRecuperacao('999999');
   assert.deepEqual(a, b);
+});
+
+/* ---------- painel do administrador (#95) ---------- */
+
+test('Dado o administrador logado, quando o painel lista usuários, então chama /api/admin com o token dele', async () => {
+  const { s, fb } = criar();
+  const adm = Object.keys(contasPadrao()).find((k) => contasPadrao()[k].papel === 'admin');
+  await s.entrar(adm, contasPadrao()[adm].senha, 'ap');
+  const r = await s.adminListar();
+  assert.equal(r.ok, true); assert.equal(r.usuarios[0].usuario, '111111'); assert.equal(r.relatorio.total, 1);
+  const ch = fb.chamadas.find((c) => c.url.endsWith('/api/admin'));
+  assert.match(ch.init.headers.Authorization, /^Bearer /);
+});
+
+test('Dado o administrador, quando bloqueia e libera, então manda a ação certa e devolve o novo estado', async () => {
+  const { s, fb } = criar();
+  const adm = Object.keys(contasPadrao()).find((k) => contasPadrao()[k].papel === 'admin');
+  await s.entrar(adm, contasPadrao()[adm].senha, 'ap');
+  assert.deepEqual(await s.adminBloqueio('u1', true), { ok: true, uid: 'u1', bloqueado: true });
+  assert.deepEqual(await s.adminBloqueio('u1', false), { ok: true, uid: 'u1', bloqueado: false });
+  const acoes = fb.chamadas.filter((c) => c.url.endsWith('/api/admin')).map((c) => JSON.parse(c.init.body).acao);
+  assert.deepEqual(acoes, ['bloquear', 'liberar']);
+  const recusa = await s.adminBloqueio('u-admin', true);
+  assert.equal(recusa.ok, false); assert.equal(recusa.codigo, 'nao_bloqueia_admin');
+});
+
+test('Dado um cliente comum, quando tenta usar o painel, então recebe "nao_autorizado"', async () => {
+  const { s } = criar();
+  const cli = Object.keys(contasPadrao()).find((k) => contasPadrao()[k].papel === 'cliente');
+  await s.entrar(cli, contasPadrao()[cli].senha, 'ap');
+  assert.equal((await s.adminListar()).codigo, 'nao_autorizado');
+});
+
+test('Dado sem rede, quando o painel lista, então a tela recebe "sem_rede" (nada engolido)', async () => {
+  const { s } = criar({ semRede: true });
+  s._gravar('cl.sessao', { usuario: '1', papel: 'admin' });
+  s._gravar('cl.fb.token', { idToken: 'x', refreshToken: 'y', expiraEm: AGORA + 3600000 });
+  assert.equal((await s.adminListar()).codigo, 'sem_rede');
 });

@@ -168,3 +168,23 @@ Preço por plano e número de telas. Mensal e a 1 tela dos demais planos foram d
 
 - Desconto por telas no Mensal: R$ 0, 6, 10, 14 e 18. O plano de 3 anos foi retirado (decisão do Cadu, 29/nov).
 - Pix: o nome no Pix vem do cadastro (campo opcional do usuário; se vazio, usa o nome do administrador). A chave Pix e a cidade ficam na configuração do sistema (banco), não no código.
+
+## 21. Painel do administrador (issue #95)
+Endereço próprio: **/admin/** (leva para `app/admin.html`). Também abre pelo botão **Painel do administrador** em Contas.
+- **Quem entra:** só administrador. Cliente é mandado embora sem ver nada; mesmo que force, o servidor (`/api/admin`) recusa.
+- **Situação do usuário** (ordem de importância): Bloqueado > Administrador > Ativo (tem plano valendo agora) > Vencido.
+- **Vence em:** fim do último plano empilhado; o número de dias é arredondado para cima. Grátis e administrador: "Não vence".
+- **Bloquear:** pede confirmação na própria tela. Desativa o login no Firebase, derruba as sessões abertas e marca `bloqueado` no banco. Quem está bloqueado e tenta entrar vê **a mesma mensagem** de usuário/senha errados (não revela o bloqueio).
+- **Liberar:** volta a permitir o login na hora.
+- **Administrador nunca pode ser bloqueado** (nem por ele mesmo), para o dono não se trancar fora do sistema.
+- **Relatórios:** usuários, ativos, vencidos, bloqueados, vencem em 7 dias (só ativos), criados neste mês, entraram nos últimos 7 dias (todos, inclusive o administrador) e nunca entraram.
+- **Busca:** parte do número do usuário + filtro Todos/Ativos/Vencidos/Bloqueados.
+- **Minha lista:** a lista de uso do próprio administrador continua só no aparelho dele (atalho para importar/atualizar).
+- Não faz parte: distribuir uma lista de provedor de terceiros a todos os usuários (posição da issue #89).
+
+## 22. App instalável (issue #10)
+- Um APK serve para celular Android, Android TV e Fire TV/Firestick; o iPhone usa o mesmo projeto (`mobile/`).
+- O app abre o site publicado; melhoria no site chega ao app sem reinstalar.
+- Dentro do app, canal `http` toca (conteúdo misto liberado só no app) e o provedor não bloqueia por CORS.
+- Sem internet: tela "Sem conexão" com "Tentar de novo" (volta sozinho quando a internet volta).
+- Passo a passo: `docs/APP-INSTALAVEL.md`.
