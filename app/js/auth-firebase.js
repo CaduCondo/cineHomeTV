@@ -246,6 +246,69 @@
     return this._admin({ acao: bloquear ? 'bloquear' : 'liberar', uid: uid });
   };
 
+  /* ---------- lista publicada para todos (issue #97): coleção catalogo/ do Firestore ---------- */
+  // Regras (firestore.rules): todo logado lê; só o administrador grava e apaga. O banco é quem barra o cliente.
+
+  ServicoAuthFirebase.prototype._urlCatalogo = function (id) {
+    return this.urls.firestore + '/v1/projects/' + this.config.projectId + '/databases/(default)/documents/catalogo/' + id;
+  };
+  /** Grava (PATCH) ou apaga (DELETE) um documento de catalogo/. Recusado pelo banco -> erro com codigo. */
+  ServicoAuthFirebase.prototype._escreverCatalogo = function (metodo, id, campos, idToken) {
+    var corpo = campos ? JSON.stringify({ fields: campos }) : undefined;
+    return this.fetch(this._urlCatalogo(id), { method: metodo, headers: { Authorization: 'Bearer ' + idToken, 'Content-Type': 'application/json' }, body: corpo })
+      .then(function (r) {
+        if (r.ok || (metodo === 'DELETE' && r.status === 404)) return true;
+        var e = new Error('catalogo ' + r.status); e.codigo = r.status === 403 || r.status === 401 ? 'nao_autorizado' : 'erro_interno'; throw e;
+      });
+  };
+
+  /**
+   * Publica a lista: grava os pedaços novos, DEPOIS troca o catalogo/atual (quem baixar no meio pega a versão antiga
+   * inteira, nunca metade), e por fim apaga os pedaços da versão anterior. Resultado: { ok, versao } ou { ok:false, codigo }.
+   */
+  ServicoAuthFirebase.prototype.publicarLista = function (meta, pedacos) {
+    var self = this, versao = String(this.agora());
+    var ids = pedacos.map(function (_, i) { return 'p-' + versao + '-' + i; });
+    return this._token().then(function (idToken) {
+      if (!idToken) return { ok: false, codigo: 'nao_autorizado' };
+      return self._lerDoc('catalogo/atual', idToken).then(function (antigo) {
+        var idsAntigos = antigo ? JSON.parse(valor(antigo.fields.pedacos) || '[]') : [];
+        // Um pedaço por vez: cada um tem até ~700 KB e a TV/celular pode ter internet fraca.
+        var cadeia = Promise.resolve();
+        ids.forEach(function (id, i) { cadeia = cadeia.then(function () { return self._escreverCatalogo('PATCH', id, { json: { stringValue: pedacos[i] } }, idToken); }); });
+        return cadeia.then(function () {
+          return self._escreverCatalogo('PATCH', 'atual', { versao: { stringValue: versao }, meta: { stringValue: JSON.stringify(meta) }, pedacos: { stringValue: JSON.stringify(ids) } }, idToken);
+        }).then(function () {
+          return Promise.all(idsAntigos.map(function (id) { return self._escreverCatalogo('DELETE', id, null, idToken); }));
+        }).then(function () { return { ok: true, versao: versao }; });
+      });
+    }).catch(function (e) {
+      return { ok: false, codigo: (e && e.codigo) || 'sem_rede', erro: e && e.codigo ? undefined : R.MENSAGENS.semRede };
+    });
+  };
+
+  /** Versão publicada: { ok, versao, meta, pedacos } ou { ok, versao:null } quando não há. */
+  ServicoAuthFirebase.prototype.versaoPublicada = function () {
+    var self = this;
+    return this._token().then(function (idToken) {
+      if (!idToken) return { ok: false, codigo: 'nao_autorizado' };
+      return self._lerDoc('catalogo/atual', idToken).then(function (d) {
+        if (!d) return { ok: true, versao: null };
+        var c = campos(d);
+        return { ok: true, versao: c.versao, meta: JSON.parse(c.meta || '{}'), pedacos: JSON.parse(c.pedacos || '[]') };
+      });
+    });
+  };
+
+  /** Texto JSON de um pedaço. Sem o pedaço (apagado no meio da troca): erro, quem chamou tenta de novo depois. */
+  ServicoAuthFirebase.prototype.baixarPedaco = function (id) {
+    var self = this;
+    return this._token().then(function (idToken) { return self._lerDoc('catalogo/' + id, idToken); }).then(function (d) {
+      if (!d) throw new Error('A lista publicada está incompleta. Tente de novo em alguns minutos.');
+      return campos(d).json;
+    });
+  };
+
   /* ---------- esqueci minha senha ---------- */
 
   /** Sempre a mesma resposta, exista ou não o usuário (não revela cadastros). Envio de verdade: issue #21. */

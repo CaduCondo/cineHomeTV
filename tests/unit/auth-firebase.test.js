@@ -30,6 +30,7 @@ function firebaseFalso(opcoes = {}) {
   const chamadas = [];
   const resposta = (status, corpo) => Promise.resolve({ ok: status < 400, status, json: () => Promise.resolve(corpo) });
   const porToken = {};
+  const banco = opcoes.banco || {};
   async function fetch(url, init = {}) {
     chamadas.push({ url, init });
     if (opcoes.semRede) throw new TypeError('Failed to fetch');
@@ -50,6 +51,16 @@ function firebaseFalso(opcoes = {}) {
       return resposta(200, { id_token: 'tk2-' + uid, refresh_token: 'rf-' + uid, expires_in: '3600' });
     }
     const quem = porToken[((init.headers || {}).Authorization || '').replace('Bearer ', '')];
+    if (url.includes('firestore') && url.includes('/documents/catalogo/')) {
+      // Catálogo publicado (#97): logado lê; só administrador grava/apaga (como em firestore.rules).
+      const id = url.split('/documents/catalogo/')[1];
+      const metodo = init.method || 'GET';
+      if (!quem) return resposta(403, { error: { status: 'PERMISSION_DENIED' } });
+      if (metodo !== 'GET' && quem.papel !== 'admin') return resposta(403, { error: { status: 'PERMISSION_DENIED' } });
+      if (metodo === 'PATCH') { banco[id] = JSON.parse(init.body).fields; return resposta(200, { name: id }); }
+      if (metodo === 'DELETE') { delete banco[id]; return resposta(200, {}); }
+      return banco[id] ? resposta(200, { fields: banco[id] }) : resposta(404, { error: { status: 'NOT_FOUND' } });
+    }
     if (url.includes('firestore')) {
       if (!quem) return resposta(403, { error: { status: 'PERMISSION_DENIED' } });
       if (/\/usuarios\/[^/]+\/periodos$/.test(url)) return resposta(200, { documents: quem.periodos.map(docPeriodo) });
@@ -76,7 +87,7 @@ function firebaseFalso(opcoes = {}) {
     }
     return resposta(404, {});
   }
-  return { fetch, chamadas };
+  return { fetch, chamadas, banco };
 }
 
 function criar(opcoes = {}) {
@@ -266,4 +277,52 @@ test('Dado sem rede, quando o painel lista, então a tela recebe "sem_rede" (nad
   s._gravar('cl.sessao', { usuario: '1', papel: 'admin' });
   s._gravar('cl.fb.token', { idToken: 'x', refreshToken: 'y', expiraEm: AGORA + 3600000 });
   assert.equal((await s.adminListar()).codigo, 'sem_rede');
+});
+
+/* ---------- lista publicada para todos (#97) ---------- */
+
+async function entrarComo(papel, opcoes = {}) {
+  const x = criar(opcoes);
+  const contas = contasPadrao();
+  const u = Object.keys(contas).find((k) => contas[k].papel === papel);
+  await x.s.entrar(u, contas[u].senha, 'ap');
+  return x;
+}
+
+test('Dado o administrador, quando publica a lista, então grava os pedaços, depois o "atual", e apaga a versão antiga', async () => {
+  const banco = {};
+  const { s, fb, relogio } = await entrarComo('admin', { banco });
+  const r1 = await s.publicarLista({ kind: 'xtream' }, ['{"n":0}', '{"n":1}']);
+  assert.equal(r1.ok, true);
+  const ids1 = JSON.parse(banco.atual.pedacos.stringValue);
+  assert.equal(ids1.length, 2);
+  // a ordem importa: o "atual" só muda depois que todos os pedaços novos existem
+  const gravacoes = fb.chamadas.filter((c) => c.init.method === 'PATCH').map((c) => c.url.split('/catalogo/')[1]);
+  assert.equal(gravacoes[gravacoes.length - 1], 'atual');
+  relogio.agora += 1000;
+  await s.publicarLista({ kind: 'xtream' }, ['{"n":0}']);
+  ids1.forEach((id) => assert.equal(banco[id], undefined, 'pedaço antigo deveria ter sido apagado'));
+});
+
+test('Dado uma lista publicada, quando o cliente confere, então recebe versão, meta e baixa os pedaços', async () => {
+  const banco = {};
+  const adm = await entrarComo('admin', { banco });
+  await adm.s.publicarLista({ kind: 'xtream', server: 'http://srv' }, ['{"n":0,"t":1}']);
+  const { s } = await entrarComo('cliente', { banco });
+  const v = await s.versaoPublicada();
+  assert.equal(v.ok, true); assert.equal(v.meta.server, 'http://srv'); assert.ok(v.versao);
+  assert.equal(await s.baixarPedaco(v.pedacos[0]), '{"n":0,"t":1}');
+});
+
+test('Dado nenhuma lista publicada, quando o cliente confere, então a versão é vazia (segue a demonstração)', async () => {
+  const { s } = await entrarComo('cliente');
+  assert.deepEqual(await s.versaoPublicada(), { ok: true, versao: null });
+});
+
+test('Dado um cliente, quando tenta publicar, então o banco recusa e nada muda', async () => {
+  const banco = {};
+  const { s } = await entrarComo('cliente', { banco });
+  const r = await s.publicarLista({ kind: 'xtream' }, ['{}']);
+  assert.equal(r.ok, false); assert.equal(r.codigo, 'nao_autorizado');
+  assert.deepEqual(banco, {});
 });

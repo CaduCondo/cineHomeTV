@@ -23,9 +23,15 @@ function App() {
     set({ busy: true, erro: '', msg: '' });
     CL.auth.entrar(usuario, senha, CL.deviceId()).then(function (r) {
       if (!r.ok) return set({ busy: false, s: '', campo: 's', erro: R.mensagemDeErro(r.codigo, r) });
-      // sem lista ainda: carrega o catálogo de exemplo (a lista de verdade é cadastrada pelo administrador)
-      var pronto = CL.hasList() ? Promise.resolve() : CL.saveCatalog(CL.demoCatalog());
-      pronto.then(function () { location.href = CL.profile() ? 'home.html' : 'perfis.html'; });
+      // Cliente: baixa a lista que o administrador publicou para todos (#97). Sem lista publicada e sem lista no
+      // aparelho: catálogo de exemplo. Falhou o download: avisa na tela e segue com o que tiver.
+      var seguir = function () { location.href = CL.profile() ? 'home.html' : 'perfis.html'; };
+      var exemplo = function () { return CL.hasList() ? Promise.resolve() : CL.saveCatalog(CL.demoCatalog()); };
+      var lista = r.papel === 'admin' ? Promise.resolve() : CL.receberListaPublicada(function (t) { set({ msg: t }); });
+      lista.then(exemplo).then(seguir, function (e) {
+        set({ msg: '', erro: (e && e.message) || 'Não foi possível baixar a lista.' });
+        exemplo().then(function () { setTimeout(seguir, 2500); });
+      });
     }).catch(function () { set({ busy: false, erro: R.MENSAGENS.semRede }); });
   }
   function digito(d) {

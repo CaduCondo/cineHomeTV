@@ -82,6 +82,22 @@ Que estou no painel do administrador
     App.Esperar Pagina    admin.html
     App.Esperar Elementos    .adm-usuario
 
+Que o administrador publicou a lista de teste para todos
+    Que entrei com a lista de teste e o perfil "Admin"
+    App.Abrir Pagina    /admin.html
+    Escolho "Minha lista"
+    App.Clicar No Botao Exato    Publicar para todos
+    App.Ver Texto    Lista publicada para todos
+
+Abro outro aparelho sem lista
+    App.Apagar Lista Do Aparelho
+    App.Abrir Pagina    /contas.html
+    App.Clicar No Botao    Sair da conta
+    App.Esperar Pagina    entrar.html
+
+A lista deste aparelho tem ${n} filmes
+    App.Lista Do Aparelho Tem Filmes    ${n}
+
 Que estou num aparelho de ${l}x${a}
     App.Abrir Contexto    ${l}    ${a}
 

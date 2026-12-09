@@ -145,6 +145,54 @@
     if (m.kind === 'xtream') return CL.importXtream(m.server, m.user, m.pass, progress).then(CL.saveCatalog);
     return Promise.reject(new Error('inválida: Listas de arquivo precisam ser importadas de novo.'));
   };
+  /* ---------- lista publicada para todos (issue #97) ----------
+   * O administrador publica a lista que está no aparelho dele; cada cliente baixa a versão publicada ao entrar e,
+   * depois, a cada 6 horas. O fatiamento/junção é de js/catalog.js; ler e gravar no banco é do CL.auth. */
+  var SEIS_HORAS = 6 * 3600 * 1000;
+
+  /** Administrador: publica a lista deste aparelho para todos. Resultado { ok, versao, counts } ou { ok:false, erro }. */
+  CL.publicarParaTodos = function (progress) {
+    var say = progress || function () {}, meta = CL.meta();
+    if (!meta) return Promise.resolve({ ok: false, erro: 'Importe a sua lista primeiro (botão Atualizar minha lista).' });
+    say('Preparando a lista…');
+    return Promise.all([CL.loadKind('movie'), CL.loadKind('series'), CL.loadKind('live'), CL.loadCats()]).then(function (d) {
+      var pedacos = K.fatiarCatalogo({ meta: meta, movie: d[0], series: d[1], live: d[2], cats: d[3] });
+      say('Enviando ' + pedacos.length + ' parte(s)…');
+      return CL.auth.publicarLista(K.metaParaPublicar(meta), pedacos).then(function (r) {
+        if (!r.ok) return { ok: false, erro: r.codigo === 'nao_autorizado' ? 'Só o administrador publica a lista.' : (r.erro || 'Não foi possível publicar. Tente de novo.') };
+        CL.set('versaoPublicada', r.versao);
+        return { ok: true, versao: r.versao, counts: { movie: d[0].length, series: d[1].length, live: d[2].length } };
+      });
+    });
+  };
+
+  /**
+   * Cliente: baixa a lista publicada quando a versão mudou (ou quando o aparelho não tem lista).
+   * Resultado { mudou:true|false }. Falha de rede ou lista pela metade: a promessa é rejeitada (quem chamou avisa).
+   */
+  CL.receberListaPublicada = function (progress) {
+    var say = progress || function () {};
+    return CL.auth.versaoPublicada().then(function (v) {
+      CL.set('ultimaConferenciaLista', Date.now());
+      if (!v.ok || !v.versao) return { mudou: false };
+      if (v.versao === CL.get('versaoPublicada') && CL.hasList()) return { mudou: false };
+      say('Baixando a lista…');
+      var partes = [], cadeia = Promise.resolve();
+      v.pedacos.forEach(function (id) { cadeia = cadeia.then(function () { return CL.auth.baixarPedaco(id).then(function (t) { partes.push(t); }); }); });
+      return cadeia.then(function () {
+        return CL.saveCatalog(K.juntarCatalogo(v.meta, partes));
+      }).then(function () { CL.set('versaoPublicada', v.versao); return { mudou: true }; });
+    });
+  };
+
+  /** Nas telas do cliente: confere a lista publicada no máximo a cada 6 h, em segundo plano. Mudou: recarrega a tela. */
+  CL.conferirListaPublicada = function () {
+    if (CL.isAdmin() || !CL.auth.versaoPublicada) return;
+    if (Date.now() - CL.get('ultimaConferenciaLista', 0) < SEIS_HORAS) return;
+    CL.receberListaPublicada().then(function (r) { if (r.mudou) location.reload(); })
+      .catch(function (e) { console.warn('Lista publicada: vou tentar de novo depois.', e && e.message); }); // sem rede: a lista atual continua
+  };
+
   CL.signOut = function () { CL.del('meta'); CL.del('detail'); return CL.idbClear(); };
 
   /* URL de reprodução */
@@ -335,6 +383,7 @@
     if (needProfile && !CL.profile()) { location.replace('perfis.html'); return false; }
     CL.startHeartbeat();
     CL.autoAtualizar();
+    CL.conferirListaPublicada();
     return true;
   };
   /**

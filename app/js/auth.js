@@ -305,6 +305,32 @@
     });
   };
 
+  /* ---------- lista publicada para todos (issue #97), modo de teste ---------- */
+  // Simula a coleção catalogo/ do banco no próprio navegador: o que o administrador publica, o cliente do mesmo
+  // navegador recebe. Mesmos métodos e respostas do login de verdade (js/auth-firebase.js).
+  var CHAVE_PUBLICADA = 'cl.mock.publicada', PREFIXO_PEDACO = 'cl.mock.pedaco.';
+
+  ServicoAuth.prototype.publicarLista = function (meta, pedacos) {
+    var self = this;
+    return this._db().then(function (db) {
+      if (!self._admin(db)) return { ok: false, codigo: 'nao_autorizado' };
+      var versao = String(self.agora()), antigo = self._ler(CHAVE_PUBLICADA, null);
+      var ids = pedacos.map(function (p, i) { var id = 'p-' + versao + '-' + i; self.storage.setItem(PREFIXO_PEDACO + id, p); return id; });
+      self._gravar(CHAVE_PUBLICADA, { versao: versao, meta: meta, pedacos: ids });
+      if (antigo) antigo.pedacos.forEach(function (id) { self.storage.removeItem(PREFIXO_PEDACO + id); });
+      return { ok: true, versao: versao };
+    });
+  };
+  ServicoAuth.prototype.versaoPublicada = function () {
+    if (!this.sessao()) return Promise.resolve({ ok: false, codigo: 'nao_autorizado' });
+    var p = this._ler(CHAVE_PUBLICADA, null);
+    return Promise.resolve(p ? { ok: true, versao: p.versao, meta: p.meta, pedacos: p.pedacos } : { ok: true, versao: null });
+  };
+  ServicoAuth.prototype.baixarPedaco = function (id) {
+    var t = this.storage.getItem(PREFIXO_PEDACO + id);
+    return t === null ? Promise.reject(new Error('A lista publicada está incompleta. Tente de novo em alguns minutos.')) : Promise.resolve(t);
+  };
+
   /* ---------- esqueci minha senha ---------- */
 
   /** Sempre a mesma resposta, exista ou não o usuário (não revela cadastros). */

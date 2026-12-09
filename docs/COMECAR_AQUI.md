@@ -84,7 +84,7 @@ Passo a passo em `docs/FLUXO-DE-BRANCHES.md`.
 Entre como administrador e abra **/admin/** (no computador: http://localhost:8080/admin/; no site: https://cinehometv.vercel.app/admin/), ou toque em **Painel do administrador** na tela Contas.
 - **Usuários:** busque pelo número, filtre (Ativos, Vencidos, Bloqueados), toque em **Bloquear** e depois em **Confirmar bloqueio**; para desfazer, **Liberar**. **Criar usuário** abre a tela de sempre.
 - **Relatórios:** totais de usuários, ativos, vencidos, bloqueados, quem vence em 7 dias, quem entrou na semana.
-- **Minha lista:** atualizar a sua lista (fica só no seu aparelho).
+- **Minha lista:** atualize a lista no seu aparelho e aperte **Publicar para todos**. Cada usuário recebe a lista ao entrar (e a cada 6 horas), sem configurar nada.
 - No computador, com o login de teste (`?modoLogin=teste`), o painel usa as contas de exemplo. Bloquear de verdade só funciona no site publicado (Vercel).
 
 ## 4e. Instalar o app (celular, TV, Firestick)

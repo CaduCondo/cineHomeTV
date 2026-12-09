@@ -37,3 +37,8 @@ Meta: o sistema **não pode ser invadido**. Nenhum sistema é 100% invulnerável
 ## Quando acharem um problema
 
 Issue `tipo:bug` com `prioridade:p0` se expõe senha/dado de usuário; correção + teste que garante que **nunca mais volte**.
+
+
+## Lista publicada para todos (issue #97)
+- Gravar em `catalogo/` é só do administrador (regra do Firestore, testada em `tests/rules/firestore.test.js`); cliente só lê, e só logado.
+- Risco aceito e registrado: para tocar o vídeo direto do provedor, o endereço/usuário/senha da lista publicada ficam legíveis para qualquer usuário logado (dá para ver pelas ferramentas do navegador). Mitigação: só publicar lista própria ou licenciada (decisão do Cadu, 09/dez/2026); bloquear usuário no painel corta o acesso ao banco. Esconder de verdade exigiria proxy de vídeo, descartado na issue #2.

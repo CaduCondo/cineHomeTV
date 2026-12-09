@@ -73,6 +73,62 @@
     };
   }
 
-  var K = { yearOf: yearOf, cleanName: cleanName, rate: rate, normServer: normServer, normalizeXtream: normalizeXtream, parseM3U: parseM3U };
+  /* =====================================================================
+   * LISTA PUBLICADA PARA TODOS (issue #97)
+   * O Firestore aceita documentos de até 1 MB. Um catálogo real (~43 mil filmes) passa de 10 MB, então
+   * ele vai em pedaços. Cada pedaço é um texto JSON { n: número, t: total, k: tipo, i: itens } e sabe quantos
+   * são ao todo: assim quem baixa recusa lista pela metade em vez de gravar um catálogo quebrado.
+   * ===================================================================== */
+  var LIMITE_PEDACO = 700000; // folga abaixo de 1 MB (o resto do documento e a contagem do Firestore)
+
+  /** Tamanho em bytes UTF-8 (acentos ocupam mais de 1 byte; é assim que o Firestore conta). */
+  function bytes(texto) { return unescape(encodeURIComponent(texto)).length; }
+
+  /** Meta da lista sem o que o aparelho recalcula ao gravar (CL.saveCatalog): recent, counts, updated. */
+  function metaParaPublicar(meta) {
+    var o = {};
+    Object.keys(meta || {}).forEach(function (k) { if (k !== 'recent' && k !== 'counts' && k !== 'updated') o[k] = meta[k]; });
+    return o;
+  }
+
+  /** Catálogo -> lista de textos JSON, cada um com no máximo `limite` bytes. */
+  function fatiarCatalogo(data, limite) {
+    limite = limite || LIMITE_PEDACO;
+    var brutos = [];
+    // As categorias vão num pedaço só (são poucas).
+    brutos.push({ k: 'cats', i: data.cats || { movie: [], series: [], live: [] } });
+    ['movie', 'series', 'live'].forEach(function (k) {
+      var atual = [], tam = 0, folga = 120; // cabeçalho {"n":..,"t":..,"k":"series","i":[]}
+      (data[k] || []).forEach(function (item) {
+        var t = bytes(JSON.stringify(item)) + 1;
+        if (t + folga > limite) throw new Error('Um item da lista é grande demais para publicar: ' + (item.n || item.id));
+        if (tam + t + folga > limite && atual.length) { brutos.push({ k: k, i: atual }); atual = []; tam = 0; }
+        atual.push(item); tam += t;
+      });
+      if (atual.length) brutos.push({ k: k, i: atual });
+    });
+    return brutos.map(function (b, n) { return JSON.stringify({ n: n, t: brutos.length, k: b.k, i: b.i }); });
+  }
+
+  /** Pedaços (em qualquer ordem) + meta publicado -> catálogo pronto para CL.saveCatalog. */
+  function juntarCatalogo(meta, pedacos) {
+    var lidos = (pedacos || []).map(function (p) { return typeof p === 'string' ? JSON.parse(p) : p; });
+    var total = lidos.length ? lidos[0].t : 0, vistos = {};
+    lidos.forEach(function (p) { vistos[p.n] = true; });
+    for (var n = 0; n < total; n++) if (!vistos[n]) total = -1;
+    if (!lidos.length || total !== lidos.length) throw new Error('A lista publicada está incompleta. Tente de novo em alguns minutos.');
+    lidos.sort(function (a, b) { return a.n - b.n; });
+    var data = { meta: metaParaPublicar(meta), movie: [], series: [], live: [], cats: { movie: [], series: [], live: [] } };
+    lidos.forEach(function (p) {
+      if (p.k === 'cats') data.cats = p.i;
+      else Array.prototype.push.apply(data[p.k], p.i);
+    });
+    return data;
+  }
+
+  var K = {
+    yearOf: yearOf, cleanName: cleanName, rate: rate, normServer: normServer, normalizeXtream: normalizeXtream, parseM3U: parseM3U,
+    fatiarCatalogo: fatiarCatalogo, juntarCatalogo: juntarCatalogo, metaParaPublicar: metaParaPublicar, LIMITE_PEDACO: LIMITE_PEDACO // lista para todos (#97)
+  };
   if (typeof module !== 'undefined' && module.exports) module.exports = K; else root.CLCatalog = K;
 })(typeof window !== 'undefined' ? window : globalThis);

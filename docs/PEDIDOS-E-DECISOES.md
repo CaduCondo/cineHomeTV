@@ -132,6 +132,6 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 ## 09/dez/2026 — app instalável e painel do administrador (issues #10 e #95)
 - **App em todas as plataformas:** celular Android e iOS, Android TV e Firestick, "nem que seja o web embarcado num APK". Feito com Capacitor (`mobile/`): o mesmo APK roda em celular, Android TV e Firestick; iPhone precisa de Mac ou conta Apple Developer. Passo a passo em `docs/APP-INSTALAVEL.md`.
 - **Administração separada** (`/admin/`): ver, criar, liberar e bloquear usuários e relatórios "de tudo o que puder", sem nada fixo no código.
-- O Cadu quer que quem acessa já tenha tudo, com as listas gerenciadas por ele. Distribuir lista de provedor de terceiros a todos fica fora (posição da #89); com conteúdo próprio ou licenciado, o desenho entra. Pergunta feita ao Cadu em 09/dez (aguardando).
+- O Cadu quer que quem acessa já tenha tudo, com as listas gerenciadas por ele. **Decisão (09/dez):** a lista distribuída é de conteúdo **próprio ou licenciado**; então o administrador publica a lista para todos pelo painel (issue #97, regra 19).
 - Assinaturas: o Cadu ainda vai decidir como serão.
 - Perguntas abertas: Mac/conta Apple para o iPhone; publicar nas lojas ou só APK direto.

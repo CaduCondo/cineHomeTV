@@ -77,6 +77,16 @@ function App() {
     }).catch(function () { set({ ocupado: null, erro: R.MENSAGENS.semRede }); });
   }
 
+  /** Publica a lista deste aparelho para todos (#97). Mostra o andamento; erro aparece na tela, nunca some. */
+  function publicar() {
+    if (st.publicando) return;
+    set({ publicando: 'Preparando…', erro: '', aviso: '' });
+    CL.publicarParaTodos(function (t) { set({ publicando: t }); }).then(function (r) {
+      if (!r.ok) return set({ publicando: '', erro: r.erro });
+      set({ publicando: '', aviso: 'Lista publicada para todos: ' + r.counts.movie + ' filmes, ' + r.counts.series + ' séries, ' + r.counts.live + ' canais.' });
+    }).catch(function (e) { set({ publicando: '', erro: (e && e.message) || R.MENSAGENS.semRede }); });
+  }
+
   var topo = h('div', { className: 'topbar' },
     h('h1', { className: 'h-title' }, 'Administração'),
     h('div', { className: 'btns' },
@@ -92,10 +102,18 @@ function App() {
 
   var corpo = null;
   if (st.aba === 'lista') {
-    corpo = h('div', { style: { maxWidth: 640, display: 'flex', flexDirection: 'column', gap: 12, marginTop: 16 } },
-      h('p', { className: 'muted' }, 'A sua lista (do seu uso) fica guardada só neste aparelho. Aqui você importa ou atualiza a lista quando quiser.'),
+    var meta = CL.meta(), cont = (meta && meta.counts) || {};
+    var pub = CL.get('versaoPublicada');
+    corpo = h('div', { style: { maxWidth: 720, display: 'flex', flexDirection: 'column', gap: 12, marginTop: 16 } },
+      h('p', { className: 'muted' }, '1. Importe ou atualize a lista neste aparelho. 2. Aperte Publicar para todos: cada usuário recebe a lista ao entrar (e a cada 6 horas), sem configurar nada.'),
+      meta
+        ? h('div', { className: 'msg', id: 'lista-local' }, 'Lista neste aparelho: ' + (cont.movie || 0) + ' filmes, ' + (cont.series || 0) + ' séries, ' + (cont.live || 0) + ' canais' + (meta.updated ? ' · atualizada em ' + R.dataHoraBR(new Date(meta.updated)) : ''))
+        : h('div', { className: 'msg' }, 'Nenhuma lista neste aparelho ainda.'),
+      h('div', { className: 'muted', id: 'lista-publicada' }, pub ? 'Última publicação deste aparelho: ' + R.dataHoraBR(new Date(Number(pub))) : 'Esta lista ainda não foi publicada daqui.'),
+      st.publicando && h('div', { className: 'msg', role: 'status' }, st.publicando),
       h('div', { className: 'btns' },
-        h(C.ActionButton, { variant: 'primary', icon: 'refresh', onClick: function () { location.href = 'lista.html?trocar=1'; } }, 'Atualizar minha lista'),
+        h(C.ActionButton, { variant: 'primary', icon: 'related', onClick: publicar }, st.publicando ? 'Publicando…' : 'Publicar para todos'),
+        h(C.ActionButton, { icon: 'refresh', onClick: function () { location.href = 'lista.html?trocar=1'; } }, 'Atualizar minha lista'),
         h(C.ActionButton, { icon: 'settings', onClick: function () { location.href = 'contas.html'; } }, 'Conta e lista')));
   } else if (st.carregando && !st.dados) {
     corpo = h('p', { className: 'muted', style: { marginTop: 16 } }, 'Carregando…');

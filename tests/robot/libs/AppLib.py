@@ -210,6 +210,9 @@ class AppLib:
 
         def banco(route):
             url = route.request.url
+            if '/documents/catalogo/' in url:
+                # Lista publicada para todos (#97): neste Firebase falso nada foi publicado, como num banco novo.
+                return responder(route, 404, {'error': {'code': 404, 'status': 'NOT_FOUND'}})
             uid = url.split('/usuarios/')[1].split('/')[0]
             usuario, c = por_uid[uid]
             if url.endswith('/periodos'):
@@ -277,6 +280,17 @@ class AppLib:
         if self.page.locator('.adm-usuario').count():
             raise AssertionError('Dados de usuários apareceram para quem não é administrador.')
         self.evidencias.provar(f'Saiu de {nome}; agora em {self.pagina_atual()}; nenhum dado de usuário na tela')
+
+    # ---------- Lista publicada para todos (issue #97) ----------
+    def apagar_lista_do_aparelho(self):
+        """Simula outro aparelho: tira a lista e a versão deste navegador (a publicação simulada continua)."""
+        self.page.evaluate("() => CL.signOut().then(() => localStorage.removeItem('cl.versaoPublicada'))")
+
+    def lista_do_aparelho_tem_filmes(self, n):
+        qtd = self.page.evaluate("() => { const m = JSON.parse(localStorage.getItem('cl.meta') || 'null'); return m && m.counts ? m.counts.movie : -1; }")
+        if int(qtd) != int(n):
+            raise AssertionError(f'A lista deste aparelho tem {qtd} filmes; esperado {n}.')
+        self.evidencias.provar(f'Lista recebida neste aparelho: {qtd} filmes (cl.meta.counts.movie)')
 
     def usuario_sem_botao(self, usuario, texto):
         n = self._cartao_usuario(usuario).get_by_role('button', name=texto, exact=True).count()

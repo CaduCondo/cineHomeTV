@@ -55,3 +55,17 @@ Cenário: Buscar e filtrar usuários
     Quando escolho "Vencidos"
     Então o usuário "333333" aparece como "Vencido"
     E não vejo o texto "111111"
+
+Cenário: O administrador publica a lista e o cliente já entra com ela
+    [Tags]    sanity    lista
+    Dado que o administrador publicou a lista de teste para todos
+    E vejo o texto "300 filmes"
+    Quando abro outro aparelho sem lista
+    E entro com o usuário "111111" e a senha "222222"
+    Então estou na página "perfis.html"
+    E a lista deste aparelho tem 300 filmes
+
+Cenário: Sem lista publicada o cliente entra na demonstração
+    Dado que entrei como cliente
+    Então estou na página "perfis.html"
+    E vejo o texto "Novo perfil"

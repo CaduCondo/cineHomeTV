@@ -151,9 +151,14 @@ Perfil → **Configurações** abre cinco botões:
 - O usuário vê "aguardando confirmação do pagamento". O administrador vê um **relatório** com os pedidos e confere no banco; ao marcar **Confirmar pagamento**, só **aquele pedido** soma tempo à expiração (pagou 1 mês de dois pedidos: ganha 1 mês). As telas do plano novo valem quando ele começa.
 - Se o banco puder avisar sozinho, a confirmação passa a ser automática.
 
-## 19. Lista única do administrador — a fazer (issue #62, depende do banco #22)
-- Só o administrador importa e atualiza a lista. Usuário comum nunca vê a tela de importar e sempre enxerga a lista atual do administrador.
-- A lista (ou link e credencial) fica no servidor, nunca no repositório.
+## 19. Lista publicada pelo administrador para todos (issue #97)
+Decisão do Cadu (09/dez/2026): a lista distribuída é de **conteúdo próprio ou licenciado**.
+- Só o administrador importa e atualiza a lista (no aparelho dele) e aperta **Publicar para todos** no painel (`/admin/` > Minha lista).
+- O catálogo vai para o banco em pedaços de até ~700 KB (`catalogo/p-<versão>-<n>`) e só depois o `catalogo/atual` passa a apontar para a versão nova; os pedaços antigos são apagados. Quem baixar no meio pega a versão antiga inteira, nunca metade.
+- Cliente: ao entrar, baixa a lista publicada se a versão mudou (ou se o aparelho não tem lista); depois confere a cada 6 horas e, se mudou, recarrega a tela. Sem lista publicada: catálogo de demonstração.
+- Falhou o download ao entrar: a mensagem aparece na tela e o cliente segue com a lista que já tinha (ou a demonstração).
+- Para o vídeo tocar direto do provedor (sem proxy), o endereço/usuário da lista fica legível para quem está logado, como em qualquer player. Por isso só se publica lista própria ou licenciada.
+- A lista nunca vai para o repositório.
 
 ## 20. Preços (rascunho, aguardando confirmação do Cadu — issue #60)
 Preço por plano e número de telas. Mensal e a 1 tela dos demais planos foram dados pelo Cadu; o resto foi calculado pela mesma lógica (preço de 1 tela × telas − desconto por tela extra, desconto multiplicado pelos meses do plano, arredondado para terminar em ,90).
@@ -179,8 +184,7 @@ Endereço próprio: **/admin/** (leva para `app/admin.html`). Também abre pelo 
 - **Administrador nunca pode ser bloqueado** (nem por ele mesmo), para o dono não se trancar fora do sistema.
 - **Relatórios:** usuários, ativos, vencidos, bloqueados, vencem em 7 dias (só ativos), criados neste mês, entraram nos últimos 7 dias (todos, inclusive o administrador) e nunca entraram.
 - **Busca:** parte do número do usuário + filtro Todos/Ativos/Vencidos/Bloqueados.
-- **Minha lista:** a lista de uso do próprio administrador continua só no aparelho dele (atalho para importar/atualizar).
-- Não faz parte: distribuir uma lista de provedor de terceiros a todos os usuários (posição da issue #89).
+- **Minha lista:** importar/atualizar a lista e **Publicar para todos** (regra 19).
 
 ## 22. App instalável (issue #10)
 - Um APK serve para celular Android, Android TV e Fire TV/Firestick; o iPhone usa o mesmo projeto (`mobile/`).
