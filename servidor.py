@@ -35,6 +35,9 @@ def rewrite_m3u8(text, base):
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
+    # Continua em HTTP/1.0 (uma conexão por pedido) de propósito: com HTTP/1.1 (conexão reaproveitada) a prévia
+    # da TV ao Vivo passou a falhar com "conexão falhou" nos testes (medido em 09/dez/2026, issue #102).
+
     def __init__(self, *a, **k):
         super().__init__(*a, directory=ROOT, **k)
 
@@ -62,17 +65,45 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.reply(400, b"url invalida", "text/plain")
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
-            with urllib.request.urlopen(req, timeout=90) as r:
-                ctype = r.headers.get("Content-Type", "application/octet-stream")
-                data = r.read()
+            r = urllib.request.urlopen(req, timeout=90)
         except urllib.error.HTTPError as e:
             return self.reply(e.code, str(e).encode(), "text/plain")
         except Exception as e:
             return self.reply(502, str(e).encode(), "text/plain")
-        if url.split("?")[0].lower().endswith(".m3u8") or (b"#EXTM3U" in data[:20] and b"#EXT-X-" in data[:4000]):
-            data = rewrite_m3u8(data.decode("utf-8", "replace"), url).encode()
+        with r:
+            ctype = r.headers.get("Content-Type", "application/octet-stream")
+            tamanho = r.headers.get("Content-Length")
+            eh_lista = url.split("?")[0].lower().endswith(".m3u8") or "mpegurl" in ctype.lower()
+            if not eh_lista and tamanho and tamanho.isdigit():
+                return self.repassar(r, int(tamanho), ctype)
+            try:
+                data = r.read()
+            except Exception as e:
+                return self.reply(502, str(e).encode(), "text/plain")
+        if eh_lista or (b"#EXTM3U" in data[:20] and b"#EXT-X-" in data[:4000]):
+            data = rewrite_m3u8(data.decode("utf-8", "replace"), r.geturl()).encode()
             ctype = "application/vnd.apple.mpegurl"
         self.reply(200, data, ctype)
+
+    def repassar(self, r, tamanho, ctype):
+        """Pedaço de vídeo: manda para o navegador ENQUANTO baixa do provedor, em vez de esperar o
+        arquivo inteiro (antes cada pedaço só começava a chegar no fim do download e a TV ao vivo travava, #102)."""
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(tamanho))
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.end_headers()
+        try:
+            while True:
+                bloco = r.read(64 * 1024)
+                if not bloco:
+                    break
+                self.wfile.write(bloco)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        except Exception:
+            # o provedor cortou no meio: fecha a conexão para o navegador perceber e pedir de novo
+            self.close_connection = True
 
     def reply(self, code, body, ctype):
         self.send_response(code)
