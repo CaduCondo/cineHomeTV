@@ -145,7 +145,7 @@
           h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início'))),
       h('div', { className: 'list' + (KIND === 'live' ? ' list--previa' : '') },
         h('div', { className: 'list__side' },
-          // Busca. Na TV, o foco no campo abre o teclado na tela (issue #64); celular/tablet usam o teclado do aparelho.
+          // Busca. Na TV (controle remoto), o foco no campo abre o teclado na tela (issue #64); computador, celular e tablet usam o teclado do aparelho.
           h('div', {
             ref: buscaRef,
             // ↓ no campo com o teclado aberto vai para a 1ª tecla ("a"), não para a tecla que estiver mais perto do meio
@@ -155,7 +155,7 @@
               if (k) { ev.preventDefault(); ev.stopPropagation(); k.focus(); }
             },
             onFocus: function (ev) {
-              if (ev.target.tagName !== 'INPUT' || !window.CLRules.usaTecladoNaTela(regime)) return;
+              if (ev.target.tagName !== 'INPUT' || !CL.usaTecladoNaTela(regime)) return;
               if (semReabrir.current) { semReabrir.current = false; return; } // acabou de fechar: não reabre
               setTeclado(true);
             }

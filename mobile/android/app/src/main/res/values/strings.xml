@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">CineHomeTV</string>
+    <string name="title_activity_main">CineHomeTV</string>
+    <string name="package_name">app.cinehometv.player</string>
+    <string name="custom_url_scheme">app.cinehometv.player</string>
+</resources>

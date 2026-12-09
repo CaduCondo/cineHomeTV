@@ -145,6 +145,54 @@
     if (m.kind === 'xtream') return CL.importXtream(m.server, m.user, m.pass, progress).then(CL.saveCatalog);
     return Promise.reject(new Error('inválida: Listas de arquivo precisam ser importadas de novo.'));
   };
+  /* ---------- lista publicada para todos (issue #97) ----------
+   * O administrador publica a lista que está no aparelho dele; cada cliente baixa a versão publicada ao entrar e,
+   * depois, a cada 6 horas. O fatiamento/junção é de js/catalog.js; ler e gravar no banco é do CL.auth. */
+  var SEIS_HORAS = 6 * 3600 * 1000;
+
+  /** Administrador: publica a lista deste aparelho para todos. Resultado { ok, versao, counts } ou { ok:false, erro }. */
+  CL.publicarParaTodos = function (progress) {
+    var say = progress || function () {}, meta = CL.meta();
+    if (!meta) return Promise.resolve({ ok: false, erro: 'Importe a sua lista primeiro (botão Atualizar minha lista).' });
+    say('Preparando a lista…');
+    return Promise.all([CL.loadKind('movie'), CL.loadKind('series'), CL.loadKind('live'), CL.loadCats()]).then(function (d) {
+      var pedacos = K.fatiarCatalogo({ meta: meta, movie: d[0], series: d[1], live: d[2], cats: d[3] });
+      say('Enviando ' + pedacos.length + ' parte(s)…');
+      return CL.auth.publicarLista(K.metaParaPublicar(meta), pedacos).then(function (r) {
+        if (!r.ok) return { ok: false, erro: r.codigo === 'nao_autorizado' ? 'Só o administrador publica a lista.' : (r.erro || 'Não foi possível publicar. Tente de novo.') };
+        CL.set('versaoPublicada', r.versao);
+        return { ok: true, versao: r.versao, counts: { movie: d[0].length, series: d[1].length, live: d[2].length } };
+      });
+    });
+  };
+
+  /**
+   * Cliente: baixa a lista publicada quando a versão mudou (ou quando o aparelho não tem lista).
+   * Resultado { mudou:true|false }. Falha de rede ou lista pela metade: a promessa é rejeitada (quem chamou avisa).
+   */
+  CL.receberListaPublicada = function (progress) {
+    var say = progress || function () {};
+    return CL.auth.versaoPublicada().then(function (v) {
+      CL.set('ultimaConferenciaLista', Date.now());
+      if (!v.ok || !v.versao) return { mudou: false };
+      if (v.versao === CL.get('versaoPublicada') && CL.hasList()) return { mudou: false };
+      say('Baixando a lista…');
+      var partes = [], cadeia = Promise.resolve();
+      v.pedacos.forEach(function (id) { cadeia = cadeia.then(function () { return CL.auth.baixarPedaco(id).then(function (t) { partes.push(t); }); }); });
+      return cadeia.then(function () {
+        return CL.saveCatalog(K.juntarCatalogo(v.meta, partes));
+      }).then(function () { CL.set('versaoPublicada', v.versao); return { mudou: true }; });
+    });
+  };
+
+  /** Nas telas do cliente: confere a lista publicada no máximo a cada 6 h, em segundo plano. Mudou: recarrega a tela. */
+  CL.conferirListaPublicada = function () {
+    if (CL.isAdmin() || !CL.auth.versaoPublicada) return;
+    if (Date.now() - CL.get('ultimaConferenciaLista', 0) < SEIS_HORAS) return;
+    CL.receberListaPublicada().then(function (r) { if (r.mudou) location.reload(); })
+      .catch(function (e) { console.warn('Lista publicada: vou tentar de novo depois.', e && e.message); }); // sem rede: a lista atual continua
+  };
+
   CL.signOut = function () { CL.del('meta'); CL.del('detail'); return CL.idbClear(); };
 
   /* URL de reprodução */
@@ -251,13 +299,74 @@
   };
   CL.isAdmin = function () { var s = CL.auth.sessao(); return !!s && s.papel === 'admin'; };
   CL.usuario = function () { var s = CL.auth.sessao(); return s ? s.usuario : null; };
-  /** Mantém o aparelho "online" (batimento a cada 30 s). Se foi derrubado, volta ao login. */
+  /** Intervalo do batimento. Só em localhost os testes podem encurtar (localStorage cl.batimentoMs). */
+  CL.batimentoMs = function () {
+    var t = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? Number(LS.getItem('cl.batimentoMs')) : 0;
+    return t >= 200 ? t : 30000;
+  };
+
+  /**
+   * Mantém o aparelho "online" (batimento a cada 30 s). Se outro aparelho entrou e tomou a tela (plano com limite de telas),
+   * mostra o aviso com Login e Fechar. Se a conta foi bloqueada, volta ao login sem aviso.
+   */
   CL.startHeartbeat = function () {
     if (CL._hb) return;
     CL._hb = setInterval(function () {
-      if (!CL.auth.batimento()) { clearInterval(CL._hb); CL.auth.sair().then(function () { location.replace('entrar.html?derrubado=1'); }); }
-    }, 30000);
+      if (CL.auth.batimento()) return;
+      clearInterval(CL._hb); CL._hb = null;
+      var motivo = CL.auth.motivoDaQueda ? CL.auth.motivoDaQueda() : 'derrubado';
+      CL.auth.sair().then(function () {
+        if (motivo === 'invalida') location.replace('entrar.html');
+        else CL.mostrarAvisoDerrubado();
+      });
+    }, CL.batimentoMs());
   };
+
+  /** Fecha o aplicativo. No app instalado (Android) sai de verdade; no navegador tenta fechar a aba e, se não deixar, esvazia a página. */
+  CL.fecharApp = function () {
+    var cap = window.Capacitor, app = cap && cap.Plugins && cap.Plugins.App;
+    if (app && app.exitApp) return app.exitApp();
+    window.close();
+    setTimeout(function () { location.replace('about:blank'); }, 300); // o navegador não fecha aba que ele mesmo abriu: deixa em branco
+  };
+
+  /**
+   * Aviso de aparelho derrubado (pedido do Cadu, 09/dez/2026): texto exato em CLRules.MENSAGENS, botões Login e Fechar.
+   * Tapa a tela inteira e deixa o resto "inerte" (sem foco), para o controle remoto só andar entre os dois botões.
+   */
+  CL.mostrarAvisoDerrubado = function () {
+    if (document.getElementById('aviso-derrubado')) return;
+    var h = React.createElement, C = window.CinemaLivre, R = window.CLRules;
+    Array.prototype.forEach.call(document.body.children, function (el) { el.inert = true; });
+    var raiz = document.createElement('div');
+    raiz.id = 'aviso-derrubado';
+    document.body.appendChild(raiz);
+    ReactDOM.createRoot(raiz).render(h('div', { className: 'aviso-derrubado', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'aviso-derrubado-msg' },
+      h('div', { className: 'aviso-derrubado__caixa' },
+        h('p', { id: 'aviso-derrubado-msg', className: 'aviso-derrubado__msg' }, R.MENSAGENS.derrubado),
+        h('p', { className: 'aviso-derrubado__acao' }, R.MENSAGENS.derrubadoAcao),
+        h('div', { className: 'btns' },
+          h(C.ActionButton, { variant: 'primary', icon: 'user', onClick: function () { location.replace('entrar.html'); } }, 'Login'),
+          h(C.ActionButton, { icon: 'back', onClick: CL.fecharApp }, 'Fechar')))));
+    setTimeout(function () { var b = raiz.querySelector('button, [role="button"]'); if (b) b.focus(); }, 50);
+  };
+
+  /**
+   * Este aparelho usa controle remoto (TV, Firestick)? Só nele abre o teclado na tela.
+   * No computador (navegador ou app instalado) vale o teclado de verdade. Em localhost, ?teclado=tela ou ?teclado=normal
+   * força (fica lembrado) — os testes automáticos usam isso para simular a TV.
+   */
+  CL.controleRemoto = function () {
+    var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    var pedido = local ? CL.q('teclado') : null;
+    if (pedido === 'tela' || pedido === 'normal') LS.setItem('cl.teclado', pedido);
+    var forcado = local ? LS.getItem('cl.teclado') : null;
+    if (forcado === 'tela') return true;
+    if (forcado === 'normal') return false;
+    var mm = window.matchMedia ? function (q) { return window.matchMedia(q).matches; } : function () { return false; };
+    return window.CLRules.aparelhoComControleRemoto({ ua: navigator.userAgent, mouse: mm('(any-pointer: fine)'), toque: (navigator.maxTouchPoints || 0) > 0 });
+  };
+  CL.usaTecladoNaTela = function (regime) { return window.CLRules.usaTecladoNaTela(regime, { controleRemoto: CL.controleRemoto() }); };
   /** Preferências do usuário (ex.: atualizar automaticamente). */
   CL.prefGet = function (k, d) { return CL.get('u.' + (CL.usuario() || 'x') + '.pref.' + k, d); };
   CL.prefSet = function (k, v) { CL.set('u.' + (CL.usuario() || 'x') + '.pref.' + k, v); };
@@ -335,6 +444,7 @@
     if (needProfile && !CL.profile()) { location.replace('perfis.html'); return false; }
     CL.startHeartbeat();
     CL.autoAtualizar();
+    CL.conferirListaPublicada();
     return true;
   };
   /**

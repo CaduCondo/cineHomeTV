@@ -22,44 +22,53 @@ CL.loadKind('movie').then(function (m) {
 });
 
 function App() {
-  var s = React.useState({ list: CL.profiles(), mode: CL.q('novo') || !CL.profiles().length ? 'new' : 'pick', edit: null, name: '', color: 'brand', editing: false });
+  var s = React.useState({ list: CL.profiles(), mode: CL.q('novo') || !CL.profiles().length ? 'new' : 'pick', edit: null, name: '', color: 'brand', erro: '' });
   var st = s[0];
   function set(p) { s[1](Object.assign({}, st, p)); }
-  function refresh(p) { set(Object.assign({ list: CL.profiles() }, p)); }
-  function choose(p) { if (st.editing) return set({ mode: 'form', edit: p.id, name: p.name, color: p.color }); CL.setActive(p.id); location.href = 'home.html'; }
+  function refresh(p) { set(Object.assign({ list: CL.profiles(), erro: '' }, p)); }
+  function choose(p) { CL.setActive(p.id); location.href = 'home.html'; }
+  /* O lápis embaixo do perfil abre a MESMA tela de criar, já preenchida: só dá para mudar nome e cor. */
+  function editar(p) { set({ mode: 'form', edit: p.id, name: p.name, color: p.color, erro: '' }); }
   function save() {
-    var n = st.name.trim(); if (!n) return;
-    if (st.edit) CL.updateProfile(st.edit, n, st.color); else { var p = CL.addProfile(n, st.color); if (!st.editing) { CL.setActive(p.id); location.href = 'home.html'; return; } }
+    // Nome obrigatório e único na conta (regra em js/rules.js, a mesma para criar e editar)
+    var v = CLRules.validarNomeDePerfil(st.name, st.list, st.edit);
+    if (!v.ok) return set({ erro: v.erro });
+    if (st.edit) CL.updateProfile(st.edit, v.nome, st.color); else { var p = CL.addProfile(v.nome, st.color); CL.setActive(p.id); location.href = 'home.html'; return; }
     refresh({ mode: 'pick', edit: null, name: '', color: 'brand' });
   }
   function remove() { CL.removeProfile(st.edit); var l = CL.profiles(); refresh({ mode: l.length ? 'pick' : 'new', edit: null, name: '' }); }
 
   var meta = CL.meta() || {};
-  var head = h('div', null,
+  var head = h('div', { className: 'perfis-topo' },
     h('div', { className: 'brand-mark' }, 'CineHome', h('b', null, 'TV')),
     h('h1', { className: 'h-title', style: { marginTop: 24, fontSize: 28, lineHeight: '34px' } }, st.mode === 'new' ? 'Novo perfil' : st.mode === 'form' ? 'Editar perfil' : 'Quem está assistindo?'),
     meta.kind === 'demo' && h('div', { style: { marginTop: 8 } }, h('span', { className: 'badge-demo' }, 'Modo demonstração')));
 
   if (st.mode === 'new' || st.mode === 'form') {
-    return h('div', null, head,
-      h('div', { className: 'form', style: { marginTop: 24, width: 420 } },
-        h(C.Field, { label: 'Nome do perfil', value: st.name, onChange: function (v) { set({ name: v }); }, onKeyDown: function (e) { if (e.key === 'Enter') save(); }, autoFocus: true, placeholder: 'Ex.: Pai, Ana, Crianças' }),
+    return h('div', { className: 'perfis-centro' }, head,
+      h('div', { className: 'form perfis-form', style: { marginTop: 24 } },
+        h(C.Field, { label: 'Nome do perfil', value: st.name, onChange: function (v) { set({ name: v, erro: '' }); }, onKeyDown: function (e) { if (e.key === 'Enter') save(); }, autoFocus: true, placeholder: 'Ex.: Pai, Ana, Crianças', error: !!st.erro }),
+        st.erro && h('div', { className: 'msg err', role: 'alert' }, st.erro),
         h('div', null, h('div', { className: 'cl-field__label' }, 'Cor'),
           h('div', { className: 'swatches' }, COLORS.map(function (c) {
             return h('button', { key: c, type: 'button', 'aria-label': c, className: 'swatch cl-av-' + c + (st.color === c ? ' is-on' : ''), onClick: function () { set({ color: c }); } });
           }))),
         h('div', { className: 'btns' },
           h(C.ActionButton, { variant: 'primary', icon: 'check', onClick: save }, 'Salvar'),
-          (st.list.length > 0) && h(C.ActionButton, { icon: 'back', onClick: function () { set({ mode: 'pick', edit: null, name: '' }); } }, 'Cancelar'),
+          (st.list.length > 0) && h(C.ActionButton, { icon: 'back', onClick: function () { set({ mode: 'pick', edit: null, name: '', erro: '' }); } }, 'Cancelar'),
           st.mode === 'form' && h(C.ActionButton, { icon: 'logout', onClick: remove }, 'Excluir perfil')
         )));
   }
-  return h('div', null, head,
-    h('div', { className: 'profiles' },
-      st.list.map(function (p) { return h(C.ProfileItem, { key: p.id, name: p.name, color: p.color, active: CL.activeId() === p.id && !st.editing, onClick: function () { choose(p); } }); }),
-      h(C.ProfileItem, { variant: 'add', name: 'Novo perfil', onClick: function () { set({ mode: 'new', name: '', color: COLORS[st.list.length % 4] }); } }),
-      h('div', { style: { marginTop: 8 } }, h(C.ActionButton, { variant: st.editing ? 'primary' : 'secondary', onClick: function () { set({ editing: !st.editing }); } }, st.editing ? 'Concluir' : 'Editar perfis'))
-    ));
+  /* Perfis lado a lado, centralizados; o "Novo perfil" é o último, à direita; o lápis fica embaixo de cada perfil. */
+  return h('div', { className: 'perfis-centro' }, head,
+    h('div', { className: 'perfis-linha' },
+      st.list.map(function (p) {
+        return h('div', { key: p.id, className: 'perfil-col' },
+          h(C.ProfileItem, { name: p.name, color: p.color, active: CL.activeId() === p.id, onClick: function () { choose(p); } }),
+          h('button', { type: 'button', className: 'perfil-lapis', 'aria-label': 'Editar perfil ' + p.name, onClick: function () { editar(p); } }, h(C.Icon, { name: 'edit', size: 20 })));
+      }),
+      h('div', { className: 'perfil-col perfil-col--novo' },
+        h(C.ProfileItem, { variant: 'add', name: 'Novo perfil', onClick: function () { set({ mode: 'new', name: '', color: COLORS[st.list.length % 4], erro: '' }); } }))));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));
 CL.initNav();

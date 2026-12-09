@@ -130,7 +130,8 @@
       var u = db.usuarios[usuario];
       // calcula o hash mesmo quando o usuário não existe (tempo parecido, não vaza se existe)
       return hash((u ? u.sal : 'sx') + ':' + String(senha || '')).then(function (h) {
-        if (!u || h !== u.senhaHash) {
+        // Bloqueado pelo administrador (#95) cai na MESMA resposta de senha errada: não revela o bloqueio.
+        if (!u || h !== u.senhaHash || u.bloqueado) {
           chaves.forEach(function (k) { bloq.registrarFalha(k, agora); });
           salvarBloqueio();
           return { ok: false, codigo: 'credenciais' };
@@ -140,13 +141,16 @@
 
         var periodos = periodosComoDatas(u);
         var limite = R.telasPermitidas(periodos, u.papel, new Date(agora));
-        var lista = (db.aparelhos[usuario] || []).map(function (a) { return { id: a.id, ultimoSinal: a.fixo ? agora : a.ultimoSinal }; });
-        var d = R.podeEntrar(lista, aparelhoId, limite, agora);
-        if (!d.ok) return d.motivo === 'plano_vencido' ? { ok: false, codigo: 'plano_vencido' } : { ok: false, codigo: 'limite_telas', telas: d.telas };
+        var lista = (db.aparelhos[usuario] || []).map(function (a) { return { id: a.id, entrouEm: a.entrouEm || 0, derrubado: !!a.derrubado, ultimoSinal: a.fixo ? agora : a.ultimoSinal }; });
+        // O NOVO aparelho sempre entra; se passar do limite de telas, o mais antigo é derrubado (e vê o aviso no próximo batimento).
+        var d = R.decidirEntrada(lista, aparelhoId, limite, agora);
+        if (!d.ok) return { ok: false, codigo: 'plano_vencido' };
 
         var aps = (db.aparelhos[usuario] || []).filter(function (a) { return a.id !== aparelhoId; });
-        aps.push({ id: aparelhoId, ultimoSinal: agora });
+        aps.forEach(function (a) { if (d.derrubar.indexOf(a.id) >= 0) a.derrubado = true; });
+        aps.push({ id: aparelhoId, entrouEm: agora, ultimoSinal: agora });
         db.aparelhos[usuario] = aps;
+        u.ultimoAcesso = agora; // relatório "acessaram nos últimos 7 dias" (#95)
         self._salvarDb(db);
         self._gravar(CHAVE_SESSAO, { usuario: usuario, papel: u.papel, aparelhoId: aparelhoId, entrouEm: agora });
         return { ok: true, papel: u.papel };
@@ -178,12 +182,20 @@
     if (!s) return false;
     var db = this._ler(CHAVE_DB, null);
     if (!db) return false;
-    var aps = db.aparelhos[s.usuario] || [], achou = false;
-    for (var i = 0; i < aps.length; i++) if (aps[i].id === s.aparelhoId) { aps[i].ultimoSinal = this.agora(); achou = true; }
-    if (!achou) return false;
+    var aps = db.aparelhos[s.usuario] || [], achou = false, derrubado = false;
+    for (var i = 0; i < aps.length; i++) {
+      if (aps[i].id !== s.aparelhoId) continue;
+      achou = true; derrubado = !!aps[i].derrubado;
+      if (!derrubado) aps[i].ultimoSinal = this.agora();
+    }
+    this._queda = achou && derrubado ? 'derrubado' : null;
+    if (!achou || derrubado) return false;
     this._salvarDb(db);
     return true;
   };
+
+  /** Por que o batimento falhou: 'derrubado' (outro aparelho entrou e tomou a tela: mostra o aviso) ou null. */
+  ServicoAuth.prototype.motivoDaQueda = function () { return this._queda || null; };
 
   /** (Administrador/teste) tira um aparelho de online. */
   ServicoAuth.prototype.derrubarAparelho = function (usuario, aparelhoId) {
@@ -260,6 +272,73 @@
         return { ok: true, usuario: usuario, senha: senha, periodo: periodo };
       });
     });
+  };
+
+  /* ---------- painel do administrador (issue #95) ---------- */
+
+  /** Confere no "banco" de teste se quem está logado é administrador (nunca confia só na tela). */
+  ServicoAuth.prototype._admin = function (db) {
+    var s = this.sessao(), adm = s && db.usuarios[s.usuario];
+    return adm && adm.papel === 'admin' ? adm : null;
+  };
+
+  /** Mesmo formato do servidor (lib/adminUsuarios.js): { ok, usuarios, relatorio }. No teste, uid = usuário. */
+  ServicoAuth.prototype.adminListar = function () {
+    var self = this, agora = new Date(this.agora());
+    return this._db().then(function (db) {
+      if (!self._admin(db)) return { ok: false, codigo: 'nao_autorizado' };
+      var bases = [];
+      var usuarios = Object.keys(db.usuarios).sort().map(function (k) {
+        var u = db.usuarios[k], periodos = periodosComoDatas(u);
+        var base = { papel: u.papel, bloqueado: !!u.bloqueado, periodos: periodos, criadoEm: periodos.length ? periodos[0].inicio.getTime() : null, ultimoAcesso: u.ultimoAcesso || null };
+        bases.push(base);
+        var st = R.situacaoDoUsuario(base, agora), ativo = R.planoAtivo(periodos, agora), fim = R.fimDoAcesso(periodos);
+        return { uid: k, usuario: k, papel: u.papel, situacao: st.codigo, situacaoTexto: st.texto, plano: ativo ? ativo.plano : null, telas: ativo ? ativo.telas : null,
+          venceEm: fim ? fim.getTime() : null, venceEmDias: st.venceEmDias, criadoEm: base.criadoEm, ultimoAcesso: base.ultimoAcesso };
+      });
+      return { ok: true, usuarios: usuarios, relatorio: R.relatorioDeUsuarios(bases, agora) };
+    });
+  };
+
+  /** Bloqueia (true) ou libera (false). Bloquear também derruba os aparelhos conectados da conta. */
+  ServicoAuth.prototype.adminBloqueio = function (uid, bloquear) {
+    var self = this;
+    return this._db().then(function (db) {
+      if (!self._admin(db)) return { ok: false, codigo: 'nao_autorizado' };
+      var alvo = db.usuarios[uid];
+      var v = R.podeAlterarBloqueio({ uid: self.sessao().usuario }, alvo ? { uid: uid, papel: alvo.papel } : null);
+      if (!v.ok) return { ok: false, codigo: v.codigo };
+      alvo.bloqueado = !!bloquear;
+      if (bloquear) db.aparelhos[uid] = [];
+      self._salvarDb(db);
+      return { ok: true, uid: uid, bloqueado: !!bloquear };
+    });
+  };
+
+  /* ---------- lista publicada para todos (issue #97), modo de teste ---------- */
+  // Simula a coleção catalogo/ do banco no próprio navegador: o que o administrador publica, o cliente do mesmo
+  // navegador recebe. Mesmos métodos e respostas do login de verdade (js/auth-firebase.js).
+  var CHAVE_PUBLICADA = 'cl.mock.publicada', PREFIXO_PEDACO = 'cl.mock.pedaco.';
+
+  ServicoAuth.prototype.publicarLista = function (meta, pedacos) {
+    var self = this;
+    return this._db().then(function (db) {
+      if (!self._admin(db)) return { ok: false, codigo: 'nao_autorizado' };
+      var versao = String(self.agora()), antigo = self._ler(CHAVE_PUBLICADA, null);
+      var ids = pedacos.map(function (p, i) { var id = 'p-' + versao + '-' + i; self.storage.setItem(PREFIXO_PEDACO + id, p); return id; });
+      self._gravar(CHAVE_PUBLICADA, { versao: versao, meta: meta, pedacos: ids });
+      if (antigo) antigo.pedacos.forEach(function (id) { self.storage.removeItem(PREFIXO_PEDACO + id); });
+      return { ok: true, versao: versao };
+    });
+  };
+  ServicoAuth.prototype.versaoPublicada = function () {
+    if (!this.sessao()) return Promise.resolve({ ok: false, codigo: 'nao_autorizado' });
+    var p = this._ler(CHAVE_PUBLICADA, null);
+    return Promise.resolve(p ? { ok: true, versao: p.versao, meta: p.meta, pedacos: p.pedacos } : { ok: true, versao: null });
+  };
+  ServicoAuth.prototype.baixarPedaco = function (id) {
+    var t = this.storage.getItem(PREFIXO_PEDACO + id);
+    return t === null ? Promise.reject(new Error('A lista publicada está incompleta. Tente de novo em alguns minutos.')) : Promise.resolve(t);
   };
 
   /* ---------- esqueci minha senha ---------- */

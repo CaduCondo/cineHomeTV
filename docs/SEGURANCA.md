@@ -37,3 +37,13 @@ Meta: o sistema **não pode ser invadido**. Nenhum sistema é 100% invulnerável
 ## Quando acharem um problema
 
 Issue `tipo:bug` com `prioridade:p0` se expõe senha/dado de usuário; correção + teste que garante que **nunca mais volte**.
+
+
+## Lista publicada para todos (issue #97)
+- Gravar em `catalogo/` é só do administrador (regra do Firestore, testada em `tests/rules/firestore.test.js`); cliente só lê, e só logado.
+- Risco aceito e registrado: para tocar o vídeo direto do provedor, o endereço/usuário/senha da lista publicada ficam legíveis para qualquer usuário logado (dá para ver pelas ferramentas do navegador). Mitigação: só publicar lista própria ou licenciada (decisão do Cadu, 09/dez/2026); bloquear usuário no painel corta o acesso ao banco. Esconder de verdade exigiria proxy de vídeo, descartado na issue #2.
+
+
+## Telas ao mesmo tempo (aparelhos)
+- Quem registra e derruba aparelhos é só o servidor (`api/sessao.js`, `lib/aparelhos.js`); pelas regras do Firestore o aparelho não grava em `usuarios/{uid}/aparelhos`. O usuário vem do **token** de login, nunca do corpo do pedido, e o código do aparelho só aceita letras, números, `_` e `-` (até 64) para ninguém forjar caminho de banco.
+- O token é conferido com revogação (`verifyIdToken(token, true)`): conta bloqueada no painel perde o acesso a esta função na hora.

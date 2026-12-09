@@ -128,3 +128,17 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - O Cadu não quer criar segredo de e-mail (nos outros projetos o GitHub manda e-mail sozinho). O relatório passa a ser um comentário numa issue fixa de relatórios (uma para DEV, outra para PROD); o GitHub manda o e-mail. (Discussões exigiriam ligar uma opção do repositório, que o Claude não tem permissão de mudar.) Os segredos `EMAIL_*` deixam de existir.
 - **Evidência certa e relatório curto** (lição trazida de outro projeto do Cadu): a evidência é a foto do passo de validação, que prova o título do cenário (item conferido em destaque e a prova escrita na foto). O relatório completo vira lista de títulos → BDD → evidência no passo de conferência. O Cadu aprovou fazer isso antes de liberar a main.
 - **Fluxo:** o Claude altera, o Cadu testa no localhost, se estiver certo sobe para a **develop** (testa de novo no DEV) e só então vai para a **main** (produção na Vercel). Detalhe em `docs/FLUXO-DE-BRANCHES.md`.
+
+## 09/dez/2026 — app instalável e painel do administrador (issues #10 e #95)
+- **App em todas as plataformas:** celular Android e iOS, Android TV e Firestick, "nem que seja o web embarcado num APK". Feito com Capacitor (`mobile/`): o mesmo APK roda em celular, Android TV e Firestick; iPhone precisa de Mac ou conta Apple Developer. Passo a passo em `docs/APP-INSTALAVEL.md`.
+- **Administração separada** (`/admin/`): ver, criar, liberar e bloquear usuários e relatórios "de tudo o que puder", sem nada fixo no código.
+- O Cadu quer que quem acessa já tenha tudo, com as listas gerenciadas por ele. **Decisão (09/dez):** a lista distribuída é de conteúdo **próprio ou licenciado**; então o administrador publica a lista para todos pelo painel (issue #97, regra 19).
+- Assinaturas: o Cadu ainda vai decidir como serão.
+- Perguntas abertas: Mac/conta Apple para o iPhone; publicar nas lojas ou só APK direto.
+
+## 09/dez/2026 — ajustes pedidos depois de testar (PR #96)
+- **Admin:** não abriu em localhost:8080/admin/ porque a pasta dele ainda tinha a versão antiga (o código só está no PR).
+- **Telas ao mesmo tempo:** o novo aparelho derruba o mais antigo, com aviso e botões Login/Fechar (regra 23).
+- **Perfis:** centralizada, Novo perfil à direita, lápis embaixo de cada perfil (só nome e cor), nome único (regra 25).
+- **Teclado na tela:** não abrir no computador (regra 24).
+- **Fora desta tarefa (vai para a de TV ao Vivo):** programação (EPG) e agendamento, favoritar com clique longo, busca por coluna, prévia do canal, barra de opções no topo, canais repetidos por qualidade (SD/HD/FHD/4K) virarem um só com qualidade automática.

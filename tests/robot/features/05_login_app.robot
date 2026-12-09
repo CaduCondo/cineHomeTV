@@ -63,10 +63,10 @@ Cenário: Plano vencido avisa depois de acertar a senha
     Quando entro com o usuário "333333" e a senha "444444"
     Então vejo o texto "Seu plano venceu"
 
-Cenário: Tela do plano já em uso por outro aparelho
+Cenário: Tela do plano já em uso por outro aparelho: o novo entra
     Dado que estou na tela de entrar
     Quando entro com o usuário "555555" e a senha "666666"
-    Então vejo o texto "1 tela(s) ao mesmo tempo"
+    Então estou na página "perfis.html"
 
 Cenário: Esqueci minha senha responde igual para usuário que existe e que não existe
     Dado que estou na tela de entrar
@@ -81,3 +81,22 @@ Cenário: Cliente sai da conta e volta para entrar
     Quando abro a página "/contas.html"
     E toco em "Sair da conta"
     Então estou na página "entrar.html"
+
+Cenário: Plano de 1 tela: quem estava logado vê o aviso quando outro aparelho entra
+    [Tags]    sanity
+    Dado que entrei com o usuário "555555" e a senha "666666" conferindo a cada 0,3 segundo
+    Quando outro aparelho entra com o usuário "555555" e a senha "666666"
+    Então vejo o aviso de que fui deslogado
+    E o aviso tem os botões "Login" e "Fechar"
+
+Cenário: O aviso de deslogado leva ao login
+    Dado que entrei com o usuário "555555" e a senha "666666" conferindo a cada 0,3 segundo
+    Quando outro aparelho entra com o usuário "555555" e a senha "666666"
+    E toco no botão "Login" do aviso
+    Então estou na página "entrar.html"
+
+Cenário: Plano de 2 telas: o segundo aparelho não derruba o primeiro
+    Dado que entrei com o usuário "111111" e a senha "222222" conferindo a cada 0,3 segundo
+    Quando outro aparelho entra com o usuário "111111" e a senha "222222"
+    E espero 1 segundo
+    Então não vejo o aviso de que fui deslogado

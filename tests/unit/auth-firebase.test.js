@@ -30,6 +30,8 @@ function firebaseFalso(opcoes = {}) {
   const chamadas = [];
   const resposta = (status, corpo) => Promise.resolve({ ok: status < 400, status, json: () => Promise.resolve(corpo) });
   const porToken = {};
+  const banco = opcoes.banco || {};
+  const sessoes = [];
   async function fetch(url, init = {}) {
     chamadas.push({ url, init });
     if (opcoes.semRede) throw new TypeError('Failed to fetch');
@@ -50,6 +52,16 @@ function firebaseFalso(opcoes = {}) {
       return resposta(200, { id_token: 'tk2-' + uid, refresh_token: 'rf-' + uid, expires_in: '3600' });
     }
     const quem = porToken[((init.headers || {}).Authorization || '').replace('Bearer ', '')];
+    if (url.includes('firestore') && url.includes('/documents/catalogo/')) {
+      // Catálogo publicado (#97): logado lê; só administrador grava/apaga (como em firestore.rules).
+      const id = url.split('/documents/catalogo/')[1];
+      const metodo = init.method || 'GET';
+      if (!quem) return resposta(403, { error: { status: 'PERMISSION_DENIED' } });
+      if (metodo !== 'GET' && quem.papel !== 'admin') return resposta(403, { error: { status: 'PERMISSION_DENIED' } });
+      if (metodo === 'PATCH') { banco[id] = JSON.parse(init.body).fields; return resposta(200, { name: id }); }
+      if (metodo === 'DELETE') { delete banco[id]; return resposta(200, {}); }
+      return banco[id] ? resposta(200, { fields: banco[id] }) : resposta(404, { error: { status: 'NOT_FOUND' } });
+    }
     if (url.includes('firestore')) {
       if (!quem) return resposta(403, { error: { status: 'PERMISSION_DENIED' } });
       if (/\/usuarios\/[^/]+\/periodos$/.test(url)) return resposta(200, { documents: quem.periodos.map(docPeriodo) });
@@ -66,9 +78,25 @@ function firebaseFalso(opcoes = {}) {
       if (d.usuario === '11999998888') return resposta(409, { ok: false, codigo: 'usuario_existente', erro: 'Esse usuário já existe.' });
       return resposta(200, { ok: true, usuario: d.modo === 'manual' ? d.usuario : '654321', senha: '987654', periodo: { plano: d.plano, telas: d.telas, inicio: iso(AGORA), fim: iso(AGORA + 30 * DIA) } });
     }
+    if (url.endsWith('/api/sessao')) {
+      if (opcoes.semApiSessao) return resposta(404, {});
+      if (!quem) return resposta(401, { ok: false, codigo: 'nao_autorizado' });
+      const d = JSON.parse(init.body);
+      sessoes.push(d);
+      if (d.acao === 'batimento' && opcoes.derrubado) return resposta(200, { ok: false, codigo: 'derrubado' });
+      return resposta(200, { ok: true });
+    }
+    if (url.endsWith('/api/admin')) {
+      if (!quem) return resposta(401, { ok: false, codigo: 'nao_autorizado' });
+      if (quem.papel !== 'admin') return resposta(403, { ok: false, codigo: 'nao_autorizado' });
+      const d = JSON.parse(init.body);
+      if (d.acao === 'listar') return resposta(200, { ok: true, usuarios: [{ uid: 'u1', usuario: '111111', situacao: 'ativo' }], relatorio: { total: 1 } });
+      if (d.uid === 'u-admin') return resposta(400, { ok: false, codigo: 'nao_bloqueia_admin', erro: 'O administrador não pode ser bloqueado.' });
+      return resposta(200, { ok: true, uid: d.uid, bloqueado: d.acao === 'bloquear' });
+    }
     return resposta(404, {});
   }
-  return { fetch, chamadas };
+  return { fetch, chamadas, banco, sessoes };
 }
 
 function criar(opcoes = {}) {
@@ -220,4 +248,142 @@ test('Esqueci minha senha responde sempre igual', async () => {
   const a = await s.pedirRecuperacao('111111');
   const b = await s.pedirRecuperacao('999999');
   assert.deepEqual(a, b);
+});
+
+/* ---------- painel do administrador (#95) ---------- */
+
+test('Dado o administrador logado, quando o painel lista usuários, então chama /api/admin com o token dele', async () => {
+  const { s, fb } = criar();
+  const adm = Object.keys(contasPadrao()).find((k) => contasPadrao()[k].papel === 'admin');
+  await s.entrar(adm, contasPadrao()[adm].senha, 'ap');
+  const r = await s.adminListar();
+  assert.equal(r.ok, true); assert.equal(r.usuarios[0].usuario, '111111'); assert.equal(r.relatorio.total, 1);
+  const ch = fb.chamadas.find((c) => c.url.endsWith('/api/admin'));
+  assert.match(ch.init.headers.Authorization, /^Bearer /);
+});
+
+test('Dado o administrador, quando bloqueia e libera, então manda a ação certa e devolve o novo estado', async () => {
+  const { s, fb } = criar();
+  const adm = Object.keys(contasPadrao()).find((k) => contasPadrao()[k].papel === 'admin');
+  await s.entrar(adm, contasPadrao()[adm].senha, 'ap');
+  assert.deepEqual(await s.adminBloqueio('u1', true), { ok: true, uid: 'u1', bloqueado: true });
+  assert.deepEqual(await s.adminBloqueio('u1', false), { ok: true, uid: 'u1', bloqueado: false });
+  const acoes = fb.chamadas.filter((c) => c.url.endsWith('/api/admin')).map((c) => JSON.parse(c.init.body).acao);
+  assert.deepEqual(acoes, ['bloquear', 'liberar']);
+  const recusa = await s.adminBloqueio('u-admin', true);
+  assert.equal(recusa.ok, false); assert.equal(recusa.codigo, 'nao_bloqueia_admin');
+});
+
+test('Dado um cliente comum, quando tenta usar o painel, então recebe "nao_autorizado"', async () => {
+  const { s } = criar();
+  const cli = Object.keys(contasPadrao()).find((k) => contasPadrao()[k].papel === 'cliente');
+  await s.entrar(cli, contasPadrao()[cli].senha, 'ap');
+  assert.equal((await s.adminListar()).codigo, 'nao_autorizado');
+});
+
+test('Dado sem rede, quando o painel lista, então a tela recebe "sem_rede" (nada engolido)', async () => {
+  const { s } = criar({ semRede: true });
+  s._gravar('cl.sessao', { usuario: '1', papel: 'admin' });
+  s._gravar('cl.fb.token', { idToken: 'x', refreshToken: 'y', expiraEm: AGORA + 3600000 });
+  assert.equal((await s.adminListar()).codigo, 'sem_rede');
+});
+
+/* ---------- lista publicada para todos (#97) ---------- */
+
+async function entrarComo(papel, opcoes = {}) {
+  const x = criar(opcoes);
+  const contas = contasPadrao();
+  const u = Object.keys(contas).find((k) => contas[k].papel === papel);
+  await x.s.entrar(u, contas[u].senha, 'ap');
+  return x;
+}
+
+test('Dado o administrador, quando publica a lista, então grava os pedaços, depois o "atual", e apaga a versão antiga', async () => {
+  const banco = {};
+  const { s, fb, relogio } = await entrarComo('admin', { banco });
+  const r1 = await s.publicarLista({ kind: 'xtream' }, ['{"n":0}', '{"n":1}']);
+  assert.equal(r1.ok, true);
+  const ids1 = JSON.parse(banco.atual.pedacos.stringValue);
+  assert.equal(ids1.length, 2);
+  // a ordem importa: o "atual" só muda depois que todos os pedaços novos existem
+  const gravacoes = fb.chamadas.filter((c) => c.init.method === 'PATCH').map((c) => c.url.split('/catalogo/')[1]);
+  assert.equal(gravacoes[gravacoes.length - 1], 'atual');
+  relogio.agora += 1000;
+  await s.publicarLista({ kind: 'xtream' }, ['{"n":0}']);
+  ids1.forEach((id) => assert.equal(banco[id], undefined, 'pedaço antigo deveria ter sido apagado'));
+});
+
+test('Dado uma lista publicada, quando o cliente confere, então recebe versão, meta e baixa os pedaços', async () => {
+  const banco = {};
+  const adm = await entrarComo('admin', { banco });
+  await adm.s.publicarLista({ kind: 'xtream', server: 'http://srv' }, ['{"n":0,"t":1}']);
+  const { s } = await entrarComo('cliente', { banco });
+  const v = await s.versaoPublicada();
+  assert.equal(v.ok, true); assert.equal(v.meta.server, 'http://srv'); assert.ok(v.versao);
+  assert.equal(await s.baixarPedaco(v.pedacos[0]), '{"n":0,"t":1}');
+});
+
+test('Dado nenhuma lista publicada, quando o cliente confere, então a versão é vazia (segue a demonstração)', async () => {
+  const { s } = await entrarComo('cliente');
+  assert.deepEqual(await s.versaoPublicada(), { ok: true, versao: null });
+});
+
+test('Dado um cliente, quando tenta publicar, então o banco recusa e nada muda', async () => {
+  const banco = {};
+  const { s } = await entrarComo('cliente', { banco });
+  const r = await s.publicarLista({ kind: 'xtream' }, ['{}']);
+  assert.equal(r.ok, false); assert.equal(r.codigo, 'nao_autorizado');
+  assert.deepEqual(banco, {});
+});
+
+/* ---------- telas ao mesmo tempo (aparelhos conectados) ---------- */
+
+const esperar = () => new Promise((r) => setImmediate(r));
+
+test('Dado o login, quando entra, então avisa o servidor com o código do aparelho (quem decide quem cai é o servidor)', async () => {
+  const { s, fb } = await entrarComo('cliente');
+  assert.deepEqual(fb.sessoes.map((x) => [x.acao, x.aparelhoId]), [['entrar', 'ap']]);
+  assert.equal(s.batimento(), true);
+});
+
+test('Dado o servidor de sessão fora do ar (ex.: localhost), quando entra, então o login funciona do mesmo jeito', async () => {
+  const { s } = await entrarComo('cliente', { semApiSessao: true });
+  assert.ok(s.sessao());
+  assert.equal(s.batimento(), true);
+  await esperar();
+  assert.equal(s.batimento(), true);
+});
+
+test('Dado outro aparelho que entrou, quando dou batimento, então o servidor diz "derrubado" e o próximo batimento devolve false', async () => {
+  const { s, fb } = await entrarComo('cliente', { derrubado: true });
+  assert.equal(s.batimento(), true, 'o aviso chega de forma assíncrona');
+  await esperar(); await esperar();
+  assert.equal(s.batimento(), false);
+  assert.equal(s.motivoDaQueda(), 'derrubado');
+  assert.ok(fb.sessoes.some((x) => x.acao === 'batimento'));
+});
+
+test('Dado o aparelho derrubado que entra de novo, quando entra, então some o motivo da queda e volta a funcionar', async () => {
+  const { s } = await entrarComo('cliente', { derrubado: true });
+  s.batimento(); await esperar(); await esperar();
+  assert.equal(s.batimento(), false);
+  await s.sair();
+  const contas = contasPadrao(); const u = Object.keys(contas).find((k) => contas[k].papel === 'cliente');
+  await s.entrar(u, contas[u].senha, 'ap');
+  assert.equal(s.motivoDaQueda(), null);
+});
+
+test('Dado quem sai, quando sai, então a vaga é liberada no servidor', async () => {
+  const { s, fb } = await entrarComo('cliente');
+  await s.sair();
+  assert.deepEqual(fb.sessoes.map((x) => x.acao), ['entrar', 'sair']);
+  assert.equal(s.sessao(), null);
+});
+
+test('Dado a conta bloqueada pelo painel, quando o batimento volta 401, então o app sai sem mostrar o aviso de "sangue suga"', async () => {
+  const { s, mem } = await entrarComo('cliente');
+  mem['cl.fb.token'] = JSON.stringify({ idToken: 'token-revogado', refreshToken: 'rf', expiraEm: AGORA + 3600000 });
+  s.batimento(); await esperar(); await esperar();
+  assert.equal(s.batimento(), false);
+  assert.equal(s.motivoDaQueda(), 'invalida');
 });

@@ -163,7 +163,10 @@
 
         self._gravar(CHAVE_TOKEN, { idToken: tk.idToken, refreshToken: tk.refreshToken, expiraEm: agora + Number(tk.expiresIn) * 1000 });
         self._gravar(CHAVE_SESSAO, { usuario: usuario, uid: uid, papel: u.papel, aparelhoId: aparelhoId, entrouEm: agora, periodos: periodos });
-        return { ok: true, papel: u.papel };
+        self._queda = null;
+        // Telas ao mesmo tempo: o servidor registra este aparelho e derruba o mais antigo se passou do limite.
+        // Se o servidor não responder (ex.: computador local, sem funções da Vercel) o login segue sem o controle.
+        return self._avisarSessao('entrar', aparelhoId, tk.idToken).then(function () { return { ok: true, papel: u.papel }; });
       });
     });
   };
@@ -171,16 +174,55 @@
   /** Sessão atual ({usuario, uid, papel, aparelhoId, periodos}) ou null. Síncrono: as telas usam no carregamento. */
   ServicoAuthFirebase.prototype.sessao = function () { return this._ler(CHAVE_SESSAO); };
 
-  /** Sai: apaga sessão e token do aparelho. */
+  /** Sai: libera a vaga no servidor (se ele responder) e apaga sessão e token do aparelho. */
   ServicoAuthFirebase.prototype.sair = function () {
-    this.storage.removeItem(CHAVE_SESSAO);
-    this.storage.removeItem(CHAVE_TOKEN);
-    return Promise.resolve();
+    var self = this, sessao = this.sessao();
+    var liberar = sessao ? this._token().then(function (t) { return t ? self._avisarSessao('sair', sessao.aparelhoId, t) : null; }).catch(function () { return null; }) : Promise.resolve();
+    return liberar.then(function () {
+      self.storage.removeItem(CHAVE_SESSAO);
+      self.storage.removeItem(CHAVE_TOKEN);
+    });
   };
 
-  /** Batimento: por enquanto só confere se há sessão. O controle de telas no servidor é a issue #20. */
-  ServicoAuthFirebase.prototype.batimento = function () { return !!this.sessao(); };
-  ServicoAuthFirebase.prototype.derrubarAparelho = function () { /* issue #20: feito pelo servidor */ };
+  /* ---------- telas ao mesmo tempo (função /api/sessao) ---------- */
+
+  /**
+   * Fala com /api/sessao. Resposta { ok, codigo } ou null quando o servidor não responde (sem rede, sem funções).
+   * Nunca rejeita: quem chama decide o que fazer com null (login segue; batimento tenta de novo).
+   */
+  ServicoAuthFirebase.prototype._avisarSessao = function (acao, aparelhoId, idToken) {
+    return this._post(this.apiBase + '/api/sessao', { acao: acao, aparelhoId: aparelhoId }, { Authorization: 'Bearer ' + idToken })
+      .then(function (r) {
+        if (r.status === 401) return { ok: false, codigo: 'nao_autorizado' };
+        return r.corpo && typeof r.corpo.ok === 'boolean' ? r.corpo : null;
+      })
+      .catch(function () { return null; });
+  };
+
+  /**
+   * Batimento: o app chama a cada ~30 s. Devolve na hora o que já se sabe; o servidor é consultado em segundo plano.
+   * Se outro aparelho entrou e tomou a tela, o servidor responde "derrubado" e o PRÓXIMO batimento devolve false
+   * (o app então mostra o aviso). Servidor fora do ar: continua true (não derruba ninguém por falha de rede).
+   */
+  ServicoAuthFirebase.prototype.batimento = function () {
+    var s = this.sessao(), self = this;
+    if (!s || this._queda) return false;
+    if (!this._pingando) {
+      this._pingando = true;
+      this._token().then(function (idToken) {
+        if (!idToken) return null;
+        return self._avisarSessao('batimento', s.aparelhoId, idToken);
+      }).then(function (r) {
+        if (r && r.codigo === 'derrubado') self._queda = 'derrubado';
+        else if (r && r.codigo === 'nao_autorizado') self._queda = 'invalida'; // conta bloqueada ou sessão vencida: sai sem o aviso
+      }).catch(function () { /* sem rede: tenta de novo no próximo batimento */ })
+        .then(function () { self._pingando = false; });
+    }
+    return true;
+  };
+  /** Por que o batimento falhou: 'derrubado' (outro aparelho tomou a tela: mostra o aviso), 'invalida' (conta bloqueada) ou null. */
+  ServicoAuthFirebase.prototype.motivoDaQueda = function () { return this._queda || null; };
+  ServicoAuthFirebase.prototype.derrubarAparelho = function () { /* feito pelo servidor (lib/aparelhos.js) */ };
 
   /* ---------- planos (lidos no login) ---------- */
 
@@ -219,6 +261,93 @@
       });
     }).catch(function () {
       return { ok: false, codigo: 'sem_rede', erro: R.MENSAGENS.semRede };
+    });
+  };
+
+  /* ---------- painel do administrador (issue #95): função /api/admin ---------- */
+
+  /** Chama /api/admin com o token de quem está logado. O SERVIDOR confere se é administrador. */
+  ServicoAuthFirebase.prototype._admin = function (corpo) {
+    var self = this;
+    if (!this.sessao()) return Promise.resolve({ ok: false, codigo: 'nao_autorizado' });
+    return this._token().then(function (idToken) {
+      if (!idToken) return { ok: false, codigo: 'nao_autorizado' };
+      return self._post(self.apiBase + '/api/admin', corpo, { Authorization: 'Bearer ' + idToken }).then(function (r) {
+        if (!r.corpo) return { ok: false, codigo: 'servidor_indisponivel', erro: 'O painel funciona no site publicado (Vercel).' };
+        if (!r.ok || !r.corpo.ok) return { ok: false, codigo: r.corpo.codigo || 'erro_interno', erro: r.corpo.erro };
+        return r.corpo;
+      });
+    }).catch(function () {
+      return { ok: false, codigo: 'sem_rede', erro: R.MENSAGENS.semRede };
+    });
+  };
+  /** { ok, usuarios, relatorio } */
+  ServicoAuthFirebase.prototype.adminListar = function () { return this._admin({ acao: 'listar' }); };
+  /** Bloqueia (true) ou libera (false). { ok, uid, bloqueado } */
+  ServicoAuthFirebase.prototype.adminBloqueio = function (uid, bloquear) {
+    return this._admin({ acao: bloquear ? 'bloquear' : 'liberar', uid: uid });
+  };
+
+  /* ---------- lista publicada para todos (issue #97): coleção catalogo/ do Firestore ---------- */
+  // Regras (firestore.rules): todo logado lê; só o administrador grava e apaga. O banco é quem barra o cliente.
+
+  ServicoAuthFirebase.prototype._urlCatalogo = function (id) {
+    return this.urls.firestore + '/v1/projects/' + this.config.projectId + '/databases/(default)/documents/catalogo/' + id;
+  };
+  /** Grava (PATCH) ou apaga (DELETE) um documento de catalogo/. Recusado pelo banco -> erro com codigo. */
+  ServicoAuthFirebase.prototype._escreverCatalogo = function (metodo, id, campos, idToken) {
+    var corpo = campos ? JSON.stringify({ fields: campos }) : undefined;
+    return this.fetch(this._urlCatalogo(id), { method: metodo, headers: { Authorization: 'Bearer ' + idToken, 'Content-Type': 'application/json' }, body: corpo })
+      .then(function (r) {
+        if (r.ok || (metodo === 'DELETE' && r.status === 404)) return true;
+        var e = new Error('catalogo ' + r.status); e.codigo = r.status === 403 || r.status === 401 ? 'nao_autorizado' : 'erro_interno'; throw e;
+      });
+  };
+
+  /**
+   * Publica a lista: grava os pedaços novos, DEPOIS troca o catalogo/atual (quem baixar no meio pega a versão antiga
+   * inteira, nunca metade), e por fim apaga os pedaços da versão anterior. Resultado: { ok, versao } ou { ok:false, codigo }.
+   */
+  ServicoAuthFirebase.prototype.publicarLista = function (meta, pedacos) {
+    var self = this, versao = String(this.agora());
+    var ids = pedacos.map(function (_, i) { return 'p-' + versao + '-' + i; });
+    return this._token().then(function (idToken) {
+      if (!idToken) return { ok: false, codigo: 'nao_autorizado' };
+      return self._lerDoc('catalogo/atual', idToken).then(function (antigo) {
+        var idsAntigos = antigo ? JSON.parse(valor(antigo.fields.pedacos) || '[]') : [];
+        // Um pedaço por vez: cada um tem até ~700 KB e a TV/celular pode ter internet fraca.
+        var cadeia = Promise.resolve();
+        ids.forEach(function (id, i) { cadeia = cadeia.then(function () { return self._escreverCatalogo('PATCH', id, { json: { stringValue: pedacos[i] } }, idToken); }); });
+        return cadeia.then(function () {
+          return self._escreverCatalogo('PATCH', 'atual', { versao: { stringValue: versao }, meta: { stringValue: JSON.stringify(meta) }, pedacos: { stringValue: JSON.stringify(ids) } }, idToken);
+        }).then(function () {
+          return Promise.all(idsAntigos.map(function (id) { return self._escreverCatalogo('DELETE', id, null, idToken); }));
+        }).then(function () { return { ok: true, versao: versao }; });
+      });
+    }).catch(function (e) {
+      return { ok: false, codigo: (e && e.codigo) || 'sem_rede', erro: e && e.codigo ? undefined : R.MENSAGENS.semRede };
+    });
+  };
+
+  /** Versão publicada: { ok, versao, meta, pedacos } ou { ok, versao:null } quando não há. */
+  ServicoAuthFirebase.prototype.versaoPublicada = function () {
+    var self = this;
+    return this._token().then(function (idToken) {
+      if (!idToken) return { ok: false, codigo: 'nao_autorizado' };
+      return self._lerDoc('catalogo/atual', idToken).then(function (d) {
+        if (!d) return { ok: true, versao: null };
+        var c = campos(d);
+        return { ok: true, versao: c.versao, meta: JSON.parse(c.meta || '{}'), pedacos: JSON.parse(c.pedacos || '[]') };
+      });
+    });
+  };
+
+  /** Texto JSON de um pedaço. Sem o pedaço (apagado no meio da troca): erro, quem chamou tenta de novo depois. */
+  ServicoAuthFirebase.prototype.baixarPedaco = function (id) {
+    var self = this;
+    return this._token().then(function (idToken) { return self._lerDoc('catalogo/' + id, idToken); }).then(function (d) {
+      if (!d) throw new Error('A lista publicada está incompleta. Tente de novo em alguns minutos.');
+      return campos(d).json;
     });
   };
 

@@ -69,7 +69,7 @@ Cenário novo: exatamente uma camada (`smoke` ou regressão) e a tag da tela. Vi
 | `sanity` | caminho principal de uma área (primeiro portão, se a área mudou) |
 | `producao` | roda também contra o site publicado (só leitura) |
 | (nenhuma das acima) | **regressão** |
-| `configuracoes`, `listagem`, `tvaovivo`, `responsivo`, `player`, `lista`, `login`, `firebase`, `usuarios`, `perfis`, `home`, `plano`, `catalogo`, `demonstracao` | uma por assunto/tela. Ex.: `python -m robot --include catalogo tests/robot/features` |
+| `configuracoes`, `listagem`, `tvaovivo`, `responsivo`, `player`, `lista`, `login`, `firebase`, `usuarios`, `admin`, `perfis`, `home`, `plano`, `catalogo`, `demonstracao` | uma por assunto/tela. Ex.: `python -m robot --include catalogo tests/robot/features` |
 
 ## Evidência
 

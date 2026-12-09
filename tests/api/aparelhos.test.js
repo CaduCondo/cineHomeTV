@@ -1,0 +1,83 @@
+/**
+ * Telas ao mesmo tempo no servidor, contra os emuladores do Firebase. Comando: npm run test:api
+ */
+const { test, before, beforeEach, after } = require('node:test');
+const assert = require('node:assert/strict');
+const admin = require('firebase-admin');
+const { entrar, batimento, sair } = require('../../lib/aparelhos');
+
+let db;
+const DIA = 86400000, T0 = Date.parse('2026-12-09T12:00:00Z');
+before(() => { if (!admin.apps.length) admin.initializeApp({ projectId: 'cinehometv-teste' }); db = admin.firestore(); });
+after(async () => { await Promise.all(admin.apps.map((a) => a.delete())); });
+async function limpar() {
+  const docs = await db.collection('usuarios').listDocuments();
+  await Promise.all(docs.map((d) => db.recursiveDelete(d)));
+}
+async function conta(uid, papel, telas) {
+  await db.doc('usuarios/' + uid).set({ usuario: uid, papel });
+  if (telas) await db.doc('usuarios/' + uid + '/periodos/p').set({ plano: 'mensal', telas, inicio: T0 - DIA, fim: T0 + 30 * DIA });
+}
+beforeEach(async () => { await limpar(); await conta('um', 'cliente', 1); await conta('dois', 'cliente', 2); await conta('adm', 'admin'); await conta('vencido', 'cliente'); });
+
+test('Dado plano de 1 tela, quando um segundo aparelho entra, então o primeiro é derrubado e o segundo segue', async () => {
+  await entrar({ db, uid: 'um', aparelhoId: 'tv', agora: T0 });
+  assert.deepEqual(await batimento({ db, uid: 'um', aparelhoId: 'tv', agora: T0 + 1000 }), { ok: true });
+  const r = await entrar({ db, uid: 'um', aparelhoId: 'celular', agora: T0 + 2000 });
+  assert.deepEqual(r.derrubados, ['tv']);
+  assert.deepEqual(await batimento({ db, uid: 'um', aparelhoId: 'tv', agora: T0 + 3000 }), { ok: false, codigo: 'derrubado' });
+  assert.deepEqual(await batimento({ db, uid: 'um', aparelhoId: 'celular', agora: T0 + 3000 }), { ok: true });
+});
+
+test('Dado plano de 2 telas, quando entram 3 aparelhos, então cai só o mais antigo', async () => {
+  await entrar({ db, uid: 'dois', aparelhoId: 'a', agora: T0 });
+  await entrar({ db, uid: 'dois', aparelhoId: 'b', agora: T0 + 1000 });
+  const r = await entrar({ db, uid: 'dois', aparelhoId: 'c', agora: T0 + 2000 });
+  assert.deepEqual(r.derrubados, ['a']);
+  assert.equal((await batimento({ db, uid: 'dois', aparelhoId: 'b', agora: T0 + 3000 })).ok, true);
+});
+
+test('Dado um aparelho derrubado, quando ele entra de novo, então volta e derruba o outro', async () => {
+  await entrar({ db, uid: 'um', aparelhoId: 'tv', agora: T0 });
+  await entrar({ db, uid: 'um', aparelhoId: 'celular', agora: T0 + 1000 });
+  const r = await entrar({ db, uid: 'um', aparelhoId: 'tv', agora: T0 + 2000 });
+  assert.deepEqual(r.derrubados, ['celular']);
+  assert.equal((await batimento({ db, uid: 'um', aparelhoId: 'tv', agora: T0 + 3000 })).ok, true);
+});
+
+test('Dado o administrador, quando entra em vários aparelhos, então ninguém é derrubado', async () => {
+  for (const id of ['a', 'b', 'c']) assert.deepEqual((await entrar({ db, uid: 'adm', aparelhoId: id, agora: T0 })).derrubados, []);
+});
+
+test('Dado plano vencido, quando tenta registrar, então é recusado', async () => {
+  await assert.rejects(entrar({ db, uid: 'vencido', aparelhoId: 'a', agora: T0 }), { codigo: 'plano_vencido' });
+});
+
+test('Dado o batimento, quando passa menos de 1 minuto, então não grava no banco (poupa a cota do Firestore)', async () => {
+  await entrar({ db, uid: 'um', aparelhoId: 'tv', agora: T0 });
+  await batimento({ db, uid: 'um', aparelhoId: 'tv', agora: T0 + 30000 });
+  assert.equal((await db.doc('usuarios/um/aparelhos/tv').get()).data().ultimoSinal, T0);
+  await batimento({ db, uid: 'um', aparelhoId: 'tv', agora: T0 + 61000 });
+  assert.equal((await db.doc('usuarios/um/aparelhos/tv').get()).data().ultimoSinal, T0 + 61000);
+});
+
+test('Dado um aparelho que sai, quando sai, então a vaga é liberada e ninguém é derrubado pelo próximo', async () => {
+  await entrar({ db, uid: 'um', aparelhoId: 'tv', agora: T0 });
+  await sair({ db, uid: 'um', aparelhoId: 'tv' });
+  assert.deepEqual((await entrar({ db, uid: 'um', aparelhoId: 'celular', agora: T0 + 1000 })).derrubados, []);
+});
+
+test('Dado um aparelho nunca registrado, quando dá batimento, então é tratado como derrubado', async () => {
+  assert.deepEqual(await batimento({ db, uid: 'um', aparelhoId: 'fantasma', agora: T0 }), { ok: false, codigo: 'derrubado' });
+});
+
+test('Dado um código de aparelho esquisito, quando registra, então é recusado (nada de caminho de banco forjado)', async () => {
+  await assert.rejects(entrar({ db, uid: 'um', aparelhoId: '../outro', agora: T0 }), { codigo: 'aparelho_invalido' });
+  await assert.rejects(entrar({ db, uid: 'um', aparelhoId: '', agora: T0 }), { codigo: 'aparelho_invalido' });
+});
+
+test('Dado duas contas, quando uma entra, então não derruba aparelhos da outra', async () => {
+  await entrar({ db, uid: 'um', aparelhoId: 'tv', agora: T0 });
+  await entrar({ db, uid: 'dois', aparelhoId: 'tv', agora: T0 + 1000 });
+  assert.equal((await batimento({ db, uid: 'um', aparelhoId: 'tv', agora: T0 + 2000 })).ok, true);
+});

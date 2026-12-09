@@ -2,12 +2,12 @@ Language: pt-BR
 
 *** Settings ***
 Documentation     Funcionalidade: teclado na tela para buscar com o controle remoto (issue #64).
-...               Na TV o foco no campo de busca abre o teclado; no celular vale o teclado do próprio aparelho.
+...               Na TV (controle remoto) o foco no campo de busca abre o teclado; no computador e no celular vale o teclado do próprio aparelho.
 Resource          ../resources/passos.resource
 Library           String
 Suite Setup       Preparar Ambiente
 Suite Teardown    Desligar Ambiente
-Test Setup        Abrir Aparelho Novo
+Test Setup        Abrir Aparelho Novo De TV
 Test Teardown     Fechar Aparelho
 Force Tags        listagem
 
@@ -56,4 +56,12 @@ Cenário: No celular o campo usa o teclado do próprio aparelho
     E que entrei pela demonstração com o perfil "CaDu"
     Quando abro a página "/filmes.html"
     E toco no campo de busca
+    Então o teclado na tela está fechado
+
+Cenário: No computador, mesmo com a janela grande, o campo usa o teclado de verdade
+    [Tags]    sanity
+    Dado que estou num computador de 1920x1080
+    E que entrei pela demonstração com o perfil "CaDu"
+    E abro a seção "Filmes"
+    Quando o foco entra no campo de busca
     Então o teclado na tela está fechado

@@ -123,7 +123,7 @@ class AppLib:
                 p.kill()
         self._procs = []
 
-    def abrir_contexto(self, largura=1280, altura=720, celular=False, login_de_verdade=False):
+    def abrir_contexto(self, largura=1280, altura=720, celular=False, login_de_verdade=False, tv=False):
         """Navegador limpo (sem login, sem lista), como um aparelho novo. `celular` liga toque e tela de celular.
         Por padrão usa o login de TESTE (contas de exemplo no navegador). `login_de_verdade` usa o login do Firebase
         (aí o cenário precisa do Firebase falso: `usar_firebase_falso`)."""
@@ -135,6 +135,9 @@ class AppLib:
         self._videos = os.path.join(RAIZ, 'results', 'videos-tmp')
         tamanho = {'width': int(largura), 'height': int(altura)}
         extra = {'has_touch': True, 'is_mobile': True, 'device_scale_factor': 2} if celular else {}
+        if tv:
+            # navegador de Fire TV: é assim que o app reconhece que o aparelho usa controle remoto (teclado na tela)
+            extra['user_agent'] = 'Mozilla/5.0 (Linux; Android 11; AFTKRT Build/RS8101) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0 Safari/537.36'
         try:
             if os.environ.get('APP_SEM_VIDEO'):
                 raise RuntimeError('sem video')
@@ -210,6 +213,9 @@ class AppLib:
 
         def banco(route):
             url = route.request.url
+            if '/documents/catalogo/' in url:
+                # Lista publicada para todos (#97): neste Firebase falso nada foi publicado, como num banco novo.
+                return responder(route, 404, {'error': {'code': 404, 'status': 'NOT_FOUND'}})
             uid = url.split('/usuarios/')[1].split('/')[0]
             usuario, c = por_uid[uid]
             if url.endswith('/periodos'):
@@ -255,6 +261,147 @@ class AppLib:
 
     def clicar_no_botao_exato(self, texto):
         self.page.get_by_role('button', name=texto, exact=True).first.click()
+
+    # ---------- Painel do administrador (issue #95): page object do cartão de usuário ----------
+    def _cartao_usuario(self, usuario):
+        return self.page.locator(f'.adm-usuario[data-usuario="{usuario}"]')
+
+    def clicar_no_botao_do_usuario(self, usuario, texto):
+        self._cartao_usuario(usuario).get_by_role('button', name=texto, exact=True).click()
+
+    def situacao_do_usuario_e(self, usuario, texto):
+        sit = self._cartao_usuario(usuario).locator('.adm-sit')
+        sit.wait_for(state='visible', timeout=15000)
+        self.page.wait_for_function(
+            '([u, t]) => { const e = document.querySelector(`.adm-usuario[data-usuario="${u}"] .adm-sit`); return e && e.textContent.trim() === t; }',
+            arg=[usuario, texto], timeout=15000)
+        self.evidencias.marcar(self._cartao_usuario(usuario))
+
+    def fui_tirado_da_pagina(self, nome):
+        """A tela mandou embora (ex.: cliente no painel): espera sair da página e confere que nenhum dado apareceu."""
+        self.page.wait_for_function('n => !location.pathname.endsWith("/" + n)', arg=nome, timeout=15000)
+        if self.page.locator('.adm-usuario').count():
+            raise AssertionError('Dados de usuários apareceram para quem não é administrador.')
+        self.evidencias.provar(f'Saiu de {nome}; agora em {self.pagina_atual()}; nenhum dado de usuário na tela')
+
+    # ---------- Lista publicada para todos (issue #97) ----------
+    def apagar_lista_do_aparelho(self):
+        """Simula outro aparelho: tira a lista e a versão deste navegador (a publicação simulada continua)."""
+        self.page.evaluate("() => CL.signOut().then(() => localStorage.removeItem('cl.versaoPublicada'))")
+
+    def lista_do_aparelho_tem_filmes(self, n):
+        qtd = self.page.evaluate("() => { const m = JSON.parse(localStorage.getItem('cl.meta') || 'null'); return m && m.counts ? m.counts.movie : -1; }")
+        if int(qtd) != int(n):
+            raise AssertionError(f'A lista deste aparelho tem {qtd} filmes; esperado {n}.')
+        self.evidencias.provar(f'Lista recebida neste aparelho: {qtd} filmes (cl.meta.counts.movie)')
+
+    # ---------- Telas ao mesmo tempo: aviso de aparelho derrubado ----------
+    def conferir_a_cada(self, ms):
+        """Encurta o batimento do aparelho (em produção é de 30 s). Só vale em localhost; ver CL.batimentoMs."""
+        self._ctx.add_init_script(f"try {{ localStorage.setItem('cl.batimentoMs', '{int(ms)}'); }} catch (e) {{}}")
+
+    def outro_aparelho_entra(self, usuario, senha):
+        """Simula OUTRO aparelho da mesma conta: um segundo serviço de login que divide o "banco" de teste
+        (localStorage cl.mock.*) mas tem sessão própria, como dois aparelhos de verdade."""
+        r = self.page.evaluate("""async ([u, s]) => {
+          const mem = {};
+          const comum = (k) => k.startsWith('cl.mock.');
+          const st = {
+            getItem: (k) => comum(k) ? localStorage.getItem(k) : (k in mem ? mem[k] : null),
+            setItem: (k, v) => { comum(k) ? localStorage.setItem(k, v) : (mem[k] = String(v)); },
+            removeItem: (k) => { delete mem[k]; }
+          };
+          const svc = new CLAuth.ServicoAuth({ storage: st });
+          return await svc.entrar(u, s, 'aparelho-B');
+        }""", [usuario, senha])
+        if not r.get('ok'):
+            raise AssertionError(f'O outro aparelho não conseguiu entrar: {r}')
+
+    def aviso_derrubado(self, deve_ver=True):
+        alvo = self.page.locator('#aviso-derrubado')
+        if deve_ver:
+            self.page.locator('#aviso-derrubado .aviso-derrubado__caixa').wait_for(state='visible', timeout=15000)
+            self.evidencias.marcar(alvo.locator('.aviso-derrubado__caixa'))
+        else:
+            if alvo.count():
+                raise AssertionError('O aviso de deslogado apareceu, mas não deveria.')
+            self.evidencias.provar('Nenhum aviso de deslogado na tela (o aparelho segue online)')
+
+    def aviso_tem_texto_e_botoes(self, *botoes):
+        texto = self.page.locator('#aviso-derrubado').inner_text()
+        for frase in ('Foi detectado que um sangue suga acessou o sistema e por isso fomos obrigados a te deslogar.',
+                      'Faça o login novamente e derrube ele !!!!!'):
+            if frase not in texto:
+                raise AssertionError(f'Faltou no aviso: {frase!r}. Veio: {texto!r}')
+        for b in botoes:
+            self.page.locator('#aviso-derrubado').get_by_role('button', name=b, exact=True).wait_for(state='visible')
+        self.evidencias.marcar(self.page.locator('#aviso-derrubado .aviso-derrubado__caixa'))
+
+    def clicar_botao_do_aviso(self, nome):
+        self.page.locator('#aviso-derrubado').get_by_role('button', name=nome, exact=True).click()
+
+    # ---------- Tela de perfis: centralização, lápis, nome e cor ----------
+    def perfis_centralizados(self):
+        r = self.page.evaluate("""() => {
+          const itens = [...document.querySelectorAll('.perfil-col')].map(e => e.getBoundingClientRect());
+          const esq = Math.min(...itens.map(i => i.left)), dir = Math.max(...itens.map(i => i.right));
+          const largura = document.documentElement.clientWidth;
+          return { centro: (esq + dir) / 2, meio: largura / 2, n: itens.length };
+        }""")
+        if r['n'] == 0 or abs(r['centro'] - r['meio']) > 6:
+            raise AssertionError(f'Perfis fora do centro: centro dos perfis {r["centro"]:.0f}px, meio da tela {r["meio"]:.0f}px.')
+        self.evidencias.marcar(self.page.locator('.perfis-linha'))
+
+    def botao_novo_a_direita(self, texto):
+        r = self.page.evaluate("""(t) => {
+          const caixa = (e) => e.getBoundingClientRect();
+          const cols = [...document.querySelectorAll('.perfil-col')];
+          const novo = cols.find(c => c.textContent.includes(t));
+          const outros = cols.filter(c => c !== novo);
+          return { novo: caixa(novo).left, ultimoOutro: Math.max(...outros.map(c => caixa(c).right)), mesmaLinha: outros.every(c => Math.abs(caixa(c).top - caixa(novo).top) < 8) };
+        }""", texto)
+        if not (r['mesmaLinha'] and r['novo'] >= r['ultimoOutro'] - 1):
+            raise AssertionError(f'"{texto}" não está à direita dos perfis: {r}')
+        self.evidencias.marcar(self.page.locator('.perfil-col--novo'))
+
+    def tocar_lapis_do_perfil(self, nome):
+        self.page.locator('.perfil-col', has=self.page.locator('.cl-profile__name', has_text=nome)).locator('.perfil-lapis').click()
+
+    def campo_do_nome_mostra(self, valor):
+        campo = self.page.locator('.cl-field__input').first
+        campo.wait_for(state='visible')
+        atual = campo.input_value()
+        if atual != valor:
+            raise AssertionError(f'O campo do nome mostra {atual!r}; esperado {valor!r}.')
+        self.evidencias.marcar(campo)
+
+    def ver_escolha_de_cor(self):
+        alvo = self.page.locator('.swatches')
+        alvo.wait_for(state='visible')
+        self.evidencias.marcar(alvo)
+
+    def trocar_nome_e_cor(self, nome, cor):
+        self.page.locator('.cl-field__input').first.fill(nome)
+        self.page.locator(f'.swatch.cl-av-{cor}').click()
+
+    def ver_perfil_com_cor(self, nome, cor):
+        alvo = self.page.locator('.perfil-col', has=self.page.locator('.cl-profile__name', has_text=nome)).locator(f'.cl-profile__avatar.cl-av-{cor}')
+        alvo.wait_for(state='visible', timeout=15000)
+        self.evidencias.marcar(alvo)
+
+    def usuario_sem_botao(self, usuario, texto):
+        n = self._cartao_usuario(usuario).get_by_role('button', name=texto, exact=True).count()
+        if n:
+            raise AssertionError(f'O usuário {usuario} não deveria ter o botão "{texto}".')
+        self.evidencias.marcar(self._cartao_usuario(usuario))
+
+    def indicador_vale(self, chave, valor):
+        alvo = self.page.locator(f'.adm-kpi[data-kpi="{chave}"] b')
+        alvo.wait_for(state='visible', timeout=15000)
+        atual = alvo.inner_text().strip()
+        if atual != str(valor):
+            raise AssertionError(f'Indicador {chave}: esperado {valor}, veio {atual}.')
+        self.evidencias.marcar(alvo)
 
     def digitar(self, texto):
         """Digita números como no teclado do computador/controle.
