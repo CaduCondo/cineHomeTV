@@ -31,7 +31,7 @@ Cenário: Formato que o navegador não toca avisa e oferece tentar de novo
     E vejo o botão "Tentar de novo"
 
 Cenário: Filme 4K que o aparelho não toca oferece a versão comum
-    [Documentation]    Issue #92: o filme 4K/HDR da lista real não tocava e a mensagem não dizia o que fazer.
+    [Documentation]    Issue #94: o filme 4K/HDR da lista real não tocava e a mensagem não dizia o que fazer.
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Filmes"
     E busco por "Morro Teste 4K"
@@ -43,7 +43,7 @@ Cenário: Filme 4K que o aparelho não toca oferece a versão comum
     Então o vídeo está tocando há 1 segundos
 
 Cenário: Provedor que recusa o vídeo mostra o motivo certo
-    [Documentation]    Issue #92: antes um 403 do provedor aparecia como "formato que o aparelho não toca".
+    [Documentation]    Issue #94: antes um 403 do provedor aparecia como "formato que o aparelho não toca".
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Filmes"
     E busco por "Filme Recusado"
