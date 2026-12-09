@@ -22,7 +22,7 @@ Cenário: A home mostra as seções com a contagem da lista
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Então vejo o texto "300 títulos"
     E vejo o texto "40 séries"
-    E vejo o texto "20 canais"
+    E vejo o texto "21 canais"
 
 Cenário: Sem escolher perfil a home volta para a escolha de perfil
     Dado que entrei com a lista de teste e o perfil "CaDu"

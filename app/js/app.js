@@ -126,7 +126,9 @@
   /* Grava o catálogo importado. */
   CL.saveCatalog = function (data) {
     data.meta.updated = Date.now();
-    data.meta.counts = { movie: data.movie.length, series: data.series.length, live: data.live.length };
+    // canais: conta como a TV ao Vivo mostra, com as versões SD/HD/FHD/4K juntas (issue #101)
+    var canais = window.CLTvAoVivo ? window.CLTvAoVivo.agruparCanais(data.live).canais.length : data.live.length;
+    data.meta.counts = { movie: data.movie.length, series: data.series.length, live: canais };
     data.meta.recent = {
       movie: data.movie.slice().sort(byAddedDesc).slice(0, 24),
       series: data.series.slice().sort(byAddedDesc).slice(0, 24).map(function (s) { var o = {}; for (var k in s) if (k !== 'eps') o[k] = s[k]; return o; })
