@@ -87,6 +87,8 @@ Entre como administrador e abra **/admin/** (no computador: http://localhost:808
 - **Minha lista:** atualize a lista no seu aparelho e aperte **Publicar para todos**. Cada usuário recebe a lista ao entrar (e a cada 6 horas), sem configurar nada.
 - No computador, com o login de teste (`?modoLogin=teste`), o painel usa as contas de exemplo. Bloquear de verdade só funciona no site publicado (Vercel).
 
+**Se `/admin/` abrir vazio no seu computador:** a pasta ainda tem a versão antiga. O painel está no Pull Request #96 (ainda não juntado). Para ver no computador: abra o Prompt de Comando na pasta do projeto e digite `git fetch origin claude/project-thread-axlzwa`, depois `git checkout claude/project-thread-axlzwa`, depois `iniciar.bat`. No navegador abra **http://localhost:8080/app/entrar.html?modoLogin=teste**, entre com `010101` / `123456` e abra **http://localhost:8080/admin/**. (No computador o painel usa as contas de exemplo; bloquear de verdade só no site publicado.)
+
 ## 4e. Instalar o app (celular, TV, Firestick)
 
 Passo a passo completo em `docs/APP-INSTALAVEL.md`. Resumo: o GitHub gera o APK de teste sozinho (aba **Actions** > **App instalável** > rodada com ✅ > **Artifacts**). O mesmo APK serve para celular Android, Android TV e Firestick.

@@ -180,6 +180,23 @@
     return { ok: false, motivo: 'limite_telas', telas: limite };
   }
 
+  /**
+   * Entrada de um aparelho quando o plano tem limite de telas: o NOVO sempre entra e o MAIS ANTIGO sai
+   * (decisão do Cadu, 09/dez/2026: "se um estiver logado e o outro entrar, deslogar o que estava logado").
+   * Só conta como ocupando vaga quem está online (sinal nos últimos 2 min) e não foi derrubado, fora o próprio aparelho.
+   * @param {Array} aparelhos lista de { id, entrouEm(ms), ultimoSinal(ms), derrubado? } da conta
+   * @returns {{ok:boolean, derrubar:string[], motivo?:string}} ids a derrubar (do mais antigo para o mais novo)
+   */
+  function decidirEntrada(aparelhos, aparelhoId, limite, agora) {
+    if (limite === Infinity) return { ok: true, derrubar: [] };
+    if (limite <= 0) return { ok: false, motivo: 'plano_vencido', derrubar: [] };
+    var ativos = (aparelhos || []).filter(function (a) {
+      return a.id !== aparelhoId && !a.derrubado && agora - a.ultimoSinal <= JANELA_ONLINE_MS;
+    }).sort(function (x, y) { return (x.entrouEm || 0) - (y.entrouEm || 0); });
+    var sobra = ativos.length + 1 - limite; // +1 = o aparelho que está entrando
+    return { ok: true, derrubar: sobra > 0 ? ativos.slice(0, sobra).map(function (a) { return a.id; }) : [] };
+  }
+
   /* =====================================================================
    * BLOQUEIO POR TENTATIVAS (contra força bruta)
    * 5 falhas => bloqueia 5 min; cada nova rodada dobra (até 60 min). Sucesso zera.
@@ -240,6 +257,9 @@
     bloqueio: 'Muitas tentativas. Tente novamente em alguns minutos.',
     planoVencido: 'Seu plano venceu. Escolha um plano para continuar.',
     semRede: 'Não consegui conectar. Verifique a internet e tente de novo.',
+    // Aviso de aparelho derrubado: texto exato pedido pelo Cadu (09/dez/2026). Não mexer sem ele pedir.
+    derrubado: 'Foi detectado que um sangue suga acessou o sistema e por isso fomos obrigados a te deslogar.',
+    derrubadoAcao: 'Faça o login novamente e derrube ele !!!!!',
     generico: 'Algo deu errado. Tente de novo.'
   };
 
@@ -430,7 +450,21 @@
   }
 
   /** O teclado na tela só aparece na TV; celular e tablet têm o teclado do próprio aparelho. */
-  function usaTecladoNaTela(regime) { return regime === 'tv'; }
+  function usaTecladoNaTela(regime, aparelho) { return regime === 'tv' && !!(aparelho && aparelho.controleRemoto); }
+
+  /**
+   * O aparelho é operado por controle remoto (TV, TV box, Firestick)? Só nele abre o teclado na tela:
+   * no computador (navegador ou app instalado) o teclado de verdade já resolve, e a janela grande do computador
+   * tem o mesmo tamanho de uma TV, então o tamanho da tela sozinho não serve para decidir (pedido do Cadu, 09/dez/2026).
+   * @param {{ua:string, mouse:boolean, toque:boolean}} d navegador, tem mouse/touchpad, tem tela de toque
+   */
+  var UA_TV = /\b(AFT\w*|Android ?TV|GoogleTV|SMART-?TV|SmartTV|Tizen|Web0S|WebOS|NetCast|BRAVIA|CrKey|HbbTV|Roku|AppleTV|Fire ?TV|MiBOX|SHIELD)\b|; TV\b|\bTV Safari/i;
+  function aparelhoComControleRemoto(d) {
+    d = d || {};
+    if (UA_TV.test(d.ua || '')) return true;
+    if (d.mouse || d.toque) return false; // computador, celular ou tablet
+    return true;                          // sem mouse nem toque: só sobra o controle remoto
+  }
 
   /** Posição (s) para retomar um vídeo: só se passou de 2 s e não está nos últimos 10 s. */
   function posicaoParaRetomar(h) {
@@ -451,6 +485,22 @@
   function regimeDeTela(largura, altura) {
     if (largura >= 1000 && altura >= 500) return 'tv';
     return largura >= 600 ? 'tablet' : 'phone';
+  }
+
+  /**
+   * Nome de perfil válido? Não pode ser vazio nem igual ao de outro perfil da conta (pedido do Cadu, 09/dez/2026).
+   * A comparação ignora maiúsculas, acentos e espaços nas pontas ("  ana " = "Ána").
+   * @param {Array} perfis perfis da conta ({id, name})
+   * @param {string} [idAtual] ao editar, o id do próprio perfil (ele pode manter o nome)
+   * @returns {{ok:true, nome:string}|{ok:false, erro:string}}
+   */
+  function chaveDoNome(n) { return String(n || '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function validarNomeDePerfil(nome, perfis, idAtual) {
+    var limpo = String(nome || '').trim();
+    if (!limpo) return { ok: false, erro: 'Digite um nome para o perfil.' };
+    var repetido = (perfis || []).some(function (p) { return p.id !== idAtual && chaveDoNome(p.name) === chaveDoNome(limpo); });
+    if (repetido) return { ok: false, erro: 'Já existe um perfil com esse nome. Escolha outro.' };
+    return { ok: true, nome: limpo };
   }
 
   /** Quanto ampliar o desenho de 1280 px na TV (1 = tamanho original; teto 3x para 4K). */
@@ -584,6 +634,7 @@
     ordemDasTemporadas: ordemDasTemporadas, episodiosDaTemporada: episodiosDaTemporada, posicaoAoRecarregar: posicaoAoRecarregar, segundosDaContagem: segundosDaContagem,
     idDoTrailer: idDoTrailer, // trailer (issue #65)
     TECLADO: TECLADO, aplicarTecla: aplicarTecla, usaTecladoNaTela: usaTecladoNaTela, // teclado na tela (issue #64)
+    validarNomeDePerfil: validarNomeDePerfil, decidirEntrada: decidirEntrada, aparelhoComControleRemoto: aparelhoComControleRemoto,
     PLANOS: PLANOS, TELAS_MIN: TELAS_MIN, TELAS_MAX: TELAS_MAX, JANELA_ONLINE_MS: JANELA_ONLINE_MS, MENSAGENS: MENSAGENS,
     planosDisponiveis: planosDisponiveis, adicionarMeses: adicionarMeses, novoPeriodo: novoPeriodo, planoAtivo: planoAtivo,
     telasPermitidas: telasPermitidas, gerarSenha: gerarSenha, gerarUsuarioAutomatico: gerarUsuarioAutomatico,

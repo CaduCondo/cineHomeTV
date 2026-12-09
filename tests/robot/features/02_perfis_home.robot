@@ -29,3 +29,49 @@ Cenário: Sem escolher perfil a home volta para a escolha de perfil
     Quando abro a página "/perfis.html"
     E abro a página "/home.html"
     Então estou na página "home.html"
+
+Cenário: Tela de perfis centralizada, com Novo perfil à direita dos perfis
+    [Tags]    sanity
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a página "/perfis.html"
+    Então os perfis estão centralizados na tela
+    E o botão "Novo perfil" fica à direita dos perfis
+
+Cenário: O lápis abaixo do perfil abre a edição só de nome e cor
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a página "/perfis.html"
+    E toco no lápis do perfil "CaDu"
+    Então vejo o texto "Editar perfil"
+    E o campo do nome mostra "CaDu"
+    E vejo a escolha de cor
+    Quando troco o nome para "Cadu Pai" e a cor para "accent"
+    E toco exatamente em "Salvar"
+    Então vejo o perfil "Cadu Pai" com a cor "accent"
+
+Cenário: Não deixa dois perfis com o mesmo nome
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a página "/perfis.html"
+    E toco no botão Novo perfil
+    E preencho o nome do perfil com "cadu"
+    E toco exatamente em "Salvar"
+    Então vejo o texto "Já existe um perfil com esse nome"
+    E estou na página "perfis.html"
+
+Cenário: Editar um perfil para o nome de outro também é recusado
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a página "/perfis.html"
+    E toco no botão Novo perfil
+    E preencho o nome do perfil com "Ana"
+    E toco exatamente em "Salvar"
+    E abro a página "/perfis.html"
+    E toco no lápis do perfil "Ana"
+    E preencho o nome do perfil com "CaDu"
+    E toco exatamente em "Salvar"
+    Então vejo o texto "Já existe um perfil com esse nome"
+
+Cenário: No celular os perfis também ficam centralizados e sem rolagem lateral
+    Dado que estou num celular de 390x844
+    E que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a página "/perfis.html"
+    Então os perfis estão centralizados na tela
+    E nenhum bloco tem barra de rolagem lateral

@@ -31,6 +31,7 @@ function firebaseFalso(opcoes = {}) {
   const resposta = (status, corpo) => Promise.resolve({ ok: status < 400, status, json: () => Promise.resolve(corpo) });
   const porToken = {};
   const banco = opcoes.banco || {};
+  const sessoes = [];
   async function fetch(url, init = {}) {
     chamadas.push({ url, init });
     if (opcoes.semRede) throw new TypeError('Failed to fetch');
@@ -77,6 +78,14 @@ function firebaseFalso(opcoes = {}) {
       if (d.usuario === '11999998888') return resposta(409, { ok: false, codigo: 'usuario_existente', erro: 'Esse usuário já existe.' });
       return resposta(200, { ok: true, usuario: d.modo === 'manual' ? d.usuario : '654321', senha: '987654', periodo: { plano: d.plano, telas: d.telas, inicio: iso(AGORA), fim: iso(AGORA + 30 * DIA) } });
     }
+    if (url.endsWith('/api/sessao')) {
+      if (opcoes.semApiSessao) return resposta(404, {});
+      if (!quem) return resposta(401, { ok: false, codigo: 'nao_autorizado' });
+      const d = JSON.parse(init.body);
+      sessoes.push(d);
+      if (d.acao === 'batimento' && opcoes.derrubado) return resposta(200, { ok: false, codigo: 'derrubado' });
+      return resposta(200, { ok: true });
+    }
     if (url.endsWith('/api/admin')) {
       if (!quem) return resposta(401, { ok: false, codigo: 'nao_autorizado' });
       if (quem.papel !== 'admin') return resposta(403, { ok: false, codigo: 'nao_autorizado' });
@@ -87,7 +96,7 @@ function firebaseFalso(opcoes = {}) {
     }
     return resposta(404, {});
   }
-  return { fetch, chamadas, banco };
+  return { fetch, chamadas, banco, sessoes };
 }
 
 function criar(opcoes = {}) {
@@ -325,4 +334,56 @@ test('Dado um cliente, quando tenta publicar, então o banco recusa e nada muda'
   const r = await s.publicarLista({ kind: 'xtream' }, ['{}']);
   assert.equal(r.ok, false); assert.equal(r.codigo, 'nao_autorizado');
   assert.deepEqual(banco, {});
+});
+
+/* ---------- telas ao mesmo tempo (aparelhos conectados) ---------- */
+
+const esperar = () => new Promise((r) => setImmediate(r));
+
+test('Dado o login, quando entra, então avisa o servidor com o código do aparelho (quem decide quem cai é o servidor)', async () => {
+  const { s, fb } = await entrarComo('cliente');
+  assert.deepEqual(fb.sessoes.map((x) => [x.acao, x.aparelhoId]), [['entrar', 'ap']]);
+  assert.equal(s.batimento(), true);
+});
+
+test('Dado o servidor de sessão fora do ar (ex.: localhost), quando entra, então o login funciona do mesmo jeito', async () => {
+  const { s } = await entrarComo('cliente', { semApiSessao: true });
+  assert.ok(s.sessao());
+  assert.equal(s.batimento(), true);
+  await esperar();
+  assert.equal(s.batimento(), true);
+});
+
+test('Dado outro aparelho que entrou, quando dou batimento, então o servidor diz "derrubado" e o próximo batimento devolve false', async () => {
+  const { s, fb } = await entrarComo('cliente', { derrubado: true });
+  assert.equal(s.batimento(), true, 'o aviso chega de forma assíncrona');
+  await esperar(); await esperar();
+  assert.equal(s.batimento(), false);
+  assert.equal(s.motivoDaQueda(), 'derrubado');
+  assert.ok(fb.sessoes.some((x) => x.acao === 'batimento'));
+});
+
+test('Dado o aparelho derrubado que entra de novo, quando entra, então some o motivo da queda e volta a funcionar', async () => {
+  const { s } = await entrarComo('cliente', { derrubado: true });
+  s.batimento(); await esperar(); await esperar();
+  assert.equal(s.batimento(), false);
+  await s.sair();
+  const contas = contasPadrao(); const u = Object.keys(contas).find((k) => contas[k].papel === 'cliente');
+  await s.entrar(u, contas[u].senha, 'ap');
+  assert.equal(s.motivoDaQueda(), null);
+});
+
+test('Dado quem sai, quando sai, então a vaga é liberada no servidor', async () => {
+  const { s, fb } = await entrarComo('cliente');
+  await s.sair();
+  assert.deepEqual(fb.sessoes.map((x) => x.acao), ['entrar', 'sair']);
+  assert.equal(s.sessao(), null);
+});
+
+test('Dado a conta bloqueada pelo painel, quando o batimento volta 401, então o app sai sem mostrar o aviso de "sangue suga"', async () => {
+  const { s, mem } = await entrarComo('cliente');
+  mem['cl.fb.token'] = JSON.stringify({ idToken: 'token-revogado', refreshToken: 'rf', expiraEm: AGORA + 3600000 });
+  s.batimento(); await esperar(); await esperar();
+  assert.equal(s.batimento(), false);
+  assert.equal(s.motivoDaQueda(), 'invalida');
 });

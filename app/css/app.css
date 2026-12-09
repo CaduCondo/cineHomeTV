@@ -243,3 +243,26 @@ html[data-layout="phone"] .wide-card { height: 120px; }
 .adm-filtros .choice b { font-size: 17px; line-height: 22px; }
 html[data-layout="phone"] .adm-usuarios { grid-template-columns: minmax(0, 1fr); }
 html[data-layout="phone"] .adm-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* ---------- Aviso de aparelho derrubado (outro aparelho entrou na mesma conta) ---------- */
+.aviso-derrubado { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; background: rgba(0, 0, 0, .86); }
+.aviso-derrubado__caixa { max-width: 640px; width: 100%; display: flex; flex-direction: column; gap: 16px; padding: 32px; border-radius: var(--radius-lg); border: 2px solid var(--danger); background: var(--surface-200); }
+.aviso-derrubado__msg { margin: 0; font: 700 26px/34px var(--font-display); }
+.aviso-derrubado__acao { margin: 0; font: 600 20px/28px var(--font-sans); color: var(--ink-muted); }
+html[data-layout="phone"] .aviso-derrubado__caixa { padding: 20px; }
+html[data-layout="phone"] .aviso-derrubado__msg { font-size: 20px; line-height: 28px; }
+
+/* ---------- Tela de perfis: centralizada, perfis lado a lado, Novo perfil à direita, lápis embaixo ---------- */
+.perfis-centro { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 80vh; text-align: center; }
+.perfis-topo { display: flex; flex-direction: column; align-items: center; }
+.perfis-form { width: 100%; max-width: 420px; text-align: left; }
+.perfis-linha { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 24px 32px; margin-top: 32px; width: 100%; }
+.perfil-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.perfis-linha .cl-profile { flex-direction: column; gap: 12px; padding: 12px; border-radius: var(--radius-lg); min-width: 120px; }
+.perfis-linha .cl-profile__avatar { width: 96px; height: 96px; font-size: 40px; }
+.perfis-linha .cl-profile__name { max-width: 160px; overflow-wrap: anywhere; }
+.perfil-lapis { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--surface-200); color: var(--ink); cursor: pointer; }
+.perfil-lapis:focus-visible, .perfil-lapis:hover { outline: 4px solid var(--focus); outline-offset: 2px; }
+html[data-layout="phone"] .perfis-linha { gap: 16px 12px; }
+html[data-layout="phone"] .perfis-linha .cl-profile { min-width: 96px; }
+html[data-layout="phone"] .perfis-linha .cl-profile__avatar { width: 76px; height: 76px; font-size: 32px; }

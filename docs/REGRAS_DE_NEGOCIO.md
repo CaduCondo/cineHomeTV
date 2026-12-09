@@ -192,3 +192,25 @@ Endereço próprio: **/admin/** (leva para `app/admin.html`). Também abre pelo 
 - Dentro do app, canal `http` toca (conteúdo misto liberado só no app) e o provedor não bloqueia por CORS.
 - Sem internet: tela "Sem conexão" com "Tentar de novo" (volta sozinho quando a internet volta).
 - Passo a passo: `docs/APP-INSTALAVEL.md`.
+
+## 23. Telas ao mesmo tempo (aparelhos conectados) — issue #20
+Decisão do Cadu (09/dez/2026).
+- Cada plano tem um número de telas. Logar em vários aparelhos é permitido; **o que passa do limite derruba o mais antigo**.
+- Exemplo (plano de 1 tela): entrou no aparelho A; entrou no B → **A é derrubado**, B segue. Se A entrar de novo, derruba o B ("faça o login novamente e derrube ele").
+- O aparelho novo **sempre entra**; quem cai é o que entrou primeiro. Administrador não tem limite. Plano vencido não entra.
+- Ocupa vaga só quem deu sinal nos últimos 2 minutos e não foi derrubado. Sair da conta libera a vaga na hora.
+- O aparelho derrubado descobre no próximo batimento (a cada 30 s) e mostra um aviso com o texto exato:
+  > Foi detectado que um sangue suga acessou o sistema e por isso fomos obrigados a te deslogar.
+  > Faça o login novamente e derrube ele !!!!!
+  Botões: **Login** (vai para a tela de entrar) e **Fechar** (fecha o aplicativo; no navegador tenta fechar a aba ou deixa a página em branco).
+- Conta bloqueada pelo painel: o batimento falha e o aparelho volta ao login **sem** esse aviso.
+- Se o servidor de sessão não responder (ex.: computador local sem as funções da Vercel), o login segue sem o controle de telas.
+- Custo: o batimento só grava no Firestore a cada 60 s (cota do plano Spark: 20 mil gravações/dia).
+
+## 24. Teclado na tela (issue #64, ajustado em 09/dez/2026)
+- O teclado na tela só abre quando o aparelho é operado por **controle remoto** (TV, Fire TV/Firestick, TV box). No **computador** (navegador ou app instalado) e no celular/tablet vale o teclado do próprio aparelho.
+- Como reconhece: o navegador da TV (Fire TV, Android TV, Tizen, webOS, Bravia...) ou, sem mouse e sem toque, é controle remoto. Mouse ou toque = não é TV.
+
+## 25. Perfis (tela "Quem está assistindo?")
+- Perfis lado a lado, centralizados; **Novo perfil** é o último, à direita. Embaixo de cada perfil fica um **lápis** que abre a mesma tela de criar, já preenchida: só se muda **nome** e **cor** (e dá para excluir).
+- O nome é obrigatório e **não pode repetir** outro perfil da conta (ignora maiúsculas, acentos e espaços nas pontas), tanto ao criar quanto ao editar.

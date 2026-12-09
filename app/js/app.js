@@ -299,13 +299,74 @@
   };
   CL.isAdmin = function () { var s = CL.auth.sessao(); return !!s && s.papel === 'admin'; };
   CL.usuario = function () { var s = CL.auth.sessao(); return s ? s.usuario : null; };
-  /** Mantém o aparelho "online" (batimento a cada 30 s). Se foi derrubado, volta ao login. */
+  /** Intervalo do batimento. Só em localhost os testes podem encurtar (localStorage cl.batimentoMs). */
+  CL.batimentoMs = function () {
+    var t = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? Number(LS.getItem('cl.batimentoMs')) : 0;
+    return t >= 200 ? t : 30000;
+  };
+
+  /**
+   * Mantém o aparelho "online" (batimento a cada 30 s). Se outro aparelho entrou e tomou a tela (plano com limite de telas),
+   * mostra o aviso com Login e Fechar. Se a conta foi bloqueada, volta ao login sem aviso.
+   */
   CL.startHeartbeat = function () {
     if (CL._hb) return;
     CL._hb = setInterval(function () {
-      if (!CL.auth.batimento()) { clearInterval(CL._hb); CL.auth.sair().then(function () { location.replace('entrar.html?derrubado=1'); }); }
-    }, 30000);
+      if (CL.auth.batimento()) return;
+      clearInterval(CL._hb); CL._hb = null;
+      var motivo = CL.auth.motivoDaQueda ? CL.auth.motivoDaQueda() : 'derrubado';
+      CL.auth.sair().then(function () {
+        if (motivo === 'invalida') location.replace('entrar.html');
+        else CL.mostrarAvisoDerrubado();
+      });
+    }, CL.batimentoMs());
   };
+
+  /** Fecha o aplicativo. No app instalado (Android) sai de verdade; no navegador tenta fechar a aba e, se não deixar, esvazia a página. */
+  CL.fecharApp = function () {
+    var cap = window.Capacitor, app = cap && cap.Plugins && cap.Plugins.App;
+    if (app && app.exitApp) return app.exitApp();
+    window.close();
+    setTimeout(function () { location.replace('about:blank'); }, 300); // o navegador não fecha aba que ele mesmo abriu: deixa em branco
+  };
+
+  /**
+   * Aviso de aparelho derrubado (pedido do Cadu, 09/dez/2026): texto exato em CLRules.MENSAGENS, botões Login e Fechar.
+   * Tapa a tela inteira e deixa o resto "inerte" (sem foco), para o controle remoto só andar entre os dois botões.
+   */
+  CL.mostrarAvisoDerrubado = function () {
+    if (document.getElementById('aviso-derrubado')) return;
+    var h = React.createElement, C = window.CinemaLivre, R = window.CLRules;
+    Array.prototype.forEach.call(document.body.children, function (el) { el.inert = true; });
+    var raiz = document.createElement('div');
+    raiz.id = 'aviso-derrubado';
+    document.body.appendChild(raiz);
+    ReactDOM.createRoot(raiz).render(h('div', { className: 'aviso-derrubado', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'aviso-derrubado-msg' },
+      h('div', { className: 'aviso-derrubado__caixa' },
+        h('p', { id: 'aviso-derrubado-msg', className: 'aviso-derrubado__msg' }, R.MENSAGENS.derrubado),
+        h('p', { className: 'aviso-derrubado__acao' }, R.MENSAGENS.derrubadoAcao),
+        h('div', { className: 'btns' },
+          h(C.ActionButton, { variant: 'primary', icon: 'user', onClick: function () { location.replace('entrar.html'); } }, 'Login'),
+          h(C.ActionButton, { icon: 'back', onClick: CL.fecharApp }, 'Fechar')))));
+    setTimeout(function () { var b = raiz.querySelector('button, [role="button"]'); if (b) b.focus(); }, 50);
+  };
+
+  /**
+   * Este aparelho usa controle remoto (TV, Firestick)? Só nele abre o teclado na tela.
+   * No computador (navegador ou app instalado) vale o teclado de verdade. Em localhost, ?teclado=tela ou ?teclado=normal
+   * força (fica lembrado) — os testes automáticos usam isso para simular a TV.
+   */
+  CL.controleRemoto = function () {
+    var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    var pedido = local ? CL.q('teclado') : null;
+    if (pedido === 'tela' || pedido === 'normal') LS.setItem('cl.teclado', pedido);
+    var forcado = local ? LS.getItem('cl.teclado') : null;
+    if (forcado === 'tela') return true;
+    if (forcado === 'normal') return false;
+    var mm = window.matchMedia ? function (q) { return window.matchMedia(q).matches; } : function () { return false; };
+    return window.CLRules.aparelhoComControleRemoto({ ua: navigator.userAgent, mouse: mm('(any-pointer: fine)'), toque: (navigator.maxTouchPoints || 0) > 0 });
+  };
+  CL.usaTecladoNaTela = function (regime) { return window.CLRules.usaTecladoNaTela(regime, { controleRemoto: CL.controleRemoto() }); };
   /** Preferências do usuário (ex.: atualizar automaticamente). */
   CL.prefGet = function (k, d) { return CL.get('u.' + (CL.usuario() || 'x') + '.pref.' + k, d); };
   CL.prefSet = function (k, v) { CL.set('u.' + (CL.usuario() || 'x') + '.pref.' + k, v); };

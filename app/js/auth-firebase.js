@@ -163,7 +163,10 @@
 
         self._gravar(CHAVE_TOKEN, { idToken: tk.idToken, refreshToken: tk.refreshToken, expiraEm: agora + Number(tk.expiresIn) * 1000 });
         self._gravar(CHAVE_SESSAO, { usuario: usuario, uid: uid, papel: u.papel, aparelhoId: aparelhoId, entrouEm: agora, periodos: periodos });
-        return { ok: true, papel: u.papel };
+        self._queda = null;
+        // Telas ao mesmo tempo: o servidor registra este aparelho e derruba o mais antigo se passou do limite.
+        // Se o servidor não responder (ex.: computador local, sem funções da Vercel) o login segue sem o controle.
+        return self._avisarSessao('entrar', aparelhoId, tk.idToken).then(function () { return { ok: true, papel: u.papel }; });
       });
     });
   };
@@ -171,16 +174,55 @@
   /** Sessão atual ({usuario, uid, papel, aparelhoId, periodos}) ou null. Síncrono: as telas usam no carregamento. */
   ServicoAuthFirebase.prototype.sessao = function () { return this._ler(CHAVE_SESSAO); };
 
-  /** Sai: apaga sessão e token do aparelho. */
+  /** Sai: libera a vaga no servidor (se ele responder) e apaga sessão e token do aparelho. */
   ServicoAuthFirebase.prototype.sair = function () {
-    this.storage.removeItem(CHAVE_SESSAO);
-    this.storage.removeItem(CHAVE_TOKEN);
-    return Promise.resolve();
+    var self = this, sessao = this.sessao();
+    var liberar = sessao ? this._token().then(function (t) { return t ? self._avisarSessao('sair', sessao.aparelhoId, t) : null; }).catch(function () { return null; }) : Promise.resolve();
+    return liberar.then(function () {
+      self.storage.removeItem(CHAVE_SESSAO);
+      self.storage.removeItem(CHAVE_TOKEN);
+    });
   };
 
-  /** Batimento: por enquanto só confere se há sessão. O controle de telas no servidor é a issue #20. */
-  ServicoAuthFirebase.prototype.batimento = function () { return !!this.sessao(); };
-  ServicoAuthFirebase.prototype.derrubarAparelho = function () { /* issue #20: feito pelo servidor */ };
+  /* ---------- telas ao mesmo tempo (função /api/sessao) ---------- */
+
+  /**
+   * Fala com /api/sessao. Resposta { ok, codigo } ou null quando o servidor não responde (sem rede, sem funções).
+   * Nunca rejeita: quem chama decide o que fazer com null (login segue; batimento tenta de novo).
+   */
+  ServicoAuthFirebase.prototype._avisarSessao = function (acao, aparelhoId, idToken) {
+    return this._post(this.apiBase + '/api/sessao', { acao: acao, aparelhoId: aparelhoId }, { Authorization: 'Bearer ' + idToken })
+      .then(function (r) {
+        if (r.status === 401) return { ok: false, codigo: 'nao_autorizado' };
+        return r.corpo && typeof r.corpo.ok === 'boolean' ? r.corpo : null;
+      })
+      .catch(function () { return null; });
+  };
+
+  /**
+   * Batimento: o app chama a cada ~30 s. Devolve na hora o que já se sabe; o servidor é consultado em segundo plano.
+   * Se outro aparelho entrou e tomou a tela, o servidor responde "derrubado" e o PRÓXIMO batimento devolve false
+   * (o app então mostra o aviso). Servidor fora do ar: continua true (não derruba ninguém por falha de rede).
+   */
+  ServicoAuthFirebase.prototype.batimento = function () {
+    var s = this.sessao(), self = this;
+    if (!s || this._queda) return false;
+    if (!this._pingando) {
+      this._pingando = true;
+      this._token().then(function (idToken) {
+        if (!idToken) return null;
+        return self._avisarSessao('batimento', s.aparelhoId, idToken);
+      }).then(function (r) {
+        if (r && r.codigo === 'derrubado') self._queda = 'derrubado';
+        else if (r && r.codigo === 'nao_autorizado') self._queda = 'invalida'; // conta bloqueada ou sessão vencida: sai sem o aviso
+      }).catch(function () { /* sem rede: tenta de novo no próximo batimento */ })
+        .then(function () { self._pingando = false; });
+    }
+    return true;
+  };
+  /** Por que o batimento falhou: 'derrubado' (outro aparelho tomou a tela: mostra o aviso), 'invalida' (conta bloqueada) ou null. */
+  ServicoAuthFirebase.prototype.motivoDaQueda = function () { return this._queda || null; };
+  ServicoAuthFirebase.prototype.derrubarAparelho = function () { /* feito pelo servidor (lib/aparelhos.js) */ };
 
   /* ---------- planos (lidos no login) ---------- */
 

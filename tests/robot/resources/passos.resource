@@ -12,6 +12,9 @@ Desligar Ambiente
 Abrir Aparelho Novo
     App.Abrir Contexto
 
+Abrir Aparelho Novo De TV
+    App.Abrir Contexto    tv=${True}
+
 Abrir Aparelho Novo No Login De Verdade
     App.Abrir Contexto    login_de_verdade=${True}
     App.Usar Firebase Falso
@@ -97,6 +100,59 @@ Abro outro aparelho sem lista
 
 A lista deste aparelho tem ${n} filmes
     App.Lista Do Aparelho Tem Filmes    ${n}
+
+Que estou num computador de ${l}x${a}
+    App.Abrir Contexto    ${l}    ${a}
+
+Que entrei com o usuário "${usuario}" e a senha "${senha}" conferindo a cada 0,3 segundo
+    App.Conferir A Cada    300
+    Entro com o usuário "${usuario}" e a senha "${senha}"
+    App.Esperar Pagina    perfis.html
+
+Outro aparelho entra com o usuário "${usuario}" e a senha "${senha}"
+    App.Outro Aparelho Entra    ${usuario}    ${senha}
+
+Espero ${n} segundo
+    Sleep    ${n}s
+
+Vejo o aviso de que fui deslogado
+    App.Aviso Derrubado
+
+Não vejo o aviso de que fui deslogado
+    App.Aviso Derrubado    ${False}
+
+O aviso tem os botões "${a}" e "${b}"
+    App.Aviso Tem Texto E Botoes    ${a}    ${b}
+
+Toco no botão "${nome}" do aviso
+    App.Clicar Botao Do Aviso    ${nome}
+
+Os perfis estão centralizados na tela
+    App.Perfis Centralizados
+
+O botão "${texto}" fica à direita dos perfis
+    App.Botao Novo A Direita    ${texto}
+
+Toco no botão Novo perfil
+    App.Clicar No Elemento    .perfil-col--novo .cl-profile
+
+Toco no lápis do perfil "${nome}"
+    App.Tocar Lapis Do Perfil    ${nome}
+
+O campo do nome mostra "${valor}"
+    App.Campo Do Nome Mostra    ${valor}
+
+Vejo a escolha de cor
+    App.Ver Escolha De Cor
+
+Troco o nome para "${nome}" e a cor para "${cor}"
+    App.Trocar Nome E Cor    ${nome}    ${cor}
+
+Vejo o perfil "${nome}" com a cor "${cor}"
+    App.Ver Perfil Com Cor    ${nome}    ${cor}
+
+Preencho o nome do perfil com "${nome}"
+    App.Preencher Campo    0    ${nome}
 
 Que estou num aparelho de ${l}x${a}
     App.Abrir Contexto    ${l}    ${a}

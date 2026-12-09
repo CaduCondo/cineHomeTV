@@ -56,3 +56,8 @@ test('Dado o repositório, quando procuro chaves de assinatura, então nenhuma e
   const gi = ler('.gitignore');
   for (const p of ['*.keystore', '*.jks', 'node_modules/']) assert.ok(gi.includes(p), 'faltou ' + p + ' no .gitignore');
 });
+
+test('Dado o botão Fechar do aviso de deslogado, quando o app está instalado, então o plugin App existe para sair de verdade', () => {
+  const pacote = JSON.parse(ler('package.json'));
+  assert.ok(pacote.dependencies['@capacitor/app'], 'sem @capacitor/app o botão Fechar não fecha o app no Android');
+});

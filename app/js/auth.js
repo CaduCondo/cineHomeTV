@@ -141,12 +141,14 @@
 
         var periodos = periodosComoDatas(u);
         var limite = R.telasPermitidas(periodos, u.papel, new Date(agora));
-        var lista = (db.aparelhos[usuario] || []).map(function (a) { return { id: a.id, ultimoSinal: a.fixo ? agora : a.ultimoSinal }; });
-        var d = R.podeEntrar(lista, aparelhoId, limite, agora);
-        if (!d.ok) return d.motivo === 'plano_vencido' ? { ok: false, codigo: 'plano_vencido' } : { ok: false, codigo: 'limite_telas', telas: d.telas };
+        var lista = (db.aparelhos[usuario] || []).map(function (a) { return { id: a.id, entrouEm: a.entrouEm || 0, derrubado: !!a.derrubado, ultimoSinal: a.fixo ? agora : a.ultimoSinal }; });
+        // O NOVO aparelho sempre entra; se passar do limite de telas, o mais antigo é derrubado (e vê o aviso no próximo batimento).
+        var d = R.decidirEntrada(lista, aparelhoId, limite, agora);
+        if (!d.ok) return { ok: false, codigo: 'plano_vencido' };
 
         var aps = (db.aparelhos[usuario] || []).filter(function (a) { return a.id !== aparelhoId; });
-        aps.push({ id: aparelhoId, ultimoSinal: agora });
+        aps.forEach(function (a) { if (d.derrubar.indexOf(a.id) >= 0) a.derrubado = true; });
+        aps.push({ id: aparelhoId, entrouEm: agora, ultimoSinal: agora });
         db.aparelhos[usuario] = aps;
         u.ultimoAcesso = agora; // relatório "acessaram nos últimos 7 dias" (#95)
         self._salvarDb(db);
@@ -180,12 +182,20 @@
     if (!s) return false;
     var db = this._ler(CHAVE_DB, null);
     if (!db) return false;
-    var aps = db.aparelhos[s.usuario] || [], achou = false;
-    for (var i = 0; i < aps.length; i++) if (aps[i].id === s.aparelhoId) { aps[i].ultimoSinal = this.agora(); achou = true; }
-    if (!achou) return false;
+    var aps = db.aparelhos[s.usuario] || [], achou = false, derrubado = false;
+    for (var i = 0; i < aps.length; i++) {
+      if (aps[i].id !== s.aparelhoId) continue;
+      achou = true; derrubado = !!aps[i].derrubado;
+      if (!derrubado) aps[i].ultimoSinal = this.agora();
+    }
+    this._queda = achou && derrubado ? 'derrubado' : null;
+    if (!achou || derrubado) return false;
     this._salvarDb(db);
     return true;
   };
+
+  /** Por que o batimento falhou: 'derrubado' (outro aparelho entrou e tomou a tela: mostra o aviso) ou null. */
+  ServicoAuth.prototype.motivoDaQueda = function () { return this._queda || null; };
 
   /** (Administrador/teste) tira um aparelho de online. */
   ServicoAuth.prototype.derrubarAparelho = function (usuario, aparelhoId) {

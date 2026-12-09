@@ -135,3 +135,10 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - O Cadu quer que quem acessa já tenha tudo, com as listas gerenciadas por ele. **Decisão (09/dez):** a lista distribuída é de conteúdo **próprio ou licenciado**; então o administrador publica a lista para todos pelo painel (issue #97, regra 19).
 - Assinaturas: o Cadu ainda vai decidir como serão.
 - Perguntas abertas: Mac/conta Apple para o iPhone; publicar nas lojas ou só APK direto.
+
+## 09/dez/2026 — ajustes pedidos depois de testar (PR #96)
+- **Admin:** não abriu em localhost:8080/admin/ porque a pasta dele ainda tinha a versão antiga (o código só está no PR).
+- **Telas ao mesmo tempo:** o novo aparelho derruba o mais antigo, com aviso e botões Login/Fechar (regra 23).
+- **Perfis:** centralizada, Novo perfil à direita, lápis embaixo de cada perfil (só nome e cor), nome único (regra 25).
+- **Teclado na tela:** não abrir no computador (regra 24).
+- **Fora desta tarefa (vai para a de TV ao Vivo):** programação (EPG) e agendamento, favoritar com clique longo, busca por coluna, prévia do canal, barra de opções no topo, canais repetidos por qualidade (SD/HD/FHD/4K) virarem um só com qualidade automática.
