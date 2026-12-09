@@ -73,7 +73,7 @@ test('normalizeXtream monta o catálogo e traduz a situação da conta', () => {
     server: 'http://s', user: 'u', pass: 'p',
     vod: [{ stream_id: 7, name: 'Bom Filme (2020)', rating: '8.1', stream_icon: 'http://i/1.jpg', category_id: 3, added: '100', container_extension: 'mkv' }],
     series: [{ series_id: 9, name: 'Boa Série', cover: 'http://i/2.jpg', rating_5based: 4, releaseDate: '2018-02-03', category_id: 20, last_modified: '5' }],
-    live: [{ stream_id: 11, name: 'Canal', category_id: 40 }],
+    live: [{ stream_id: 11, name: 'Canal', category_id: 40 }, { stream_id: 12, name: 'Com gravação', category_id: 40, tv_archive: 1, tv_archive_duration: '3' }],
     catMovie: [{ category_id: 3, category_name: 'Drama' }], catSeries: [], catLive: []
   });
   assert.equal(d.meta.status, 'Ativa');
@@ -82,6 +82,9 @@ test('normalizeXtream monta o catálogo e traduz a situação da conta', () => {
   assert.equal(d.series[0].y, 2018);
   assert.equal(d.series[0].r, 8);
   assert.equal(d.cats.movie[0].name, 'Drama');
+  // canal com gravação (tv_archive) guarda os dias de gravação para assistir o que já passou (issue #99)
+  assert.equal(d.live[0].arq, 0);
+  assert.equal(d.live[1].arq, 3);
 });
 
 test('normalizeXtream aguenta respostas vazias ou quebradas', () => {

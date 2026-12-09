@@ -18,7 +18,6 @@ Cenário: Parar o foco num canal toca a prévia sem som
     E paro o foco no canal "Canal 1 HD"
     Então a prévia está tocando "Canal 1 HD" sem som
     E vejo o texto "Aperte OK para assistir"
-    E a grade mostra 4 colunas
 
 Cenário: Apertar OK com a prévia tocando abre o canal em tela cheia
     [Tags]    sanity
@@ -33,7 +32,7 @@ Cenário: Apertar OK com a prévia tocando abre o canal em tela cheia
 Cenário: Canal fora do ar avisa dentro da prévia
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "TV ao Vivo"
-    E busco por "Fora do Ar"
+    E busco o canal "Fora do Ar"
     E paro o foco no canal "Canal Fora do Ar"
     Então a prévia avisa "fora do ar"
 
@@ -42,7 +41,7 @@ Cenário: Canais vistos recentemente mostra os 3 últimos, do mais recente para 
     E assisti aos canais "Canal 1 HD", "Canal 3 HD" e "Canal 4 HD"
     Quando abro a TV ao Vivo
     E escolho a categoria "Canais vistos recentemente"
-    Então vejo o texto "Canais vistos recentemente (3)"
+    Então vejo o texto "Canais vistos recentemente · 3 canais"
     E os canais aparecem nesta ordem: "Canal 4 HD", "Canal 3 HD" e "Canal 1 HD"
 
 Cenário: No celular a prévia se encaixa sem barra de rolagem lateral
@@ -51,5 +50,4 @@ Cenário: No celular a prévia se encaixa sem barra de rolagem lateral
     Quando abro a TV ao Vivo
     E paro o foco no canal "Canal 1 HD"
     Então a prévia está tocando "Canal 1 HD" sem som
-    E a grade mostra 2 colunas
     E percorro a tela e nada passa da largura

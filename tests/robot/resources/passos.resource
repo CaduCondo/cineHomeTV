@@ -1,6 +1,7 @@
 *** Settings ***
 Documentation     Palavras-chave em português para os cenários BDD (Dado / Quando / Então / E).
 Library           ../libs/AppLib.py    WITH NAME    App
+Library           String
 
 *** Keywords ***
 Preparar Ambiente
@@ -362,13 +363,108 @@ Assisti aos canais "${a}", "${b}" e "${c}"
     App.Assistir Canal    ${c}
 
 Os canais aparecem nesta ordem: "${a}", "${b}" e "${c}"
-    @{t}=    App.Titulos Da Grade
+    @{t}=    App.Nomes Dos Canais
     ${esperado}=    Create List    ${a}    ${b}    ${c}
     Lists Should Be Equal    ${t}    ${esperado}
 
 Abro a TV ao Vivo
     App.Abrir Pagina    /tv.html
-    App.Esperar Elementos    .cl-poster
+    App.Esperar Elementos    .tvc__canal
+
+# ---------- TV ao Vivo em colunas (issues #98-#102) ----------
+Busco o canal "${texto}"
+    App.Esperar Elementos    .tvc__canal
+    App.Buscar Na Coluna    canais    ${texto}
+
+Abro o primeiro canal
+    App.Esperar Elementos    .tvc__canal
+    App.Clicar No Elemento    .tvc__canal    0
+
+Abro o canal "${nome}"
+    App.Abrir Canal    ${nome}
+
+Busco "${texto}" na coluna de categorias
+    App.Buscar Na Coluna    categorias    ${texto}
+
+Busco "${texto}" na coluna de canais
+    App.Buscar Na Coluna    canais    ${texto}
+
+Escolho a categoria de canais "${nome}"
+    App.Escolher Categoria Tv    ${nome}
+
+A coluna de categorias mostra só "${nome}"
+    @{c}=    App.Nomes Das Categorias
+    ${esperado}=    Create List    ${nome}
+    Lists Should Be Equal    ${c}    ${esperado}
+
+A coluna de canais mostra só "${nome}"
+    @{c}=    App.Nomes Dos Canais
+    ${esperado}=    Create List    ${nome}
+    Lists Should Be Equal    ${c}    ${esperado}
+
+A coluna de canais está vazia com o aviso "${texto}"
+    @{c}=    App.Nomes Dos Canais
+    Should Be Empty    ${c}
+    App.Ver Texto    ${texto}
+
+Seguro o canal "${nome}"
+    App.Segurar Canal    ${nome}
+
+Seguro o canal "${nome}" com o dedo
+    App.Segurar Canal Com O Dedo    ${nome}
+
+O canal "${nome}" mostra o coração
+    ${t}=    App.Canal Tem Coracao    ${nome}
+    Should Be True    ${t}
+
+O canal "${nome}" não mostra o coração
+    ${t}=    App.Canal Tem Coracao    ${nome}
+    Should Not Be True    ${t}
+
+A linha do canal "${nome}" mostra o programa de agora "${programa}"
+    ${t}=    App.Programa De Agora Na Linha    ${nome}
+    Should Contain    ${t}    ${programa}
+
+Aperto Voltar no controle
+    App.Pressionar    Escape
+
+As colunas abrem por cima do vídeo com "${categoria}" e "${canal}" selecionados
+    @{s}=    App.Categoria E Canal Selecionados
+    ${esperado}=    Create List    ${categoria}    ${canal}
+    Lists Should Be Equal    ${s}    ${esperado}
+
+Escolho um programa que já passou
+    App.Escolher Programa    passado
+
+Escolho um programa que ainda vai começar
+    App.Escolher Programa    futuro
+
+Chega o horário do programa
+    App.Chegar Hora Dos Lembretes
+
+O player está tocando uma gravação
+    ${t}=    App.Tipo No Player
+    Should Be Equal    ${t}    gravacao
+    App.Esperar Video Tocando    1
+
+Os ícones do topo são "${lista}"
+    @{t}=    App.Icones    topo
+    @{esperado}=    Split String    ${lista}    ,${SPACE}
+    Lists Should Be Equal    ${t}    ${esperado}
+
+Os ícones da barra do player são "${lista}"
+    @{t}=    App.Icones    player
+    @{esperado}=    Split String    ${lista}    ,${SPACE}
+    Lists Should Be Equal    ${t}    ${esperado}
+
+Toco no ícone "${rotulo}"
+    App.Tocar Icone    ${rotulo}
+
+Escolho "${opcao}" no menu do player
+    App.Escolher No Menu Do Player    ${opcao}
+
+O botão Qualidade mostra "${texto}"
+    App.Esperar Rotulo Da Qualidade    ${texto}
 
 Percorro a tela e nada passa da largura
     App.Conferir Sem Estouro

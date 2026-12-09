@@ -126,7 +126,9 @@
   /* Grava o catálogo importado. */
   CL.saveCatalog = function (data) {
     data.meta.updated = Date.now();
-    data.meta.counts = { movie: data.movie.length, series: data.series.length, live: data.live.length };
+    // canais: conta como a TV ao Vivo mostra, com as versões SD/HD/FHD/4K juntas (issue #101)
+    var canais = window.CLTvAoVivo ? window.CLTvAoVivo.agruparCanais(data.live).canais.length : data.live.length;
+    data.meta.counts = { movie: data.movie.length, series: data.series.length, live: canais };
     data.meta.recent = {
       movie: data.movie.slice().sort(byAddedDesc).slice(0, 24),
       series: data.series.slice().sort(byAddedDesc).slice(0, 24).map(function (s) { var o = {}; for (var k in s) if (k !== 'eps') o[k] = s[k]; return o; })
@@ -296,6 +298,7 @@
   /* favoritos e histórico são do perfil ativo */
   function pk(s) { var p = CL.profile(); return 'p.' + (p ? p.id : 'x') + '.' + s; }
   CL.favs = function () { return CL.get(pk('fav'), []); };
+  CL.setFavs = function (f) { CL.set(pk('fav'), f); };
   CL.isFav = function (t, id) { return CL.favs().indexOf(t + ':' + id) >= 0; };
   CL.toggleFav = function (t, id) {
     var f = CL.favs(), k = t + ':' + id, i = f.indexOf(k);
@@ -335,6 +338,7 @@
     if (needProfile && !CL.profile()) { location.replace('perfis.html'); return false; }
     CL.startHeartbeat();
     CL.autoAtualizar();
+    CL.vigiarLembretes();
     return true;
   };
   /**
@@ -377,30 +381,155 @@
       return r.width > 0 && r.height > 0 && r.bottom > -2000;
     });
   }
+  /**
+   * Move o foco para o item mais perto na direção da seta (controle remoto).
+   * Devolve true quando andou. Reaproveitado pelo CL.initNav e pelo player (painel de canais, barra de ícones).
+   */
+  CL.moverFoco = function (k) {
+    var a = document.activeElement;
+    var dir = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[k];
+    if (!dir) return false;
+    var els = focusable();
+    if (!a || a === document.body || els.indexOf(a) < 0) { if (els[0]) { els[0].focus(); return true; } return false; }
+    var r = a.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, best = null, bd = 1e9;
+    els.forEach(function (el) {
+      if (el === a) return;
+      var b = el.getBoundingClientRect(), bx = b.left + b.width / 2, by = b.top + b.height / 2, dx = bx - cx, dy = by - cy;
+      var along = dir[0] ? dx * dir[0] : dy * dir[1];
+      if (along <= 4) return;
+      var across = dir[0] ? Math.abs(dy) : Math.abs(dx);
+      var d = along + across * 2.2;
+      if (d < bd) { bd = d; best = el; }
+    });
+    if (best) { best.focus(); best.scrollIntoView({ block: 'nearest', inline: 'nearest' }); return true; }
+    return false;
+  };
   CL.initNav = function () {
     document.addEventListener('keydown', function (e) {
+      if (e.defaultPrevented) return; // a tela já tratou a tecla (ex.: segurar OK para favoritar)
       var a = document.activeElement, k = e.key, isInput = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
       if (k === 'Enter') {
         if (a && a.getAttribute && a.getAttribute('role') === 'button' && a.tagName !== 'BUTTON') { e.preventDefault(); a.click(); }
         return;
       }
       if ((k === 'Escape' || k === 'BrowserBack' || (k === 'Backspace' && !isInput)) && history.length > 1) { history.back(); return; }
-      var dir = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[k];
-      if (!dir) return;
-      if (isInput && dir[0] !== 0) return;
-      var els = focusable();
-      if (!a || a === document.body || els.indexOf(a) < 0) { if (els[0]) { els[0].focus(); e.preventDefault(); } return; }
-      var r = a.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, best = null, bd = 1e9;
-      els.forEach(function (el) {
-        if (el === a) return;
-        var b = el.getBoundingClientRect(), bx = b.left + b.width / 2, by = b.top + b.height / 2, dx = bx - cx, dy = by - cy;
-        var along = dir[0] ? dx * dir[0] : dy * dir[1];
-        if (along <= 4) return;
-        var across = dir[0] ? Math.abs(dy) : Math.abs(dx);
-        var d = along + across * 2.2;
-        if (d < bd) { bd = d; best = el; }
-      });
-      if (best) { best.focus(); best.scrollIntoView({ block: 'nearest', inline: 'nearest' }); e.preventDefault(); }
+      if (isInput && (k === 'ArrowLeft' || k === 'ArrowRight')) return;
+      if (CL.moverFoco(k)) e.preventDefault();
     });
+  };
+
+  /* ---------- TV ao Vivo (issues #98, #99, #101) ---------- */
+  var TV = function () { return window.CLTvAoVivo; };
+
+  /** Canais com as versões SD/HD/FHD/4K juntas (issue #101). Calculado uma vez por página. */
+  var canaisAgrupados = null;
+  CL.canaisAoVivo = function () {
+    if (!canaisAgrupados) canaisAgrupados = CL.loadKind('live').then(function (l) { return TV().agruparCanais(l); });
+    return canaisAgrupados;
+  };
+
+  /** Endereço do player para um canal agrupado (o player escolhe a qualidade). */
+  CL.urlDoCanal = function (canal) {
+    var u = CL.streamUrl('live', canal);
+    if (!u) return '';
+    return 'player.html?' + new URLSearchParams({ u: u, title: canal.n, p: canal.p || '', t: 'live', id: canal.id, key: 'live:' + canal.id });
+  };
+
+  /** Endereço do player para a gravação de um programa que já passou (issue #99). '' = sem gravação. */
+  CL.urlDaGravacao = function (canal, prog) {
+    var u = TV().urlDaGravacao(CL.meta(), canal.id, prog);
+    if (!u) return '';
+    return 'player.html?' + new URLSearchParams({ u: u, title: canal.n + ' · ' + prog.titulo + ' (' + TV().hora(prog.inicio) + ')', p: canal.p || '', t: 'gravacao', id: canal.id });
+  };
+
+  /**
+   * Programação do canal (issue #99). Xtream: get_simple_data_table (passado + futuro, com gravação);
+   * se vier vazia, get_short_epg. Lista M3U não tem programação: devolve [].
+   * Guarda 10 min na memória. Erro de rede NÃO vira lista vazia: a tela mostra o aviso.
+   */
+  var cacheProg = {};
+  function apiDaLista() {
+    var m = CL.meta();
+    return m && m.kind === 'xtream' ? m.server + '/player_api.php?username=' + enc(m.user) + '&password=' + enc(m.pass) : '';
+  }
+  CL.programacao = function (canal) {
+    var base = apiDaLista();
+    if (!base) return Promise.resolve([]);
+    var c = cacheProg[canal.id];
+    if (c && Date.now() - c.em < 600000) return c.p;
+    var p = getJson(base + '&action=get_simple_data_table&stream_id=' + enc(canal.id)).then(function (d) {
+      var l = TV().montarProgramacao(d);
+      return l.length ? l : getJson(base + '&action=get_short_epg&stream_id=' + enc(canal.id) + '&limit=12').then(TV().montarProgramacao);
+    });
+    cacheProg[canal.id] = { em: Date.now(), p: p };
+    p.catch(function () { delete cacheProg[canal.id]; });
+    return p;
+  };
+
+  /** Programa de agora de um canal, para a linha da lista. Fila de 3 pedidos por vez: não derruba o provedor. */
+  var fila = [], rodando = 0, cacheAgora = {};
+  function andarFila() {
+    while (rodando < 3 && fila.length) {
+      var t = fila.shift();
+      rodando++;
+      t().then(function () { rodando--; andarFila(); }, function () { rodando--; andarFila(); });
+    }
+  }
+  CL.programaAgora = function (canal) {
+    var base = apiDaLista();
+    if (!base) return Promise.resolve(null);
+    var c = cacheAgora[canal.id];
+    if (c && Date.now() - c.em < 300000) return c.p;
+    var p = new Promise(function (res, rej) {
+      fila.push(function () {
+        return getJson(base + '&action=get_short_epg&stream_id=' + enc(canal.id) + '&limit=2')
+          .then(function (d) { return TV().programaDeAgora(TV().montarProgramacao(d), Date.now()); })
+          .then(res, rej);
+      });
+      andarFila();
+    });
+    cacheAgora[canal.id] = { em: Date.now(), p: p };
+    p.catch(function () { delete cacheAgora[canal.id]; });
+    return p;
+  };
+
+  /** Lembretes de programas (agenda) do perfil ativo. */
+  CL.agenda = function () { return CL.get(pk('agenda'), []); };
+  CL.salvarAgenda = function (a) { CL.set(pk('agenda'), a); };
+
+  /**
+   * Confere a cada 15 s se chegou a hora de algum lembrete e mostra o aviso com "Assistir" e "Fechar".
+   * Funciona em qualquer tela do app (inclusive no player). Feito sem React para servir em todas.
+   */
+  CL.vigiarLembretes = function () {
+    if (CL._lembretes || !TV()) return;
+    function conferir() {
+      if (document.querySelector('.lembrete')) return; // um aviso por vez
+      var x = TV().lembretesNaHora(CL.agenda(), Date.now())[0];
+      if (!x) return;
+      CL.salvarAgenda(TV().marcarAvisado(CL.agenda(), x.chave, Date.now()));
+      var caixa = document.createElement('div');
+      caixa.className = 'lembrete'; caixa.setAttribute('role', 'alertdialog'); caixa.setAttribute('aria-label', 'Lembrete');
+      caixa.innerHTML = '<div class="lembrete__titulo">Chegou a hora!</div><div class="lembrete__texto"></div><div class="btns"></div>';
+      caixa.querySelector('.lembrete__texto').textContent = x.titulo + ' começou em ' + x.nomeCanal + ' (' + TV().hora(x.inicio) + ').';
+      var assistir = document.createElement('button'), fechar = document.createElement('button');
+      assistir.type = fechar.type = 'button';
+      assistir.className = 'cl-btn cl-btn--primary'; assistir.textContent = 'Assistir';
+      fechar.className = 'cl-btn'; fechar.textContent = 'Fechar';
+      assistir.onclick = function () {
+        CL.canaisAoVivo().then(function (g) {
+          var id = g.grupoDe[x.canal] || x.canal, canal = g.canais.filter(function (c) { return c.id === id; })[0];
+          var u = canal && CL.urlDoCanal(canal);
+          if (u) location.href = u; else { caixa.querySelector('.lembrete__texto').textContent = 'Este canal não está mais na sua lista.'; }
+        });
+      };
+      fechar.onclick = function () { caixa.remove(); };
+      caixa.querySelector('.btns').append(assistir, fechar);
+      document.body.appendChild(caixa);
+      assistir.focus();
+    }
+    CL._lembretes = setInterval(conferir, 15000);
+    setTimeout(conferir, 500);
+    CL.conferirLembretes = conferir; // os testes chamam direto, sem esperar 15 s
   };
 })();
