@@ -1,0 +1,11 @@
+# Dependências e saídas de build do app instalável (nunca vão para o repositório)
+node_modules/
+android/app/build/
+android/build/
+android/.gradle/
+*.apk
+*.aab
+*.keystore
+*.jks
+ios/App/build/
+ios/DerivedData/
