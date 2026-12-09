@@ -57,9 +57,40 @@
     }
 
     _erro(info) {
-      var codigo = R.classificarErroDeMidia(info);
+      var codigo = R.classificarErroDeMidia(info), self = this;
       if (codigo === 'abortado') return;
-      this._mostrar(R.mensagemDeErro(codigo), true);
+      if (codigo !== 'formato_nao_suportado' && codigo !== 'decodificacao') return this._mostrar(R.mensagemDeErro(codigo), true);
+      // O navegador diz "formato" também quando o provedor recusa (403). Descobre o motivo real (issue #94).
+      this._sondar().then(function (sonda) {
+        var motivo = R.classificarSonda(Object.assign({ status: 200 }, sonda, { nome: self.titulo }));
+        if (codigo === 'decodificacao' && /^formato/.test(motivo)) motivo = R.ehAltaQualidade(self.titulo) ? 'formato_4k' : 'decodificacao';
+        self._mostrar(R.mensagemDeErro(motivo), true);
+        if (/^formato|decodificacao/.test(motivo)) self._oferecerOutraVersao();
+      });
+    }
+
+    /** Pergunta ao servidor local o que o provedor responde para este vídeo. Sem servidor local (site): {}. */
+    _sondar() {
+      if (!CL.hasProxy || !/^https?:/i.test(this.url)) return Promise.resolve({});
+      return fetch('/proxy?sonda=1&url=' + encodeURIComponent(this.url)).then(function (r) { return r.json(); })
+        .catch(function (e) { console.warn('Sonda do vídeo falhou:', e); return {}; }); // sem sonda: fica a mensagem de formato
+    }
+
+    /** Filme que não toca: se a lista tem o mesmo título em outra versão (ex.: sem 4K), oferece um botão. */
+    _oferecerOutraVersao() {
+      if (this.tipo !== 'movie') return;
+      var self = this, atual = { id: this.q.get('id'), n: this.titulo };
+      CL.loadKind('movie').then(function (filmes) {
+        var alt = R.outrasVersoes(filmes, atual)[0];
+        if (!alt) return;
+        var url = CL.urlDoPlayer('movie', alt);
+        if (!url) return;
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'cl-btn'; b.id = 'outra-versao'; b.style.marginTop = '12px'; b.style.marginLeft = '12px';
+        b.textContent = 'Assistir outra versão: ' + alt.n;
+        b.onclick = function () { location.replace(url); };
+        self.st.appendChild(b); b.focus();
+      });
     }
 
     _mostrar(texto, comBotao) {

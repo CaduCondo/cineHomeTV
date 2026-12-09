@@ -177,3 +177,12 @@ Preço por plano e número de telas. Mensal e a 1 tela dos demais planos foram d
 - **Formato do ao vivo:** usa `.m3u8` quando o provedor libera; se ele só liberar `ts`, usa `.ts`.
 - O app guarda do provedor: situação da conta, vencimento, **limite de conexões** e se é **conta de teste**. Usuário, senha e links **nunca** vão para o repositório; ficam só no navegador do administrador (e, no futuro, no servidor — item 19).
 - Conta do provedor ≠ usuário do CineHomeTV: ver `docs/USUARIOS-E-PROVEDOR.md`.
+
+## 22. Vídeo que não toca: motivo certo e outra versão (issue #94) — pronto
+- Quando o aparelho não toca um filme, o app testa o endereço no provedor (pelo servidor local, pedindo só 1 byte) e mostra o motivo:
+  - provedor recusou (401/403/429): "O provedor da lista recusou este vídeo agora…" (assinatura vencida ou conexão em uso em outra tela);
+  - vídeo sumiu (404/410): "Este vídeo não está mais disponível no provedor.";
+  - sem resposta: falha de conexão;
+  - respondeu normal: é o formato. Se o nome tem 4K/UHD/HDR/HEVC/H265: "Este vídeo é 4K/HDR, um formato que este aparelho não consegue tocar."
+- Se a lista tem o **mesmo título em outra versão** (sem aspas, ano, 4K, HDR, [L], dublado/legendado), aparece o botão **Assistir outra versão: …**, preferindo a versão comum, depois a legendada, depois outra de alta qualidade.
+- No site publicado (sem servidor local) não há teste do endereço: vale a mensagem de formato (com o aviso de 4K pelo nome).

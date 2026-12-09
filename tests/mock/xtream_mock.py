@@ -41,6 +41,10 @@ VOD[0]["category_id"] = "1"
 VOD[1]["name"] = "Formato Estranho (2001)"
 VOD[1]["container_extension"] = "avi"
 LIVE[1]["name"] = "Canal Fora do Ar"
+# issue #94: filme 4K que o navegador não toca + a versão comum do mesmo título; e um filme que o provedor recusa (403)
+VOD[2].update(name="Morro Teste 4K [HDR]", container_extension="avi")
+VOD[3].update(name="Morro Teste (2020)", container_extension="mp4")
+VOD[4].update(name="Filme Recusado (2010)", container_extension="mp4")
 for _c in LIVE[:3]:
     _c["category_id"] = "40"  # os 3 primeiros canais ficam na mesma categoria (cenário de trocar de canal)
 
@@ -95,6 +99,8 @@ class H(http.server.BaseHTTPRequestHandler):
             t += "".join(f'#EXTINF:-1 group-title="Séries",Minha Série S01E0{e}\n{BASE}/series/x/y/{e}.mp4\n' for e in range(1, 4))
             t += f'#EXTINF:-1 group-title="Canais",Canal Teste\n{BASE}/live/x/y/1.m3u8\n'
             return self._send(t.encode(), "text/plain")
+        if p.path.startswith("/movie/") and os.path.basename(p.path).startswith(f"{VOD[4]['stream_id']}."):
+            return self._send(b"", "text/plain", 403)  # provedor recusou (conta vencida / conexão em uso)
         if p.path.startswith(("/movie/", "/series/")):
             if p.path.endswith(".avi"):  # formato que o navegador não toca
                 return self._send(os.urandom(2048), "video/x-msvideo")
