@@ -294,9 +294,21 @@
     var cursor = props.active ? h('span', { className: 'cl-digits__caret', 'aria-hidden': 'true' }) : null;
     if (!v) shown = h('span', { className: 'cl-digits__empty' }, h('span', { className: 'cl-digits__ph' }, props.placeholder || ''), cursor);
     else shown = h('span', null, texto, cursor);
+    var el = React.useRef(null);
+    /* Foco e cursor andam JUNTOS (issue #92): o campo com o anel de foco é sempre o que recebe os números.
+       1) Quando este campo passa a receber os números (ao abrir a tela, ou com Próximo/Enter), o foco vem
+          para ele, mas só se o foco estava em lugar nenhum ou em outro campo de números: quem está nas teclas
+          do teclado da tela (controle remoto) continua lá. */
+    React.useEffect(function () {
+      if (!props.active || !el.current) return;
+      var a = document.activeElement;
+      if (!a || a === document.body || (a !== el.current && a.classList && a.classList.contains('cl-digits'))) el.current.focus({ preventScroll: true });
+    }, [props.active]);
     return h(
       'div',
-      { className: cx('cl-digits', props.active && 'is-active', props.error && 'has-error'), tabIndex: 0, role: 'button', 'aria-label': props.label, onClick: props.onClick },
+      /* 2) Quando o foco chega ao campo (Tab, Shift+Tab, setas do controle ou toque), ele passa a receber os
+            números: antes o Tab mudava só a borda e os números continuavam indo para o campo anterior. */
+      { ref: el, className: cx('cl-digits', props.active && 'is-active', props.error && 'has-error'), tabIndex: 0, role: 'button', 'aria-label': props.label, onClick: props.onClick, onFocus: props.onClick },
       h('span', { className: 'cl-digits__label' }, props.label),
       h('span', { className: 'cl-digits__value' }, shown),
       props.masked && props.onToggleReveal && h('button', { type: 'button', className: 'cl-digits__eye', 'aria-label': props.reveal ? 'Esconder senha' : 'Mostrar senha', 'aria-pressed': !!props.reveal, onClick: function (e) { e.stopPropagation(); props.onToggleReveal(); } }, h(Icon, { name: props.reveal ? 'eyeoff' : 'eye', size: 24 }))

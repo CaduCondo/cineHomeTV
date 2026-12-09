@@ -128,3 +128,8 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - O Cadu não quer criar segredo de e-mail (nos outros projetos o GitHub manda e-mail sozinho). O relatório passa a ser um comentário numa issue fixa de relatórios (uma para DEV, outra para PROD); o GitHub manda o e-mail. (Discussões exigiriam ligar uma opção do repositório, que o Claude não tem permissão de mudar.) Os segredos `EMAIL_*` deixam de existir.
 - **Evidência certa e relatório curto** (lição trazida de outro projeto do Cadu): a evidência é a foto do passo de validação, que prova o título do cenário (item conferido em destaque e a prova escrita na foto). O relatório completo vira lista de títulos → BDD → evidência no passo de conferência. O Cadu aprovou fazer isso antes de liberar a main.
 - **Fluxo:** o Claude altera, o Cadu testa no localhost, se estiver certo sobe para a **develop** (testa de novo no DEV) e só então vai para a **main** (produção na Vercel). Detalhe em `docs/FLUXO-DE-BRANCHES.md`.
+
+## 09/dez/2026 — tela Entrar (issue #92)
+
+- Tab do Usuário para a Senha tem de levar os números para a Senha (antes só a borda mudava).
+- Digitar a senha certa **não** pode entrar sozinho: entrar só com **Enter** (teclado físico ou controle) ou a tecla **Entrar** do teclado da tela, como nos outros sites.
