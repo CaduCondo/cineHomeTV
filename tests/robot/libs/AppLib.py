@@ -181,6 +181,10 @@ class AppLib:
             except Exception:
                 pass
 
+    def js(self, codigo):
+        """Só para investigar falha (não usar em cenário): roda um trecho de JavaScript na página."""
+        return self.page.evaluate(codigo)
+
     def tirar_print(self, nome):
         os.makedirs(os.path.join(RAIZ, 'results', 'prints'), exist_ok=True)
         self.page.screenshot(path=os.path.join(RAIZ, 'results', 'prints', nome + '.png'))
@@ -435,12 +439,131 @@ class AppLib:
         self.page.wait_for_selector('.cl-cat.is-active')
         return self.page.locator('.cl-cat.is-active').first.inner_text().strip()
 
-    # ---------- TV ao Vivo: prévia do canal (issue #61) ----------
+    # ---------- TV ao Vivo em colunas (issues #61, #98-#101) ----------
+    def _canal(self, nome):
+        """A linha do canal com esse nome exato na coluna de canais."""
+        return self.page.locator('.tvc__canal', has=self.page.locator('.tvc__nome', has_text=re.compile('^' + re.escape(nome) + '$'))).first
+
     def focar_poster(self, titulo):
-        """Põe o foco (como o controle remoto faria) no pôster com esse título, sem clicar."""
-        alvo = self.page.locator('.grid5 .cl-poster', has=self.page.locator('.cl-poster__title', has_text=titulo)).first
+        """Põe o foco (como o controle remoto faria) na linha do canal com esse nome, sem apertar OK."""
+        alvo = self._canal(titulo)
         alvo.wait_for()
         alvo.focus()
+        # a prévia e a programação mudam quando o foco PARA no canal (0,7 s): espera mudar para não ler a do canal anterior
+        if self.page.locator('.previa').count():
+            self.page.wait_for_function("(n) => { const e = document.querySelector('.previa__nome'); return e && e.textContent.trim() === n; }", arg=titulo, timeout=10000)
+
+    def segurar_canal(self, nome):
+        """Segura o OK do controle remoto no canal por 1 s (favoritar/desfavoritar)."""
+        self.focar_poster(nome)
+        self.page.keyboard.down('Enter')
+        self.page.wait_for_timeout(1000)
+        self.page.keyboard.up('Enter')
+        self.page.wait_for_timeout(200)
+
+    def segurar_canal_com_o_dedo(self, nome):
+        """Celular: encosta o dedo no canal e segura 1 s."""
+        alvo = self._canal(nome)
+        alvo.wait_for()
+        alvo.dispatch_event('pointerdown', {'pointerType': 'touch', 'button': 0, 'isPrimary': True})
+        self.page.wait_for_timeout(1000)
+        alvo.dispatch_event('pointerup', {'pointerType': 'touch', 'button': 0, 'isPrimary': True})
+        alvo.dispatch_event('click', {'detail': 1})
+        self.page.wait_for_timeout(200)
+
+    def canal_tem_coracao(self, nome):
+        alvo = self._canal(nome)
+        alvo.wait_for()
+        self.evidencias.marcar(alvo)
+        return alvo.locator('.tvc__fav').count() > 0
+
+    def buscar_na_coluna(self, coluna, texto):
+        """coluna: 'categorias' ou 'canais'. Cada coluna tem a sua busca (issue #98)."""
+        sel = {'categorias': '.tvc__cats input', 'canais': '.tvc__canais input'}[coluna]
+        self.page.locator(sel).fill(texto)
+        # na TV o teclado na tela abre junto com o campo (issue #64): fecha pelo "‹ Voltar" dele, como a pessoa faria
+        voltar = self.page.locator('.tvc__teclado .cl-kb__key[aria-label="Voltar"]')
+        if voltar.count():
+            voltar.click()
+        self.page.wait_for_timeout(200)
+
+    def nomes_das_categorias(self):
+        self.page.wait_for_selector('.tvc__cat')
+        self.evidencias.marcar(self.page.locator('.tvc__cats'))
+        return [t.strip() for t in self.page.locator('.tvc__cat > span:first-child').all_inner_texts()]
+
+    def nomes_dos_canais(self):
+        self.page.wait_for_selector('.tvc__canais .tvc__lista')
+        self.page.wait_for_timeout(200)
+        self.evidencias.marcar(self.page.locator('.tvc__canais'))
+        return [t.strip() for t in self.page.locator('.tvc__canais .tvc__nome').all_inner_texts()]
+
+    def escolher_categoria_tv(self, nome):
+        self.page.locator('.tvc__cat', has=self.page.locator('span', has_text=re.compile('^' + re.escape(nome) + '$'))).first.click()
+        self.page.wait_for_timeout(200)
+
+    def abrir_canal(self, nome):
+        self._canal(nome).click()
+
+    def categoria_e_canal_selecionados(self):
+        """(categoria ativa, canal que está tocando) nas colunas abertas por cima do vídeo."""
+        self.page.wait_for_selector('#colunas .tvc__canal.is-atual')
+        cat = self.page.locator('#colunas .tvc__cat.is-active span').first.inner_text().strip()
+        canal = self.page.locator('#colunas .tvc__canal.is-atual .tvc__nome').inner_text().strip()
+        self.evidencias.marcar(self.page.locator('#colunas .tvc__cat.is-active'))
+        self.evidencias.marcar(self.page.locator('#colunas .tvc__canal.is-atual'))
+        return [cat, canal]
+
+    def programa_de_agora_na_linha(self, nome):
+        alvo = self._canal(nome).locator('.tvc__agora')
+        self.page.wait_for_function("(el) => el.textContent.trim().length > 0", arg=alvo.element_handle(), timeout=15000)
+        self.evidencias.marcar(alvo)
+        return alvo.inner_text().strip()
+
+    def escolher_programa(self, quando):
+        """quando: passado | agora | futuro — escolhe o primeiro programa assim na coluna Programação."""
+        alvo = self.page.locator(f'.tvc__programa.is-{quando}').first
+        alvo.wait_for(timeout=15000)
+        alvo.click()
+
+    def chegar_hora_dos_lembretes(self):
+        """Simula a passagem do tempo: os lembretes marcados ficam "na hora" e o app confere na hora."""
+        self.page.evaluate("""() => {
+            const k = Object.keys(localStorage).find((x) => /\.agenda$/.test(x));
+            const a = JSON.parse(localStorage.getItem(k) || '[]').map((x) => Object.assign(x, { inicio: Date.now() - 1000 }));
+            localStorage.setItem(k, JSON.stringify(a));
+            CL.conferirLembretes();
+        }""")
+
+    def icones(self, onde):
+        """onde: topo (TV ao Vivo) ou player (barra de ícones do canal)."""
+        sel = {'topo': '.tvc__icones > .tvc__icone span, .tvc__icones .tvc__ordenar > .tvc__icone span', 'player': '.barra-tv .tvc__icone span'}[onde]
+        self.page.wait_for_selector(sel)
+        self.evidencias.marcar(self.page.locator(sel.split(' span')[0].split(',')[0]))
+        return [t.strip() for t in self.page.locator(sel).all_inner_texts()]
+
+    def tocar_icone(self, rotulo):
+        self.page.locator('.tvc__icone', has_text=rotulo).first.click()
+
+    def escolher_no_menu_do_player(self, texto):
+        """Escolhe a opção com esse texto EXATO no menu do player (Qualidade, Áudio, Legendas)."""
+        self.page.locator('.menu-player button', has_text=re.compile('^' + re.escape(texto) + '$')).first.click()
+
+    def rotulo_da_qualidade(self):
+        alvo = self.page.locator('#bt-qualidade span')
+        alvo.wait_for(timeout=20000)
+        self.evidencias.marcar(alvo)
+        return alvo.inner_text().strip()
+
+    def esperar_rotulo_da_qualidade(self, texto):
+        self.page.wait_for_function("(t) => { const e = document.querySelector('#bt-qualidade span'); return e && e.textContent.trim() === t; }", arg=texto, timeout=20000)
+        self.evidencias.marcar(self.page.locator('#bt-qualidade'))
+
+    def tipo_no_player(self):
+        from urllib.parse import urlparse, parse_qs
+        t = parse_qs(urlparse(self.page.url).query).get('t', [''])[0]
+        self.evidencias.provar('Endereço do player: t=' + t)
+        return t
 
     def esperar_previa_tocando(self, segundos=1):
         """A janelinha da prévia está tocando (o tempo andou) e SEM som."""
@@ -461,8 +584,8 @@ class AppLib:
     def assistir_canal(self, nome):
         """Abre o canal pela TV ao Vivo, espera tocar e volta (fica no histórico de canais vistos)."""
         self.abrir_pagina('/tv.html')
-        self.preencher_campo(0, nome)
-        self.page.locator('.grid5 .cl-poster', has=self.page.locator('.cl-poster__title', has_text=nome)).first.click()
+        self.buscar_na_coluna('canais', nome)
+        self._canal(nome).click()
         self.esperar_pagina('player.html')
         self.esperar_video_tocando(1)
         self.page.wait_for_timeout(300)
