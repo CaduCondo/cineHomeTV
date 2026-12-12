@@ -155,3 +155,11 @@ test('ordenar por "historico" não mexe na ordem (o mais recente continua primei
 test('prévia do canal: espera o foco parar um instante antes de carregar o vídeo', () => {
   assert.ok(L.ATRASO_PREVIA_MS >= 300 && L.ATRASO_PREVIA_MS <= 1500);
 });
+
+test('TV ao Vivo: canal agrupado aparece em todas as categorias das suas versões (issue #101) e a ordem padrão é a da lista', () => {
+  const lista = [it(1, 'B', { c: '1', cs: ['1', '2'] }), it(2, 'A', { c: '2' })];
+  assert.deepEqual(L.itensDoMenu('c:2', { itens: lista }).map((x) => x.id), ['1', '2']);
+  assert.equal(L.ordemPadrao('all', true), 'lista');
+  assert.equal(L.ordemPadrao('all'), 'az');
+  assert.deepEqual(L.ordenar(lista, 'lista').map((x) => x.n), ['B', 'A']);
+});

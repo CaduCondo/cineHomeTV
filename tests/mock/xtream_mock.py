@@ -40,6 +40,38 @@ VOD[1]["container_extension"] = "avi"
 LIVE[1]["name"] = "Canal Fora do Ar"
 for _c in LIVE[:3]:
     _c["category_id"] = "40"  # os 3 primeiros canais ficam na mesma categoria (cenário de trocar de canal)
+LIVE[0]["tv_archive"] = 1  # "Canal 1 HD" guarda gravações (assistir o que já passou, issue #99)
+LIVE[0]["tv_archive_duration"] = 3
+# O mesmo canal em 4 qualidades (issue #101): a lista mostra um só "Esporte Max".
+# A versão 4K está fora do ar (404) para o cenário da qualidade que desce sozinha.
+for _i, _q in enumerate(["SD", "HD", "FHD", "4K"]):
+    LIVE.append({"stream_id": 9020 + _i, "name": f"Esporte Max {_q}", "stream_icon": "", "category_id": "41", "added": "1700000000"})
+FORA_DO_AR = {"9001.m3u8", "9023.m3u8"}
+
+PROG_MIN = 30  # programação falsa: um programa a cada 30 min, de 3 h atrás até 3 h na frente
+
+
+def b64(t):
+    import base64
+    return base64.b64encode(t.encode("utf-8")).decode()
+
+
+def programacao(stream_id, so_futuro=False, limite=None):
+    """Programação inventada (mesma para todo canal). Títulos/resumos em base64, como o Xtream manda."""
+    agora = int(time.time())
+    base = agora - agora % (PROG_MIN * 60)
+    grava = any(str(c["stream_id"]) == str(stream_id) and c.get("tv_archive") for c in LIVE)
+    out = []
+    for k in range(-6, 7):
+        ini = base + k * PROG_MIN * 60
+        fim = ini + PROG_MIN * 60
+        if so_futuro and fim <= agora:
+            continue
+        nome = "Programa de agora" if k == 0 else (f"Programa passado {-k}" if k < 0 else f"Programa futuro {k}")
+        out.append({"id": str(k), "title": b64(nome), "description": b64(f"Resumo do {nome.lower()}."),
+                    "start": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(ini)), "start_timestamp": str(ini), "stop_timestamp": str(fim),
+                    "has_archive": 1 if (grava and fim <= agora) else 0})
+    return {"epg_listings": out[:limite] if limite else out}
 
 
 def info_serie():
@@ -82,6 +114,11 @@ class H(http.server.BaseHTTPRequestHandler):
                     out["info"]["youtube_trailer"] = "aqz-KE-bpKQ"
             if a == "get_series_info":
                 out = info_serie()
+            sid = q.get("stream_id", [""])[0]
+            if a == "get_simple_data_table":
+                out = programacao(sid)
+            if a == "get_short_epg":
+                out = programacao(sid, so_futuro=True, limite=int(q.get("limit", ["4"])[0]))
             return self._send(json.dumps(out).encode())
         if p.path == "/lista.m3u":
             t = "#EXTM3U\n"
@@ -95,8 +132,14 @@ class H(http.server.BaseHTTPRequestHandler):
             return self._arquivo(MEDIA + "video.mp4", "video/mp4")
         if p.path.startswith("/live/"):
             nome = os.path.basename(p.path)
-            if nome == "9001.m3u8":  # canal fora do ar
+            if nome in FORA_DO_AR:  # canal (ou versão do canal) fora do ar
                 return self._send(b"", "text/plain", 404)
+            if nome.endswith(".m3u8"):
+                return self._arquivo(MEDIA + "index.m3u8", "application/vnd.apple.mpegurl")
+            if nome.endswith(".ts") and nome.startswith("seg"):
+                return self._arquivo(MEDIA + nome, "video/mp2t")
+        if p.path.startswith("/timeshift/"):  # gravação de programa que já passou (catch-up do Xtream)
+            nome = os.path.basename(p.path)
             if nome.endswith(".m3u8"):
                 return self._arquivo(MEDIA + "index.m3u8", "application/vnd.apple.mpegurl")
             if nome.endswith(".ts") and nome.startswith("seg"):

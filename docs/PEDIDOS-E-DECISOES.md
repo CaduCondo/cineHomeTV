@@ -128,3 +128,21 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - O Cadu não quer criar segredo de e-mail (nos outros projetos o GitHub manda e-mail sozinho). O relatório passa a ser um comentário numa issue fixa de relatórios (uma para DEV, outra para PROD); o GitHub manda o e-mail. (Discussões exigiriam ligar uma opção do repositório, que o Claude não tem permissão de mudar.) Os segredos `EMAIL_*` deixam de existir.
 - **Evidência certa e relatório curto** (lição trazida de outro projeto do Cadu): a evidência é a foto do passo de validação, que prova o título do cenário (item conferido em destaque e a prova escrita na foto). O relatório completo vira lista de títulos → BDD → evidência no passo de conferência. O Cadu aprovou fazer isso antes de liberar a main.
 - **Fluxo:** o Claude altera, o Cadu testa no localhost, se estiver certo sobe para a **develop** (testa de novo no DEV) e só então vai para a **main** (produção na Vercel). Detalhe em `docs/FLUXO-DE-BRANCHES.md`.
+
+## 09/dez/2026 — TV ao vivo em colunas, programação e canais repetidos (issues #98 a #102)
+- **Colunas** Categorias | Canais | (Prévia + Programação), cada uma com a **sua busca** no topo (categoria só procura categoria; canal só dentro da categoria escolhida). Linha do canal com símbolo, nome e o programa de agora.
+- **Segurar** o canal põe/tira o coração (Favoritos).
+- **Programação** (não "EPG"): passado = assistir gravado; futuro = lembrete com aviso **Assistir / Fechar** na hora.
+- **Voltar dentro do canal** abre a lista por cima do vídeo, no canal e na categoria em que estava.
+- **Sem os 3 pontinhos:** ícones no topo (Voltar, Início, Ordenar, Configurações, Sair) junto com o relógio; no canal, barra embaixo (Programação, Favorito, Filmes, Séries, Buscar, Legendas, Áudio).
+- **Canais repetidos** SD/HD/FHD/4K viram um só; começa na melhor que a internet aguenta e desce sozinho; troca de qualidade dentro do canal.
+- **Decisão do Claude (pode mudar):** como ↓ passou a abrir a barra de ícones, a troca de canal no player foi para **← →** e Canal +/−.
+- Frase sobre a qualidade da TV ao vivo e dos vídeos chegou cortada ("não dá…"): perguntamos o sintoma; enquanto isso, melhoramos proxy, recuperação de erro e qualidade automática (#102).
+
+## 12/dez/2026 — player de filmes e séries igual ao da referência (issue #104)
+- O Cadu mandou 7 fotos de um player na TV e pediu o nosso **igual, com todas as funções**, para filmes e séries: topo com Voltar, título (S02E01), **Reportar**, **Reiniciar** e **Configurações**; rodapé com tempo, barra, **Episódios** (série), **Proporção da tela** (várias, porque as TVs variam), **Velocidade** e **Próximo episódio** (série).
+- **Reportar:** "traduza, corrija e melhore" as telas do original. Corrigido: Áudio e vídeo repetia a descrição de Legendas; textos reescritos em português simples. Melhorado: Travando ganhou opções e o botão Recarregar; Direitos autorais pede quem é o dono.
+- **Configurações:** faixas de vídeo, áudio e legenda com **nomes amigáveis** (Português, Inglês, Full HD) em vez dos dados técnicos, e o estilo da legenda.
+- **Decisões do Claude (podem mudar):** o report vai pelo e-mail do Feedback (#86) como tipo "Problema"; o botão Recarregar do filme/série foi para dentro de Reportar > Travando; proporção e estilo da legenda ficam gravados no aparelho, a velocidade volta a Normal em cada vídeo.
+- **12/dez (complemento):** Próximo episódio só em série; ao avançar/voltar, janelinha com o quadro do vídeo perto do marcador da barra (foto de exemplo da Netflix/Prime). Decisão do Claude: com o controle, os apertos se somam e o vídeo só pula ao parar de apertar.
+- **12/dez (créditos):** em série, nos créditos aparece no canto direito de baixo um quadrado com uma cena do próximo episódio e o botão "Próximo episódio", que começa ele na hora. Decisão do Claude: os créditos "começam" no ponto da contagem que já existia (30 s antes do fim), porque a lista não diz onde eles começam; a contagem e o Cancelar continuam no cartão.

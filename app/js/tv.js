@@ -1,0 +1,437 @@
+/**
+ * CineHomeTV — TV AO VIVO EM COLUNAS (issues #98, #99, #100, #101).
+ *
+ * Um componente só (`ColunasTV`) serve as duas telas que o Cadu desenhou:
+ *  - modo 'lista'  (tv.html, entrando pela home): Categorias | Canais | Prévia + Programação;
+ *  - modo 'player' (Voltar dentro do canal): as mesmas colunas por cima do vídeo; OK num canal troca
+ *    o canal e abre a coluna da Programação dele.
+ * Cada coluna tem a sua busca no topo. Segurar um canal (OK do controle, dedo ou mouse) favorita/desfavorita.
+ *
+ * As REGRAS (agrupar qualidades, busca, programação, lembretes) ficam em js/tvaovivo.js e js/listagem.js,
+ * testadas no Node. Aqui só fica a tela.
+ */
+(function () {
+  'use strict';
+  var h = React.createElement, C = window.CinemaLivre, L = window.CLListagem, T = window.CLTvAoVivo;
+
+  var ORDENS = [
+    { value: 'lista', label: 'Ordem da lista' },
+    { value: 'az', label: 'De A até Z' },
+    { value: 'za', label: 'De Z até A' },
+    { value: 'recentes', label: 'Adicionados recentemente' }
+  ];
+  var LOTE = 80; // canais desenhados por vez na coluna (mais aparecem ao rolar): categoria "Todos" pode ter milhares
+
+  /* ------------------------------------------------------------------ */
+  /* Segurar para favoritar (#98)                                        */
+  /* ------------------------------------------------------------------ */
+
+  /**
+   * Junta "tocar" e "segurar" no mesmo botão: OK/clique rápido = aoTocar; segurar 700 ms = aoSegurar.
+   * Controle remoto: segurar OK repete o keydown (e.repeat) — só o primeiro conta; soltar decide.
+   */
+  function useSegurar(aoTocar, aoSegurar) {
+    var timer = React.useRef(0), segurou = React.useRef(false), apertado = React.useRef(false);
+    var acoes = React.useRef({}); acoes.current = { tocar: aoTocar, segurar: aoSegurar };
+    function comecar() {
+      segurou.current = false; apertado.current = true;
+      clearTimeout(timer.current);
+      timer.current = setTimeout(function () { if (!apertado.current) return; segurou.current = true; acoes.current.segurar(); }, T.TEMPO_SEGURAR_MS);
+    }
+    function soltar() { apertado.current = false; clearTimeout(timer.current); }
+    React.useEffect(function () { return function () { clearTimeout(timer.current); }; }, []);
+    return {
+      onPointerDown: function (e) { if (e.button === 0 || e.pointerType !== 'mouse') comecar(); },
+      onPointerUp: soltar, onPointerLeave: soltar, onPointerCancel: soltar,
+      onContextMenu: function (e) { e.preventDefault(); }, // celular: segurar não abre o menu do navegador
+      onClick: function (e) {
+        if (e.detail === 0) return; // clique "de teclado": quem decide é o keyup abaixo
+        if (segurou.current) { segurou.current = false; return; }
+        acoes.current.tocar();
+      },
+      onKeyDown: function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault(); // sem o clique automático do botão: o soltar decide entre tocar e segurar
+        if (!e.repeat) comecar();
+      },
+      onKeyUp: function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        var foiSegurar = segurou.current;
+        soltar(); segurou.current = false;
+        if (!foiSegurar) acoes.current.tocar();
+      }
+    };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Campo de busca de uma coluna (com o teclado na tela na TV, #64)     */
+  /* ------------------------------------------------------------------ */
+  function CampoBusca(props) {
+    var regime = C.useRegime();
+    var tk = React.useState(false), teclado = tk[0], setTeclado = tk[1];
+    var caixa = React.useRef(null), semReabrir = React.useRef(false);
+    function input() { return caixa.current && caixa.current.querySelector('input'); }
+    return h('div', {
+      ref: caixa, className: 'tvc__busca',
+      onKeyDown: function (ev) {
+        if (!teclado || ev.key !== 'ArrowDown' || ev.target.tagName !== 'INPUT') return;
+        var k = caixa.current.querySelector('.cl-kb__key');
+        if (k) { ev.preventDefault(); ev.stopPropagation(); k.focus(); }
+      },
+      onFocus: function (ev) {
+        if (ev.target.tagName !== 'INPUT' || !window.CLRules.usaTecladoNaTela(regime)) return;
+        if (semReabrir.current) { semReabrir.current = false; return; }
+        setTeclado(true);
+      }
+    },
+      h(C.Field, { label: props.rotulo, value: props.valor, placeholder: props.dica, onChange: props.aoMudar }),
+      teclado && h('div', { className: 'tvc__teclado' }, h(C.TextKeyboard, {
+        value: props.valor, onChange: props.aoMudar,
+        onClose: function () { setTeclado(false); semReabrir.current = true; var i = input(); if (i) i.focus(); },
+        onDone: function () { setTeclado(false); semReabrir.current = true; var i = input(); if (i) i.focus(); if (props.aoConcluir) props.aoConcluir(); }
+      })));
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Linha de um canal: símbolo, nome, programa de agora e coração       */
+  /* ------------------------------------------------------------------ */
+  function LinhaCanal(props) {
+    var c = props.canal;
+    var pa = React.useState(null), agora = pa[0], setAgora = pa[1];
+    React.useEffect(function () {
+      var vivo = true;
+      CL.programaAgora(c).then(function (p) { if (vivo) setAgora(p); }, function (e) {
+        console.warn('Programa de agora indisponível para ' + c.n, e); // a linha fica sem o programa; a coluna Programação mostra o erro
+      });
+      return function () { vivo = false; };
+    }, [c.id]);
+    var seg = useSegurar(props.aoTocar, props.aoSegurar);
+    return h('button', Object.assign({
+      type: 'button', 'data-id': c.id,
+      className: 'tvc__canal' + (props.selecionado ? ' is-sel' : '') + (props.atual ? ' is-atual' : ''),
+      'aria-current': props.atual ? 'true' : undefined,
+      'aria-label': c.n + (props.fav ? ', favorito' : '') + (agora ? ', agora: ' + agora.titulo : ''),
+      onFocus: props.aoFocar
+    }, seg),
+      h('span', { className: 'tvc__logo' }, c.p ? h('img', { src: c.p, alt: '', loading: 'lazy', onError: function (e) { e.currentTarget.style.display = 'none'; } }) : null, h('span', { className: 'tvc__inicial', 'aria-hidden': 'true' }, String(c.n || '?').charAt(0))),
+      h('span', { className: 'tvc__textos' },
+        h('span', { className: 'tvc__nome' }, c.n),
+        h('span', { className: 'tvc__agora' }, agora ? T.hora(agora.inicio) + ' · ' + agora.titulo : '')),
+      c.variantes && c.variantes.length > 1 ? h('span', { className: 'tvc__qual', title: 'Qualidades: ' + c.variantes.map(function (v) { return v.qualidade || 'padrão'; }).join(', ') }, c.variantes[0].qualidade) : null,
+      props.fav ? h('span', { className: 'tvc__fav', title: 'Favorito' }, h(C.Icon, { name: 'heart', size: 18, fill: true })) : null);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Prévia do canal em foco (#61), agora na melhor qualidade que cabe   */
+  /* ------------------------------------------------------------------ */
+  function Previa(props) {
+    var x = props.canal;
+    var video = React.useRef(null), fonte = React.useRef(null), versao = React.useRef(null), canalRef = React.useRef(null);
+    var e = React.useState(''), erro = e[0], setErro = e[1];
+    canalRef.current = x;
+    function tocar(v) {
+      versao.current = v;
+      var u = v && CL.streamUrl('live', v);
+      if (!u) { fonte.current.parar(); if (canalRef.current) setErro('Canal de exemplo, sem transmissão.'); return; }
+      fonte.current.carregar(u);
+    }
+    React.useEffect(function () {
+      fonte.current = new FonteDeVideo(video.current, function (info) {
+        var cod = window.CLRules.classificarErroDeMidia(info);
+        if (cod === 'abortado') return;
+        // versão que não abre (ex.: 4K fora do ar): tenta a próxima qualidade antes de avisar (#101)
+        var c = canalRef.current, abaixo = c && c.variantes && versao.current ? T.qualidadeAbaixo(c.variantes, versao.current.id) : null;
+        if (abaixo) return tocar(abaixo);
+        setErro(window.CLRules.mensagemDeErro(cod)); // nunca em silêncio: avisa na própria janelinha
+      });
+      return function () { fonte.current.parar(); };
+    }, []);
+    React.useEffect(function () {
+      setErro('');
+      tocar(x && x.variantes ? T.qualidadeInicial(x.variantes, Number(CL.get('bandaKbps', 0))) : x);
+    }, [x && x.id]);
+    return h('div', { className: 'previa', 'aria-live': 'polite' },
+      h('div', { className: 'previa__tela', onClick: function () { if (x) props.aoAssistir(x); } },
+        h('video', { ref: video, className: 'previa__video', muted: true, playsInline: true, autoPlay: true, 'aria-label': x ? 'Prévia de ' + x.n : 'Prévia do canal' }),
+        erro && h('div', { className: 'previa__erro', role: 'alert' }, erro)),
+      h('div', { className: 'previa__info' },
+        x ? h('b', { className: 'previa__nome' }, x.n) : null,
+        h('span', { className: 'previa__dica' }, x ? 'Aperte OK para assistir · segure para favoritar' : 'Pare num canal para ver a prévia')));
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Programação do canal (#99)                                          */
+  /* ------------------------------------------------------------------ */
+  function Programacao(props) {
+    var c = props.canal;
+    var s = React.useState({ estado: 'carregando', lista: [] }), st = s[0], set = s[1];
+    var ag = React.useState(CL.agenda()), agenda = ag[0], setAgenda = ag[1];
+    var av = React.useState(''), aviso = av[0], setAviso = av[1];
+    var lista = React.useRef(null);
+    function carregar() {
+      set({ estado: 'carregando', lista: [] });
+      CL.programacao(c).then(function (l) {
+        var agora = Date.now(), dias = Math.max(1, c.arq || 0);
+        // janela: o que o canal ainda guarda gravado (ou 1 dia) para trás e 1 dia para a frente
+        var vis = l.filter(function (p) { return p.fim > agora - dias * 86400000 && p.inicio < agora + 86400000; });
+        set({ estado: vis.length ? 'ok' : 'vazia', lista: vis });
+      }, function (e) {
+        console.warn('Programação indisponível', e);
+        set({ estado: 'erro', lista: [] });
+      });
+    }
+    React.useEffect(carregar, [c.id]);
+    // começa mostrando o programa de agora (os que já passaram ficam para cima)
+    React.useEffect(function () {
+      if (st.estado !== 'ok' || !lista.current) return;
+      var el = lista.current.querySelector('.is-agora') || lista.current.firstChild;
+      // rola só a coluna (scrollIntoView rolaria a tela inteira junto)
+      if (el) { lista.current.scrollTop = el.offsetTop - lista.current.offsetTop; if (props.autoFoco) el.focus({ preventScroll: true }); }
+    }, [st.estado]);
+    function avisar(t) { setAviso(t); clearTimeout(avisar.t); avisar.t = setTimeout(function () { setAviso(''); }, 4000); }
+    function escolher(p) {
+      var acao = T.acaoDoPrograma(p, Date.now(), c.arq > 0);
+      if (acao === 'ao-vivo') return props.aoAoVivo(c);
+      if (acao === 'sem-gravacao') return avisar('Este canal não guarda os programas que já passaram.');
+      if (acao === 'gravado') {
+        var u = CL.urlDaGravacao(c, p);
+        return u ? (location.href = u) : avisar('Esta lista não tem gravação dos programas que já passaram.');
+      }
+      var chave = T.chaveDoLembrete(c, p), nova;
+      if (agenda.some(function (x) { return x.chave === chave; })) {
+        nova = T.desagendar(CL.agenda(), chave);
+        avisar('Lembrete tirado.');
+      } else {
+        nova = T.agendar(CL.agenda(), c, p, Date.now());
+        avisar('Lembrete marcado: vamos avisar às ' + T.hora(p.inicio) + '.');
+      }
+      CL.salvarAgenda(nova); setAgenda(nova);
+    }
+    var agora = Date.now();
+    return h('section', { className: 'tvc__prog', 'aria-label': 'Programação de ' + c.n },
+      h('div', { className: 'tvc__titulo' }, 'Programação · ' + c.n),
+      aviso && h('div', { className: 'tvc__aviso', role: 'status' }, aviso),
+      st.estado === 'carregando' && h('div', { className: 'msg' }, 'Carregando a programação…'),
+      st.estado === 'vazia' && h('div', { className: 'msg' }, 'Este canal não tem programação na lista.'),
+      st.estado === 'erro' && h('div', { className: 'msg err', role: 'alert' }, 'Não consegui baixar a programação.', h('button', { type: 'button', className: 'cl-btn', style: { marginTop: 8 }, onClick: carregar }, 'Tentar de novo')),
+      st.estado === 'ok' && h('div', { className: 'tvc__lista', ref: lista }, st.lista.map(function (p) {
+        var q = T.quando(p, agora), marcado = agenda.some(function (x) { return x.chave === T.chaveDoLembrete(c, p); });
+        var etiqueta = q === 'agora' ? 'Agora' : q === 'futuro' ? (marcado ? '⏰ Lembrete marcado' : '⏰ Lembrar') : (p.gravado || c.arq > 0 ? '▶ Assistir gravado' : 'Já passou');
+        return h('button', { key: p.inicio + p.titulo, type: 'button', className: 'tvc__programa is-' + q + (marcado ? ' is-marcado' : ''), onClick: function () { escolher(p); } },
+          h('span', { className: 'tvc__hora' }, T.hora(p.inicio) + ' – ' + T.hora(p.fim)),
+          h('span', { className: 'tvc__ptitulo' }, p.titulo),
+          p.resumo ? h('span', { className: 'tvc__resumo' }, p.resumo) : null,
+          h('span', { className: 'tvc__etiqueta' }, etiqueta));
+      })));
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Barra de ícones do topo (#100): Voltar, Início, Ordenar, Config., Sair */
+  /* ------------------------------------------------------------------ */
+  function Relogio() {
+    var s = React.useState(Date.now()), t = s[0], set = s[1];
+    React.useEffect(function () { var i = setInterval(function () { set(Date.now()); }, 15000); return function () { clearInterval(i); }; }, []);
+    return h('span', { className: 'tvc__relogio', 'aria-label': 'Hora' }, T.hora(t));
+  }
+  function Icone(props) {
+    return h('button', { type: 'button', className: 'tvc__icone' + (props.ativo ? ' is-on' : ''), onClick: props.onClick, 'aria-label': props.rotulo, 'aria-expanded': props.expandido },
+      h(C.Icon, { name: props.icone, size: 24 }), h('span', null, props.rotulo));
+  }
+  function BarraTopo(props) {
+    var o = React.useState(false), aberto = o[0], setAberto = o[1];
+    return h('div', { className: 'tvc__topo' },
+      h('div', { className: 'tvc__icones', role: 'toolbar', 'aria-label': 'Ações' },
+        h(Icone, { icone: 'back', rotulo: 'Voltar', onClick: props.aoVoltar }),
+        h(Icone, { icone: 'home', rotulo: 'Início', onClick: function () { location.href = 'home.html'; } }),
+        h('div', { className: 'tvc__ordenar' },
+          h(Icone, { icone: 'sort', rotulo: 'Ordenar', expandido: aberto, ativo: aberto, onClick: function () { setAberto(!aberto); } }),
+          aberto && h('div', { className: 'tvc__menu', role: 'menu' }, ORDENS.map(function (op) {
+            return h('button', { key: op.value, type: 'button', role: 'menuitemradio', 'aria-checked': props.ordem === op.value, className: 'tvc__opcao' + (props.ordem === op.value ? ' is-on' : ''), onClick: function () { props.aoOrdenar(op.value); setAberto(false); } }, op.label);
+          }))),
+        h(Icone, { icone: 'settings', rotulo: 'Configurações', onClick: function () { location.href = 'configuracoes.html'; } }),
+        h(Icone, { icone: 'logout', rotulo: 'Sair', onClick: function () { CL.logout(); } })),
+      h('h1', { className: 'tvc__h1' }, 'TV AO VIVO'),
+      h(Relogio));
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* As colunas                                                          */
+  /* ------------------------------------------------------------------ */
+  function ColunasTV(props) {
+    var modo = props.modo || 'lista', noPlayer = modo === 'player';
+    var regime = C.useRegime();
+    var d = React.useState(null), dados = d[0], setDados = d[1];
+    var cs = React.useState(null), cat = cs[0], setCat = cs[1];
+    var b1 = React.useState(''), buscaCat = b1[0], setBuscaCat = b1[1];
+    var b2 = React.useState(''), buscaCanal = b2[0], setBuscaCanal = b2[1];
+    var od = React.useState(CL.get('ordem.live', 'lista')), ordem = od[0], setOrdem = od[1];
+    var fv = React.useState(CL.favs()), favs = fv[0], setFavs = fv[1];
+    var sl = React.useState(null), sel = sl[0], setSel = sl[1];          // canal em foco (prévia + programação no modo lista)
+    var pg = React.useState(props.programacaoDe || null), prog = pg[0], setProg = pg[1]; // coluna Programação no player
+    var lt = React.useState(LOTE), limite = lt[0], setLimite = lt[1];
+    var at = React.useState(props.canalAtual || null), atualId = at[0], setAtualId = at[1]; // no player: o canal que está tocando
+    var ac = React.useState(false), catsAbertas = ac[0], setCatsAbertas = ac[1]; // celular: categorias recolhidas
+    var espera = React.useRef(0), raiz = React.useRef(null), focou = React.useRef(false);
+    React.useEffect(function () { return function () { clearTimeout(espera.current); }; }, []);
+
+    React.useEffect(function () {
+      Promise.all([CL.canaisAoVivo(), CL.loadCats()]).then(function (r) {
+        var g = r[0], atual = props.canalAtual ? (g.grupoDe[props.canalAtual] || props.canalAtual) : CL.get('tv.ultimoCanal', null);
+        setDados({ canais: g.canais, grupoDe: g.grupoDe, cats: r[1].live || [], atual: atual });
+      }, function (e) { console.error(e); setDados({ erro: true }); });
+    }, []);
+
+    var ctx = React.useMemo(function () {
+      if (!dados || dados.erro) return null;
+      var ids = function (lista) { return T.idsDoGrupo(lista, dados.grupoDe); };
+      return {
+        itens: dados.canais, categorias: dados.cats,
+        favoritos: ids(favs.filter(function (k) { return k.indexOf('live:') === 0; }).map(function (k) { return k.slice(5); })),
+        historico: ids(CL.history().filter(function (e) { return e.t === 'live'; }).map(function (e) { return e.id; })),
+        semAnos: true, aoVivo: true
+      };
+    }, [dados, favs]);
+    var menu = React.useMemo(function () { return ctx ? L.montarMenu(ctx) : []; }, [ctx]);
+
+    // categoria inicial: a guardada; no player, só se o canal atual estiver nela (senão a do canal)
+    var catEf = cat;
+    if (ctx && !catEf) {
+      var salva = CL.get('cat.live', 'all'), atualObj = dados.canais.filter(function (c) { return c.id === dados.atual; })[0];
+      var temAtual = function (id) { return !atualObj || L.itensDoMenu(id, ctx).indexOf(atualObj) >= 0; };
+      catEf = menu.some(function (m) { return m.id === salva; }) && (!noPlayer || temAtual(salva)) ? salva : (atualObj ? 'c:' + atualObj.c : 'all');
+      if (!menu.some(function (m) { return m.id === catEf; })) catEf = 'all';
+    }
+    var ordemEf = catEf === 'cont' ? 'historico' : ordem;
+    var canais = React.useMemo(function () {
+      if (!ctx) return [];
+      return T.filtrarColuna(L.ordenar(L.itensDoMenu(catEf, ctx), ordemEf), buscaCanal, 'n');
+    }, [ctx, catEf, ordemEf, buscaCanal]);
+    var cats = T.filtrarColuna(menu, buscaCat, 'rotulo');
+    var favIds = ctx ? ctx.favoritos : [];
+
+    // primeiro desenho: foco no canal que estava (ou no primeiro) — o controle remoto já sai usando
+    React.useEffect(function () {
+      if (!ctx || focou.current) return;
+      focou.current = true;
+      var i = Math.max(0, canais.map(function (c) { return c.id; }).indexOf(dados.atual));
+      if (i >= limite) setLimite(i + LOTE);
+      setTimeout(function () {
+        var el = raiz.current && (raiz.current.querySelector('.tvc__canal[data-id="' + (canais[i] || {}).id + '"]'));
+        if (props.focarBusca) { var b = raiz.current && raiz.current.querySelector('.tvc__canais input'); if (b) return b.focus(); }
+        if (el && (noPlayer || regime === 'tv')) { el.focus(); el.scrollIntoView({ block: 'center' }); }
+        if (!noPlayer && canais[i] && regime === 'tv') setSel(canais[i]);
+      }, 0);
+    }, [ctx]);
+
+    if (!dados) return h('div', { className: 'msg' }, 'Carregando…');
+    if (dados.erro) return h('div', { className: 'msg err', role: 'alert' }, 'Não consegui abrir os canais desta lista.');
+
+    function escolherCat(id) {
+      CL.set('cat.live', id); setCat(id); setBuscaCanal(''); setLimite(LOTE); setCatsAbertas(false);
+      if (raiz.current) { var l = raiz.current.querySelector('.tvc__canais .tvc__lista'); if (l) l.scrollTop = 0; }
+    }
+    function alternarFav(c) {
+      // canal agrupado: tira o favorito de qualquer versão antiga também (#101)
+      var chaves = (c.variantes || [c]).map(function (v) { return 'live:' + v.id; }).concat(['live:' + c.id]);
+      var era = favIds.indexOf(c.id) >= 0, f = CL.favs().filter(function (k) { return chaves.indexOf(k) < 0; });
+      if (!era) f.push('live:' + c.id);
+      CL.setFavs(f); setFavs(f);
+    }
+    function assistir(c) {
+      CL.set('tv.ultimoCanal', c.id);
+      if (noPlayer) return props.aoTrocar(c);
+      var u = CL.urlDoCanal(c);
+      if (!u) return alert('Este é um canal de exemplo e não tem transmissão.');
+      location.href = u;
+    }
+    function tocarCanal(c) {
+      if (!noPlayer) return assistir(c);
+      if (ehAtual(c)) return props.aoFechar(); // OK no canal que já está tocando: volta à tela cheia
+      props.aoTrocar(c); setAtualId(c.id); setProg(c);
+    }
+    function ehAtual(c) { return !!atualId && (c.id === atualId || c.id === dados.grupoDe[atualId]); }
+    function focarCanal(c) {
+      if (noPlayer) return;
+      clearTimeout(espera.current);
+      espera.current = setTimeout(function () { setSel(c); }, L.ATRASO_PREVIA_MS); // passar rápido pelas setas não abre 20 vídeos
+    }
+    var ativo = menu.filter(function (m) { return m.id === catEf; })[0];
+    var mostrados = canais.slice(0, limite);
+
+    var colCats = h('section', { className: 'tvc__col tvc__cats', 'aria-label': 'Categorias' },
+      regime === 'phone' && !noPlayer
+        ? h(C.ActionButton, { icon: 'film', onClick: function () { setCatsAbertas(!catsAbertas); } }, 'Categorias · ' + (ativo ? ativo.rotulo : 'Todos'))
+        : h('div', { className: 'tvc__titulo' }, 'Categorias'),
+      (regime !== 'phone' || noPlayer || catsAbertas) && h(React.Fragment, null,
+        h(CampoBusca, { rotulo: 'Buscar categoria', dica: 'Nome da categoria…', valor: buscaCat, aoMudar: setBuscaCat }),
+        h('div', { className: 'tvc__lista' }, cats.length === 0
+          ? h('div', { className: 'msg' }, 'Nenhuma categoria com esse nome.')
+          : cats.map(function (m) {
+            return h('button', { key: m.id, type: 'button', className: 'tvc__cat cl-cat' + (m.id === catEf ? ' is-active' : ''), 'aria-current': m.id === catEf ? 'true' : undefined, onClick: function () { escolherCat(m.id); } },
+              h('span', null, m.rotulo), h('span', { className: 'tvc__n' }, CL.num(m.n)));
+          }))));
+
+    var colCanais = h('section', { className: 'tvc__col tvc__canais', 'aria-label': 'Canais' },
+      h('div', { className: 'tvc__titulo sec-label' }, (ativo ? ativo.rotulo : 'Todos') + ' · ' + CL.num(canais.length) + ' canais'),
+      h(CampoBusca, { rotulo: 'Buscar canal', dica: 'Nome do canal nesta categoria…', valor: buscaCanal, aoMudar: function (v) { setBuscaCanal(v); setLimite(LOTE); } }),
+      h('div', { className: 'tvc__lista', onScroll: function (e) { var el = e.currentTarget; if (el.scrollTop + el.clientHeight > el.scrollHeight - 400 && limite < canais.length) setLimite(limite + LOTE); } },
+        canais.length === 0
+          ? h('div', { className: 'msg' }, catEf === 'fav' && !buscaCanal ? 'Nenhum favorito ainda. Segure OK (ou o dedo) num canal para favoritar.' : catEf === 'cont' && !buscaCanal ? 'Você ainda não assistiu nenhum canal.' : 'Nenhum canal com esse nome nesta categoria.')
+          : mostrados.map(function (c) {
+            return h(LinhaCanal, {
+              key: c.id, canal: c, fav: favIds.indexOf(c.id) >= 0,
+              atual: noPlayer && ehAtual(c),
+              selecionado: (sel && sel.id === c.id) || (prog && prog.id === c.id),
+              aoTocar: function () { tocarCanal(c); }, aoSegurar: function () { alternarFav(c); }, aoFocar: function () { focarCanal(c); }
+            });
+          })));
+
+    var direita = noPlayer
+      ? (prog ? h('section', { className: 'tvc__col tvc__direita' }, h(Programacao, { canal: prog, autoFoco: !!props.programacaoDe, aoAoVivo: function (c) { if (!ehAtual(c)) props.aoTrocar(c); props.aoFechar(); } })) : null)
+      : (regime === 'tv' || sel ? h('section', { className: 'tvc__col tvc__direita' },
+        h(Previa, { canal: sel, aoAssistir: assistir }),
+        sel ? h(Programacao, { canal: sel, aoAoVivo: assistir }) : null) : null);
+
+    if (props.programacaoDe) {
+      // Botão "Programação" do player: só a coluna da programação, à esquerda (imagem 5 do Cadu)
+      return h('div', { className: 'tvc tvc--player tvc--so-prog', ref: raiz }, direita);
+    }
+    return h('div', { className: 'tvc tvc--' + modo, ref: raiz },
+      !noPlayer && h(BarraTopo, { ordem: ordem, aoOrdenar: function (v) { CL.set('ordem.live', v); setOrdem(v); }, aoVoltar: function () { history.length > 1 ? history.back() : (location.href = 'home.html'); } }),
+      h('div', { className: 'tvc__colunas' + (direita ? ' tem-direita' : '') }, colCats, colCanais, direita));
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Barra de ícones do player ao vivo (#100, imagem 5 do Cadu)           */
+  /* ------------------------------------------------------------------ */
+  function BarraPlayer(props) {
+    return h('div', { className: 'barra-tv', role: 'toolbar', 'aria-label': 'Opções do canal' }, props.itens.map(function (it) {
+      return h('button', { key: it.id, id: 'bt-' + it.id, type: 'button', className: 'tvc__icone' + (it.ativo ? ' is-on' : ''), 'aria-pressed': it.ativo ? 'true' : undefined, onClick: function () { props.aoEscolher(it.id); } },
+        h(C.Icon, { name: it.icone, size: 26, fill: it.id === 'favorito' && it.ativo }), h('span', null, it.rotulo));
+    }));
+  }
+
+  window.CLColunasTV = {
+    ColunasTV: ColunasTV, useSegurar: useSegurar, Programacao: Programacao,
+    /** Monta as colunas num elemento (usado pelo player, que não é React). Devolve uma função que desmonta. */
+    /** Barra do player: devolve uma função para redesenhar com novos itens (ex.: coração aceso). */
+    montarBarra: function (el, props) {
+      var r = ReactDOM.createRoot(el);
+      r.render(h(BarraPlayer, props));
+      return function (novos) { r.render(h(BarraPlayer, novos)); };
+    },
+    montar: function (el, props) {
+      var r = ReactDOM.createRoot(el);
+      r.render(h(ColunasTV, props));
+      return function () { r.unmount(); };
+    }
+  };
+
+  // Página da TV ao Vivo (tv.html)
+  if (window.KIND === 'live' && document.getElementById('root')) {
+    if (!CL.guard(true)) return;
+    ReactDOM.createRoot(document.getElementById('root')).render(h(ColunasTV, { modo: 'lista' }));
+    CL.initNav();
+  }
+})();

@@ -1,6 +1,7 @@
 *** Settings ***
 Documentation     Palavras-chave em português para os cenários BDD (Dado / Quando / Então / E).
 Library           ../libs/AppLib.py    WITH NAME    App
+Library           String
 
 *** Keywords ***
 Preparar Ambiente
@@ -362,13 +363,108 @@ Assisti aos canais "${a}", "${b}" e "${c}"
     App.Assistir Canal    ${c}
 
 Os canais aparecem nesta ordem: "${a}", "${b}" e "${c}"
-    @{t}=    App.Titulos Da Grade
+    @{t}=    App.Nomes Dos Canais
     ${esperado}=    Create List    ${a}    ${b}    ${c}
     Lists Should Be Equal    ${t}    ${esperado}
 
 Abro a TV ao Vivo
     App.Abrir Pagina    /tv.html
-    App.Esperar Elementos    .cl-poster
+    App.Esperar Elementos    .tvc__canal
+
+# ---------- TV ao Vivo em colunas (issues #98-#102) ----------
+Busco o canal "${texto}"
+    App.Esperar Elementos    .tvc__canal
+    App.Buscar Na Coluna    canais    ${texto}
+
+Abro o primeiro canal
+    App.Esperar Elementos    .tvc__canal
+    App.Clicar No Elemento    .tvc__canal    0
+
+Abro o canal "${nome}"
+    App.Abrir Canal    ${nome}
+
+Busco "${texto}" na coluna de categorias
+    App.Buscar Na Coluna    categorias    ${texto}
+
+Busco "${texto}" na coluna de canais
+    App.Buscar Na Coluna    canais    ${texto}
+
+Escolho a categoria de canais "${nome}"
+    App.Escolher Categoria Tv    ${nome}
+
+A coluna de categorias mostra só "${nome}"
+    @{c}=    App.Nomes Das Categorias
+    ${esperado}=    Create List    ${nome}
+    Lists Should Be Equal    ${c}    ${esperado}
+
+A coluna de canais mostra só "${nome}"
+    @{c}=    App.Nomes Dos Canais
+    ${esperado}=    Create List    ${nome}
+    Lists Should Be Equal    ${c}    ${esperado}
+
+A coluna de canais está vazia com o aviso "${texto}"
+    @{c}=    App.Nomes Dos Canais
+    Should Be Empty    ${c}
+    App.Ver Texto    ${texto}
+
+Seguro o canal "${nome}"
+    App.Segurar Canal    ${nome}
+
+Seguro o canal "${nome}" com o dedo
+    App.Segurar Canal Com O Dedo    ${nome}
+
+O canal "${nome}" mostra o coração
+    ${t}=    App.Canal Tem Coracao    ${nome}
+    Should Be True    ${t}
+
+O canal "${nome}" não mostra o coração
+    ${t}=    App.Canal Tem Coracao    ${nome}
+    Should Not Be True    ${t}
+
+A linha do canal "${nome}" mostra o programa de agora "${programa}"
+    ${t}=    App.Programa De Agora Na Linha    ${nome}
+    Should Contain    ${t}    ${programa}
+
+Aperto Voltar no controle
+    App.Pressionar    Escape
+
+As colunas abrem por cima do vídeo com "${categoria}" e "${canal}" selecionados
+    @{s}=    App.Categoria E Canal Selecionados
+    ${esperado}=    Create List    ${categoria}    ${canal}
+    Lists Should Be Equal    ${s}    ${esperado}
+
+Escolho um programa que já passou
+    App.Escolher Programa    passado
+
+Escolho um programa que ainda vai começar
+    App.Escolher Programa    futuro
+
+Chega o horário do programa
+    App.Chegar Hora Dos Lembretes
+
+O player está tocando uma gravação
+    ${t}=    App.Tipo No Player
+    Should Be Equal    ${t}    gravacao
+    App.Esperar Video Tocando    1
+
+Os ícones do topo são "${lista}"
+    @{t}=    App.Icones    topo
+    @{esperado}=    Split String    ${lista}    ,${SPACE}
+    Lists Should Be Equal    ${t}    ${esperado}
+
+Os ícones da barra do player são "${lista}"
+    @{t}=    App.Icones    player
+    @{esperado}=    Split String    ${lista}    ,${SPACE}
+    Lists Should Be Equal    ${t}    ${esperado}
+
+Toco no ícone "${rotulo}"
+    App.Tocar Icone    ${rotulo}
+
+Escolho "${opcao}" no menu do player
+    App.Escolher No Menu Do Player    ${opcao}
+
+O botão Qualidade mostra "${texto}"
+    App.Esperar Rotulo Da Qualidade    ${texto}
 
 Percorro a tela e nada passa da largura
     App.Conferir Sem Estouro
@@ -411,6 +507,13 @@ O vídeo termina
 Não há botão Próximo episódio
     ${b}=    App.Tem Botao Proximo
     Should Not Be True    ${b}
+
+Aparece no canto o cartão do próximo episódio "${trecho}" com a cena dele
+    ${t}=    App.Cartao Do Proximo
+    Should Contain    ${t}    ${trecho}
+
+Toco em Próximo episódio no cartão
+    App.Clicar No Elemento    \#proximo-agora
 
 Não há contagem do próximo episódio
     ${c}=    App.Tem Contagem
@@ -500,3 +603,87 @@ Que estou testando o site publicado
 A função "${caminho}" recusa quem não entrou
     ${status}=    App.Status Da Api Sem Login    ${caminho}
     Should Be Equal As Integers    ${status}    401    A função do servidor aceitou um pedido sem login (esperado 401)
+
+# ---------- Player de filmes e séries (21_player_novo.robot, issue #104) ----------
+Toco em Voltar no player
+    App.Tocar No Player    back
+
+Toco em Recarregar no Reportar
+    App.Tocar No Player    reportar
+    App.Escolher Categoria Do Report    Travando ou carregando
+    App.Clicar No Elemento    \#recarregar
+
+Aperto "${botao}" no player
+    ${id}=    Set Variable If    '${botao}'=='Reportar'    reportar    '${botao}'=='Reiniciar'    reiniciar    '${botao}'=='Configurações'    configuracoes    '${botao}'=='Proporção da tela'    proporcao    '${botao}'=='Velocidade'    velocidade    '${botao}'=='Episódios'    episodios    ${botao}
+    App.Tocar No Player    ${id}
+
+Os botões do ${onde} do player são "${lista}"
+    @{ids}=    App.Ids Dos Botoes Do Player    ${onde}
+    ${txt}=    Evaluate    ','.join($ids)
+    Should Be Equal    ${txt}    ${lista}
+
+O vídeo volta para o começo
+    App.Esperar Video Perto Do Comeco
+
+Escolho "${opcao}" no menu
+    App.Escolher No Menu    ${opcao}
+
+A área do vídeo tem a proporção ${largura}:${altura}
+    ${r}=    App.Proporcao Do Video
+    ${esperado}=    Evaluate    ${largura} / ${altura}
+    Should Be True    abs(${r} - ${esperado}) < 0.02    Proporção ${r} diferente de ${esperado}
+
+Abro o mesmo vídeo de novo
+    App.Recarregar A Pagina
+
+O vídeo está na velocidade ${v}
+    ${atual}=    App.Velocidade Do Video
+    Should Be Equal As Numbers    ${atual}    ${v}
+
+O botão "${id}" do player mostra "${texto}"
+    ${t}=    App.Texto Do Botao    ${id}
+    Should Contain    ${t}    ${texto}
+
+O envio do report está sendo observado
+    App.Capturar Envio Do Report
+
+Escolho a categoria "${titulo}" no report
+    App.Escolher Categoria Do Report    ${titulo}
+
+Marco "${texto}" no report
+    App.Marcar Opcao Do Report    ${texto}
+
+Escrevo "${texto}" nos detalhes do report
+    App.Escrever Detalhes Do Report    ${texto}
+
+O report enviado contém "${trecho}"
+    ${d}=    App.Report Enviado
+    Should Be Equal    ${d}[tipo]    problema
+    Should Contain    ${d}[mensagem]    ${trecho}
+
+O report enviado não contém "${trecho}"
+    ${d}=    App.Report Enviado
+    Should Not Contain    ${d}[mensagem]    ${trecho}
+
+As configurações têm as seções "${lista}"
+    @{s}=    App.Secoes Das Configuracoes
+    ${txt}=    Evaluate    ','.join($s)
+    Should Be Equal    ${txt}    ${lista}
+
+A seção "${secao}" tem a opção "${opcao}"
+    @{o}=    App.Opcoes Da Secao    ${secao}
+    Should Contain    ${o}    ${opcao}
+
+Escolho "${opcao}" nas configurações
+    App.Escolher Nas Configuracoes    ${opcao}
+
+A legenda fica com "${trecho}"
+    ${css}=    App.Estilo Da Legenda
+    Should Contain    ${css}    ${trecho}
+
+O vídeo andou para depois de ${n} segundos
+    App.Esperar Video Passar De    ${n}
+
+A prévia da cena aparece em "${tempo}"
+    ${t}=    App.Previa Da Cena
+    Should Be Equal    ${t}    ${tempo}

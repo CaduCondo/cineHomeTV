@@ -33,6 +33,11 @@ def _esperar(url, tentativas=60):
     raise RuntimeError(f'Não respondeu: {url}')
 
 
+def innerw_tolerancia(page):
+    """Folga aceitável entre o cartão e a borda direita: 10% da largura da tela."""
+    return page.viewport_size['width'] * 0.1
+
+
 class AppLib:
     ROBOT_LIBRARY_SCOPE = 'SUITE'
     # A biblioteca também "ouve" o Robot: sabe quando começa cada cenário e cada passo, para tirar a evidência
@@ -180,6 +185,10 @@ class AppLib:
                     os.replace(caminho, os.path.join(destino, 'FALHOU-' + nome_arq + '.webm'))
             except Exception:
                 pass
+
+    def js(self, codigo):
+        """Só para investigar falha (não usar em cenário): roda um trecho de JavaScript na página."""
+        return self.page.evaluate(codigo)
 
     def tirar_print(self, nome):
         os.makedirs(os.path.join(RAIZ, 'results', 'prints'), exist_ok=True)
@@ -435,12 +444,131 @@ class AppLib:
         self.page.wait_for_selector('.cl-cat.is-active')
         return self.page.locator('.cl-cat.is-active').first.inner_text().strip()
 
-    # ---------- TV ao Vivo: prévia do canal (issue #61) ----------
+    # ---------- TV ao Vivo em colunas (issues #61, #98-#101) ----------
+    def _canal(self, nome):
+        """A linha do canal com esse nome exato na coluna de canais."""
+        return self.page.locator('.tvc__canal', has=self.page.locator('.tvc__nome', has_text=re.compile('^' + re.escape(nome) + '$'))).first
+
     def focar_poster(self, titulo):
-        """Põe o foco (como o controle remoto faria) no pôster com esse título, sem clicar."""
-        alvo = self.page.locator('.grid5 .cl-poster', has=self.page.locator('.cl-poster__title', has_text=titulo)).first
+        """Põe o foco (como o controle remoto faria) na linha do canal com esse nome, sem apertar OK."""
+        alvo = self._canal(titulo)
         alvo.wait_for()
         alvo.focus()
+        # a prévia e a programação mudam quando o foco PARA no canal (0,7 s): espera mudar para não ler a do canal anterior
+        if self.page.locator('.previa').count():
+            self.page.wait_for_function("(n) => { const e = document.querySelector('.previa__nome'); return e && e.textContent.trim() === n; }", arg=titulo, timeout=10000)
+
+    def segurar_canal(self, nome):
+        """Segura o OK do controle remoto no canal por 1 s (favoritar/desfavoritar)."""
+        self.focar_poster(nome)
+        self.page.keyboard.down('Enter')
+        self.page.wait_for_timeout(1000)
+        self.page.keyboard.up('Enter')
+        self.page.wait_for_timeout(200)
+
+    def segurar_canal_com_o_dedo(self, nome):
+        """Celular: encosta o dedo no canal e segura 1 s."""
+        alvo = self._canal(nome)
+        alvo.wait_for()
+        alvo.dispatch_event('pointerdown', {'pointerType': 'touch', 'button': 0, 'isPrimary': True})
+        self.page.wait_for_timeout(1000)
+        alvo.dispatch_event('pointerup', {'pointerType': 'touch', 'button': 0, 'isPrimary': True})
+        alvo.dispatch_event('click', {'detail': 1})
+        self.page.wait_for_timeout(200)
+
+    def canal_tem_coracao(self, nome):
+        alvo = self._canal(nome)
+        alvo.wait_for()
+        self.evidencias.marcar(alvo)
+        return alvo.locator('.tvc__fav').count() > 0
+
+    def buscar_na_coluna(self, coluna, texto):
+        """coluna: 'categorias' ou 'canais'. Cada coluna tem a sua busca (issue #98)."""
+        sel = {'categorias': '.tvc__cats input', 'canais': '.tvc__canais input'}[coluna]
+        self.page.locator(sel).fill(texto)
+        # na TV o teclado na tela abre junto com o campo (issue #64): fecha pelo "‹ Voltar" dele, como a pessoa faria
+        voltar = self.page.locator('.tvc__teclado .cl-kb__key[aria-label="Voltar"]')
+        if voltar.count():
+            voltar.click()
+        self.page.wait_for_timeout(200)
+
+    def nomes_das_categorias(self):
+        self.page.wait_for_selector('.tvc__cat')
+        self.evidencias.marcar(self.page.locator('.tvc__cats'))
+        return [t.strip() for t in self.page.locator('.tvc__cat > span:first-child').all_inner_texts()]
+
+    def nomes_dos_canais(self):
+        self.page.wait_for_selector('.tvc__canais .tvc__lista')
+        self.page.wait_for_timeout(200)
+        self.evidencias.marcar(self.page.locator('.tvc__canais'))
+        return [t.strip() for t in self.page.locator('.tvc__canais .tvc__nome').all_inner_texts()]
+
+    def escolher_categoria_tv(self, nome):
+        self.page.locator('.tvc__cat', has=self.page.locator('span', has_text=re.compile('^' + re.escape(nome) + '$'))).first.click()
+        self.page.wait_for_timeout(200)
+
+    def abrir_canal(self, nome):
+        self._canal(nome).click()
+
+    def categoria_e_canal_selecionados(self):
+        """(categoria ativa, canal que está tocando) nas colunas abertas por cima do vídeo."""
+        self.page.wait_for_selector('#colunas .tvc__canal.is-atual')
+        cat = self.page.locator('#colunas .tvc__cat.is-active span').first.inner_text().strip()
+        canal = self.page.locator('#colunas .tvc__canal.is-atual .tvc__nome').inner_text().strip()
+        self.evidencias.marcar(self.page.locator('#colunas .tvc__cat.is-active'))
+        self.evidencias.marcar(self.page.locator('#colunas .tvc__canal.is-atual'))
+        return [cat, canal]
+
+    def programa_de_agora_na_linha(self, nome):
+        alvo = self._canal(nome).locator('.tvc__agora')
+        self.page.wait_for_function("(el) => el.textContent.trim().length > 0", arg=alvo.element_handle(), timeout=15000)
+        self.evidencias.marcar(alvo)
+        return alvo.inner_text().strip()
+
+    def escolher_programa(self, quando):
+        """quando: passado | agora | futuro — escolhe o primeiro programa assim na coluna Programação."""
+        alvo = self.page.locator(f'.tvc__programa.is-{quando}').first
+        alvo.wait_for(timeout=15000)
+        alvo.click()
+
+    def chegar_hora_dos_lembretes(self):
+        """Simula a passagem do tempo: os lembretes marcados ficam "na hora" e o app confere na hora."""
+        self.page.evaluate("""() => {
+            const k = Object.keys(localStorage).find((x) => /\.agenda$/.test(x));
+            const a = JSON.parse(localStorage.getItem(k) || '[]').map((x) => Object.assign(x, { inicio: Date.now() - 1000 }));
+            localStorage.setItem(k, JSON.stringify(a));
+            CL.conferirLembretes();
+        }""")
+
+    def icones(self, onde):
+        """onde: topo (TV ao Vivo) ou player (barra de ícones do canal)."""
+        sel = {'topo': '.tvc__icones > .tvc__icone span, .tvc__icones .tvc__ordenar > .tvc__icone span', 'player': '.barra-tv .tvc__icone span'}[onde]
+        self.page.wait_for_selector(sel)
+        self.evidencias.marcar(self.page.locator(sel.split(' span')[0].split(',')[0]))
+        return [t.strip() for t in self.page.locator(sel).all_inner_texts()]
+
+    def tocar_icone(self, rotulo):
+        self.page.locator('.tvc__icone', has_text=rotulo).first.click()
+
+    def escolher_no_menu_do_player(self, texto):
+        """Escolhe a opção com esse texto EXATO no menu do player (Qualidade, Áudio, Legendas)."""
+        self.page.locator('.menu-player button', has_text=re.compile('^' + re.escape(texto) + '$')).first.click()
+
+    def rotulo_da_qualidade(self):
+        alvo = self.page.locator('#bt-qualidade span')
+        alvo.wait_for(timeout=20000)
+        self.evidencias.marcar(alvo)
+        return alvo.inner_text().strip()
+
+    def esperar_rotulo_da_qualidade(self, texto):
+        self.page.wait_for_function("(t) => { const e = document.querySelector('#bt-qualidade span'); return e && e.textContent.trim() === t; }", arg=texto, timeout=20000)
+        self.evidencias.marcar(self.page.locator('#bt-qualidade'))
+
+    def tipo_no_player(self):
+        from urllib.parse import urlparse, parse_qs
+        t = parse_qs(urlparse(self.page.url).query).get('t', [''])[0]
+        self.evidencias.provar('Endereço do player: t=' + t)
+        return t
 
     def esperar_previa_tocando(self, segundos=1):
         """A janelinha da prévia está tocando (o tempo andou) e SEM som."""
@@ -461,8 +589,8 @@ class AppLib:
     def assistir_canal(self, nome):
         """Abre o canal pela TV ao Vivo, espera tocar e volta (fica no histórico de canais vistos)."""
         self.abrir_pagina('/tv.html')
-        self.preencher_campo(0, nome)
-        self.page.locator('.grid5 .cl-poster', has=self.page.locator('.cl-poster__title', has_text=nome)).first.click()
+        self.buscar_na_coluna('canais', nome)
+        self._canal(nome).click()
         self.esperar_pagina('player.html')
         self.esperar_video_tocando(1)
         self.page.wait_for_timeout(300)
@@ -509,6 +637,20 @@ class AppLib:
     def tem_botao_proximo(self):
         self.page.wait_for_timeout(2000)  # os episódios carregam em segundo plano; espera antes de dizer que não há
         return self.page.locator('#proximo').count() > 0
+
+    def cartao_do_proximo(self):
+        """Nos créditos: o cartão no canto mostra um quadro do PRÓXIMO episódio (vídeo carregado e parado numa cena)."""
+        alvo = self.page.locator('.contagem--cartao')
+        alvo.wait_for(state='visible', timeout=20000)
+        self.page.wait_for_function(
+            "() => { const v = document.querySelector('.contagem__quadro video'); return v && v.readyState >= 2 && v.paused && v.currentTime > 0; }",
+            timeout=10000)
+        r = self.page.evaluate("() => { const v = document.querySelector('.contagem__quadro video'), b = document.querySelector('.contagem--cartao').getBoundingClientRect(); return { t: v.currentTime, dir: innerWidth - b.right, baixo: innerHeight - b.bottom, titulo: document.querySelector('.contagem__titulo').textContent }; }")
+        if r['dir'] > innerw_tolerancia(self.page) or r['dir'] < 0:
+            raise AssertionError(f"O cartão deveria ficar à direita (sobra {r['dir']:.0f}px)")
+        self.evidencias.marcar(alvo)
+        self.evidencias.provar(f"Cartão: {r['titulo']}, quadro em {r['t']:.1f} s".replace('.', ','))
+        return r['titulo']
 
     def tem_contagem(self):
         return self.page.locator('.contagem').count() > 0
@@ -568,6 +710,119 @@ class AppLib:
         pos = self.page.evaluate("() => document.querySelector('video').currentTime")
         if float(segundos) > 0 and pos > float(segundos) + 5:
             raise AssertionError(f'Esperava voltar perto de {segundos}s e está em {pos:.1f}s')
+
+    # ---------- Player de filmes e séries (issue #104) ----------
+    def _mostrar_controles(self):
+        """Os controles somem depois de 4 s tocando; mexer o mouse traz de volta (para tocar e para a foto)."""
+        self.mexer_o_mouse()
+        self.page.wait_for_timeout(150)
+
+    def tocar_no_player(self, id_botao):
+        """Toca num botão do topo ou do rodapé do player (#back, #reportar, #reiniciar, #configuracoes, #proporcao...)."""
+        self.page.wait_for_selector(f'#{id_botao}', state='attached', timeout=20000)
+        self._mostrar_controles()
+        self.page.locator(f'#{id_botao}').click()
+
+    def ids_dos_botoes_do_player(self, onde):
+        """Ids dos botões, na ordem, do topo (.pc-acoes) ou do rodapé (.pc-botoes)."""
+        sel = {'topo': '.pc-acoes', 'rodape': '.pc-botoes'}[onde]
+        self.page.wait_for_selector(sel + ' button', state='attached', timeout=20000)
+        self.page.wait_for_timeout(1500)  # série: Episódios e Próximo entram quando os episódios chegam
+        ids = self.page.eval_on_selector_all(sel + ' button', 'els => els.map(e => e.id)')
+        self._mostrar_controles()
+        self.evidencias.marcar(self.page.locator(sel))
+        self.evidencias.provar('Botões: ' + ', '.join(ids))
+        return ids
+
+    def esperar_video_perto_do_comeco(self, limite=5):
+        """Reiniciar: o vídeo voltou para perto do 0 e está tocando."""
+        self.page.wait_for_function(
+            "(l) => { const v = document.querySelector('video'); return v && !v.paused && v.currentTime < l; }", arg=float(limite), timeout=10000)
+        self._provar_video()
+
+    def escolher_no_menu(self, texto):
+        """Opção do menu do player cujo texto COMEÇA com `texto` (a opção pode ter uma explicação embaixo)."""
+        self.page.locator('.menu-player button', has_text=re.compile('^' + re.escape(texto))).first.click()
+
+    def proporcao_do_video(self):
+        """Largura/altura da área do vídeo na tela e a proporção marcada."""
+        r = self.page.evaluate("() => { const v = document.querySelector('video'), b = v.getBoundingClientRect(); return { l: b.width, a: b.height, p: v.dataset.proporcao, fit: getComputedStyle(v).objectFit }; }")
+        self.evidencias.marcar(self.page.locator('video'))
+        self.evidencias.provar(f"Área do vídeo: {r['l']:.0f} x {r['a']:.0f} px ({r['p']}, {r['fit']})")
+        return r['l'] / r['a']
+
+    def recarregar_a_pagina(self):
+        self.page.reload()
+        self.page.wait_for_selector('video', state='attached')
+        self.page.wait_for_timeout(500)
+
+    def velocidade_do_video(self):
+        v = self.page.evaluate("() => document.querySelector('video').playbackRate")
+        self._mostrar_controles()
+        self.evidencias.marcar(self.page.locator('#velocidade'))
+        self.evidencias.provar(f'Velocidade do vídeo: {v}x'.replace('.', ','))
+        return v
+
+    def texto_do_botao(self, id_botao):
+        return self.page.locator(f'#{id_botao}').inner_text().strip()
+
+    def capturar_envio_do_report(self):
+        """Troca o envio de verdade (e-mail) por um falso que guarda o que seria enviado: nenhum e-mail sai no teste."""
+        self.page.evaluate("""() => { window.__reports = []; CL.auth.enviarFeedback = (d) => { window.__reports.push(d); return Promise.resolve({ ok: true }); }; }""")
+
+    def escolher_categoria_do_report(self, titulo):
+        self.page.locator('.pc-cat', has_text=titulo).first.click()
+
+    def marcar_opcao_do_report(self, texto):
+        self.page.locator('.pc-check', has_text=texto).first.click()
+
+    def escrever_detalhes_do_report(self, texto):
+        self.page.locator('#report-detalhes').fill(texto)
+
+    def report_enviado(self):
+        """O que foi para o envio por e-mail (tipo e mensagem)."""
+        self.page.wait_for_function("() => window.__reports && window.__reports.length > 0", timeout=10000)
+        d = self.page.evaluate("() => window.__reports[0]")
+        self.evidencias.marcar(self.page.locator('.pc-report__msg'))
+        self.evidencias.provar('Mensagem enviada: ' + d['mensagem'].replace('\n', ' | ')[:300])
+        return d
+
+    def secoes_das_configuracoes(self):
+        self.page.wait_for_selector('.pc-config__secao')
+        nomes = self.page.eval_on_selector_all('.pc-config__secao', 'els => els.map(e => e.getAttribute("aria-label"))')
+        self.evidencias.marcar(self.page.locator('.pc-config'))
+        return nomes
+
+    def opcoes_da_secao(self, secao):
+        return [t.strip() for t in self.page.locator(f'.pc-config__secao[aria-label="{secao}"] .pc-radio').all_inner_texts()]
+
+    def escolher_nas_configuracoes(self, texto):
+        self.page.locator('.pc-config .pc-radio', has_text=re.compile('^' + re.escape(texto) + '$')).first.click()
+
+    def estilo_da_legenda(self):
+        css = self.page.locator('#estilo-legenda').text_content()
+        self.evidencias.marcar(self.page.locator('.pc-config [aria-checked="true"]').last)
+        self.evidencias.provar('Estilo da legenda: ' + css)
+        return css
+
+    def esperar_video_passar_de(self, segundos):
+        """Com o controle, o vídeo só pula quando a pessoa para de apertar (0,7 s): espera o pulo acontecer."""
+        self.page.wait_for_function("(s) => document.querySelector('video').currentTime >= s", arg=float(segundos), timeout=5000)
+        self._provar_video()
+
+    def previa_da_cena(self):
+        """A janelinha da prévia está aparecendo: devolve o tempo escrito nela e espera o quadro chegar naquele ponto."""
+        alvo = self.page.locator('#previa')
+        alvo.wait_for(state='visible', timeout=5000)
+        tempo = alvo.locator('.pc-previa__tempo').inner_text().strip()
+        seg = int(alvo.get_attribute('data-tempo'))
+        self.page.wait_for_function(
+            "(s) => { const v = document.querySelector('.pc-previa__video'); return v && v.readyState >= 2 && Math.abs(v.currentTime - s) < 1.5; }",
+            arg=seg, timeout=8000)
+        q = self.page.evaluate("() => document.querySelector('.pc-previa__video').currentTime")
+        self.evidencias.marcar(alvo)
+        self.evidencias.provar(f'Prévia: janelinha em {tempo}, quadro do vídeo em {q:.1f} s'.replace('.', ','))
+        return tempo
 
     # ---------- voltar para a lista no mesmo lugar ----------
     def rolar_para(self, y):

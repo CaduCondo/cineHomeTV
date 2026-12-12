@@ -1,15 +1,19 @@
 /**
  * CineHomeTV — REPRODUTOR (player).
  *
- * Classe `Reprodutor`: toca filme, episódio e canal ao vivo (HLS); mostra
- * mensagens claras por tipo de erro com "Tentar de novo"; retoma de onde
- * parou; troca de canal pelas setas ↑ ↓ (ao vivo).
+ * Classe `Reprodutor`: toca filme, episódio, canal ao vivo (HLS) e gravação de
+ * programa que já passou; mostra mensagens claras por tipo de erro com
+ * "Tentar de novo"; retoma de onde parou.
+ * Ao vivo (issues #98–#102): Voltar abre as colunas de canais por cima do vídeo;
+ * ↓ mostra a barra de ícones (Programação, Favorito, Filmes, Séries, Buscar,
+ * Legendas, Áudio, Qualidade); ← → (ou Canal +/−) trocam de canal; o canal
+ * agrupado começa na melhor qualidade que a internet aguenta e desce sozinho.
  * As decisões (qual erro é qual, quando retomar, qual o próximo canal) vêm de
  * js/rules.js, testadas no Node. Aqui só ficam as ligações com a tela.
  */
 (function () {
   'use strict';
-  var R = window.CLRules;
+  var R = window.CLRules, T = window.CLTvAoVivo;
 
   /** Lê os parâmetros da URL; se vier só `key`, busca no histórico do perfil. */
   function lerParametros() {
@@ -28,6 +32,7 @@
       this.url = this.q.get('u'); this.titulo = this.q.get('title') || '';
       this.tipo = this.q.get('t') || 'movie'; this.key = this.q.get('key');
       this.ultimoSalvo = 0; this.lista = [];
+      this.canal = null; this.versao = null; this.auto = true; this.travadas = []; this.carregouEm = 0; // ao vivo (#101/#102)
       var self = this;
       this.fonte = new FonteDeVideo(this.v, function (info) { self._erro(info); });
     }
@@ -37,28 +42,247 @@
       document.getElementById('ttl').textContent = this.titulo;
       document.title = this.titulo + ' · CineHomeTV';
       document.getElementById('back').onclick = function () { self.voltar(); };
-      if (this.tipo === 'live') this._prepararTroca();
+      this.fadeEls = [this.ov];
+      // Filme e série (#104): topo e rodapé novos (Reportar, Reiniciar, Configurações, proporção, velocidade).
+      // TV ao Vivo continua com a barra de ícones própria (#100).
+      if (this.tipo !== 'live') { this.controles = new ControlesDoPlayer(this); this.controles.montar(); }
       if (this.tipo === 'series') this._prepararProximo();
       this.v.addEventListener('loadedmetadata', function () { self._retomar(); });
-      this.v.addEventListener('timeupdate', function () { var n = Date.now(); if (n - self.ultimoSalvo > 5000) { self.ultimoSalvo = n; self._salvar(); } self._contagem(); });
+      this.v.addEventListener('timeupdate', function () { var n = Date.now(); if (n - self.ultimoSalvo > 5000) { self.ultimoSalvo = n; self._salvar(); self._guardarBanda(); } self._contagem(); });
+      this.v.addEventListener('waiting', function () { self._travou(); });
       this.v.addEventListener('ended', function () { if (self.proximo && !self.cancelado) self.irParaProximo(); });
       this.v.addEventListener('pause', function () { self._salvar(); });
       window.addEventListener('pagehide', function () { self._salvar(); });
       this._teclas(); this._despertar();
-      if (this.url) this._botao('recarregar', '↻ Recarregar', function () { self.recarregar(); });
+      // ao vivo: Recarregar fica na barra de cima; filme/série: dentro de Reportar > Travando ou carregando
+      if (this.url && this.tipo === 'live') this._botao('recarregar', '↻ Recarregar', function () { self.recarregar(); });
       if (!this.url) return this._mostrar('Este título é só demonstração e não tem vídeo. Os da categoria "Cinema livre" e os canais de teste tocam de verdade.', false);
+      if (this.tipo === 'live') return this._iniciarAoVivo();
       CL.ready.then(function () { self._carregar(); });
+    }
+
+    /* ======================= AO VIVO (#98–#102) ======================= */
+
+    /**
+     * Acha o canal agrupado (com as versões SD/HD/FHD/4K), escolhe a qualidade e começa a tocar.
+     * Se o canal não estiver mais na lista, toca o endereço que veio na URL.
+     */
+    _iniciarAoVivo() {
+      var self = this;
+      this._montarBarra();
+      Promise.all([CL.ready, CL.canaisAoVivo()]).then(function (r) {
+        var g = r[1], idGrupo = g.grupoDe[self.q.get('id')] || self.q.get('id');
+        self.canal = g.canais.filter(function (c) { return c.id === idGrupo; })[0] || null;
+        self._listaParaTrocar(g.canais);
+        if (self.canal && self.canal.variantes) return self._tocarVersao(T.qualidadeInicial(self.canal.variantes, Number(CL.get('bandaKbps', 0))));
+        self._carregar();
+      }).catch(function (e) { console.error(e); self._carregar(); });
+    }
+
+    /** Toca uma versão (qualidade) do canal. Mesmo canal: não mexe no histórico. */
+    _tocarVersao(v) {
+      this.versao = v;
+      var u = CL.streamUrl('live', v);
+      if (u) this.url = u;
+      this.travadas = [];
+      this._carregar();
+      this._atualizarBarra();
+    }
+
+    /** Canais da categoria em que a pessoa estava (ou da do canal), para trocar com ← → e Canal +/−. */
+    _listaParaTrocar(canais) {
+      var c = this.canal;
+      if (!c) { this.lista = []; return; }
+      var cat = String(CL.get('cat.live', '')), id = cat.indexOf('c:') === 0 && (c.cs || [c.c]).indexOf(cat.slice(2)) >= 0 ? cat.slice(2) : c.c;
+      this.lista = canais.filter(function (x) { return (x.cs || [x.c]).indexOf(id) >= 0; });
+      if (this.lista.length > 1) document.getElementById('dica').textContent = '← → trocam de canal · ↓ opções · Voltar: canais';
+    }
+
+    /** Troca de canal sem sair do player (colunas de canais, ← →, lembrete). */
+    trocarCanal(canal) {
+      if (!canal) return;
+      this.canal = canal; this.auto = true;
+      this.titulo = canal.n;
+      this.key = 'live:' + canal.id;
+      this.q = new URLSearchParams({ u: CL.streamUrl('live', canal), title: canal.n, p: canal.p || '', t: 'live', id: canal.id, key: this.key });
+      history.replaceState(null, '', 'player.html?' + this.q);
+      document.getElementById('ttl').textContent = canal.n;
+      document.title = canal.n + ' · CineHomeTV';
+      CL.set('tv.ultimoCanal', canal.id);
+      this._tocarVersao(canal.variantes ? T.qualidadeInicial(canal.variantes, Number(CL.get('bandaKbps', 0))) : canal);
+      this._salvar();
+    }
+
+    /** Guarda a velocidade da internet medida, para o próximo canal já começar na qualidade certa. */
+    _guardarBanda() {
+      var b = this.fonte.bandaKbps();
+      if (b > 0) CL.set('bandaKbps', b);
+    }
+
+    /** Vídeo parou para carregar. Muitas vezes seguidas na qualidade automática: desce uma qualidade. */
+    _travou() {
+      if (this.tipo !== 'live' || !this.auto || !this.canal || !this.canal.variantes) return;
+      var agora = Date.now();
+      if (agora - this.carregouEm < 5000) return; // o começo sempre carrega um pouco: não conta
+      this.travadas.push(agora);
+      if (T.travouDemais(this.travadas, agora)) this._descerQualidade('a internet não está aguentando');
+    }
+
+    /** Qualidade automática: vai para a próxima abaixo. Devolve false se já está na mais leve. */
+    _descerQualidade(motivo) {
+      var abaixo = this.canal && this.canal.variantes && this.versao ? T.qualidadeAbaixo(this.canal.variantes, this.versao.id) : null;
+      if (!abaixo) return false;
+      console.warn('Qualidade: ' + (this.versao.qualidade || 'padrão') + ' → ' + (abaixo.qualidade || 'padrão') + ' (' + motivo + ')');
+      this._tocarVersao(abaixo);
+      this._aviso('Qualidade ajustada para ' + (abaixo.qualidade || 'padrão') + ' (' + motivo + ').');
+      return true;
+    }
+
+    /** Aviso rápido no canto (some sozinho). */
+    _aviso(texto) {
+      var a = document.getElementById('aviso-player');
+      if (!a) { a = document.createElement('div'); a.id = 'aviso-player'; a.className = 'aviso-player'; a.setAttribute('role', 'status'); document.body.appendChild(a); }
+      a.textContent = texto; a.hidden = false;
+      clearTimeout(this._tAviso);
+      this._tAviso = setTimeout(function () { a.hidden = true; }, 4000);
+    }
+
+    /* ----- Colunas de canais por cima do vídeo (Voltar) e Programação (#98/#99) ----- */
+    abrirCanais(opcoes) {
+      var self = this;
+      opcoes = opcoes || {};
+      this.fecharCanais(); this.fecharMenu();
+      var el = document.createElement('div');
+      el.id = 'colunas';
+      document.body.appendChild(el);
+      document.body.classList.add('com-colunas'); // esconde a barra de cima e a de ícones enquanto as colunas estão abertas
+      this.painelTV = {
+        el: el, soProgramacao: !!opcoes.programacao,
+        desmontar: CLColunasTV.montar(el, {
+          modo: 'player', canalAtual: this.canal ? this.canal.id : this.q.get('id'),
+          programacaoDe: opcoes.programacao ? (this.canal || { id: this.q.get('id'), n: this.titulo }) : null,
+          focarBusca: !!opcoes.busca,
+          aoTrocar: function (c) { self.trocarCanal(c); },
+          aoFechar: function () { self.fecharCanais(); }
+        })
+      };
+    }
+    fecharCanais() {
+      if (!this.painelTV) return;
+      this.painelTV.desmontar(); this.painelTV.el.remove(); this.painelTV = null;
+      document.body.classList.remove('com-colunas');
+      this.v.focus();
+    }
+
+    /* ----- Barra de ícones (#100) ----- */
+    _itensDaBarra() {
+      var fav = !!this.canal && T.idsDoGrupo(CL.favs().filter(function (k) { return k.indexOf('live:') === 0; }).map(function (k) { return k.slice(5); }), this._grupoDe()).indexOf(this.canal.id) >= 0;
+      var itens = [
+        { id: 'programacao', icone: 'guide', rotulo: 'Programação' },
+        { id: 'favorito', icone: 'heart', rotulo: 'Favorito', ativo: fav },
+        { id: 'filmes', icone: 'film', rotulo: 'Filmes' },
+        { id: 'series', icone: 'series', rotulo: 'Séries' },
+        { id: 'buscar', icone: 'search', rotulo: 'Buscar' },
+        { id: 'legendas', icone: 'cc', rotulo: 'Legendas' },
+        { id: 'audio', icone: 'speaker', rotulo: 'Áudio' }
+      ];
+      if (this.canal && this.canal.variantes && this.canal.variantes.length > 1) itens.push({ id: 'qualidade', icone: 'quality', rotulo: T.rotuloQualidade(this.auto, this.versao) });
+      return itens;
+    }
+    _grupoDe() {
+      var m = {};
+      if (this.canal) (this.canal.variantes || [this.canal]).forEach(function (v) { m[v.id] = this.canal.id; }, this);
+      return m;
+    }
+    _montarBarra() {
+      var self = this, el = document.createElement('div');
+      el.className = 'barra-tv__lugar';
+      this.ov.parentNode.insertBefore(el, this.ov.nextSibling);
+      this.barraEl = el;
+      this.redesenharBarra = CLColunasTV.montarBarra(el, { itens: this._itensDaBarra(), aoEscolher: function (id) { self._acaoDaBarra(id); } });
+    }
+    _atualizarBarra() {
+      var self = this;
+      if (this.redesenharBarra) this.redesenharBarra({ itens: this._itensDaBarra(), aoEscolher: function (id) { self._acaoDaBarra(id); } });
+    }
+    _acaoDaBarra(id) {
+      var self = this, f = this.fonte;
+      if (id === 'programacao') return this.abrirCanais({ programacao: true });
+      if (id === 'buscar') return this.abrirCanais({ busca: true });
+      if (id === 'filmes') { location.href = 'filmes.html'; return; }
+      if (id === 'series') { location.href = 'series.html'; return; }
+      if (id === 'favorito') {
+        if (!this.canal) return;
+        var chaves = (this.canal.variantes || [this.canal]).map(function (v) { return 'live:' + v.id; }).concat(['live:' + this.canal.id]);
+        var era = this._itensDaBarra()[1].ativo, fs = CL.favs().filter(function (k) { return chaves.indexOf(k) < 0; });
+        if (!era) fs.push('live:' + this.canal.id);
+        CL.setFavs(fs);
+        this._aviso(era ? 'Tirado dos favoritos.' : 'Adicionado aos favoritos.');
+        return this._atualizarBarra();
+      }
+      if (id === 'audio') {
+        var a = f.faixasDeAudio();
+        if (a.length < 2) return this._aviso('Este canal não tem outras faixas de áudio.');
+        return this._menu('Áudio', a.map(function (t) { return { rotulo: t.nome, ativa: t.ativa, acao: function () { f.escolherAudio(t.i); } }; }));
+      }
+      if (id === 'legendas') {
+        var l = f.faixasDeLegenda();
+        if (!l.length) return this._aviso('Este canal não tem legendas.');
+        var nenhuma = !l.some(function (t) { return t.ativa; });
+        return this._menu('Legendas', [{ rotulo: 'Desligadas', ativa: nenhuma, acao: function () { f.escolherLegenda(-1); } }].concat(l.map(function (t) { return { rotulo: t.nome, ativa: t.ativa, acao: function () { f.escolherLegenda(t.i); } }; })));
+      }
+      if (id === 'qualidade') {
+        var vs = this.canal.variantes;
+        return this._menu('Qualidade', [{ rotulo: 'Automática (pela sua internet)', ativa: this.auto, acao: function () { self.auto = true; self._tocarVersao(T.qualidadeInicial(vs, Number(CL.get('bandaKbps', 0)))); } }]
+          .concat(vs.map(function (v) { return { rotulo: v.qualidade || 'Padrão', ativa: !self.auto && self.versao && self.versao.id === v.id, acao: function () { self.auto = false; self._tocarVersao(v); } }; })));
+      }
+    }
+
+    /**
+     * Menu pequeno acima da barra (Áudio, Legendas, Qualidade; e no filme/série Proporção e Velocidade). Esc fecha.
+     * origem: o botão que abriu o menu (o foco volta para ele ao fechar).
+     */
+    _menu(titulo, opcoes, origem) {
+      var self = this;
+      this.fecharMenu();
+      this.menuOrigem = origem || null;
+      var m = document.createElement('div');
+      m.className = 'menu-player'; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', titulo);
+      var t = document.createElement('div'); t.className = 'menu-player__titulo'; t.textContent = titulo; m.appendChild(t);
+      var foco = null;
+      opcoes.forEach(function (o) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'tvc__opcao' + (o.ativa ? ' is-on' : ''); b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', o.ativa ? 'true' : 'false');
+        b.textContent = o.rotulo;
+        if (o.dica) { var d = document.createElement('small'); d.className = 'menu-player__dica'; d.textContent = o.dica; b.appendChild(d); }
+        b.onclick = function () { o.acao(); self.fecharMenu(); self._atualizarBarra(); };
+        if (o.ativa || !foco) foco = o.ativa ? b : foco || b;
+        m.appendChild(b);
+      });
+      document.body.appendChild(m);
+      this.menuEl = m;
+      (foco || m.querySelector('button')).focus();
+    }
+    fecharMenu() {
+      if (!this.menuEl) return;
+      this.menuEl.remove(); this.menuEl = null;
+      if (this.menuOrigem && document.body.contains(this.menuOrigem)) this.menuOrigem.focus();
+      else if (this.menuOrigem && this.menuOrigem.id && document.getElementById(this.menuOrigem.id)) document.getElementById(this.menuOrigem.id).focus(); // o rodapé foi redesenhado
+      this.menuOrigem = null;
     }
 
     /** Liga o vídeo à fonte (arquivo direto ou HLS, ver js/fonte-video.js). Usado também por "Tentar de novo". */
     _carregar() {
       this._limpar();
+      this.carregouEm = Date.now();
       this.fonte.carregar(this.url);
     }
 
     _erro(info) {
       var codigo = R.classificarErroDeMidia(info);
       if (codigo === 'abortado') return;
+      // ao vivo na qualidade automática: a versão que não abre (ex.: 4K fora do ar) cai para a próxima antes de avisar
+      if (this.tipo === 'live' && this.auto && this._descerQualidade('a versão ' + ((this.versao && this.versao.qualidade) || '') + ' não abriu')) return;
       this._mostrar(R.mensagemDeErro(codigo), true);
     }
 
@@ -87,26 +311,15 @@
     _salvar() {
       if (!this.key) return;
       var base = { key: this.key, t: this.tipo, id: this.q.get('id'), title: this.titulo, p: this.q.get('p'), u: this.url };
-      if (this.tipo === 'live') return CL.saveProgress(Object.assign(base, { pos: 0, dur: 0 }));
+      if (this.tipo === 'live') return CL.saveProgress(Object.assign(base, { id: this.canal ? this.canal.id : base.id, pos: 0, dur: 0 }));
       if (!(this.v.duration > 0)) return;
       CL.saveProgress(Object.assign(base, { pos: this.v.currentTime, dur: this.v.duration, ep: this.q.get('eid') ? { s: this.q.get('s'), n: this.q.get('n'), eid: this.q.get('eid') } : undefined }));
     }
 
-    /** Ao vivo: lista os canais da mesma categoria para trocar com ↑ ↓. */
-    _prepararTroca() {
-      var self = this;
-      CL.loadKind('live').then(function (todos) {
-        var atual = todos.filter(function (c) { return c.id === self.q.get('id'); })[0];
-        self.lista = atual ? todos.filter(function (c) { return c.c === atual.c; }) : [];
-        if (self.lista.length > 1) document.getElementById('dica').textContent = '↑ ↓ trocam de canal';
-      });
-    }
-
+    /** Ao vivo: canal anterior (-1) ou próximo (+1) da categoria, sem sair do player. */
     zapear(direcao) {
-      var prox = R.canalVizinho(this.lista, this.q.get('id'), direcao);
-      if (!prox) return;
-      var u = CL.streamUrl('live', prox);
-      location.replace('player.html?' + new URLSearchParams({ u: u, title: prox.n, p: prox.p || '', t: 'live', id: prox.id, key: 'live:' + prox.id }));
+      var prox = R.canalVizinho(this.lista, this.canal ? this.canal.id : this.q.get('id'), direcao);
+      if (prox) this.trocarCanal(prox);
     }
 
     /* ---------- Próximo episódio (issue #62) ----------
@@ -125,13 +338,18 @@
       }).then(function (r) {
         if (!r || !r.eps) return;
         self.serie = r;
-        // Atalho Episódios (issue #63): trocar de episódio sem sair do vídeo
-        self._botao('episodios', '☰ Episódios', function () { self.abrirEpisodios(self.q.get('s')); }, document.getElementById('recarregar'));
+        var c = self.controles, atual = R.episodiosDaTemporada(r.eps, self.q.get('s')).filter(function (ep) { return String(ep.id) === String(self.q.get('eid')); })[0];
+        if (atual && atual.title) c.mostrarNomeDoEpisodio(atual.title);
+        // Atalho Episódios (issue #63), agora no rodapé (#104): trocar de episódio sem sair do vídeo
+        c.temEpisodios = true;
         var p = R.proximoEpisodio(r.eps, self.q.get('s'), self.q.get('eid'));
-        if (!p || !CL.urlDoPlayer('series', r.item, p.ep, p.temporada)) return;
-        self.proximo = { item: r.item, ep: p.ep, temporada: p.temporada };
-        var b = self._botao('proximo', 'Próximo episódio ›', function () { self.irParaProximo(); }, document.getElementById('recarregar'));
-        b.title = 'T' + p.temporada + ' E' + p.ep.num + (p.ep.title ? ' · ' + p.ep.title : '');
+        if (p && CL.urlDoPlayer('series', r.item, p.ep, p.temporada)) {
+          self.proximo = { item: r.item, ep: p.ep, temporada: p.temporada };
+          c.temProximo = true;
+        }
+        c.desenharBotoes();
+        var b = document.getElementById('proximo');
+        if (b && self.proximo) b.title = 'T' + p.temporada + ' E' + p.ep.num + (p.ep.title ? ' · ' + p.ep.title : '');
       }).catch(function (e) {
         // Sem os episódios não há "próximo" nem lista; o vídeo atual continua. Registrado para não sumir em silêncio.
         console.warn('Episódios indisponíveis:', e);
@@ -197,7 +415,7 @@
     }
 
     fecharEpisodios() {
-      if (this.painel) { this.painel.remove(); this.painel = null; }
+      if (this.painel) { this.painel.remove(); this.painel = null; var b = document.getElementById('episodios'); if (b) b.focus(); }
     }
 
     /** Setas ↑ ↓ andam pelos botões do painel de episódios; Esc fecha. */
@@ -221,26 +439,55 @@
     _contagem() {
       if (!this.proximo) return;
       var n = this.cancelado ? null : R.segundosDaContagem(this.v.currentTime, this.v.duration, this.segundos);
-      if (n == null) { if (this.caixa) { this.caixa.remove(); this.caixa = null; } return; }
+      if (n == null) { this._fecharCaixa(); return; }
       if (!this.caixa) this._criarCaixa();
       this.caixa.querySelector('.contagem__texto').textContent = 'Próximo episódio em ' + n + ' s';
     }
 
+    /**
+     * Cartão do próximo episódio nos créditos (#62; formato novo pedido pelo Cadu em 12/dez/2026):
+     * no canto de baixo à direita, um quadro do PRÓXIMO episódio (do tamanho da prévia da barra de tempo)
+     * e, abaixo, o botão "Próximo episódio" (já em foco: OK começa na hora). Cancelar e a contagem continuam.
+     * O quadro é um vídeo mudo e parado do próximo episódio; se não abrir, o cartão fica sem a imagem.
+     */
     _criarCaixa() {
-      var self = this, c = document.createElement('div');
-      c.className = 'contagem'; c.setAttribute('role', 'status');
-      c.innerHTML = '<div class="contagem__texto"></div><div class="contagem__titulo"></div><div class="btns"></div>';
-      c.querySelector('.contagem__titulo').textContent = 'T' + this.proximo.temporada + ' E' + this.proximo.ep.num + (this.proximo.ep.title ? ' · ' + this.proximo.ep.title : '');
+      var self = this, P = window.CLRegrasPlayer, c = document.createElement('div');
+      c.className = 'contagem contagem--cartao'; c.setAttribute('role', 'status');
+      c.innerHTML = '<button type="button" class="contagem__quadro" aria-label="Assistir o próximo episódio"><video muted playsinline preload="metadata"></video></button>' +
+        '<div class="contagem__texto"></div><div class="contagem__titulo"></div><div class="btns"></div>';
+      var codigo = P ? P.codigoDoEpisodio(this.proximo.temporada, this.proximo.ep.num) : 'T' + this.proximo.temporada + ' E' + this.proximo.ep.num;
+      c.querySelector('.contagem__titulo').textContent = codigo + (this.proximo.ep.title ? ' · ' + this.proximo.ep.title : '');
       var agora = document.createElement('button'), cancelar = document.createElement('button');
       agora.type = cancelar.type = 'button';
-      agora.className = 'cl-btn cl-btn--primary'; agora.textContent = 'Assistir agora';
+      agora.id = 'proximo-agora'; agora.className = 'cl-btn cl-btn--primary contagem__proximo'; agora.textContent = 'Próximo episódio';
       cancelar.className = 'cl-btn'; cancelar.textContent = 'Cancelar';
       agora.onclick = function () { self.irParaProximo(); };
+      c.querySelector('.contagem__quadro').onclick = agora.onclick;
       cancelar.onclick = function () { self.cancelado = true; self._contagem(); self.v.focus(); };
       c.querySelector('.btns').append(agora, cancelar);
       document.body.appendChild(c);
       this.caixa = c;
-      agora.focus(); // controle remoto: OK já assiste; seta para o lado chega no Cancelar
+      this._quadroDoProximo(c.querySelector('video'));
+      agora.focus(); // controle remoto: OK já começa o próximo; seta para o lado chega no Cancelar
+    }
+
+    /** Abre o próximo episódio num vídeo mudo e mostra uma cena do começo dele (regras-player: pontoDoQuadroDoProximo). */
+    _quadroDoProximo(v) {
+      var u = CL.streamUrl('series', this.proximo.item, this.proximo.ep), caixa = this.caixa, P = window.CLRegrasPlayer;
+      if (!u || !window.FonteDeVideo) { caixa.classList.add('sem-quadro'); return; }
+      this.fonteProximo = new FonteDeVideo(v, function (info) {
+        console.warn('Quadro do próximo episódio indisponível:', info); // o botão continua funcionando
+        caixa.classList.add('sem-quadro');
+      });
+      this.fonteProximo.carregar(u);
+      v.pause();
+      v.addEventListener('playing', function () { v.pause(); });
+      v.addEventListener('loadedmetadata', function () { v.currentTime = P ? P.pontoDoQuadroDoProximo(v.duration) : 5; });
+    }
+
+    _fecharCaixa() {
+      if (this.fonteProximo) { this.fonteProximo.parar(); this.fonteProximo = null; }
+      if (this.caixa) { this.caixa.remove(); this.caixa = null; }
     }
 
     voltar() { history.length > 1 ? history.back() : (location.href = 'home.html'); }
@@ -249,25 +496,62 @@
       var self = this;
       document.addEventListener('keydown', function (e) {
         if (self.painel) return self._teclasDoPainel(e); // painel de episódios aberto: as teclas são dele
-        var foco = document.activeElement;
-        if (e.key === 'Escape' || e.key === 'Backspace') return self.voltar();
-        if (foco && foco.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); self.v.paused ? self.v.play() : self.v.pause(); }
-        if (self.tipo === 'live') {
-          if (e.key === 'ArrowUp') { e.preventDefault(); self.zapear(-1); }
-          if (e.key === 'ArrowDown') { e.preventDefault(); self.zapear(1); }
-        } else {
-          if (e.key === 'ArrowRight') self.v.currentTime += 10;
-          if (e.key === 'ArrowLeft') self.v.currentTime -= 10;
+        var foco = document.activeElement, k = e.key;
+        var noCampo = foco && /^(INPUT|TEXTAREA|SELECT)$/.test(foco.tagName);
+        var voltar = k === 'Escape' || k === 'BrowserBack' || k === 'GoBack' || (k === 'Backspace' && !noCampo);
+        // Reportar ou Configurações aberto (#104): Voltar fecha; as setas andam dentro do painel
+        if (self.controles && self.controles.painel) {
+          if (voltar) { e.preventDefault(); return self.controles.fecharPainel(); }
+          return self.controles.painel.tecla(e);
         }
+        // Menu de Áudio/Legendas/Qualidade aberto: setas andam nele, Voltar fecha
+        if (self.menuEl) {
+          if (voltar) { e.preventDefault(); var origem = self.menuOrigem; self.fecharMenu(); var b = origem ? null : document.querySelector('.barra-tv .tvc__icone'); if (b) b.focus(); return; }
+          if (CL.moverFoco(k)) e.preventDefault();
+          return;
+        }
+        // Colunas de canais abertas por cima do vídeo (#98)
+        if (self.painelTV) {
+          if (e.defaultPrevented) return; // a coluna já tratou (segurar OK, teclado na tela)
+          if (voltar) { e.preventDefault(); return self.painelTV.soProgramacao ? self.fecharCanais() : self.voltar(); }
+          if (noCampo && (k === 'ArrowLeft' || k === 'ArrowRight')) return;
+          if (CL.moverFoco(k)) e.preventDefault();
+          return;
+        }
+        if (voltar) {
+          e.preventDefault();
+          return self.tipo === 'live' ? self.abrirCanais() : self.voltar(); // ao vivo: Voltar mostra a lista de canais
+        }
+        var naBarra = foco && foco.closest && foco.closest('.barra-tv, .overlay');
+        // filme/série (#104): controles escondidos ou visíveis, ver ControlesDoPlayer.tecla
+        if (self.controles && self.controles.tecla(e)) return;
+        if (foco && foco.tagName === 'BUTTON' && (k === 'Enter' || k === ' ')) return;
+        if (self.tipo === 'live') {
+          if (k === 'ChannelUp' || k === 'PageUp') { e.preventDefault(); return self.zapear(-1); }
+          if (k === 'ChannelDown' || k === 'PageDown') { e.preventDefault(); return self.zapear(1); }
+          if (naBarra && /^Arrow/.test(k)) { if (CL.moverFoco(k)) e.preventDefault(); return; }
+          if (k === 'ArrowDown') { e.preventDefault(); var p = document.querySelector('.barra-tv .tvc__icone'); if (p) p.focus(); return; } // ↓ mostra a barra de ícones
+          if (k === 'ArrowUp') { e.preventDefault(); document.getElementById('back').focus(); return; }            // ↑ vai para a barra de cima (Voltar, Recarregar)
+          if (k === 'ArrowLeft') { e.preventDefault(); return self.zapear(-1); }
+          if (k === 'ArrowRight') { e.preventDefault(); return self.zapear(1); }
+        }
+        if (k === 'Enter' || k === ' ') { e.preventDefault(); self.v.paused ? self.v.play() : self.v.pause(); }
       });
     }
 
     /** Some o cabeçalho depois de 3 s sem mexer. */
     _despertar() {
       var self = this, tm;
-      function acordar() { self.ov.classList.remove('fade'); clearTimeout(tm); tm = setTimeout(function () { if (!self.v.paused) self.ov.classList.add('fade'); }, 3000); }
-      ['mousemove', 'keydown', 'click'].forEach(function (e) { document.addEventListener(e, acordar); });
+      // a barra de ícones (#100) aparece e some junto com o cabeçalho; com o foco nela, não some
+      function sumir() {
+        var f = document.activeElement, naBarra = f && f.closest && f.closest('.barra-tv');
+        var aberto = self.menuEl || (self.controles && self.controles.painel) || self.painel; // com menu/painel aberto, nada some
+        if (!self.v.paused && !naBarra && !aberto) els().forEach(function (e) { e.classList.add('fade'); });
+      }
+      // o que some e volta junto: cabeçalho, barra de ícones (ao vivo) e rodapé (filme/série, #104)
+      function els() { return (self.fadeEls || [self.ov]).concat(self.barraEl ? [self.barraEl] : []); }
+      function acordar() { els().forEach(function (e) { e.classList.remove('fade'); }); clearTimeout(tm); tm = setTimeout(sumir, 4000); }
+      ['mousemove', 'keydown', 'click', 'focusin'].forEach(function (e) { document.addEventListener(e, acordar); });
       acordar();
     }
   }
