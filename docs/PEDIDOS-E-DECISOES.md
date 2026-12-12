@@ -138,3 +138,9 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - **Canais repetidos** SD/HD/FHD/4K viram um só; começa na melhor que a internet aguenta e desce sozinho; troca de qualidade dentro do canal.
 - **Decisão do Claude (pode mudar):** como ↓ passou a abrir a barra de ícones, a troca de canal no player foi para **← →** e Canal +/−.
 - Frase sobre a qualidade da TV ao vivo e dos vídeos chegou cortada ("não dá…"): perguntamos o sintoma; enquanto isso, melhoramos proxy, recuperação de erro e qualidade automática (#102).
+
+## 12/dez/2026 — player de filmes e séries igual ao da referência (issue #104)
+- O Cadu mandou 7 fotos de um player na TV e pediu o nosso **igual, com todas as funções**, para filmes e séries: topo com Voltar, título (S02E01), **Reportar**, **Reiniciar** e **Configurações**; rodapé com tempo, barra, **Episódios** (série), **Proporção da tela** (várias, porque as TVs variam), **Velocidade** e **Próximo episódio** (série).
+- **Reportar:** "traduza, corrija e melhore" as telas do original. Corrigido: Áudio e vídeo repetia a descrição de Legendas; textos reescritos em português simples. Melhorado: Travando ganhou opções e o botão Recarregar; Direitos autorais pede quem é o dono.
+- **Configurações:** faixas de vídeo, áudio e legenda com **nomes amigáveis** (Português, Inglês, Full HD) em vez dos dados técnicos, e o estilo da legenda.
+- **Decisões do Claude (podem mudar):** o report vai pelo e-mail do Feedback (#86) como tipo "Problema"; o botão Recarregar do filme/série foi para dentro de Reportar > Travando; proporção e estilo da legenda ficam gravados no aparelho, a velocidade volta a Normal em cada vídeo.

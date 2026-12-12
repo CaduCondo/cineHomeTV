@@ -41,7 +41,7 @@ Depois escolha ou crie o seu **perfil**. No menu **Perfil → Configurações** 
 
 **Administrador** (010101): na home, **Criar usuário** → automático ou manual → tempo de acesso → telas → **Criar usuário** → **Compartilhar por WhatsApp**. A lista do provedor só o administrador importa (Contas → Trocar lista).
 
-Teclas: setas navegam, **Enter** abre, **Esc** volta. No player: ← → pulam 10 segundos, espaço pausa.
+Teclas: setas navegam, **Enter** abre, **Esc** volta. No player de filme/série: ← → pulam 10 segundos, OK/espaço pausa, ↑ ↓ mostram os botões (Reportar, Reiniciar, Configurações, Episódios, Proporção da tela, Velocidade, Próximo episódio).
 
 ## 3. Atualizar a pasta com a versão mais nova (quando o Claude mexer no código pela nuvem)
 

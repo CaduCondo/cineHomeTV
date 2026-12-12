@@ -109,19 +109,36 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 - OK abre o trailer em **tela cheia** (player do YouTube sem cookies); Voltar/Esc retorna ao detalhe.
 - Só um código de YouTube válido é aceito (nada estranho entra no endereço); se vier inválido, aparece um aviso em vez de tela preta.
 
-## 14. Player em tela cheia — a fazer (issue #48)
+## 14. Player de filmes e séries — pronto (issue #104; pedido do Cadu em 12/dez/2026; a prévia da cena da #48 continua a fazer)
 
-- Seta ↓ mostra a barra de tempo (atual e total), título e opções; ao avançar mostra **prévia da cena**. Configurações: áudio, legenda (ligar/desligar, idioma, tempo, tamanho Normal/Grande/Pequeno, estilo).
+Regras em `app/js/regras-player.js` (testadas em `tests/unit/regras-player.test.js`); tela em `app/js/controles-player.js`. TV ao Vivo não muda (seção 16).
+
+- **Topo:** Voltar · título · à direita **Reportar** (bandeira), **Reiniciar** e **Configurações** (engrenagem). Na série o título é o código **S02E01** e, embaixo, o nome da série e do episódio.
+- **Rodapé:** Play/Pausa, tempo atual, barra de progresso, tempo total (até 1 h em `MM:SS`, acima `H:MM:SS`). Embaixo: **Episódios** (só série), **Proporção da tela**, **Velocidade** e **Próximo episódio** (só série, quando existe). Filme: só Proporção e Velocidade.
+- **Controle remoto:** com os controles escondidos, OK toca/pausa, ← → andam 10 s e ↑ ↓ mostram os controles. Com eles na tela, as setas andam entre os botões; na barra de progresso ← → andam 10 s. Os controles somem depois de 4 s tocando.
+- **Reiniciar:** volta o vídeo para o 0 e toca.
+- **Proporção da tela:** Automática (imagem inteira), Preencher a tela (sem faixas pretas, corta as bordas), Esticar, 16:9, 4:3 e 21:9 (cinema). Proporção fixa = a maior caixa daquele formato que cabe na tela. A escolha fica **gravada no aparelho** (cada TV tem a sua).
+- **Velocidade:** 0,5x · 0,75x · Normal · 1,25x · 1,5x · 2x. Vale só para o vídeo aberto.
+- **Reportar** (o vídeo pausa; Voltar fecha e ele continua): à esquerda as categorias, à direita as opções com caixas de marcar, "Adicionar mais detalhes (opcional)" e **Enviar**.
+  - *Travando ou carregando:* imagem borrada/baixa qualidade · para toda hora para carregar · não abre ou tela preta. Tem também **Recarregar o vídeo agora** (volta do mesmo ponto).
+  - *Legendas:* erros de ortografia, pontuação, gramática ou tradução · não acompanha o áudio · aparece errada (rápida demais ou não muda com a fala) · não há no idioma que eu quero.
+  - *Áudio e vídeo:* som fora de sincronia com a imagem · som ausente, baixo, alto ou oscilando · cortes, chiado ou distorção · imagem some ou fica estranha · dublagem ruim ou difícil de entender.
+  - *Outro problema:* classificação indicativa errada · episódios/temporadas fora de ordem · título ou descrição errados · imagens erradas, enganosas ou com spoiler.
+  - *Direitos autorais:* texto explicando e botão **Denunciar direitos autorais**; exige contar quem é o dono e como falar com ele (pelo menos 10 letras).
+  - Para enviar: pelo menos **uma opção marcada ou 5 letras** de detalhes; detalhes até **1000** letras. Sem isso, a mensagem diz o que falta.
+  - O report vai pelo mesmo caminho do **Feedback por e-mail** (#86), como tipo "Problema", com: categoria, opções, detalhes, filme ou série + S01E02, momento do vídeo, proporção e velocidade. **Nunca** vai o link do vídeo (nele estão o usuário e a senha da lista).
+- **Configurações** (painel à direita; o vídeo continua): **Faixas de vídeo** (Desativar = só o som; Automática quando há várias qualidades; cada qualidade com nome como "Full HD (1080p)"), **Faixas de áudio** (Desativar = sem som; cada faixa), **Faixas de legendas** (Desativar; cada legenda) e **Configurações de legendas** (tamanho Pequena/Média/Grande/Muito grande, cor Branca/Amarela, fundo Sem fundo/Fundo escuro, gravadas no aparelho).
+  - **Nomes amigáveis:** o código do idioma vira o nome em português ("por" → Português, "eng" → Inglês). Nome técnico ("2, AUDIO, aac, 124 kb/s, por") vira o idioma que está nele; sem idioma, "Áudio 3"/"Legenda 3". Dois iguais: "Inglês" e "Inglês (2)".
 
 ### Próximo episódio (issue #62) — pronto
-- No player de **série**, a barra de cima tem **Próximo episódio ›**: abre o episódio seguinte; no último da temporada, o primeiro da temporada seguinte (temporadas em ordem numérica: 2 antes de 10).
+- No player de **série**, o rodapé tem **Próximo episódio** (antes ficava na barra de cima; mudou na #104): abre o episódio seguinte; no último da temporada, o primeiro da temporada seguinte (temporadas em ordem numérica: 2 antes de 10).
 - Quando faltam **30 s** (padrão; vai poder mudar em Ajustes, #54) aparece a contagem **"Próximo episódio em N s"** com **Assistir agora** (já em foco: OK assiste) e **Cancelar**. Chegando a zero, o próximo começa sozinho. Em episódio muito curto a contagem dura no máximo **1/3** do episódio.
 - **Cancelar:** o episódio atual termina e o player fica nele.
 - **Último episódio da série** e **filme**: sem botão e sem contagem.
 
 ### Episódios e Recarregar no player (issue #63) — pronto
-- **☰ Episódios** (só série): abre por cima do vídeo a lista da temporada, com o episódio atual destacado "(assistindo)" e botões das outras temporadas. Escolher outro episódio começa ele **sem voltar para o detalhe**. Esc/Voltar fecha a lista.
-- **↻ Recarregar** (filme, série e canal): reabre o vídeo quando trava. Filme/episódio voltam **do mesmo ponto**; canal ao vivo reabre **no ao vivo**.
+- **Episódios** (só série, no rodapé desde a #104): abre por cima do vídeo a lista da temporada, com o episódio atual destacado "(assistindo)" e botões das outras temporadas. Escolher outro episódio começa ele **sem voltar para o detalhe**. Esc/Voltar fecha a lista.
+- **↻ Recarregar**: reabre o vídeo quando trava. Canal ao vivo: na barra de cima; filme/série: em **Reportar > Travando ou carregando** (#104). Filme/episódio voltam **do mesmo ponto**; canal ao vivo reabre **no ao vivo**.
 - No celular a barra de cima quebra em duas linhas em vez de passar da largura.
 
 ## 15. Avaliação no fim do filme — a fazer (issue #49)
