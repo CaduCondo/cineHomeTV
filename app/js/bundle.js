@@ -183,11 +183,18 @@
     );
   }
 
+  /**
+   * Abas das temporadas. Cada item: { label: "Temporada 1", short: "1", episodes? }.
+   * As abas quebram para a linha de baixo quando não cabem (nunca barra lateral).
+   * No celular (html[data-layout="phone"], ver app.css) aparece o rótulo `title`
+   * ("Temporadas:") e cada aba mostra só o `short` (o número). Issue #106.
+   */
   function SeasonTabs(props) {
     var seasons = props.seasons || [];
     return h(
       'div',
-      { className: 'cl-seasons', role: 'tablist', 'aria-label': 'Temporadas' },
+      { className: 'cl-seasons', role: 'tablist', 'aria-label': props.title || 'Temporadas' },
+      props.title && h('span', { className: 'cl-seasons__title', 'aria-hidden': true }, props.title),
       seasons.map(function (s, i) {
         var active = i === props.active;
         return h(
@@ -197,18 +204,26 @@
             type: 'button',
             role: 'tab',
             'aria-selected': active,
+            'aria-label': s.label,
             className: cx('cl-season', active && 'is-active', i === props.focusedIndex && 'is-focused'),
             onClick: function () {
               if (props.onSelect) props.onSelect(i);
             }
           },
-          s.label,
+          s.short != null
+            ? [h('span', { key: 'l', className: 'cl-season__long' }, s.label), h('span', { key: 's', className: 'cl-season__short' }, s.short)]
+            : s.label,
           s.episodes != null && h('span', { className: 'cl-season__count' }, s.episodes + ' ep')
         );
       })
     );
   }
 
+  /**
+   * Card do episódio. Com `code` (ex.: "T01E01", issue #106) a linha de cima mostra o código
+   * e o número some da imagem; com `rating` a nota do episódio fica no canto superior direito
+   * da imagem, no formato "X,XX".
+   */
   function EpisodeCard(props) {
     var hasProgress = props.progress != null && props.progress > 0;
     return h(
@@ -218,13 +233,20 @@
         'div',
         { className: 'cl-ep__still' },
         h(Art, { src: props.still, label: 'Frame do episódio ' + props.number, mark: 'Frame do episódio', alt: 'Cena do episódio ' + props.number }),
-        h('span', { className: 'cl-ep__num' }, props.number),
+        !props.code && h('span', { className: 'cl-ep__num' }, props.number),
+        props.rating != null && h(RatingBadge, { value: props.rating, side: 'right' }),
         hasProgress && h('span', { className: 'cl-ep__bar' }, h('span', { className: 'cl-ep__fill', style: { width: props.progress + '%' } }))
       ),
-      h('div', { className: 'cl-ep__info' }, 'Temporada ' + pad(props.season) + ' · Episódio ' + pad(props.number)),
-      h('div', { className: 'cl-ep__title' }, props.title),
-      props.synopsis && h('p', { className: 'cl-ep__syn' }, props.synopsis),
-      hasProgress && h('div', { className: 'cl-ep__resume' }, 'Continuar ' + props.progress + '%')
+      h(
+        'div',
+        { className: 'cl-ep__body' },
+        props.code
+          ? h('div', { className: 'cl-ep__info cl-ep__code' }, props.code)
+          : h('div', { className: 'cl-ep__info' }, 'Temporada ' + pad(props.season) + ' · Episódio ' + pad(props.number)),
+        h('div', { className: 'cl-ep__title' }, props.title),
+        props.synopsis && h('p', { className: 'cl-ep__syn' }, props.synopsis),
+        hasProgress && h('div', { className: 'cl-ep__resume' }, 'Continuar ' + props.progress + '%')
+      )
     );
   }
 

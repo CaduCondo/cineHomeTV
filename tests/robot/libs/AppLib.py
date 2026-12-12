@@ -181,9 +181,9 @@ class AppLib:
             except Exception:
                 pass
 
-    def tirar_print(self, nome):
+    def tirar_print(self, nome, pagina_inteira=False):
         os.makedirs(os.path.join(RAIZ, 'results', 'prints'), exist_ok=True)
-        self.page.screenshot(path=os.path.join(RAIZ, 'results', 'prints', nome + '.png'))
+        self.page.screenshot(path=os.path.join(RAIZ, 'results', 'prints', nome + '.png'), full_page=bool(pagina_inteira))
 
     # ---------- Firebase falso (login de verdade sem internet nem conta real) ----------
     def usar_firebase_falso(self):
@@ -483,7 +483,8 @@ class AppLib:
     # ---------- Próximo episódio (issue #62) ----------
     def abrir_episodio(self, temporada, numero):
         """No detalhe da série, abre o episódio N da temporada T (o carrossel pode esconder o card; o clique vai direto nele)."""
-        self.page.locator('.cl-season', has_text=f'Temporada {int(temporada):02d}').first.click()
+        # aria-label exato: "Temporada 1" não pode pegar "Temporada 10" (no celular a aba mostra só o número)
+        self.page.locator(f'.cl-season[aria-label="Temporada {int(temporada)}"]').first.click()
         self.page.wait_for_selector('.cl-ep')
         self.page.locator('.cl-ep').nth(int(numero) - 1).evaluate('e => e.click()')
         self.esperar_pagina('player.html')
@@ -568,6 +569,107 @@ class AppLib:
         pos = self.page.evaluate("() => document.querySelector('video').currentTime")
         if float(segundos) > 0 and pos > float(segundos) + 5:
             raise AssertionError(f'Esperava voltar perto de {segundos}s e está em {pos:.1f}s')
+
+    # ---------- Tela da série (issue #106) — "page object" do detalhe da série ----------
+    SEL_ABA = '.cl-season'
+    SEL_EP = '.ep-grid .cl-ep'
+
+    def abas_das_temporadas(self):
+        """Textos VISÍVEIS das abas (na TV "Temporada 1"; no celular só "1")."""
+        self.page.wait_for_selector(self.SEL_ABA)
+        self.evidencias.marcar(self.page.locator('.cl-seasons'))
+        return [t.strip() for t in self.page.locator(self.SEL_ABA).all_inner_texts()]
+
+    def escolher_aba_da_temporada(self, rotulo):
+        self.page.locator(f'{self.SEL_ABA}[aria-label="{rotulo}"]').first.click()
+        self.page.wait_for_timeout(200)
+
+    def rotulo_das_temporadas_visivel(self):
+        self.page.wait_for_selector(self.SEL_ABA)
+        alvo = self.page.locator('.cl-seasons__title')
+        try:  # o regime da tela (data-layout) pode ser aplicado um instante depois do desenho
+            alvo.first.wait_for(state='visible', timeout=3000)
+        except Exception:
+            pass
+        visivel = alvo.count() > 0 and alvo.first.is_visible()
+        if visivel:
+            self.evidencias.marcar(alvo)
+        return alvo.first.inner_text().strip() if visivel else ''
+
+    def linhas_das_abas(self):
+        """Em quantas linhas as abas ficaram (abas que quebram para baixo, sem barra lateral)."""
+        self.page.wait_for_selector(self.SEL_ABA)
+        n = self.page.evaluate("""(s) => new Set([...document.querySelectorAll(s)].map(e => Math.round(e.getBoundingClientRect().top))).size""", self.SEL_ABA)
+        self.evidencias.marcar(self.page.locator('.cl-seasons'))
+        self.evidencias.provar(f'Prova: as abas ocupam {n} linha(s)')
+        return n
+
+    def texto_do_episodio(self, n):
+        alvo = self.page.locator(self.SEL_EP).nth(int(n) - 1)
+        alvo.wait_for(state='visible')
+        self.evidencias.marcar(alvo)
+        return alvo.inner_text()
+
+    def nota_no_canto_do_episodio(self, n):
+        """Texto da nota do episódio N; falha se ela não estiver no canto SUPERIOR DIREITO da imagem."""
+        ep = self.page.locator(self.SEL_EP).nth(int(n) - 1)
+        nota = ep.locator('.cl-ep__still .cl-rating')
+        nota.wait_for(state='visible')
+        img = ep.locator('.cl-ep__still').bounding_box()
+        b = nota.bounding_box()
+        folga_dir = (img['x'] + img['width']) - (b['x'] + b['width'])
+        folga_topo = b['y'] - img['y']
+        if not (0 <= folga_dir <= 20 and 0 <= folga_topo <= 20):
+            raise AssertionError(f'A nota não está no canto superior direito (folga direita {folga_dir:.0f}px, topo {folga_topo:.0f}px)')
+        self.evidencias.marcar(nota)
+        self.evidencias.provar(f'Prova: nota "{nota.inner_text().strip()}" a {folga_dir:.0f}px da direita e {folga_topo:.0f}px do topo da imagem')
+        return nota.inner_text().strip()
+
+    def notas_nos_episodios(self):
+        self.page.wait_for_selector(self.SEL_EP)
+        n = self.page.locator(f'{self.SEL_EP} .cl-rating').count()
+        self.evidencias.marcar(self.page.locator(self.SEL_EP))
+        self.evidencias.provar(f'Prova: {n} nota(s) nos episódios desta temporada')
+        return n
+
+    def elenco_fica_acima_das_temporadas(self):
+        self.page.wait_for_selector('.elenco')
+        self.page.wait_for_selector('.temporadas')
+        e = self.page.locator('.elenco').bounding_box()
+        t = self.page.locator('.temporadas').bounding_box()
+        self.evidencias.marcar(self.page.locator('.elenco'))
+        self.evidencias.provar(f'Prova: elenco começa em y={e["y"]:.0f}, temporadas em y={t["y"]:.0f}')
+        return e['y'] + e['height'] <= t['y'] + 1
+
+    def personagem_abaixo_da_foto(self, personagem):
+        """O nome do personagem aparece logo abaixo da foto do ator."""
+        card = self.page.locator('.cl-cast', has_text=personagem).first
+        card.wait_for(state='visible')
+        foto = card.locator('.cl-cast__photo').bounding_box()
+        papel = card.locator('.cl-cast__role').bounding_box()
+        self.evidencias.marcar(card)
+        if card.locator('.cl-cast__role').inner_text().strip() != personagem:
+            raise AssertionError(f'Abaixo da foto aparece "{card.locator(".cl-cast__role").inner_text()}", esperado "{personagem}"')
+        return papel['y'] >= foto['y'] + foto['height'] - 1
+
+    def bloco_fica_abaixo(self, de_baixo, de_cima):
+        """O bloco `de_baixo` (ex.: '.dicas') começa depois que o bloco `de_cima` termina."""
+        self.page.wait_for_selector(de_baixo)
+        self.page.wait_for_selector(de_cima)
+        b = self.page.locator(de_baixo).bounding_box()
+        c = self.page.locator(de_cima).bounding_box()
+        self.evidencias.marcar(self.page.locator(de_baixo))
+        self.evidencias.provar(f'Prova: {de_cima} termina em y={c["y"] + c["height"]:.0f}, {de_baixo} começa em y={b["y"]:.0f}')
+        return b['y'] >= c['y'] + c['height'] - 1
+
+    def titulo_do_detalhe(self):
+        self.page.wait_for_selector('h1')
+        return self.page.inner_text('h1').strip()
+
+    def titulos_das_dicas(self):
+        self.page.wait_for_selector('.dicas .cl-poster')
+        self.evidencias.marcar(self.page.locator('.dicas'))
+        return self.page.evaluate("""() => [...document.querySelectorAll('.dicas .cl-poster')].map(e => e.querySelector('.cl-poster__title').getAttribute('title'))""")
 
     # ---------- voltar para a lista no mesmo lugar ----------
     def rolar_para(self, y):

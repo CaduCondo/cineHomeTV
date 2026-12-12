@@ -1,22 +1,23 @@
 <!doctype html>
 <html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/rules.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><title>Detalhe · CineHomeTV</title></head>
 <body><div class="page"><div id="root"></div></div>
+<script src="js/regras-serie.js"></script><!-- regras da tela da série (issue #106) -->
 <script>
 if (!CL.guard(true)) throw new Error('redirect');
 var h = React.createElement, C = window.CinemaLivre;
 var T = CL.q('t') === 'series' ? 'series' : 'movie', ID = CL.q('id');
 
-function seasonKeys(eps) { return Object.keys(eps || {}).sort(function (a, b) { return a - b; }); }
+var S = window.CLSerie; // regras puras da tela da série (js/regras-serie.js, issue #106)
 
 function App() {
-  var s = React.useState({ item: undefined, info: null, season: 0, rel: false, fav: false, msg: '', speaking: false, related: [] });
+  var s = React.useState({ item: undefined, info: null, season: 0, fav: false, msg: '', speaking: false, related: [] });
   var st = s[0];
   function set(p) { s[1](function (o) { return Object.assign({}, o, p); }); }
 
   React.useEffect(function () {
     CL.loadKind(T).then(function (list) {
       var item = list.filter(function (x) { return x.id === ID; })[0] || null;
-      set({ item: item, fav: item ? CL.isFav(T, ID) : false, related: item ? list.filter(function (x) { return x.c === item.c && x.id !== item.id && x.p; }).slice(0, 12) : [] });
+      set({ item: item, fav: item ? CL.isFav(T, ID) : false, related: S.titulosParecidos(list, item) }); // dicas da mesma categoria
       if (item) {
         document.title = item.n + ' · CineHomeTV';
         if (item.info) set({ info: item.info });
@@ -30,11 +31,11 @@ function App() {
   if (st.item === null) return h('div', null, h('div', { className: 'msg err' }, 'Título não encontrado nesta lista.'), h('div', { style: { marginTop: 16 } }, h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início')));
 
   var item = st.item, info = st.info || {};
-  var eps = item.eps || info.eps || null, keys = seasonKeys(eps), sk = keys[st.season] || keys[0];
+  var eps = item.eps || info.eps || null, abas = S.abasDasTemporadas(eps);
+  var keys = abas.map(function (a) { return a.chave; }), sk = keys[st.season] || keys[0];
   var plot = info.plot || item.plot || '';
   var genres = String(info.genre || '').split(',').map(function (g) { return g.trim(); }).filter(Boolean);
-  var castRaw = info.cast || [];
-  var cast = Array.isArray(castRaw) ? castRaw : String(castRaw).split(',').map(function (n) { return { name: n.trim(), character: '', img: '' }; }).filter(function (c) { return c.name; });
+  var cast = S.elencoDaSerie(info.cast); // o provedor manda só nomes; foto e personagem quando houver
   var rating = item.r || info.r || null;
 
   function play(ep, seasonKey) {
@@ -73,24 +74,27 @@ function App() {
           h(C.ActionButton, { icon: 'heart', onClick: function () { set({ fav: CL.toggleFav(T, item.id) }); } }, st.fav ? 'Nos favoritos' : 'Favorito'),
           h(C.ActionButton, { icon: 'back', onClick: function () { history.length > 1 ? history.back() : (location.href = T === 'movie' ? 'filmes.html' : 'series.html'); } }, T === 'movie' ? 'Filmes' : 'Séries'),
           h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início'),
-          h(C.ActionButton, { icon: 'related', onClick: function () { set({ rel: !st.rel }); } }, 'Relacionadas'),
           h(C.ActionButton, { icon: 'speaker', onClick: listen }, st.speaking ? 'Parar' : 'Ouvir')))),
 
-    st.rel && h('div', null, h('h2', { className: 'h-sec' }, 'Relacionadas'),
-      st.related.length ? h(C.Carousel, { perPage: 6 }, st.related.map(function (x) {
-        return h(C.PosterCard, { key: x.id, title: x.n, year: x.y || undefined, rating: x.r || undefined, src: x.p, onClick: function () { location.href = 'detalhe.html?t=' + T + '&id=' + encodeURIComponent(x.id); } });
-      }))
-        : h('div', { className: 'msg' }, 'Nada parecido nesta lista.')),
+    /* Elenco fica ACIMA das temporadas: foto e, abaixo dela, o personagem (pedido do Cadu, issue #106) */
+    cast.length > 0 && h('div', { className: 'elenco' }, h('h2', { className: 'h-sec' }, 'Elenco'),
+      h(C.Carousel, { perPage: { tv: 8, tablet: 5, phone: 3 } }, cast.map(function (c, i) { return h(C.CastAvatar, { key: i, name: c.name, character: c.character, src: c.img || undefined }); }))),
 
-    cast.length > 0 && h('div', null, h('h2', { className: 'h-sec' }, 'Elenco'),
-      h(C.Carousel, { perPage: 8 }, cast.slice(0, 16).map(function (c, i) { return h(C.CastAvatar, { key: i, name: c.name, character: c.character, src: c.img || undefined }); }))),
-
-    T === 'series' && keys.length > 0 && h('div', null, h('h2', { className: 'h-sec' }, 'Episódios'),
-      h(C.SeasonTabs, { seasons: keys.map(function (k) { return { label: 'Temporada ' + (k.length < 2 ? '0' + k : k), episodes: eps[k].length }; }), active: Math.max(0, keys.indexOf(sk)), onSelect: function (i) { set({ season: i }); } }),
-      h(C.Carousel, { key: 'ep' + sk, perPage: 4 }, (eps[sk] || []).map(function (e) {
-        return h(C.EpisodeCard, { key: e.id, season: Number(sk), number: e.num, title: e.title, synopsis: e.plot, still: e.img || undefined, progress: CL.progressOf('series:' + item.id + ':' + e.id) || undefined, onClick: function () { play(e, sk); } });
+    /* Temporadas em abas ("Temporada 1"…; no celular "Temporadas: | 1 | 2 |") que quebram de linha,
+       e TODOS os episódios da temporada numa grade (código TXXEXX, nome, descrição e nota na imagem) */
+    T === 'series' && keys.length > 0 && h('div', { className: 'temporadas' }, h('h2', { className: 'h-sec' }, 'Episódios'),
+      h(C.SeasonTabs, { title: 'Temporadas:', seasons: abas.map(function (a) { return { label: a.rotulo, short: a.curto }; }), active: Math.max(0, keys.indexOf(sk)), onSelect: function (i) { set({ season: i }); } }),
+      h('div', { className: 'ep-grid', key: 'ep' + sk }, window.CLRules.episodiosDaTemporada(eps, sk).map(function (e) {
+        return h(C.EpisodeCard, { key: e.id, season: Number(sk), number: e.num, code: S.codigoDoEpisodio(sk, e.num), title: e.title, synopsis: e.plot, still: e.img || undefined, rating: S.notaDoEpisodio(e) || undefined, progress: CL.progressOf('series:' + item.id + ':' + e.id) || undefined, onClick: function () { play(e, sk); } });
       }))),
-    T === 'series' && keys.length === 0 && h('div', { className: 'msg', style: { marginTop: 16 } }, 'Carregando episódios…')
+    T === 'series' && keys.length === 0 && h('div', { className: 'msg', style: { marginTop: 16 } }, 'Carregando episódios…'),
+
+    /* Dicas no FIM da tela (pedido do Cadu, 12/dez/2026): na série vem abaixo do último episódio,
+       no filme (que não tem temporadas) logo abaixo do elenco. Mesma categoria do título aberto. */
+    st.related.length > 0 && h('div', { className: 'dicas' }, h('h2', { className: 'h-sec' }, T === 'movie' ? 'Dicas de filmes' : 'Dicas de séries'),
+      h(C.Carousel, { perPage: 6 }, st.related.map(function (x) {
+        return h(C.PosterCard, { key: x.id, title: x.n, year: x.y || undefined, rating: x.r || undefined, src: x.p, onClick: function () { location.href = 'detalhe.html?t=' + T + '&id=' + encodeURIComponent(x.id); } });
+      })))
   );
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));
