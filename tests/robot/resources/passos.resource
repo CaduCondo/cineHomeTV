@@ -188,6 +188,10 @@ Abro o pôster que estiver visível na tela
     App.Abrir Poster Visivel    1
 
 Volto da tela do título para a lista
+    [Documentation]    Espera a tela do título abrir de verdade antes do Esc: sem isso o Esc podia sair
+    ...                ainda na lista (voltando para o Início) e o cenário falhava de vez em quando (PR #107).
+    App.Esperar Pagina    detalhe.html
+    App.Esperar Elementos    h1
     App.Pressionar    Escape
 
 A lista está na mesma altura de ${y} pixels
