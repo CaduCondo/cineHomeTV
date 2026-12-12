@@ -180,11 +180,14 @@
     var m = CL.meta();
     if (!m || m.kind !== 'xtream') return Promise.resolve(null);
     var cache = CL.get('detail', {}), key = type + ':' + item.id;
-    if (cache[key]) return Promise.resolve(cache[key]);
+    // v: versão do formato guardado. Subiu para 2 na issue #106 (nota do episódio): o que
+    // estava guardado antes não tem a nota e é buscado de novo no provedor.
+    if (cache[key] && cache[key].v === 2) return Promise.resolve(cache[key]);
     var base = m.server + '/player_api.php?username=' + enc(m.user) + '&password=' + enc(m.pass);
     var url = type === 'movie' ? base + '&action=get_vod_info&vod_id=' + item.id : base + '&action=get_series_info&series_id=' + item.id;
     return getJson(url).then(function (d) {
       var info = d.info || {}, out = {
+        v: 2,
         plot: info.plot || info.description || '', cast: info.cast || info.actors || '', genre: info.genre || '',
         director: info.director || '', date: info.releasedate || info.releaseDate || '', backdrop: (info.backdrop_path && info.backdrop_path[0]) || '',
         r: K.rate(info.rating, info.rating_5based), duration: info.duration || '',
@@ -195,7 +198,8 @@
         var eps = d.episodes || {};
         Object.keys(eps).forEach(function (s) {
           seasons[s] = (eps[s] || []).map(function (e) {
-            return { id: String(e.id), num: Number(e.episode_num) || 0, title: e.title || ('Episódio ' + e.episode_num), ext: e.container_extension || 'mp4', img: (e.info && e.info.movie_image) || '', plot: (e.info && e.info.plot) || '' };
+            return { id: String(e.id), num: Number(e.episode_num) || 0, title: e.title || ('Episódio ' + e.episode_num), ext: e.container_extension || 'mp4', img: (e.info && e.info.movie_image) || '', plot: (e.info && e.info.plot) || '',
+              rating: (e.info && e.info.rating) || '' }; // nota do episódio, tratada na tela por CLSerie.notaDoEpisodio (issue #106)
           });
         });
         out.eps = seasons;

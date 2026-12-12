@@ -31,9 +31,9 @@ Cenário: A série da demonstração tem temporadas e episódios
     Quando abro a seção "Séries"
     E busco por "Terra da Máfia"
     E abro o primeiro título
-    Então vejo o texto "Temporada 02"
+    Então vejo o texto "Temporada 2"
     E vejo 10 episódios
-    Quando escolho a temporada "Temporada 02"
+    Quando escolho a temporada "Temporada 2"
     Então vejo 9 episódios
 
 Cenário: Título de exemplo sem vídeo avisa em vez de quebrar

@@ -111,6 +111,14 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 - OK abre o trailer em **tela cheia** (player do YouTube sem cookies); Voltar/Esc retorna ao detalhe.
 - Só um código de YouTube válido é aceito (nada estranho entra no endereço); se vier inválido, aparece um aviso em vez de tela preta.
 
+### Tela da série: temporadas, episódios e elenco (issue #106) — pronto
+- **Elenco acima das temporadas**: foto do ator e, **abaixo da foto, o nome do personagem** (e o nome do ator embaixo). No máximo 16, sem repetidos. O provedor Xtream manda **só os nomes** (sem foto e sem personagem): aí aparece a inicial e o nome do ator. Foto e personagem dependem de um catálogo externo (TMDB), a fazer.
+- **Temporadas em abas** "Temporada 1", "Temporada 2"… em ordem numérica (2 antes de 10; "01" vira "1"). Se não couberem na largura, **quebram para a linha de baixo** (nunca barra lateral).
+- **Celular:** rótulo **"Temporadas:"** e abas só com o número: | 1 | 2 | 3 |.
+- **Episódio:** código **TXXEXX** (T01E01 = temporada 1, episódio 1; acima de 99 não corta: T01E105), nome, breve descrição e a **nota do episódio no canto superior direito da imagem** (X,XX). Sem nota no provedor (ou nota 0/fora de 0 a 10): sem selo.
+- Todos os episódios da temporada aparecem numa grade que desce a página: 4 por linha na TV, 2 no tablet, 1 no celular (imagem à esquerda, texto à direita).
+- Regras em `app/js/regras-serie.js`; testes em `tests/unit/regras-serie.test.js` e `tests/robot/features/22_tela_da_serie.robot`.
+
 ## 14. Player em tela cheia — a fazer (issue #48)
 
 - Seta ↓ mostra a barra de tempo (atual e total), título e opções; ao avançar mostra **prévia da cena**. Configurações: áudio, legenda (ligar/desligar, idioma, tempo, tamanho Normal/Grande/Pequeno, estilo).

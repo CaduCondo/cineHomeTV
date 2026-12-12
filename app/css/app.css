@@ -75,6 +75,10 @@ html:not([data-layout="tablet"]):not([data-layout="phone"]) .list--previa .grid5
 
 /* detalhe */
 .detail-top { display: grid; grid-template-columns: 190px 1fr; column-gap: 32px; align-items: start; }
+/* tela da série (issue #106): todos os episódios da temporada numa grade que desce a página
+   (sem barra lateral); 4 por linha na TV, 2 no tablet e 1 no celular (imagem à esquerda) */
+.ep-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 12px; margin-top: 12px; }
+.ep-grid .cl-ep { width: 100%; }
 .detail-poster { aspect-ratio: 2 / 3; border-radius: var(--radius-md); overflow: hidden; background: var(--surface-300); box-shadow: var(--shadow-poster); position: relative; }
 .plot { margin: 16px 0; font: 400 20px/30px var(--font-sans); max-width: 900px; }
 
@@ -172,6 +176,7 @@ html:not([data-layout="tv"]) .plano { grid-template-columns: minmax(0, 1fr); }
 
 /* tablet */
 html[data-layout="tablet"] .page { padding: 24px; }
+html[data-layout="tablet"] .ep-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 html[data-layout="tablet"] .grid5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 html[data-layout="tablet"] .choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 html[data-layout="tablet"] .choices.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -199,6 +204,15 @@ html[data-layout="phone"] .hub3 .cl-hub, html[data-layout="phone"] .hub3 .cl-hub
 html[data-layout="phone"] .hub3 .cl-hub__title { font-size: 22px; line-height: 28px; }
 html[data-layout="phone"] .detail-top { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
 html[data-layout="phone"] .detail-poster { max-width: 150px; }
+/* série no celular (issue #106): "Temporadas: | 1 | 2 | 3 |" e episódio com a imagem à esquerda */
+html[data-layout="phone"] .cl-seasons__title { display: inline-flex; }
+html[data-layout="phone"] .cl-season__long { display: none; }
+html[data-layout="phone"] .cl-season__short { display: inline; }
+html[data-layout="phone"] .cl-season { min-width: 44px; justify-content: center; padding: 8px 12px; }
+html[data-layout="phone"] .ep-grid { grid-template-columns: minmax(0, 1fr); }
+html[data-layout="phone"] .ep-grid .cl-ep { display: grid; grid-template-columns: 42% minmax(0, 1fr); column-gap: 10px; align-items: start; }
+html[data-layout="phone"] .ep-grid .cl-ep__info { margin-top: 0; }
+html[data-layout="phone"] .ep-grid .cl-ep__syn { -webkit-line-clamp: 2; }
 html[data-layout="phone"] .result .big { font-size: 30px; line-height: 36px; }
 html[data-layout="phone"] .stage__bg { grid-template-columns: repeat(3, 1fr); }
 html[data-layout="phone"] .featured { display: none; }

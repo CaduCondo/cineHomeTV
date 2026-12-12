@@ -128,3 +128,9 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - O Cadu não quer criar segredo de e-mail (nos outros projetos o GitHub manda e-mail sozinho). O relatório passa a ser um comentário numa issue fixa de relatórios (uma para DEV, outra para PROD); o GitHub manda o e-mail. (Discussões exigiriam ligar uma opção do repositório, que o Claude não tem permissão de mudar.) Os segredos `EMAIL_*` deixam de existir.
 - **Evidência certa e relatório curto** (lição trazida de outro projeto do Cadu): a evidência é a foto do passo de validação, que prova o título do cenário (item conferido em destaque e a prova escrita na foto). O relatório completo vira lista de títulos → BDD → evidência no passo de conferência. O Cadu aprovou fazer isso antes de liberar a main.
 - **Fluxo:** o Claude altera, o Cadu testa no localhost, se estiver certo sobe para a **develop** (testa de novo no DEV) e só então vai para a **main** (produção na Vercel). Detalhe em `docs/FLUXO-DE-BRANCHES.md`.
+
+## 12/dez/2026 — tela da série (issue #106)
+- **Pedido do Cadu:** cada temporada vira uma aba "Temporada 1", "Temporada 2"…; se não couberem, as abas descem para a linha de baixo. No celular: "Temporadas:" e abas só com o número | 1 | 2 | 3 |. Cada episódio com o código **TXXEXX**, nome, breve descrição e a nota no topo direito da imagem. Elenco acima das temporadas, com a foto do ator e o nome do papel abaixo da foto.
+- **Decisões do Claude (podem mudar):** os episódios saíram do carrossel e viraram uma grade com todos os da temporada (4 por linha na TV, 1 por linha no celular), porque com abas e código a lista inteira fica mais fácil de achar; a contagem "N ep" saiu das abas.
+- **Sem dado no provedor:** foto do ator e nome do personagem não vêm do painel Xtream (só os nomes). Precisam do TMDB.
+

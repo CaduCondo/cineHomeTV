@@ -41,9 +41,9 @@ Cenário: A série mostra temporadas e episódios
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Séries"
     E abro o primeiro título
-    Então vejo o texto "Temporada 01"
+    Então vejo o texto "Temporada 1"
     E vejo 6 episódios
-    Quando escolho a temporada "Temporada 02"
+    Quando escolho a temporada "Temporada 2"
     Então vejo 3 episódios
 
 Cenário: TV ao Vivo lista os canais

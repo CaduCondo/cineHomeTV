@@ -170,7 +170,7 @@ Abro a página "${caminho}"
     App.Abrir Pagina    ${caminho}
 
 Escolho a temporada "${nome}"
-    App.Clicar No Elemento    .cl-season:has-text("${nome}")
+    App.Escolher Aba Da Temporada    ${nome}
 
 # ---------- Então ----------
 Marco a caixa "${seletor}"
@@ -500,3 +500,46 @@ Que estou testando o site publicado
 A função "${caminho}" recusa quem não entrou
     ${status}=    App.Status Da Api Sem Login    ${caminho}
     Should Be Equal As Integers    ${status}    401    A função do servidor aceitou um pedido sem login (esperado 401)
+
+# ---------- Tela da série (issue #106) ----------
+Vejo as abas "${abas}"
+    [Documentation]    Abas visíveis, na ordem, separadas por vírgula: "Temporada 1, Temporada 2" (no celular "1, 2").
+    ${lista}=    Evaluate    [a.strip() for a in $abas.split(',')]
+    ${vistas}=    App.Abas Das Temporadas
+    Should Be Equal    ${vistas}    ${lista}
+
+Vejo ${n} abas de temporada
+    ${vistas}=    App.Abas Das Temporadas
+    Length Should Be    ${vistas}    ${n}
+
+As abas ocupam mais de uma linha
+    ${linhas}=    App.Linhas Das Abas
+    Should Be True    ${linhas} > 1    As abas não quebraram de linha (${linhas} linha)
+
+Vejo o rótulo "${texto}" antes das abas
+    ${r}=    App.Rotulo Das Temporadas Visivel
+    Should Be Equal    ${r}    ${texto}
+
+Não vejo o rótulo das temporadas
+    ${r}=    App.Rotulo Das Temporadas Visivel
+    Should Be Empty    ${r}
+
+O episódio ${n} mostra "${trecho}"
+    ${t}=    App.Texto Do Episodio    ${n}
+    Should Contain    ${t}    ${trecho}
+
+A nota do episódio ${n} é "${nota}" no canto superior direito da imagem
+    ${t}=    App.Nota No Canto Do Episodio    ${n}
+    Should Be Equal    ${t}    ${nota}
+
+Nenhum episódio mostra nota
+    ${c}=    App.Notas Nos Episodios
+    Should Be Equal As Integers    ${c}    0
+
+O elenco aparece acima das temporadas
+    ${ok}=    App.Elenco Fica Acima Das Temporadas
+    Should Be True    ${ok}    O elenco não está acima das abas de temporada
+
+O personagem "${papel}" aparece abaixo da foto
+    ${ok}=    App.Personagem Abaixo Da Foto    ${papel}
+    Should Be True    ${ok}    O personagem não está abaixo da foto
