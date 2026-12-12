@@ -543,3 +543,16 @@ O elenco aparece acima das temporadas
 O personagem "${papel}" aparece abaixo da foto
     ${ok}=    App.Personagem Abaixo Da Foto    ${papel}
     Should Be True    ${ok}    O personagem não está abaixo da foto
+
+Vejo as dicas "${titulo}" abaixo de "${bloco}"
+    [Documentation]    Carrossel de dicas (mesma categoria) no fim do detalhe; `bloco` é o seletor do que vem antes.
+    App.Ver Texto    ${titulo}
+    ${ok}=    App.Bloco Fica Abaixo    .dicas    ${bloco}
+    Should Be True    ${ok}    As dicas não estão abaixo de ${bloco}
+
+As dicas não trazem o título aberto
+    ${aberto}=    App.Titulo Do Detalhe
+    ${dicas}=    App.Titulos Das Dicas
+    Should Not Be Empty    ${dicas}
+    Should Not Contain    ${dicas}    ${aberto}
+

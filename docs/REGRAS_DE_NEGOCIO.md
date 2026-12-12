@@ -117,6 +117,8 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 - **Celular:** rótulo **"Temporadas:"** e abas só com o número: | 1 | 2 | 3 |.
 - **Episódio:** código **TXXEXX** (T01E01 = temporada 1, episódio 1; acima de 99 não corta: T01E105), nome, breve descrição e a **nota do episódio no canto superior direito da imagem** (X,XX). Sem nota no provedor (ou nota 0/fora de 0 a 10): sem selo.
 - Todos os episódios da temporada aparecem numa grade que desce a página: 4 por linha na TV, 2 no tablet, 1 no celular (imagem à esquerda, texto à direita).
+- **Filme:** a mesma tela, sem temporadas e episódios (elenco logo abaixo dos dados).
+- **Dicas no fim da tela:** carrossel "Dicas de séries" abaixo do último episódio (série) ou "Dicas de filmes" logo abaixo do elenco (filme), com títulos da **mesma categoria**, sem o próprio título, até 20 (os com pôster primeiro). O botão **Relacionadas** saiu (as dicas ficam sempre visíveis).
 - Regras em `app/js/regras-serie.js`; testes em `tests/unit/regras-serie.test.js` e `tests/robot/features/22_tela_da_serie.robot`.
 
 ## 14. Player em tela cheia — a fazer (issue #48)

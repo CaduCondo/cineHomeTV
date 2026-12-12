@@ -80,3 +80,18 @@ Cenário: O elenco fica acima das temporadas com o personagem abaixo da foto
     E abro o primeiro título
     Então o elenco aparece acima das temporadas
     E o personagem "Harry Da Souza" aparece abaixo da foto
+
+Cenário: No fim da série aparecem dicas de séries da mesma categoria, abaixo do último episódio
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a primeira série
+    Então vejo as dicas "Dicas de séries" abaixo de ".temporadas"
+    E as dicas não trazem o título aberto
+
+Cenário: O filme tem a mesma tela, sem temporadas, com as dicas de filmes logo abaixo do elenco
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a seção "Filmes"
+    E abro o primeiro título
+    Então vejo as dicas "Dicas de filmes" abaixo de ".elenco"
+    E as dicas não trazem o título aberto
+    E vejo 0 episódios
+

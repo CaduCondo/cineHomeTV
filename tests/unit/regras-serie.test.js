@@ -76,3 +76,24 @@ test('elenco mostra no máximo 16 atores', () => {
   const nomes = Array.from({ length: 30 }, (_, i) => 'Ator ' + i).join(', ');
   assert.equal(S.elencoDaSerie(nomes).length, 16);
 });
+
+// ---------- dicas da mesma categoria (pedido do Cadu, 12/dez) ----------
+test('dicas trazem só títulos da mesma categoria, sem o próprio título', () => {
+  const lista = [
+    { id: '1', c: 'a', p: 'x.jpg' }, { id: '2', c: 'a', p: 'y.jpg' }, { id: '3', c: 'b', p: 'z.jpg' }, { id: '4', c: 'a', p: '' }
+  ];
+  assert.deepEqual(S.titulosParecidos(lista, lista[0]).map((x) => x.id), ['2', '4']);
+});
+
+test('dicas com pôster vêm antes das sem pôster e respeitam o limite', () => {
+  const lista = [{ id: '0', c: 'a' }].concat(Array.from({ length: 30 }, (_, i) => ({ id: 'n' + i, c: 'a', p: i % 2 ? 'p.jpg' : '' })));
+  const d = S.titulosParecidos(lista, lista[0], 4);
+  assert.equal(d.length, 4);
+  assert.ok(d.every((x) => x.p));
+  assert.equal(S.titulosParecidos(lista, lista[0]).length, S.MAX_DICAS);
+});
+
+test('sem título ou sem categoria não há dicas', () => {
+  assert.deepEqual(S.titulosParecidos([{ id: '1', c: 'a' }], null), []);
+  assert.deepEqual(S.titulosParecidos([{ id: '1', c: '' }, { id: '2', c: '' }], { id: '1', c: '' }), []);
+});

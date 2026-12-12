@@ -5,7 +5,8 @@
  * Regras escritas em docs/REGRAS_DE_NEGOCIO.md, seção "Tela da série".
  */
 (function (root) {
-  var MAX_ELENCO = 16; // mais que isso vira uma fila enorme de rostos; os principais vêm primeiro
+  var MAX_ELENCO = 16;
+  var MAX_DICAS = 20; // carrossel de dicas no fim do detalhe // mais que isso vira uma fila enorme de rostos; os principais vêm primeiro
 
   /** Número com pelo menos dois dígitos ("1" → "01"; "105" continua "105"). */
   function doisDigitos(n) {
@@ -78,8 +79,23 @@
     return saida;
   }
 
+  /**
+   * Dicas no fim do detalhe (pedido do Cadu, 12/dez/2026): títulos da MESMA categoria do que
+   * está aberto (séries na tela da série, filmes na do filme), sem ele mesmo. Os que têm pôster
+   * vêm primeiro (ficam mais bonitos no carrossel), mantendo a ordem da lista. Máximo `max`.
+   */
+  function titulosParecidos(lista, item, max) {
+    if (!item || !item.c) return [];
+    var limite = max || MAX_DICAS;
+    var mesmos = (lista || []).filter(function (x) { return x && x.c === item.c && x.id !== item.id; });
+    var comPoster = mesmos.filter(function (x) { return x.p; }), semPoster = mesmos.filter(function (x) { return !x.p; });
+    return comPoster.concat(semPoster).slice(0, limite);
+  }
+
   var API = {
     MAX_ELENCO: MAX_ELENCO,
+    MAX_DICAS: MAX_DICAS,
+    titulosParecidos: titulosParecidos,
     codigoDoEpisodio: codigoDoEpisodio,
     abasDasTemporadas: abasDasTemporadas,
     notaDoEpisodio: notaDoEpisodio,

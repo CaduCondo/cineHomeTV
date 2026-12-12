@@ -133,4 +133,5 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - **Pedido do Cadu:** cada temporada vira uma aba "Temporada 1", "Temporada 2"…; se não couberem, as abas descem para a linha de baixo. No celular: "Temporadas:" e abas só com o número | 1 | 2 | 3 |. Cada episódio com o código **TXXEXX**, nome, breve descrição e a nota no topo direito da imagem. Elenco acima das temporadas, com a foto do ator e o nome do papel abaixo da foto.
 - **Decisões do Claude (podem mudar):** os episódios saíram do carrossel e viraram uma grade com todos os da temporada (4 por linha na TV, 1 por linha no celular), porque com abas e código a lista inteira fica mais fácil de achar; a contagem "N ep" saiu das abas.
 - **Sem dado no provedor:** foto do ator e nome do personagem não vêm do painel Xtream (só os nomes). Precisam do TMDB.
+- **Pedido do Cadu (mesmo dia):** a tela do filme é igual, só sem temporadas e episódios. No fim da série, abaixo do último episódio, carrossel de dicas com séries da mesma categoria; no filme, abaixo do elenco, filmes da mesma categoria. Decisão do Claude: o botão Relacionadas saiu, porque as dicas agora ficam sempre na tela.
 

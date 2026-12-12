@@ -10,14 +10,14 @@ var T = CL.q('t') === 'series' ? 'series' : 'movie', ID = CL.q('id');
 var S = window.CLSerie; // regras puras da tela da série (js/regras-serie.js, issue #106)
 
 function App() {
-  var s = React.useState({ item: undefined, info: null, season: 0, rel: false, fav: false, msg: '', speaking: false, related: [] });
+  var s = React.useState({ item: undefined, info: null, season: 0, fav: false, msg: '', speaking: false, related: [] });
   var st = s[0];
   function set(p) { s[1](function (o) { return Object.assign({}, o, p); }); }
 
   React.useEffect(function () {
     CL.loadKind(T).then(function (list) {
       var item = list.filter(function (x) { return x.id === ID; })[0] || null;
-      set({ item: item, fav: item ? CL.isFav(T, ID) : false, related: item ? list.filter(function (x) { return x.c === item.c && x.id !== item.id && x.p; }).slice(0, 12) : [] });
+      set({ item: item, fav: item ? CL.isFav(T, ID) : false, related: S.titulosParecidos(list, item) }); // dicas da mesma categoria
       if (item) {
         document.title = item.n + ' · CineHomeTV';
         if (item.info) set({ info: item.info });
@@ -74,14 +74,7 @@ function App() {
           h(C.ActionButton, { icon: 'heart', onClick: function () { set({ fav: CL.toggleFav(T, item.id) }); } }, st.fav ? 'Nos favoritos' : 'Favorito'),
           h(C.ActionButton, { icon: 'back', onClick: function () { history.length > 1 ? history.back() : (location.href = T === 'movie' ? 'filmes.html' : 'series.html'); } }, T === 'movie' ? 'Filmes' : 'Séries'),
           h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início'),
-          h(C.ActionButton, { icon: 'related', onClick: function () { set({ rel: !st.rel }); } }, 'Relacionadas'),
           h(C.ActionButton, { icon: 'speaker', onClick: listen }, st.speaking ? 'Parar' : 'Ouvir')))),
-
-    st.rel && h('div', null, h('h2', { className: 'h-sec' }, 'Relacionadas'),
-      st.related.length ? h(C.Carousel, { perPage: 6 }, st.related.map(function (x) {
-        return h(C.PosterCard, { key: x.id, title: x.n, year: x.y || undefined, rating: x.r || undefined, src: x.p, onClick: function () { location.href = 'detalhe.html?t=' + T + '&id=' + encodeURIComponent(x.id); } });
-      }))
-        : h('div', { className: 'msg' }, 'Nada parecido nesta lista.')),
 
     /* Elenco fica ACIMA das temporadas: foto e, abaixo dela, o personagem (pedido do Cadu, issue #106) */
     cast.length > 0 && h('div', { className: 'elenco' }, h('h2', { className: 'h-sec' }, 'Elenco'),
@@ -94,7 +87,14 @@ function App() {
       h('div', { className: 'ep-grid', key: 'ep' + sk }, window.CLRules.episodiosDaTemporada(eps, sk).map(function (e) {
         return h(C.EpisodeCard, { key: e.id, season: Number(sk), number: e.num, code: S.codigoDoEpisodio(sk, e.num), title: e.title, synopsis: e.plot, still: e.img || undefined, rating: S.notaDoEpisodio(e) || undefined, progress: CL.progressOf('series:' + item.id + ':' + e.id) || undefined, onClick: function () { play(e, sk); } });
       }))),
-    T === 'series' && keys.length === 0 && h('div', { className: 'msg', style: { marginTop: 16 } }, 'Carregando episódios…')
+    T === 'series' && keys.length === 0 && h('div', { className: 'msg', style: { marginTop: 16 } }, 'Carregando episódios…'),
+
+    /* Dicas no FIM da tela (pedido do Cadu, 12/dez/2026): na série vem abaixo do último episódio,
+       no filme (que não tem temporadas) logo abaixo do elenco. Mesma categoria do título aberto. */
+    st.related.length > 0 && h('div', { className: 'dicas' }, h('h2', { className: 'h-sec' }, T === 'movie' ? 'Dicas de filmes' : 'Dicas de séries'),
+      h(C.Carousel, { perPage: 6 }, st.related.map(function (x) {
+        return h(C.PosterCard, { key: x.id, title: x.n, year: x.y || undefined, rating: x.r || undefined, src: x.p, onClick: function () { location.href = 'detalhe.html?t=' + T + '&id=' + encodeURIComponent(x.id); } });
+      })))
   );
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));

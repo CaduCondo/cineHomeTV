@@ -652,6 +652,25 @@ class AppLib:
             raise AssertionError(f'Abaixo da foto aparece "{card.locator(".cl-cast__role").inner_text()}", esperado "{personagem}"')
         return papel['y'] >= foto['y'] + foto['height'] - 1
 
+    def bloco_fica_abaixo(self, de_baixo, de_cima):
+        """O bloco `de_baixo` (ex.: '.dicas') começa depois que o bloco `de_cima` termina."""
+        self.page.wait_for_selector(de_baixo)
+        self.page.wait_for_selector(de_cima)
+        b = self.page.locator(de_baixo).bounding_box()
+        c = self.page.locator(de_cima).bounding_box()
+        self.evidencias.marcar(self.page.locator(de_baixo))
+        self.evidencias.provar(f'Prova: {de_cima} termina em y={c["y"] + c["height"]:.0f}, {de_baixo} começa em y={b["y"]:.0f}')
+        return b['y'] >= c['y'] + c['height'] - 1
+
+    def titulo_do_detalhe(self):
+        self.page.wait_for_selector('h1')
+        return self.page.inner_text('h1').strip()
+
+    def titulos_das_dicas(self):
+        self.page.wait_for_selector('.dicas .cl-poster')
+        self.evidencias.marcar(self.page.locator('.dicas'))
+        return self.page.evaluate("""() => [...document.querySelectorAll('.dicas .cl-poster')].map(e => e.querySelector('.cl-poster__title').getAttribute('title'))""")
+
     # ---------- voltar para a lista no mesmo lugar ----------
     def rolar_para(self, y):
         self.page.evaluate("(y) => window.scrollTo(0, y)", int(y))
