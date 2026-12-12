@@ -1,0 +1,140 @@
+Language: pt-BR
+
+*** Settings ***
+Documentation     Funcionalidade: TV ao Vivo em colunas (issues #98, #99, #100, #101 e #102).
+...               Categorias | Canais | Prévia + Programação, com busca em cada coluna, favoritar segurando,
+...               programação do canal (gravação do que passou e lembrete do que vai passar), barra de ícones
+...               e canais repetidos (SD/HD/FHD/4K) juntos num só, com qualidade automática.
+...               Provedor falso (tests/mock): "Esporte Max" existe em SD, HD, FHD e 4K (a 4K está fora do ar);
+...               "Canal 1 HD" guarda gravações; todo canal tem programação de 30 em 30 min.
+Resource          ../resources/passos.resource
+Library           Collections
+Suite Setup       Preparar Ambiente
+Suite Teardown    Desligar Ambiente
+Test Setup        Abrir Aparelho Novo
+Test Teardown     Fechar Aparelho
+Force Tags        tvaovivo
+
+*** Test Cases ***
+Cenário: A busca da coluna de categorias só procura categorias
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    E busco "espor" na coluna de categorias
+    Então a coluna de categorias mostra só "Esportes"
+
+Cenário: A busca da coluna de canais só procura dentro da categoria escolhida
+    [Tags]    sanity
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    E escolho a categoria de canais "Esportes"
+    E busco "esporte" na coluna de canais
+    Então a coluna de canais mostra só "Esporte Max"
+    Quando busco "fora do ar" na coluna de canais
+    Então a coluna de canais está vazia com o aviso "Nenhum canal com esse nome nesta categoria."
+
+Cenário: Canais repetidos em SD, HD, FHD e 4K aparecem uma vez só
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    E busco "max" na coluna de canais
+    Então a coluna de canais mostra só "Esporte Max"
+
+Cenário: A linha do canal mostra o programa que está passando agora
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    Então a linha do canal "Canal 1 HD" mostra o programa de agora "Programa de agora"
+
+Cenário: Segurar OK no canal favorita e segurar de novo desfavorita
+    [Tags]    sanity
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    E seguro o canal "Canal 3 HD"
+    Então o canal "Canal 3 HD" mostra o coração
+    Quando escolho a categoria de canais "Favoritos"
+    Então a coluna de canais mostra só "Canal 3 HD"
+    Quando seguro o canal "Canal 3 HD"
+    Então a coluna de canais está vazia com o aviso "Nenhum favorito ainda"
+
+Cenário: No celular, segurar o dedo no canal favorita sem abrir o canal
+    Dado que estou num celular de 390x844
+    E que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    E seguro o canal "Canal 4 HD" com o dedo
+    Então o canal "Canal 4 HD" mostra o coração
+    E estou na página "tv.html"
+
+Cenário: Voltar dentro do canal abre a lista no canal e na categoria em que eu estava
+    [Tags]    sanity
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    E escolho a categoria de canais "Abertos"
+    E abro o canal "Canal 3 HD"
+    E o vídeo está tocando há 1 segundos
+    E aperto Voltar no controle
+    Então as colunas abrem por cima do vídeo com "Abertos" e "Canal 3 HD" selecionados
+    Quando abro o canal "Canal 1 HD"
+    Então vejo o texto "Programação · Canal 1 HD"
+    E o vídeo está tocando há 1 segundos
+
+Cenário: Programa que vai começar vira lembrete e avisa na hora com Assistir e Fechar
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    E paro o foco no canal "Canal 3 HD"
+    E escolho um programa que ainda vai começar
+    Então vejo o texto "Lembrete marcado"
+    Quando chega o horário do programa
+    Então vejo o texto "Chegou a hora!"
+    E vejo o botão "Assistir"
+    E vejo o botão "Fechar"
+    Quando toco em "Assistir"
+    Então estou na página "player.html"
+    E o vídeo está tocando há 1 segundos
+
+Cenário: Programa que já passou abre a gravação
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    E paro o foco no canal "Canal 1 HD"
+    E escolho um programa que já passou
+    Então o player está tocando uma gravação
+
+Cenário: Canal que não guarda gravação avisa em vez de abrir
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    E paro o foco no canal "Canal 3 HD"
+    E escolho um programa que já passou
+    Então vejo o texto "não guarda os programas que já passaram"
+
+Cenário: Barra de ícones no topo da TV ao Vivo
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    Então os ícones do topo são "Voltar, Início, Ordenar, Configurações, Sair"
+
+Cenário: Barra de ícones do canal e o botão Programação
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    E abro o canal "Canal 1 HD"
+    E o vídeo está tocando há 1 segundos
+    E pressiono a seta "ArrowDown"
+    Então os ícones da barra do player são "Programação, Favorito, Filmes, Séries, Buscar, Legendas, Áudio"
+    Quando toco no ícone "Programação"
+    Então vejo o texto "Programação · Canal 1 HD"
+
+Cenário: A qualidade que não abre desce sozinha para a próxima
+    [Tags]    sanity
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    E busco "max" na coluna de canais
+    E abro o canal "Esporte Max"
+    Então o vídeo está tocando há 1 segundos
+    E o botão Qualidade mostra "Automática · FHD"
+
+Cenário: Escolher a qualidade na mão
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    E busco "max" na coluna de canais
+    E abro o canal "Esporte Max"
+    E o vídeo está tocando há 1 segundos
+    E pressiono a seta "ArrowDown"
+    E toco no ícone "Automática"
+    E escolho "HD" no menu do player
+    Então o botão Qualidade mostra "HD"
+    E o vídeo está tocando há 1 segundos

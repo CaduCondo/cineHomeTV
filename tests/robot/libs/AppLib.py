@@ -181,6 +181,10 @@ class AppLib:
             except Exception:
                 pass
 
+    def js(self, codigo):
+        """Só para investigar falha (não usar em cenário): roda um trecho de JavaScript na página."""
+        return self.page.evaluate(codigo)
+
     def tirar_print(self, nome):
         os.makedirs(os.path.join(RAIZ, 'results', 'prints'), exist_ok=True)
         self.page.screenshot(path=os.path.join(RAIZ, 'results', 'prints', nome + '.png'))
@@ -389,8 +393,8 @@ class AppLib:
         return ''.join(c for c in unicodedata.normalize('NFD', t) if unicodedata.category(c) != 'Mn').lower().strip()
 
     def escolher_ordem(self, opcao):
-        self.page.wait_for_selector('select.cl-select__input')
-        self.page.locator('select.cl-select__input').select_option(label=opcao)
+        self.page.wait_for_selector('select.cl-select__input[aria-label="Ordenar"]')
+        self.page.locator('select.cl-select__input[aria-label="Ordenar"]').select_option(label=opcao)
         self.page.wait_for_timeout(300)
 
     def titulos_da_grade(self):
@@ -408,23 +412,52 @@ class AppLib:
         self.page.wait_for_selector('.cl-cat')
         return [t.strip() for t in self.page.locator('.cl-cat').all_inner_texts()]
 
-    def conferir_ordem_do_menu(self):
-        """Fixos primeiro; depois gêneros A–Z; por último os streamings A–Z. Todo botão tem (N)."""
+    def conferir_ordem_do_menu(self, tipo='Filmes'):
+        """Menu de Filmes/Séries (issue #110): fixos na ordem do Cadu e depois os gêneros A–Z, sem
+        streamings (viraram o filtro Streaming). Todo botão tem (N)."""
         r = self.rotulos_do_menu()
-        fixos = ['Continuar assistindo (', 'Favoritos (', 'Adicionados recentemente (', 'Todos (']
-        for esperado, real in zip(fixos, r):
-            if not real.startswith(esperado):
-                raise AssertionError(f'Esperava "{esperado}" e achei "{real}"')
-        resto = r[4:]
+        if tipo == 'Séries':
+            fixos = ['Todos', 'Minha lista', 'Últimos Incluídos', 'Top Semanal', 'Top Mensal', 'Emmy Awards']
+        else:
+            fixos = ['Todos', 'Minha lista', 'Últimos Incluídos', 'Top Semanal', 'Top Mensal', 'Nos Cinemas', 'Oscar 2026']
         if not all(re.search(r'\(\d[\d.]*\)$', x) for x in r):
             raise AssertionError(f'Todo botão deve ter a contagem (N): {r}')
-        nomes = [re.sub(r'\s*\(\d[\d.]*\)$', '', x) for x in resto if not re.match(r'^\d{4}\b', x)]
-        streamings = [n for n in nomes if re.search(r'netflix|disney|apple tv|amc|hbo|prime|globoplay|paramount', n, re.I)]
-        generos = [n for n in nomes if n not in streamings]
-        if nomes != generos + streamings:
-            raise AssertionError(f'Streamings devem vir depois dos gêneros: {nomes}')
-        if generos != sorted(generos, key=self._norm) or streamings != sorted(streamings, key=self._norm):
-            raise AssertionError(f'Fora de ordem alfabética: gêneros={generos} streamings={streamings}')
+        nomes = [re.sub(r'\s*\(\d[\d.]*\)$', '', x) for x in r]
+        if nomes[:len(fixos)] != fixos:
+            raise AssertionError(f'Fixos fora da ordem pedida: esperava {fixos} e achei {nomes[:len(fixos)]}')
+        generos = nomes[len(fixos):]
+        if not generos:
+            raise AssertionError('Depois dos fixos deveriam vir os gêneros')
+        if generos != sorted(generos, key=self._norm):
+            raise AssertionError(f'Gêneros fora de ordem alfabética: {generos}')
+        if any(re.search(r'netflix|disney|apple tv|amc|hbo|prime|globoplay|paramount', n, re.I) for n in generos):
+            raise AssertionError(f'Streaming não fica no menu (é filtro): {generos}')
+        self.evidencias.marcar(self.page.locator('.cl-cat').first)
+        self.evidencias.provar('Prova: menu = ' + ' · '.join(r[:len(fixos) + 3]) + ' ...')
+
+    def filtros_visiveis(self):
+        """Rótulos dos combos de filtro que aparecem em "Todos"."""
+        self.page.wait_for_selector('.filtros')
+        self.evidencias.marcar(self.page.locator('.filtros'))
+        return [t.strip() for t in self.page.locator('.filtros .cl-select__label').all_inner_texts()]
+
+    def escolher_filtro(self, campo, opcao):
+        """Escolhe no combo `campo` a opção cujo texto começa com `opcao` (o texto traz a contagem "(N)")."""
+        sel = self.page.locator('.filtros select[aria-label="%s"]' % campo)
+        textos = sel.locator('option').all_inner_texts()
+        alvo = next((t for t in textos if t.strip().startswith(opcao)), None)
+        if alvo is None:
+            raise AssertionError(f'O filtro {campo} não tem a opção "{opcao}": {textos}')
+        sel.select_option(label=alvo)
+        self.page.wait_for_timeout(300)
+
+    def nao_ver_elemento(self, seletor):
+        if self.page.locator(seletor).count() > 0:
+            raise AssertionError(f'"{seletor}" não deveria aparecer nesta tela')
+        self.evidencias.provar(f'Prova: "{seletor}" não aparece nesta tela')
+
+    def filtro_desligado(self, campo):
+        return self.page.locator('.filtros select[aria-label="%s"]' % campo).is_disabled()
 
     def menu_tem_rolagem_propria(self):
         self.page.wait_for_selector('.list__side')
@@ -435,12 +468,131 @@ class AppLib:
         self.page.wait_for_selector('.cl-cat.is-active')
         return self.page.locator('.cl-cat.is-active').first.inner_text().strip()
 
-    # ---------- TV ao Vivo: prévia do canal (issue #61) ----------
+    # ---------- TV ao Vivo em colunas (issues #61, #98-#101) ----------
+    def _canal(self, nome):
+        """A linha do canal com esse nome exato na coluna de canais."""
+        return self.page.locator('.tvc__canal', has=self.page.locator('.tvc__nome', has_text=re.compile('^' + re.escape(nome) + '$'))).first
+
     def focar_poster(self, titulo):
-        """Põe o foco (como o controle remoto faria) no pôster com esse título, sem clicar."""
-        alvo = self.page.locator('.grid5 .cl-poster', has=self.page.locator('.cl-poster__title', has_text=titulo)).first
+        """Põe o foco (como o controle remoto faria) na linha do canal com esse nome, sem apertar OK."""
+        alvo = self._canal(titulo)
         alvo.wait_for()
         alvo.focus()
+        # a prévia e a programação mudam quando o foco PARA no canal (0,7 s): espera mudar para não ler a do canal anterior
+        if self.page.locator('.previa').count():
+            self.page.wait_for_function("(n) => { const e = document.querySelector('.previa__nome'); return e && e.textContent.trim() === n; }", arg=titulo, timeout=10000)
+
+    def segurar_canal(self, nome):
+        """Segura o OK do controle remoto no canal por 1 s (favoritar/desfavoritar)."""
+        self.focar_poster(nome)
+        self.page.keyboard.down('Enter')
+        self.page.wait_for_timeout(1000)
+        self.page.keyboard.up('Enter')
+        self.page.wait_for_timeout(200)
+
+    def segurar_canal_com_o_dedo(self, nome):
+        """Celular: encosta o dedo no canal e segura 1 s."""
+        alvo = self._canal(nome)
+        alvo.wait_for()
+        alvo.dispatch_event('pointerdown', {'pointerType': 'touch', 'button': 0, 'isPrimary': True})
+        self.page.wait_for_timeout(1000)
+        alvo.dispatch_event('pointerup', {'pointerType': 'touch', 'button': 0, 'isPrimary': True})
+        alvo.dispatch_event('click', {'detail': 1})
+        self.page.wait_for_timeout(200)
+
+    def canal_tem_coracao(self, nome):
+        alvo = self._canal(nome)
+        alvo.wait_for()
+        self.evidencias.marcar(alvo)
+        return alvo.locator('.tvc__fav').count() > 0
+
+    def buscar_na_coluna(self, coluna, texto):
+        """coluna: 'categorias' ou 'canais'. Cada coluna tem a sua busca (issue #98)."""
+        sel = {'categorias': '.tvc__cats input', 'canais': '.tvc__canais input'}[coluna]
+        self.page.locator(sel).fill(texto)
+        # na TV o teclado na tela abre junto com o campo (issue #64): fecha pelo "‹ Voltar" dele, como a pessoa faria
+        voltar = self.page.locator('.tvc__teclado .cl-kb__key[aria-label="Voltar"]')
+        if voltar.count():
+            voltar.click()
+        self.page.wait_for_timeout(200)
+
+    def nomes_das_categorias(self):
+        self.page.wait_for_selector('.tvc__cat')
+        self.evidencias.marcar(self.page.locator('.tvc__cats'))
+        return [t.strip() for t in self.page.locator('.tvc__cat > span:first-child').all_inner_texts()]
+
+    def nomes_dos_canais(self):
+        self.page.wait_for_selector('.tvc__canais .tvc__lista')
+        self.page.wait_for_timeout(200)
+        self.evidencias.marcar(self.page.locator('.tvc__canais'))
+        return [t.strip() for t in self.page.locator('.tvc__canais .tvc__nome').all_inner_texts()]
+
+    def escolher_categoria_tv(self, nome):
+        self.page.locator('.tvc__cat', has=self.page.locator('span', has_text=re.compile('^' + re.escape(nome) + '$'))).first.click()
+        self.page.wait_for_timeout(200)
+
+    def abrir_canal(self, nome):
+        self._canal(nome).click()
+
+    def categoria_e_canal_selecionados(self):
+        """(categoria ativa, canal que está tocando) nas colunas abertas por cima do vídeo."""
+        self.page.wait_for_selector('#colunas .tvc__canal.is-atual')
+        cat = self.page.locator('#colunas .tvc__cat.is-active span').first.inner_text().strip()
+        canal = self.page.locator('#colunas .tvc__canal.is-atual .tvc__nome').inner_text().strip()
+        self.evidencias.marcar(self.page.locator('#colunas .tvc__cat.is-active'))
+        self.evidencias.marcar(self.page.locator('#colunas .tvc__canal.is-atual'))
+        return [cat, canal]
+
+    def programa_de_agora_na_linha(self, nome):
+        alvo = self._canal(nome).locator('.tvc__agora')
+        self.page.wait_for_function("(el) => el.textContent.trim().length > 0", arg=alvo.element_handle(), timeout=15000)
+        self.evidencias.marcar(alvo)
+        return alvo.inner_text().strip()
+
+    def escolher_programa(self, quando):
+        """quando: passado | agora | futuro — escolhe o primeiro programa assim na coluna Programação."""
+        alvo = self.page.locator(f'.tvc__programa.is-{quando}').first
+        alvo.wait_for(timeout=15000)
+        alvo.click()
+
+    def chegar_hora_dos_lembretes(self):
+        """Simula a passagem do tempo: os lembretes marcados ficam "na hora" e o app confere na hora."""
+        self.page.evaluate("""() => {
+            const k = Object.keys(localStorage).find((x) => /\.agenda$/.test(x));
+            const a = JSON.parse(localStorage.getItem(k) || '[]').map((x) => Object.assign(x, { inicio: Date.now() - 1000 }));
+            localStorage.setItem(k, JSON.stringify(a));
+            CL.conferirLembretes();
+        }""")
+
+    def icones(self, onde):
+        """onde: topo (TV ao Vivo) ou player (barra de ícones do canal)."""
+        sel = {'topo': '.tvc__icones > .tvc__icone span, .tvc__icones .tvc__ordenar > .tvc__icone span', 'player': '.barra-tv .tvc__icone span'}[onde]
+        self.page.wait_for_selector(sel)
+        self.evidencias.marcar(self.page.locator(sel.split(' span')[0].split(',')[0]))
+        return [t.strip() for t in self.page.locator(sel).all_inner_texts()]
+
+    def tocar_icone(self, rotulo):
+        self.page.locator('.tvc__icone', has_text=rotulo).first.click()
+
+    def escolher_no_menu_do_player(self, texto):
+        """Escolhe a opção com esse texto EXATO no menu do player (Qualidade, Áudio, Legendas)."""
+        self.page.locator('.menu-player button', has_text=re.compile('^' + re.escape(texto) + '$')).first.click()
+
+    def rotulo_da_qualidade(self):
+        alvo = self.page.locator('#bt-qualidade span')
+        alvo.wait_for(timeout=20000)
+        self.evidencias.marcar(alvo)
+        return alvo.inner_text().strip()
+
+    def esperar_rotulo_da_qualidade(self, texto):
+        self.page.wait_for_function("(t) => { const e = document.querySelector('#bt-qualidade span'); return e && e.textContent.trim() === t; }", arg=texto, timeout=20000)
+        self.evidencias.marcar(self.page.locator('#bt-qualidade'))
+
+    def tipo_no_player(self):
+        from urllib.parse import urlparse, parse_qs
+        t = parse_qs(urlparse(self.page.url).query).get('t', [''])[0]
+        self.evidencias.provar('Endereço do player: t=' + t)
+        return t
 
     def esperar_previa_tocando(self, segundos=1):
         """A janelinha da prévia está tocando (o tempo andou) e SEM som."""
@@ -461,8 +613,8 @@ class AppLib:
     def assistir_canal(self, nome):
         """Abre o canal pela TV ao Vivo, espera tocar e volta (fica no histórico de canais vistos)."""
         self.abrir_pagina('/tv.html')
-        self.preencher_campo(0, nome)
-        self.page.locator('.grid5 .cl-poster', has=self.page.locator('.cl-poster__title', has_text=nome)).first.click()
+        self.buscar_na_coluna('canais', nome)
+        self._canal(nome).click()
         self.esperar_pagina('player.html')
         self.esperar_video_tocando(1)
         self.page.wait_for_timeout(300)
@@ -585,7 +737,7 @@ class AppLib:
         return self.page.locator('.cl-field__input').nth(int(indice)).input_value()
 
     def ordem_atual(self):
-        return self.page.locator('select.cl-select__input').input_value()
+        return self.page.locator('select.cl-select__input[aria-label="Ordenar"]').input_value()
 
     def abrir_poster_visivel(self, indice=0):
         """Clica no n-ésimo pôster que está dentro da tela (depois de rolar)."""

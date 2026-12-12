@@ -78,7 +78,7 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 - **Ao vivo:** as setas ↑ ↓ trocam de canal dentro da mesma categoria, dando a volta nas pontas.
 - No player: ← → pulam 10 s, espaço/Enter pausa, Esc/Voltar sai. O cabeçalho some depois de 3 s e volta ao mexer no mouse ou apertar uma tecla.
 
-## 11. Listagens (Filmes, Séries, TV ao Vivo) — pronto
+## 11. Listagens (Filmes e Séries; a TV ao Vivo tem tela própria, seção 16) — pronto
 
 - Título em maiúsculas no topo esquerdo (**FILMES**, **SÉRIES**, **TV AO VIVO**) e, no topo direito, o combo **Ordenar**: De A até Z, De Z até A, Data de lançamento (mais novo primeiro; sem data por último), Melhor nota, Adicionados recentemente. Vale para todas as listas.
 - **Uma barra de rolagem só:** o menu da esquerda e os títulos da direita rolam juntos; quando uma coluna termina, a outra continua.
@@ -88,10 +88,15 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 - **Teclado na tela (issue #64):** na TV, o foco no campo **Buscar** abre um teclado com letras em ordem alfabética (a–z e ç), **123** (números e símbolos), **áã** (acentos), **⇧ Aa** (maiúsculas), Espaço, Apagar, Limpar, **‹ Voltar** (fecha e o texto fica; Esc faz o mesmo) e **Avançar ›** (vai para os resultados). ↓ no campo leva à tecla "a". No celular e no tablet vale o teclado do próprio aparelho.
 - **Continuar assistindo** mostra do **mais recente para o mais antigo** (não em A–Z), até a pessoa escolher outra ordem no combo.
 
+### Minha lista, categorias e filtros de Filmes e Séries (issue #110) — pronto
+- **Filmes e séries não têm "Favorito":** o detalhe tem **Add lista**, que vira **Tirar lista** quando o título já está na lista. Favoritos continuam só nos canais da TV ao Vivo. A Minha lista é do perfil e usa o mesmo lugar dos favoritos antigos (quem já tinha favoritado não perde nada).
+- **Menu, nesta ordem, com "(N)":** Todos · Minha lista (o último adicionado primeiro) · Últimos Incluídos (os 100 mais novos) · Top Semanal · Top Mensal · Nos Cinemas (**só filmes**) · Oscar 2026 (séries: **Emmy Awards**) · **gêneros A–Z** (Ação, Aventura, Comédia, Drama, Ficção científica...). Gênero sem título não aparece; um título com dois gêneros aparece nos dois.
+- Saíram do menu: **Continuar assistindo** (fica na home), os **anos** (viraram o filtro Ano) e os **streamings** (viraram o filtro Streaming). A categoria antiga guardada no aparelho é convertida (Favoritos → Minha lista).
+- **Filtros em Todos:** combos **Ano, País, Streaming, Gênero, Nota**. Cada escolha restringe mais a lista; cada combo só oferece o que ainda tem título com os outros filtros, com a contagem. Nota = "X,XX ou mais". **Limpar filtros** volta tudo.
+- **Dados que a lista do provedor não traz:** País, Top Semanal, Top Mensal, Nos Cinemas e Oscar/Emmy. Nada é inventado: o combo País fica desligado ("Sem dados") e essas categorias mostram (0) com o aviso do motivo, até ligarmos uma fonte de fora (catálogo de filmes e séries, ex.: TMDB).
+
 ### TV ao Vivo: prévia e Canais vistos recentemente (issue #61) — pronto
-- **Prévia:** quando o foco **para** num canal (0,7 s; passar rápido pelas setas não carrega nada), uma janelinha toca o canal **sem som** com o nome e **"Aperte OK para assistir"**. OK no canal (ou toque na janelinha) abre a **tela cheia**. Canal fora do ar avisa **dentro da janelinha**.
-- Na TV a janelinha fica numa coluna à direita (a grade passa a ter 4 colunas) e acompanha a rolagem. No celular/tablet ela aparece em cima da grade só depois do primeiro foco, sem barra de rolagem lateral.
-- **Canais vistos recentemente** é o primeiro botão do menu da TV ao Vivo (no lugar de "Continuar assistindo"), com a contagem, do mais recente para o mais antigo, **no máximo 20** canais.
+- Continua valendo na TV ao Vivo em colunas (seção 16): a prévia toca **sem som** quando o foco **para** num canal (0,7 s), OK abre a tela cheia, canal fora do ar avisa dentro da janelinha e **Canais vistos recentemente** guarda no máximo 20 canais, do mais recente para o mais antigo.
 
 ## 12. Home — pronto
 
@@ -130,11 +135,33 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 
 - No fim aparece uma telinha pequena: **"Qual sua nota?"** com 10 estrelas (setas, mouse ou toque; cada estrela sobe e fica amarela). A nota entra na conta da nota do título.
 
-## 16. TV ao Vivo nova — a fazer (issues #50, #51, #52)
+## 16. TV ao Vivo em colunas — pronto (issues #98, #99, #100, #101, #102; pedido do Cadu em 09/dez/2026)
 
-- Colunas que abrem para a direita conforme o foco: tipos de canal → canais → programação do canal → dias (7 atrás a 7 à frente) → horários do dia (início, fim, título, sinopse). Busca que filtra a cada letra, lista de favoritos e de agendados.
-- Programa passado (até 7 dias): dá para assistir. Ao vivo: ↓ mostra título, sinopse, início/fim, barra de porcentagem e Favoritar/Desfavoritar. Futuro: agenda.
-- **Qualidade:** em Configurações o usuário escolhe **Automático** (sempre a melhor que não trava, baixando sozinho se a internet não aguentar) ou **Manual** (↓ mostra as qualidades: SD, HD, FHD, 4K, 8K...).
+**Tela (entrando pela home):** barra de ícones no topo, da esquerda para a direita, **Voltar, Início, Ordenar, Configurações, Sair**, com o título e o **relógio**. Embaixo, três colunas: **Categorias | Canais | Prévia + Programação**.
+- **Busca em cada coluna**, a partir da 1ª letra, sem ligar para acento ou maiúscula: a de categorias procura **só nomes de categoria**; a de canais procura **só dentro da categoria escolhida**.
+- **Categorias**, nesta ordem: Canais vistos recentemente · Favoritos · Adicionados recentemente · Todos · categorias da lista (gêneros A–Z e streamings A–Z), cada uma com a contagem.
+- **Linha do canal:** símbolo, nome e, embaixo, o **programa que está passando agora**; coração quando é favorito; etiqueta da melhor qualidade quando o canal tem várias.
+- **Ordenar** (ícone do topo): Ordem da lista (padrão, a numeração do provedor), De A até Z, De Z até A, Adicionados recentemente. Fica lembrado.
+- **Favoritar segurando:** segurar **OK** no controle (ou o dedo / o botão do mouse) por **0,7 s** põe o **coração** e o canal entra em **Favoritos**; segurar de novo tira. Toque rápido continua abrindo o canal.
+- Celular: as categorias ficam recolhidas num botão; a prévia e a programação aparecem acima dos canais depois de escolher um. Tablet: categorias e canais lado a lado, prévia e programação embaixo.
+
+**Programação do canal (o "EPG"):** horário, nome e breve resumo, começando pelo programa de agora (os que já passaram ficam para cima).
+- Programa **que já passou**: abre a **gravação** daquele programa (quando o canal ou o programa tem gravação no provedor). Canal sem gravação avisa "Este canal não guarda os programas que já passaram".
+- Programa **de agora**: assiste ao vivo.
+- Programa **que vai começar**: marca um **lembrete** (escolher de novo tira). Na hora, em qualquer tela do app, aparece o aviso **"Chegou a hora!"** com **Assistir** (abre o canal) e **Fechar**. Lembrete com mais de 6 h é descartado.
+- A programação vem do provedor (Xtream). Lista M3U ou canal sem programação: "Este canal não tem programação na lista". Falha de rede: "Não consegui baixar a programação" com **Tentar de novo** (nunca fica vazio em silêncio).
+
+**Dentro do canal (player ao vivo):**
+- **Voltar** abre as mesmas colunas **por cima do vídeo**, já na categoria e no canal em que a pessoa estava. **OK num canal** troca o canal (o vídeo continua atrás) e abre a coluna da **Programação** dele; OK no canal que já está tocando volta à tela cheia. Voltar de novo sai do player.
+- **↓** mostra a barra de ícones embaixo: **Programação** (abre a coluna da programação à esquerda), **Favorito**, **Filmes**, **Séries**, **Buscar** (abre as colunas com a busca de canais), **Legendas**, **Áudio** e, no canal com várias qualidades, **Qualidade**.
+- **← →** (ou Canal + / Canal − do controle) trocam de canal dentro da categoria. ↑ vai para a barra de cima (Voltar, Recarregar).
+
+**Canais repetidos (SD, HD, FHD, 4K):** canais com o mesmo nome e só a qualidade diferente (SD, HD, FHD/Full HD, 4K/UHD e 480/720/1080/2160) aparecem **uma vez só**, sem a qualidade no nome, em todas as categorias onde alguma versão aparecia. Favoritos e "vistos" antigos de uma versão continuam valendo para o canal.
+- **Qualidade automática:** o canal começa na **melhor qualidade que a internet aguenta** (o player mede a velocidade e o aparelho lembra). Se a versão não abre, ou se o vídeo **trava 3 vezes em 30 s**, desce sozinho para a próxima e avisa "Qualidade ajustada para…".
+- **Qualidade na mão:** botão **Qualidade** da barra: Automática, 4K, FHD, HD, SD.
+- Nada disso é fixo no código: o agrupamento é feito na hora, sobre a lista de cada usuário.
+
+**Qualidade da imagem e travamentos (#102):** o servidor local repassa cada pedaço do vídeo **enquanto baixa** (antes esperava o pedaço inteiro) e reaproveita a conexão; o player tenta mais vezes cada pedaço, guarda mais vídeo à frente e **se recupera sozinho** (até 2 vezes seguidas) de erro passageiro de rede ou de vídeo antes de mostrar a mensagem. Canal que nem abre continua avisando logo "fora do ar".
 
 ## 17. Configurações (todos os usuários) — pronto em parte (issue #61)
 

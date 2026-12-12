@@ -43,7 +43,11 @@
     logout: 'M10 4H5v16h5 M15 8l4 4-4 4 M19 12H9',
     pause: 'M8 5v14 M16 5v14',
     backspace: 'M21 5H9l-6 7 6 7h12z M14 9l4 6 M18 9l-4 6',
-    next: 'M9 5l7 7-7 7'
+    next: 'M9 5l7 7-7 7',
+    sort: 'M7 4v16 M4 17l3 3 3-3 M17 20V4 M14 7l3-3 3 3',
+    guide: 'M4 5h16v14H4z M4 9h16 M9 9v10',
+    cc: 'M3 6h18v12H3z M11 10.5a2 2 0 1 0 0 3 M17 10.5a2 2 0 1 0 0 3',
+    quality: 'M4 6h16v12H4z M8 9v6 M8 12h3 M11 9v6 M14 9h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2z'
   };
 
   /* Icon: 24px grid, 2px stroke, currentColor. */
@@ -379,7 +383,8 @@
       'label',
       { className: cx('cl-select', props.className) },
       props.label && h('span', { className: 'cl-select__label' }, props.label),
-      h('select', { className: 'cl-select__input', value: props.value, 'aria-label': props.label, onChange: function (e) { if (props.onChange) props.onChange(e.target.value); } },
+      // disabled: combo sem opções (ex.: filtro País quando a lista não traz país) fica cinza e fora do foco
+      h('select', { className: 'cl-select__input', value: props.value, disabled: !!props.disabled, 'aria-label': props.label, onChange: function (e) { if (props.onChange) props.onChange(e.target.value); } },
         (props.options || []).map(function (o) { return h('option', { key: o.value, value: o.value }, o.label); }))
     );
   }

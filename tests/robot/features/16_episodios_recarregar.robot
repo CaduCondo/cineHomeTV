@@ -44,8 +44,8 @@ Cenário: Recarregar volta o vídeo do mesmo ponto
 Cenário: Recarregar um canal ao vivo reabre o canal
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "TV ao Vivo"
-    E busco por "Canal 1 HD"
-    E abro o primeiro título
+    E busco o canal "Canal 1 HD"
+    E abro o primeiro canal
     E o vídeo está tocando há 1 segundos
     E o vídeo está em 0 segundos
     E toco em Recarregar na barra do player

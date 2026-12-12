@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/rules.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><title>Favoritos · CineHomeTV</title></head>
+<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/rules.js"></script><script src="js/tvaovivo.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><title>Favoritos · CineHomeTV</title></head>
 <body><div class="page"><div id="root"></div></div>
 <script>
 if (!CL.guard(true)) throw new Error('redirect');
@@ -25,7 +25,7 @@ function App() {
   return h('div', null,
     h('div', { className: 'topbar' }, h('h1', { className: 'h-title' }, HIST ? 'Histórico' : 'Favoritos'),
       h('div', { className: 'btns' }, h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início'))),
-    cards.length === 0 ? h('div', { className: 'msg' }, HIST ? 'Nada assistido ainda neste perfil.' : 'Nenhum favorito ainda neste perfil. Abra um título e use o botão Favorito.')
+    cards.length === 0 ? h('div', { className: 'msg' }, HIST ? 'Nada assistido ainda neste perfil.' : 'Nada salvo ainda neste perfil. Filmes e séries: toque em Add lista no título. Canais: segure OK no canal para favoritar.')
       : h('div', { className: 'grid5' }, cards.map(function (c) {
         return h(C.PosterCard, { key: c.key, title: c.x.n, year: c.x.y || undefined, rating: c.x.r || undefined, src: c.x.p, ratio: c.t === 'live' ? '1/1' : undefined, fit: c.t === 'live' ? 'contain' : undefined, tag: c.t === 'movie' ? 'Filme' : c.t === 'series' ? 'Série' : 'Canal', onClick: function () { open(c); } });
       })));

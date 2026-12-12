@@ -128,3 +128,18 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - O Cadu não quer criar segredo de e-mail (nos outros projetos o GitHub manda e-mail sozinho). O relatório passa a ser um comentário numa issue fixa de relatórios (uma para DEV, outra para PROD); o GitHub manda o e-mail. (Discussões exigiriam ligar uma opção do repositório, que o Claude não tem permissão de mudar.) Os segredos `EMAIL_*` deixam de existir.
 - **Evidência certa e relatório curto** (lição trazida de outro projeto do Cadu): a evidência é a foto do passo de validação, que prova o título do cenário (item conferido em destaque e a prova escrita na foto). O relatório completo vira lista de títulos → BDD → evidência no passo de conferência. O Cadu aprovou fazer isso antes de liberar a main.
 - **Fluxo:** o Claude altera, o Cadu testa no localhost, se estiver certo sobe para a **develop** (testa de novo no DEV) e só então vai para a **main** (produção na Vercel). Detalhe em `docs/FLUXO-DE-BRANCHES.md`.
+
+## 09/dez/2026 — TV ao vivo em colunas, programação e canais repetidos (issues #98 a #102)
+- **Colunas** Categorias | Canais | (Prévia + Programação), cada uma com a **sua busca** no topo (categoria só procura categoria; canal só dentro da categoria escolhida). Linha do canal com símbolo, nome e o programa de agora.
+- **Segurar** o canal põe/tira o coração (Favoritos).
+- **Programação** (não "EPG"): passado = assistir gravado; futuro = lembrete com aviso **Assistir / Fechar** na hora.
+- **Voltar dentro do canal** abre a lista por cima do vídeo, no canal e na categoria em que estava.
+- **Sem os 3 pontinhos:** ícones no topo (Voltar, Início, Ordenar, Configurações, Sair) junto com o relógio; no canal, barra embaixo (Programação, Favorito, Filmes, Séries, Buscar, Legendas, Áudio).
+- **Canais repetidos** SD/HD/FHD/4K viram um só; começa na melhor que a internet aguenta e desce sozinho; troca de qualidade dentro do canal.
+- **Decisão do Claude (pode mudar):** como ↓ passou a abrir a barra de ícones, a troca de canal no player foi para **← →** e Canal +/−.
+- Frase sobre a qualidade da TV ao vivo e dos vídeos chegou cortada ("não dá…"): perguntamos o sintoma; enquanto isso, melhoramos proxy, recuperação de erro e qualidade automática (#102).
+
+## 12/dez/2026 — Minha lista e categorias de Filmes/Séries (issue #110)
+- **Pedido:** filmes e séries com **Add lista / Tirar lista** no lugar de Favorito (favoritos só nos canais). Menu: Todos, Minha lista, Últimos Incluídos, Top Semanal, Top Mensal, Nos Cinemas (só filmes), Oscar 2026 (séries: Emmy Awards) e gêneros A–Z. Em **Todos**, filtros Ano, País, Streaming, Gênero e Nota que restringem mais a cada escolha.
+- **Leitura do Claude (pode mudar):** "Minha lista" apareceu duas vezes no pedido; ficou **uma só**, logo depois de Todos. Continuar assistindo, anos e streamings saíram do menu (home, filtro Ano e filtro Streaming).
+- **Pendente do Cadu:** fonte de fora (TMDB) para País, Top Semanal/Mensal e Nos Cinemas; lista de premiados para Oscar/Emmy.
