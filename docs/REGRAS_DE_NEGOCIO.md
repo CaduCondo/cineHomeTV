@@ -168,3 +168,14 @@ Preço por plano e número de telas. Mensal e a 1 tela dos demais planos foram d
 
 - Desconto por telas no Mensal: R$ 0, 6, 10, 14 e 18. O plano de 3 anos foi retirado (decisão do Cadu, 29/nov).
 - Pix: o nome no Pix vem do cadastro (campo opcional do usuário; se vazio, usa o nome do administrador). A chave Pix e a cidade ficam na configuração do sistema (banco), não no código.
+
+## 21. Botão Voltar (seta no topo esquerdo) — pronto (issue #108)
+
+Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no topo esquerdo volta para a tela anterior.
+- **A seta e a tecla Voltar do controle (Esc) fazem a mesma coisa.** Regra num lugar só: `CLRules.destinoDoVoltar` (`app/js/rules.js`); o app coloca a seta sozinho em toda tela (`CL.voltar`, `app/js/app.js`).
+- **Veio de outra tela do app:** volta para ela (pelo histórico, então a lista volta com o mesmo filtro, busca e rolagem).
+- **Abriu a tela direto** (link salvo, aba nova): vai para a "tela mãe" do desenho de fluxo — Filmes/Séries/TV/Favoritos/Perfil → Início; Configurações/Plano/Criar usuário → Perfil; Versão/Minhas informações/Conta e lista/Em breve → Configurações; Detalhe → Filmes ou Séries; Esqueci minha senha → Entrar; Importar lista → Conta e lista.
+- **Nunca volta para Entrar** (nem para a abertura do app): voltar dos Perfis não reabre o login.
+- **Sem seta:** Início (Home) e Entrar, que são as telas de partida; Perfis logo depois de entrar (ainda sem perfil escolhido); Importar lista quando ainda não existe lista. Na Home a tecla Voltar não faz nada.
+- **Player e trailer** mantêm o próprio "‹ Voltar" no topo esquerdo, por cima do vídeo.
+- Os botões "‹ Perfil" e "‹ Configurações" do topo de Configurações, Plano, Versão e Minhas informações saíram (a seta faz o mesmo). O "Início" continua.

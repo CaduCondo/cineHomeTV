@@ -639,3 +639,63 @@ class AppLib:
     def erros_de_script(self):
         self.evidencias.provar(f'Prova: {len(self._erros)} erro(s) de script na página')
         return list(self._erros)
+
+    # ---------- seta Voltar do topo esquerdo (todas as telas menos Home e Entrar) ----------
+    SETA_VOLTAR = '.cl-voltar button[aria-label="Voltar"]'
+
+    def ver_seta_voltar_no_topo_esquerdo(self):
+        """A seta existe, está visível e fica no canto de cima à esquerda (primeiros 12% da largura e 120 px de altura)."""
+        seta = self.page.locator(self.SETA_VOLTAR)
+        seta.wait_for(state='visible', timeout=15000)
+        caixa = seta.bounding_box()
+        largura = self.page.viewport_size['width']
+        if caixa['x'] > largura * 0.12 or caixa['y'] > 120 * max(1, largura / 1280):
+            raise AssertionError(f'A seta Voltar não está no topo esquerdo: {caixa}')
+        self.evidencias.marcar(seta)
+        self.evidencias.provar(f'Prova: seta Voltar em x={caixa["x"]:.0f}, y={caixa["y"]:.0f} ({caixa["width"]:.0f}x{caixa["height"]:.0f} px) em {self.pagina_atual()}')
+        return caixa
+
+    def nao_ver_seta_voltar(self):
+        self.page.wait_for_timeout(400)  # dá tempo de o app colocar a seta, se fosse colocar
+        if self.page.locator(self.SETA_VOLTAR).count() > 0:
+            raise AssertionError(f'{self.pagina_atual()} não deveria ter a seta Voltar')
+        self.evidencias.provar(f'Prova: {self.pagina_atual()} não tem a seta Voltar')
+
+    def percorrer_telas_conferindo_seta(self, *paginas):
+        """Abre cada tela vindo da Home (como o usuário faz) e confere a seta no topo esquerdo."""
+        for p in paginas:
+            self.page.goto(self.app + '/home.html')
+            self.page.wait_for_selector('.page')
+            self.page.goto(self.app + p)
+            self.ver_seta_voltar_no_topo_esquerdo()
+            self.evidencias.foto_extra(self.page, 'Seta Voltar em ' + p)
+
+    def tocar_seta_voltar(self):
+        self.page.locator(self.SETA_VOLTAR).click()
+
+    def seta_voltar_tem_tamanho_de_toque(self):
+        caixa = self.ver_seta_voltar_no_topo_esquerdo()
+        if caixa['width'] < 44 or caixa['height'] < 44:
+            raise AssertionError(f'A seta Voltar é menor que 44 px no celular: {caixa}')
+
+    def seta_voltar_tem_o_foco(self):
+        seta = self.page.locator(self.SETA_VOLTAR)
+        if not seta.evaluate('el => el === document.activeElement'):
+            raise AssertionError('O foco do controle não está na seta Voltar')
+        self.evidencias.marcar(seta)
+        self.evidencias.provar('Prova: o foco do controle está na seta Voltar (anel de foco)')
+
+    def abrir_pagina_em_aba_nova(self, caminho):
+        """Abre a tela numa aba nova, sem tela anterior (como um link salvo): a seta usa a tela mãe."""
+        nova = self._ctx.new_page()
+        nova.goto(self.app + caminho)
+        self.page.close()
+        self.page = nova
+        self.page.on('pageerror', lambda e: self._erros.append(str(e)))
+
+    def seta_voltar_sem_o_foco(self):
+        """O foco saiu da seta (o controle não fica preso nela)."""
+        seta = self.page.locator(self.SETA_VOLTAR)
+        if seta.evaluate('el => el === document.activeElement'):
+            raise AssertionError('O foco ficou preso na seta Voltar')
+        self.evidencias.provar('Prova: o foco saiu da seta Voltar para ' + self.page.evaluate("() => (document.activeElement.getAttribute('aria-label') || document.activeElement.textContent || '').trim().slice(0, 40)"))

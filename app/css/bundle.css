@@ -163,3 +163,7 @@
 .cl-kb__key:focus-visible { outline: 4px solid var(--focus); outline-offset: 1px; }
 .cl-kb__key.is-on { background: var(--surface-300); border-color: var(--brand); }
 .cl-kb__key--primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+/* BackButton: seta Voltar redonda do topo esquerdo (48 px na TV/tablet; 44 px no celular = alvo de toque mínimo) */
+.cl-back { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--surface-200); color: var(--ink); cursor: pointer; }
+.cl-back:hover { background: var(--surface-300); }
+.cl-back:focus-visible, .cl-back.is-focused { outline: 4px solid var(--focus); outline-offset: 2px; }
