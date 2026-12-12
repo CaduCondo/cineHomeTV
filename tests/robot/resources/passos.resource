@@ -675,5 +675,8 @@ A legenda fica com "${trecho}"
     Should Contain    ${css}    ${trecho}
 
 O vídeo andou para depois de ${n} segundos
-    ${t}=    App.Tempo Do Video
-    Should Be True    ${t} >= ${n}    Tempo ${t} não passou de ${n}
+    App.Esperar Video Passar De    ${n}
+
+A prévia da cena aparece em "${tempo}"
+    ${t}=    App.Previa Da Cena
+    Should Be Equal    ${t}    ${tempo}

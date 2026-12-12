@@ -125,6 +125,7 @@
       barra.tabIndex = 0; barra.setAttribute('role', 'slider'); barra.setAttribute('aria-label', 'Progresso do vídeo');
       barra.innerHTML = '<div class="pc-progresso__trilho"><div class="pc-progresso__feito"></div><div class="pc-progresso__bolinha"></div></div>';
       this.barra = barra;
+      this.previa = new PreviaDoTempo(this, barra);
       this._ligarBarra(barra);
       linha.append(this.btPlay, this.tAtual, barra, this.tTotal);
       this.botoes = el('div', 'pc-botoes');
@@ -153,18 +154,41 @@
       if (focado && document.getElementById(focado) && document.activeElement === document.body) document.getElementById(focado).focus();
     }
 
+    /**
+     * Toque/mouse na barra. Arrastando, a janelinha mostra a cena daquele ponto e o vídeo só pula ao soltar
+     * (pular a cada movimento faria o vídeo carregar de novo sem parar). Mouse parado em cima: só a prévia.
+     */
     _ligarBarra(barra) {
       var self = this, arrastando = false;
-      function irPara(e) {
+      function tempoDo(e) {
         var r = barra.getBoundingClientRect(), d = self.v.duration;
-        if (!(d > 0) || !r.width) return;
-        self.v.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * d;
-        self.atualizarTempo();
+        if (!(d > 0) || !r.width) return null;
+        return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * d;
       }
-      barra.addEventListener('pointerdown', function (e) { arrastando = true; irPara(e); if (barra.setPointerCapture) barra.setPointerCapture(e.pointerId); });
-      barra.addEventListener('pointermove', function (e) { if (arrastando) irPara(e); });
-      barra.addEventListener('pointerup', function () { arrastando = false; });
-      barra.addEventListener('pointercancel', function () { arrastando = false; });
+      barra.addEventListener('pointerdown', function (e) {
+        var t = tempoDo(e); if (t == null) return;
+        arrastando = true; self.alvo = t; self.atualizarTempo(); self.previa.mostrar(t);
+        if (barra.setPointerCapture) barra.setPointerCapture(e.pointerId);
+      });
+      barra.addEventListener('pointermove', function (e) {
+        var t = tempoDo(e); if (t == null) return;
+        if (arrastando) { self.alvo = t; self.atualizarTempo(); self.previa.mostrar(t); }
+        else if (e.pointerType === 'mouse') self.previa.mostrar(t);
+      });
+      function soltar() { if (!arrastando) return; arrastando = false; self._confirmarAlvo(); }
+      barra.addEventListener('pointerup', soltar);
+      barra.addEventListener('pointercancel', soltar);
+      barra.addEventListener('pointerleave', function () { if (!arrastando) self.previa.esconder(0); });
+    }
+
+    /** O vídeo vai para o alvo escolhido (controle ou arraste) e a prévia some logo depois. */
+    _confirmarAlvo() {
+      clearTimeout(this._tAlvo);
+      if (this.alvo == null) return;
+      this.v.currentTime = this.alvo;
+      this.alvo = null;
+      this.atualizarTempo();
+      this.previa.esconder(900);
     }
 
     _ligarVideo() {
@@ -177,12 +201,13 @@
     }
 
     atualizarTempo() {
-      var v = this.v, d = v.duration > 0 && isFinite(v.duration) ? v.duration : 0, pct = d ? Math.min(100, v.currentTime / d * 100) : 0;
-      this.tAtual.textContent = P.formatarTempo(v.currentTime);
+      // enquanto a pessoa escolhe o ponto (alvo), a barra e o tempo mostram o alvo, não onde o vídeo está
+      var v = this.v, t = this.alvo != null ? this.alvo : v.currentTime, d = v.duration > 0 && isFinite(v.duration) ? v.duration : 0, pct = d ? Math.min(100, t / d * 100) : 0;
+      this.tAtual.textContent = P.formatarTempo(t);
       this.tTotal.textContent = P.formatarTempo(d);
       this.barra.querySelector('.pc-progresso__feito').style.width = pct + '%';
       this.barra.querySelector('.pc-progresso__bolinha').style.left = pct + '%';
-      this.barra.setAttribute('aria-valuetext', P.formatarTempo(v.currentTime) + ' de ' + P.formatarTempo(d));
+      this.barra.setAttribute('aria-valuetext', P.formatarTempo(t) + ' de ' + P.formatarTempo(d));
     }
 
     atualizarPlay() {
@@ -193,11 +218,17 @@
 
     alternarPlay() { if (this.v.paused) this.v.play().catch(function () {}); else this.v.pause(); }
 
-    /** ← → no controle: anda 10 s para trás/frente. */
+    /**
+     * ← → no controle: cada aperto soma 10 s num alvo e a janelinha mostra a cena dali (como Netflix/Prime).
+     * O vídeo só pula quando a pessoa para de apertar (0,7 s), para não ficar carregando a cada toque.
+     */
     pular(segundos) {
-      var d = this.v.duration;
-      this.v.currentTime = Math.max(0, d > 0 ? Math.min(d - 0.5, this.v.currentTime + segundos) : this.v.currentTime + segundos);
+      var self = this;
+      this.alvo = P.alvoDoAvanco(this.alvo != null ? this.alvo : this.v.currentTime, segundos, this.v.duration);
       this.atualizarTempo();
+      this.previa.mostrar(this.alvo);
+      clearTimeout(this._tAlvo);
+      this._tAlvo = setTimeout(function () { self._confirmarAlvo(); }, 700);
     }
 
     /** Reiniciar: volta ao começo e toca (o histórico é atualizado no próximo salvar). */
@@ -297,6 +328,64 @@
       if (foco && foco.tagName === 'BUTTON' && (k === 'Enter' || k === ' ')) return true; // o próprio botão trata o OK
       if (/^Arrow/.test(k)) { if (CL.moverFoco(k)) e.preventDefault(); return true; }
       return false;
+    }
+  }
+
+  /* =====================================================================
+   * PRÉVIA DA CENA (janelinha acima do marcador da barra de tempo)
+   * ===================================================================== */
+  /**
+   * Um segundo <video>, mudo e pequeno, aberto com o MESMO endereço, só para mostrar o quadro do ponto
+   * escolhido. Ele só é criado na primeira vez que a pessoa mexe na barra (não gasta internet à toa) e,
+   * no HLS, fica na qualidade mais leve. Se não abrir (provedor recusa duas conexões), a janelinha mostra
+   * só o tempo: nunca atrapalha o vídeo principal.
+   */
+  class PreviaDoTempo {
+    constructor(c, barra) {
+      this.c = c; this.barra = barra; this.fonte = null; this.falhou = false;
+      var el = document.createElement('div');
+      el.className = 'pc-previa'; el.id = 'previa'; el.hidden = true; el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = '<div class="pc-previa__quadro"><video class="pc-previa__video" muted playsinline preload="metadata"></video></div><span class="pc-previa__tempo"></span>';
+      barra.appendChild(el);
+      this.el = el; this.video = el.querySelector('video');
+    }
+
+    _abrir() {
+      if (this.fonte || this.falhou || !this.c.r.url || !window.FonteDeVideo) return;
+      var self = this, v = this.video;
+      this.fonte = new FonteDeVideo(v, function (info) {
+        // não é erro para a pessoa: o vídeo principal continua; a prévia passa a mostrar só o tempo
+        console.warn('Prévia da cena indisponível:', info);
+        self.falhou = true; self.el.classList.add('sem-imagem');
+      });
+      this.fonte.carregar(this.c.r.url);
+      v.pause();
+      v.addEventListener('playing', function () { v.pause(); }); // carregar() pede play: aqui só queremos o quadro
+      var h = this.fonte.hls;
+      if (h && window.Hls) h.on(Hls.Events.MANIFEST_PARSED, function () { h.currentLevel = 0; h.autoLevelEnabled = false; }); // qualidade mais leve
+    }
+
+    /** Mostra a janelinha no ponto `segundos` (posição, tempo e, logo depois, o quadro). */
+    mostrar(segundos) {
+      var d = this.c.v.duration;
+      if (!(d > 0) || !isFinite(d)) return;
+      this._abrir();
+      clearTimeout(this._tEsconder);
+      var el = this.el, pct = Math.min(100, segundos / d * 100);
+      el.hidden = false;
+      el.querySelector('.pc-previa__tempo').textContent = P.formatarTempo(segundos);
+      el.style.left = P.posicaoDaPrevia(pct, this.barra.clientWidth, el.offsetWidth) + 'px';
+      el.dataset.tempo = String(Math.round(segundos));
+      // pedir o quadro a cada movimento sobrecarregaria; espera um instante sem mexer
+      var self = this;
+      clearTimeout(this._tQuadro);
+      this._tQuadro = setTimeout(function () { if (!self.falhou && self.video.readyState >= 1) self.video.currentTime = segundos; }, 120);
+    }
+
+    esconder(depoisMs) {
+      var el = this.el;
+      clearTimeout(this._tEsconder);
+      this._tEsconder = setTimeout(function () { el.hidden = true; }, depoisMs || 0);
     }
   }
 

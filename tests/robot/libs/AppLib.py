@@ -786,8 +786,24 @@ class AppLib:
         self.evidencias.provar('Estilo da legenda: ' + css)
         return css
 
-    def tempo_do_video(self):
-        return self.page.evaluate("() => document.querySelector('video').currentTime")
+    def esperar_video_passar_de(self, segundos):
+        """Com o controle, o vídeo só pula quando a pessoa para de apertar (0,7 s): espera o pulo acontecer."""
+        self.page.wait_for_function("(s) => document.querySelector('video').currentTime >= s", arg=float(segundos), timeout=5000)
+        self._provar_video()
+
+    def previa_da_cena(self):
+        """A janelinha da prévia está aparecendo: devolve o tempo escrito nela e espera o quadro chegar naquele ponto."""
+        alvo = self.page.locator('#previa')
+        alvo.wait_for(state='visible', timeout=5000)
+        tempo = alvo.locator('.pc-previa__tempo').inner_text().strip()
+        seg = int(alvo.get_attribute('data-tempo'))
+        self.page.wait_for_function(
+            "(s) => { const v = document.querySelector('.pc-previa__video'); return v && v.readyState >= 2 && Math.abs(v.currentTime - s) < 1.5; }",
+            arg=seg, timeout=8000)
+        q = self.page.evaluate("() => document.querySelector('.pc-previa__video').currentTime")
+        self.evidencias.marcar(alvo)
+        self.evidencias.provar(f'Prévia: janelinha em {tempo}, quadro do vídeo em {q:.1f} s'.replace('.', ','))
+        return tempo
 
     # ---------- voltar para a lista no mesmo lugar ----------
     def rolar_para(self, y):

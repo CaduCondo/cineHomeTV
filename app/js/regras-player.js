@@ -48,6 +48,24 @@
     return b;
   }
 
+  /* ===================== prévia da cena (barra de tempo) ===================== */
+
+  /**
+   * Com o controle remoto, cada ← → soma ±10 s num ALVO (o vídeo só pula quando a pessoa para de apertar),
+   * como na Netflix/Prime. O alvo não passa do começo nem chega ao fim exato (senão o vídeo termina sem querer).
+   */
+  function alvoDoAvanco(atual, passo, duracao) {
+    var a = Math.max(0, (Number(atual) || 0) + passo);
+    return duracao > 0 && isFinite(duracao) ? Math.min(duracao - 1, a) : a;
+  }
+
+  /** Posição (px, a partir da esquerda da barra) da janelinha da prévia: centrada no marcador, sem sair da barra. */
+  function posicaoDaPrevia(pct, larguraBarra, larguraPrevia) {
+    var centro = larguraBarra * pct / 100, esq = centro - larguraPrevia / 2;
+    if (larguraPrevia >= larguraBarra) return Math.round((larguraBarra - larguraPrevia) / 2);
+    return Math.round(Math.max(0, Math.min(larguraBarra - larguraPrevia, esq)));
+  }
+
   /* ===================== proporção da tela ===================== */
 
   /**
@@ -289,7 +307,7 @@
 
   var API = {
     codigoDoEpisodio: codigoDoEpisodio, nomeDaSerie: nomeDaSerie,
-    formatarTempo: formatarTempo, botoesDoRodape: botoesDoRodape,
+    formatarTempo: formatarTempo, botoesDoRodape: botoesDoRodape, alvoDoAvanco: alvoDoAvanco, posicaoDaPrevia: posicaoDaPrevia,
     PROPORCOES: PROPORCOES, proporcaoPorId: proporcaoPorId, estiloDaProporcao: estiloDaProporcao,
     VELOCIDADES: VELOCIDADES, rotuloDaVelocidade: rotuloDaVelocidade,
     nomeDoIdioma: nomeDoIdioma, nomeDaFaixa: nomeDaFaixa, nomesDasFaixas: nomesDasFaixas, nomeDaQualidade: nomeDaQualidade,

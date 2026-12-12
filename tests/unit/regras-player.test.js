@@ -151,3 +151,18 @@ test('mensagem do report traz categoria, opções, título, episódio e momento;
   const filme = P.montarMensagemDoReport(P.validarReport({ categoria: 'outro', opcoes: ['titulo'] }).dados, { tipo: 'movie', titulo: 'Filme X', momento: 5 });
   assert.match(filme, /Filme: Filme X/);
 });
+
+// ---------- prévia da cena na barra de tempo (pedido do Cadu, 12/dez/2026) ----------
+test('avançar/voltar com o controle soma no alvo e não passa do começo nem do fim', () => {
+  assert.equal(P.alvoDoAvanco(100, 10, 600), 110);
+  assert.equal(P.alvoDoAvanco(5, -10, 600), 0);
+  assert.equal(P.alvoDoAvanco(595, 10, 600), 599);  // meio segundo antes do fim, para não terminar o vídeo sem querer
+  assert.equal(P.alvoDoAvanco(30, 10, NaN), 40);    // duração ainda desconhecida: só não fica negativo
+});
+
+test('janelinha da prévia fica centrada no marcador, sem sair da barra', () => {
+  assert.equal(P.posicaoDaPrevia(50, 1000, 240), 380);  // meio da barra: 500 - 120
+  assert.equal(P.posicaoDaPrevia(2, 1000, 240), 0);     // perto do começo: encosta na esquerda
+  assert.equal(P.posicaoDaPrevia(99, 1000, 240), 760);  // perto do fim: encosta na direita
+  assert.equal(P.posicaoDaPrevia(50, 200, 240), -20);   // barra menor que a janela: centra mesmo assim
+});

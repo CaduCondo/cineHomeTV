@@ -69,15 +69,30 @@ Cenário: Mudar a velocidade para 1,5x
     Então o vídeo está na velocidade 1.5
     E o botão "velocidade" do player mostra "Velocidade: 1,5x"
 
-Cenário: Seta para a direita adianta 10 segundos
+Cenário: Seta para a direita mostra a prévia da cena e adianta 10 segundos
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Filmes"
     E busco por "Título Único"
     E abro o primeiro título
     E toco em "Assistir"
     E o vídeo está tocando há 1 segundos
+    E o vídeo está em 1 segundos
     E pressiono a seta "ArrowRight"
-    Então o vídeo andou para depois de 10 segundos
+    Então a prévia da cena aparece em "00:11"
+    E o vídeo andou para depois de 10 segundos
+
+Cenário: Apertar a seta várias vezes soma no tempo e a prévia mostra a cena de lá
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a seção "Filmes"
+    E busco por "Título Único"
+    E abro o primeiro título
+    E toco em "Assistir"
+    E o vídeo está tocando há 1 segundos
+    E o vídeo está em 1 segundos
+    E pressiono a seta "ArrowRight"
+    E pressiono a seta "ArrowRight"
+    Então a prévia da cena aparece em "00:21"
+    E o vídeo andou para depois de 20 segundos
 
 Cenário: Reportar um problema de legenda manda categoria, opção, título e momento
     [Tags]    sanity
