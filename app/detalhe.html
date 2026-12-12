@@ -70,7 +70,9 @@ function App() {
         h('div', { className: 'btns' },
           h(C.ActionButton, { variant: 'primary', icon: 'play', onClick: playMain }, T === 'movie' ? (CL.progressOf('movie:' + item.id) > 0 ? 'Continuar' : 'Assistir') : 'Assistir'),
           info.trailer && h(C.ActionButton, { icon: 'film', onClick: function () { location.href = 'trailer.html?' + new URLSearchParams({ v: info.trailer, title: item.n }); } }, 'Assistir trailer'),
-          h(C.ActionButton, { icon: 'heart', onClick: function () { set({ fav: CL.toggleFav(T, item.id) }); } }, st.fav ? 'Nos favoritos' : 'Favorito'),
+          // Minha lista (issue #110): filmes e séries não têm "Favorito"; o botão alterna Add lista / Tirar lista.
+          // Usa o mesmo armazenamento dos favoritos do perfil (CL.toggleFav), então quem já favoritou não perde nada.
+          h(C.ActionButton, { icon: st.fav ? 'check' : 'plus', onClick: function () { set({ fav: CL.toggleFav(T, item.id) }); } }, st.fav ? 'Tirar lista' : 'Add lista'),
           h(C.ActionButton, { icon: 'back', onClick: function () { history.length > 1 ? history.back() : (location.href = T === 'movie' ? 'filmes.html' : 'series.html'); } }, T === 'movie' ? 'Filmes' : 'Séries'),
           h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início'),
           h(C.ActionButton, { icon: 'related', onClick: function () { set({ rel: !st.rel }); } }, 'Relacionadas'),

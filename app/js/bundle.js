@@ -383,7 +383,8 @@
       'label',
       { className: cx('cl-select', props.className) },
       props.label && h('span', { className: 'cl-select__label' }, props.label),
-      h('select', { className: 'cl-select__input', value: props.value, 'aria-label': props.label, onChange: function (e) { if (props.onChange) props.onChange(e.target.value); } },
+      // disabled: combo sem opções (ex.: filtro País quando a lista não traz país) fica cinza e fora do foco
+      h('select', { className: 'cl-select__input', value: props.value, disabled: !!props.disabled, 'aria-label': props.label, onChange: function (e) { if (props.onChange) props.onChange(e.target.value); } },
         (props.options || []).map(function (o) { return h('option', { key: o.value, value: o.value }, o.label); }))
     );
   }

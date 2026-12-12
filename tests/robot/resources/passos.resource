@@ -2,6 +2,7 @@
 Documentation     Palavras-chave em português para os cenários BDD (Dado / Quando / Então / E).
 Library           ../libs/AppLib.py    WITH NAME    App
 Library           String
+Library           Collections
 
 *** Keywords ***
 Preparar Ambiente
@@ -210,7 +211,25 @@ Os títulos estão em ordem ${sentido}
     App.Conferir Ordem Alfabetica    ${sentido}
 
 O menu segue a ordem pedida
-    App.Conferir Ordem Do Menu
+    App.Conferir Ordem Do Menu    Filmes
+
+O menu de ${tipo} segue a ordem pedida
+    App.Conferir Ordem Do Menu    ${tipo}
+
+Vejo os filtros "${lista}"
+    ${r}=    App.Filtros Visiveis
+    ${esperado}=    Evaluate    [x.strip() for x in """${lista}""".split(',')]
+    Lists Should Be Equal    ${r}    ${esperado}
+
+Não vejo os filtros
+    App.Nao Ver Elemento    .filtros
+
+Escolho no filtro "${campo}" a opção "${opcao}"
+    App.Escolher Filtro    ${campo}    ${opcao}
+
+O filtro "${campo}" está desligado por falta de dados
+    ${d}=    App.Filtro Desligado    ${campo}
+    Should Be True    ${d}
 
 O menu não tem barra de rolagem própria
     ${r}=    App.Menu Tem Rolagem Propria

@@ -393,8 +393,8 @@ class AppLib:
         return ''.join(c for c in unicodedata.normalize('NFD', t) if unicodedata.category(c) != 'Mn').lower().strip()
 
     def escolher_ordem(self, opcao):
-        self.page.wait_for_selector('select.cl-select__input')
-        self.page.locator('select.cl-select__input').select_option(label=opcao)
+        self.page.wait_for_selector('select.cl-select__input[aria-label="Ordenar"]')
+        self.page.locator('select.cl-select__input[aria-label="Ordenar"]').select_option(label=opcao)
         self.page.wait_for_timeout(300)
 
     def titulos_da_grade(self):
@@ -412,23 +412,52 @@ class AppLib:
         self.page.wait_for_selector('.cl-cat')
         return [t.strip() for t in self.page.locator('.cl-cat').all_inner_texts()]
 
-    def conferir_ordem_do_menu(self):
-        """Fixos primeiro; depois gêneros A–Z; por último os streamings A–Z. Todo botão tem (N)."""
+    def conferir_ordem_do_menu(self, tipo='Filmes'):
+        """Menu de Filmes/Séries (issue #110): fixos na ordem do Cadu e depois os gêneros A–Z, sem
+        streamings (viraram o filtro Streaming). Todo botão tem (N)."""
         r = self.rotulos_do_menu()
-        fixos = ['Continuar assistindo (', 'Favoritos (', 'Adicionados recentemente (', 'Todos (']
-        for esperado, real in zip(fixos, r):
-            if not real.startswith(esperado):
-                raise AssertionError(f'Esperava "{esperado}" e achei "{real}"')
-        resto = r[4:]
+        if tipo == 'Séries':
+            fixos = ['Todos', 'Minha lista', 'Últimos Incluídos', 'Top Semanal', 'Top Mensal', 'Emmy Awards']
+        else:
+            fixos = ['Todos', 'Minha lista', 'Últimos Incluídos', 'Top Semanal', 'Top Mensal', 'Nos Cinemas', 'Oscar 2026']
         if not all(re.search(r'\(\d[\d.]*\)$', x) for x in r):
             raise AssertionError(f'Todo botão deve ter a contagem (N): {r}')
-        nomes = [re.sub(r'\s*\(\d[\d.]*\)$', '', x) for x in resto if not re.match(r'^\d{4}\b', x)]
-        streamings = [n for n in nomes if re.search(r'netflix|disney|apple tv|amc|hbo|prime|globoplay|paramount', n, re.I)]
-        generos = [n for n in nomes if n not in streamings]
-        if nomes != generos + streamings:
-            raise AssertionError(f'Streamings devem vir depois dos gêneros: {nomes}')
-        if generos != sorted(generos, key=self._norm) or streamings != sorted(streamings, key=self._norm):
-            raise AssertionError(f'Fora de ordem alfabética: gêneros={generos} streamings={streamings}')
+        nomes = [re.sub(r'\s*\(\d[\d.]*\)$', '', x) for x in r]
+        if nomes[:len(fixos)] != fixos:
+            raise AssertionError(f'Fixos fora da ordem pedida: esperava {fixos} e achei {nomes[:len(fixos)]}')
+        generos = nomes[len(fixos):]
+        if not generos:
+            raise AssertionError('Depois dos fixos deveriam vir os gêneros')
+        if generos != sorted(generos, key=self._norm):
+            raise AssertionError(f'Gêneros fora de ordem alfabética: {generos}')
+        if any(re.search(r'netflix|disney|apple tv|amc|hbo|prime|globoplay|paramount', n, re.I) for n in generos):
+            raise AssertionError(f'Streaming não fica no menu (é filtro): {generos}')
+        self.evidencias.marcar(self.page.locator('.cl-cat').first)
+        self.evidencias.provar('Prova: menu = ' + ' · '.join(r[:len(fixos) + 3]) + ' ...')
+
+    def filtros_visiveis(self):
+        """Rótulos dos combos de filtro que aparecem em "Todos"."""
+        self.page.wait_for_selector('.filtros')
+        self.evidencias.marcar(self.page.locator('.filtros'))
+        return [t.strip() for t in self.page.locator('.filtros .cl-select__label').all_inner_texts()]
+
+    def escolher_filtro(self, campo, opcao):
+        """Escolhe no combo `campo` a opção cujo texto começa com `opcao` (o texto traz a contagem "(N)")."""
+        sel = self.page.locator('.filtros select[aria-label="%s"]' % campo)
+        textos = sel.locator('option').all_inner_texts()
+        alvo = next((t for t in textos if t.strip().startswith(opcao)), None)
+        if alvo is None:
+            raise AssertionError(f'O filtro {campo} não tem a opção "{opcao}": {textos}')
+        sel.select_option(label=alvo)
+        self.page.wait_for_timeout(300)
+
+    def nao_ver_elemento(self, seletor):
+        if self.page.locator(seletor).count() > 0:
+            raise AssertionError(f'"{seletor}" não deveria aparecer nesta tela')
+        self.evidencias.provar(f'Prova: "{seletor}" não aparece nesta tela')
+
+    def filtro_desligado(self, campo):
+        return self.page.locator('.filtros select[aria-label="%s"]' % campo).is_disabled()
 
     def menu_tem_rolagem_propria(self):
         self.page.wait_for_selector('.list__side')
@@ -708,7 +737,7 @@ class AppLib:
         return self.page.locator('.cl-field__input').nth(int(indice)).input_value()
 
     def ordem_atual(self):
-        return self.page.locator('select.cl-select__input').input_value()
+        return self.page.locator('select.cl-select__input[aria-label="Ordenar"]').input_value()
 
     def abrir_poster_visivel(self, indice=0):
         """Clica no n-ésimo pôster que está dentro da tela (depois de rolar)."""

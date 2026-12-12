@@ -138,3 +138,8 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - **Canais repetidos** SD/HD/FHD/4K viram um só; começa na melhor que a internet aguenta e desce sozinho; troca de qualidade dentro do canal.
 - **Decisão do Claude (pode mudar):** como ↓ passou a abrir a barra de ícones, a troca de canal no player foi para **← →** e Canal +/−.
 - Frase sobre a qualidade da TV ao vivo e dos vídeos chegou cortada ("não dá…"): perguntamos o sintoma; enquanto isso, melhoramos proxy, recuperação de erro e qualidade automática (#102).
+
+## 12/dez/2026 — Minha lista e categorias de Filmes/Séries (issue #110)
+- **Pedido:** filmes e séries com **Add lista / Tirar lista** no lugar de Favorito (favoritos só nos canais). Menu: Todos, Minha lista, Últimos Incluídos, Top Semanal, Top Mensal, Nos Cinemas (só filmes), Oscar 2026 (séries: Emmy Awards) e gêneros A–Z. Em **Todos**, filtros Ano, País, Streaming, Gênero e Nota que restringem mais a cada escolha.
+- **Leitura do Claude (pode mudar):** "Minha lista" apareceu duas vezes no pedido; ficou **uma só**, logo depois de Todos. Continuar assistindo, anos e streamings saíram do menu (home, filtro Ano e filtro Streaming).
+- **Pendente do Cadu:** fonte de fora (TMDB) para País, Top Semanal/Mensal e Nos Cinemas; lista de premiados para Oscar/Emmy.

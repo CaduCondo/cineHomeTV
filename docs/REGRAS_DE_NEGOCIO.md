@@ -88,6 +88,13 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 - **Teclado na tela (issue #64):** na TV, o foco no campo **Buscar** abre um teclado com letras em ordem alfabética (a–z e ç), **123** (números e símbolos), **áã** (acentos), **⇧ Aa** (maiúsculas), Espaço, Apagar, Limpar, **‹ Voltar** (fecha e o texto fica; Esc faz o mesmo) e **Avançar ›** (vai para os resultados). ↓ no campo leva à tecla "a". No celular e no tablet vale o teclado do próprio aparelho.
 - **Continuar assistindo** mostra do **mais recente para o mais antigo** (não em A–Z), até a pessoa escolher outra ordem no combo.
 
+### Minha lista, categorias e filtros de Filmes e Séries (issue #110) — pronto
+- **Filmes e séries não têm "Favorito":** o detalhe tem **Add lista**, que vira **Tirar lista** quando o título já está na lista. Favoritos continuam só nos canais da TV ao Vivo. A Minha lista é do perfil e usa o mesmo lugar dos favoritos antigos (quem já tinha favoritado não perde nada).
+- **Menu, nesta ordem, com "(N)":** Todos · Minha lista (o último adicionado primeiro) · Últimos Incluídos (os 100 mais novos) · Top Semanal · Top Mensal · Nos Cinemas (**só filmes**) · Oscar 2026 (séries: **Emmy Awards**) · **gêneros A–Z** (Ação, Aventura, Comédia, Drama, Ficção científica...). Gênero sem título não aparece; um título com dois gêneros aparece nos dois.
+- Saíram do menu: **Continuar assistindo** (fica na home), os **anos** (viraram o filtro Ano) e os **streamings** (viraram o filtro Streaming). A categoria antiga guardada no aparelho é convertida (Favoritos → Minha lista).
+- **Filtros em Todos:** combos **Ano, País, Streaming, Gênero, Nota**. Cada escolha restringe mais a lista; cada combo só oferece o que ainda tem título com os outros filtros, com a contagem. Nota = "X,XX ou mais". **Limpar filtros** volta tudo.
+- **Dados que a lista do provedor não traz:** País, Top Semanal, Top Mensal, Nos Cinemas e Oscar/Emmy. Nada é inventado: o combo País fica desligado ("Sem dados") e essas categorias mostram (0) com o aviso do motivo, até ligarmos uma fonte de fora (catálogo de filmes e séries, ex.: TMDB).
+
 ### TV ao Vivo: prévia e Canais vistos recentemente (issue #61) — pronto
 - Continua valendo na TV ao Vivo em colunas (seção 16): a prévia toca **sem som** quando o foco **para** num canal (0,7 s), OK abre a tela cheia, canal fora do ar avisa dentro da janelinha e **Canais vistos recentemente** guarda no máximo 20 canais, do mais recente para o mais antigo.
 

@@ -1,7 +1,7 @@
 Language: pt-BR
 
 *** Settings ***
-Documentation     Funcionalidade: filmes, séries, busca e favoritos.
+Documentation     Funcionalidade: filmes, séries, busca e Minha lista.
 Resource          ../resources/passos.resource
 Suite Setup       Preparar Ambiente
 Suite Teardown    Desligar Ambiente
@@ -25,16 +25,39 @@ Cenário: A busca encontra o título pelo nome
     E busco por "Título Único"
     Então vejo 1 pôsteres
 
-Cenário: Favoritar um filme coloca ele em Favoritos
+Cenário: Add lista vira Tirar lista e o filme aparece na Minha lista de Filmes
     [Tags]    sanity
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Filmes"
     E busco por "Título Único"
     E abro o primeiro título
-    E toco em "Favorito"
-    Então vejo o texto "Nos favoritos"
-    Quando abro a página "/favoritos.html"
+    E toco em "Add lista"
+    Então vejo o texto "Tirar lista"
+    Quando abro a página "/filmes.html"
+    E escolho a categoria "Minha lista"
     Então vejo o texto "Título Único"
+    E vejo o texto "Minha lista (1)"
+
+Cenário: Tirar lista tira o filme da Minha lista
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a seção "Filmes"
+    E busco por "Título Único"
+    E abro o primeiro título
+    E toco em "Add lista"
+    E toco em "Tirar lista"
+    Então vejo o texto "Add lista"
+    Quando abro a página "/filmes.html"
+    E escolho a categoria "Minha lista"
+    Então vejo o texto "Sua lista está vazia"
+
+Cenário: O filme da Minha lista não aparece na Minha lista de Séries
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a seção "Filmes"
+    E busco por "Título Único"
+    E abro o primeiro título
+    E toco em "Add lista"
+    Quando abro a página "/series.html"
+    Então vejo o texto "Minha lista (0)"
 
 Cenário: A série mostra temporadas e episódios
     [Tags]    smoke

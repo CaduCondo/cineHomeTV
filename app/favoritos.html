@@ -25,7 +25,7 @@ function App() {
   return h('div', null,
     h('div', { className: 'topbar' }, h('h1', { className: 'h-title' }, HIST ? 'Histórico' : 'Favoritos'),
       h('div', { className: 'btns' }, h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início'))),
-    cards.length === 0 ? h('div', { className: 'msg' }, HIST ? 'Nada assistido ainda neste perfil.' : 'Nenhum favorito ainda neste perfil. Abra um título e use o botão Favorito.')
+    cards.length === 0 ? h('div', { className: 'msg' }, HIST ? 'Nada assistido ainda neste perfil.' : 'Nada salvo ainda neste perfil. Filmes e séries: toque em Add lista no título. Canais: segure OK no canal para favoritar.')
       : h('div', { className: 'grid5' }, cards.map(function (c) {
         return h(C.PosterCard, { key: c.key, title: c.x.n, year: c.x.y || undefined, rating: c.x.r || undefined, src: c.x.p, ratio: c.t === 'live' ? '1/1' : undefined, fit: c.t === 'live' ? 'contain' : undefined, tag: c.t === 'movie' ? 'Filme' : c.t === 'series' ? 'Série' : 'Canal', onClick: function () { open(c); } });
       })));
