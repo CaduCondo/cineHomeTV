@@ -42,6 +42,10 @@
       document.getElementById('ttl').textContent = this.titulo;
       document.title = this.titulo + ' · CineHomeTV';
       document.getElementById('back').onclick = function () { self.voltar(); };
+      this.fadeEls = [this.ov];
+      // Filme e série (#104): topo e rodapé novos (Reportar, Reiniciar, Configurações, proporção, velocidade).
+      // TV ao Vivo continua com a barra de ícones própria (#100).
+      if (this.tipo !== 'live') { this.controles = new ControlesDoPlayer(this); this.controles.montar(); }
       if (this.tipo === 'series') this._prepararProximo();
       this.v.addEventListener('loadedmetadata', function () { self._retomar(); });
       this.v.addEventListener('timeupdate', function () { var n = Date.now(); if (n - self.ultimoSalvo > 5000) { self.ultimoSalvo = n; self._salvar(); self._guardarBanda(); } self._contagem(); });
@@ -50,7 +54,8 @@
       this.v.addEventListener('pause', function () { self._salvar(); });
       window.addEventListener('pagehide', function () { self._salvar(); });
       this._teclas(); this._despertar();
-      if (this.url) this._botao('recarregar', '↻ Recarregar', function () { self.recarregar(); });
+      // ao vivo: Recarregar fica na barra de cima; filme/série: dentro de Reportar > Travando ou carregando
+      if (this.url && this.tipo === 'live') this._botao('recarregar', '↻ Recarregar', function () { self.recarregar(); });
       if (!this.url) return this._mostrar('Este título é só demonstração e não tem vídeo. Os da categoria "Cinema livre" e os canais de teste tocam de verdade.', false);
       if (this.tipo === 'live') return this._iniciarAoVivo();
       CL.ready.then(function () { self._carregar(); });
@@ -233,10 +238,14 @@
       }
     }
 
-    /** Menu pequeno acima da barra (Áudio, Legendas, Qualidade). Esc fecha. */
-    _menu(titulo, opcoes) {
+    /**
+     * Menu pequeno acima da barra (Áudio, Legendas, Qualidade; e no filme/série Proporção e Velocidade). Esc fecha.
+     * origem: o botão que abriu o menu (o foco volta para ele ao fechar).
+     */
+    _menu(titulo, opcoes, origem) {
       var self = this;
       this.fecharMenu();
+      this.menuOrigem = origem || null;
       var m = document.createElement('div');
       m.className = 'menu-player'; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', titulo);
       var t = document.createElement('div'); t.className = 'menu-player__titulo'; t.textContent = titulo; m.appendChild(t);
@@ -245,6 +254,7 @@
         var b = document.createElement('button');
         b.type = 'button'; b.className = 'tvc__opcao' + (o.ativa ? ' is-on' : ''); b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', o.ativa ? 'true' : 'false');
         b.textContent = o.rotulo;
+        if (o.dica) { var d = document.createElement('small'); d.className = 'menu-player__dica'; d.textContent = o.dica; b.appendChild(d); }
         b.onclick = function () { o.acao(); self.fecharMenu(); self._atualizarBarra(); };
         if (o.ativa || !foco) foco = o.ativa ? b : foco || b;
         m.appendChild(b);
@@ -253,7 +263,13 @@
       this.menuEl = m;
       (foco || m.querySelector('button')).focus();
     }
-    fecharMenu() { if (this.menuEl) { this.menuEl.remove(); this.menuEl = null; } }
+    fecharMenu() {
+      if (!this.menuEl) return;
+      this.menuEl.remove(); this.menuEl = null;
+      if (this.menuOrigem && document.body.contains(this.menuOrigem)) this.menuOrigem.focus();
+      else if (this.menuOrigem && this.menuOrigem.id && document.getElementById(this.menuOrigem.id)) document.getElementById(this.menuOrigem.id).focus(); // o rodapé foi redesenhado
+      this.menuOrigem = null;
+    }
 
     /** Liga o vídeo à fonte (arquivo direto ou HLS, ver js/fonte-video.js). Usado também por "Tentar de novo". */
     _carregar() {
@@ -322,13 +338,18 @@
       }).then(function (r) {
         if (!r || !r.eps) return;
         self.serie = r;
-        // Atalho Episódios (issue #63): trocar de episódio sem sair do vídeo
-        self._botao('episodios', '☰ Episódios', function () { self.abrirEpisodios(self.q.get('s')); }, document.getElementById('recarregar'));
+        var c = self.controles, atual = R.episodiosDaTemporada(r.eps, self.q.get('s')).filter(function (ep) { return String(ep.id) === String(self.q.get('eid')); })[0];
+        if (atual && atual.title) c.mostrarNomeDoEpisodio(atual.title);
+        // Atalho Episódios (issue #63), agora no rodapé (#104): trocar de episódio sem sair do vídeo
+        c.temEpisodios = true;
         var p = R.proximoEpisodio(r.eps, self.q.get('s'), self.q.get('eid'));
-        if (!p || !CL.urlDoPlayer('series', r.item, p.ep, p.temporada)) return;
-        self.proximo = { item: r.item, ep: p.ep, temporada: p.temporada };
-        var b = self._botao('proximo', 'Próximo episódio ›', function () { self.irParaProximo(); }, document.getElementById('recarregar'));
-        b.title = 'T' + p.temporada + ' E' + p.ep.num + (p.ep.title ? ' · ' + p.ep.title : '');
+        if (p && CL.urlDoPlayer('series', r.item, p.ep, p.temporada)) {
+          self.proximo = { item: r.item, ep: p.ep, temporada: p.temporada };
+          c.temProximo = true;
+        }
+        c.desenharBotoes();
+        var b = document.getElementById('proximo');
+        if (b && self.proximo) b.title = 'T' + p.temporada + ' E' + p.ep.num + (p.ep.title ? ' · ' + p.ep.title : '');
       }).catch(function (e) {
         // Sem os episódios não há "próximo" nem lista; o vídeo atual continua. Registrado para não sumir em silêncio.
         console.warn('Episódios indisponíveis:', e);
@@ -394,7 +415,7 @@
     }
 
     fecharEpisodios() {
-      if (this.painel) { this.painel.remove(); this.painel = null; }
+      if (this.painel) { this.painel.remove(); this.painel = null; var b = document.getElementById('episodios'); if (b) b.focus(); }
     }
 
     /** Setas ↑ ↓ andam pelos botões do painel de episódios; Esc fecha. */
@@ -449,9 +470,14 @@
         var foco = document.activeElement, k = e.key;
         var noCampo = foco && /^(INPUT|TEXTAREA|SELECT)$/.test(foco.tagName);
         var voltar = k === 'Escape' || k === 'BrowserBack' || k === 'GoBack' || (k === 'Backspace' && !noCampo);
+        // Reportar ou Configurações aberto (#104): Voltar fecha; as setas andam dentro do painel
+        if (self.controles && self.controles.painel) {
+          if (voltar) { e.preventDefault(); return self.controles.fecharPainel(); }
+          return self.controles.painel.tecla(e);
+        }
         // Menu de Áudio/Legendas/Qualidade aberto: setas andam nele, Voltar fecha
         if (self.menuEl) {
-          if (voltar) { e.preventDefault(); self.fecharMenu(); var b = document.querySelector('.barra-tv .tvc__icone'); if (b) b.focus(); return; }
+          if (voltar) { e.preventDefault(); var origem = self.menuOrigem; self.fecharMenu(); var b = origem ? null : document.querySelector('.barra-tv .tvc__icone'); if (b) b.focus(); return; }
           if (CL.moverFoco(k)) e.preventDefault();
           return;
         }
@@ -468,6 +494,8 @@
           return self.tipo === 'live' ? self.abrirCanais() : self.voltar(); // ao vivo: Voltar mostra a lista de canais
         }
         var naBarra = foco && foco.closest && foco.closest('.barra-tv, .overlay');
+        // filme/série (#104): controles escondidos ou visíveis, ver ControlesDoPlayer.tecla
+        if (self.controles && self.controles.tecla(e)) return;
         if (foco && foco.tagName === 'BUTTON' && (k === 'Enter' || k === ' ')) return;
         if (self.tipo === 'live') {
           if (k === 'ChannelUp' || k === 'PageUp') { e.preventDefault(); return self.zapear(-1); }
@@ -477,9 +505,6 @@
           if (k === 'ArrowUp') { e.preventDefault(); document.getElementById('back').focus(); return; }            // ↑ vai para a barra de cima (Voltar, Recarregar)
           if (k === 'ArrowLeft') { e.preventDefault(); return self.zapear(-1); }
           if (k === 'ArrowRight') { e.preventDefault(); return self.zapear(1); }
-        } else {
-          if (k === 'ArrowRight') self.v.currentTime += 10;
-          if (k === 'ArrowLeft') self.v.currentTime -= 10;
         }
         if (k === 'Enter' || k === ' ') { e.preventDefault(); self.v.paused ? self.v.play() : self.v.pause(); }
       });
@@ -491,9 +516,12 @@
       // a barra de ícones (#100) aparece e some junto com o cabeçalho; com o foco nela, não some
       function sumir() {
         var f = document.activeElement, naBarra = f && f.closest && f.closest('.barra-tv');
-        if (!self.v.paused && !naBarra) { self.ov.classList.add('fade'); if (self.barraEl) self.barraEl.classList.add('fade'); }
+        var aberto = self.menuEl || (self.controles && self.controles.painel) || self.painel; // com menu/painel aberto, nada some
+        if (!self.v.paused && !naBarra && !aberto) els().forEach(function (e) { e.classList.add('fade'); });
       }
-      function acordar() { self.ov.classList.remove('fade'); if (self.barraEl) self.barraEl.classList.remove('fade'); clearTimeout(tm); tm = setTimeout(sumir, 4000); }
+      // o que some e volta junto: cabeçalho, barra de ícones (ao vivo) e rodapé (filme/série, #104)
+      function els() { return (self.fadeEls || [self.ov]).concat(self.barraEl ? [self.barraEl] : []); }
+      function acordar() { els().forEach(function (e) { e.classList.remove('fade'); }); clearTimeout(tm); tm = setTimeout(sumir, 4000); }
       ['mousemove', 'keydown', 'click', 'focusin'].forEach(function (e) { document.addEventListener(e, acordar); });
       acordar();
     }
