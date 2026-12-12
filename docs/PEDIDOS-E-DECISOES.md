@@ -128,3 +128,8 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - O Cadu não quer criar segredo de e-mail (nos outros projetos o GitHub manda e-mail sozinho). O relatório passa a ser um comentário numa issue fixa de relatórios (uma para DEV, outra para PROD); o GitHub manda o e-mail. (Discussões exigiriam ligar uma opção do repositório, que o Claude não tem permissão de mudar.) Os segredos `EMAIL_*` deixam de existir.
 - **Evidência certa e relatório curto** (lição trazida de outro projeto do Cadu): a evidência é a foto do passo de validação, que prova o título do cenário (item conferido em destaque e a prova escrita na foto). O relatório completo vira lista de títulos → BDD → evidência no passo de conferência. O Cadu aprovou fazer isso antes de liberar a main.
 - **Fluxo:** o Claude altera, o Cadu testa no localhost, se estiver certo sobe para a **develop** (testa de novo no DEV) e só então vai para a **main** (produção na Vercel). Detalhe em `docs/FLUXO-DE-BRANCHES.md`.
+
+## 12/dez/2026 — seta Voltar no topo de todas as telas (issue #108)
+- **Pedido do Cadu:** no topo esquerdo de todas as telas, um botão com seta para a esquerda que volta para a tela anterior.
+- **Decisões do Claude (podem mudar):** Início e Entrar ficam sem seta (são as telas de partida; na Home a tecla Voltar não faz nada); a seta nunca volta para o login; tela aberta direto volta para a tela "mãe" do fluxo; player e trailer mantêm o "‹ Voltar" próprio; saíram os botões "‹ Perfil"/"‹ Configurações" que ficaram repetidos.
+- Os outros pedidos da mesma mensagem (filme igual à série sem temporadas, carrossel de parecidos no fim, quadrinho "Próximo episódio" nos créditos) seguem em outras frentes.

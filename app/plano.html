@@ -26,7 +26,7 @@ function App() {
   }
 
   return h('div', null,
-    h('div', { className: 'topbar' }, h('h1', { className: 'h-title' }, 'Plano'), h('div', { className: 'btns' }, h(C.ActionButton, { icon: 'back', onClick: function () { location.href = 'perfil.html'; } }, 'Perfil'), h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início'))),
+    h('div', { className: 'topbar' }, h('h1', { className: 'h-title' }, 'Plano'), h('div', { className: 'btns' }, h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início'))),
     h('div', { className: 'plano' },
       h('div', { className: 'plano__atual' },
         h('div', { className: 'sec-label', style: { marginTop: 0 } }, 'Plano da conta (vale para todos os perfis)'),

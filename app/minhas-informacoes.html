@@ -15,7 +15,7 @@ var linhas = [
   ['Data de expiração', info.semVencimento ? 'Sem vencimento' : (info.expiracao ? R.dataBR(info.expiracao) : '—')]
 ];
 ReactDOM.createRoot(document.getElementById('root')).render(h('div', null,
-  h('div', { className: 'topbar' }, h('h1', { className: 'h-title' }, 'Minhas informações'), h('div', { className: 'btns' }, h(C.ActionButton, { icon: 'back', onClick: function () { location.href = 'configuracoes.html'; } }, 'Configurações'), h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início'))),
+  h('div', { className: 'topbar' }, h('h1', { className: 'h-title' }, 'Minhas informações'), h('div', { className: 'btns' }, h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início'))),
   h('div', { className: 'hello', style: { flexDirection: 'column', alignItems: 'stretch', maxWidth: 760, gap: 10 } },
     linhas.map(function (r) { return h('div', { key: r[0], style: { display: 'flex', gap: 16, flexWrap: 'wrap' } }, h('span', { className: 'muted', style: { flex: '0 0 220px', font: '600 16px/22px var(--font-sans)' } }, r[0]), h('span', { style: { font: '500 18px/24px var(--font-sans)' } }, r[1])); })),
   info.proximos.length > 0 && h('div', { style: { marginTop: 20, maxWidth: 760 } },

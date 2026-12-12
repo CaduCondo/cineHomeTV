@@ -6,7 +6,7 @@
 if (!CL.guard(true)) throw new Error('redirect');
 var h = React.createElement, C = window.CinemaLivre;
 ReactDOM.createRoot(document.getElementById('root')).render(h('div', null,
-  h('div', { className: 'topbar' }, h('h1', { className: 'h-title' }, 'Configurações'), h('div', { className: 'btns' }, h(C.ActionButton, { icon: 'back', onClick: function () { location.href = 'perfil.html'; } }, 'Perfil'), h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início'))),
+  h('div', { className: 'topbar' }, h('h1', { className: 'h-title' }, 'Configurações'), h('div', { className: 'btns' }, h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início'))),
   h('div', { className: 'hub3 hub4' },
     h(C.HubTile, { icon: 'film', title: 'Linguagem do sistema', subtitle: 'Português, Inglês, Espanhol', onClick: function () { location.href = 'embreve.html?t=Linguagem do sistema'; } }),
     h(C.HubTile, { icon: 'related', title: 'Mensagens', subtitle: 'Recebidas e enviadas', onClick: function () { location.href = 'embreve.html?t=Mensagens'; } }),
