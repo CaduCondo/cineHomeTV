@@ -66,8 +66,7 @@ Cenário: Voltar ao filme retoma de onde parou
     E abro o primeiro título
     E toco em "Assistir"
     Então o vídeo está tocando há 3 segundos
-    Quando mexo o mouse
-    E toco em "Voltar"
+    Quando toco em Voltar no player
     Então vejo o botão "Continuar"
     Quando toco em "Continuar"
     Então o vídeo retomou em 2.5 segundos

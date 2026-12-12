@@ -692,6 +692,103 @@ class AppLib:
         if float(segundos) > 0 and pos > float(segundos) + 5:
             raise AssertionError(f'Esperava voltar perto de {segundos}s e está em {pos:.1f}s')
 
+    # ---------- Player de filmes e séries (issue #104) ----------
+    def _mostrar_controles(self):
+        """Os controles somem depois de 4 s tocando; mexer o mouse traz de volta (para tocar e para a foto)."""
+        self.mexer_o_mouse()
+        self.page.wait_for_timeout(150)
+
+    def tocar_no_player(self, id_botao):
+        """Toca num botão do topo ou do rodapé do player (#back, #reportar, #reiniciar, #configuracoes, #proporcao...)."""
+        self.page.wait_for_selector(f'#{id_botao}', state='attached', timeout=20000)
+        self._mostrar_controles()
+        self.page.locator(f'#{id_botao}').click()
+
+    def ids_dos_botoes_do_player(self, onde):
+        """Ids dos botões, na ordem, do topo (.pc-acoes) ou do rodapé (.pc-botoes)."""
+        sel = {'topo': '.pc-acoes', 'rodape': '.pc-botoes'}[onde]
+        self.page.wait_for_selector(sel + ' button', state='attached', timeout=20000)
+        self.page.wait_for_timeout(1500)  # série: Episódios e Próximo entram quando os episódios chegam
+        ids = self.page.eval_on_selector_all(sel + ' button', 'els => els.map(e => e.id)')
+        self._mostrar_controles()
+        self.evidencias.marcar(self.page.locator(sel))
+        self.evidencias.provar('Botões: ' + ', '.join(ids))
+        return ids
+
+    def esperar_video_perto_do_comeco(self, limite=5):
+        """Reiniciar: o vídeo voltou para perto do 0 e está tocando."""
+        self.page.wait_for_function(
+            "(l) => { const v = document.querySelector('video'); return v && !v.paused && v.currentTime < l; }", arg=float(limite), timeout=10000)
+        self._provar_video()
+
+    def escolher_no_menu(self, texto):
+        """Opção do menu do player cujo texto COMEÇA com `texto` (a opção pode ter uma explicação embaixo)."""
+        self.page.locator('.menu-player button', has_text=re.compile('^' + re.escape(texto))).first.click()
+
+    def proporcao_do_video(self):
+        """Largura/altura da área do vídeo na tela e a proporção marcada."""
+        r = self.page.evaluate("() => { const v = document.querySelector('video'), b = v.getBoundingClientRect(); return { l: b.width, a: b.height, p: v.dataset.proporcao, fit: getComputedStyle(v).objectFit }; }")
+        self.evidencias.marcar(self.page.locator('video'))
+        self.evidencias.provar(f"Área do vídeo: {r['l']:.0f} x {r['a']:.0f} px ({r['p']}, {r['fit']})")
+        return r['l'] / r['a']
+
+    def recarregar_a_pagina(self):
+        self.page.reload()
+        self.page.wait_for_selector('video', state='attached')
+        self.page.wait_for_timeout(500)
+
+    def velocidade_do_video(self):
+        v = self.page.evaluate("() => document.querySelector('video').playbackRate")
+        self._mostrar_controles()
+        self.evidencias.marcar(self.page.locator('#velocidade'))
+        self.evidencias.provar(f'Velocidade do vídeo: {v}x'.replace('.', ','))
+        return v
+
+    def texto_do_botao(self, id_botao):
+        return self.page.locator(f'#{id_botao}').inner_text().strip()
+
+    def capturar_envio_do_report(self):
+        """Troca o envio de verdade (e-mail) por um falso que guarda o que seria enviado: nenhum e-mail sai no teste."""
+        self.page.evaluate("""() => { window.__reports = []; CL.auth.enviarFeedback = (d) => { window.__reports.push(d); return Promise.resolve({ ok: true }); }; }""")
+
+    def escolher_categoria_do_report(self, titulo):
+        self.page.locator('.pc-cat', has_text=titulo).first.click()
+
+    def marcar_opcao_do_report(self, texto):
+        self.page.locator('.pc-check', has_text=texto).first.click()
+
+    def escrever_detalhes_do_report(self, texto):
+        self.page.locator('#report-detalhes').fill(texto)
+
+    def report_enviado(self):
+        """O que foi para o envio por e-mail (tipo e mensagem)."""
+        self.page.wait_for_function("() => window.__reports && window.__reports.length > 0", timeout=10000)
+        d = self.page.evaluate("() => window.__reports[0]")
+        self.evidencias.marcar(self.page.locator('.pc-report__msg'))
+        self.evidencias.provar('Mensagem enviada: ' + d['mensagem'].replace('\n', ' | ')[:300])
+        return d
+
+    def secoes_das_configuracoes(self):
+        self.page.wait_for_selector('.pc-config__secao')
+        nomes = self.page.eval_on_selector_all('.pc-config__secao', 'els => els.map(e => e.getAttribute("aria-label"))')
+        self.evidencias.marcar(self.page.locator('.pc-config'))
+        return nomes
+
+    def opcoes_da_secao(self, secao):
+        return [t.strip() for t in self.page.locator(f'.pc-config__secao[aria-label="{secao}"] .pc-radio').all_inner_texts()]
+
+    def escolher_nas_configuracoes(self, texto):
+        self.page.locator('.pc-config .pc-radio', has_text=re.compile('^' + re.escape(texto) + '$')).first.click()
+
+    def estilo_da_legenda(self):
+        css = self.page.locator('#estilo-legenda').text_content()
+        self.evidencias.marcar(self.page.locator('.pc-config [aria-checked="true"]').last)
+        self.evidencias.provar('Estilo da legenda: ' + css)
+        return css
+
+    def tempo_do_video(self):
+        return self.page.evaluate("() => document.querySelector('video').currentTime")
+
     # ---------- voltar para a lista no mesmo lugar ----------
     def rolar_para(self, y):
         self.page.evaluate("(y) => window.scrollTo(0, y)", int(y))
