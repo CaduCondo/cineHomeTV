@@ -135,6 +135,7 @@ Regras em `app/js/regras-player.js` (testadas em `tests/unit/regras-player.test.
 ### Próximo episódio (issue #62) — pronto
 - No player de **série**, o rodapé tem **Próximo episódio** (antes ficava na barra de cima; mudou na #104): abre o episódio seguinte; no último da temporada, o primeiro da temporada seguinte (temporadas em ordem numérica: 2 antes de 10).
 - Quando faltam **30 s** (padrão; vai poder mudar em Ajustes, #54) aparece a contagem **"Próximo episódio em N s"** com **Assistir agora** (já em foco: OK assiste) e **Cancelar**. Chegando a zero, o próximo começa sozinho. Em episódio muito curto a contagem dura no máximo **1/3** do episódio.
+- **Cartão nos créditos** (formato pedido pelo Cadu em 12/dez/2026, #104): a contagem aparece no **canto de baixo à direita**, num cartão do tamanho da prévia da barra de tempo, com **uma cena do próximo episódio** (logo depois da abertura, 1min30, nunca além de 10% do episódio), o código e o nome dele (S01E02 · nome) e o botão **Próximo episódio** (já em foco: OK começa na hora; tocar na cena também). Se a cena não abrir, o cartão fica sem a imagem e o botão continua funcionando. O "começo dos créditos" é o mesmo ponto da contagem (30 s antes do fim, no máximo 1/3 do episódio): a lista não informa onde os créditos começam.
 - **Cancelar:** o episódio atual termina e o player fica nele.
 - **Último episódio da série** e **filme**: sem botão e sem contagem.
 

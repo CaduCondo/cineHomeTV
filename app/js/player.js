@@ -439,26 +439,55 @@
     _contagem() {
       if (!this.proximo) return;
       var n = this.cancelado ? null : R.segundosDaContagem(this.v.currentTime, this.v.duration, this.segundos);
-      if (n == null) { if (this.caixa) { this.caixa.remove(); this.caixa = null; } return; }
+      if (n == null) { this._fecharCaixa(); return; }
       if (!this.caixa) this._criarCaixa();
       this.caixa.querySelector('.contagem__texto').textContent = 'Próximo episódio em ' + n + ' s';
     }
 
+    /**
+     * Cartão do próximo episódio nos créditos (#62; formato novo pedido pelo Cadu em 12/dez/2026):
+     * no canto de baixo à direita, um quadro do PRÓXIMO episódio (do tamanho da prévia da barra de tempo)
+     * e, abaixo, o botão "Próximo episódio" (já em foco: OK começa na hora). Cancelar e a contagem continuam.
+     * O quadro é um vídeo mudo e parado do próximo episódio; se não abrir, o cartão fica sem a imagem.
+     */
     _criarCaixa() {
-      var self = this, c = document.createElement('div');
-      c.className = 'contagem'; c.setAttribute('role', 'status');
-      c.innerHTML = '<div class="contagem__texto"></div><div class="contagem__titulo"></div><div class="btns"></div>';
-      c.querySelector('.contagem__titulo').textContent = 'T' + this.proximo.temporada + ' E' + this.proximo.ep.num + (this.proximo.ep.title ? ' · ' + this.proximo.ep.title : '');
+      var self = this, P = window.CLRegrasPlayer, c = document.createElement('div');
+      c.className = 'contagem contagem--cartao'; c.setAttribute('role', 'status');
+      c.innerHTML = '<button type="button" class="contagem__quadro" aria-label="Assistir o próximo episódio"><video muted playsinline preload="metadata"></video></button>' +
+        '<div class="contagem__texto"></div><div class="contagem__titulo"></div><div class="btns"></div>';
+      var codigo = P ? P.codigoDoEpisodio(this.proximo.temporada, this.proximo.ep.num) : 'T' + this.proximo.temporada + ' E' + this.proximo.ep.num;
+      c.querySelector('.contagem__titulo').textContent = codigo + (this.proximo.ep.title ? ' · ' + this.proximo.ep.title : '');
       var agora = document.createElement('button'), cancelar = document.createElement('button');
       agora.type = cancelar.type = 'button';
-      agora.className = 'cl-btn cl-btn--primary'; agora.textContent = 'Assistir agora';
+      agora.id = 'proximo-agora'; agora.className = 'cl-btn cl-btn--primary contagem__proximo'; agora.textContent = 'Próximo episódio';
       cancelar.className = 'cl-btn'; cancelar.textContent = 'Cancelar';
       agora.onclick = function () { self.irParaProximo(); };
+      c.querySelector('.contagem__quadro').onclick = agora.onclick;
       cancelar.onclick = function () { self.cancelado = true; self._contagem(); self.v.focus(); };
       c.querySelector('.btns').append(agora, cancelar);
       document.body.appendChild(c);
       this.caixa = c;
-      agora.focus(); // controle remoto: OK já assiste; seta para o lado chega no Cancelar
+      this._quadroDoProximo(c.querySelector('video'));
+      agora.focus(); // controle remoto: OK já começa o próximo; seta para o lado chega no Cancelar
+    }
+
+    /** Abre o próximo episódio num vídeo mudo e mostra uma cena do começo dele (regras-player: pontoDoQuadroDoProximo). */
+    _quadroDoProximo(v) {
+      var u = CL.streamUrl('series', this.proximo.item, this.proximo.ep), caixa = this.caixa, P = window.CLRegrasPlayer;
+      if (!u || !window.FonteDeVideo) { caixa.classList.add('sem-quadro'); return; }
+      this.fonteProximo = new FonteDeVideo(v, function (info) {
+        console.warn('Quadro do próximo episódio indisponível:', info); // o botão continua funcionando
+        caixa.classList.add('sem-quadro');
+      });
+      this.fonteProximo.carregar(u);
+      v.pause();
+      v.addEventListener('playing', function () { v.pause(); });
+      v.addEventListener('loadedmetadata', function () { v.currentTime = P ? P.pontoDoQuadroDoProximo(v.duration) : 5; });
+    }
+
+    _fecharCaixa() {
+      if (this.fonteProximo) { this.fonteProximo.parar(); this.fonteProximo = null; }
+      if (this.caixa) { this.caixa.remove(); this.caixa = null; }
     }
 
     voltar() { history.length > 1 ? history.back() : (location.href = 'home.html'); }

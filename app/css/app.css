@@ -419,3 +419,13 @@ html[data-layout="phone"] .pc-tempo { font-size: 13px; }
 .player .pc-previa__video { position: static; inset: auto; width: 100%; height: 100%; object-fit: cover; display: block; background: #000; } /* não herda o tamanho de tela cheia do vídeo principal */
 .pc-previa.sem-imagem .pc-previa__quadro { display: none; }
 .pc-previa__tempo { font: 700 clamp(15px, 1.4vw, 24px)/1 var(--font-sans); color: #fff; text-shadow: 0 1px 4px #000; font-variant-numeric: tabular-nums; }
+/* cartão do próximo episódio nos créditos (12/dez/2026): quadro do próximo episódio + botão, no canto de baixo à direita */
+.player .contagem--cartao { right: clamp(12px, 4vw, 64px); width: clamp(180px, 18vw, 340px); max-width: calc(100vw - 24px); padding: 10px; box-sizing: border-box; background: rgba(20, 22, 28, .92); }
+.player .contagem__quadro { display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 2px solid rgba(255, 255, 255, .85); border-radius: var(--radius-md); overflow: hidden; background: #000; cursor: pointer; }
+.player .contagem__quadro:focus { outline: 4px solid var(--focus); outline-offset: 2px; }
+.player .contagem__quadro video { position: static; inset: auto; width: 100%; height: 100%; object-fit: cover; display: block; }
+.player .contagem--cartao.sem-quadro .contagem__quadro { display: none; }
+.player .contagem--cartao .contagem__texto { font-size: clamp(14px, 1.2vw, 20px); line-height: 1.3; }
+.player .contagem--cartao .contagem__titulo { font-size: clamp(13px, 1vw, 17px); }
+.player .contagem--cartao .btns { flex-direction: column; }
+.player .contagem--cartao .btns .cl-btn { width: 100%; justify-content: center; }

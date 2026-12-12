@@ -37,6 +37,16 @@ Cenário: Perto do fim aparece a contagem e o próximo começa sozinho
     E vejo o botão "Cancelar"
     E o player mostra "S01E02"
 
+Cenário: Nos créditos aparece o cartão com a cena do próximo episódio e o botão começa ele na hora
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    E abro a primeira série
+    E abro o episódio 1 da temporada 1
+    Quando pulo o vídeo para faltar 8 segundos
+    Então aparece no canto o cartão do próximo episódio "S01E02" com a cena dele
+    Quando toco em Próximo episódio no cartão
+    Então o player mostra "S01E02"
+    E o vídeo está tocando há 1 segundos
+
 Cenário: Cancelar a contagem deixa o episódio terminar sem pular
     Dado que entrei com a lista de teste e o perfil "CaDu"
     E abro a primeira série

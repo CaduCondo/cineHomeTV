@@ -166,3 +166,10 @@ test('janelinha da prévia fica centrada no marcador, sem sair da barra', () => 
   assert.equal(P.posicaoDaPrevia(99, 1000, 240), 760);  // perto do fim: encosta na direita
   assert.equal(P.posicaoDaPrevia(50, 200, 240), -20);   // barra menor que a janela: centra mesmo assim
 });
+
+// ---------- cartão do próximo episódio nos créditos (pedido do Cadu, 12/dez/2026) ----------
+test('quadro do próximo episódio: uma cena do começo, depois da abertura, sem passar de 10% do episódio', () => {
+  assert.equal(P.pontoDoQuadroDoProximo(2700), 90);  // episódio de 45 min: 1min30
+  assert.equal(P.pontoDoQuadroDoProximo(30), 3);     // episódio curto: 10%
+  assert.equal(P.pontoDoQuadroDoProximo(NaN), 5);    // duração desconhecida: 5 s
+});

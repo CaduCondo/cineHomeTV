@@ -508,6 +508,13 @@ Não há botão Próximo episódio
     ${b}=    App.Tem Botao Proximo
     Should Not Be True    ${b}
 
+Aparece no canto o cartão do próximo episódio "${trecho}" com a cena dele
+    ${t}=    App.Cartao Do Proximo
+    Should Contain    ${t}    ${trecho}
+
+Toco em Próximo episódio no cartão
+    App.Clicar No Elemento    \#proximo-agora
+
 Não há contagem do próximo episódio
     ${c}=    App.Tem Contagem
     Should Not Be True    ${c}

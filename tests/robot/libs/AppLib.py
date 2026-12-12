@@ -33,6 +33,11 @@ def _esperar(url, tentativas=60):
     raise RuntimeError(f'Não respondeu: {url}')
 
 
+def innerw_tolerancia(page):
+    """Folga aceitável entre o cartão e a borda direita: 10% da largura da tela."""
+    return page.viewport_size['width'] * 0.1
+
+
 class AppLib:
     ROBOT_LIBRARY_SCOPE = 'SUITE'
     # A biblioteca também "ouve" o Robot: sabe quando começa cada cenário e cada passo, para tirar a evidência
@@ -632,6 +637,20 @@ class AppLib:
     def tem_botao_proximo(self):
         self.page.wait_for_timeout(2000)  # os episódios carregam em segundo plano; espera antes de dizer que não há
         return self.page.locator('#proximo').count() > 0
+
+    def cartao_do_proximo(self):
+        """Nos créditos: o cartão no canto mostra um quadro do PRÓXIMO episódio (vídeo carregado e parado numa cena)."""
+        alvo = self.page.locator('.contagem--cartao')
+        alvo.wait_for(state='visible', timeout=20000)
+        self.page.wait_for_function(
+            "() => { const v = document.querySelector('.contagem__quadro video'); return v && v.readyState >= 2 && v.paused && v.currentTime > 0; }",
+            timeout=10000)
+        r = self.page.evaluate("() => { const v = document.querySelector('.contagem__quadro video'), b = document.querySelector('.contagem--cartao').getBoundingClientRect(); return { t: v.currentTime, dir: innerWidth - b.right, baixo: innerHeight - b.bottom, titulo: document.querySelector('.contagem__titulo').textContent }; }")
+        if r['dir'] > innerw_tolerancia(self.page) or r['dir'] < 0:
+            raise AssertionError(f"O cartão deveria ficar à direita (sobra {r['dir']:.0f}px)")
+        self.evidencias.marcar(alvo)
+        self.evidencias.provar(f"Cartão: {r['titulo']}, quadro em {r['t']:.1f} s".replace('.', ','))
+        return r['titulo']
 
     def tem_contagem(self):
         return self.page.locator('.contagem').count() > 0

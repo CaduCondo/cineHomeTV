@@ -66,6 +66,15 @@
     return Math.round(Math.max(0, Math.min(larguraBarra - larguraPrevia, esq)));
   }
 
+  /**
+   * Cartão do próximo episódio (aparece nos créditos): qual cena mostrar. Uma cena logo depois da abertura
+   * (1min30), mas nunca além de 10% do episódio (em episódio curto, o começo). Duração desconhecida: 5 s.
+   */
+  function pontoDoQuadroDoProximo(duracao) {
+    if (!(duracao > 0) || !isFinite(duracao)) return 5;
+    return Math.min(90, Math.round(duracao * 0.1));
+  }
+
   /* ===================== proporção da tela ===================== */
 
   /**
@@ -307,7 +316,7 @@
 
   var API = {
     codigoDoEpisodio: codigoDoEpisodio, nomeDaSerie: nomeDaSerie,
-    formatarTempo: formatarTempo, botoesDoRodape: botoesDoRodape, alvoDoAvanco: alvoDoAvanco, posicaoDaPrevia: posicaoDaPrevia,
+    formatarTempo: formatarTempo, botoesDoRodape: botoesDoRodape, alvoDoAvanco: alvoDoAvanco, posicaoDaPrevia: posicaoDaPrevia, pontoDoQuadroDoProximo: pontoDoQuadroDoProximo,
     PROPORCOES: PROPORCOES, proporcaoPorId: proporcaoPorId, estiloDaProporcao: estiloDaProporcao,
     VELOCIDADES: VELOCIDADES, rotuloDaVelocidade: rotuloDaVelocidade,
     nomeDoIdioma: nomeDoIdioma, nomeDaFaixa: nomeDaFaixa, nomesDasFaixas: nomesDasFaixas, nomeDaQualidade: nomeDaQualidade,
