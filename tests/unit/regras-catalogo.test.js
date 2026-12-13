@@ -98,3 +98,21 @@ test('país: quando o título traz o país (fonte futura), o filtro funciona', (
   assert.deepEqual(K.aplicarFiltros(itens, { pais: 'brasil' }, []).map((x) => x.id), ['1', '2']);
   assert.deepEqual(K.opcoesDosFiltros(itens, {}, []).pais.map((x) => x.rotulo), ['Brasil', 'Estados Unidos']);
 });
+
+/* ---------- issue #116: gêneros limpos e Adulto ---------- */
+test('Filmes: Action e Ação viram um gênero só, Lançamentos sai do menu e Adulto fica por último, fora de Todos', () => {
+  const G = require('../../app/js/categorias.js');
+  const r = G.organizar(
+    [{ id: '1', name: 'FILMES | ACTION' }, { id: '2', name: 'Ação' }, { id: '3', name: 'LANÇAMENTOS 2025' }, { id: '4', name: 'XXX | Filmes Adultos' }, { id: '5', name: 'AREA DO CLIENTE' }],
+    [it(1, 'A', { c: '1' }), it(2, 'B', { c: '2' }), it(3, 'C', { c: '3', g: 'Drama' }), it(4, 'D', { c: '4' }), it(5, 'E', { c: '5' })],
+    {});
+  const ctx = { tipo: 'movie', itens: r.itens, categorias: r.categorias, minhaLista: [] };
+  const m = K.montarMenu(ctx);
+  const generos = m.slice(7).map((x) => x.rotulo);
+  assert.deepEqual(generos, ['Ação', 'Drama', 'Adulto']);
+  assert.equal(m.find((x) => x.rotulo === 'Ação').n, 2);
+  assert.equal(m.find((x) => x.id === 'all').n, 3); // A, B, C (adulto e área do cliente fora)
+  assert.equal(K.itensDoMenu('g:adulto', ctx).length, 1);
+  const op = K.opcoesDosFiltros(r.itens, {}, r.categorias);
+  assert.ok(!op.genero.some((o) => o.valor === 'adulto'));
+});

@@ -12,6 +12,8 @@
   'use strict';
 
   var L = typeof module !== 'undefined' && module.exports ? require('./listagem.js') : root.CLListagem;
+  // Limpeza de categorias e gêneros (issue #116). Opcional: sem o módulo, os nomes vêm como antes.
+  var G = typeof module !== 'undefined' && module.exports ? require('./categorias.js') : root.CLCategorias;
   var norm = L.normalizarTexto;
 
   var ANO_PREMIO = 2026;               // "Oscar 2026": muda aqui quando sair a lista do ano seguinte
@@ -54,10 +56,21 @@
 
   /** Nome limpo da categoria do provedor pelo id ("Filmes - Drama" → "Drama"). */
   function mapaCategorias(categorias) {
-    var m = {};
-    (categorias || []).forEach(function (c) { m[c.id] = L.limparNomeCategoria(c.name); });
+    var m = {}, nomes = {};
+    (categorias || []).forEach(function (c) { nomes[c.id] = c.name; m[c.id] = L.limparNomeCategoria(c.name); });
+    // subcategoria (issue #116): guarda também o nome da mãe ("NETFLIX | Ação" → mãe NETFLIX = streaming)
+    (categorias || []).forEach(function (c) { if (c.pai && nomes[c.pai]) m['^' + c.id] = L.limparNomeCategoria(nomes[c.pai]); });
     return m;
   }
+
+  /** Um nome vira gêneros limpos: "Action" = "Ação"; "Lançamentos"/"4K" não é gênero (issue #116). */
+  function generosDoNome(n) {
+    if (G) return G.generos(n);
+    return [{ chave: norm(n), nome: n.charAt(0).toUpperCase() + n.slice(1) }];
+  }
+
+  /** Gênero único do conteúdo adulto: ele não se mistura com Ação, Drama etc. */
+  function generoAdulto() { var r = G ? G.ROTULO_ADULTO : 'Adulto'; return { chave: norm(r), nome: r }; }
 
   /**
    * Gêneros de um título, cada um como { chave, nome }: a categoria do provedor (se não for um
@@ -65,20 +78,23 @@
    * separados por vírgula. "Ação" e "acao" são o mesmo gênero (chave sem acento).
    */
   function generosDoItem(x, cats) {
+    if (x.adulto) return [generoAdulto()];
     var nomes = [];
     var nc = cats[x.c];
     if (nc && !L.ehStreaming(nc)) nomes.push(nc);
     var extra = x.g || (x.info && x.info.genre) || '';
     String(extra).split(/[,/|]/).forEach(function (s) { if (s.trim()) nomes.push(s.trim()); });
-    var vistos = {};
-    return nomes.map(function (n) { return { chave: norm(n), nome: n.charAt(0).toUpperCase() + n.slice(1) }; })
-      .filter(function (g) { if (vistos[g.chave]) return false; vistos[g.chave] = true; return true; });
+    var vistos = {}, out = [];
+    nomes.forEach(function (n) {
+      generosDoNome(n).forEach(function (g) { if (!vistos[g.chave]) { vistos[g.chave] = true; out.push(g); } });
+    });
+    return out;
   }
 
   /** Streaming do título: só quando a categoria do provedor é um streaming (Netflix, Disney+...). */
   function streamingDoItem(x, cats) {
-    var nc = cats[x.c];
-    return nc && L.ehStreaming(nc) ? [{ chave: norm(nc), nome: nc }] : [];
+    var nc = [cats[x.c], cats['^' + x.c]].filter(function (n) { return n && L.ehStreaming(n); })[0];
+    return nc ? [{ chave: norm(nc), nome: nc }] : [];
   }
 
   /** País (ainda não vem na lista do provedor; fica pronto para quando houver fonte: campo `pais`). */
@@ -112,7 +128,9 @@
    */
   function itensDoMenu(id, ctx) {
     id = idDoMenu(id);
-    var itens = ctx.itens;
+    var adulto = 'g:' + generoAdulto().chave;
+    // conteúdo adulto só na própria categoria (e na Minha lista, se a pessoa pôs lá) — issue #116
+    var itens = id === 'lista' || id === adulto ? ctx.itens : L.semAdulto(ctx.itens);
     if (id === 'all') return itens;
     if (id === 'lista') return porIds(itens, (ctx.minhaLista || []).slice().reverse()); // o último adicionado primeiro
     if (id === 'new') return L.itensDoMenu('new', ctx);
@@ -146,10 +164,14 @@
     var menu = fixos(ctx.tipo).map(function (id) {
       return { id: id, rotulo: rotulo(id, ctx.tipo), n: itensDoMenu(id, ctx).length, semFonte: ESPECIAIS.indexOf(id) >= 0 && !temFonte(id, ctx) };
     });
+    var adulto = generoAdulto();
     generosDoCatalogo(ctx.itens, mapaCategorias(ctx.categorias)).forEach(function (g) {
+      if (g.chave === adulto.chave) return;                 // vai no fim do menu
       var m = { id: 'g:' + g.chave, rotulo: g.nome, n: itensDoMenu('g:' + g.chave, ctx).length };
       if (m.n > 0) menu.push(m);
     });
+    var ma = { id: 'g:' + adulto.chave, rotulo: adulto.nome, n: itensDoMenu('g:' + adulto.chave, ctx).length, adulto: true };
+    if (ma.n > 0) menu.push(ma);
     return menu;
   }
 
@@ -192,6 +214,7 @@
    */
   function opcoesDosFiltros(itens, filtros, categorias) {
     var cats = mapaCategorias(categorias), out = {};
+    itens = L.semAdulto(itens); // os combos são de "Todos", que não mostra conteúdo adulto (issue #116)
     CAMPOS.forEach(function (campo) {
       var base = filtrar(itens, filtros, cats, campo);
       if (campo === 'nota') {
