@@ -99,9 +99,10 @@
   function LinhaCanal(props) {
     var c = props.canal;
     var pa = React.useState(null), agora = pa[0], setAgora = pa[1];
+    var cr = React.useState(false), carregado = cr[0], setCarregado = cr[1];
     React.useEffect(function () {
       var vivo = true;
-      CL.programaAgora(c).then(function (p) { if (vivo) setAgora(p); }, function (e) {
+      CL.programaAgora(c).then(function (p) { if (vivo) { setAgora(p); setCarregado(true); } }, function (e) {
         console.warn('Programa de agora indisponível para ' + c.n, e); // a linha fica sem o programa; a coluna Programação mostra o erro
       });
       return function () { vivo = false; };
@@ -117,7 +118,8 @@
       h('span', { className: 'tvc__logo' }, c.p ? h('img', { src: c.p, alt: '', loading: 'lazy', onError: function (e) { e.currentTarget.style.display = 'none'; } }) : null, h('span', { className: 'tvc__inicial', 'aria-hidden': 'true' }, String(c.n || '?').charAt(0))),
       h('span', { className: 'tvc__textos' },
         h('span', { className: 'tvc__nome' }, c.n),
-        h('span', { className: 'tvc__agora' }, agora ? T.hora(agora.inicio) + ' · ' + agora.titulo : '')),
+        h('span', { className: 'tvc__agora' }, agora ? T.hora(agora.inicio) + ' · ' + agora.titulo : (carregado ? 'Nenhum programa encontrado' : '')),
+        agora ? h('span', { className: 'tvc__prog-barra', 'aria-hidden': 'true' }, h('i', { style: { width: Math.max(2, Math.min(100, Math.round((Date.now() - agora.inicio) / (agora.fim - agora.inicio) * 100))) + '%' } })) : null),
       c.variantes && c.variantes.length > 1 ? h('span', { className: 'tvc__qual', title: 'Qualidades: ' + c.variantes.map(function (v) { return v.qualidade || 'padrão'; }).join(', ') }, c.variantes[0].qualidade) : null,
       props.fav ? h('span', { className: 'tvc__fav', title: 'Favorito' }, h(C.Icon, { name: 'heart', size: 18, fill: true })) : null);
   }

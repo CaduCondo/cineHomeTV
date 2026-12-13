@@ -596,3 +596,6 @@ Que estou testando o site publicado
 A função "${caminho}" recusa quem não entrou
     ${status}=    App.Status Da Api Sem Login    ${caminho}
     Should Be Equal As Integers    ${status}    401    A função do servidor aceitou um pedido sem login (esperado 401)
+
+A assinatura da lista venceu no provedor
+    App.Vencer A Lista Do Provedor

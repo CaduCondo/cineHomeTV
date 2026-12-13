@@ -181,6 +181,10 @@ class AppLib:
             except Exception:
                 pass
 
+    def vencer_a_lista_do_provedor(self):
+        """Simula o provedor informando que a assinatura da lista venceu há 5 dias."""
+        self.page.evaluate("() => { const m = JSON.parse(localStorage.getItem('cl.meta')); m.exp = Math.floor(Date.now() / 1000) - 5 * 86400; localStorage.setItem('cl.meta', JSON.stringify(m)); }")
+
     def js(self, codigo):
         """Só para investigar falha (não usar em cenário): roda um trecho de JavaScript na página."""
         return self.page.evaluate(codigo)

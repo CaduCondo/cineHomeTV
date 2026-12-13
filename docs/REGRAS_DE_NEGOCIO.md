@@ -154,6 +154,9 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 - **Qualidade na mão:** botão **Qualidade** da barra: Automática, 4K, FHD, HD, SD.
 - Nada disso é fixo no código: o agrupamento é feito na hora, sobre a lista de cada usuário.
 
+**Lista vencida no provedor:** quando a assinatura do provedor vence, ele não dá erro: manda um vídeo de aviso em inglês ("Your service has expired!") no lugar do canal e o filme/série não abre ("formato que o aparelho não toca"). Se a data de validade que o provedor informou na importação já passou, o player mostra **"A assinatura da sua lista venceu em DD/MM/AAAA. Fale com o seu provedor para renovar; se já renovou, importe a lista de novo."** Sem data: não adivinha.
+- Linha do canal: barra fina de **progresso do programa** e, sem programação, "Nenhum programa encontrado".
+
 **Qualidade da imagem e travamentos (#102):** o servidor local repassa cada pedaço do vídeo **enquanto baixa** (antes esperava o pedaço inteiro) e reaproveita a conexão; o player tenta mais vezes cada pedaço, guarda mais vídeo à frente e **se recupera sozinho** (até 2 vezes seguidas) de erro passageiro de rede ou de vídeo antes de mostrar a mensagem. Canal que nem abre continua avisando logo "fora do ar".
 
 ## 17. Configurações (todos os usuários) — pronto em parte (issue #61)

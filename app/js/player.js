@@ -52,8 +52,19 @@
       this._teclas(); this._despertar();
       if (this.url) this._botao('recarregar', '↻ Recarregar', function () { self.recarregar(); });
       if (!this.url) return this._mostrar('Este título é só demonstração e não tem vídeo. Os da categoria "Cinema livre" e os canais de teste tocam de verdade.', false);
+      this._avisarListaVencida();
       if (this.tipo === 'live') return this._iniciarAoVivo();
       CL.ready.then(function () { self._carregar(); });
+    }
+
+    /** Lista vencida no provedor: o canal "toca" um vídeo de aviso em inglês e o filme dá erro de formato. Explica em português. */
+    _avisarListaVencida() {
+      var texto = R.avisoListaVencida(CL.meta(), Date.now());
+      if (!texto) return false;
+      var a = document.createElement('div');
+      a.className = 'aviso-vencida'; a.setAttribute('role', 'alert'); a.textContent = texto;
+      document.body.appendChild(a);
+      return true;
     }
 
     /* ======================= AO VIVO (#98–#102) ======================= */
