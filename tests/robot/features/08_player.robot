@@ -52,6 +52,28 @@ Cenário: Provedor que recusa o vídeo mostra o motivo certo
     Então vejo o texto "O provedor da lista recusou este vídeo"
     E vejo o botão "Tentar de novo"
 
+Cenário: Canal que virou o aviso de "serviço expirado" explica que a lista venceu
+    [Documentation]    Pedido do Cadu (13/dez/2026): com a assinatura vencida o provedor troca o canal por um vídeo
+    ...    de 10 s "Your service has expired" e o app tocava esse vídeo sem explicar nada.
+    Dado que entrei com a lista "vence-agora" e o perfil "Admin"
+    Quando abro a seção "TV ao Vivo"
+    E busco por "Canal 1 HD"
+    E abro o primeiro título
+    Então vejo o texto "A assinatura da lista do provedor venceu"
+    E vejo o botão "Atualizar lista"
+    Quando toco em "Atualizar lista"
+    Então estou na página "lista.html"
+
+Cenário: Filme recusado porque a lista venceu diz o motivo certo
+    [Documentation]    Pedido do Cadu (13/dez/2026): o filme da lista vencida aparecia como "formato que o aparelho não toca".
+    Dado que entrei com a lista "vence-agora" e o perfil "Admin"
+    Quando abro a seção "Filmes"
+    E busco por "Título Único"
+    E abro o primeiro título
+    E toco em "Assistir"
+    Então vejo o texto "A assinatura da lista do provedor venceu"
+    E não vejo o texto "formato que o aparelho não toca"
+
 Cenário: Canal ao vivo (HLS) toca
     [Tags]    smoke
     Dado que entrei com a lista de teste e o perfil "CaDu"

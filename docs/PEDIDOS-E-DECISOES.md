@@ -134,3 +134,7 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - Feito: importação com servidores alternativos, falha parcial vira aviso, formato do ao vivo conforme o provedor, e a ferramenta `tools/amostra_xtream.py` (amostra do catálogo **sem** usuário/senha, na pasta `amostras/` que não vai para o GitHub).
 - Explicação de usuários do provedor × usuários do CineHomeTV em `docs/USUARIOS-E-PROVEDOR.md` (decisão pendente do Cadu sobre o modelo).
 - 08/dez/2026, resposta do Cadu: ele **não quer** que o usuário cadastre a própria lista; quer ser o intermediário e liberar o acesso de cada pessoa com uma lista que ele providencia. O Claude não vai construir essa parte enquanto a origem for um provedor sem licença dos canais e catálogos (detalhe em `docs/USUARIOS-E-PROVEDOR.md`). Issue #89 em espera.
+
+## 13/dez/2026 — erro ao abrir canal e filme (issue #114)
+- Cadu mandou print do canal mostrando "Your service has expired" e do filme com "formato que o aparelho não toca". Causa: a lista guardada era a do teste antigo, já vencido. O app agora confere com o provedor e diz em português que a lista venceu, com o botão Atualizar lista.
+- .mkv de verdade: o Chrome do PC toca só parte deles; na TV/Android o caminho é o app instalado (#10).
