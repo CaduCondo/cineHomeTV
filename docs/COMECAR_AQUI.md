@@ -39,7 +39,7 @@ O app entra pelas **contas de verdade** (Firebase). No seu computador ele usa o 
 
 Depois escolha ou crie o seu **perfil**. No menu **Perfil → Configurações** ficam Minhas informações (ativação e expiração), Versão do sistema e Planos. Favoritos e "continuar assistindo" são de cada perfil.
 
-**Administrador** (010101): na home, **Criar usuário** → automático ou manual → tempo de acesso → telas → **Criar usuário** → **Compartilhar por WhatsApp**. A lista do provedor só o administrador importa (Contas → Trocar lista).
+**Administrador** (010101): na home, **Criar usuário** → automático ou manual → tempo de acesso → telas → **Criar usuário** → **Compartilhar por WhatsApp**. A lista do provedor só o administrador importa (Contas → Trocar lista). Categoria sobrando ou no lugar errado: **Contas → Categorias da lista**, escolha a aba (TV ao Vivo, Filmes, Séries) e aperte **Mostrar**, **Esconder** ou **Adulto** na linha dela (**Automático** volta ao que o app decide sozinho).
 
 Teclas: setas navegam, **Enter** abre, **Esc** volta. No player: ← → pulam 10 segundos, espaço pausa.
 

@@ -98,6 +98,16 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 ### TV ao Vivo: prévia e Canais vistos recentemente (issue #61) — pronto
 - Continua valendo na TV ao Vivo em colunas (seção 16): a prévia toca **sem som** quando o foco **para** num canal (0,7 s), OK abre a tela cheia, canal fora do ar avisa dentro da janelinha e **Canais vistos recentemente** guarda no máximo 20 canais, do mais recente para o mais antigo.
 
+### Categorias limpas e Canais Adulto (issue #116) — pronto
+Pedido do Cadu (13/dez/2026): a lista real traz "muita sujeira, muita categoria". A lista do provedor fica guardada **como veio**; a limpeza é só na forma de mostrar (regras em `app/js/categorias.js`).
+- **Nome limpo:** sem enfeites (⭐, =====), sem bandeira do país no começo ("|BR|", "[BR]", "BR:") e sem o tipo ("Filmes - ").
+- **Escondidas:** categorias que não são conteúdo — Área do cliente, avisos, informações, suporte, teste, renovação, pagamento, vencimento, contato, WhatsApp, revenda — e as que são só separador. Os canais/títulos que só estavam nelas também somem.
+- **Repetidas:** o mesmo nome limpo vira uma categoria só ("Esportes" e "⭐ Esportes ⭐").
+- **Mesmo começo:** "GLOBOS | CAPITAIS" + "GLOBOS | SUDESTE" viram **GLOBOS** com as subcategorias CAPITAIS e SUDESTE (separadores "|", ":" e " - "). Só agrupa quando o começo é usado por 2 ou mais. Na TV ao Vivo as subcategorias aparecem recuadas embaixo da mãe quando ela (ou uma filha) está escolhida; a busca de categoria acha todas.
+- **Adulto:** categoria com XXX, adulto, +18, pornô (e alguns nomes conhecidos) vai para **Canais Adulto** (TV ao Vivo) ou **Adulto** (Filmes e Séries), sempre por último no menu. As subcategorias são o nome original sem o "XXX" ("XXX | BRAZZERS" → BRAZZERS; só "XXX" → Outros). Conteúdo adulto **não aparece** em Todos, Últimos incluídos/Adicionados recentemente, busca de Filmes/Séries, filtros, contagens e recentes da Home, nem no Canal +/− do player (a não ser que o canal atual já seja adulto). Senha/PIN dos pais continua na issue #90.
+- **Gêneros de Filmes/Séries:** inglês e português viram o mesmo (Action = Ação, Thriller = Suspense, Horror = Terror); "Sci-Fi & Fantasy" vira Ficção científica + Fantasia. Categoria que não é gênero (Lançamentos, 4K, HD, Legendados, Dublados, Cinema, ano, Em alta, Top, Coleção) sai do menu; os títulos continuam em Todos. Nome desconhecido todo em maiúscula fica só com a primeira maiúscula ("NACIONAIS" → Nacionais).
+- **Ajuste do administrador:** Contas › **Categorias da lista** mostra cada categoria do provedor (TV ao Vivo, Filmes, Séries) com o que o app faz e quantos itens tem; o admin troca para Automático, Mostrar, Esconder ou Adulto. O ajuste vale na hora, fica guardado **neste aparelho** e é pelo **nome** da categoria (o id muda a cada importação).
+
 ## 12. Home — pronto
 
 - Sem botão **Criar usuário** (fica em Perfil, só administrador).
