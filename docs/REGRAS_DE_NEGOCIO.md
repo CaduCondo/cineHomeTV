@@ -146,7 +146,7 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 
 **Dentro do canal (player ao vivo):**
 - **Voltar** abre as mesmas colunas **por cima do vídeo**, já na categoria e no canal em que a pessoa estava. **OK num canal** troca o canal (o vídeo continua atrás) e abre a coluna da **Programação** dele; OK no canal que já está tocando volta à tela cheia. Voltar de novo sai do player.
-- **↓** mostra a barra de ícones embaixo: **Programação** (abre a coluna da programação à esquerda), **Favorito**, **Filmes**, **Séries**, **Buscar** (abre as colunas com a busca de canais), **Legendas**, **Áudio** e, no canal com várias qualidades, **Qualidade**.
+- **OK ou ↓** mostram, embaixo, as **informações do canal** (símbolo, nome, resolução, programa de agora à esquerda, o próximo à direita e a barra de progresso) e a barra de ícones: **Programação** (abre a coluna da programação à esquerda), **Favorito** (tecla amarela do controle), **Filmes** (vermelha), **Séries** (verde), **Buscar** (azul; abre as colunas com a busca de canais), **Faixa de legenda**, **Faixa de áudio** e, no canal com várias qualidades, **Qualidade**. OK no canal ao vivo não pausa mais.
 - **← →** (ou Canal + / Canal − do controle) trocam de canal dentro da categoria. ↑ vai para a barra de cima (Voltar, Recarregar).
 
 **Canais repetidos (SD, HD, FHD, 4K):** canais com o mesmo nome e só a qualidade diferente (SD, HD, FHD/Full HD, 4K/UHD e 480/720/1080/2160) aparecem **uma vez só**, sem a qualidade no nome, em todas as categorias onde alguma versão aparecia. Favoritos e "vistos" antigos de uma versão continuam valendo para o canal.

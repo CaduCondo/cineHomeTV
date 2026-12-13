@@ -234,7 +234,7 @@
   function Relogio() {
     var s = React.useState(Date.now()), t = s[0], set = s[1];
     React.useEffect(function () { var i = setInterval(function () { set(Date.now()); }, 15000); return function () { clearInterval(i); }; }, []);
-    return h('span', { className: 'tvc__relogio', 'aria-label': 'Hora' }, T.hora(t));
+    return h('span', { className: 'tvc__relogio', 'aria-label': 'Hora' }, T.hora(t), h('small', null, new Date(t).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })));
   }
   function Icone(props) {
     return h('button', { type: 'button', className: 'tvc__icone' + (props.ativo ? ' is-on' : ''), onClick: props.onClick, 'aria-label': props.rotulo, 'aria-expanded': props.expandido },
@@ -408,10 +408,25 @@
   /* Barra de ícones do player ao vivo (#100, imagem 5 do Cadu)           */
   /* ------------------------------------------------------------------ */
   function BarraPlayer(props) {
-    return h('div', { className: 'barra-tv', role: 'toolbar', 'aria-label': 'Opções do canal' }, props.itens.map(function (it) {
-      return h('button', { key: it.id, id: 'bt-' + it.id, type: 'button', className: 'tvc__icone' + (it.ativo ? ' is-on' : ''), 'aria-pressed': it.ativo ? 'true' : undefined, onClick: function () { props.aoEscolher(it.id); } },
-        h(C.Icon, { name: it.icone, size: 26, fill: it.id === 'favorito' && it.ativo }), h('span', null, it.rotulo));
-    }));
+    var i = props.info || {}, ag = i.agora, px = i.proximo;
+    var pct = ag ? Math.max(1, Math.min(100, Math.round((Date.now() - ag.inicio) / (ag.fim - ag.inicio) * 100))) : 0;
+    return h('div', { className: 'barra-tv__tudo' },
+      // Informações do canal (imagem do Cadu): símbolo, nome, resolução, programa de agora, o próximo e a barra de progresso
+      i.nome ? h('div', { className: 'info-tv' },
+        h('div', { className: 'info-tv__canal' },
+          h('span', { className: 'tvc__logo info-tv__logo' }, i.logo ? h('img', { src: i.logo, alt: '' }) : null, h('span', { className: 'tvc__inicial', 'aria-hidden': 'true' }, String(i.nome).charAt(0))),
+          h('div', { className: 'info-tv__textos' },
+            h('div', { className: 'info-tv__nome' }, i.nome),
+            i.resolucao ? h('div', { className: 'info-tv__res' }, i.resolucao) : null)),
+        h('div', { className: 'info-tv__programas' },
+          h('span', { className: 'info-tv__agora' }, ag ? T.hora(ag.inicio) + '  ' + ag.titulo : ''),
+          h('span', { className: 'info-tv__proximo' }, px ? T.hora(px.inicio) + '  ' + px.titulo : '')),
+        h('div', { className: 'info-tv__barra', 'aria-hidden': 'true' }, h('i', { style: { width: pct + '%' } }))) : null,
+      h('div', { className: 'barra-tv', role: 'toolbar', 'aria-label': 'Opções do canal' }, props.itens.map(function (it) {
+        return h('button', { key: it.id, id: 'bt-' + it.id, type: 'button', className: 'tvc__icone' + (it.ativo ? ' is-on' : ''), 'aria-pressed': it.ativo ? 'true' : undefined, onClick: function () { props.aoEscolher(it.id); } },
+          h(C.Icon, { name: it.icone, size: 26, fill: it.id === 'favorito' && it.ativo }), h('span', null, it.rotulo),
+          it.cor ? h('i', { className: 'tvc__cor', style: { background: it.cor }, title: 'Tecla ' + it.corNome + ' do controle' }) : null);
+      })));
   }
 
   window.CLColunasTV = {

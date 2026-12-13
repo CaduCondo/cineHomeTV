@@ -494,7 +494,7 @@ class AppLib:
     def nomes_das_categorias(self):
         self.page.wait_for_selector('.tvc__cat')
         self.evidencias.marcar(self.page.locator('.tvc__cats'))
-        return [t.strip() for t in self.page.locator('.tvc__cat > span:first-child').all_inner_texts()]
+        return [(t or '').strip() for t in self.page.locator('.tvc__cat > span:first-child').evaluate_all('els => els.map(e => e.textContent)')]
 
     def nomes_dos_canais(self):
         self.page.wait_for_selector('.tvc__canais .tvc__lista')
@@ -512,7 +512,7 @@ class AppLib:
     def categoria_e_canal_selecionados(self):
         """(categoria ativa, canal que está tocando) nas colunas abertas por cima do vídeo."""
         self.page.wait_for_selector('#colunas .tvc__canal.is-atual')
-        cat = self.page.locator('#colunas .tvc__cat.is-active span').first.inner_text().strip()
+        cat = (self.page.locator('#colunas .tvc__cat.is-active span').first.text_content() or '').strip()
         canal = self.page.locator('#colunas .tvc__canal.is-atual .tvc__nome').inner_text().strip()
         self.evidencias.marcar(self.page.locator('#colunas .tvc__cat.is-active'))
         self.evidencias.marcar(self.page.locator('#colunas .tvc__canal.is-atual'))
