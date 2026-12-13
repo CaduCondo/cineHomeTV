@@ -78,14 +78,14 @@ class H(http.server.BaseHTTPRequestHandler):
                 return self._send(open(f, "rb").read(), "image/jpeg")
         if p.path == "/player_api.php":
             usuario = q.get("username", [""])[0]
-            if usuario not in ("test", "serie-quebra") or q.get("password", [""])[0] != "123":
+            if usuario not in ("test", "serie-quebra", "vence-logo") or q.get("password", [""])[0] != "123":
                 return self._send(json.dumps({"user_info": {"auth": 0}}).encode())
             a = q.get("action", [""])[0]
             if usuario == "serie-quebra" and a == "get_series":  # provedor falhando só numa parte do catálogo
                 return self._send(b"erro interno", "text/plain", 500)
             out = {"get_vod_categories": vcats, "get_series_categories": scats, "get_live_categories": lcats, "get_vod_streams": VOD, "get_series": SER, "get_live_streams": LIVE}.get(a)
             if a == "":
-                out = {"user_info": {"auth": 1, "status": "Active", "exp_date": str(int(time.time()) + 86400 * 200)}, "server_info": {}}
+                out = {"user_info": {"auth": 1, "status": "Active", "exp_date": str(int(time.time()) + (3 * 3600 if usuario == "vence-logo" else 86400 * 200))}, "server_info": {}}
             if a == "get_vod_info":
                 out = {"info": {"plot": "Sinopse do filme vinda do provedor.", "cast": "Ana Souza, Bruno Lima, Clara Reis", "genre": "Ação, Drama", "rating": "7.4"}}
                 if q.get("vod_id", [""])[0] == "1000":  # só o "Título Único" tem trailer (cenários do botão Assistir trailer)

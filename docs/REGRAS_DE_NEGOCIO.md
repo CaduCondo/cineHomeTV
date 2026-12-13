@@ -186,3 +186,9 @@ Preço por plano e número de telas. Mensal e a 1 tela dos demais planos foram d
   - respondeu normal: é o formato. Se o nome tem 4K/UHD/HDR/HEVC/H265: "Este vídeo é 4K/HDR, um formato que este aparelho não consegue tocar."
 - Se a lista tem o **mesmo título em outra versão** (sem aspas, ano, 4K, HDR, [L], dublado/legendado), aparece o botão **Assistir outra versão: …**, preferindo a versão comum, depois a legendada, depois outra de alta qualidade.
 - No site publicado (sem servidor local) não há teste do endereço: vale a mensagem de formato (com o aviso de 4K pelo nome).
+
+## Vencimento da lista do provedor e mensagem de acesso (issue #112)
+
+- O administrador pode **colar a mensagem inteira** do provedor: o app tira usuário, senha, servidores (principal e reservas, sem repetir) e a data de vencimento. Usuário e senha vêm do primeiro link `get.php`; sem link, das linhas "Usuário" e "Senha". Links de apps, lojas, portais e IPs soltos são ignorados. Nada sai do aparelho e nada é gravado no repositório.
+- **Testar conexão** só confere usuário e senha no provedor (mostra situação, vencimento e telas); não baixa nem troca a lista.
+- **Aviso de vencimento** (só administrador, na Home e em Contas): lista vencida; vence em menos de 24 h (em horas ou minutos); vence em até 3 dias. Mais longe que isso, sem aviso. O botão leva para a tela de atualizar com os dados atuais já preenchidos.

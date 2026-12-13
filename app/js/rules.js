@@ -551,7 +551,30 @@
     };
   }
 
+  /* =====================================================================
+   * VENCIMENTO DA LISTA DO PROVEDOR (issue #112)
+   * ===================================================================== */
+
+  /**
+   * Aviso para o administrador quando a lista do provedor está vencendo.
+   * expSeg: vencimento em SEGUNDOS (é como o painel Xtream manda, exp_date); agoraMs: relógio em ms.
+   * Devolve null (sem aviso) ou { nivel, texto }:
+   *  - vencida: já passou; - urgente: menos de 24 h; - atencao: até 3 dias. Mais longe que isso não incomoda.
+   */
+  function avisoDeVencimento(expSeg, agoraMs) {
+    if (!expSeg) return null;
+    var faltaMs = expSeg * 1000 - agoraMs;
+    var HORA = 3600000, DIA = 24 * HORA;
+    function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
+    if (faltaMs <= 0) return { nivel: 'vencida', texto: 'A lista do provedor venceu em ' + dataHoraBR(new Date(expSeg * 1000)) + '. Atualize com os dados novos do provedor.' };
+    if (faltaMs < HORA) return { nivel: 'urgente', texto: 'A lista do provedor vence em ' + plural(Math.max(1, Math.floor(faltaMs / 60000)), 'minuto', 'minutos') + '.' };
+    if (faltaMs < DIA) return { nivel: 'urgente', texto: 'A lista do provedor vence em ' + plural(Math.floor(faltaMs / HORA), 'hora', 'horas') + '.' };
+    if (faltaMs <= 3 * DIA) return { nivel: 'atencao', texto: 'A lista do provedor vence em ' + plural(Math.floor(faltaMs / DIA), 'dia', 'dias') + '.' };
+    return null;
+  }
+
   var API = {
+    avisoDeVencimento: avisoDeVencimento, // vencimento da lista do provedor (issue #112)
     compararVersoes: compararVersoes, resumoDoUsuario: resumoDoUsuario,
     regimeDeTela: regimeDeTela, fatorDeZoom: fatorDeZoom, itensPorPagina: itensPorPagina,
     classificarErroDeMidia: classificarErroDeMidia, classificarSonda: classificarSonda, ehAltaQualidade: ehAltaQualidade, nomeBase: nomeBase, outrasVersoes: outrasVersoes, canalVizinho: canalVizinho, posicaoParaRetomar: posicaoParaRetomar,

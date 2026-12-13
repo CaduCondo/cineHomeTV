@@ -60,6 +60,10 @@ function App() {
         DEMO && h('span', { className: 'badge-demo' }, 'Demonstração'),
         h(C.ProfileItem, { name: prof.name, color: prof.color, onClick: function () { location.href = 'perfil.html'; } }))),
 
+    CL.avisoDaLista() && h('div', { className: 'msg err', role: 'alert', 'data-testid': 'aviso-vencimento', style: { margin: '0 0 16px', display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' } },
+      h('span', { style: { flex: '1 1 260px' } }, CL.avisoDaLista().texto),
+      h(C.ActionButton, { variant: 'primary', icon: 'refresh', onClick: function () { location.href = 'lista.html?trocar=1'; } }, 'Atualizar lista')),
+
     h('div', { className: 'hub3' },
       h(C.HubTile, { icon: 'live', title: 'TV ao Vivo', subtitle: CL.num(counts.live) + ' canais', onClick: function () { location.href = 'tv.html'; } }),
       h(C.HubTile, { icon: 'film', title: 'Filmes', subtitle: CL.num(counts.movie) + ' títulos', onClick: function () { location.href = 'filmes.html'; } }),
