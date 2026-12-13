@@ -242,6 +242,10 @@ html[data-layout="phone"] .wide-card { height: 120px; }
 .tvc__teclado { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 30; width: min(760px, 96vw); padding: 12px; border-radius: var(--radius-lg); background: var(--surface-200); border: 2px solid var(--line-strong); box-shadow: var(--shadow-poster); }
 .tvc__lista { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 6px; padding: 4px; scrollbar-width: thin; }
 .tvc__cat { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; font-size: 16px; line-height: 20px; flex: none; }
+/* Subcategorias (issue #116): recuadas embaixo da mãe; a mãe mostra a setinha ▸ / ▾ */
+.tvc__cat--sub { padding-left: 28px; font-size: 15px; opacity: .92; }
+.tvc__cat--mae > span:first-child::after { content: ' ▸'; opacity: .6; }
+.tvc__cat--mae.is-aberta > span:first-child::after { content: ' ▾'; }
 .tvc__n { opacity: .75; font-weight: 500; }
 .tvc__canal { flex: none; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 10px; text-align: left; border-radius: var(--radius-md); border: 2px solid var(--line); background: var(--surface-200); color: var(--ink); cursor: pointer; font-family: var(--font-sans); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .tvc__canal:focus-visible { outline: 4px solid var(--focus); outline-offset: 0; }
@@ -320,3 +324,11 @@ html[data-layout="phone"] .player .barra-tv .tvc__icone { min-width: 64px; font-
 html[data-layout="phone"] .filtros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 html[data-layout="phone"] .filtros .cl-select, html[data-layout="phone"] .filtros .cl-select__input { width: 100%; min-width: 0; }
 html[data-layout="phone"] .filtros .cl-select__input { min-height: 44px; }
+
+/* Categorias da lista — ajuste do administrador (issue #116). Linhas empilhadas: nunca rolagem lateral. */
+.cats-adm { display: flex; flex-direction: column; gap: 8px; max-width: 980px; margin-top: 8px; }
+.cats-adm__resumo { margin: 12px 0 4px; }
+.cats-adm__linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 12px; border-radius: 10px; background: var(--surface-200, rgba(255,255,255,.04)); }
+.cats-adm__nome { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 260px; word-break: break-word; }
+.cats-adm__opcoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.cats-adm__op { min-height: 44px; }

@@ -68,7 +68,8 @@
       Promise.all([CL.ready, CL.canaisAoVivo()]).then(function (r) {
         var g = r[1], idGrupo = g.grupoDe[self.q.get('id')] || self.q.get('id');
         self.canal = g.canais.filter(function (c) { return c.id === idGrupo; })[0] || null;
-        self._listaParaTrocar(g.canais);
+        // Canal +/−: o conteúdo adulto só entra na troca quando o canal atual já é adulto (issue #116)
+        self._listaParaTrocar(g.canais.filter(function (c) { return !c.adulto || (self.canal && self.canal.adulto); }));
         if (self.canal && self.canal.variantes) return self._tocarVersao(T.qualidadeInicial(self.canal.variantes, Number(CL.get('bandaKbps', 0))));
         self._carregar();
       }).catch(function (e) { console.error(e); self._carregar(); });

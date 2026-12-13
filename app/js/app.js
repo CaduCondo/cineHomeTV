@@ -124,15 +124,36 @@
   };
 
   /* Grava o catálogo importado. */
+  /**
+   * Contagens e "recentes" da Home, contando como as telas mostram: canais SD/HD/FHD/4K juntos (#101),
+   * sem categoria escondida e sem conteúdo adulto (#116 — adulto nunca aparece misturado na Home).
+   */
+  CL.resumoDoCatalogo = function (data) {
+    var cats = data.cats || {};
+    var vis = function (tipo, itens) { return CL.organizarCategorias(cats[tipo] || [], itens || []).itens.filter(function (x) { return !x.adulto; }); };
+    var live = window.CLTvAoVivo ? window.CLTvAoVivo.agruparCanais(data.live || []).canais : (data.live || []);
+    var movie = vis('movie', data.movie), series = vis('series', data.series);
+    return {
+      counts: { movie: movie.length, series: series.length, live: vis('live', live).length },
+      recent: {
+        movie: movie.slice().sort(byAddedDesc).slice(0, 24),
+        series: series.slice().sort(byAddedDesc).slice(0, 24).map(function (s) { var o = {}; for (var k in s) if (k !== 'eps') o[k] = s[k]; return o; })
+      }
+    };
+  };
+  /** Refaz contagens e recentes da Home com a lista já guardada (depois de um ajuste de categorias). */
+  CL.recontarCatalogo = function () {
+    return Promise.all([CL.loadKind('movie'), CL.loadKind('series'), CL.loadKind('live'), CL.loadCats()]).then(function (r) {
+      var m = CL.meta(); if (!m) return;
+      var x = CL.resumoDoCatalogo({ movie: r[0], series: r[1], live: r[2], cats: r[3] });
+      m.counts = x.counts; m.recent = x.recent; CL.set('meta', m);
+    });
+  };
   CL.saveCatalog = function (data) {
     data.meta.updated = Date.now();
-    // canais: conta como a TV ao Vivo mostra, com as versões SD/HD/FHD/4K juntas (issue #101)
-    var canais = window.CLTvAoVivo ? window.CLTvAoVivo.agruparCanais(data.live).canais.length : data.live.length;
-    data.meta.counts = { movie: data.movie.length, series: data.series.length, live: canais };
-    data.meta.recent = {
-      movie: data.movie.slice().sort(byAddedDesc).slice(0, 24),
-      series: data.series.slice().sort(byAddedDesc).slice(0, 24).map(function (s) { var o = {}; for (var k in s) if (k !== 'eps') o[k] = s[k]; return o; })
-    };
+    var resumo = CL.resumoDoCatalogo(data);
+    data.meta.counts = resumo.counts;
+    data.meta.recent = resumo.recent;
     return CL.idbClear().then(function () {
       return Promise.all([CL.idbSet('movie', data.movie), CL.idbSet('series', data.series), CL.idbSet('live', data.live), CL.idbSet('cats', data.cats)]);
     }).then(function () { CL.set('meta', data.meta); CL.set('detail', {}); });
@@ -422,9 +443,23 @@
   var TV = function () { return window.CLTvAoVivo; };
 
   /** Canais com as versões SD/HD/FHD/4K juntas (issue #101). Calculado uma vez por página. */
+  /**
+   * Categorias limpas para mostrar (js/categorias.js, issue #116), com o ajuste do administrador
+   * guardado neste aparelho. Sem o módulo na página, devolve tudo como veio (nada quebra).
+   */
+  CL.organizarCategorias = function (categorias, itens, rotuloAdulto) {
+    var G = window.CLCategorias;
+    if (!G) return { categorias: categorias || [], itens: itens || [], escondidos: 0 };
+    return G.organizar(categorias, itens, { ajustes: CL.get(G.CHAVE_AJUSTES, {}), rotuloAdulto: rotuloAdulto });
+  };
   var canaisAgrupados = null;
   CL.canaisAoVivo = function () {
-    if (!canaisAgrupados) canaisAgrupados = CL.loadKind('live').then(function (l) { return TV().agruparCanais(l); });
+    if (!canaisAgrupados) canaisAgrupados = Promise.all([CL.loadKind('live'), CL.loadCats()]).then(function (r) {
+      var g = TV().agruparCanais(r[0]), cats = r[1].live || [];
+      // Limpeza das categorias e "Canais Adulto" (issue #116): só na forma de mostrar, a lista guardada não muda
+      var o = CL.organizarCategorias(cats, g.canais, window.CLCategorias && CLCategorias.ROTULO_ADULTO_TV);
+      return { canais: o.itens, grupoDe: g.grupoDe, cats: o.categorias };
+    });
     return canaisAgrupados;
   };
 
