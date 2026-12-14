@@ -547,6 +547,13 @@ Não há botão Próximo episódio
     ${b}=    App.Tem Botao Proximo
     Should Not Be True    ${b}
 
+Aparece no canto o cartão do próximo episódio "${trecho}" com a cena dele
+    ${t}=    App.Cartao Do Proximo
+    Should Contain    ${t}    ${trecho}
+
+Toco em Próximo episódio no cartão
+    App.Clicar No Elemento    \#proximo-agora
+
 Não há contagem do próximo episódio
     ${c}=    App.Tem Contagem
     Should Not Be True    ${c}
@@ -638,3 +645,87 @@ A função "${caminho}" recusa quem não entrou
 
 A assinatura da lista venceu no provedor
     App.Vencer A Lista Do Provedor
+
+# ---------- Player de filmes e séries (21_player_novo.robot, issue #104) ----------
+Toco em Voltar no player
+    App.Tocar No Player    back
+
+Toco em Recarregar no Reportar
+    App.Tocar No Player    reportar
+    App.Escolher Categoria Do Report    Travando ou carregando
+    App.Clicar No Elemento    \#recarregar
+
+Aperto "${botao}" no player
+    ${id}=    Set Variable If    '${botao}'=='Reportar'    reportar    '${botao}'=='Reiniciar'    reiniciar    '${botao}'=='Configurações'    configuracoes    '${botao}'=='Proporção da tela'    proporcao    '${botao}'=='Velocidade'    velocidade    '${botao}'=='Episódios'    episodios    ${botao}
+    App.Tocar No Player    ${id}
+
+Os botões do ${onde} do player são "${lista}"
+    @{ids}=    App.Ids Dos Botoes Do Player    ${onde}
+    ${txt}=    Evaluate    ','.join($ids)
+    Should Be Equal    ${txt}    ${lista}
+
+O vídeo volta para o começo
+    App.Esperar Video Perto Do Comeco
+
+Escolho "${opcao}" no menu
+    App.Escolher No Menu    ${opcao}
+
+A área do vídeo tem a proporção ${largura}:${altura}
+    ${r}=    App.Proporcao Do Video
+    ${esperado}=    Evaluate    ${largura} / ${altura}
+    Should Be True    abs(${r} - ${esperado}) < 0.02    Proporção ${r} diferente de ${esperado}
+
+Abro o mesmo vídeo de novo
+    App.Recarregar A Pagina
+
+O vídeo está na velocidade ${v}
+    ${atual}=    App.Velocidade Do Video
+    Should Be Equal As Numbers    ${atual}    ${v}
+
+O botão "${id}" do player mostra "${texto}"
+    ${t}=    App.Texto Do Botao    ${id}
+    Should Contain    ${t}    ${texto}
+
+O envio do report está sendo observado
+    App.Capturar Envio Do Report
+
+Escolho a categoria "${titulo}" no report
+    App.Escolher Categoria Do Report    ${titulo}
+
+Marco "${texto}" no report
+    App.Marcar Opcao Do Report    ${texto}
+
+Escrevo "${texto}" nos detalhes do report
+    App.Escrever Detalhes Do Report    ${texto}
+
+O report enviado contém "${trecho}"
+    ${d}=    App.Report Enviado
+    Should Be Equal    ${d}[tipo]    problema
+    Should Contain    ${d}[mensagem]    ${trecho}
+
+O report enviado não contém "${trecho}"
+    ${d}=    App.Report Enviado
+    Should Not Contain    ${d}[mensagem]    ${trecho}
+
+As configurações têm as seções "${lista}"
+    @{s}=    App.Secoes Das Configuracoes
+    ${txt}=    Evaluate    ','.join($s)
+    Should Be Equal    ${txt}    ${lista}
+
+A seção "${secao}" tem a opção "${opcao}"
+    @{o}=    App.Opcoes Da Secao    ${secao}
+    Should Contain    ${o}    ${opcao}
+
+Escolho "${opcao}" nas configurações
+    App.Escolher Nas Configuracoes    ${opcao}
+
+A legenda fica com "${trecho}"
+    ${css}=    App.Estilo Da Legenda
+    Should Contain    ${css}    ${trecho}
+
+O vídeo andou para depois de ${n} segundos
+    App.Esperar Video Passar De    ${n}
+
+A prévia da cena aparece em "${tempo}"
+    ${t}=    App.Previa Da Cena
+    Should Be Equal    ${t}    ${tempo}
