@@ -144,6 +144,13 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - **Leitura do Claude (pode mudar):** "Minha lista" apareceu duas vezes no pedido; ficou **uma só**, logo depois de Todos. Continuar assistindo, anos e streamings saíram do menu (home, filtro Ano e filtro Streaming).
 - **Pendente do Cadu:** fonte de fora (TMDB) para País, Top Semanal/Mensal e Nos Cinemas; lista de premiados para Oscar/Emmy.
 
+## 14/dez/2026 — busca no topo, qualidade da imagem e continuar assistindo (issue #119)
+- **Pedido:** busca no topo junto do Ordenar, com teclado flutuante que não mexe no layout e só na TV (se não der para diferenciar, talvez um app de TV); qualidades (FHD/HD/SD) dentro do player do canal, com opção **Qualidade da imagem** em Configurações e troca automática para pior quando travar (filmes e séries também, se der); ao chamar a lista de canais, o canal que está tocando já selecionado **no grupo em que foi clicado** (ex.: Favoritos, não Globo Sul); Filmes/Séries sempre voltam onde estavam; guardar o minuto assistido, voltar dali e barrinha fina embaixo da capa que muda de cor.
+- **Feito:** tudo acima. A TV é reconhecida pelo nome do navegador; para TV não reconhecida há **Configurações › Teclado na tela › Sempre**, então não precisou de app separado.
+- **Limite (dito ao Cadu):** filme/episódio em MP4 tem um arquivo só; a qualidade só troca quando a lista tem o mesmo filme em mais de uma versão (4K, HD...) ou quando o vídeo vem em HLS.
+- **Decisões do Claude (podem mudar):** qualidade é por usuário e o teclado por aparelho; qualidade fixa não desce sozinha; a cor da barrinha vai de vermelho a verde; a TV ao Vivo mantém a busca em cada coluna (desenho de 09/dez).
+- A senha de bloqueio e os menus novos de categorias do mesmo pedido estão na issue #118.
+
 ## 13/dez/2026 — Limpar categorias e Canais Adulto (issue #116)
 - **Pedido:** "aparece muita sujeira, muita categoria em canais e filmes/série, limpe; deixe os pornográficos dentro de uma categoria Canais Adulto e as subcategorias XXX do texto".
 - **Feito:** esconder o que não é conteúdo (Área do cliente etc.), juntar repetidas e as de mesmo começo (GLOBOS › CAPITAIS, SUDESTE), adulto em **Canais Adulto** com subcategorias pelo nome original sem "XXX", fora de Todos/Home/busca. Tela **Categorias da lista** (admin) para ajustar cada uma. A lista do provedor não é alterada.

@@ -196,6 +196,22 @@ Regras em `app/js/regras-player.js` (testadas em `tests/unit/regras-player.test.
 
 **Qualidade da imagem e travamentos (#102):** o servidor local repassa cada pedaço do vídeo **enquanto baixa** (antes esperava o pedaço inteiro) e reaproveita a conexão; o player tenta mais vezes cada pedaço, guarda mais vídeo à frente e **se recupera sozinho** (até 2 vezes seguidas) de erro passageiro de rede ou de vídeo antes de mostrar a mensagem. Canal que nem abre continua avisando logo "fora do ar".
 
+### Busca, qualidade da imagem e continuar assistindo (issue #119) — pronto
+
+Regras puras em `app/js/regras-assistir.js` (testes em `tests/unit/regras-assistir.test.js`, BDD em `22_busca_qualidade_continuar.robot`).
+
+- **Busca no topo:** em Filmes e Séries o campo **Buscar** fica na barra do topo, ao lado do **Ordenar** (a TV ao Vivo continua com a busca em cada coluna, desenho do Cadu de 09/dez).
+- **Teclado na tela só na TV:** aparece quando o app reconhece uma TV (nome do navegador: Samsung/Tizen, LG/webOS, Sony BRAVIA, Android TV/Google TV, Fire TV, Roku, Hisense VIDAA, Philips... ou aparelho sem mouse nem toque). Celular, tablet e computador usam o teclado do próprio aparelho. Ele **flutua** por cima da página (não empurra nada). **Configurações › Teclado na tela** (Automático / Sempre / Nunca, vale para o aparelho) resolve TV que não for reconhecida; por isso não foi preciso um app separado para TV.
+- **Qualidade da imagem:** **Configurações › Qualidade da imagem** (Automática / 4K / Full HD / HD / SD, por usuário). Automática = começa na melhor que a internet aguenta e, se travar 3 vezes em 30 s (ou a versão não abrir), desce sozinha para a próxima mais leve. Qualidade fixa = toca a escolhida; sem ela, a melhor abaixo; se só existe acima, a mais leve; **não desce sozinha**. No player dá para trocar só para o vídeo que está passando (barra do canal › Qualidade; filme › Configurações › Faixas de vídeo).
+  - **TV ao Vivo:** o canal aparece uma vez só e as versões (4K, FHD, HD, SD) ficam dentro do player.
+  - **Filmes:** só dá para trocar quando a lista tem o **mesmo filme em mais de uma versão** (mesmo nome sem a qualidade e mesmo ano, ex.: "Vingadores 4K" e "Vingadores"); a troca continua do mesmo minuto. Filme em MP4 com uma versão só tem um arquivo: não há qualidade para trocar.
+  - **Séries e vídeos HLS:** quando o provedor manda o vídeo em várias qualidades (HLS), a troca automática é a do próprio player (Faixas de vídeo › Automática). Episódio em MP4 tem uma qualidade só.
+- **Voltar para onde estava:**
+  - **Canais:** ao chamar a lista de novo, ela abre no **grupo de onde o canal foi escolhido** (ex.: Favoritos, mesmo o canal estando também em Globo Sul) e com o canal que está tocando em foco. Se o grupo não tem mais o canal, abre na última categoria aberta (se tiver o canal) ou na do canal. ← → trocam de canal dentro desse grupo (inclusive Favoritos e Assistidos recentemente).
+  - **Filmes e Séries:** voltando do detalhe ou do player (seta Voltar ou Voltar do controle), a lista volta com a mesma categoria, busca, ordem, filtros e rolagem e **com o foco no título que foi aberto**. Entrando pelo Início, começa do topo. A série abre na **temporada do último episódio assistido**.
+- **Continuar assistindo:** o player guarda o minuto a cada 5 s, ao pausar e ao sair. Ao abrir de novo, continua de onde parou (menos de 2 s ou os últimos 10 s: começa do zero). O botão do detalhe diz **"Continuar de 12:34"** (série: e o episódio, "· T2 E3"); terminado (95% ou mais), volta a "Assistir".
+  - **Barrinha:** capa de filme e série (listagem, Home, Minha lista/Histórico, Relacionadas) e episódio mostram uma **barrinha fina embaixo** com quanto já foi assistido. A **cor muda** conforme avança: vermelho no começo → amarelo → verde no fim. Série usa o último episódio assistido.
+
 ## 17. Configurações (todos os usuários) — pronto em parte (issue #61)
 
 Perfil → **Configurações** abre cinco botões:
@@ -204,6 +220,7 @@ Perfil → **Configurações** abre cinco botões:
 - **Versão do sistema:** mostra a versão instalada; **Verificar versão**; se houver mais nova, aparece **Atualizar**; caixinha **Atualizar automaticamente** (o app confere de tempos em tempos e atualiza sozinho). A versão fica em `app/version.json`, `package.json` e `app/js/app.js` (um teste confere que são iguais).
 - **Minhas informações:** usuário, tipo, plano atual, telas, **data de ativação** (início do primeiro plano), **data de expiração** (fim do último plano; Grátis = sem vencimento) e próximos planos.
 - **Planos:** a tela de planos (seção 3 e 4).
+- **Qualidade da imagem** e **Teclado na tela** (issue #119): ver "Busca, qualidade da imagem e continuar assistindo".
 
 ## 18. Pagamentos com baixa manual — a fazer (issue #60, bloqueada)
 
