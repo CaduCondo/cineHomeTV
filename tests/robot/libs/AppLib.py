@@ -1020,3 +1020,10 @@ class AppLib:
         src = self.page.evaluate("() => document.querySelector('video').currentSrc || document.querySelector('video').src")
         achou = re.search(r'(\d+\.mp4)', urllib.parse.unquote(src or ''))
         return achou.group(1) if achou else src
+
+    def marcar_assistido(self, nome, pct):
+        """Grava no perfil que o filme `nome` foi assistido até `pct`% (como o player faz a cada 5 s)."""
+        self.page.evaluate("""([nome, pct]) => CL.loadKind('movie').then((l) => {
+            const x = l.find((f) => f.n === nome);
+            CL.saveProgress({ key: 'movie:' + x.id, t: 'movie', id: x.id, title: x.n, p: x.p || '', u: '', pos: pct, dur: 100 });
+        })""", [nome, int(pct)])
