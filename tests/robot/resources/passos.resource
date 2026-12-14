@@ -84,6 +84,9 @@ Que estou num aparelho de ${l}x${a}
 Que estou num celular de ${l}x${a}
     App.Abrir Contexto    ${l}    ${a}    ${True}
 
+Que estou num computador
+    App.Abrir Contexto    1280    720    ${False}    ${False}    ${False}
+
 # ---------- Quando ----------
 Mexo o mouse
     App.Mexer O Mouse
@@ -162,7 +165,7 @@ Escolho a categoria "${categoria}"
     App.Clicar No Elemento    .cl-cat:has-text("${categoria}")
 
 Busco por "${texto}"
-    App.Preencher Campo    0    ${texto}
+    App.Buscar    ${texto}
 
 Abro o primeiro título
     App.Esperar Elementos    .cl-poster
@@ -253,7 +256,7 @@ Percorro todas as telas e nada passa da largura
     App.Clicar No Botao    Salvar
     App.Esperar Pagina    home.html
     App.Conferir Sem Estouro
-    FOR    ${pagina}    IN    /filmes.html    /series.html    /tv.html    /perfil.html    /plano.html    /criar-usuario.html    /contas.html    /lista.html?trocar=1    /favoritos.html    /configuracoes.html    /minhas-informacoes.html    /versao.html    /categorias.html
+    FOR    ${pagina}    IN    /filmes.html    /series.html    /tv.html    /perfil.html    /plano.html    /criar-usuario.html    /contas.html    /lista.html?trocar=1    /favoritos.html    /configuracoes.html    /minhas-informacoes.html    /versao.html    /preferencia.html?o=qualidade    /preferencia.html?o=teclado    /categorias.html
         App.Abrir Pagina    ${pagina}
         App.Esperar Elementos    .page
         App.Conferir Sem Estouro
@@ -729,3 +732,39 @@ O vídeo andou para depois de ${n} segundos
 A prévia da cena aparece em "${tempo}"
     ${t}=    App.Previa Da Cena
     Should Be Equal    ${t}    ${tempo}
+
+# ---------- Busca no topo, qualidade e continuar assistindo (22_busca_qualidade_continuar.robot, issue #119) ----------
+A busca fica na barra do topo, ao lado do Ordenar
+    ${ok}=    App.Busca Esta No Topo
+    Should Be True    ${ok}    O campo Buscar não está na barra do topo junto do Ordenar
+
+Guardo a posição do menu de categorias
+    ${p}=    App.Posicao Do Menu De Categorias
+    Set Test Variable    ${POSICAO_MENU}    ${p}
+
+O teclado aparece flutuando por cima da tela
+    ${ok}=    App.Teclado Esta Flutuando
+    Should Be True    ${ok}    O teclado na tela não está flutuando (position: fixed)
+
+O menu de categorias continua no mesmo lugar
+    ${p}=    App.Posicao Do Menu De Categorias
+    Should Be Equal    ${p}    ${POSICAO_MENU}    O teclado empurrou o menu de categorias
+
+Escolho "${opcao}" em Configurações › ${tela}
+    ${t}=    App.Escolher Preferencia    ${tela}    ${opcao}
+    Should Start With    ${t}    ${opcao}
+
+Abro o título "${nome}"
+    App.Abrir Titulo    ${nome}
+
+A capa de "${nome}" tem a barrinha de quanto foi assistido
+    ${p}=    App.Progresso Da Capa    ${nome}
+    Should Be True    ${p} > 0    A capa de "${nome}" não mostra a barrinha de progresso
+
+O título em foco é "${nome}"
+    ${t}=    App.Titulo Em Foco
+    Should Be Equal    ${t}    ${nome}
+
+O player está tocando o arquivo "${arquivo}"
+    ${a}=    App.Versao Que Esta Tocando
+    Should Be Equal    ${a}    ${arquivo}

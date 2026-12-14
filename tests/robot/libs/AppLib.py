@@ -6,6 +6,7 @@ import unicodedata
 import subprocess
 import sys
 import time
+import urllib.parse
 import urllib.request
 
 from playwright.sync_api import sync_playwright
@@ -128,7 +129,7 @@ class AppLib:
                 p.kill()
         self._procs = []
 
-    def abrir_contexto(self, largura=1280, altura=720, celular=False, login_de_verdade=False):
+    def abrir_contexto(self, largura=1280, altura=720, celular=False, login_de_verdade=False, tv=None):
         """Navegador limpo (sem login, sem lista), como um aparelho novo. `celular` liga toque e tela de celular.
         Por padrão usa o login de TESTE (contas de exemplo no navegador). `login_de_verdade` usa o login do Firebase
         (aí o cenário precisa do Firebase falso: `usar_firebase_falso`)."""
@@ -151,6 +152,14 @@ class AppLib:
                 self._ctx.close()
             self._ctx = self._browser.new_context(viewport=tamanho, **extra)
             self.page = self._ctx.new_page()
+        # Aparelho que não é celular = TV (controle remoto), como sempre foi nos testes. Desde a issue #119 o teclado
+        # na tela depende de o app reconhecer uma TV (e não do tamanho da tela): o Chromium dos testes se apresenta
+        # como computador, então marcamos "Teclado na tela: Sempre", que é o que o Cadu escolheria numa TV não reconhecida.
+        # tv=False = computador de verdade (detecção automática).
+        if tv is None:
+            tv = not celular
+        if tv:
+            self._ctx.add_init_script("try { localStorage.setItem('cl.aparelho.teclado', JSON.stringify('sempre')); } catch (e) {}")
         if not login_de_verdade:
             # roda antes de cada página: liga o modo de teste (só vale em localhost; ver js/firebase-config.js)
             self._ctx.add_init_script("try { localStorage.setItem('cl.modoLogin', 'teste'); } catch (e) {}")
@@ -265,6 +274,15 @@ class AppLib:
 
     def preencher_campo(self, indice, valor):
         self.page.locator('.cl-field__input').nth(int(indice)).fill(valor)
+
+    def buscar(self, texto):
+        """Escreve na busca de Filmes/Séries. Na TV o teclado na tela abre por cima da página (flutuante, issue #119):
+        fecha pelo "‹ Voltar" dele, como a pessoa faria com o controle antes de ir para os títulos."""
+        self.preencher_campo(0, texto)
+        voltar = self.page.locator('.teclado-flutuante .cl-kb__key[aria-label="Voltar"]')
+        if voltar.count():
+            voltar.click()
+        self.page.wait_for_timeout(200)
 
     def clicar_no_botao_exato(self, texto):
         self.page.get_by_role('button', name=texto, exact=True).first.click()
@@ -940,3 +958,65 @@ class AppLib:
     def erros_de_script(self):
         self.evidencias.provar(f'Prova: {len(self._erros)} erro(s) de script na página')
         return list(self._erros)
+
+    # ---------- busca no topo, qualidade e continuar assistindo (issue #119) ----------
+    def busca_esta_no_topo(self):
+        """True se o campo Buscar está na barra do topo, na mesma linha do Ordenar."""
+        caixa = self.page.locator('.topbar .topbar__busca')
+        caixa.wait_for()
+        self.evidencias.marcar(self.page.locator('.topbar__tools'))
+        return self.page.evaluate("""() => {
+            const b = document.querySelector('.topbar__busca').getBoundingClientRect();
+            const o = [...document.querySelectorAll('.topbar .cl-select')].pop().getBoundingClientRect();
+            return Math.abs((b.top + b.height / 2) - (o.top + o.height / 2)) < 40;
+        }""")
+
+    def posicao_do_menu_de_categorias(self):
+        """(x, y) do menu de categorias, para conferir que o teclado flutuante não empurrou nada."""
+        r = self.page.locator('.cl-cat').first.bounding_box()
+        return [round(r['x']), round(r['y'])]
+
+    def teclado_esta_flutuando(self):
+        """True se o teclado na tela está por cima da página (position: fixed)."""
+        alvo = self.page.locator('.teclado-flutuante')
+        alvo.wait_for()
+        self.evidencias.marcar(alvo)
+        return alvo.evaluate("(el) => getComputedStyle(el).position") == 'fixed'
+
+    def escolher_preferencia(self, tela, opcao):
+        """Configurações › Qualidade da imagem / Teclado na tela: toca na opção pelo texto."""
+        self.page.goto(self.app + '/configuracoes.html')
+        self.page.locator('.cl-hub', has_text=tela).first.click()
+        self.page.wait_for_selector('.opcoes__item')
+        self.page.locator('.opcoes__item', has=self.page.locator('span', has_text=re.compile('^' + re.escape(opcao)))).first.click()
+        alvo = self.page.locator('.opcoes__item.is-on')
+        self.evidencias.marcar(alvo)
+        return (alvo.inner_text() or '').strip()
+
+    def abrir_titulo(self, nome):
+        """Abre na listagem o título com exatamente esse nome."""
+        self.page.locator('.grid5 .cl-poster', has=self.page.locator('.cl-poster__title', has_text=re.compile('^' + re.escape(nome) + '$'))).first.click()
+
+    def progresso_da_capa(self, nome):
+        """% da barrinha embaixo da capa do título (0 = sem barrinha)."""
+        capa = self.page.locator('.cl-poster', has=self.page.locator('.cl-poster__title', has_text=re.compile('^' + re.escape(nome) + '$'))).first
+        capa.wait_for()
+        barra = capa.locator('.cl-progress')
+        if barra.count() == 0:
+            return 0
+        self.evidencias.marcar(barra)
+        return int(barra.get_attribute('aria-valuenow'))
+
+    def titulo_em_foco(self):
+        """Nome do título (capa) que está com o foco do controle remoto."""
+        self.page.wait_for_function("() => document.activeElement && document.activeElement.classList.contains('cl-poster')", timeout=10000)
+        self.evidencias.marcar(self.page.locator('.cl-poster:focus'))
+        return self.page.evaluate("() => document.activeElement.querySelector('.cl-poster__title').textContent.trim()")
+
+    def versao_que_esta_tocando(self):
+        """Arquivo que o player está tocando (ex.: 1003.mp4), depois de o vídeo andar."""
+        self.page.wait_for_function("() => { const v = document.querySelector('video'); return v && v.currentTime > 0.5; }", timeout=20000)
+        self.evidencias.marcar(self.page.locator('video'))
+        src = self.page.evaluate("() => document.querySelector('video').currentSrc || document.querySelector('video').src")
+        achou = re.search(r'(\d+\.mp4)', urllib.parse.unquote(src or ''))
+        return achou.group(1) if achou else src
