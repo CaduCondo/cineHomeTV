@@ -292,7 +292,15 @@
         semAnos: true, aoVivo: true
       };
     }, [dados, favs]);
-    var menu = React.useMemo(function () { return ctx ? L.montarMenu(ctx) : []; }, [ctx]);
+    // Menu em árvore do Cadu (#118): Todos › ⚡/⚽, 24 Horas › ⏰, Plataforma de streaming, Outros Países › ▶, Adultos › ⛔
+    var menuTodo = React.useMemo(function () { return ctx ? L.montarMenuAoVivo(ctx) : []; }, [ctx]);
+    // Senha de Bloqueio (#118): categoria bloqueada mostra a senha no lugar dos canais
+    var lb = React.useState(CL.bloqueio.liberado('live')), liberado = lb[0], setLiberado = lb[1];
+    var pe = React.useState({ erro: '', n: 0 }), pinErro = pe[0], setPinErro = pe[1];
+    var bloqueados = React.useMemo(function () { return window.CLBloqueio.idsBloqueados(CL.bloqueio.estado(), 'live', menuTodo); }, [menuTodo]);
+    var menu = React.useMemo(function () {
+      return menuTodo.map(function (m) { return bloqueados.indexOf(m.id) >= 0 && !liberado ? Object.assign({}, m, { bloqueada: true }) : m; });
+    }, [menuTodo, bloqueados, liberado]);
 
     // categoria inicial: a guardada; no player, só se o canal atual estiver nela (senão a do canal)
     var catEf = cat;
@@ -303,15 +311,29 @@
       if (!menu.some(function (m) { return m.id === catEf; })) catEf = 'all';
     }
     var ordemEf = catEf === 'cont' ? 'historico' : ordem;
+    var pedeSenha = bloqueados.indexOf(catEf) >= 0 && !liberado;
     var canais = React.useMemo(function () {
-      if (!ctx) return [];
-      return T.filtrarColuna(L.ordenar(L.itensDoMenu(catEf, ctx), ordemEf), buscaCanal, 'n');
-    }, [ctx, catEf, ordemEf, buscaCanal]);
-    // Subcategorias (issue #116): aparecem embaixo da mãe só quando ela (ou uma filha) está escolhida;
+      if (!ctx || pedeSenha) return [];
+      var itens = L.itensDoMenu(catEf, ctx);
+      // canal de categoria bloqueada não aparece em Favoritos/Assistidos enquanto não digitar a senha
+      if (!liberado && bloqueados.length && bloqueados.indexOf(catEf) < 0) {
+        var fora = {};
+        bloqueados.forEach(function (id) { L.itensDoMenu(id, ctx).forEach(function (c) { fora[c.id] = true; }); });
+        itens = itens.filter(function (c) { return !fora[c.id]; });
+      }
+      return T.filtrarColuna(L.ordenar(itens, ordemEf), buscaCanal, 'n');
+    }, [ctx, catEf, ordemEf, buscaCanal, pedeSenha, liberado, bloqueados]);
+    // Árvore (#116/#118): filhas aparecem embaixo da mãe só quando ela (ou uma filha) está escolhida;
     // na busca de categoria aparecem todas as que batem com o texto.
-    var ativoMenu = menu.filter(function (m) { return m.id === catEf; })[0];
-    var maeAberta = ativoMenu ? (ativoMenu.pai || (ativoMenu.temFilhas ? ativoMenu.id : '')) : '';
-    var cats = T.filtrarColuna(menu, buscaCat, 'rotulo').filter(function (m) { return !m.pai || buscaCat || m.pai === maeAberta; });
+    var visiveis = L.visiveisNoMenu(menu, catEf, buscaCat.trim());
+    var cats = T.filtrarColuna(visiveis, buscaCat, 'rotulo');
+    function aberta(m) { return visiveis.some(function (f) { return f.pai === m.id; }); }
+    function conferirSenha(pin) {
+      var erro = CL.bloqueio.tentar(pin);
+      if (erro) return setPinErro({ erro: erro, n: pinErro.n + 1 });
+      CL.bloqueio.liberar('live'); setLiberado(true); setPinErro({ erro: '', n: 0 });
+      setTimeout(function () { var el = raiz.current && raiz.current.querySelector('.tvc__canal'); if (el) el.focus(); }, 0);
+    }
     var favIds = ctx ? ctx.favoritos : [];
 
     // primeiro desenho: foco no canal que estava (ou no primeiro) — o controle remoto já sai usando
@@ -372,17 +394,23 @@
         h('div', { className: 'tvc__lista' }, cats.length === 0
           ? h('div', { className: 'msg' }, 'Nenhuma categoria com esse nome.')
           : cats.map(function (m) {
-            var cls = 'tvc__cat cl-cat' + (m.id === catEf ? ' is-active' : '') + (m.pai ? ' tvc__cat--sub' : '') + (m.temFilhas ? ' tvc__cat--mae' : '') + (m.temFilhas && m.id === maeAberta ? ' is-aberta' : '');
-            return h('button', { key: m.id, type: 'button', className: cls, 'data-id': m.id, 'aria-current': m.id === catEf ? 'true' : undefined, 'aria-expanded': m.temFilhas ? String(m.id === maeAberta) : undefined, onClick: function () { escolherCat(m.id); } },
-              h('span', null, m.rotulo), h('span', { className: 'tvc__n' }, CL.num(m.n)));
+            var cls = 'tvc__cat cl-cat' + (m.id === catEf ? ' is-active' : '') + (m.pai ? ' tvc__cat--sub tvc__cat--n' + (m.nivel || 1) : '') + (m.temFilhas ? ' tvc__cat--mae' : '') + (m.temFilhas && aberta(m) ? ' is-aberta' : '');
+            return h('button', { key: m.id, type: 'button', className: cls, 'data-id': m.id, 'aria-current': m.id === catEf ? 'true' : undefined, 'aria-expanded': m.temFilhas ? String(aberta(m)) : undefined, onClick: function () { escolherCat(m.id); } },
+              h('span', null, m.bloqueada ? h(C.Icon, { name: 'lock', size: 14, className: 'cl-cat__lock' }) : null, m.rotulo), h('span', { className: 'tvc__n' }, m.semFonte ? '–' : CL.num(m.n)));
           }))));
 
     var colCanais = h('section', { className: 'tvc__col tvc__canais', 'aria-label': 'Canais' },
-      h('div', { className: 'tvc__titulo sec-label' }, (ativo ? ativo.rotulo : 'Todos') + ' · ' + CL.num(canais.length) + ' canais'),
-      h(CampoBusca, { rotulo: 'Buscar canal', dica: 'Nome do canal nesta categoria…', valor: buscaCanal, aoMudar: function (v) { setBuscaCanal(v); setLimite(LOTE); } }),
-      h('div', { className: 'tvc__lista', onScroll: function (e) { var el = e.currentTarget; if (el.scrollTop + el.clientHeight > el.scrollHeight - 400 && limite < canais.length) setLimite(limite + LOTE); } },
+      h('div', { className: 'tvc__titulo sec-label' }, (ativo ? ativo.rotulo : 'Todos') + (pedeSenha ? '' : ' · ' + CL.num(canais.length) + ' canais')),
+      pedeSenha ? h(C.PinPrompt, {
+        titulo: 'Categoria bloqueada', texto: 'Digite a senha de bloqueio para ver "' + (ativo ? ativo.rotulo : '') + '".',
+        erro: pinErro.erro, tentativa: pinErro.n, bloqueadoAte: CL.bloqueio.esperaAte(), aoConfirmar: conferirSenha,
+        aoCancelar: function () { escolherCat('all'); setPinErro({ erro: '', n: 0 }); }, rotuloCancelar: 'Voltar para Todos'
+      }) : null,
+      !pedeSenha && h(CampoBusca, { rotulo: 'Buscar canal', dica: 'Nome do canal nesta categoria…', valor: buscaCanal, aoMudar: function (v) { setBuscaCanal(v); setLimite(LOTE); } }),
+      !pedeSenha && h('div', { className: 'tvc__lista', onScroll: function (e) { var el = e.currentTarget; if (el.scrollTop + el.clientHeight > el.scrollHeight - 400 && limite < canais.length) setLimite(limite + LOTE); } },
         canais.length === 0
-          ? h('div', { className: 'msg' }, catEf === 'fav' && !buscaCanal ? 'Nenhum favorito ainda. Segure OK (ou o dedo) num canal para favoritar.' : catEf === 'cont' && !buscaCanal ? 'Você ainda não assistiu nenhum canal.' : 'Nenhum canal com esse nome nesta categoria.')
+          ? h('div', { className: 'msg' }, catEf === 'fav' && !buscaCanal ? 'Nenhum favorito ainda. Segure OK (ou o dedo) num canal para favoritar.' : catEf === 'cont' && !buscaCanal ? 'Você ainda não assistiu nenhum canal.'
+            : ativo && ativo.semFonte && !buscaCanal ? 'A lista do provedor não informa "' + ativo.rotulo + '". Esta categoria vai funcionar quando ligarmos uma fonte de fora.' : 'Nenhum canal com esse nome nesta categoria.')
           : mostrados.map(function (c) {
             return h(LinhaCanal, {
               key: c.id, canal: c, fav: favIds.indexOf(c.id) >= 0,

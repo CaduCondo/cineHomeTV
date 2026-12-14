@@ -91,3 +91,13 @@ test('Senha certa libera por 30 minutos', () => {
   assert.equal(B.liberacaoValida(1000, 1000 + 31 * 60000), false);
   assert.equal(B.liberacaoValida(0, 5), false);
 });
+
+test('Configurações oferece só categorias (não "Todos", Favoritos, Minha lista) e mostra o que a mãe já bloqueia', () => {
+  const menu = [{ id: 'cont', rotulo: 'Assistidos recentemente' }, { id: 'fav', rotulo: 'Favoritos' }, { id: 'alta', rotulo: 'Conteúdos em Alta', semFonte: true },
+    { id: 'all', rotulo: 'Todos' }, { id: 'c:1', rotulo: '⚡ Band', pai: 'all', nivel: 1 },
+    { id: 'c:adulto', rotulo: 'Adultos', adulto: true }, { id: 'c:9', rotulo: '⛔ LGBTQ+', pai: 'c:adulto', adulto: true, nivel: 1 }];
+  const o = B.opcoesDeBloqueio(B.estadoPadrao(), 'live', menu);
+  assert.deepEqual(o.map((x) => x.rotulo), ['⚡ Band', 'Adultos', '⛔ LGBTQ+']);
+  assert.deepEqual(o.map((x) => x.bloqueada), [false, true, true]);
+  assert.deepEqual(o.map((x) => x.herdada), [false, false, true]);
+});

@@ -15,8 +15,9 @@ Cenário: Filmes lista os pôsteres e a categoria muda a lista
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Filmes"
     Então vejo o texto "Todos · 300 títulos"
-    Quando escolho a categoria "Drama"
-    Então vejo o texto "Drama ·"
+    Quando escolho a categoria "Gênero"
+    E escolho a categoria "Drama/Romance"
+    Então vejo o texto "Drama/Romance ·"
     E a página não tem erros de script
 
 Cenário: A busca encontra o título pelo nome
@@ -34,9 +35,9 @@ Cenário: Add lista vira Tirar lista e o filme aparece na Minha lista de Filmes
     E toco em "Add lista"
     Então vejo o texto "Tirar lista"
     Quando abro a página "/filmes.html"
-    E escolho a categoria "Minha lista"
+    E escolho a categoria "Minha Lista de Filmes"
     Então vejo o texto "Título Único"
-    E vejo o texto "Minha lista (1)"
+    E vejo o texto "Minha Lista de Filmes (1)"
 
 Cenário: Tirar lista tira o filme da Minha lista
     Dado que entrei com a lista de teste e o perfil "CaDu"
@@ -47,7 +48,7 @@ Cenário: Tirar lista tira o filme da Minha lista
     E toco em "Tirar lista"
     Então vejo o texto "Add lista"
     Quando abro a página "/filmes.html"
-    E escolho a categoria "Minha lista"
+    E escolho a categoria "Minha Lista de Filmes"
     Então vejo o texto "Sua lista está vazia"
 
 Cenário: O filme da Minha lista não aparece na Minha lista de Séries
@@ -57,7 +58,7 @@ Cenário: O filme da Minha lista não aparece na Minha lista de Séries
     E abro o primeiro título
     E toco em "Add lista"
     Quando abro a página "/series.html"
-    Então vejo o texto "Minha lista (0)"
+    Então vejo o texto "Minha Lista de Séries (0)"
 
 Cenário: A série mostra temporadas e episódios
     [Tags]    smoke
@@ -72,4 +73,4 @@ Cenário: A série mostra temporadas e episódios
 Cenário: TV ao Vivo lista os canais
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "TV ao Vivo"
-    Então vejo o texto "Todos · 23 canais"
+    Então vejo o texto "Todos · 26 canais"

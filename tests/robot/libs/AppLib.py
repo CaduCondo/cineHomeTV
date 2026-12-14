@@ -413,27 +413,32 @@ class AppLib:
         return [t.strip() for t in self.page.locator('.cl-cat').all_inner_texts()]
 
     def conferir_ordem_do_menu(self, tipo='Filmes'):
-        """Menu de Filmes/Séries (issue #110): fixos na ordem do Cadu e depois os gêneros A–Z, sem
-        streamings (viraram o filtro Streaming). Todo botão tem (N)."""
+        """Menu de Filmes/Séries em árvore (issue #118): Continuar assistindo, Minha Lista de Filmes/Séries,
+        Adicionados recentemente, Todos e Gênero (fechado); sem streaming no menu (é filtro). Todo botão tem (N)."""
         r = self.rotulos_do_menu()
-        if tipo == 'Séries':
-            fixos = ['Todos', 'Minha lista', 'Últimos Incluídos', 'Top Semanal', 'Top Mensal', 'Emmy Awards']
-        else:
-            fixos = ['Todos', 'Minha lista', 'Últimos Incluídos', 'Top Semanal', 'Top Mensal', 'Nos Cinemas', 'Oscar 2026']
+        lista = 'Minha Lista de Séries' if tipo == 'Séries' else 'Minha Lista de Filmes'
+        fixos = ['Continuar assistindo', lista, 'Adicionados recentemente', 'Todos', 'Gênero']
         if not all(re.search(r'\(\d[\d.]*\)$', x) for x in r):
             raise AssertionError(f'Todo botão deve ter a contagem (N): {r}')
         nomes = [re.sub(r'\s*\(\d[\d.]*\)$', '', x) for x in r]
         if nomes[:len(fixos)] != fixos:
             raise AssertionError(f'Fixos fora da ordem pedida: esperava {fixos} e achei {nomes[:len(fixos)]}')
-        generos = nomes[len(fixos):]
-        if not generos:
-            raise AssertionError('Depois dos fixos deveriam vir os gêneros')
-        if generos != sorted(generos, key=self._norm):
-            raise AssertionError(f'Gêneros fora de ordem alfabética: {generos}')
-        if any(re.search(r'netflix|disney|apple tv|amc|hbo|prime|globoplay|paramount', n, re.I) for n in generos):
-            raise AssertionError(f'Streaming não fica no menu (é filtro): {generos}')
+        if any(re.search(r'netflix|disney|apple tv|amc|hbo|prime|globoplay|paramount|top semanal|oscar', n, re.I) for n in nomes):
+            raise AssertionError(f'Streaming/Top/Oscar não ficam no menu: {nomes}')
         self.evidencias.marcar(self.page.locator('.cl-cat').first)
-        self.evidencias.provar('Prova: menu = ' + ' · '.join(r[:len(fixos) + 3]) + ' ...')
+        self.evidencias.provar('Prova: menu = ' + ' · '.join(r[:len(fixos) + 1]))
+
+    def conferir_generos_do_menu(self):
+        """Gênero aberto (issue #118): a lista fixa do Cadu, na ordem dele, recuada embaixo de Gênero."""
+        esperado = ['Ação', 'Animação | Infantil', 'Aventura', 'Clássicos', 'Comédia', 'Documentários', 'Drama/Romance',
+                    'Fantasia', 'Faroeste', 'Ficção', 'Guerra', 'Nacional', 'Terror/Suspense', 'Religiosos']
+        loc = self.page.locator('.cl-cat--n1')
+        loc.first.wait_for()
+        nomes = [re.sub(r'\s*\(\d[\d.]*\)$', '', t.strip()) for t in loc.all_inner_texts()]
+        if nomes[:len(esperado)] != esperado:
+            raise AssertionError(f'Gêneros fora da lista do Cadu: {nomes}')
+        self.evidencias.marcar(loc.first)
+        self.evidencias.provar('Prova: Gênero › ' + ' · '.join(nomes[:6]) + ' ...')
 
     def filtros_visiveis(self):
         """Rótulos dos combos de filtro que aparecem em "Todos"."""
@@ -515,6 +520,53 @@ class AppLib:
         if voltar.count():
             voltar.click()
         self.page.wait_for_timeout(200)
+
+    # ---------- Senha de Bloqueio (issue #118) ----------
+    def tela_de_senha_aparece(self):
+        """A tela de senha (cadeado + teclado numérico) está à vista e nenhum título/canal aparece junto."""
+        pin = self.page.locator('.cl-pin')
+        pin.wait_for(timeout=10000)
+        if self.page.locator('.cl-poster, .tvc__canal').count() > 0:
+            raise AssertionError('Com a senha pedida, nenhum título ou canal pode aparecer')
+        self.evidencias.marcar(pin)
+        self.evidencias.provar('Prova: tela de senha aberta e 0 títulos/canais à vista')
+
+    def tela_de_senha_nao_aparece(self):
+        self.page.wait_for_timeout(300)
+        if self.page.locator('.cl-pin').count() > 0:
+            raise AssertionError('A tela de senha não deveria aparecer aqui')
+        self.evidencias.provar('Prova: nenhuma tela de senha')
+
+    def digitar_senha_de_bloqueio(self, senha):
+        """Digita a senha no teclado numérico da tela (como no controle remoto) e toca OK."""
+        pin = self.page.locator('.cl-pin').first
+        pin.wait_for(timeout=10000)
+        for d in str(senha):
+            pin.locator('.cl-key', has_text=re.compile('^' + d + '$')).first.click()
+        pin.locator('.cl-key[aria-label="OK"]').click()
+        self.page.wait_for_timeout(250)
+
+    def mensagem_da_senha(self):
+        alvo = self.page.locator('.cl-pin__erro').first
+        alvo.wait_for(timeout=5000)
+        self.evidencias.marcar(alvo)
+        return alvo.inner_text().strip()
+
+    def alternar_bloqueio(self, tipo, nome):
+        """Configurações › Senha de Bloqueio: toca a ficha da categoria `nome` na seção `tipo` (TV ao Vivo, Filmes, Séries)."""
+        sec = self.page.locator('.bloq__card', has=self.page.locator('h2', has_text=re.compile('^' + re.escape(tipo) + '$')))
+        ficha = sec.locator('.bloq__ficha', has_text=re.compile('^' + re.escape(nome) + '$')).first
+        ficha.wait_for(timeout=15000)
+        ficha.click()
+        self.page.wait_for_timeout(200)
+        self.evidencias.marcar(ficha)
+
+    def categoria_bloqueada_em_configuracoes(self, tipo, nome):
+        sec = self.page.locator('.bloq__card', has=self.page.locator('h2', has_text=re.compile('^' + re.escape(tipo) + '$')))
+        ficha = sec.locator('.bloq__ficha', has_text=re.compile('^' + re.escape(nome) + '$')).first
+        ficha.wait_for(timeout=15000)
+        self.evidencias.marcar(ficha)
+        return ficha.get_attribute('aria-pressed') == 'true'
 
     def nomes_das_categorias(self):
         self.page.wait_for_selector('.tvc__cat')

@@ -36,12 +36,12 @@ Cenário: Canal fora do ar avisa dentro da prévia
     E paro o foco no canal "Canal Fora do Ar"
     Então a prévia avisa "fora do ar"
 
-Cenário: Canais vistos recentemente mostra os 3 últimos, do mais recente para o mais antigo
+Cenário: Assistidos recentemente mostra os 3 últimos, do mais recente para o mais antigo
     Dado que entrei com a lista de teste e o perfil "CaDu"
     E assisti aos canais "Canal 1 HD", "Canal 3 HD" e "Canal 4 HD"
     Quando abro a TV ao Vivo
-    E escolho a categoria "Canais vistos recentemente"
-    Então vejo o texto "Canais vistos recentemente · 3 canais"
+    E escolho a categoria "Assistidos recentemente"
+    Então vejo o texto "Assistidos recentemente · 3 canais"
     E os canais aparecem nesta ordem: "Canal 4 HD", "Canal 3 HD" e "Canal 1 HD"
 
 Cenário: No celular a prévia se encaixa sem barra de rolagem lateral

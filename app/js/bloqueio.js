@@ -122,6 +122,24 @@
     return (menu || []).filter(function (m) { return estaBloqueada(estado, tipo, cadeiaDoMenu(menu, m.id)); }).map(function (m) { return m.id; });
   }
 
+  // Botões do menu que não são categoria (listas da pessoa, "Todos", "Gênero"): não dá para bloquear,
+  // senão a pessoa trancaria a tela inteira sem querer.
+  var NAO_BLOQUEAVEIS = ['cont', 'fav', 'lista', 'new', 'all', 'gen', 'alta', 'eventos', 'indica'];
+
+  /**
+   * Categorias que a tela de Configurações oferece para bloquear, na ordem do menu, com o nível
+   * (para mostrar a árvore) e se está bloqueada agora (por ela mesma ou pela mãe).
+   * Devolve [{ id, rotulo, nivel, chave, bloqueada, herdada }] — herdada = bloqueada só porque a mãe está.
+   */
+  function opcoesDeBloqueio(estado, tipo, menu) {
+    var lista = normalizar(estado).bloqueadas[tipo] || [];
+    return (menu || []).filter(function (m) { return NAO_BLOQUEAVEIS.indexOf(m.id) < 0 && !m.semFonte; }).map(function (m) {
+      var cadeia = cadeiaDoMenu(menu, m.id), chave = cadeia[0];
+      var propria = lista.indexOf(chave) >= 0, pelaMae = cadeia.slice(1).some(function (k) { return lista.indexOf(k) >= 0; });
+      return { id: m.id, rotulo: m.rotulo, nivel: m.nivel || 0, chave: chave, bloqueada: propria || pelaMae, herdada: pelaMae && !propria };
+    });
+  }
+
   /* ---------- tentativas ---------- */
 
   /** Quanto falta (ms) para aceitar outra tentativa; 0 = pode tentar. t = { erros, desde } */
@@ -143,7 +161,7 @@
     SENHA_PADRAO: SENHA_PADRAO, CHAVE_ADULTO: CHAVE_ADULTO, MAX_ERROS: MAX_ERROS, ESPERA_MS: ESPERA_MS, LIBERADO_MS: LIBERADO_MS, TIPOS: TIPOS,
     senhaValida: senhaValida, hashSenha: hashSenha, estadoPadrao: estadoPadrao, normalizar: normalizar, conferir: conferir,
     trocarSenha: trocarSenha, ehPadrao: ehPadrao, chaveDoMenu: chaveDoMenu, estaBloqueada: estaBloqueada, alternar: alternar,
-    cadeiaDoMenu: cadeiaDoMenu, idsBloqueados: idsBloqueados, esperaRestante: esperaRestante, registrarErro: registrarErro,
+    cadeiaDoMenu: cadeiaDoMenu, opcoesDeBloqueio: opcoesDeBloqueio, NAO_BLOQUEAVEIS: NAO_BLOQUEAVEIS, idsBloqueados: idsBloqueados, esperaRestante: esperaRestante, registrarErro: registrarErro,
     liberacaoValida: liberacaoValida
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLBloqueio = API;
