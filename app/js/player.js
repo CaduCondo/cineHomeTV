@@ -32,7 +32,12 @@
       this.url = this.q.get('u'); this.titulo = this.q.get('title') || '';
       this.tipo = this.q.get('t') || 'movie'; this.key = this.q.get('key');
       this.ultimoSalvo = 0; this.lista = [];
-      this.canal = null; this.versao = null; this.auto = true; this.travadas = []; this.carregouEm = 0; // ao vivo (#101/#102)
+      this.canal = null; this.versao = null; this.travadas = []; this.carregouEm = 0; // ao vivo (#101/#102)
+      // Configurações › Qualidade da imagem (#119): só a Automática desce sozinha quando trava
+      this.auto = window.CLAssistir.desceSozinha(CL.qualidadePreferida());
+      // Filme com outras versões na lista (4K, HD...): vem do detalhe em `vs` (issue #119)
+      this.versoesFilme = [];
+      try { this.versoesFilme = this.tipo === 'movie' && this.q.get('vs') ? JSON.parse(this.q.get('vs')) : []; } catch (e) { console.warn('Versões do filme ilegíveis', e); }
       var self = this;
       this.fonte = new FonteDeVideo(this.v, function (info) { self._erro(info); });
     }
@@ -59,6 +64,7 @@
       if (!this.url) return this._mostrar('Este título é só demonstração e não tem vídeo. Os da categoria "Cinema livre" e os canais de teste tocam de verdade.', false);
       this._avisarListaVencida();
       if (this.tipo === 'live') return this._iniciarAoVivo();
+      if (this.versoesFilme.length > 1) return CL.ready.then(function () { self._tocarVersao(self._versaoInicial(self.versoesFilme)); });
       CL.ready.then(function () { self._carregar(); });
     }
 
@@ -87,7 +93,7 @@
         // Canal +/−: o conteúdo adulto só entra na troca quando o canal atual já é adulto (issue #116)
         self._listaParaTrocar(g.canais.filter(function (c) { return !c.adulto || (self.canal && self.canal.adulto); }));
         self._carregarProgramas();
-        if (self.canal && self.canal.variantes) return self._tocarVersao(T.qualidadeInicial(self.canal.variantes, Number(CL.get('bandaKbps', 0))));
+        if (self.canal && self.canal.variantes) return self._tocarVersao(self._versaoInicial(self.canal.variantes));
         self._carregar();
       }).catch(function (e) { console.error(e); self._carregar(); });
     }
@@ -95,7 +101,7 @@
     /** Toca uma versão (qualidade) do canal. Mesmo canal: não mexe no histórico. */
     _tocarVersao(v) {
       this.versao = v;
-      var u = CL.streamUrl('live', v);
+      var u = this.tipo === 'live' ? CL.streamUrl('live', v) : CL.streamUrl('movie', { id: v.id, e: v.e });
       if (u) this.url = u;
       this.travadas = [];
       this._carregar();
@@ -106,15 +112,26 @@
     _listaParaTrocar(canais) {
       var c = this.canal;
       if (!c) { this.lista = []; return; }
-      var cat = String(CL.get('cat.live', '')), id = cat.indexOf('c:') === 0 && (c.cs || [c.c]).indexOf(cat.slice(2)) >= 0 ? cat.slice(2) : c.c;
+      // grupo de onde o canal foi escolhido (issue #119); sem ele, a última categoria aberta
+      var o = CL.origemDoCanal(), cat = String(o && o.canal === c.id && o.cat ? o.cat : CL.get('cat.live', ''));
+      if (cat === 'fav' || cat === 'cont') { // Favoritos / Assistidos recentemente: ← → andam dentro deles
+        var ids = cat === 'fav' ? CL.favs().map(function (k) { return k.indexOf('live:') === 0 ? k.slice(5) : null; }) : CL.history().filter(function (e) { return e.t === 'live'; }).map(function (e) { return e.id; });
+        var deles = canais.filter(function (x) { return (x.variantes || [x]).some(function (v) { return ids.indexOf(v.id) >= 0; }) || ids.indexOf(x.id) >= 0; });
+        if (deles.some(function (x) { return x.id === c.id; })) { this.lista = deles; return this._dicaDeTroca(); }
+      }
+      var id = cat.indexOf('c:') === 0 && (c.cs || [c.c]).indexOf(cat.slice(2)) >= 0 ? cat.slice(2) : c.c;
       this.lista = canais.filter(function (x) { return (x.cs || [x.c]).indexOf(id) >= 0; });
+      this._dicaDeTroca();
+    }
+
+    _dicaDeTroca() {
       if (this.lista.length > 1) document.getElementById('dica').textContent = '← → trocam de canal · ↓ opções · Voltar: canais';
     }
 
     /** Troca de canal sem sair do player (colunas de canais, ← →, lembrete). */
     trocarCanal(canal) {
       if (!canal) return;
-      this.canal = canal; this.auto = true; this.programas = [];
+      this.canal = canal; this.auto = window.CLAssistir.desceSozinha(CL.qualidadePreferida()); this.programas = [];
       this.titulo = canal.n;
       this.key = 'live:' + canal.id;
       this.q = new URLSearchParams({ u: CL.streamUrl('live', canal), title: canal.n, p: canal.p || '', t: 'live', id: canal.id, key: this.key });
@@ -122,10 +139,28 @@
       document.getElementById('ttl').textContent = canal.n;
       document.title = canal.n + ' · CineHomeTV';
       CL.set('tv.ultimoCanal', canal.id);
-      this._tocarVersao(canal.variantes ? T.qualidadeInicial(canal.variantes, Number(CL.get('bandaKbps', 0))) : canal);
+      this._tocarVersao(canal.variantes ? this._versaoInicial(canal.variantes) : canal);
       this._carregarProgramas();
       this._salvar();
     }
+
+    /** Versões que dá para trocar: as do canal agrupado (ao vivo) ou as do filme (#119). Uma só ou nenhuma: null. */
+    _variantes() {
+      var vs = this.tipo === 'live' ? (this.canal && this.canal.variantes) : this.versoesFilme;
+      return vs && vs.length > 1 ? vs : null;
+    }
+
+    /** Configurações do player › Faixas de vídeo de um filme com várias versões. null = Automática. Continua do mesmo ponto. */
+    trocarVersaoDoFilme(v) {
+      this.auto = !v;
+      var alvo = v || T.qualidadeInicial(this.versoesFilme, Number(CL.get('bandaKbps', 0)));
+      if (this.versao && alvo.id === this.versao.id) return;
+      this.posRecarregar = R.posicaoAoRecarregar(this.tipo, this.v.currentTime);
+      this._tocarVersao(alvo);
+    }
+
+    /** Versão que começa a tocar: a de Configurações › Qualidade da imagem (Automática = a melhor que a internet aguenta). #119 */
+    _versaoInicial(variantes) { return window.CLAssistir.escolherVersao(variantes, CL.qualidadePreferida(), Number(CL.get('bandaKbps', 0))); }
 
     /** Guarda a velocidade da internet medida, para o próximo canal já começar na qualidade certa. */
     _guardarBanda() {
@@ -135,7 +170,7 @@
 
     /** Vídeo parou para carregar. Muitas vezes seguidas na qualidade automática: desce uma qualidade. */
     _travou() {
-      if (this.tipo !== 'live' || !this.auto || !this.canal || !this.canal.variantes) return;
+      if (!this.auto || !this._variantes()) return;
       var agora = Date.now();
       if (agora - this.carregouEm < 5000) return; // o começo sempre carrega um pouco: não conta
       this.travadas.push(agora);
@@ -144,8 +179,9 @@
 
     /** Qualidade automática: vai para a próxima abaixo. Devolve false se já está na mais leve. */
     _descerQualidade(motivo) {
-      var abaixo = this.canal && this.canal.variantes && this.versao ? T.qualidadeAbaixo(this.canal.variantes, this.versao.id) : null;
+      var vs = this._variantes(), abaixo = vs && this.versao ? T.qualidadeAbaixo(vs, this.versao.id) : null;
       if (!abaixo) return false;
+      if (this.tipo !== 'live') this.posRecarregar = R.posicaoAoRecarregar(this.tipo, this.v.currentTime); // filme: continua do mesmo ponto
       console.warn('Qualidade: ' + (this.versao.qualidade || 'padrão') + ' → ' + (abaixo.qualidade || 'padrão') + ' (' + motivo + ')');
       this._tocarVersao(abaixo);
       this._aviso('Qualidade ajustada para ' + (abaixo.qualidade || 'padrão') + ' (' + motivo + ').');
@@ -272,7 +308,7 @@
       }
       if (id === 'qualidade') {
         var vs = this.canal.variantes;
-        return this._menu('Qualidade', [{ rotulo: 'Automática (pela sua internet)', ativa: this.auto, acao: function () { self.auto = true; self._tocarVersao(T.qualidadeInicial(vs, Number(CL.get('bandaKbps', 0)))); } }]
+        return this._menu('Qualidade', [{ rotulo: 'Automática (pela sua internet)', ativa: this.auto, acao: function () { self.auto = true; self._tocarVersao(T.qualidadeInicial(vs, Number(CL.get('bandaKbps', 0)))); } }] // escolha só para este canal; o padrão fica em Configurações
           .concat(vs.map(function (v) { return { rotulo: v.qualidade || 'Padrão', ativa: !self.auto && self.versao && self.versao.id === v.id, acao: function () { self.auto = false; self._tocarVersao(v); } }; })));
       }
     }
@@ -321,7 +357,7 @@
       var codigo = R.classificarErroDeMidia(info);
       if (codigo === 'abortado') return;
       // ao vivo na qualidade automática: a versão que não abre (ex.: 4K fora do ar) cai para a próxima antes de avisar
-      if (this.tipo === 'live' && this.auto && this._descerQualidade('a versão ' + ((this.versao && this.versao.qualidade) || '') + ' não abriu')) return;
+      if (this.auto && this._variantes() && this._descerQualidade('a versão ' + ((this.versao && this.versao.qualidade) || '') + ' não abriu')) return;
       this._mostrar(R.mensagemDeErro(codigo), true);
     }
 
