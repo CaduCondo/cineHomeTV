@@ -181,3 +181,46 @@ test('menu da TV: mãe seguida das filhas, adulto por último, e Todos sem conte
   assert.equal(m.find((x) => x.rotulo === 'Canais Adulto').n, 1);
   assert.ok(!L.itensDoMenu('new', ctx).some((x) => x.adulto));
 });
+
+/* ---------- issue #118: TV ao Vivo em árvore ---------- */
+function arvoreTV() {
+  const G = require('../../app/js/categorias.js');
+  const nomes = ['⚡ Band', '⚽ ESPN', '⚡ Globo Sul', 'Noticias', '⏰ Animes', '⏰ Discovery+', '⚡ HBO', '⚽ Disney+', '▶ Alemanha', 'Portugal',
+    '✨ BBB', '⛹♂ Canais - NBA League Pass', 'XXX | Brasileirinhas', '⛔ Onlyfans - Privacy Adultos', 'AREA DO CLIENTE'];
+  const cats = nomes.map((n, i) => ({ id: String(i), name: n }));
+  const itens = nomes.map((n, i) => ({ id: 'k' + i, n: 'Canal ' + i, c: String(i) }));
+  const r = G.organizar(cats, itens, { rotuloAdulto: G.ROTULO_ADULTO_TV });
+  return { itens: r.itens, categorias: r.categorias, favoritos: [], historico: [], aoVivo: true };
+}
+
+test('TV ao Vivo: menu em árvore do Cadu — fixos, Todos, 24 Horas, Plataforma de streaming, Outros Países, especiais e Adultos', () => {
+  const ctx = arvoreTV();
+  const m = L.montarMenuAoVivo(ctx);
+  const raiz = m.filter((x) => x.nivel === 0).map((x) => x.rotulo);
+  assert.deepEqual(raiz, ['Assistidos recentemente', 'Favoritos', 'Conteúdos em Alta', 'Eventos do Dia', 'Indicações da Semana',
+    'Todos', '24 Horas', 'Plataforma de streaming', 'Outros Países', '✨ BBB', '⛹ NBA League Pass', 'Adultos']);
+  const filhas = (id) => m.filter((x) => x.pai === id).map((x) => x.rotulo);
+  assert.deepEqual(filhas('all'), ['⚡ Band', '⚡ Globo Sul', '⚽ ESPN', 'Noticias']);
+  assert.deepEqual(filhas('24h'), ['⏰ Animes']);
+  assert.deepEqual(filhas('streaming'), ['⚡ HBO', '⚽ Disney+', '⏰ Discovery+']);
+  assert.deepEqual(filhas('paises'), ['▶ Alemanha', 'Portugal']);
+  assert.deepEqual(filhas('c:adulto'), ['⛔ Brasileirinhas', '⛔ Onlyfans - Privacy']);
+  const n = (id) => m.find((x) => x.id === id).n;
+  assert.equal(n('all'), 12);          // todos menos os 2 adultos e a área do cliente
+  assert.equal(n('streaming'), 3);
+  assert.equal(n('c:adulto'), 2);
+  assert.equal(m.find((x) => x.id === 'c:adulto').chave, 'adulto');
+  assert.equal(n('alta'), 0);
+  assert.ok(m.find((x) => x.id === 'alta').semFonte);
+});
+
+test('TV ao Vivo: as filhas só aparecem com a mãe aberta (a árvore abre onde a pessoa está)', () => {
+  const ctx = arvoreTV();
+  const m = L.montarMenuAoVivo(ctx);
+  const v = (ativo) => L.visiveisNoMenu(m, ativo).map((x) => x.id);
+  assert.ok(!v('fav').includes('c:0'));
+  assert.ok(v('all').includes('c:0'));
+  assert.ok(v('c:0').includes('c:1'), 'escolher uma filha mantém as irmãs à vista');
+  assert.ok(!v('c:0').includes('c:4'), 'outro grupo continua fechado');
+  assert.equal(L.visiveisNoMenu(m, 'fav', 'x').length, m.length);
+});

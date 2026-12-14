@@ -25,8 +25,10 @@
   var norm = L.normalizarTexto;
 
   var ID_ADULTO = 'adulto';                 // id da categoria-mãe do conteúdo adulto
-  var ROTULO_ADULTO_TV = 'Canais Adulto';   // nome pedido pelo Cadu para a TV ao Vivo
-  var ROTULO_ADULTO = 'Adulto';             // Filmes e Séries ("Canais Adulto" em filmes soaria estranho)
+  // Nome da categoria adulta: "Adultos" na TV ao Vivo, em Filmes e em Séries (árvore do Cadu, 14/dez/2026, issue #118;
+  // antes era "Canais Adulto" na TV e "Adulto" nos filmes).
+  var ROTULO_ADULTO_TV = 'Adultos';
+  var ROTULO_ADULTO = 'Adultos';
   var CHAVE_AJUSTES = 'cats.ajustes';       // onde o ajuste do administrador fica guardado no aparelho
 
   /* ---------- regras automáticas (fáceis de mudar: uma linha por padrão) ---------- */
@@ -74,14 +76,22 @@
   // Separador sobrando nas pontas: "=====", "-----", "| ", " :"
   var PONTAS = /^[\s=_*#~|:\-–—.]+|[\s=_*#~|:\-–—.]+$/g;
 
+  // "Filmes I Adultos LGBTQ+": alguns provedores usam um "I" maiúsculo no lugar da barra "|" (issue #118)
+  var PREFIXO_I = /^\s*(?:[Ff][Ii][Ll][Mm][Ee][Ss]?|[Ss][ÉéEe][Rr][Ii][Ee][Ss]?|[Cc][Aa][Nn][Aa][Ii][Ss]?)\s+I\s+/; // "I" maiúsculo de propósito
+
   /** Nome para mostrar: sem enfeite, sem bandeira, sem "Filmes - ", sem espaço duplo. Mantém maiúsculas como vieram. */
   function limparNome(nome) {
-    var s = String(nome == null ? '' : nome).replace(ENFEITES, ' ').replace(PONTAS, '');
+    var s = String(nome == null ? '' : nome).replace(ENFEITES, ' ').replace(PONTAS, '').replace(PREFIXO_I, '');
     var sem = s.replace(PAIS, '');
     if (sem.trim()) s = sem;                         // "BR" sozinho continua "BR"
     s = L.limparNomeCategoria(s.replace(PONTAS, '')); // tira "Filmes - ", "Séries | ", "Canais: "
     return s.replace(PONTAS, '').replace(/\s+/g, ' ').trim();
   }
+
+  // Símbolo que o provedor põe no começo do nome ("⚡ Band", "⏰ Animes", "▶ Alemanha", "⛔ LGBTQ+").
+  // A limpeza tira o símbolo do nome, mas a TV ao Vivo usa ele para montar os grupos (issue #118).
+  var SIMBOLO = /^\s*([←-⇿⌀-⏿①-➿⤀-⯿]|[\uD83C-\uD83E][\uDC00-\uDFFF])/;
+  function simboloDe(nome) { var m = SIMBOLO.exec(String(nome == null ? '' : nome)); return m ? m[1] : ''; }
 
   /** Chave que identifica a categoria pelo NOME (o id do provedor pode mudar a cada importação). */
   function chaveDe(nome) { return norm(limparNome(nome)).replace(/\s+/g, ' ').trim(); }
@@ -133,11 +143,14 @@
    *  - itens: sem os que só estavam em categoria escondida; `cs` = todas as categorias (filha + mãe);
    *    `adulto: true` quando o item está numa categoria adulta;
    *  - escondidos: quantos itens saíram.
-   * opcoes: { ajustes, rotuloAdulto }
+   * opcoes: { ajustes, rotuloAdulto, nomeAdultoCompleto }
+   *  - nomeAdultoCompleto (Filmes/Séries, issue #118): a subcategoria adulta fica com o nome do provedor
+   *    ("Club Do Desejo - Adultos"), como o Cadu listou; na TV ao Vivo o nome perde o "XXX"/"Adultos" ("LGBTQ+").
+   * Cada categoria leva `simbolo` (o ⚡/⏰/▶ do começo do nome original), usado nos grupos da TV ao Vivo.
    */
   function organizar(categorias, itens, opcoes) {
     opcoes = opcoes || {};
-    var ajustes = opcoes.ajustes || {}, rotuloAdulto = opcoes.rotuloAdulto || ROTULO_ADULTO;
+    var ajustes = opcoes.ajustes || {}, rotuloAdulto = opcoes.rotuloAdulto || ROTULO_ADULTO, completo = !!opcoes.nomeAdultoCompleto;
     var canon = {};       // id do provedor → id que vale (nomes repetidos viram um)
     var maeDe = {};       // id que vale → id da categoria-mãe
     var esconde = {}, adultos = {};
@@ -147,7 +160,7 @@
       var id = String(c.id), tipo = classificar(c.name, ajustes), limpo = limparNome(c.name);
       if (tipo === 'esconder') { esconde[id] = true; return; }
       if (tipo === 'adulto') {
-        var nome = nomeAdulto(limpo), k = norm(nome);
+        var nome = completo ? (limpo || 'Outros') : nomeAdulto(limpo), k = norm(nome);
         if (porChaveAdulto[k]) { canon[id] = porChaveAdulto[k].id; return; }
         var f = { id: id, name: nome, pai: ID_ADULTO, adulto: true };
         porChaveAdulto[k] = f; filhasAdulto.push(f); canon[id] = id; adultos[id] = true; maeDe[id] = ID_ADULTO;
@@ -156,9 +169,11 @@
       var chave = norm(limpo);
       if (porChave[chave]) { canon[id] = porChave[chave].id; return; } // nome repetido: junta
       var n = { id: id, name: limpo };
+      var sb = simboloDe(c.name); if (sb) n.simbolo = sb;
       porChave[chave] = n; normais.push(n); canon[id] = id;
     });
 
+    function comSimbolo(o, de) { if (de.simbolo) o.simbolo = de.simbolo; return o; }
     // começos usados por 2 ou mais categorias viram categoria-mãe
     var usos = {};
     normais.forEach(function (c) { var s = separarGrupo(c.name); if (s) { var k = norm(s.grupo); usos[k] = (usos[k] || 0) + 1; } });
@@ -168,13 +183,13 @@
       var real = s && porChave[k];                                  // "Esportes" existe e veio "Esportes | Futebol"
       if (real && real !== c) {
         maeDe[c.id] = real.id; (real.filhas = real.filhas || []).push(c.id);
-        saida.push({ id: c.id, name: s.sub, pai: real.id }); return;
+        saida.push(comSimbolo({ id: c.id, name: s.sub, pai: real.id }, c)); return;
       }
       if (!s || usos[k] < 2) { saida.push(c); return; }             // começo usado por uma só: fica como está
       var idMae = 'grp:' + k.replace(/\s+/g, '-');
-      if (!maes[idMae]) { maes[idMae] = { id: idMae, name: s.grupo, filhas: [] }; saida.push(maes[idMae]); }
+      if (!maes[idMae]) { maes[idMae] = comSimbolo({ id: idMae, name: s.grupo, filhas: [] }, c); saida.push(maes[idMae]); }
       maes[idMae].filhas.push(c.id); maeDe[c.id] = idMae;
-      saida.push({ id: c.id, name: s.sub, pai: idMae });
+      saida.push(comSimbolo({ id: c.id, name: s.sub, pai: idMae }, c));
     });
 
     if (filhasAdulto.length) {
@@ -233,7 +248,7 @@
 
   var API = {
     ID_ADULTO: ID_ADULTO, ROTULO_ADULTO: ROTULO_ADULTO, ROTULO_ADULTO_TV: ROTULO_ADULTO_TV, CHAVE_AJUSTES: CHAVE_AJUSTES,
-    limparNome: limparNome, chaveDe: chaveDe, separarGrupo: separarGrupo, nomeAdulto: nomeAdulto,
+    limparNome: limparNome, simboloDe: simboloDe, chaveDe: chaveDe, separarGrupo: separarGrupo, nomeAdulto: nomeAdulto,
     classificar: classificar, decisao: decisao, organizar: organizar, generos: generos
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLCategorias = API;
