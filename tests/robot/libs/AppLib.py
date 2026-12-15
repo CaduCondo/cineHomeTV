@@ -440,27 +440,32 @@ class AppLib:
         return [t.strip() for t in self.page.locator('.cl-cat').all_inner_texts()]
 
     def conferir_ordem_do_menu(self, tipo='Filmes'):
-        """Menu de Filmes/Séries (issue #110): fixos na ordem do Cadu e depois os gêneros A–Z, sem
-        streamings (viraram o filtro Streaming). Todo botão tem (N)."""
+        """Menu de Filmes/Séries em árvore (issue #118): Continuar assistindo, Minha Lista de Filmes/Séries,
+        Adicionados recentemente, Todos e Gênero (fechado); sem streaming no menu (é filtro). Todo botão tem (N)."""
         r = self.rotulos_do_menu()
-        if tipo == 'Séries':
-            fixos = ['Todos', 'Minha lista', 'Últimos Incluídos', 'Top Semanal', 'Top Mensal', 'Emmy Awards']
-        else:
-            fixos = ['Todos', 'Minha lista', 'Últimos Incluídos', 'Top Semanal', 'Top Mensal', 'Nos Cinemas', 'Oscar 2026']
+        lista = 'Minha Lista de Séries' if tipo == 'Séries' else 'Minha Lista de Filmes'
+        fixos = ['Continuar assistindo', lista, 'Adicionados recentemente', 'Todos', 'Gênero']
         if not all(re.search(r'\(\d[\d.]*\)$', x) for x in r):
             raise AssertionError(f'Todo botão deve ter a contagem (N): {r}')
         nomes = [re.sub(r'\s*\(\d[\d.]*\)$', '', x) for x in r]
         if nomes[:len(fixos)] != fixos:
             raise AssertionError(f'Fixos fora da ordem pedida: esperava {fixos} e achei {nomes[:len(fixos)]}')
-        generos = nomes[len(fixos):]
-        if not generos:
-            raise AssertionError('Depois dos fixos deveriam vir os gêneros')
-        if generos != sorted(generos, key=self._norm):
-            raise AssertionError(f'Gêneros fora de ordem alfabética: {generos}')
-        if any(re.search(r'netflix|disney|apple tv|amc|hbo|prime|globoplay|paramount', n, re.I) for n in generos):
-            raise AssertionError(f'Streaming não fica no menu (é filtro): {generos}')
+        if any(re.search(r'netflix|disney|apple tv|amc|hbo|prime|globoplay|paramount|top semanal|oscar', n, re.I) for n in nomes):
+            raise AssertionError(f'Streaming/Top/Oscar não ficam no menu: {nomes}')
         self.evidencias.marcar(self.page.locator('.cl-cat').first)
-        self.evidencias.provar('Prova: menu = ' + ' · '.join(r[:len(fixos) + 3]) + ' ...')
+        self.evidencias.provar('Prova: menu = ' + ' · '.join(r[:len(fixos) + 1]))
+
+    def conferir_generos_do_menu(self):
+        """Gênero aberto (issue #118): a lista fixa do Cadu, na ordem dele, recuada embaixo de Gênero."""
+        esperado = ['Ação', 'Animação | Infantil', 'Aventura', 'Clássicos', 'Comédia', 'Documentários', 'Drama/Romance',
+                    'Fantasia', 'Faroeste', 'Ficção', 'Guerra', 'Nacional', 'Terror/Suspense', 'Religiosos']
+        loc = self.page.locator('.cl-cat--n1')
+        loc.first.wait_for()
+        nomes = [re.sub(r'\s*\(\d[\d.]*\)$', '', t.strip()) for t in loc.all_inner_texts()]
+        if nomes[:len(esperado)] != esperado:
+            raise AssertionError(f'Gêneros fora da lista do Cadu: {nomes}')
+        self.evidencias.marcar(loc.first)
+        self.evidencias.provar('Prova: Gênero › ' + ' · '.join(nomes[:6]) + ' ...')
 
     def filtros_visiveis(self):
         """Rótulos dos combos de filtro que aparecem em "Todos"."""
@@ -543,6 +548,53 @@ class AppLib:
             voltar.click()
         self.page.wait_for_timeout(200)
 
+    # ---------- Senha de Bloqueio (issue #118) ----------
+    def tela_de_senha_aparece(self):
+        """A tela de senha (cadeado + teclado numérico) está à vista e nenhum título/canal aparece junto."""
+        pin = self.page.locator('.cl-pin')
+        pin.wait_for(timeout=10000)
+        if self.page.locator('.cl-poster, .tvc__canal').count() > 0:
+            raise AssertionError('Com a senha pedida, nenhum título ou canal pode aparecer')
+        self.evidencias.marcar(pin)
+        self.evidencias.provar('Prova: tela de senha aberta e 0 títulos/canais à vista')
+
+    def tela_de_senha_nao_aparece(self):
+        self.page.wait_for_timeout(300)
+        if self.page.locator('.cl-pin').count() > 0:
+            raise AssertionError('A tela de senha não deveria aparecer aqui')
+        self.evidencias.provar('Prova: nenhuma tela de senha')
+
+    def digitar_senha_de_bloqueio(self, senha):
+        """Digita a senha no teclado numérico da tela (como no controle remoto) e toca OK."""
+        pin = self.page.locator('.cl-pin').first
+        pin.wait_for(timeout=10000)
+        for d in str(senha):
+            pin.locator('.cl-key', has_text=re.compile('^' + d + '$')).first.click()
+        pin.locator('.cl-key[aria-label="OK"]').click()
+        self.page.wait_for_timeout(250)
+
+    def mensagem_da_senha(self):
+        alvo = self.page.locator('.cl-pin__erro').first
+        alvo.wait_for(timeout=5000)
+        self.evidencias.marcar(alvo)
+        return alvo.inner_text().strip()
+
+    def alternar_bloqueio(self, tipo, nome):
+        """Configurações › Senha de Bloqueio: toca a ficha da categoria `nome` na seção `tipo` (TV ao Vivo, Filmes, Séries)."""
+        sec = self.page.locator('.bloq__card', has=self.page.locator('h2', has_text=re.compile('^' + re.escape(tipo) + '$')))
+        ficha = sec.locator('.bloq__ficha', has_text=re.compile('^' + re.escape(nome) + '$')).first
+        ficha.wait_for(timeout=15000)
+        ficha.click()
+        self.page.wait_for_timeout(200)
+        self.evidencias.marcar(ficha)
+
+    def categoria_bloqueada_em_configuracoes(self, tipo, nome):
+        sec = self.page.locator('.bloq__card', has=self.page.locator('h2', has_text=re.compile('^' + re.escape(tipo) + '$')))
+        ficha = sec.locator('.bloq__ficha', has_text=re.compile('^' + re.escape(nome) + '$')).first
+        ficha.wait_for(timeout=15000)
+        self.evidencias.marcar(ficha)
+        return ficha.get_attribute('aria-pressed') == 'true'
+
     def nomes_das_categorias(self):
         self.page.wait_for_selector('.tvc__cat')
         self.evidencias.marcar(self.page.locator('.tvc__cats'))
@@ -572,7 +624,40 @@ class AppLib:
         self.page.wait_for_timeout(200)
 
     def abrir_canal(self, nome):
+        """Na lista da TV ao Vivo (#118) o 1º clique abre a prévia e o 2º no mesmo canal abre em tela cheia;
+        dentro do player (colunas por cima do vídeo) um clique já troca de canal."""
+        self._abrir(self._canal(nome))
+
+    def abrir_primeiro_canal(self):
+        self.page.wait_for_selector('.tvc__canal')
+        self._abrir(self.page.locator('.tvc__canal').first)
+
+    def _abrir(self, linha):
+        no_player = self.page.locator('#colunas').count() > 0
+        linha.click()
+        self.page.wait_for_timeout(300)
+        # canal que já estava na prévia (a TV já abre com o 1º canal em prévia) abre no 1º clique
+        if not no_player and 'tv.html' in self.page.url:
+            linha.click()
+
+    def clicar_uma_vez_no_canal(self, nome):
         self._canal(nome).click()
+        self.page.wait_for_timeout(300)
+
+    def segurar_poster(self, titulo):
+        """Segura a capa (mouse apertado 1 s), como o dedo no celular ou o OK do controle."""
+        alvo = self.page.locator('.cl-poster', has=self.page.locator('.cl-poster__title', has_text=titulo)).first
+        alvo.scroll_into_view_if_needed()
+        box = alvo.bounding_box()
+        self.page.mouse.move(box['x'] + box['width'] / 2, box['y'] + box['height'] / 3)
+        self.page.mouse.down(); self.page.wait_for_timeout(1000); self.page.mouse.up()
+        self.page.wait_for_timeout(200)
+
+    def poster_tem_coracao(self, titulo):
+        alvo = self.page.locator('.cl-poster', has=self.page.locator('.cl-poster__title', has_text=titulo)).first
+        tem = alvo.locator('.cl-poster__fav').count() > 0
+        self.evidencias.marcar(alvo)
+        return tem
 
     def categoria_e_canal_selecionados(self):
         """(categoria ativa, canal que está tocando) nas colunas abertas por cima do vídeo."""
@@ -654,7 +739,7 @@ class AppLib:
         """Abre o canal pela TV ao Vivo, espera tocar e volta (fica no histórico de canais vistos)."""
         self.abrir_pagina('/tv.html')
         self.buscar_na_coluna('canais', nome)
-        self._canal(nome).click()
+        self._abrir(self._canal(nome))
         self.esperar_pagina('player.html')
         self.esperar_video_tocando(1)
         self.page.wait_for_timeout(300)

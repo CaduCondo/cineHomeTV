@@ -165,3 +165,29 @@
 .cl-kb__key:focus-visible { outline: 4px solid var(--focus); outline-offset: 1px; }
 .cl-kb__key.is-on { background: var(--surface-300); border-color: var(--brand); }
 .cl-kb__key--primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+
+/* ---------- Menu em árvore e Senha de Bloqueio (issue #118) ---------- */
+.cl-cat { display: flex; align-items: center; gap: 8px; }
+.cl-cat--n1 { margin-left: 18px; width: calc(100% - 18px); font-size: 16px; padding: 9px 14px; }
+.cl-cat--n2 { margin-left: 36px; width: calc(100% - 36px); font-size: 15px; padding: 8px 12px; }
+.cl-cat--mae::after { content: '▸'; margin-left: auto; opacity: .7; }
+.cl-cat--mae.is-aberta::after { content: '▾'; }
+.cl-cat__lock { flex: none; opacity: .85; }
+.cl-pin { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 360px; width: 100%; margin: 8px auto; padding: 16px 20px; border-radius: var(--radius-lg); background: var(--surface-100, var(--surface-200)); border: 2px solid var(--line-strong); text-align: center; }
+.cl-pin__icone { color: var(--brand); }
+.cl-pin__titulo { margin: 0; font: 700 22px/28px var(--font-sans); color: var(--ink); }
+.cl-pin__texto { margin: 0; color: var(--ink-muted, var(--ink)); font: 400 16px/22px var(--font-sans); }
+.cl-pin .cl-digits { width: 100%; align-items: center; }
+.cl-pin .cl-keypad { width: 100%; }
+.cl-pin .cl-key { height: 50px; font-size: 22px; } /* cabe inteiro numa TV de 720 linhas */
+.cl-pin .cl-digits { padding: 8px 14px; }
+.cl-pin__erro { margin: 0; color: var(--danger, #ff6b6b); font: 600 16px/22px var(--font-sans); }
+.cl-pin__cancelar { min-height: 44px; padding: 8px 18px; border-radius: var(--radius-md); border: 2px solid var(--line-strong); background: transparent; color: var(--ink); font: 600 16px/22px var(--font-sans); cursor: pointer; }
+.cl-pin__cancelar:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
+
+/* Coração na capa (Minha lista, #118): no canto oposto ao da nota */
+.cl-poster__art { position: relative; }
+.cl-poster__fav { position: absolute; top: var(--space-2); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,.6); color: #ff4d6d; }
+.cl-poster__fav--right { right: var(--space-2); }
+.cl-poster__fav--left { left: var(--space-2); }
+.cl-poster { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }

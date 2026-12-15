@@ -1,7 +1,7 @@
 Language: pt-BR
 
 *** Settings ***
-Documentation     Funcionalidade: categorias limpas e "Canais Adulto" (issue #116).
+Documentation     Funcionalidade: categorias limpas e "Adultos" (issue #116; nome "Adultos" e senha desde a #118).
 ...               Pedido do Cadu (13/dez/2026): a lista real traz muita sujeira e muita categoria; limpar
 ...               e juntar o conteúdo adulto numa categoria "Canais Adulto", com as subcategorias pelo nome
 ...               original (as categorias "XXX" do provedor). A lista do provedor não muda: só a forma de mostrar.
@@ -21,7 +21,7 @@ Cenário: Categoria que não é conteúdo some da TV ao Vivo
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a TV ao Vivo
     Então a coluna de categorias não tem "AREA DO CLIENTE"
-    E a coluna de categorias tem "Canais Adulto"
+    E a coluna de categorias tem "Adultos"
 
 Cenário: Categorias com o mesmo começo ficam juntas, com subcategorias
     Dado que entrei com a lista de teste e o perfil "CaDu"
@@ -33,22 +33,25 @@ Cenário: Categorias com o mesmo começo ficam juntas, com subcategorias
     E a coluna de categorias tem "Sudeste"
     E a coluna de canais tem "Regional Capital" e "Regional Sudeste"
 
-Cenário: Conteúdo adulto fica só em Canais Adulto, com as subcategorias do XXX
+Cenário: Conteúdo adulto fica só em Adultos, com as subcategorias do XXX (depois da senha)
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a TV ao Vivo
     E escolho a categoria de canais "Todos"
     Então a coluna de canais não tem "Noite A Um"
-    Quando escolho a categoria de canais "Canais Adulto"
-    Então a coluna de categorias tem "Noite A"
-    E a coluna de categorias tem "Noite B"
+    Quando escolho a categoria de canais "Adultos"
+    E digito a senha de bloqueio "0000"
+    Então a coluna de categorias tem "⛔ Noite A"
+    E a coluna de categorias tem "⛔ Noite B"
     E a coluna de canais tem "Noite A Um" e "Noite B Um"
 
-Cenário: Filme adulto não aparece em Todos nem na Home, só na categoria Adulto
+Cenário: Filme adulto não aparece em Todos nem na Home, só na categoria Adultos (depois da senha)
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Então não vejo o texto "Filme Adulto Teste"
     Quando abro a página "/filmes.html"
+    E escolho a categoria "Todos"
     Então vejo o texto "Todos · 300 títulos"
-    Quando escolho a categoria "Adulto"
+    Quando escolho a categoria "Adultos"
+    E digito a senha de bloqueio "0000"
     Então vejo o texto "Filme Adulto Teste"
 
 Cenário: O administrador esconde uma categoria e ela some da TV ao Vivo
