@@ -166,6 +166,9 @@ class AppLib:
         # Wikidata/Wikipédia (fotos e página do ator): fora do ar por padrão nos testes, para o resultado não depender
         # da internet nem de homônimos reais. O cenário que precisa usa "o Wikidata conhece ..." (simular_wikidata).
         self._ctx.route(re.compile(r'https://([a-z]+\.)?(wikidata|wikipedia|wikimedia)\.org/.*'), lambda r: r.abort())
+        # APP_CPU_LENTA=N: simula um aparelho N vezes mais lento (para reproduzir falha que só aparece no CI)
+        if os.environ.get('APP_CPU_LENTA'):
+            self._ctx.new_cdp_session(self.page).send('Emulation.setCPUThrottlingRate', {'rate': float(os.environ['APP_CPU_LENTA'])})
         self._erros = []
         self.page.on('pageerror', lambda e: self._erros.append(str(e)))
         self.page.set_default_timeout(15000)
@@ -1099,7 +1102,15 @@ class AppLib:
 
     def esperar_rolagem_em(self, y, tolerancia=3, tempo_ms=8000):
         """Espera a lista voltar para a altura `y` (a restauração leva um instante depois de a página abrir)."""
-        self.page.wait_for_function("([y, t]) => Math.abs(window.scrollY - y) <= t", arg=[int(y), int(tolerancia)], timeout=tempo_ms)
+        try:
+            self.page.wait_for_function("([y, t]) => Math.abs(window.scrollY - y) <= t", arg=[int(y), int(tolerancia)], timeout=tempo_ms)
+        except Exception:
+            # Falha só no CI: mostra o estado da página na própria mensagem (o print fica num arquivo que não dá para abrir no log)
+            estado = self.page.evaluate("""() => ({ url: location.pathname + location.search, y: Math.round(window.scrollY),
+                altura: document.documentElement.scrollHeight, cartoes: document.querySelectorAll('.grid5 .cl-poster').length,
+                nav: (performance.getEntriesByType('navigation')[0] || {}).type, ref: document.referrer,
+                salvo: sessionStorage.getItem('cl.lista.movie') })""")
+            raise AssertionError('A lista não voltou para %s px: %s' % (y, estado))
 
     def valor_do_campo(self, indice=0):
         return self.page.locator('.cl-field__input').nth(int(indice)).input_value()
