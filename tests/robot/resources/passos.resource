@@ -45,6 +45,7 @@ Que estou na tela de importar a lista
 
 Que entrei com a lista de teste e o perfil "${nome}"
     Que estou na tela de importar a lista
+    App.Clicar No Botao    Usuário e senha
     ${srv}=    App.Provedor Url
     App.Preencher Campo    0    ${srv}
     App.Preencher Campo    1    test
@@ -218,6 +219,7 @@ Peço a recuperação para o usuário "${usuario}"
     App.Clicar No Botao    Enviar código
 
 Preencho servidor, usuário "${usuario}" e senha "${senha}"
+    App.Clicar No Botao    Usuário e senha
     ${srv}=    App.Provedor Url
     App.Preencher Campo    0    ${srv}
     App.Preencher Campo    1    ${usuario}
@@ -232,6 +234,11 @@ Escolho a aba "${aba}"
 Colo o link da lista M3U
     ${srv}=    App.Provedor Url
     App.Preencher Campo    0    ${srv}/lista.m3u
+
+Colo o link de um servidor fora do ar e depois o link alternativo do provedor
+    # porta 1 não tem ninguém escutando: simula o servidor principal fora do ar (issue #88)
+    ${srv}=    App.Provedor Url
+    App.Preencher Campo    0    http://127.0.0.1:1/get.php?username=test&password=123&type=m3u_plus ${srv}/get.php?username=test&password=123&type=m3u_plus
 
 Crio o perfil "${nome}"
     App.Preencher Campo    0    ${nome}
@@ -792,6 +799,31 @@ A função "${caminho}" recusa quem não entrou
     ${status}=    App.Status Da Api Sem Login    ${caminho}
     Should Be Equal As Integers    ${status}    401    A função do servidor aceitou um pedido sem login (esperado 401)
 
+# ---------- issue #112: colar a mensagem do provedor, testar a conexão e aviso de vencimento ----------
+Colo a mensagem que o provedor mandou com usuário "${usuario}" e senha "${senha}"
+    ${srv}=    App.Provedor Url
+    ${msg}=    Catenate    SEPARATOR=\n
+    ...    >>> DADOS DE ACESSO <<<
+    ...    ⚡ Usuário: ➤ ${usuario}
+    ...    🔐 Senha ➤ ${senha}
+    ...    📆 Vence em:➤ 31/12/2099 06:04:01
+    ...    🔗 Link (M3U Principal): ${srv}/get.php?username=${usuario}&password=${senha}&type=m3u_plus&output=m3u8
+    ...    ⚡ZUXO PLAYER⚡
+    ...    ©️ Código: prime
+    ...    ⬇️ Portal: https://ativar.exemplo.test/painel/
+    App.Preencher Campo    0    ${msg}
+
+Que entrei com a lista "${usuario}" e o perfil "${nome}"
+    Que estou na tela de importar a lista
+    Colo a mensagem que o provedor mandou com usuário "${usuario}" e senha "123"
+    App.Clicar No Botao    Importar
+    App.Esperar Pagina    perfis.html
+    App.Preencher Campo    0    ${nome}
+    App.Clicar No Botao    Salvar
+    App.Esperar Pagina    home.html
+
+Preencho a mensagem com "${texto}"
+    App.Preencher Campo    0    ${texto}
 A assinatura da lista venceu no provedor
     App.Vencer A Lista Do Provedor
 

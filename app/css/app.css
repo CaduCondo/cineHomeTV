@@ -607,5 +607,4 @@ html[data-layout="phone"] .previa-titulo { max-width: none; }
 .ator__foto img { object-position: 50% 20%; }
 .ator__inicial { display: flex; align-items: center; justify-content: center; font: 700 56px/1 var(--font-display); }
 .ator__bio { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
-=======
 .tvc__dica { font-size: 14px; margin: 4px 0 8px; }
