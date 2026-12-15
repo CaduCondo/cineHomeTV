@@ -115,11 +115,21 @@
     var itens = ctx.itens;
     // Conteúdo adulto (issue #116) só aparece dentro da própria categoria, nunca misturado em Todos/Recentes
     if (id === 'all') return semAdulto(itens);
+    // grupos da TV ao Vivo (issue #118): canais das categorias do grupo, preenchidos por montarMenuAoVivo
+    if (ctx._grupos && ctx._grupos[id]) {
+      var doGrupo = ctx._grupos[id];
+      return itens.filter(function (x) { return (x.cs || [x.c]).some(function (c) { return doGrupo.indexOf(String(c)) >= 0; }); });
+    }
+    if (id === 'alta' || id === 'eventos' || id === 'indica') {
+      var porId = {}; itens.forEach(function (x) { porId[x.id] = x; });
+      return ((ctx.externos || {})[id] || []).map(function (i) { return porId[i]; }).filter(Boolean);
+    }
     if (id === 'new') return recentes(semAdulto(itens)).slice(0, LIMITE_LISTA);
     if (id === 'fav') return itens.filter(function (x) { return (ctx.favoritos || []).indexOf(x.id) >= 0; });
     if (id === 'cont') {
       var por = {}; itens.forEach(function (x) { por[x.id] = x; });
-      var vistos = (ctx.historico || []).map(function (i) { return por[i]; }).filter(Boolean);
+      // canal/título Adulto nunca aparece nos recentes (pedido do Cadu, 15/dez/2026), mesmo que já esteja no histórico
+      var vistos = (ctx.historico || []).map(function (i) { return por[i]; }).filter(Boolean).filter(function (x) { return !x.adulto; });
       return ctx.aoVivo ? vistos.slice(0, LIMITE_VISTOS) : vistos;
     }
     if (id.indexOf('ano:') === 0) {
@@ -157,6 +167,140 @@
     return menu;
   }
 
+  /* ---------- TV ao Vivo em árvore (issue #118) ---------- */
+
+  // Países para quando a categoria não vem com o "▶" do provedor (o símbolo vence quando existe).
+  var PAISES = /^(alemanha|arabes?|argentina|belgica|bolivia|canada|chile|colombia|cuba|equador|espanha|estados unidos|eua|usa|franca|italia|latinos?|mexico|paraguai|peru|polonia|portugal|reino unido|uk|romenia|suica|uruguai|venezuela|dstv|africa)\b/;
+  // Ordem dos símbolos dentro de um grupo: ⚡ antes de ⚽ (como na árvore do Cadu); sem símbolo por último.
+  var ORDEM_SIMBOLO = ['⚡', '⚽', '⏰', '▶', '✨', '⛹', '⛔'];
+
+  /**
+   * Em que grupo da TV ao Vivo a categoria entra (árvore do Cadu, 14/dez/2026):
+   *  streaming (HBO, Telecine, Disney+...) → "Plataforma de streaming", mesmo com ⚡/⚽/⏰ na frente;
+   *  ⏰ ou "24 horas" → "24 Horas"; ▶ ou nome de país → "Outros Países";
+   *  ⚡, ⚽ ou sem símbolo → "Todos"; outro símbolo (✨ BBB, ⛹ NBA) → fica sozinha no menu ('topo').
+   */
+  // Esportes: ⚽ do provedor, "Jogos do dia - Futebol/NBA" e nomes de esporte (pedido do Cadu, 15/dez/2026)
+  var ESPORTES = /^(jogos do dia|esportes?\b|futebol|nba\b)/;
+  function grupoDaTV(cat) {
+    var n = normalizarTexto(cat.name), sb = cat.simbolo || '';
+    if (ehStreaming(cat.name)) return 'streaming';
+    if (sb === '⚽' || (!sb && ESPORTES.test(n))) return 'esportes';
+    if (sb === '⏰' || /\b24\s*(h|hs|hrs|horas)\b/.test(n)) return '24h';
+    if (sb === '▶' || PAISES.test(n)) return 'paises';
+    if (!sb || sb === '⚡') return 'all';
+    return 'topo';
+  }
+
+  /**
+   * A categoria-mãe tem o nome de um dos grupos? A lista real do Cadu manda "⏰ 24 Horas - Animes", que a limpeza
+   * vira a mãe "24 Horas" com a filha "Animes": aí as filhas entram direto no grupo, sem "24 Horas" duas vezes.
+   */
+  function grupoPeloNome(nome) {
+    var n = normalizarTexto(nome).replace(/\s+/g, ' ');
+    if (/^24 ?(h|hs|hrs|horas)$/.test(n)) return '24h';
+    if (/^(outros )?pais(es)?$/.test(n)) return 'paises';
+    if (/^(plataformas?( de streaming)?|streamings?)$/.test(n)) return 'streaming';
+    if (/^(jogos do dia|esportes?)$/.test(n)) return 'esportes';
+    if (/^(todos|canais)$/.test(n)) return 'all';
+    return '';
+  }
+
+  /** Nome do botão: o símbolo do provedor na frente ("⚡ Band"), como na árvore do Cadu. */
+  function rotuloComSimbolo(c) { return (c.simbolo ? c.simbolo + ' ' : '') + limparNomeCategoria(c.name); }
+
+  function porSimboloENome(a, b) {
+    var ia = ORDEM_SIMBOLO.indexOf(a.simbolo || ''), ib = ORDEM_SIMBOLO.indexOf(b.simbolo || '');
+    if (ia < 0) ia = 99; if (ib < 0) ib = 99;
+    return ia - ib || normalizarTexto(limparNomeCategoria(a.name)).localeCompare(normalizarTexto(limparNomeCategoria(b.name)), 'pt-BR');
+  }
+
+  /** Botões que a lista do provedor não informa: aparecem com (0) e um aviso até existir uma fonte. */
+  var SEM_FONTE_TV = { alta: 'Conteúdos em Alta', eventos: 'Eventos do Dia', indica: 'Indicações da Semana' };
+
+  /**
+   * Menu da TV ao Vivo em árvore (issue #118). Cada botão { id, rotulo, n, nivel, pai?, temFilhas?, adulto?, semFonte? }:
+   *   Assistidos recentemente · Favoritos · Conteúdos em Alta · Eventos do Dia · Indicações da Semana ·
+   *   Todos › (⚡/⚽) · 24 Horas › (⏰) · Plataforma de streaming › · Outros Países › (▶) · (✨/⛹ sozinhas) · Adultos › (⛔)
+   * Categoria-mãe do provedor ("GLOBOS | SUDESTE") entra no grupo com as filhas um nível abaixo.
+   * ctx: { itens, categorias (já limpas por js/categorias.js), favoritos, historico, externos? }
+   */
+  function montarMenuAoVivo(ctx) {
+    var cats = ctx.categorias || [], externos = ctx.externos || {};
+    var grupos = { esportes: [], all: [], '24h': [], streaming: [], paises: [], topo: [] }, adultos = [];
+    var soltas = {}; // filhas de uma mãe que tem o nome de um grupo ("⏰ 24 Horas - Animes" → 24 Horas › ⏰ Animes)
+    cats.filter(function (c) { return !c.pai; }).forEach(function (c) {
+      if (c.adulto) return adultos.push(c);
+      var g = grupoPeloNome(c.name);
+      if (g && c.filhas && c.filhas.length) {
+        cats.filter(function (f) { return f.pai === c.id; }).forEach(function (f) {
+          soltas[f.id] = true;
+          grupos[ehStreaming(f.name) ? 'streaming' : g].push(f);
+        });
+        return;
+      }
+      grupos[grupoDaTV(c)].push(c);
+    });
+    // ids das categorias de cada grupo: itensDoMenu usa para contar/listar os canais do grupo
+    ctx._grupos = {};
+    ['esportes', '24h', 'streaming', 'paises'].forEach(function (g) { ctx._grupos[g] = idsComFilhas(grupos[g], cats); });
+    var conta = function (id) { return itensDoMenu(id, ctx).length; };
+    var menu = [
+      { id: 'cont', rotulo: 'Assistidos recentemente', n: conta('cont'), nivel: 0 },
+      { id: 'fav', rotulo: 'Favoritos', n: conta('fav'), nivel: 0 }
+    ];
+    Object.keys(SEM_FONTE_TV).forEach(function (id) {
+      menu.push({ id: id, rotulo: SEM_FONTE_TV[id], n: (externos[id] || []).length, nivel: 0, semFonte: !externos[id] });
+    });
+    var filhasDe = function (id) { return cats.filter(function (f) { return f.pai === id; }).sort(porSimboloENome); };
+    // categoria do provedor (com as filhas embaixo) no nível pedido; só entra se tiver canal
+    function addCat(c, nivel, pai, adulto) {
+      var m = { id: 'c:' + c.id, rotulo: adulto && nivel > 0 ? '⛔ ' + c.name : rotuloComSimbolo(c), n: conta('c:' + c.id), nivel: nivel };
+      if (pai) m.pai = pai;
+      if (adulto) m.adulto = true;
+      if (c.id === 'adulto') m.chave = 'adulto';
+      var filhas = filhasDe(c.id).filter(function (f) { return conta('c:' + f.id) > 0; });
+      if (filhas.length) m.temFilhas = true;
+      if (m.n === 0) return;
+      menu.push(m);
+      filhas.forEach(function (f) { addCat(f, nivel + 1, m.id, adulto); });
+    }
+    [['esportes', 'Esportes'], ['all', 'Todos'], ['24h', '24 Horas'], ['streaming', 'Plataforma de streaming'], ['paises', 'Outros Países']].forEach(function (g) {
+      var filhas = grupos[g[0]].sort(porSimboloENome);
+      if (g[0] !== 'all' && !filhas.length) return;            // grupo sem categoria não aparece (Todos sempre)
+      // categoria com o mesmo nome do grupo (o "Esportes" do provedor) É o grupo: os canais contam nele, sem botão repetido
+      var visiveis = filhas.filter(function (c) { return normalizarTexto(limparNomeCategoria(c.name)) !== normalizarTexto(g[1]); });
+      menu.push({ id: g[0], rotulo: g[1], n: conta(g[0]), nivel: 0, temFilhas: visiveis.length > 0, grupo: true });
+      visiveis.forEach(function (c) { addCat(c, 1, g[0]); });
+    });
+    grupos.topo.sort(porSimboloENome).forEach(function (c) { addCat(c, 0); });
+    adultos.forEach(function (c) { addCat(c, 0, null, true); });
+    return menu;
+  }
+
+  /** Ids das categorias e de todas as filhas delas. */
+  function idsComFilhas(lista, cats) {
+    var out = [];
+    (function add(l) { l.forEach(function (c) { out.push(String(c.id)); add(cats.filter(function (f) { return f.pai === c.id; })); }); })(lista);
+    return out;
+  }
+
+  /**
+   * Quais botões do menu aparecem: os de nível 0 sempre; uma filha só quando a mãe dela (e as mães acima)
+   * está escolhida ou é "caminho" da escolhida. Assim o menu mostra a árvore aberta só onde a pessoa está.
+   * busca: com texto, aparecem todos os que batem (o filtro de texto é feito antes, na tela).
+   */
+  function visiveisNoMenu(menu, ativo, busca) {
+    if (busca) return menu;
+    var por = {}, abertos = {};
+    menu.forEach(function (m) { por[m.id] = m; });
+    for (var m = por[ativo], guarda = 0; m && guarda < 10; m = por[m.pai], guarda++) abertos[m.id] = true;
+    return menu.filter(function (x) {
+      for (var p = x.pai, g = 0; p && g < 10; p = (por[p] || {}).pai, g++) if (!abertos[p]) return false;
+      return true;
+    });
+  }
+
   /**
    * Voltar para a lista no mesmo lugar: devolve o estado guardado (categoria, busca, ordem,
    * quantos itens, altura da rolagem) SÓ quando a pessoa está voltando (botão voltar) de um título
@@ -181,7 +325,8 @@
     normalizarTexto: normalizarTexto, filtrarPorBusca: filtrarPorBusca, ordenar: ordenar,
     limparNomeCategoria: limparNomeCategoria, ehStreaming: ehStreaming, ordenarCategorias: ordenarCategorias,
     ordenarComFilhas: ordenarComFilhas, semAdulto: semAdulto,
-    itensDoMenu: itensDoMenu, montarMenu: montarMenu
+    itensDoMenu: itensDoMenu, montarMenu: montarMenu,
+    montarMenuAoVivo: montarMenuAoVivo, grupoDaTV: grupoDaTV, visiveisNoMenu: visiveisNoMenu, SEM_FONTE_TV: SEM_FONTE_TV
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLListagem = API;
 })(typeof window !== 'undefined' ? window : globalThis);
