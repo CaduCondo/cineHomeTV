@@ -495,10 +495,35 @@
    * Categorias limpas para mostrar (js/categorias.js, issue #116), com o ajuste do administrador
    * guardado neste aparelho. Sem o módulo na página, devolve tudo como veio (nada quebra).
    */
-  CL.organizarCategorias = function (categorias, itens, rotuloAdulto) {
+  CL.organizarCategorias = function (categorias, itens, rotuloAdulto, nomeAdultoCompleto) {
     var G = window.CLCategorias;
     if (!G) return { categorias: categorias || [], itens: itens || [], escondidos: 0 };
-    return G.organizar(categorias, itens, { ajustes: CL.get(G.CHAVE_AJUSTES, {}), rotuloAdulto: rotuloAdulto });
+    return G.organizar(categorias, itens, { ajustes: CL.get(G.CHAVE_AJUSTES, {}), rotuloAdulto: rotuloAdulto, nomeAdultoCompleto: !!nomeAdultoCompleto });
+  };
+
+  /* ---------- Senha de Bloqueio (issue #118) ----------
+     Regras em js/bloqueio.js (CLBloqueio). Aqui só o armazenamento:
+     - a senha (só o hash) e as categorias bloqueadas ficam no APARELHO (localStorage "cl.bloqueio"):
+       é o controle dos pais da casa, vale para todos os perfis daquela TV/celular;
+     - a liberação depois da senha certa fica só nesta aba (sessionStorage), por 30 minutos;
+     - os erros seguidos ficam no aparelho, para a espera de 30 s não sumir recarregando a página. */
+  CL.bloqueio = {
+    estado: function () { return window.CLBloqueio.normalizar(CL.get('bloqueio', null)); },
+    salvar: function (e) { CL.set('bloqueio', window.CLBloqueio.normalizar(e)); },
+    liberado: function (tipo) {
+      try { return window.CLBloqueio.liberacaoValida(Number(sessionStorage.getItem('cl.bloqueio.lib.' + tipo) || 0), Date.now()); } catch (e) { return false; }
+    },
+    liberar: function (tipo) { try { sessionStorage.setItem('cl.bloqueio.lib.' + tipo, String(Date.now())); } catch (e) { /* sem armazenamento: pede de novo na próxima vez */ } },
+    /** Confere a senha. Devolve '' (certa) ou a mensagem de erro para a tela. Conta os erros seguidos. */
+    tentar: function (senha) {
+      var B = window.CLBloqueio, agora = Date.now(), t = CL.get('bloqueio.erros', null);
+      if (B.esperaRestante(t, agora) > 0) return 'Muitas tentativas. Espere um pouco.';
+      if (B.conferir(CL.bloqueio.estado(), senha)) { CL.del('bloqueio.erros'); return ''; }
+      t = B.registrarErro(t, agora); CL.set('bloqueio.erros', t);
+      return B.esperaRestante(t, agora) > 0 ? 'Senha incorreta. Muitas tentativas: espere 30 segundos.' : 'Senha incorreta. Tente de novo.';
+    },
+    /** Até quando a tela tem de esperar (ms do relógio), ou 0. */
+    esperaAte: function () { var t = CL.get('bloqueio.erros', null), r = window.CLBloqueio.esperaRestante(t, Date.now()); return r > 0 ? Date.now() + r : 0; }
   };
   var canaisAgrupados = null;
   CL.canaisAoVivo = function () {

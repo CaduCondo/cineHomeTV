@@ -26,43 +26,8 @@
   /* Segurar para favoritar (#98)                                        */
   /* ------------------------------------------------------------------ */
 
-  /**
-   * Junta "tocar" e "segurar" no mesmo botão: OK/clique rápido = aoTocar; segurar 700 ms = aoSegurar.
-   * Controle remoto: segurar OK repete o keydown (e.repeat) — só o primeiro conta; soltar decide.
-   */
-  function useSegurar(aoTocar, aoSegurar) {
-    var timer = React.useRef(0), segurou = React.useRef(false), apertado = React.useRef(false);
-    var acoes = React.useRef({}); acoes.current = { tocar: aoTocar, segurar: aoSegurar };
-    function comecar() {
-      segurou.current = false; apertado.current = true;
-      clearTimeout(timer.current);
-      timer.current = setTimeout(function () { if (!apertado.current) return; segurou.current = true; acoes.current.segurar(); }, T.TEMPO_SEGURAR_MS);
-    }
-    function soltar() { apertado.current = false; clearTimeout(timer.current); }
-    React.useEffect(function () { return function () { clearTimeout(timer.current); }; }, []);
-    return {
-      onPointerDown: function (e) { if (e.button === 0 || e.pointerType !== 'mouse') comecar(); },
-      onPointerUp: soltar, onPointerLeave: soltar, onPointerCancel: soltar,
-      onContextMenu: function (e) { e.preventDefault(); }, // celular: segurar não abre o menu do navegador
-      onClick: function (e) {
-        if (e.detail === 0) return; // clique "de teclado": quem decide é o keyup abaixo
-        if (segurou.current) { segurou.current = false; return; }
-        acoes.current.tocar();
-      },
-      onKeyDown: function (e) {
-        if (e.key !== 'Enter' && e.key !== ' ') return;
-        e.preventDefault(); // sem o clique automático do botão: o soltar decide entre tocar e segurar
-        if (!e.repeat) comecar();
-      },
-      onKeyUp: function (e) {
-        if (e.key !== 'Enter' && e.key !== ' ') return;
-        e.preventDefault();
-        var foiSegurar = segurou.current;
-        soltar(); segurou.current = false;
-        if (!foiSegurar) acoes.current.tocar();
-      }
-    };
-  }
+  // Movido para o design system (bundle.js, C.useSegurar) para servir também às capas de filme/série (#118).
+  function useSegurar(aoTocar, aoSegurar) { return C.useSegurar(aoTocar, aoSegurar, T.TEMPO_SEGURAR_MS); }
 
   /* ------------------------------------------------------------------ */
   /* Campo de busca de uma coluna (com o teclado na tela na TV, #64)     */
@@ -118,8 +83,9 @@
       h('span', { className: 'tvc__logo' }, c.p ? h('img', { src: c.p, alt: '', loading: 'lazy', onError: function (e) { e.currentTarget.style.display = 'none'; } }) : null, h('span', { className: 'tvc__inicial', 'aria-hidden': 'true' }, String(c.n || '?').charAt(0))),
       h('span', { className: 'tvc__textos' },
         h('span', { className: 'tvc__nome' }, c.n),
-        h('span', { className: 'tvc__agora' }, agora ? T.hora(agora.inicio) + ' · ' + agora.titulo : (carregado ? 'Nenhum programa encontrado' : '')),
-        agora ? h('span', { className: 'tvc__prog-barra', 'aria-hidden': 'true' }, h('i', { style: { width: Math.max(2, Math.min(100, Math.round((Date.now() - agora.inicio) / (agora.fim - agora.inicio) * 100))) + '%' } })) : null),
+        // programa de agora com início e fim (#118) e a barrinha de quanto já passou (#103)
+        h('span', { className: 'tvc__agora' }, agora ? T.hora(agora.inicio) + (agora.fim ? '–' + T.hora(agora.fim) : '') + ' · ' + agora.titulo : (carregado ? 'Nenhum programa encontrado' : '')),
+        agora && agora.fim > agora.inicio ? h('span', { className: 'tvc__prog-barra', 'aria-hidden': 'true' }, h('i', { style: { width: Math.max(2, Math.min(100, Math.round((Date.now() - agora.inicio) / (agora.fim - agora.inicio) * 100))) + '%' } })) : null),
       c.variantes && c.variantes.length > 1 ? h('span', { className: 'tvc__qual', title: 'Qualidades: ' + c.variantes.map(function (v) { return v.qualidade || 'padrão'; }).join(', ') }, c.variantes[0].qualidade) : null,
       props.fav ? h('span', { className: 'tvc__fav', title: 'Favorito' }, h(C.Icon, { name: 'heart', size: 18, fill: true })) : null);
   }
@@ -159,7 +125,7 @@
         erro && h('div', { className: 'previa__erro', role: 'alert' }, erro)),
       h('div', { className: 'previa__info' },
         x ? h('b', { className: 'previa__nome' }, x.n) : null,
-        h('span', { className: 'previa__dica' }, x ? 'Aperte OK para assistir · segure para favoritar' : 'Pare num canal para ver a prévia')));
+        h('span', { className: 'previa__dica' }, x ? 'OK (ou clique) de novo no canal para tela cheia · segure para favoritar' : 'Pare num canal para ver a prévia')));
   }
 
   /* ------------------------------------------------------------------ */
@@ -294,7 +260,15 @@
         semAnos: true, aoVivo: true
       };
     }, [dados, favs]);
-    var menu = React.useMemo(function () { return ctx ? L.montarMenu(ctx) : []; }, [ctx]);
+    // Menu em árvore do Cadu (#118): Todos › ⚡/⚽, 24 Horas › ⏰, Plataforma de streaming, Outros Países › ▶, Adultos › ⛔
+    var menuTodo = React.useMemo(function () { return ctx ? L.montarMenuAoVivo(ctx) : []; }, [ctx]);
+    // Senha de Bloqueio (#118): categoria bloqueada mostra a senha no lugar dos canais
+    var lb = React.useState(CL.bloqueio.liberado('live')), liberado = lb[0], setLiberado = lb[1];
+    var pe = React.useState({ erro: '', n: 0 }), pinErro = pe[0], setPinErro = pe[1];
+    var bloqueados = React.useMemo(function () { return window.CLBloqueio.idsBloqueados(CL.bloqueio.estado(), 'live', menuTodo); }, [menuTodo]);
+    var menu = React.useMemo(function () {
+      return menuTodo.map(function (m) { return bloqueados.indexOf(m.id) >= 0 && !liberado ? Object.assign({}, m, { bloqueada: true }) : m; });
+    }, [menuTodo, bloqueados, liberado]);
 
     // categoria inicial: a guardada; no player, só se o canal atual estiver nela (senão a do canal)
     var catEf = cat;
@@ -305,15 +279,29 @@
       if (!menu.some(function (m) { return m.id === catEf; })) catEf = 'all';
     }
     var ordemEf = catEf === 'cont' ? 'historico' : ordem;
+    var pedeSenha = bloqueados.indexOf(catEf) >= 0 && !liberado;
     var canais = React.useMemo(function () {
-      if (!ctx) return [];
-      return T.filtrarColuna(L.ordenar(L.itensDoMenu(catEf, ctx), ordemEf), buscaCanal, 'n');
-    }, [ctx, catEf, ordemEf, buscaCanal]);
-    // Subcategorias (issue #116): aparecem embaixo da mãe só quando ela (ou uma filha) está escolhida;
+      if (!ctx || pedeSenha) return [];
+      var itens = L.itensDoMenu(catEf, ctx);
+      // canal de categoria bloqueada não aparece em Favoritos/Assistidos enquanto não digitar a senha
+      if (!liberado && bloqueados.length && bloqueados.indexOf(catEf) < 0) {
+        var fora = {};
+        bloqueados.forEach(function (id) { L.itensDoMenu(id, ctx).forEach(function (c) { fora[c.id] = true; }); });
+        itens = itens.filter(function (c) { return !fora[c.id]; });
+      }
+      return T.filtrarColuna(L.ordenar(itens, ordemEf), buscaCanal, 'n');
+    }, [ctx, catEf, ordemEf, buscaCanal, pedeSenha, liberado, bloqueados]);
+    // Árvore (#116/#118): filhas aparecem embaixo da mãe só quando ela (ou uma filha) está escolhida;
     // na busca de categoria aparecem todas as que batem com o texto.
-    var ativoMenu = menu.filter(function (m) { return m.id === catEf; })[0];
-    var maeAberta = ativoMenu ? (ativoMenu.pai || (ativoMenu.temFilhas ? ativoMenu.id : '')) : '';
-    var cats = T.filtrarColuna(menu, buscaCat, 'rotulo').filter(function (m) { return !m.pai || buscaCat || m.pai === maeAberta; });
+    var visiveis = L.visiveisNoMenu(menu, catEf, buscaCat.trim());
+    var cats = T.filtrarColuna(visiveis, buscaCat, 'rotulo');
+    function aberta(m) { return visiveis.some(function (f) { return f.pai === m.id; }); }
+    function conferirSenha(pin) {
+      var erro = CL.bloqueio.tentar(pin);
+      if (erro) return setPinErro({ erro: erro, n: pinErro.n + 1 });
+      CL.bloqueio.liberar('live'); setLiberado(true); setPinErro({ erro: '', n: 0 });
+      setTimeout(function () { var el = raiz.current && raiz.current.querySelector('.tvc__canal'); if (el) el.focus(); }, 0);
+    }
     var favIds = ctx ? ctx.favoritos : [];
 
     // primeiro desenho: foco no canal que estava (ou no primeiro) — o controle remoto já sai usando
@@ -352,7 +340,12 @@
       location.href = u;
     }
     function tocarCanal(c) {
-      if (!noPlayer) return assistir(c);
+      // Lista (#118): 1º clique abre a prévia; clicar de novo no MESMO canal abre em tela cheia; outro canal troca a prévia.
+      if (!noPlayer) {
+        clearTimeout(espera.current);
+        if (sel && sel.id === c.id) return assistir(c);
+        return setSel(c);
+      }
       if (ehAtual(c)) return props.aoFechar(); // OK no canal que já está tocando: volta à tela cheia
       props.aoTrocar(c); setAtualId(c.id); setProg(c);
     }
@@ -374,17 +367,23 @@
         h('div', { className: 'tvc__lista' }, cats.length === 0
           ? h('div', { className: 'msg' }, 'Nenhuma categoria com esse nome.')
           : cats.map(function (m) {
-            var cls = 'tvc__cat cl-cat' + (m.id === catEf ? ' is-active' : '') + (m.pai ? ' tvc__cat--sub' : '') + (m.temFilhas ? ' tvc__cat--mae' : '') + (m.temFilhas && m.id === maeAberta ? ' is-aberta' : '');
-            return h('button', { key: m.id, type: 'button', className: cls, 'data-id': m.id, 'aria-current': m.id === catEf ? 'true' : undefined, 'aria-expanded': m.temFilhas ? String(m.id === maeAberta) : undefined, onClick: function () { escolherCat(m.id); } },
-              h('span', null, m.rotulo), h('span', { className: 'tvc__n' }, CL.num(m.n)));
+            var cls = 'tvc__cat cl-cat' + (m.id === catEf ? ' is-active' : '') + (m.pai ? ' tvc__cat--sub tvc__cat--n' + (m.nivel || 1) : '') + (m.temFilhas ? ' tvc__cat--mae' : '') + (m.temFilhas && aberta(m) ? ' is-aberta' : '');
+            return h('button', { key: m.id, type: 'button', className: cls, 'data-id': m.id, 'aria-current': m.id === catEf ? 'true' : undefined, 'aria-expanded': m.temFilhas ? String(aberta(m)) : undefined, onClick: function () { escolherCat(m.id); } },
+              h('span', null, m.bloqueada ? h(C.Icon, { name: 'lock', size: 14, className: 'cl-cat__lock' }) : null, m.rotulo), h('span', { className: 'tvc__n' }, m.semFonte ? '–' : CL.num(m.n)));
           }))));
 
     var colCanais = h('section', { className: 'tvc__col tvc__canais', 'aria-label': 'Canais' },
-      h('div', { className: 'tvc__titulo sec-label' }, (ativo ? ativo.rotulo : 'Todos') + ' · ' + CL.num(canais.length) + ' canais'),
-      h(CampoBusca, { rotulo: 'Buscar canal', dica: 'Nome do canal nesta categoria…', valor: buscaCanal, aoMudar: function (v) { setBuscaCanal(v); setLimite(LOTE); } }),
-      h('div', { className: 'tvc__lista', onScroll: function (e) { var el = e.currentTarget; if (el.scrollTop + el.clientHeight > el.scrollHeight - 400 && limite < canais.length) setLimite(limite + LOTE); } },
+      h('div', { className: 'tvc__titulo sec-label' }, (ativo ? ativo.rotulo : 'Todos') + (pedeSenha ? '' : ' · ' + CL.num(canais.length) + ' canais')),
+      pedeSenha ? h(C.PinPrompt, {
+        titulo: 'Categoria bloqueada', texto: 'Digite a senha de bloqueio para ver "' + (ativo ? ativo.rotulo : '') + '".',
+        erro: pinErro.erro, tentativa: pinErro.n, bloqueadoAte: CL.bloqueio.esperaAte(), aoConfirmar: conferirSenha,
+        aoCancelar: function () { escolherCat('all'); setPinErro({ erro: '', n: 0 }); }, rotuloCancelar: 'Voltar para Todos'
+      }) : null,
+      !pedeSenha && h(CampoBusca, { rotulo: 'Buscar canal', dica: 'Nome do canal nesta categoria…', valor: buscaCanal, aoMudar: function (v) { setBuscaCanal(v); setLimite(LOTE); } }),
+      !pedeSenha && h('div', { className: 'tvc__lista', onScroll: function (e) { var el = e.currentTarget; if (el.scrollTop + el.clientHeight > el.scrollHeight - 400 && limite < canais.length) setLimite(limite + LOTE); } },
         canais.length === 0
-          ? h('div', { className: 'msg' }, catEf === 'fav' && !buscaCanal ? 'Nenhum favorito ainda. Segure OK (ou o dedo) num canal para favoritar.' : catEf === 'cont' && !buscaCanal ? 'Você ainda não assistiu nenhum canal.' : 'Nenhum canal com esse nome nesta categoria.')
+          ? h('div', { className: 'msg' }, catEf === 'fav' && !buscaCanal ? 'Nenhum favorito ainda. Segure OK (ou o dedo) num canal para favoritar.' : catEf === 'cont' && !buscaCanal ? 'Você ainda não assistiu nenhum canal.'
+            : ativo && ativo.semFonte && !buscaCanal ? 'A lista do provedor não informa "' + ativo.rotulo + '". Esta categoria vai funcionar quando ligarmos uma fonte de fora.' : 'Nenhum canal com esse nome nesta categoria.')
           : mostrados.map(function (c) {
             return h(LinhaCanal, {
               key: c.id, canal: c, fav: favIds.indexOf(c.id) >= 0,
