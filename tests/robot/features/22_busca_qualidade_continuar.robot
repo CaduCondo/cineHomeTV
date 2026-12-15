@@ -66,6 +66,7 @@ Cenário: A lista de canais volta no grupo de onde o canal foi assistido
     E abro o canal "Canal 3 HD"
     E o vídeo está tocando há 1 segundos
     E aperto Voltar no controle
+    E escolho a categoria de canais "Todos"
     E escolho a categoria de canais "Abertos"
     E abro o canal "Canal 3 HD"
     E aperto Voltar no controle

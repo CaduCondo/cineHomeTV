@@ -398,8 +398,7 @@ html[data-layout="phone"] .filtros .cl-select__input { min-height: 44px; }
 .tvc__programa.is-marcado .tvc__hora, .tvc__programa.is-marcado .tvc__ptitulo { color: var(--accent); }
 .tvc__relogio small { display: block; font: 500 14px/16px var(--font-sans); color: var(--ink-muted); text-align: right; }
 
-/* =====================================================================
- * Player de filmes e séries (issue #104): topo, rodapé, Reportar e Configurações.
+/* ============================================================== * Player de filmes e séries (issue #104): topo, rodapé, Reportar e Configurações.
  * Tamanhos em função da tela (clamp) para caber de celular a TV grande; nada passa da largura.
  * ===================================================================== */
 .player.vod video { left: 0; top: 0; }
@@ -568,4 +567,5 @@ html[data-layout="phone"] .previa-titulo { max-width: none; }
 .ator__foto img { object-position: 50% 20%; }
 .ator__inicial { display: flex; align-items: center; justify-content: center; font: 700 56px/1 var(--font-display); }
 .ator__bio { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+=======
 .tvc__dica { font-size: 14px; margin: 4px 0 8px; }

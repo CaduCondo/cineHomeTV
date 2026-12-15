@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"CinemaLivre","components":[{"name":"Icon"},{"name":"RatingBadge"},{"name":"PosterCard"},{"name":"ProgressBar"},{"name":"CategoryMenu"},{"name":"MetaChips"},{"name":"CastAvatar"},{"name":"SeasonTabs"},{"name":"EpisodeCard"},{"name":"ActionButton"},{"name":"Field"},{"name":"ProfileItem"},{"name":"HubTile"},{"name":"DigitField"},{"name":"NumericKeypad"},{"name":"Carousel"},{"name":"Select"},{"name":"TextKeyboard"},{"name":"PinPrompt"},{"name":"BackButton"},{"name":"HomeButton"},{"name":"StarRating"}]} */
+/* @ds-bundle: {"format":4,"namespace":"CinemaLivre","components":[{"name":"Icon"},{"name":"RatingBadge"},{"name":"PosterCard"},{"name":"ProgressBar"},{"name":"CategoryMenu"},{"name":"MetaChips"},{"name":"CastAvatar"},{"name":"SeasonTabs"},{"name":"EpisodeCard"},{"name":"ActionButton"},{"name":"Field"},{"name":"ProfileItem"},{"name":"HubTile"},{"name":"DigitField"},{"name":"NumericKeypad"},{"name":"Carousel"},{"name":"Select"},{"name":"TextKeyboard"},{"name":"BackButton"},{"name":"HomeButton"},{"name":"StarRating"},{"name":"PinPrompt"}]} */
 (function () {
   var h = React.createElement;
 
