@@ -114,9 +114,20 @@ Cenário: Barra de ícones do canal e o botão Programação
     E abro o canal "Canal 1 HD"
     E o vídeo está tocando há 1 segundos
     E pressiono a seta "ArrowDown"
-    Então os ícones da barra do player são "Programação, Favorito, Filmes, Séries, Buscar, Legendas, Áudio"
+    Então os ícones da barra do player são "Programação, Favorito, Filmes, Séries, Buscar, Faixa de legenda, Faixa de áudio"
     Quando toco no ícone "Programação"
     Então vejo o texto "Programação · Canal 1 HD"
+
+Cenário: OK no canal mostra as informações e as opções em vez de pausar
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    E abro o canal "Canal 1 HD"
+    E o vídeo está tocando há 1 segundos
+    E pressiono a seta "Enter"
+    Então vejo o texto "Programa de agora"
+    E vejo o texto "Faixa de legenda"
+    E vejo o texto "Faixa de áudio"
+    E o vídeo está tocando há 1 segundos
 
 Cenário: A qualidade que não abre desce sozinha para a próxima
     [Tags]    sanity

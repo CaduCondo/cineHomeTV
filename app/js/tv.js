@@ -64,9 +64,10 @@
   function LinhaCanal(props) {
     var c = props.canal;
     var pa = React.useState(null), agora = pa[0], setAgora = pa[1];
+    var cr = React.useState(false), carregado = cr[0], setCarregado = cr[1];
     React.useEffect(function () {
       var vivo = true;
-      CL.programaAgora(c).then(function (p) { if (vivo) setAgora(p); }, function (e) {
+      CL.programaAgora(c).then(function (p) { if (vivo) { setAgora(p); setCarregado(true); } }, function (e) {
         console.warn('Programa de agora indisponível para ' + c.n, e); // a linha fica sem o programa; a coluna Programação mostra o erro
       });
       return function () { vivo = false; };
@@ -82,10 +83,9 @@
       h('span', { className: 'tvc__logo' }, c.p ? h('img', { src: c.p, alt: '', loading: 'lazy', onError: function (e) { e.currentTarget.style.display = 'none'; } }) : null, h('span', { className: 'tvc__inicial', 'aria-hidden': 'true' }, String(c.n || '?').charAt(0))),
       h('span', { className: 'tvc__textos' },
         h('span', { className: 'tvc__nome' }, c.n),
-        // programa de agora com início e fim, e a barrinha amarela de quanto já passou (#118)
-        h('span', { className: 'tvc__agora' }, agora ? T.hora(agora.inicio) + (agora.fim ? '–' + T.hora(agora.fim) : '') + ' · ' + agora.titulo : ''),
-        agora && agora.fim > agora.inicio ? h('span', { className: 'tvc__progresso', 'aria-hidden': 'true' },
-          h('span', { style: { width: Math.max(0, Math.min(100, (Date.now() - agora.inicio) / (agora.fim - agora.inicio) * 100)).toFixed(1) + '%' } })) : null),
+        // programa de agora com início e fim (#118) e a barrinha de quanto já passou (#103)
+        h('span', { className: 'tvc__agora' }, agora ? T.hora(agora.inicio) + (agora.fim ? '–' + T.hora(agora.fim) : '') + ' · ' + agora.titulo : (carregado ? 'Nenhum programa encontrado' : '')),
+        agora && agora.fim > agora.inicio ? h('span', { className: 'tvc__prog-barra', 'aria-hidden': 'true' }, h('i', { style: { width: Math.max(2, Math.min(100, Math.round((Date.now() - agora.inicio) / (agora.fim - agora.inicio) * 100))) + '%' } })) : null),
       c.variantes && c.variantes.length > 1 ? h('span', { className: 'tvc__qual', title: 'Qualidades: ' + c.variantes.map(function (v) { return v.qualidade || 'padrão'; }).join(', ') }, c.variantes[0].qualidade) : null,
       props.fav ? h('span', { className: 'tvc__fav', title: 'Favorito' }, h(C.Icon, { name: 'heart', size: 18, fill: true })) : null);
   }
@@ -200,7 +200,7 @@
   function Relogio() {
     var s = React.useState(Date.now()), t = s[0], set = s[1];
     React.useEffect(function () { var i = setInterval(function () { set(Date.now()); }, 15000); return function () { clearInterval(i); }; }, []);
-    return h('span', { className: 'tvc__relogio', 'aria-label': 'Hora' }, T.hora(t));
+    return h('span', { className: 'tvc__relogio', 'aria-label': 'Hora' }, T.hora(t), h('small', null, new Date(t).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })));
   }
   function Icone(props) {
     return h('button', { type: 'button', className: 'tvc__icone' + (props.ativo ? ' is-on' : ''), onClick: props.onClick, 'aria-label': props.rotulo, 'aria-expanded': props.expandido },
@@ -412,10 +412,25 @@
   /* Barra de ícones do player ao vivo (#100, imagem 5 do Cadu)           */
   /* ------------------------------------------------------------------ */
   function BarraPlayer(props) {
-    return h('div', { className: 'barra-tv', role: 'toolbar', 'aria-label': 'Opções do canal' }, props.itens.map(function (it) {
-      return h('button', { key: it.id, id: 'bt-' + it.id, type: 'button', className: 'tvc__icone' + (it.ativo ? ' is-on' : ''), 'aria-pressed': it.ativo ? 'true' : undefined, onClick: function () { props.aoEscolher(it.id); } },
-        h(C.Icon, { name: it.icone, size: 26, fill: it.id === 'favorito' && it.ativo }), h('span', null, it.rotulo));
-    }));
+    var i = props.info || {}, ag = i.agora, px = i.proximo;
+    var pct = ag ? Math.max(1, Math.min(100, Math.round((Date.now() - ag.inicio) / (ag.fim - ag.inicio) * 100))) : 0;
+    return h('div', { className: 'barra-tv__tudo' },
+      // Informações do canal (imagem do Cadu): símbolo, nome, resolução, programa de agora, o próximo e a barra de progresso
+      i.nome ? h('div', { className: 'info-tv' },
+        h('div', { className: 'info-tv__canal' },
+          h('span', { className: 'tvc__logo info-tv__logo' }, i.logo ? h('img', { src: i.logo, alt: '' }) : null, h('span', { className: 'tvc__inicial', 'aria-hidden': 'true' }, String(i.nome).charAt(0))),
+          h('div', { className: 'info-tv__textos' },
+            h('div', { className: 'info-tv__nome' }, i.nome),
+            i.resolucao ? h('div', { className: 'info-tv__res' }, i.resolucao) : null)),
+        h('div', { className: 'info-tv__programas' },
+          h('span', { className: 'info-tv__agora' }, ag ? T.hora(ag.inicio) + '  ' + ag.titulo : ''),
+          h('span', { className: 'info-tv__proximo' }, px ? T.hora(px.inicio) + '  ' + px.titulo : '')),
+        h('div', { className: 'info-tv__barra', 'aria-hidden': 'true' }, h('i', { style: { width: pct + '%' } }))) : null,
+      h('div', { className: 'barra-tv', role: 'toolbar', 'aria-label': 'Opções do canal' }, props.itens.map(function (it) {
+        return h('button', { key: it.id, id: 'bt-' + it.id, type: 'button', className: 'tvc__icone' + (it.ativo ? ' is-on' : ''), 'aria-pressed': it.ativo ? 'true' : undefined, onClick: function () { props.aoEscolher(it.id); } },
+          h(C.Icon, { name: it.icone, size: 26, fill: it.id === 'favorito' && it.ativo }), h('span', null, it.rotulo),
+          it.cor ? h('i', { className: 'tvc__cor', style: { background: it.cor }, title: 'Tecla ' + it.corNome + ' do controle' }) : null);
+      })));
   }
 
   window.CLColunasTV = {

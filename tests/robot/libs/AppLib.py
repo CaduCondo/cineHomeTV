@@ -181,6 +181,10 @@ class AppLib:
             except Exception:
                 pass
 
+    def vencer_a_lista_do_provedor(self):
+        """Simula o provedor informando que a assinatura da lista venceu há 5 dias."""
+        self.page.evaluate("() => { const m = JSON.parse(localStorage.getItem('cl.meta')); m.exp = Math.floor(Date.now() / 1000) - 5 * 86400; localStorage.setItem('cl.meta', JSON.stringify(m)); }")
+
     def js(self, codigo):
         """Só para investigar falha (não usar em cenário): roda um trecho de JavaScript na página."""
         return self.page.evaluate(codigo)
@@ -571,7 +575,7 @@ class AppLib:
     def nomes_das_categorias(self):
         self.page.wait_for_selector('.tvc__cat')
         self.evidencias.marcar(self.page.locator('.tvc__cats'))
-        return [t.strip() for t in self.page.locator('.tvc__cat > span:first-child').all_inner_texts()]
+        return [(t or '').strip() for t in self.page.locator('.tvc__cat > span:first-child').evaluate_all('els => els.map(e => e.textContent)')]
 
     def nomes_dos_canais(self):
         self.page.wait_for_selector('.tvc__canais .tvc__lista')
@@ -635,7 +639,7 @@ class AppLib:
     def categoria_e_canal_selecionados(self):
         """(categoria ativa, canal que está tocando) nas colunas abertas por cima do vídeo."""
         self.page.wait_for_selector('#colunas .tvc__canal.is-atual')
-        cat = self.page.locator('#colunas .tvc__cat.is-active span').first.inner_text().strip()
+        cat = (self.page.locator('#colunas .tvc__cat.is-active span').first.text_content() or '').strip()
         canal = self.page.locator('#colunas .tvc__canal.is-atual .tvc__nome').inner_text().strip()
         self.evidencias.marcar(self.page.locator('#colunas .tvc__cat.is-active'))
         self.evidencias.marcar(self.page.locator('#colunas .tvc__canal.is-atual'))
