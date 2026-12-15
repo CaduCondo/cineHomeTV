@@ -96,6 +96,9 @@
   /** Chave que identifica a categoria pelo NOME (o id do provedor pode mudar a cada importação). */
   function chaveDe(nome) { return norm(limparNome(nome)).replace(/\s+/g, ' ').trim(); }
 
+  /** Começos que o provedor repete em todo nome e que nunca devem aparecer (já normalizados). */
+  var PREFIXOS_REPETIDOS = { '24 horas': true, 'canais': true };
+
   /** Divide "GLOBOS | CAPITAIS" / "JOGOS DO DIA - NBA" / "XXX: Fulano" em { grupo, sub }, ou null. */
   function separarGrupo(limpo) {
     var m = /^(.+?)\s*(?:\||:|\s[-–—]\s)\s*(.+)$/.exec(limpo);
@@ -186,7 +189,8 @@
         maeDe[c.id] = real.id; (real.filhas = real.filhas || []).push(c.id);
         saida.push(comSimbolo({ id: c.id, name: s.sub, pai: real.id }, c)); return;
       }
-      if (!s || usos[k] < 2) { saida.push(c); return; }             // começo usado por uma só: fica como está
+      // "24 Horas - X" e "Canais - X" são prefixos repetidos do provedor (issue #125): saem mesmo com uma categoria só
+      if (!s || (usos[k] < 2 && !PREFIXOS_REPETIDOS[k])) { saida.push(c); return; }             // começo usado por uma só: fica como está
       var idMae = 'grp:' + k.replace(/\s+/g, '-');
       if (!maes[idMae]) { maes[idMae] = comSimbolo({ id: idMae, name: s.grupo, filhas: [] }, c); saida.push(maes[idMae]); }
       maes[idMae].filhas.push(c.id); maeDe[c.id] = idMae;

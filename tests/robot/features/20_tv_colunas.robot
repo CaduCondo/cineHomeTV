@@ -43,6 +43,21 @@ Cenário: A linha do canal mostra o programa que está passando agora
     Quando abro a TV ao Vivo
     Então a linha do canal "Canal 1 HD" mostra o programa de agora "Programa de agora"
 
+Cenário: A linha do canal mostra a barrinha colorida de quanto do programa de agora já passou (#127)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    Então a linha do canal "Canal 1 HD" tem a barrinha colorida de progresso
+
+Cenário: Os prefixos "24 Horas -" e "Canais -" não aparecem: ficam só "Animes" e "Argentina" nos grupos (#125)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    E escolho a categoria de canais "24 Horas"
+    Então a coluna de categorias tem "⏰ Animes"
+    Quando escolho a categoria de canais "Outros Países"
+    Então a coluna de categorias tem "▶ Argentina"
+    E não vejo o texto "24 Horas - Animes"
+    E não vejo o texto "Canais - Argentina"
+
 Cenário: Segurar OK no canal favorita e segurar de novo desfavorita
     [Tags]    sanity
     Dado que entrei com a lista de teste e o perfil "CaDu"

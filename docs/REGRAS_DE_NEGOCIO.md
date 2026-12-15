@@ -346,6 +346,12 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - **Carrossel:** além das setas e do arrastar no toque, passa de página com **dois dedos para o lado no touchpad** (ou Shift + roda do mouse). Um gesto = uma página.
 - Regras em `app/js/regras-detalhe.js`, `app/js/regras-catalogo.js` (`vocePodeGostar`, `pedidoDoEndereco`) e `app/js/rules.js` (`mostraInicio`); busca do Wikidata em `app/js/ator.js`. Testes: `tests/unit/regras-detalhe.test.js`, `tests/unit/inicio.test.js`, `tests/robot/features/24_tela_do_filme.robot`.
 
+## TV ao Vivo: ordem do menu, prefixos e barrinha (issues #124, #125, #127)
+- Prefixos repetidos do provedor ("⏰ 24 Horas - X", "▶ Canais - X", "⚽ Canais - X") nunca aparecem no nome, mesmo com uma categoria só; cada canal vai para o grupo pelo símbolo (⚽ Esportes, ⏰ 24 Horas, ▶ Outros Países, ⚡ Todos).
+- Plataformas de streaming seguem a ordem: Discovery+, HBO, Telecine, Disney+, Hbo Max, Paramount+, Prime Video. Em Esportes, "Jogos do dia" fica por último.
+- Fora dos grupos: NBA (⛹) vem antes de A Fazenda, BBB e UFC (✨); Adultos sempre por último.
+- A barrinha do programa de agora (linha do canal) muda de cor (vermelho → verde) conforme o programa passa, igual à dos filmes.
+
 ## 23. Importar lista do provedor (issue #88) — pronto
 - O administrador importa por **usuário e senha** (painel Xtream), por **link M3U** ou por **arquivo**. Link M3U com usuário e senha (`get.php?username=…&password=…`) usa o modo completo do painel (filmes, séries com episódios, canais, categorias, capas).
 - **Servidores alternativos:** o provedor costuma mandar um link principal e links reserva (outro endereço, mesmo usuário e senha). O administrador cola todos (no campo Servidor separados por vírgula, ou no campo Link separados por espaço). O app tenta em ordem e usa o primeiro que aceitar o login; "Atualizar lista" tenta todos de novo.
@@ -379,3 +385,9 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - Erro de "formato": enquanto confere, mostra "Conferindo por que o vídeo não abriu…" em vez de dizer um motivo que pode estar errado.
 - Vale também para o **ao vivo em colunas**: o canal só começa a tocar depois da conferência. Se o painel diz que a conta está em dia, a data velha guardada é ignorada (lista renovada) e o vencimento guardado é atualizado.
 - Se o painel **não responde** (sem internet, servidor fora do ar) e a data guardada já passou, o player mostra a faixa "A assinatura da sua lista venceu em…" (aviso pela data guardada) e deixa tentar tocar.
+
+## Dados do TMDB com cache em banco (issues #160 e #161)
+- Função de servidor `api/titulo.js` (login obrigatório) chama o TMDB com o token da variável **`TMDB_READ_TOKEN`** da Vercel (nunca no repositório; o teste `tests/unit/tmdb.test.js` varre os arquivos atrás de tokens).
+- Cache sob demanda na coleção `cache_titulos` do Firestore: só o título que alguém abriu é guardado; vale **30 dias**, depois renova na próxima abertura. Leitura: usuário logado; escrita: só o servidor (regra testada).
+- TMDB fora do ar ou sem token: devolve o cache velho ou `semDados`, e a tela segue com os dados do provedor.
+- Falta ligar as telas do filme/série a essa função e mostrar a atribuição do TMDB em Configurações › Sobre (depende do Cadu colocar o token na Vercel).

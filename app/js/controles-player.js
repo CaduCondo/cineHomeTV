@@ -556,7 +556,7 @@
         versoes.forEach(function (x) {
           itensV.push({ id: 'q:' + x.id, rotulo: x.qualidade || 'Padrão', ativo: !semImagem && !r.auto && r.versao && r.versao.id === x.id, acao: function () { document.body.classList.remove('so-audio'); r.trocarVersaoDoFilme(x); } });
         });
-      } else if (!vs.length) itensV.push({ id: 'v:0', rotulo: 'Vídeo', ativo: !semImagem, acao: function () { document.body.classList.remove('so-audio'); } });
+      } else if (!vs.length) itensV.push({ id: 'v:0', rotulo: 'Vídeo · única qualidade disponível', ativo: !semImagem, acao: function () { document.body.classList.remove('so-audio'); } });
       this._secao('video', 'Faixas de vídeo', itensV);
 
       // Faixas de áudio: Desativar (sem som) e cada faixa com o nome do idioma

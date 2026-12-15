@@ -101,3 +101,14 @@ Cenário: Canal Adulto assistido não entra em Assistidos recentemente
     E escolho a categoria de canais "Assistidos recentemente"
     Então vejo o texto "Você ainda não assistiu nenhum canal."
     E a coluna de canais não tem "Noite A Um"
+
+Cenário: Bloquear uma categoria de Filmes em Configurações passa a pedir a senha nela
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando entrei em Senha de Bloqueio com a senha "0000"
+    Então a categoria "Comédia" de "Filmes" está liberada em Senha de Bloqueio
+    Quando toco na categoria "Comédia" de "Filmes" em Senha de Bloqueio
+    Então a categoria "Comédia" de "Filmes" está bloqueada em Senha de Bloqueio
+    Quando abro a página "/filmes.html"
+    E escolho a categoria "Gênero"
+    E escolho a categoria "Comédia"
+    Então aparece a tela pedindo a senha de bloqueio

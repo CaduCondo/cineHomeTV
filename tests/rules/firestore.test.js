@@ -96,3 +96,11 @@ test('Dado uma coleção que não existe nas regras, quando alguém tenta usar, 
 test('Dado um pedido Pix, quando o cliente tenta apagar, então é negado', async () => {
   await assertFails(deleteDoc(doc(como('ana'), 'pedidosPix/o1')));
 });
+
+test('Dado o cache do TMDB, quando um usuário logado lê é permitido; gravar pelo aparelho é negado (#161)', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'cache_titulos/filme_x'), { atualizadoEm: 1 }); });
+  await assertSucceeds(getDoc(doc(como('ana'), 'cache_titulos/filme_x')));
+  await assertFails(getDoc(doc(anonimo(), 'cache_titulos/filme_x')));
+  await assertFails(setDoc(doc(como('ana'), 'cache_titulos/filme_y'), { atualizadoEm: 2 }));
+  await assertFails(setDoc(doc(como('admin1'), 'cache_titulos/filme_y'), { atualizadoEm: 2 }));
+});

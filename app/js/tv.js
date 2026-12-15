@@ -85,7 +85,7 @@
         h('span', { className: 'tvc__nome' }, c.n),
         // programa de agora com início e fim (#118) e a barrinha de quanto já passou (#103)
         h('span', { className: 'tvc__agora' }, agora ? T.hora(agora.inicio) + (agora.fim ? '–' + T.hora(agora.fim) : '') + ' · ' + agora.titulo : (carregado ? 'Nenhum programa encontrado' : '')),
-        agora && agora.fim > agora.inicio ? h('span', { className: 'tvc__prog-barra', 'aria-hidden': 'true' }, h('i', { style: { width: Math.max(2, Math.min(100, Math.round((Date.now() - agora.inicio) / (agora.fim - agora.inicio) * 100))) + '%' } })) : null),
+        agora && agora.fim > agora.inicio ? (function () { var pct = Math.max(2, Math.min(100, Math.round((Date.now() - agora.inicio) / (agora.fim - agora.inicio) * 100))); /* --p: a cor muda com o avanço do programa (CSS), igual à barrinha dos filmes (#127) */ return h('span', { className: 'tvc__prog-barra', 'aria-hidden': 'true', 'data-pct': pct, style: { '--p': pct } }, h('i', { style: { width: pct + '%' } })); })() : null),
       c.variantes && c.variantes.length > 1 ? h('span', { className: 'tvc__qual', title: 'Qualidades: ' + c.variantes.map(function (v) { return v.qualidade || 'padrão'; }).join(', ') }, c.variantes[0].qualidade) : null,
       props.fav ? h('span', { className: 'tvc__fav', title: 'Favorito' }, h(C.Icon, { name: 'heart', size: 18, fill: true })) : null);
   }

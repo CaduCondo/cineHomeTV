@@ -172,7 +172,17 @@
   // Países para quando a categoria não vem com o "▶" do provedor (o símbolo vence quando existe).
   var PAISES = /^(alemanha|arabes?|argentina|belgica|bolivia|canada|chile|colombia|cuba|equador|espanha|estados unidos|eua|usa|franca|italia|latinos?|mexico|paraguai|peru|polonia|portugal|reino unido|uk|romenia|suica|uruguai|venezuela|dstv|africa)\b/;
   // Ordem dos símbolos dentro de um grupo: ⚡ antes de ⚽ (como na árvore do Cadu); sem símbolo por último.
-  var ORDEM_SIMBOLO = ['⚡', '⚽', '⏰', '▶', '✨', '⛹', '⛔'];
+  // Fora dos grupos, o Cadu pediu NBA (⛹) antes de A Fazenda/BBB/UFC (✨) — issue #124.
+  var ORDEM_SIMBOLO = ['⚡', '⚽', '⏰', '▶', '⛹', '✨', '⛔'];
+  // Ordem pedida pelo Cadu para as plataformas de streaming (issue #124); fora da lista vai depois, A–Z.
+  var ORDEM_STREAMING = ['discovery', 'hbo', 'telecine', 'disney', 'hbo max', 'paramount', 'prime video'];
+  // Em Esportes, "Jogos do dia" fica por último (ordem do pedido).
+  function posicaoStreaming(c) {
+    var n = normalizarTexto(limparNomeCategoria(c.name)).replace(/[+]/g, '').trim();
+    var i = ORDEM_STREAMING.indexOf(n);
+    return i < 0 ? 99 : i;
+  }
+  function jogosDoDiaPorUltimo(c) { return /^jogos do dia/.test(normalizarTexto(limparNomeCategoria(c.name))) ? 1 : 0; }
 
   /**
    * Em que grupo da TV ao Vivo a categoria entra (árvore do Cadu, 14/dez/2026):
@@ -235,7 +245,8 @@
       if (g && c.filhas && c.filhas.length) {
         cats.filter(function (f) { return f.pai === c.id; }).forEach(function (f) {
           soltas[f.id] = true;
-          grupos[ehStreaming(f.name) ? 'streaming' : g].push(f);
+          // mãe "Canais" (de "▶ Canais - X", "⚽ Canais - X"): cada filha vai pelo próprio símbolo (issue #125)
+          grupos[ehStreaming(f.name) ? 'streaming' : (g === 'all' ? grupoDaTV(f) : g)].push(f);
         });
         return;
       }
@@ -266,7 +277,11 @@
       filhas.forEach(function (f) { addCat(f, nivel + 1, m.id, adulto); });
     }
     [['esportes', 'Esportes'], ['all', 'Todos'], ['24h', '24 Horas'], ['streaming', 'Plataforma de streaming'], ['paises', 'Outros Países']].forEach(function (g) {
-      var filhas = grupos[g[0]].sort(porSimboloENome);
+      var filhas = grupos[g[0]].sort(function (a, b) {
+        if (g[0] === 'streaming') return posicaoStreaming(a) - posicaoStreaming(b) || porSimboloENome(a, b);
+        if (g[0] === 'esportes') return jogosDoDiaPorUltimo(a) - jogosDoDiaPorUltimo(b) || porSimboloENome(a, b);
+        return porSimboloENome(a, b);
+      });
       if (g[0] !== 'all' && !filhas.length) return;            // grupo sem categoria não aparece (Todos sempre)
       // categoria com o mesmo nome do grupo (o "Esportes" do provedor) É o grupo: os canais contam nele, sem botão repetido
       var visiveis = filhas.filter(function (c) { return normalizarTexto(limparNomeCategoria(c.name)) !== normalizarTexto(g[1]); });

@@ -836,6 +836,16 @@ class AppLib:
         self.evidencias.marcar(alvo)
         return alvo.inner_text().strip()
 
+    def barrinha_do_canal(self, nome):
+        """Percentual (--p) e cor calculada da barrinha de progresso na linha do canal (issue #127)."""
+        barra = self._canal(nome).locator('.tvc__prog-barra')
+        barra.wait_for(timeout=15000)
+        self.evidencias.marcar(barra)
+        return barra.evaluate("el => [Number(el.style.getPropertyValue('--p')), getComputedStyle(el.querySelector('i')).backgroundColor]")
+
+    def linha_do_canal_tem_barrinha(self, nome):
+        return self._canal(nome).locator('.tvc__prog-barra').count() > 0
+
     def escolher_programa(self, quando):
         """quando: passado | agora | futuro — escolhe o primeiro programa assim na coluna Programação."""
         alvo = self.page.locator(f'.tvc__programa.is-{quando}').first
@@ -1516,6 +1526,11 @@ class AppLib:
         self.page.goto(self.app + '/filmes.html')
         self.page.wait_for_selector('.grid5 .cl-poster')
         self.buscar(nome)  # a lista carrega aos poucos: busca pelo nome, como a pessoa faria
+        self.page.locator('.cl-poster', has=self.page.locator('.cl-poster__title', has_text=nome)).first.click()
+        self.page.wait_for_selector('.detail-top')
+
+    def abrir_poster_da_lista(self, nome):
+        """Abre o pôster com esse nome na lista que já está na tela (sem recarregar a página, sem busca)."""
         self.page.locator('.cl-poster', has=self.page.locator('.cl-poster__title', has_text=nome)).first.click()
         self.page.wait_for_selector('.detail-top')
 
