@@ -31,7 +31,60 @@ Cenário: Digitar pelo teclado da tela, como no controle remoto
     Quando toco nas teclas "111111"
     E toco no botão do teclado "Próximo"
     E toco nas teclas "222222"
+    Então continuo na página "entrar.html"
+    Quando toco no botão do teclado "Entrar"
     Então estou na página "perfis.html"
+
+# ---------- issue #92: Tab e login só com Enter ----------
+Cenário: Tab do usuário para a senha leva os números para a senha
+    [Tags]    sanity
+    Dado que estou na tela de entrar
+    Quando digito o usuário "111111"
+    E aperto a tecla "Tab"
+    E digito a senha "222222"
+    Então o campo "Usuário" mostra "111111"
+    E o campo "Senha" mostra "222222"
+    E os números entram no campo "Senha"
+
+Cenário: Shift+Tab volta para o usuário e os números voltam a ir para ele
+    Dado que estou na tela de entrar
+    Quando digito o usuário "11111"
+    E aperto a tecla "Tab"
+    E aperto a tecla "Shift+Tab"
+    E digito o usuário "1"
+    Então o campo "Usuário" mostra "111111"
+    E o campo "Senha" mostra ""
+    E os números entram no campo "Usuário"
+
+Cenário: Digitar a senha certa não entra sozinho; só entra com Enter
+    [Tags]    smoke
+    Dado que estou na tela de entrar
+    Quando digito o usuário "111111"
+    E aperto a tecla "Tab"
+    E digito a senha "222222"
+    Então continuo na página "entrar.html"
+    Quando aperto a tecla "Enter"
+    Então estou na página "perfis.html"
+
+Cenário: Na TV, o controle desce do Usuário para a Senha e os números vão para a senha
+    Dado que estou na tela de entrar
+    E o foco do controle está no campo "Usuário"
+    Quando digito o usuário "111111"
+    E pressiono a seta "ArrowDown"
+    E digito a senha "222222"
+    Então o campo "Usuário" mostra "111111"
+    E o campo "Senha" mostra "222222"
+    E os números entram no campo "Senha"
+    E continuo na página "entrar.html"
+    Quando aperto a tecla "Enter"
+    Então estou na página "perfis.html"
+
+Cenário: O botão Próximo do teclado da tela leva o foco junto para a Senha
+    Dado que estou na tela de entrar
+    E o foco do controle está no campo "Usuário"
+    Quando digito o usuário "111111"
+    E aperto a tecla "Enter"
+    Então os números entram no campo "Senha"
 
 Cenário: Senha errada mostra a mensagem única
     [Tags]    smoke
@@ -50,11 +103,11 @@ Cenário: Cinco erros seguidos bloqueiam por alguns minutos
     [Tags]    sanity
     Dado que estou na tela de entrar
     Quando entro com o usuário "111111" e a senha "000000"
-    E digito a senha "000001"
-    E digito a senha "000002"
-    E digito a senha "000003"
-    E digito a senha "000004"
-    E digito a senha "222222"
+    E digito a senha "000001" e aperto Enter
+    E digito a senha "000002" e aperto Enter
+    E digito a senha "000003" e aperto Enter
+    E digito a senha "000004" e aperto Enter
+    E digito a senha "222222" e aperto Enter
     Então vejo o texto "Muitas tentativas"
     E estou na página "entrar.html"
 

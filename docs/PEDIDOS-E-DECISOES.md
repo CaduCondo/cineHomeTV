@@ -143,6 +143,11 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - **Teclado na tela:** não abrir no computador (regra 24).
 - **Fora desta tarefa (vai para a de TV ao Vivo):** programação (EPG) e agendamento, favoritar com clique longo, busca por coluna, prévia do canal, barra de opções no topo, canais repetidos por qualidade (SD/HD/FHD/4K) virarem um só com qualidade automática.
 
+## 09/dez/2026 — tela Entrar (issue #92)
+
+- Tab do Usuário para a Senha tem de levar os números para a Senha (antes só a borda mudava).
+- Digitar a senha certa **não** pode entrar sozinho: entrar só com **Enter** (teclado físico ou controle) ou a tecla **Entrar** do teclado da tela, como nos outros sites.
+
 ## 08/dez/2026 — conteúdo de um provedor de verdade (issue #88)
 - Cadu assinou um **teste de 6 horas** de um provedor com painel Xtream (1 conexão, link principal + links alternativos) e pediu para "arrancar tudo" para o conteúdo entrar no nosso sistema, e para entender como criar usuários para outras pessoas usarem o nosso sistema.
 - Feito: importação com servidores alternativos, falha parcial vira aviso, formato do ao vivo conforme o provedor, e a ferramenta `tools/amostra_xtream.py` (amostra do catálogo **sem** usuário/senha, na pasta `amostras/` que não vai para o GitHub).
