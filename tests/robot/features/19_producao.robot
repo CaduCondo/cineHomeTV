@@ -39,3 +39,7 @@ Cenário: Esqueci minha senha abre sem erro
 Cenário: A função de criar usuário recusa quem não entrou
     Dado que estou testando o site publicado
     Então a função "/api/criar-usuario" recusa quem não entrou
+
+Cenário: A função de feedback recusa quem não entrou (ninguém usa o nosso Resend sem login)
+    Dado que estou testando o site publicado
+    Então a função "/api/enviar-feedback" recusa quem não entrou

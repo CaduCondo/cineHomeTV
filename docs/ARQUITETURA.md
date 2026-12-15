@@ -36,4 +36,6 @@ Ver issues `area:infra` (hospedagem na Vercel, Pix).
 ## Funções seguras na Vercel (pasta `api/`)
 - `api/criar-usuario.js` (lógica em `lib/criarUsuario.js`): só o administrador (confere o token de login e o papel no banco). Cria a conta no Firebase Auth (`usuario@cinehometv.app`), grava o plano e devolve usuário e senha **uma vez**. Testada nos emuladores (`npm run test:api`).
 - A chave de serviço do Firebase fica só na variável `FIREBASE_SERVICE_ACCOUNT` da Vercel. Nunca no repositório.
+- `api/enviar-feedback.js` (lógica em `lib/feedback.js`, issue #86): qualquer usuário logado (sem token = 401). Valida a mensagem, aplica o limite (5 por hora, transação no Firestore) e envia o e-mail pela API do Resend. Variáveis da Vercel: `RESEND_API_KEY` (segredo), `FEEDBACK_EMAIL_PARA` e, opcional, `FEEDBACK_EMAIL_DE` (sem ela o remetente é `onboarding@resend.dev`, que só entrega no e-mail dono da conta do Resend). Testada com Resend falso (`tests/unit/feedback.test.js`): nenhum e-mail real sai nos testes.
+- `lib/erros.js`: `ErroDeNegocio` (código + status HTTP), compartilhado pelas funções.
 - A tela **Criar usuário** chama essa função pelo `app/js/auth-firebase.js` (mesmo endereço do site). No `servidor.py` local ela não existe: a tela mostra um aviso claro.

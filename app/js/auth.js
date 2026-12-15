@@ -262,6 +262,15 @@
     });
   };
 
+  /* ---------- feedback (issue #86) ---------- */
+
+  /** No modo de teste (só no computador local) não existe servidor de e-mail: avisa com clareza, sem fingir que enviou. */
+  ServicoAuth.prototype.enviarFeedback = function (dados) {
+    var v = R.validarFeedback(dados);
+    if (!v.ok) return Promise.resolve({ ok: false, codigo: 'feedback_invalido', erro: v.erro });
+    return Promise.resolve({ ok: false, codigo: 'servidor_indisponivel', erro: 'O envio de feedback funciona no site publicado (Vercel).' });
+  };
+
   /* ---------- esqueci minha senha ---------- */
 
   /** Sempre a mesma resposta, exista ou não o usuário (não revela cadastros). */

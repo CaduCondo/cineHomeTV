@@ -315,6 +315,10 @@ class EscolhaDoSanity(unittest.TestCase):
         self.assertEqual(argumentos_do_robot(['app/player.html', 'docs/TESTES.md']),
                          ['--include', 'smoke', '--include', 'sanityANDplayer'])
 
+    def test_dado_pr_so_no_feedback_entao_roda_o_sanity_do_feedback(self):
+        self.assertEqual(argumentos_do_robot(['lib/feedback.js', 'api/enviar-feedback.js', 'app/feedback.html']),
+                         ['--include', 'smoke', '--include', 'sanityANDfeedback'])
+
     def test_dado_pr_na_base_comum_entao_roda_todo_o_sanity(self):
         self.assertEqual(argumentos_do_robot(['app/js/bundle.js']), ['--include', 'smoke', '--include', 'sanity'])
 

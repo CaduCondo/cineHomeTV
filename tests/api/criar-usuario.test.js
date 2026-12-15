@@ -64,3 +64,15 @@ test('Dado o plano Degustação, quando cria, então dura 2 horas com 1 tela', a
   assert.equal(r.periodo.telas, 1);
   assert.equal(new Date(r.periodo.fim).getTime() - agora.getTime(), 2 * 3600 * 1000);
 });
+
+// ---------- limite do feedback no banco de verdade (issue #86) ----------
+const { LimiteFirestore } = require('../../lib/feedback');
+
+test('Dado o limite no Firestore, quando o mesmo usuário manda 6 feedbacks na hora, então o 6º é negado', async () => {
+  const limite = new LimiteFirestore(db);
+  const resultados = [];
+  for (let i = 0; i < 6; i++) resultados.push(await limite.consumir('cli', agora));
+  assert.deepEqual(resultados, [true, true, true, true, true, false]);
+  const outro = await limite.consumir('adm', agora); // o limite é por usuário
+  assert.equal(outro, true);
+});

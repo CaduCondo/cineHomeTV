@@ -96,3 +96,9 @@ test('Dado uma coleção que não existe nas regras, quando alguém tenta usar, 
 test('Dado um pedido Pix, quando o cliente tenta apagar, então é negado', async () => {
   await assertFails(deleteDoc(doc(como('ana'), 'pedidosPix/o1')));
 });
+
+test('Dado o limite de feedback (issue #86), quando o próprio cliente tenta ler ou zerar a contagem, então é negado', async () => {
+  // Se o aparelho pudesse zerar, o limite de 5 por hora não valeria nada: só o servidor grava.
+  await assertFails(getDoc(doc(como('ana'), 'usuarios/ana/limites/feedback')));
+  await assertFails(setDoc(doc(como('ana'), 'usuarios/ana/limites/feedback'), { inicio: 0, quantidade: 0 }));
+});

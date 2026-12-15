@@ -15,7 +15,7 @@ AREAS = {
     'player': 'area:player', 'tvaovivo': 'area:player',
     'catalogo': 'area:catalogo', 'listagem': 'area:catalogo', 'demonstracao': 'area:catalogo',
     'lista': 'area:lista', 'perfis': 'area:perfis', 'home': 'area:home', 'plano': 'area:home',
-    'configuracoes': 'area:home', 'responsivo': 'area:visual', 'producao': 'area:infra',
+    'configuracoes': 'area:home', 'feedback': 'area:home', 'responsivo': 'area:visual', 'producao': 'area:infra',
 }
 
 # Massa fixa de cada ambiente: o que existe antes de qualquer cenário rodar

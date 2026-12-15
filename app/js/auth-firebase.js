@@ -222,6 +222,30 @@
     });
   };
 
+  /* ---------- feedback (função /api/enviar-feedback, issue #86) ---------- */
+
+  /**
+   * dados: { tipo, mensagem }. Resultado: { ok:true } ou { ok:false, codigo, erro }.
+   * Valida antes no aparelho (resposta na hora, sem gastar o limite), e o servidor valida DE NOVO.
+   * O e-mail é enviado pelo servidor: a chave do Resend nunca chega ao aparelho.
+   */
+  ServicoAuthFirebase.prototype.enviarFeedback = function (dados) {
+    var self = this;
+    if (!this.sessao()) return Promise.resolve({ ok: false, codigo: 'nao_autorizado', erro: 'Entre na sua conta para enviar.' });
+    var v = R.validarFeedback(dados);
+    if (!v.ok) return Promise.resolve({ ok: false, codigo: 'feedback_invalido', erro: v.erro });
+    return this._token().then(function (idToken) {
+      if (!idToken) return { ok: false, codigo: 'nao_autorizado', erro: 'Entre na sua conta de novo para enviar.' };
+      return self._post(self.apiBase + '/api/enviar-feedback', v.dados, { Authorization: 'Bearer ' + idToken }).then(function (r) {
+        if (!r.corpo) return { ok: false, codigo: 'servidor_indisponivel', erro: 'O envio de feedback funciona no site publicado (Vercel).' };
+        if (!r.ok || !r.corpo.ok) return { ok: false, codigo: r.corpo.codigo || 'erro_interno', erro: r.corpo.erro || 'Não foi possível enviar o feedback.' };
+        return { ok: true };
+      });
+    }).catch(function () {
+      return { ok: false, codigo: 'sem_rede', erro: R.MENSAGENS.semRede };
+    });
+  };
+
   /* ---------- esqueci minha senha ---------- */
 
   /** Sempre a mesma resposta, exista ou não o usuário (não revela cadastros). Envio de verdade: issue #21. */
