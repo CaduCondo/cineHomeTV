@@ -487,6 +487,40 @@ test('avisoDeVencimento: vencida, horas e dias', () => {
   assert.match(dias.texto, /vence em 2 dias/);
 });
 
+// ---------- lista do provedor vencida no meio do vídeo (issue do Cadu, 13/dez/2026) ----------
+test('Dado um canal ao vivo que virou um vídeo curto, pareceAvisoDoProvedor desconfia do aviso de "serviço expirado"', () => {
+  assert.equal(R.pareceAvisoDoProvedor('live', 10), true);    // o "Your service has expired" tem 10 s
+  assert.equal(R.pareceAvisoDoProvedor('live', 60), true);
+  assert.equal(R.pareceAvisoDoProvedor('live', 61), false);   // vídeo longo: não é o aviso
+  assert.equal(R.pareceAvisoDoProvedor('live', Infinity), false); // ao vivo de verdade não tem fim
+  assert.equal(R.pareceAvisoDoProvedor('live', NaN), false);
+  assert.equal(R.pareceAvisoDoProvedor('live', 0), false);
+  assert.equal(R.pareceAvisoDoProvedor('movie', 10), false);  // filme curto pode ser só um curta
+});
+
+test('Dado o que o painel diz da conta, situacaoDaConta separa vencida, ativa, login recusado e desconhecida', () => {
+  const agora = Date.UTC(2026, 11, 13, 12, 0, 0);
+  const s = agora / 1000;
+  assert.equal(R.situacaoDaConta({ status: 'Vencida', exp: s + 3600 }, agora), 'vencida');
+  assert.equal(R.situacaoDaConta({ status: 'Ativa', exp: s - 60 }, agora), 'vencida'); // data já passou
+  assert.equal(R.situacaoDaConta({ status: 'Ativa', exp: s + 3600 }, agora), 'ativa');
+  assert.equal(R.situacaoDaConta({ status: 'Ativa', exp: 0 }, agora), 'ativa');       // sem data = não vence
+  assert.equal(R.situacaoDaConta({ erro: 'credenciais' }, agora), 'login_recusado');
+  assert.equal(R.situacaoDaConta({ erro: 'rede' }, agora), 'desconhecida');
+  assert.equal(R.situacaoDaConta(null, agora), 'desconhecida');
+});
+
+test('Dada a lista vencida, a mensagem diz a data e o que fazer (admin atualiza; os outros pedem ao admin)', () => {
+  const exp = new Date(2026, 11, 13, 6, 4).getTime() / 1000;
+  const admin = R.mensagemDeErro('lista_vencida', { exp: exp, admin: true });
+  assert.match(admin, /lista do provedor venceu em 13\/12\/2026 às 06:04/);
+  assert.match(admin, /Atualizar lista/);
+  const cliente = R.mensagemDeErro('lista_vencida', { exp: exp, admin: false });
+  assert.match(cliente, /administra o app/);
+  assert.doesNotMatch(R.mensagemDeErro('lista_vencida', {}), /undefined/);
+  assert.match(R.mensagemDeErro('login_recusado', { admin: true }), /não aceita mais o usuário e a senha/);
+});
+
 /* ---------- lista do provedor vencida (09–13/dez: "Your service has expired!" tocava como se fosse o canal) ---------- */
 test('lista vencida: avisa com a data quando o provedor diz que venceu; lista em dia ou sem data não avisa', () => {
   const R = require('../../app/js/rules.js');

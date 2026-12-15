@@ -52,6 +52,27 @@ Cenário: Provedor que recusa o vídeo mostra o motivo certo
     Então vejo o texto "O provedor da lista recusou este vídeo"
     E vejo o botão "Tentar de novo"
 
+Cenário: Canal que virou o aviso de "serviço expirado" explica que a lista venceu
+    [Documentation]    Pedido do Cadu (13/dez/2026): com a assinatura vencida o provedor troca o canal por um vídeo
+    ...    de 10 s "Your service has expired" e o app tocava esse vídeo sem explicar nada.
+    Dado que entrei com a lista "vence-agora" e o perfil "Admin"
+    Quando abro a seção "TV ao Vivo"
+    E abro o canal "Canal 1 HD"
+    Então vejo o texto "A assinatura da lista do provedor venceu"
+    E vejo o botão "Atualizar lista"
+    Quando toco em "Atualizar lista"
+    Então estou na página "lista.html"
+
+Cenário: Filme recusado porque a lista venceu diz o motivo certo
+    [Documentation]    Pedido do Cadu (13/dez/2026): o filme da lista vencida aparecia como "formato que o aparelho não toca".
+    Dado que entrei com a lista "vence-agora" e o perfil "Admin"
+    Quando abro a seção "Filmes"
+    E busco por "Título Único"
+    E abro o primeiro título
+    E toco em "Assistir"
+    Então vejo o texto "A assinatura da lista do provedor venceu"
+    E não vejo o texto "formato que o aparelho não toca"
+
 Cenário: Canal ao vivo (HLS) toca
     [Tags]    smoke
     Dado que entrei com a lista de teste e o perfil "CaDu"
@@ -69,13 +90,14 @@ Cenário: Canal fora do ar avisa em vez de ficar parado
     Então vejo o texto "fora do ar"
     E vejo o botão "Tentar de novo"
 
-Cenário: Lista vencida no provedor avisa em português em vez de parecer defeito do app
+Cenário: Lista renovada no provedor toca mesmo com a data antiga guardada no app
+    [Documentation]    O app guardou o vencimento da importação; se o provedor renovou, ele não pode acusar "venceu" só pela data velha: confere com o painel.
     Dado que entrei com a lista de teste e o perfil "CaDu"
     E a assinatura da lista venceu no provedor
     Quando abro a seção "TV ao Vivo"
     E abro o canal "Canal 1 HD"
-    Então vejo o texto "A assinatura da sua lista venceu em"
-    E vejo o texto "Fale com o seu provedor"
+    Então o vídeo está tocando há 1 segundos
+    E não vejo o texto "A assinatura da lista do provedor venceu"
 
 Cenário: Trocar de canal com as setas para o lado
     Dado que entrei com a lista de teste e o perfil "CaDu"

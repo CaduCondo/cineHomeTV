@@ -52,7 +52,7 @@
       // TV ao Vivo continua com a barra de ícones própria (#100).
       if (this.tipo !== 'live') { this.controles = new ControlesDoPlayer(this); this.controles.montar(); }
       if (this.tipo === 'series') this._prepararProximo();
-      this.v.addEventListener('loadedmetadata', function () { self._retomar(); });
+      this.v.addEventListener('loadedmetadata', function () { self._retomar(); self._desconfiarDoAviso(); });
       this.v.addEventListener('timeupdate', function () { var n = Date.now(); if (n - self.ultimoSalvo > 5000) { self.ultimoSalvo = n; self._salvar(); self._guardarBanda(); } self._contagem(); });
       this.v.addEventListener('waiting', function () { self._travou(); });
       this.v.addEventListener('ended', function () { if (self.proximo && !self.cancelado) self.irParaProximo(); });
@@ -62,10 +62,55 @@
       // ao vivo: Recarregar fica na barra de cima; filme/série: dentro de Reportar > Travando ou carregando
       if (this.url && this.tipo === 'live') this._botao('recarregar', '↻ Recarregar', function () { self.recarregar(); });
       if (!this.url) return this._mostrar('Este título é só demonstração e não tem vídeo. Os da categoria "Cinema livre" e os canais de teste tocam de verdade.', false);
-      this._avisarListaVencida();
       if (this.tipo === 'live') return this._iniciarAoVivo();
-      if (this.versoesFilme.length > 1) return CL.ready.then(function () { self._tocarVersao(self._versaoInicial(self.versoesFilme)); });
-      CL.ready.then(function () { self._carregar(); });
+      var iniciar = this.versoesFilme.length > 1 ? function () { self._tocarVersao(self._versaoInicial(self.versoesFilme)); } : function () { self._carregar(); };
+      CL.ready.then(function () { return self._conferirAntes(); }).then(function (ok) { if (ok) iniciar(); });
+    }
+
+    /* ---------- Lista do provedor vencida (pedido do Cadu, 13/dez/2026) ----------
+       Vencida a assinatura, o provedor não dá erro: troca o canal por um vídeo de 10 s "Your service has
+       expired" (em inglês, sem dizer o que fazer). O player confere com o painel e explica em português. */
+
+    /** Antes de tocar: se a data de vencimento guardada já passou, confirma com o painel (pode ter sido renovada). */
+    _conferirAntes() {
+      var m = CL.meta();
+      if (!m || m.kind !== 'xtream' || R.situacaoDaConta({ status: m.status, exp: m.exp }, Date.now()) !== 'vencida') return Promise.resolve(true);
+      return this._conferirLista(true).then(function (vencida) { return !vencida; });
+    }
+
+    /** Canal que virou vídeo curto (duração finita): suspeita do aviso de vencimento; o painel confirma. */
+    _desconfiarDoAviso() {
+      if (R.pareceAvisoDoProvedor(this.tipo, this.v.duration)) this._conferirLista();
+    }
+
+    /**
+     * Pergunta ao painel se a lista venceu. Se venceu (ou o login não vale mais): para o vídeo e mostra o
+     * motivo com o caminho para resolver. Devolve true quando mostrou o aviso. Conta ativa: não mexe em nada.
+     * usarDataGuardada: se o painel não responde, vale a data de vencimento guardada na importação (faixa de aviso).
+     */
+    _conferirLista(usarDataGuardada) {
+      var self = this;
+      if (this.conferindo) return this.conferindo; // evita perguntar duas vezes ao mesmo tempo
+      this.conferindo = CL.situacaoDaLista().then(function (r) {
+        self.conferindo = null;
+        if (r.situacao === 'desconhecida' && usarDataGuardada) self._avisarListaVencida(); // sem resposta do painel: avisa pela data guardada, mas deixa tentar tocar
+        if (r.situacao !== 'vencida' && r.situacao !== 'login_recusado') return false;
+        self.fonte.parar();
+        self._mostrarListaVencida(r.situacao === 'vencida' ? 'lista_vencida' : 'login_recusado', r.exp);
+        return true;
+      });
+      return this.conferindo;
+    }
+
+    _mostrarListaVencida(codigo, exp) {
+      var admin = CL.isAdmin(), self = this;
+      this._mostrar(R.mensagemDeErro(codigo, { exp: exp, admin: admin }), !admin);
+      if (!admin) return;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'cl-btn'; b.id = 'atualizar-lista'; b.style.marginTop = '12px';
+      b.textContent = 'Atualizar lista';
+      b.onclick = function () { self._salvar(); location.href = 'lista.html?trocar=1'; };
+      this.st.appendChild(b); b.focus();
     }
 
     /** Lista vencida no provedor: o canal "toca" um vídeo de aviso em inglês e o filme dá erro de formato. Explica em português. */
@@ -87,8 +132,12 @@
     _iniciarAoVivo() {
       var self = this;
       this._montarBarra();
-      Promise.all([CL.ready, CL.canaisAoVivo()]).then(function (r) {
-        var g = r[1], idGrupo = g.grupoDe[self.q.get('id')] || self.q.get('id');
+      CL.ready.then(function () { return self._conferirAntes(); }).then(function (ok) {
+        if (!ok) return null; // lista vencida: o aviso já está na tela, não toca o vídeo de aviso do provedor
+        return CL.canaisAoVivo();
+      }).then(function (g) {
+        if (!g) return;
+        var idGrupo = g.grupoDe[self.q.get('id')] || self.q.get('id');
         self.canal = g.canais.filter(function (c) { return c.id === idGrupo; })[0] || null;
         // Canal +/−: o conteúdo adulto só entra na troca quando o canal atual já é adulto (issue #116)
         self._listaParaTrocar(g.canais.filter(function (c) { return !c.adulto || (self.canal && self.canal.adulto); }));
@@ -358,13 +407,20 @@
       if (codigo === 'abortado') return;
       // ao vivo na qualidade automática: a versão que não abre (ex.: 4K fora do ar) cai para a próxima antes de avisar
       if (this.auto && this._variantes() && this._descerQualidade('a versão ' + ((this.versao && this.versao.qualidade) || '') + ' não abriu')) return;
-      if (codigo !== 'formato_nao_suportado' && codigo !== 'decodificacao') return this._mostrar(R.mensagemDeErro(codigo), true);
-      // O navegador diz "formato" também quando o provedor recusa (403). Descobre o motivo real (issue #94).
-      this._sondar().then(function (sonda) {
-        var motivo = R.classificarSonda(Object.assign({ status: 200 }, sonda, { nome: self.titulo }));
-        if (codigo === 'decodificacao' && /^formato/.test(motivo)) motivo = R.ehAltaQualidade(self.titulo) ? 'formato_4k' : 'decodificacao';
-        self._mostrar(R.mensagemDeErro(motivo), true);
-        if (/^formato|decodificacao/.test(motivo)) self._oferecerOutraVersao();
+      var verFormato = codigo === 'formato_nao_suportado' || codigo === 'decodificacao';
+      // Resposta imediata. "Formato" quase sempre esconde outro motivo: espera a conferência para não dizer errado.
+      if (verFormato) this._mostrarAviso('Conferindo por que o vídeo não abriu…'); else this._mostrar(R.mensagemDeErro(codigo), true);
+      // Antes de culpar o vídeo, confere se a lista do provedor venceu: vencida, ele recusa ou troca o vídeo
+      // por um aviso, e o navegador só diz "formato" ou "fora do ar" (pedido do Cadu, 13/dez/2026).
+      this._conferirLista().then(function (vencida) {
+        if (vencida || !verFormato) return;
+        // O navegador diz "formato" também quando o provedor recusa (403). Descobre o motivo real (issue #94).
+        return self._sondar().then(function (sonda) {
+          var motivo = R.classificarSonda(Object.assign({ status: 200 }, sonda, { nome: self.titulo }));
+          if (codigo === 'decodificacao' && /^formato/.test(motivo)) motivo = R.ehAltaQualidade(self.titulo) ? 'formato_4k' : 'decodificacao';
+          self._mostrar(R.mensagemDeErro(motivo), true);
+          if (/^formato|decodificacao/.test(motivo)) self._oferecerOutraVersao();
+        });
       });
     }
 
@@ -402,6 +458,12 @@
         b.onclick = function () { self._carregar(); };
         this.st.appendChild(b); b.focus();
       }
+    }
+    /** Texto neutro (sem cara de erro e sem botão) enquanto o player confere algo. */
+    _mostrarAviso(texto) {
+      this.st.innerHTML = '';
+      var caixa = document.createElement('div'); caixa.className = 'msg'; caixa.setAttribute('role', 'status'); caixa.textContent = texto;
+      this.st.appendChild(caixa);
     }
     _limpar() { this.st.innerHTML = ''; }
 
