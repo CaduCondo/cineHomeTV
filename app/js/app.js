@@ -181,15 +181,36 @@
   };
 
   /* Grava o catálogo importado. */
+  /**
+   * Contagens e "recentes" da Home, contando como as telas mostram: canais SD/HD/FHD/4K juntos (#101),
+   * sem categoria escondida e sem conteúdo adulto (#116 — adulto nunca aparece misturado na Home).
+   */
+  CL.resumoDoCatalogo = function (data) {
+    var cats = data.cats || {};
+    var vis = function (tipo, itens) { return CL.organizarCategorias(cats[tipo] || [], itens || []).itens.filter(function (x) { return !x.adulto; }); };
+    var live = window.CLTvAoVivo ? window.CLTvAoVivo.agruparCanais(data.live || []).canais : (data.live || []);
+    var movie = vis('movie', data.movie), series = vis('series', data.series);
+    return {
+      counts: { movie: movie.length, series: series.length, live: vis('live', live).length },
+      recent: {
+        movie: movie.slice().sort(byAddedDesc).slice(0, 24),
+        series: series.slice().sort(byAddedDesc).slice(0, 24).map(function (s) { var o = {}; for (var k in s) if (k !== 'eps') o[k] = s[k]; return o; })
+      }
+    };
+  };
+  /** Refaz contagens e recentes da Home com a lista já guardada (depois de um ajuste de categorias). */
+  CL.recontarCatalogo = function () {
+    return Promise.all([CL.loadKind('movie'), CL.loadKind('series'), CL.loadKind('live'), CL.loadCats()]).then(function (r) {
+      var m = CL.meta(); if (!m) return;
+      var x = CL.resumoDoCatalogo({ movie: r[0], series: r[1], live: r[2], cats: r[3] });
+      m.counts = x.counts; m.recent = x.recent; CL.set('meta', m);
+    });
+  };
   CL.saveCatalog = function (data) {
     data.meta.updated = Date.now();
-    // canais: conta como a TV ao Vivo mostra, com as versões SD/HD/FHD/4K juntas (issue #101)
-    var canais = window.CLTvAoVivo ? window.CLTvAoVivo.agruparCanais(data.live).canais.length : data.live.length;
-    data.meta.counts = { movie: data.movie.length, series: data.series.length, live: canais };
-    data.meta.recent = {
-      movie: data.movie.slice().sort(byAddedDesc).slice(0, 24),
-      series: data.series.slice().sort(byAddedDesc).slice(0, 24).map(function (s) { var o = {}; for (var k in s) if (k !== 'eps') o[k] = s[k]; return o; })
-    };
+    var resumo = CL.resumoDoCatalogo(data);
+    data.meta.counts = resumo.counts;
+    data.meta.recent = resumo.recent;
     return CL.idbClear().then(function () {
       return Promise.all([CL.idbSet('movie', data.movie), CL.idbSet('series', data.series), CL.idbSet('live', data.live), CL.idbSet('cats', data.cats)]);
     }).then(function () { CL.set('meta', data.meta); CL.set('detail', {}); });
@@ -230,6 +251,8 @@
     var title = tipo === 'movie' ? item.n : item.n + ' · T' + temporada + ' E' + ep.num;
     var q = { u: url, title: title, p: ep && ep.img ? ep.img : item.p || '', t: tipo, id: item.id, key: key };
     if (tipo === 'series') { q.s = temporada; q.n = ep.num; q.eid = ep.id; q.pp = item.p || ''; }
+    // filme com outras versões na lista (4K, HD...): o player escolhe pela Qualidade da imagem e desce se travar (#119)
+    if (tipo === 'movie' && item.versoes && item.versoes.length > 1) q.vs = JSON.stringify(item.versoes);
     var pct = CL.progressOf(key);
     return 'player.html?' + new URLSearchParams(q) + (pct > 0 && pct < 95 ? '&resume=1' : '');
   };
@@ -382,6 +405,26 @@
     return e && e.dur ? Math.min(100, Math.round((e.pos / e.dur) * 100)) : 0;
   };
 
+  /* ---------- continuar assistindo, qualidade e teclado (issue #119; regras em js/regras-assistir.js) ---------- */
+  /** { id: % } dos filmes ou séries do perfil: a barrinha embaixo de cada capa. */
+  CL.mapaDeProgresso = function (tipo) { return window.CLAssistir.mapaDeProgresso(CL.history(), tipo); };
+  /** Progresso de um título ({ pct, pos, dur, key, ep } ou null). Série: o do último episódio assistido. */
+  CL.progressoDoTitulo = function (tipo, id) { return window.CLAssistir.progressoDoTitulo(CL.history(), tipo, id); };
+  /** Configurações › Qualidade da imagem (por usuário): 'auto' | '4K' | 'FHD' | 'HD' | 'SD'. */
+  CL.qualidadePreferida = function () { return CL.prefGet('qualidade', 'auto'); };
+  /**
+   * Este aparelho é TV? Decide se o teclado na tela aparece na busca.
+   * Configurações › Teclado na tela (guardado no aparelho) vence a detecção automática.
+   */
+  CL.aparelhoEhTv = function () {
+    var semPonteiro = false;
+    try { semPonteiro = window.matchMedia('(any-pointer: none)').matches; } catch (e) { /* navegador antigo: decide pelo nome */ }
+    return window.CLAssistir.ehTv({ ua: navigator.userAgent, semPonteiro: semPonteiro, preferencia: CL.get('aparelho.teclado', 'auto') });
+  };
+  /** De qual categoria o canal foi assistido (para a lista de canais voltar no mesmo grupo). */
+  CL.lembrarOrigemDoCanal = function (idCanal, cat) { CL.set('tv.origem', { canal: idCanal, cat: cat }); };
+  CL.origemDoCanal = function () { return CL.get('tv.origem', null); };
+
   /* ---------- páginas ---------- */
   CL.q = function (k) { return new URLSearchParams(location.search).get(k); };
   CL.go = function (page) { location.href = page; };
@@ -504,9 +547,48 @@
   var TV = function () { return window.CLTvAoVivo; };
 
   /** Canais com as versões SD/HD/FHD/4K juntas (issue #101). Calculado uma vez por página. */
+  /**
+   * Categorias limpas para mostrar (js/categorias.js, issue #116), com o ajuste do administrador
+   * guardado neste aparelho. Sem o módulo na página, devolve tudo como veio (nada quebra).
+   */
+  CL.organizarCategorias = function (categorias, itens, rotuloAdulto, nomeAdultoCompleto) {
+    var G = window.CLCategorias;
+    if (!G) return { categorias: categorias || [], itens: itens || [], escondidos: 0 };
+    return G.organizar(categorias, itens, { ajustes: CL.get(G.CHAVE_AJUSTES, {}), rotuloAdulto: rotuloAdulto, nomeAdultoCompleto: !!nomeAdultoCompleto });
+  };
+
+  /* ---------- Senha de Bloqueio (issue #118) ----------
+     Regras em js/bloqueio.js (CLBloqueio). Aqui só o armazenamento:
+     - a senha (só o hash) e as categorias bloqueadas ficam no APARELHO (localStorage "cl.bloqueio"):
+       é o controle dos pais da casa, vale para todos os perfis daquela TV/celular;
+     - a liberação depois da senha certa fica só nesta aba (sessionStorage), por 30 minutos;
+     - os erros seguidos ficam no aparelho, para a espera de 30 s não sumir recarregando a página. */
+  CL.bloqueio = {
+    estado: function () { return window.CLBloqueio.normalizar(CL.get('bloqueio', null)); },
+    salvar: function (e) { CL.set('bloqueio', window.CLBloqueio.normalizar(e)); },
+    liberado: function (tipo) {
+      try { return window.CLBloqueio.liberacaoValida(Number(sessionStorage.getItem('cl.bloqueio.lib.' + tipo) || 0), Date.now()); } catch (e) { return false; }
+    },
+    liberar: function (tipo) { try { sessionStorage.setItem('cl.bloqueio.lib.' + tipo, String(Date.now())); } catch (e) { /* sem armazenamento: pede de novo na próxima vez */ } },
+    /** Confere a senha. Devolve '' (certa) ou a mensagem de erro para a tela. Conta os erros seguidos. */
+    tentar: function (senha) {
+      var B = window.CLBloqueio, agora = Date.now(), t = CL.get('bloqueio.erros', null);
+      if (B.esperaRestante(t, agora) > 0) return 'Muitas tentativas. Espere um pouco.';
+      if (B.conferir(CL.bloqueio.estado(), senha)) { CL.del('bloqueio.erros'); return ''; }
+      t = B.registrarErro(t, agora); CL.set('bloqueio.erros', t);
+      return B.esperaRestante(t, agora) > 0 ? 'Senha incorreta. Muitas tentativas: espere 30 segundos.' : 'Senha incorreta. Tente de novo.';
+    },
+    /** Até quando a tela tem de esperar (ms do relógio), ou 0. */
+    esperaAte: function () { var t = CL.get('bloqueio.erros', null), r = window.CLBloqueio.esperaRestante(t, Date.now()); return r > 0 ? Date.now() + r : 0; }
+  };
   var canaisAgrupados = null;
   CL.canaisAoVivo = function () {
-    if (!canaisAgrupados) canaisAgrupados = CL.loadKind('live').then(function (l) { return TV().agruparCanais(l); });
+    if (!canaisAgrupados) canaisAgrupados = Promise.all([CL.loadKind('live'), CL.loadCats()]).then(function (r) {
+      var g = TV().agruparCanais(r[0]), cats = r[1].live || [];
+      // Limpeza das categorias e "Canais Adulto" (issue #116): só na forma de mostrar, a lista guardada não muda
+      var o = CL.organizarCategorias(cats, g.canais, window.CLCategorias && CLCategorias.ROTULO_ADULTO_TV);
+      return { canais: o.itens, grupoDe: g.grupoDe, cats: o.categorias };
+    });
     return canaisAgrupados;
   };
 

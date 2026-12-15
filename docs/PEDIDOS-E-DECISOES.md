@@ -148,3 +148,35 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - **Canais repetidos** SD/HD/FHD/4K viram um só; começa na melhor que a internet aguenta e desce sozinho; troca de qualidade dentro do canal.
 - **Decisão do Claude (pode mudar):** como ↓ passou a abrir a barra de ícones, a troca de canal no player foi para **← →** e Canal +/−.
 - Frase sobre a qualidade da TV ao vivo e dos vídeos chegou cortada ("não dá…"): perguntamos o sintoma; enquanto isso, melhoramos proxy, recuperação de erro e qualidade automática (#102).
+
+## 12/dez/2026 — Minha lista e categorias de Filmes/Séries (issue #110)
+- **Pedido:** filmes e séries com **Add lista / Tirar lista** no lugar de Favorito (favoritos só nos canais). Menu: Todos, Minha lista, Últimos Incluídos, Top Semanal, Top Mensal, Nos Cinemas (só filmes), Oscar 2026 (séries: Emmy Awards) e gêneros A–Z. Em **Todos**, filtros Ano, País, Streaming, Gênero e Nota que restringem mais a cada escolha.
+- **Leitura do Claude (pode mudar):** "Minha lista" apareceu duas vezes no pedido; ficou **uma só**, logo depois de Todos. Continuar assistindo, anos e streamings saíram do menu (home, filtro Ano e filtro Streaming).
+- **Pendente do Cadu:** fonte de fora (TMDB) para País, Top Semanal/Mensal e Nos Cinemas; lista de premiados para Oscar/Emmy.
+
+## 14/dez/2026 — busca no topo, qualidade da imagem e continuar assistindo (issue #119)
+- **Pedido:** busca no topo junto do Ordenar, com teclado flutuante que não mexe no layout e só na TV (se não der para diferenciar, talvez um app de TV); qualidades (FHD/HD/SD) dentro do player do canal, com opção **Qualidade da imagem** em Configurações e troca automática para pior quando travar (filmes e séries também, se der); ao chamar a lista de canais, o canal que está tocando já selecionado **no grupo em que foi clicado** (ex.: Favoritos, não Globo Sul); Filmes/Séries sempre voltam onde estavam; guardar o minuto assistido, voltar dali e barrinha fina embaixo da capa que muda de cor.
+- **Feito:** tudo acima. A TV é reconhecida pelo nome do navegador; para TV não reconhecida há **Configurações › Teclado na tela › Sempre**, então não precisou de app separado.
+- **Limite (dito ao Cadu):** filme/episódio em MP4 tem um arquivo só; a qualidade só troca quando a lista tem o mesmo filme em mais de uma versão (4K, HD...) ou quando o vídeo vem em HLS.
+- **Decisões do Claude (podem mudar):** qualidade é por usuário e o teclado por aparelho; qualidade fixa não desce sozinha; a cor da barrinha vai de vermelho a verde; a TV ao Vivo mantém a busca em cada coluna (desenho de 09/dez).
+- A senha de bloqueio e os menus novos de categorias do mesmo pedido estão na issue #118.
+
+## 13/dez/2026 — Limpar categorias e Canais Adulto (issue #116)
+- **Pedido:** "aparece muita sujeira, muita categoria em canais e filmes/série, limpe; deixe os pornográficos dentro de uma categoria Canais Adulto e as subcategorias XXX do texto".
+- **Feito:** esconder o que não é conteúdo (Área do cliente etc.), juntar repetidas e as de mesmo começo (GLOBOS › CAPITAIS, SUDESTE), adulto em **Canais Adulto** com subcategorias pelo nome original sem "XXX", fora de Todos/Home/busca. Tela **Categorias da lista** (admin) para ajustar cada uma. A lista do provedor não é alterada.
+- **Leitura do Claude (pode mudar):** em Filmes e Séries a categoria se chama **Adulto** ("Canais Adulto" só na TV ao Vivo). O ajuste do admin vale para o aparelho (vai para todos quando existir a lista única do administrador, issue #62). A listagem de canais da imagem 1 e o menu do OK/↓ da imagem 2 estão em outra tarefa.
+
+## 12/dez/2026 — player de filmes e séries igual ao da referência (issue #104)
+- O Cadu mandou 7 fotos de um player na TV e pediu o nosso **igual, com todas as funções**, para filmes e séries: topo com Voltar, título (S02E01), **Reportar**, **Reiniciar** e **Configurações**; rodapé com tempo, barra, **Episódios** (série), **Proporção da tela** (várias, porque as TVs variam), **Velocidade** e **Próximo episódio** (série).
+- **Reportar:** "traduza, corrija e melhore" as telas do original. Corrigido: Áudio e vídeo repetia a descrição de Legendas; textos reescritos em português simples. Melhorado: Travando ganhou opções e o botão Recarregar; Direitos autorais pede quem é o dono.
+- **Configurações:** faixas de vídeo, áudio e legenda com **nomes amigáveis** (Português, Inglês, Full HD) em vez dos dados técnicos, e o estilo da legenda.
+- **Decisões do Claude (podem mudar):** o report vai pelo e-mail do Feedback (#86) como tipo "Problema"; o botão Recarregar do filme/série foi para dentro de Reportar > Travando; proporção e estilo da legenda ficam gravados no aparelho, a velocidade volta a Normal em cada vídeo.
+- **12/dez (complemento):** Próximo episódio só em série; ao avançar/voltar, janelinha com o quadro do vídeo perto do marcador da barra (foto de exemplo da Netflix/Prime). Decisão do Claude: com o controle, os apertos se somam e o vídeo só pula ao parar de apertar.
+- **12/dez (créditos):** em série, nos créditos aparece no canto direito de baixo um quadrado com uma cena do próximo episódio e o botão "Próximo episódio", que começa ele na hora. Decisão do Claude: os créditos "começam" no ponto da contagem que já existia (30 s antes do fim), porque a lista não diz onde eles começam; a contagem e o Cancelar continuam no cartão.
+## 14/dez/2026 — Senha de Bloqueio e menus em árvore (issue #118)
+- **Pedido:** Adultos (Filmes e TV ao Vivo) pede senha de 4 números, padrão 0000; Configurações › Senha de Bloqueio para trocar a senha e escolher as categorias bloqueadas de TV e de Filmes; Adultos de Filmes com Adultos XXX, Adultos LGBTQ+, Club Do Desejo - Adultos, Paródias Eróticas-Adultos XXX, Tufos -Adultos XXX, Onlyfans/Privacy Adultos XXX; menus de TV ao Vivo, Filmes e Séries na árvore que ele mandou.
+- **Leitura do Claude (pode mudar):** Séries também ganhou "Minha Lista de Séries" e a escolha de categorias bloqueadas; a senha libera por 30 min; Conteúdos em Alta, Eventos do Dia e Indicações da Semana ficam no menu com aviso até existir fonte (a lista do provedor não traz); gêneros fixos aparecem mesmo com 0.
+- **Outras frentes do mesmo pedido** (busca no topo com teclado flutuante, qualidade automática, canal atual selecionado, barrinha de progresso) estão em outras tarefas.
+
+## 15/dez/2026 (3ª rodada, issue #118)
+- Cadu: canais em lista (não em box) com programa de agora e barrinha; agrupar adultos atrás da senha; ⚽ vai para "Esportes" no topo; tirar "Canais - " repetido; canal Adulto não entra em "vistos recentemente". A tela dele ainda era a versão antiga (main), por isso via box: precisa `git checkout claude/project-thread-eva24x`.
