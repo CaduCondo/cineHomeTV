@@ -141,7 +141,6 @@ Pedido do Cadu (14/dez/2026). Regras em `app/js/regras-catalogo.js` (Filmes/Sér
 - OK abre o trailer em **tela cheia** (player do YouTube sem cookies); Voltar/Esc retorna ao detalhe.
 - Só um código de YouTube válido é aceito (nada estranho entra no endereço); se vier inválido, aparece um aviso em vez de tela preta.
 
-## 14. Player de filmes e séries — pronto (issue #104; pedido do Cadu em 12/dez/2026; a prévia da cena da #48 continua a fazer)
 ### Tela da série: temporadas, episódios e elenco (issue #106) — pronto
 - **Elenco acima das temporadas**: foto do ator e, **abaixo da foto, o nome do personagem** (e o nome do ator embaixo). No máximo 16, sem repetidos. O provedor Xtream manda **só os nomes** (sem foto e sem personagem): aí aparece a inicial e o nome do ator. Foto e personagem dependem de um catálogo externo (TMDB), a fazer.
 - **Temporadas em abas** "Temporada 1", "Temporada 2"… em ordem numérica (2 antes de 10; "01" vira "1"). Se não couberem na largura, **quebram para a linha de baixo** (nunca barra lateral).
@@ -149,9 +148,10 @@ Pedido do Cadu (14/dez/2026). Regras em `app/js/regras-catalogo.js` (Filmes/Sér
 - **Episódio:** código **TXXEXX** (T01E01 = temporada 1, episódio 1; acima de 99 não corta: T01E105), nome, breve descrição e a **nota do episódio no canto superior direito da imagem** (X,XX). Sem nota no provedor (ou nota 0/fora de 0 a 10): sem selo.
 - Todos os episódios da temporada aparecem numa grade que desce a página: 4 por linha na TV, 2 no tablet, 1 no celular (imagem à esquerda, texto à direita).
 - **Filme:** a mesma tela, sem temporadas e episódios (elenco logo abaixo dos dados).
-- **Dicas no fim da tela:** carrossel "Dicas de séries" abaixo do último episódio (série) ou "Dicas de filmes" logo abaixo do elenco (filme), com títulos da **mesma categoria**, sem o próprio título, até 20 (os com pôster primeiro). O botão **Relacionadas** saiu (as dicas ficam sempre visíveis).
+- **Dicas no fim da tela:** o carrossel **"Você também pode gostar:"** fica abaixo do último episódio (série) ou logo abaixo do elenco (filme), com títulos do mesmo tipo e da mesma categoria/gênero (regra em `regras-catalogo.js`, `vocePodeGostar`; ver issue #122).
 - Regras em `app/js/regras-serie.js`; testes em `tests/unit/regras-serie.test.js` e `tests/robot/features/22_tela_da_serie.robot`.
 
+## 14. Player de filmes e séries — pronto (issue #104; pedido do Cadu em 12/dez/2026; a prévia da cena da #48 continua a fazer)
 ## 14. Player em tela cheia — a fazer (issue #48)
 
 Regras em `app/js/regras-player.js` (testadas em `tests/unit/regras-player.test.js`); tela em `app/js/controles-player.js`. TV ao Vivo não muda (seção 16).
@@ -317,13 +317,13 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - Se a lista tem o **mesmo título em outra versão** (sem aspas, ano, 4K, HDR, [L], dublado/legendado), aparece o botão **Assistir outra versão: …**, preferindo a versão comum, depois a legendada, depois outra de alta qualidade.
 - No site publicado (sem servidor local) não há teste do endereço: vale a mensagem de formato (com o aviso de 4K pelo nome).
 
-## Vencimento da lista do provedor e mensagem de acesso (issue #112)
+## 25. Vencimento da lista do provedor e mensagem de acesso (issue #112) — pronto
 
 - O administrador pode **colar a mensagem inteira** do provedor: o app tira usuário, senha, servidores (principal e reservas, sem repetir) e a data de vencimento. Usuário e senha vêm do primeiro link `get.php`; sem link, das linhas "Usuário" e "Senha". Links de apps, lojas, portais e IPs soltos são ignorados. Nada sai do aparelho e nada é gravado no repositório.
 - **Testar conexão** só confere usuário e senha no provedor (mostra situação, vencimento e telas); não baixa nem troca a lista.
 - **Aviso de vencimento** (só administrador, na Home e em Contas): lista vencida; vence em menos de 24 h (em horas ou minutos); vence em até 3 dias. Mais longe que isso, sem aviso. O botão leva para a tela de atualizar com os dados atuais já preenchidos.
 
-## Lista do provedor vencida no player (issue #114)
+## 26. Lista do provedor vencida no player (issue #114) — pronto
 
 - Com a assinatura vencida, o painel do provedor **não dá erro**: no canal ao vivo ele entrega um vídeo curto (≈10 s) escrito "Your service has expired"; no filme/episódio ele recusa (403) e o navegador chama isso de "formato".
 - O player pergunta ao painel se a lista ainda vale (sem baixar o catálogo) em três momentos: **antes de tocar**, se a data de vencimento guardada já passou (pode ter sido renovada); quando um **canal ao vivo tem duração curta e finita** (até 60 s; canal de verdade não tem fim); e em **qualquer erro** do vídeo.
