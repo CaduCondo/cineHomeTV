@@ -1,5 +1,5 @@
 // Testes (escritos ANTES do código — TDD) do menu e dos filtros de Filmes e Séries (issue #110):
-// Minha lista, Últimos Incluídos, Top Semanal/Mensal, Nos Cinemas, Oscar/Emmy, gêneros A–Z e os filtros de "Todos".
+// menu em árvore do Cadu (issue #118): Continuar assistindo, Minha Lista, Gênero (lista fixa + Outros), Adultos e os filtros de "Todos".
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const K = require('../../app/js/regras-catalogo.js');
@@ -21,55 +21,71 @@ function base(tipo) {
   };
 }
 
-test('menu de Filmes na ordem pedida pelo Cadu, com contagem em cada botão', () => {
+test('menu de Filmes na ordem da árvore do Cadu (issue #118), com contagem em cada botão', () => {
   const m = K.montarMenu(base());
-  assert.deepEqual(m.slice(0, 7).map((x) => x.rotulo), ['Todos', 'Minha lista', 'Últimos Incluídos', 'Top Semanal', 'Top Mensal', 'Nos Cinemas', 'Oscar 2026']);
-  assert.deepEqual(m.slice(0, 7).map((x) => x.id), ['all', 'lista', 'new', 'top7', 'top30', 'cine', 'premio']);
+  assert.deepEqual(m.slice(0, 5).map((x) => x.rotulo), ['Continuar assistindo', 'Minha Lista de Filmes', 'Adicionados recentemente', 'Todos', 'Gênero']);
+  assert.deepEqual(m.slice(0, 5).map((x) => x.id), ['cont', 'lista', 'new', 'all', 'gen']);
   const n = (id) => m.find((x) => x.id === id).n;
   assert.equal(n('all'), 5);
   assert.equal(n('lista'), 2);
   assert.equal(n('new'), 5);
-  assert.equal(n('top7'), 0); // sem fonte de dados ainda: aparece com (0), nada inventado
+  assert.equal(n('cont'), 0);
+  assert.ok(!m.some((x) => /Top|Oscar|Cinemas|Emmy/.test(x.rotulo)), 'Top/Oscar/Nos Cinemas saíram do menu');
 });
 
-test('menu de Séries: sem "Nos Cinemas" e com "Emmy Awards" no lugar do Oscar', () => {
-  const m = K.montarMenu(base('series'));
-  assert.deepEqual(m.slice(0, 6).map((x) => x.rotulo), ['Todos', 'Minha lista', 'Últimos Incluídos', 'Top Semanal', 'Top Mensal', 'Emmy Awards']);
-  assert.ok(!m.some((x) => x.id === 'cine'));
+test('menu de Séries: "Minha Lista de Séries" e Continuar assistindo com os 10 últimos', () => {
+  const b = base('series');
+  b.itens = Array.from({ length: 12 }, (_, i) => it(i + 1, 'S' + (i + 1)));
+  b.historico = b.itens.map((x) => x.id);
+  const m = K.montarMenu(b);
+  assert.equal(m[1].rotulo, 'Minha Lista de Séries');
+  assert.equal(m.find((x) => x.id === 'cont').n, 10);
+  assert.deepEqual(K.itensDoMenu('cont', b).slice(0, 2).map((x) => x.id), ['1', '2']); // mais recente primeiro
 });
 
-test('gêneros depois dos fixos, em ordem alfabética, sem streamings e sem vazios; título com 2 gêneros aparece nos 2', () => {
+test('Gênero: a lista fixa do Cadu, na ordem dele, dentro de "Gênero"; título com 2 gêneros aparece nos 2', () => {
   const m = K.montarMenu(base());
-  const generos = m.filter((x) => x.id.indexOf('g:') === 0);
-  assert.deepEqual(generos.map((x) => x.rotulo), ['Ação', 'Aventura', 'Comédia', 'Drama', 'Ficção científica']);
+  const generos = m.filter((x) => x.pai === 'gen' && x.id !== 'g:outros');
+  assert.deepEqual(generos.map((x) => x.rotulo), ['Ação', 'Animação | Infantil', 'Aventura', 'Clássicos', 'Comédia', 'Documentários',
+    'Drama/Romance', 'Fantasia', 'Faroeste', 'Ficção', 'Guerra', 'Nacional', 'Terror/Suspense', 'Religiosos']);
+  assert.ok(generos.every((x) => x.nivel === 1));
   const n = (r) => generos.find((x) => x.rotulo === r).n;
-  assert.equal(n('Drama'), 2);    // "Cartas" (categoria) + "Ilha" (gênero que veio com o título)
+  assert.equal(n('Drama/Romance'), 2); // "Cartas" (categoria) + "Ilha" (gênero que veio com o título)
   assert.equal(n('Aventura'), 1);
-  assert.ok(!m.some((x) => /Netflix|Terror/.test(x.rotulo)));
+  assert.equal(n('Ficção'), 1);
+  assert.equal(n('Terror/Suspense'), 0); // gênero do Cadu sem título na lista: aparece com (0)
+  assert.ok(!m.some((x) => /Netflix/.test(x.rotulo)), 'streaming é filtro, não gênero');
+});
+
+test('Gênero › Outros: categorias do provedor que não são gênero (Marvel, Legendados, KIDS Desenhos); Lançamentos e 4K não entram', () => {
+  const b = base();
+  b.categorias = b.categorias.concat([{ id: 'mv', name: 'Filmes | Marvel' }, { id: 'lg', name: 'Legendados' }, { id: 'kd', name: 'KIDS Desenhos' },
+    { id: 'ln', name: 'Lançamentos 2025' }, { id: '4k', name: '4K' }]);
+  b.itens = b.itens.concat([it(6, 'Herói', { c: 'mv' }), it(7, 'Leg', { c: 'lg' }), it(8, 'Kid', { c: 'kd' }), it(9, 'Novo', { c: 'ln' }), it(10, 'Nítido', { c: '4k' })]);
+  const m = K.montarMenu(b);
+  const outros = m.filter((x) => x.pai === 'g:outros');
+  assert.deepEqual(outros.map((x) => x.rotulo), ['KIDS Desenhos', 'Legendados', 'Marvel']);
+  assert.ok(outros.every((x) => x.nivel === 2));
+  assert.equal(m.find((x) => x.id === 'g:outros').n, 3);
+  assert.equal(m.find((x) => x.id === 'all').n, 10); // Lançamentos e 4K continuam em Todos
 });
 
 test('Minha lista mostra a ordem em que a pessoa adicionou (o último primeiro)', () => {
   const b = base();
   assert.deepEqual(K.itensDoMenu('lista', b).map((x) => x.id), ['1', '3']);
   assert.equal(K.ordemPadrao('lista'), 'historico');
+  assert.equal(K.ordemPadrao('cont'), 'historico');
   assert.equal(K.ordemPadrao('new'), 'recentes');
   assert.equal(K.ordemPadrao('all'), 'az');
 });
 
-test('categoria antiga "Favoritos" guardada no aparelho continua abrindo a Minha lista', () => {
+test('categoria guardada pela versão antiga do menu continua abrindo o lugar certo', () => {
   assert.equal(K.idDoMenu('fav'), 'lista');
-  assert.equal(K.idDoMenu('cont'), 'all');
+  assert.equal(K.idDoMenu('cont'), 'cont');
   assert.equal(K.idDoMenu('ano:2025'), 'all');
   assert.equal(K.idDoMenu('c:drama'), 'g:drama');
+  assert.equal(K.idDoMenu('g:adulto'), 'adulto');
   assert.equal(K.idDoMenu('new'), 'new');
-});
-
-test('Top/Cinemas/Prêmio usam a fonte de fora quando existir (ids na ordem dela) e ignoram o que não está na lista', () => {
-  const b = Object.assign(base(), { externos: { top7: ['4', '99', '2'] } });
-  assert.deepEqual(K.itensDoMenu('top7', b).map((x) => x.id), ['4', '2']);
-  assert.equal(K.ordemPadrao('top7'), 'historico');
-  assert.equal(K.temFonte('top7', b), true);
-  assert.equal(K.temFonte('top30', b), false);
 });
 
 test('filtros de Todos: cada escolha restringe mais a lista', () => {
@@ -99,20 +115,26 @@ test('país: quando o título traz o país (fonte futura), o filtro funciona', (
   assert.deepEqual(K.opcoesDosFiltros(itens, {}, []).pais.map((x) => x.rotulo), ['Brasil', 'Estados Unidos']);
 });
 
-/* ---------- issue #116: gêneros limpos e Adulto ---------- */
-test('Filmes: Action e Ação viram um gênero só, Lançamentos sai do menu e Adulto fica por último, fora de Todos', () => {
+/* ---------- issues #116 e #118: Adultos ---------- */
+test('Filmes › Adultos: as subcategorias do Cadu com o nome do provedor, por último e fora de Todos', () => {
   const G = require('../../app/js/categorias.js');
-  const r = G.organizar(
-    [{ id: '1', name: 'FILMES | ACTION' }, { id: '2', name: 'Ação' }, { id: '3', name: 'LANÇAMENTOS 2025' }, { id: '4', name: 'XXX | Filmes Adultos' }, { id: '5', name: 'AREA DO CLIENTE' }],
-    [it(1, 'A', { c: '1' }), it(2, 'B', { c: '2' }), it(3, 'C', { c: '3', g: 'Drama' }), it(4, 'D', { c: '4' }), it(5, 'E', { c: '5' })],
-    {});
+  const nomes = ['Adultos XXX', 'Filmes I Adultos LGBTQ+', 'Filmes I Club Do Desejo - Adultos', 'Filmes I Paródias Eróticas-Adultos XXX',
+    'Filmes I Tufos -Adultos XXX', 'Filmes I Onlyfans/Privacy Adultos XXX'];
+  const cats = [{ id: '1', name: 'FILMES | ACTION' }, { id: '2', name: 'Ação' }, { id: '3', name: 'AREA DO CLIENTE' }]
+    .concat(nomes.map((n, i) => ({ id: 'x' + i, name: n })));
+  const itens = [it(1, 'A', { c: '1' }), it(2, 'B', { c: '2' }), it(3, 'C', { c: '3' })].concat(nomes.map((n, i) => it('a' + i, 'Adulto ' + i, { c: 'x' + i })));
+  const r = G.organizar(cats, itens, { rotuloAdulto: G.ROTULO_ADULTO, nomeAdultoCompleto: true });
   const ctx = { tipo: 'movie', itens: r.itens, categorias: r.categorias, minhaLista: [] };
   const m = K.montarMenu(ctx);
-  const generos = m.slice(7).map((x) => x.rotulo);
-  assert.deepEqual(generos, ['Ação', 'Drama', 'Adulto']);
-  assert.equal(m.find((x) => x.rotulo === 'Ação').n, 2);
-  assert.equal(m.find((x) => x.id === 'all').n, 3); // A, B, C (adulto e área do cliente fora)
-  assert.equal(K.itensDoMenu('g:adulto', ctx).length, 1);
+  const ad = m.find((x) => x.id === 'adulto');
+  assert.equal(ad.rotulo, 'Adultos');
+  assert.equal(ad.n, 6);
+  assert.equal(ad.chave, 'adulto');
+  assert.deepEqual(m.filter((x) => x.pai === 'adulto').map((x) => x.rotulo),
+    ['Adultos XXX', 'Adultos LGBTQ+', 'Club Do Desejo - Adultos', 'Paródias Eróticas-Adultos XXX', 'Tufos -Adultos XXX', 'Onlyfans/Privacy Adultos XXX']);
+  assert.equal(m[m.length - 7].id, 'adulto', 'Adultos é o último grupo do menu');
+  assert.equal(m.find((x) => x.id === 'all').n, 2); // A e B (adulto e área do cliente fora)
+  assert.equal(m.find((x) => x.id === 'g:acao').n, 2);
   const op = K.opcoesDosFiltros(r.itens, {}, r.categorias);
-  assert.ok(!op.genero.some((o) => o.valor === 'adulto'));
+  assert.deepEqual(op.genero.map((o) => o.valor), ['acao']);
 });

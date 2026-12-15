@@ -74,48 +74,105 @@
   /* ---------- utilidades de catálogo ---------- */
   function enc(s) { return encodeURIComponent(s); }
   var K = window.CLCatalog;
-  var normServer = K.normServer;
+  CL.K = K; // leitura de listas e da mensagem do provedor, usada pela tela de importar (issue #112)
   function byAddedDesc(a, b) { return (b.a || 0) - (a.a || 0); }
   CL.cleanName = K.cleanName;
 
   /* ---------- importar: Xtream ---------- */
+  /**
+   * Importa do painel Xtream. `server` pode ter vários endereços (principal + alternativos, um por linha
+   * ou separados por vírgula): tenta cada um em ordem até um aceitar o login (issue #88).
+   * Senha errada para de tentar na hora (os alternativos usam o mesmo usuário e senha).
+   */
   CL.importXtream = function (server, user, pass, progress) {
-    server = normServer(server);
-    var base = server + '/player_api.php?username=' + enc(user) + '&password=' + enc(pass);
     var say = progress || function () {};
-    function api(a) { return getJson(base + '&action=' + a).catch(function () { return []; }); }
-    say('Verificando usuário e senha…');
-    return getJson(base).then(function (auth) {
-      var ui = auth && auth.user_info;
-      if (!ui || ui.auth === 0 || ui.auth === '0') throw new Error('inválida: Usuário ou senha incorretos.');
-      say('Baixando categorias…');
-      return Promise.all([api('get_vod_categories'), api('get_series_categories'), api('get_live_categories')]).then(function (c) {
-        say('Baixando filmes…');
-        return api('get_vod_streams').then(function (vod) {
-          say('Baixando séries…');
-          return api('get_series').then(function (ser) {
-            say('Baixando canais…');
-            return api('get_live_streams').then(function (live) {
-              say('Organizando…');
-              return K.normalizeXtream({ userInfo: ui, server: server, user: user, pass: pass, vod: vod, series: ser, live: live, catMovie: c[0], catSeries: c[1], catLive: c[2] });
-            });
+    return entrarNoXtream(server, user, pass, say).then(function (r) {
+      return baixarCatalogo(r.servidor, r.servidores, user, pass, r.ui, say);
+    });
+  };
+
+  /**
+   * Só confere o login no provedor, sem baixar o catálogo (botão "Testar conexão", issue #112).
+   * Devolve o servidor que respondeu e o que o painel diz da conta: situação, vencimento e telas.
+   */
+  CL.testarXtream = function (server, user, pass, progress) {
+    return entrarNoXtream(server, user, pass, progress || function () {}).then(function (r) {
+      var ui = r.ui;
+      return {
+        servidor: r.servidor,
+        status: ui.status === 'Active' ? 'Ativa' : ui.status === 'Expired' ? 'Vencida' : (ui.status || ''),
+        exp: Number(ui.exp_date) || 0, conexoes: Number(ui.max_connections) || 0, teste: String(ui.is_trial) === '1'
+      };
+    });
+  };
+
+  /**
+   * Login no painel Xtream, comum ao importar e ao testar. Tenta cada servidor em ordem até um aceitar
+   * (o primeiro que estiver fora do ar passa para o próximo); senha errada para na hora.
+   */
+  function entrarNoXtream(server, user, pass, say) {
+    var servidores = K.listaDeServidores(server);
+    if (!servidores.length) return Promise.reject(new Error('inválida: Informe o endereço do servidor.'));
+    function tentar(i, ultimoErro) {
+      if (i >= servidores.length) return Promise.reject(ultimoErro);
+      var srv = servidores[i];
+      say(servidores.length > 1 ? 'Verificando usuário e senha (servidor ' + (i + 1) + ' de ' + servidores.length + ')…' : 'Verificando usuário e senha…');
+      return getJson(apiBase(srv, user, pass)).then(function (auth) {
+        var ui = auth && auth.user_info;
+        if (!ui || ui.auth === 0 || ui.auth === '0') throw new Error('inválida: Usuário ou senha incorretos.');
+        return { servidor: srv, servidores: servidores, ui: ui };
+      }, function (e) { return tentar(i + 1, e); }); // servidor fora do ar: tenta o próximo
+    }
+    return tentar(0, null);
+  }
+  function apiBase(server, user, pass) { return server + '/player_api.php?username=' + enc(user) + '&password=' + enc(pass); }
+
+  /**
+   * Baixa categorias, filmes, séries e canais. Uma parte que falha NÃO some em silêncio:
+   * vira aviso em meta.avisos (mostrado na importação) e o resto do catálogo segue (issue #88).
+   */
+  function baixarCatalogo(server, servidores, user, pass, ui, say) {
+    var base = apiBase(server, user, pass), avisos = [];
+    function api(acao, nome) {
+      return getJson(base + '&action=' + acao).then(function (r) {
+        if (!Array.isArray(r)) throw new Error('Resposta inválida do servidor.');
+        return r;
+      }).catch(function (e) {
+        avisos.push('Não consegui baixar ' + nome + ' (' + ((e && e.message) || 'erro') + ').');
+        return [];
+      });
+    }
+    say('Baixando categorias…');
+    return Promise.all([api('get_vod_categories', 'as categorias de filmes'), api('get_series_categories', 'as categorias de séries'), api('get_live_categories', 'as categorias de canais')]).then(function (c) {
+      say('Baixando filmes…');
+      return api('get_vod_streams', 'os filmes').then(function (vod) {
+        say('Baixando séries…');
+        return api('get_series', 'as séries').then(function (ser) {
+          say('Baixando canais…');
+          return api('get_live_streams', 'os canais').then(function (live) {
+            say('Organizando…');
+            return K.normalizeXtream({ userInfo: ui, server: server, servers: servidores, user: user, pass: pass, vod: vod, series: ser, live: live, catMovie: c[0], catSeries: c[1], catLive: c[2], avisos: avisos });
           });
         });
       });
     });
-  };
+  }
 
   /* ---------- importar: M3U (texto) ---------- */
   CL.parseM3U = K.parseM3U;
 
-  /* Aceita link M3U: se for get.php com usuário e senha, usa o fluxo Xtream (mais completo). */
+  /**
+   * Aceita link M3U. Se for get.php com usuário e senha, usa o fluxo Xtream (mais completo: episódios,
+   * elenco, notas). Várias linhas = link principal + alternativos do mesmo login (issue #88).
+   */
   CL.importUrl = function (url, progress) {
-    url = String(url || '').trim();
-    var m = /^(https?:\/\/[^\/]+)\/(?:get|player_api)\.php\?(.*)$/i.exec(url);
-    if (m) {
-      var q = new URLSearchParams(m[2]), u = q.get('username'), p = q.get('password');
-      if (u && p) return CL.importXtream(m[1], u, p, progress);
+    var linhas = String(url || '').split(/[\s,;]+/).filter(Boolean);
+    var cred = K.credenciaisDoLink(linhas[0]);
+    if (cred) {
+      var mesmos = linhas.map(K.credenciaisDoLink).filter(function (c) { return c && c.user === cred.user && c.pass === cred.pass; });
+      return CL.importXtream(mesmos.map(function (c) { return c.server; }), cred.user, cred.pass, progress);
     }
+    url = linhas[0] || '';
     if (progress) progress('Baixando a lista…');
     return getText(url).then(function (t) {
       if (t.indexOf('#EXTM3U') < 0 && t.indexOf('#EXTINF') < 0) throw new Error('inválida: O link não devolveu uma lista M3U.');
@@ -165,7 +222,7 @@
   CL.reload = function (progress) {
     var m = CL.meta();
     if (!m) return Promise.reject(new Error('inválida: Nenhuma lista importada.'));
-    if (m.kind === 'xtream') return CL.importXtream(m.server, m.user, m.pass, progress).then(CL.saveCatalog);
+    if (m.kind === 'xtream') return CL.importXtream(m.servers || m.server, m.user, m.pass, progress).then(CL.saveCatalog); // tenta os reservas também
     return Promise.reject(new Error('inválida: Listas de arquivo precisam ser importadas de novo.'));
   };
   CL.signOut = function () { CL.del('meta'); CL.del('detail'); return CL.idbClear(); };
@@ -178,7 +235,7 @@
     if (m.kind !== 'xtream') return '';
     var b = m.server + '/', cred = enc(m.user) + '/' + enc(m.pass) + '/';
     if (type === 'movie') return b + 'movie/' + cred + item.id + '.' + (item.e || 'mp4');
-    if (type === 'live') return b + 'live/' + cred + item.id + '.m3u8';
+    if (type === 'live') return b + 'live/' + cred + item.id + '.' + (m.liveExt || 'm3u8'); // formato liberado pelo provedor (#88)
     if (type === 'series' && ep) return b + 'series/' + cred + ep.id + '.' + (ep.ext || 'mp4');
     return '';
   };
@@ -194,6 +251,8 @@
     var title = tipo === 'movie' ? item.n : item.n + ' · T' + temporada + ' E' + ep.num;
     var q = { u: url, title: title, p: ep && ep.img ? ep.img : item.p || '', t: tipo, id: item.id, key: key };
     if (tipo === 'series') { q.s = temporada; q.n = ep.num; q.eid = ep.id; q.pp = item.p || ''; }
+    // filme com outras versões na lista (4K, HD...): o player escolhe pela Qualidade da imagem e desce se travar (#119)
+    if (tipo === 'movie' && item.versoes && item.versoes.length > 1) q.vs = JSON.stringify(item.versoes);
     var pct = CL.progressOf(key);
     return 'player.html?' + new URLSearchParams(q) + (pct > 0 && pct < 95 ? '&resume=1' : '');
   };
@@ -203,11 +262,14 @@
     var m = CL.meta();
     if (!m || m.kind !== 'xtream') return Promise.resolve(null);
     var cache = CL.get('detail', {}), key = type + ':' + item.id;
-    if (cache[key]) return Promise.resolve(cache[key]);
+    // v: versão do formato guardado. Subiu para 2 na issue #106 (nota do episódio): o que
+    // estava guardado antes não tem a nota e é buscado de novo no provedor.
+    if (cache[key] && cache[key].v === 2) return Promise.resolve(cache[key]);
     var base = m.server + '/player_api.php?username=' + enc(m.user) + '&password=' + enc(m.pass);
     var url = type === 'movie' ? base + '&action=get_vod_info&vod_id=' + item.id : base + '&action=get_series_info&series_id=' + item.id;
     return getJson(url).then(function (d) {
       var info = d.info || {}, out = {
+        v: 2,
         plot: info.plot || info.description || '', cast: info.cast || info.actors || '', genre: info.genre || '',
         director: info.director || '', date: info.releasedate || info.releaseDate || '', backdrop: (info.backdrop_path && info.backdrop_path[0]) || '',
         r: K.rate(info.rating, info.rating_5based), duration: info.duration || '',
@@ -218,7 +280,8 @@
         var eps = d.episodes || {};
         Object.keys(eps).forEach(function (s) {
           seasons[s] = (eps[s] || []).map(function (e) {
-            return { id: String(e.id), num: Number(e.episode_num) || 0, title: e.title || ('Episódio ' + e.episode_num), ext: e.container_extension || 'mp4', img: (e.info && e.info.movie_image) || '', plot: (e.info && e.info.plot) || '' };
+            return { id: String(e.id), num: Number(e.episode_num) || 0, title: e.title || ('Episódio ' + e.episode_num), ext: K.extensao(e.container_extension), img: (e.info && e.info.movie_image) || '', plot: (e.info && e.info.plot) || '',
+              rating: (e.info && e.info.rating) || '' }; // nota do episódio, tratada na tela por CLSerie.notaDoEpisodio (issue #106)
           });
         });
         out.eps = seasons;
@@ -326,6 +389,13 @@
     if (i >= 0) f.splice(i, 1); else f.push(k);
     CL.set(pk('fav'), f); return i < 0;
   };
+  /* Minha nota (botão "Dar nota" do detalhe, 1 a 10 estrelas): de cada perfil, chave "movie:ID" / "series:ID" */
+  CL.minhaNota = function (t, id) { return CL.get(pk('notas'), {})[t + ':' + id] || 0; };
+  CL.darNota = function (t, id, n) {
+    var m = CL.get(pk('notas'), {});
+    if (n) m[t + ':' + id] = n; else delete m[t + ':' + id];
+    CL.set(pk('notas'), m);
+  };
   CL.history = function () {
     var h = CL.get(pk('hist'), {});
     return Object.keys(h).map(function (k) { return h[k]; }).sort(function (a, b) { return b.at - a.at; });
@@ -345,6 +415,26 @@
     var e = CL.get(pk('hist'), {})[key];
     return e && e.dur ? Math.min(100, Math.round((e.pos / e.dur) * 100)) : 0;
   };
+
+  /* ---------- continuar assistindo, qualidade e teclado (issue #119; regras em js/regras-assistir.js) ---------- */
+  /** { id: % } dos filmes ou séries do perfil: a barrinha embaixo de cada capa. */
+  CL.mapaDeProgresso = function (tipo) { return window.CLAssistir.mapaDeProgresso(CL.history(), tipo); };
+  /** Progresso de um título ({ pct, pos, dur, key, ep } ou null). Série: o do último episódio assistido. */
+  CL.progressoDoTitulo = function (tipo, id) { return window.CLAssistir.progressoDoTitulo(CL.history(), tipo, id); };
+  /** Configurações › Qualidade da imagem (por usuário): 'auto' | '4K' | 'FHD' | 'HD' | 'SD'. */
+  CL.qualidadePreferida = function () { return CL.prefGet('qualidade', 'auto'); };
+  /**
+   * Este aparelho é TV? Decide se o teclado na tela aparece na busca.
+   * Configurações › Teclado na tela (guardado no aparelho) vence a detecção automática.
+   */
+  CL.aparelhoEhTv = function () {
+    var semPonteiro = false;
+    try { semPonteiro = window.matchMedia('(any-pointer: none)').matches; } catch (e) { /* navegador antigo: decide pelo nome */ }
+    return window.CLAssistir.ehTv({ ua: navigator.userAgent, semPonteiro: semPonteiro, preferencia: CL.get('aparelho.teclado', 'auto') });
+  };
+  /** De qual categoria o canal foi assistido (para a lista de canais voltar no mesmo grupo). */
+  CL.lembrarOrigemDoCanal = function (idCanal, cat) { CL.set('tv.origem', { canal: idCanal, cat: cat }); };
+  CL.origemDoCanal = function () { return CL.get('tv.origem', null); };
 
   /* ---------- páginas ---------- */
   CL.q = function (k) { return new URLSearchParams(location.search).get(k); };
@@ -393,7 +483,76 @@
   CL.fmtDate = function (ts) {
     return ts ? new Date(ts * 1000).toLocaleDateString('pt-BR') : '';
   };
+  /* Aviso de vencimento da lista do provedor, só para o administrador (issue #112); null = nada a avisar. */
+  CL.avisoDaLista = function () {
+    var m = CL.meta();
+    if (!CL.isAdmin() || !m || m.kind !== 'xtream') return null;
+    return window.CLRules.avisoDeVencimento(m.exp, Date.now());
+  };
   CL.num = function (n) { return Number(n || 0).toLocaleString('pt-BR'); };
+
+  /* ---------- seta Voltar no topo esquerdo + tecla Voltar do controle ----------
+   * Pedido do Cadu (12/dez/2026): em todas as telas, uma seta no topo esquerdo volta para a tela anterior.
+   * Um lugar só decide o destino (CLRules.destinoDoVoltar): a seta e a tecla Voltar/Esc fazem a MESMA coisa.
+   * A seta é colocada aqui pelo app (não em cada tela), então toda tela nova já nasce com ela.
+   * Player e trailer têm o próprio "‹ Voltar" no topo esquerdo (body.player) e cuidam da própria tecla.
+   */
+  CL.paginaAtual = function () { return location.pathname.split('/').pop() || 'index.html'; };
+  CL.destinoDoVoltar = function (semAnterior) {
+    var R = window.CLRules, q = new URLSearchParams(location.search);
+    return R.destinoDoVoltar(CL.paginaAtual(), {
+      anterior: semAnterior ? '' : R.paginaDoEndereco(document.referrer, location.origin),
+      temPerfil: !!CL.profile(), temLista: CL.hasList(), tipo: q.get('t')
+    });
+  };
+  /** Volta para a tela anterior. Devolve false quando não há para onde voltar (Home, Entrar). */
+  CL.voltar = function () {
+    var d = CL.destinoDoVoltar();
+    // veio de outra tela mas o histórico desta aba está vazio (aberta em aba nova): usa a tela mãe
+    if (d && d.acao === 'historico' && history.length < 2) d = CL.destinoDoVoltar(true);
+    if (!d) return false;
+    if (d.acao === 'historico') history.back(); else location.href = d.url;
+    return true;
+  };
+  function ehTelaDePlayer() { return document.body && document.body.classList.contains('player'); }
+  function colocarSetaVoltar() {
+    if (ehTelaDePlayer() || document.querySelector('.cl-voltar') || !CL.destinoDoVoltar()) return;
+    var caixa = document.createElement('div');
+    caixa.className = 'cl-voltar';
+    document.body.insertBefore(caixa, document.body.firstChild);
+    document.body.classList.add('cl-com-voltar');
+    ReactDOM.createRoot(caixa).render(React.createElement(window.CinemaLivre.BackButton, { onClick: CL.voltar }));
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', colocarSetaVoltar); else colocarSetaVoltar();
+
+  /* ---------- botão Início no topo direito ----------
+   * Pedido do Cadu (14/dez/2026): o Início fica SEMPRE no topo à direita, em todas as telas (par da seta Voltar).
+   * Colocado aqui pelo app, como a seta: tela nova já nasce com ele. Quem decide se aparece é CLRules.mostraInicio.
+   */
+  function colocarInicio() {
+    if (ehTelaDePlayer() || document.querySelector('.cl-inicio')) return;
+    if (!window.CLRules.mostraInicio(CL.paginaAtual(), { temPerfil: !!CL.profile() })) return;
+    var caixa = document.createElement('div');
+    caixa.className = 'cl-inicio';
+    // depois da seta Voltar: no controle remoto o primeiro ↓ da tela continua indo para a seta (ordem de leitura)
+    var seta = document.querySelector('.cl-voltar');
+    document.body.insertBefore(caixa, seta ? seta.nextSibling : document.body.firstChild);
+    document.body.classList.add('cl-com-inicio');
+    ReactDOM.createRoot(caixa).render(React.createElement(window.CinemaLivre.HomeButton, { onClick: function () { location.href = 'home.html'; } }));
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', colocarInicio); else colocarInicio();
+  // Tecla Voltar do controle (Esc no teclado; BrowserBack/GoBack/Backspace; 10009 Samsung, 461 LG).
+  // Registrada aqui, antes do CL.initNav das telas, e para o evento: assim o initNav não faz um segundo "voltar".
+  // Teclado na tela e menus que tratam o Esc param o evento antes (stopPropagation) e não chegam aqui.
+  document.addEventListener('keydown', function (e) {
+    if (e.defaultPrevented || ehTelaDePlayer()) return;
+    var a = document.activeElement, emCampo = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+    var k = e.key, voltar = k === 'Escape' || k === 'BrowserBack' || k === 'GoBack' || e.keyCode === 10009 || e.keyCode === 461 || (k === 'Backspace' && !emCampo);
+    if (!voltar) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    CL.voltar(); // na Home e no Entrar não faz nada (não há tela anterior dentro do app)
+  });
 
   /* ---------- navegação por setas (controle remoto) ---------- */
   function focusable() {
@@ -447,10 +606,35 @@
    * Categorias limpas para mostrar (js/categorias.js, issue #116), com o ajuste do administrador
    * guardado neste aparelho. Sem o módulo na página, devolve tudo como veio (nada quebra).
    */
-  CL.organizarCategorias = function (categorias, itens, rotuloAdulto) {
+  CL.organizarCategorias = function (categorias, itens, rotuloAdulto, nomeAdultoCompleto) {
     var G = window.CLCategorias;
     if (!G) return { categorias: categorias || [], itens: itens || [], escondidos: 0 };
-    return G.organizar(categorias, itens, { ajustes: CL.get(G.CHAVE_AJUSTES, {}), rotuloAdulto: rotuloAdulto });
+    return G.organizar(categorias, itens, { ajustes: CL.get(G.CHAVE_AJUSTES, {}), rotuloAdulto: rotuloAdulto, nomeAdultoCompleto: !!nomeAdultoCompleto });
+  };
+
+  /* ---------- Senha de Bloqueio (issue #118) ----------
+     Regras em js/bloqueio.js (CLBloqueio). Aqui só o armazenamento:
+     - a senha (só o hash) e as categorias bloqueadas ficam no APARELHO (localStorage "cl.bloqueio"):
+       é o controle dos pais da casa, vale para todos os perfis daquela TV/celular;
+     - a liberação depois da senha certa fica só nesta aba (sessionStorage), por 30 minutos;
+     - os erros seguidos ficam no aparelho, para a espera de 30 s não sumir recarregando a página. */
+  CL.bloqueio = {
+    estado: function () { return window.CLBloqueio.normalizar(CL.get('bloqueio', null)); },
+    salvar: function (e) { CL.set('bloqueio', window.CLBloqueio.normalizar(e)); },
+    liberado: function (tipo) {
+      try { return window.CLBloqueio.liberacaoValida(Number(sessionStorage.getItem('cl.bloqueio.lib.' + tipo) || 0), Date.now()); } catch (e) { return false; }
+    },
+    liberar: function (tipo) { try { sessionStorage.setItem('cl.bloqueio.lib.' + tipo, String(Date.now())); } catch (e) { /* sem armazenamento: pede de novo na próxima vez */ } },
+    /** Confere a senha. Devolve '' (certa) ou a mensagem de erro para a tela. Conta os erros seguidos. */
+    tentar: function (senha) {
+      var B = window.CLBloqueio, agora = Date.now(), t = CL.get('bloqueio.erros', null);
+      if (B.esperaRestante(t, agora) > 0) return 'Muitas tentativas. Espere um pouco.';
+      if (B.conferir(CL.bloqueio.estado(), senha)) { CL.del('bloqueio.erros'); return ''; }
+      t = B.registrarErro(t, agora); CL.set('bloqueio.erros', t);
+      return B.esperaRestante(t, agora) > 0 ? 'Senha incorreta. Muitas tentativas: espere 30 segundos.' : 'Senha incorreta. Tente de novo.';
+    },
+    /** Até quando a tela tem de esperar (ms do relógio), ou 0. */
+    esperaAte: function () { var t = CL.get('bloqueio.erros', null), r = window.CLBloqueio.esperaRestante(t, Date.now()); return r > 0 ? Date.now() + r : 0; }
   };
   var canaisAgrupados = null;
   CL.canaisAoVivo = function () {

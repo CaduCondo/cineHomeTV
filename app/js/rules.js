@@ -257,6 +257,12 @@
         return MENSAGENS.semRede;
       case 'formato_nao_suportado':
         return 'Este vídeo está em um formato que o aparelho não toca (por exemplo .mkv ou .avi). Tente outro título.';
+      case 'formato_4k':
+        return 'Este vídeo é 4K/HDR, um formato que este aparelho não consegue tocar. Tente a versão comum do mesmo título.';
+      case 'acesso_recusado':
+        return 'O provedor da lista recusou este vídeo agora. A assinatura pode ter vencido ou outra tela já está usando a conexão. Feche o vídeo nos outros aparelhos e tente de novo.';
+      case 'video_nao_encontrado':
+        return 'Este vídeo não está mais disponível no provedor. Escolha outro título.';
       case 'rede_falhou':
         return 'A conexão com o servidor falhou. Verifique a internet e tente de novo.';
       case 'canal_fora_do_ar':
@@ -344,6 +350,49 @@
       if (e.hlsTipo === 'mediaError') return 'decodificacao';
     }
     return 'generico';
+  }
+
+  /* ---------- Vídeo que não toca (issue #94) ---------- */
+
+  /**
+   * Quando o navegador diz "formato não suportado" (código 4), ele diz o mesmo para um 403 do provedor
+   * (conta vencida ou a única conexão em uso). O player testa o endereço pelo servidor local (sonda) e
+   * esta regra traduz a resposta no motivo de verdade. nome = título, para reconhecer 4K/HDR.
+   */
+  function classificarSonda(sonda) {
+    var st = sonda ? Number(sonda.status) || 0 : 200;
+    if (st === 404 || st === 410) return 'video_nao_encontrado';
+    if (st >= 400 && st < 500) return 'acesso_recusado';
+    if (st === 0 || st >= 500) return 'rede_falhou';
+    return sonda && ehAltaQualidade(sonda.nome) ? 'formato_4k' : 'formato_nao_suportado';
+  }
+
+  /* Marcas de qualidade que os provedores põem no nome (4K, HDR, HEVC...). Palavra inteira: "4 Kamaradas" não conta. */
+  var MARCA_ALTA = /(^|[^a-z0-9])(4k|uhd|2160p|hdr10?|hevc|h\.?265|x265)([^a-z0-9]|$)/i;
+  function ehAltaQualidade(nome) { return MARCA_ALTA.test(String(nome || '')); }
+
+  /** Nome "puro" do título, sem aspas, ano, marcas de qualidade ou de legenda: serve para achar o mesmo filme em outra versão. */
+  function nomeBase(nome) {
+    return String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/["'“”‘’]/g, ' ')
+      .replace(/[\[(][^\])]*[\])]/g, ' ') // [HDR], [L], (2024)...
+      .replace(/(^|\s)(4k|uhd|2160p|1080p|720p|fhd|hd|sd|hdr10?|hevc|h\.?265|x265|dublado|legendado|dub|leg)(?=\s|$)/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+
+  /**
+   * Outras versões do mesmo título na lista (ex.: o 4K não toca → oferecer a versão comum).
+   * Ordem: versão comum, depois legendada, depois as de alta qualidade.
+   */
+  function outrasVersoes(lista, item) {
+    if (!Array.isArray(lista) || !item) return [];
+    var base = nomeBase(item.n);
+    if (!base) return [];
+    function peso(x) { return ehAltaQualidade(x.n) ? 2 : /\[l\]|legendado|\bleg\b/i.test(x.n) ? 1 : 0; }
+    return lista.filter(function (x) { return x.id !== item.id && nomeBase(x.n) === base; })
+      .map(function (x, i) { return { x: x, p: peso(x), i: i }; })
+      .sort(function (a, b) { return a.p - b.p || a.i - b.i; })
+      .map(function (o) { return o.x; });
   }
 
   /** Canal anterior (-1) ou próximo (+1) na lista; dá a volta nas pontas; null se não achar. */
@@ -440,8 +489,7 @@
     return t + (maiusculas ? String(tecla).toLocaleUpperCase('pt-BR') : String(tecla));
   }
 
-  /** O teclado na tela só aparece na TV; celular e tablet têm o teclado do próprio aparelho. */
-  function usaTecladoNaTela(regime) { return regime === 'tv'; }
+  // Quando o teclado aparece: só em aparelho de TV (CLAssistir.ehTv, issue #119), não mais pelo tamanho da tela.
 
   /** Posição (s) para retomar um vídeo: só se passou de 2 s e não está nos últimos 10 s. */
   function posicaoParaRetomar(h) {
@@ -513,14 +561,92 @@
     };
   }
 
+  /* =====================================================================
+   * VENCIMENTO DA LISTA DO PROVEDOR (issue #112)
+   * ===================================================================== */
+
+  /**
+   * Aviso para o administrador quando a lista do provedor está vencendo.
+   * expSeg: vencimento em SEGUNDOS (é como o painel Xtream manda, exp_date); agoraMs: relógio em ms.
+   * Devolve null (sem aviso) ou { nivel, texto }:
+   *  - vencida: já passou; - urgente: menos de 24 h; - atencao: até 3 dias. Mais longe que isso não incomoda.
+   */
+  function avisoDeVencimento(expSeg, agoraMs) {
+    if (!expSeg) return null;
+    var faltaMs = expSeg * 1000 - agoraMs;
+    var HORA = 3600000, DIA = 24 * HORA;
+    function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
+    if (faltaMs <= 0) return { nivel: 'vencida', texto: 'A lista do provedor venceu em ' + dataHoraBR(new Date(expSeg * 1000)) + '. Atualize com os dados novos do provedor.' };
+    if (faltaMs < HORA) return { nivel: 'urgente', texto: 'A lista do provedor vence em ' + plural(Math.max(1, Math.floor(faltaMs / 60000)), 'minuto', 'minutos') + '.' };
+    if (faltaMs < DIA) return { nivel: 'urgente', texto: 'A lista do provedor vence em ' + plural(Math.floor(faltaMs / HORA), 'hora', 'horas') + '.' };
+    if (faltaMs <= 3 * DIA) return { nivel: 'atencao', texto: 'A lista do provedor vence em ' + plural(Math.floor(faltaMs / DIA), 'dia', 'dias') + '.' };
+    return null;
+  }
+
+  /* =====================================================================
+   * BOTÃO VOLTAR (seta no topo esquerdo de todas as telas)
+   * ===================================================================== */
+
+  /** Telas de partida: não têm para onde voltar, então não mostram a seta. */
+  var SEM_VOLTAR = ['home.html', 'entrar.html', 'index.html'];
+  /** Telas que só servem de porta de entrada: nunca voltamos PARA elas (ex.: voltar dos Perfis não reabre o login). */
+  var PORTAS = ['entrar.html', 'index.html'];
+  /** Tela "mãe" de cada tela, igual ao desenho de fluxo (docs/fluxo). Usada quando não há tela anterior do app. */
+  var TELA_MAE = {
+    'filmes.html': 'home.html', 'series.html': 'home.html', 'tv.html': 'home.html', 'favoritos.html': 'home.html',
+    'perfil.html': 'home.html', 'perfis.html': 'home.html', 'player.html': 'home.html', 'trailer.html': 'home.html',
+    'configuracoes.html': 'perfil.html', 'plano.html': 'perfil.html', 'criar-usuario.html': 'perfil.html',
+    'versao.html': 'configuracoes.html', 'minhas-informacoes.html': 'configuracoes.html', 'contas.html': 'configuracoes.html',
+    'embreve.html': 'configuracoes.html', 'recuperar.html': 'entrar.html', 'lista.html': 'contas.html',
+    'ator.html': 'home.html'
+  };
+
+  /**
+   * O botão Início (topo direito) aparece nesta tela? Pedido do Cadu (14/dez/2026): em TODAS as telas.
+   * Exceções: a própria Home e as telas de antes de entrar (não há "Início" para onde ir), e sem perfil escolhido.
+   */
+  var SEM_INICIO = ['', 'home.html', 'entrar.html', 'index.html', 'recuperar.html'];
+  function mostraInicio(pagina, ctx) {
+    return SEM_INICIO.indexOf(pagina || '') < 0 && !!(ctx && ctx.temPerfil);
+  }
+
+  /**
+   * Para onde a seta Voltar (e a tecla Voltar do controle) leva.
+   * `ctx.anterior`: tela do app de onde o usuário veio ('' se abriu direto); `ctx.temPerfil`, `ctx.temLista`;
+   * `ctx.tipo`: 'movie' ou 'series' (só no detalhe).
+   * Devolve { acao: 'historico' } (volta pelo histórico, que guarda filtro e rolagem da tela anterior),
+   * { acao: 'ir', url } (abre a tela mãe) ou null (sem seta: não há para onde voltar).
+   */
+  function destinoDoVoltar(pagina, ctx) {
+    ctx = ctx || {};
+    if (!pagina || SEM_VOLTAR.indexOf(pagina) >= 0) return null;
+    // Perfis logo após entrar (sem perfil) e Importar lista sem lista: o app ainda não tem "dentro" para voltar
+    var semDestino = (pagina === 'perfis.html' && !ctx.temPerfil) || (pagina === 'lista.html' && !ctx.temLista);
+    var anterior = ctx.anterior || '';
+    if (anterior && PORTAS.indexOf(anterior) < 0) return { acao: 'historico' };
+    if (semDestino) return null;
+    if (pagina === 'detalhe.html') return { acao: 'ir', url: ctx.tipo === 'series' ? 'series.html' : 'filmes.html' };
+    return { acao: 'ir', url: TELA_MAE[pagina] || 'home.html' };
+  }
+
+  /** Nome da tela (ex.: 'detalhe.html') a partir de um endereço; '' se for de outro site ou vazio. */
+  function paginaDoEndereco(endereco, origem) {
+    if (!endereco || endereco.indexOf(origem + '/') !== 0) return '';
+    var caminho = endereco.slice(origem.length).split(/[?#]/)[0];
+    return caminho.split('/').pop() || 'index.html';
+  }
+
   var API = {
+    avisoDeVencimento: avisoDeVencimento, // vencimento da lista do provedor (issue #112)
     compararVersoes: compararVersoes, resumoDoUsuario: resumoDoUsuario,
     regimeDeTela: regimeDeTela, fatorDeZoom: fatorDeZoom, itensPorPagina: itensPorPagina,
-    classificarErroDeMidia: classificarErroDeMidia, canalVizinho: canalVizinho, posicaoParaRetomar: posicaoParaRetomar,
+    classificarErroDeMidia: classificarErroDeMidia, classificarSonda: classificarSonda, ehAltaQualidade: ehAltaQualidade, nomeBase: nomeBase, outrasVersoes: outrasVersoes, canalVizinho: canalVizinho, posicaoParaRetomar: posicaoParaRetomar,
     CONTAGEM_PROXIMO_S: CONTAGEM_PROXIMO_S, proximoEpisodio: proximoEpisodio,
     ordemDasTemporadas: ordemDasTemporadas, episodiosDaTemporada: episodiosDaTemporada, posicaoAoRecarregar: posicaoAoRecarregar, segundosDaContagem: segundosDaContagem,
     idDoTrailer: idDoTrailer, // trailer (issue #65)
-    TECLADO: TECLADO, aplicarTecla: aplicarTecla, usaTecladoNaTela: usaTecladoNaTela, // teclado na tela (issue #64)
+    destinoDoVoltar: destinoDoVoltar, paginaDoEndereco: paginaDoEndereco, // seta Voltar no topo
+    mostraInicio: mostraInicio, // botão Início no topo direito
+    TECLADO: TECLADO, aplicarTecla: aplicarTecla, // teclado na tela (issue #64)
     PLANOS: PLANOS, TELAS_MIN: TELAS_MIN, TELAS_MAX: TELAS_MAX, JANELA_ONLINE_MS: JANELA_ONLINE_MS, MENSAGENS: MENSAGENS,
     planosDisponiveis: planosDisponiveis, adicionarMeses: adicionarMeses, novoPeriodo: novoPeriodo, planoAtivo: planoAtivo,
     telasPermitidas: telasPermitidas, gerarSenha: gerarSenha, gerarUsuarioAutomatico: gerarUsuarioAutomatico,

@@ -6,6 +6,7 @@ import unicodedata
 import subprocess
 import sys
 import time
+import urllib.parse
 import urllib.request
 
 from playwright.sync_api import sync_playwright
@@ -32,6 +33,11 @@ def _esperar(url, tentativas=60):
         except Exception:
             time.sleep(0.2)
     raise RuntimeError(f'Não respondeu: {url}')
+
+
+def innerw_tolerancia(page):
+    """Folga aceitável entre o cartão e a borda direita: 10% da largura da tela."""
+    return page.viewport_size['width'] * 0.1
 
 
 class AppLib:
@@ -124,7 +130,7 @@ class AppLib:
                 p.kill()
         self._procs = []
 
-    def abrir_contexto(self, largura=1280, altura=720, celular=False, login_de_verdade=False):
+    def abrir_contexto(self, largura=1280, altura=720, celular=False, login_de_verdade=False, tv=None):
         """Navegador limpo (sem login, sem lista), como um aparelho novo. `celular` liga toque e tela de celular.
         Por padrão usa o login de TESTE (contas de exemplo no navegador). `login_de_verdade` usa o login do Firebase
         (aí o cenário precisa do Firebase falso: `usar_firebase_falso`)."""
@@ -147,9 +153,23 @@ class AppLib:
                 self._ctx.close()
             self._ctx = self._browser.new_context(viewport=tamanho, **extra)
             self.page = self._ctx.new_page()
+        # Aparelho que não é celular = TV (controle remoto), como sempre foi nos testes. Desde a issue #119 o teclado
+        # na tela depende de o app reconhecer uma TV (e não do tamanho da tela): o Chromium dos testes se apresenta
+        # como computador, então marcamos "Teclado na tela: Sempre", que é o que o Cadu escolheria numa TV não reconhecida.
+        # tv=False = computador de verdade (detecção automática).
+        if tv is None:
+            tv = not celular
+        if tv:
+            self._ctx.add_init_script("try { localStorage.setItem('cl.aparelho.teclado', JSON.stringify('sempre')); } catch (e) {}")
         if not login_de_verdade:
             # roda antes de cada página: liga o modo de teste (só vale em localhost; ver js/firebase-config.js)
             self._ctx.add_init_script("try { localStorage.setItem('cl.modoLogin', 'teste'); } catch (e) {}")
+        # Wikidata/Wikipédia (fotos e página do ator): fora do ar por padrão nos testes, para o resultado não depender
+        # da internet nem de homônimos reais. O cenário que precisa usa "o Wikidata conhece ..." (simular_wikidata).
+        self._ctx.route(re.compile(r'https://([a-z]+\.)?(wikidata|wikipedia|wikimedia)\.org/.*'), lambda r: r.abort())
+        # APP_CPU_LENTA=N: simula um aparelho N vezes mais lento (para reproduzir falha que só aparece no CI)
+        if os.environ.get('APP_CPU_LENTA'):
+            self._ctx.new_cdp_session(self.page).send('Emulation.setCPUThrottlingRate', {'rate': float(os.environ['APP_CPU_LENTA'])})
         self._erros = []
         self.page.on('pageerror', lambda e: self._erros.append(str(e)))
         self.page.set_default_timeout(15000)
@@ -190,9 +210,9 @@ class AppLib:
         """Só para investigar falha (não usar em cenário): roda um trecho de JavaScript na página."""
         return self.page.evaluate(codigo)
 
-    def tirar_print(self, nome):
+    def tirar_print(self, nome, pagina_inteira=False):
         os.makedirs(os.path.join(RAIZ, 'results', 'prints'), exist_ok=True)
-        self.page.screenshot(path=os.path.join(RAIZ, 'results', 'prints', nome + '.png'))
+        self.page.screenshot(path=os.path.join(RAIZ, 'results', 'prints', nome + '.png'), full_page=bool(pagina_inteira))
 
     # ---------- Firebase falso (login de verdade sem internet nem conta real) ----------
     def usar_firebase_falso(self):
@@ -262,6 +282,15 @@ class AppLib:
     def preencher_campo(self, indice, valor):
         self.page.locator('.cl-field__input').nth(int(indice)).fill(valor)
 
+    def buscar(self, texto):
+        """Escreve na busca de Filmes/Séries. Na TV o teclado na tela abre por cima da página (flutuante, issue #119):
+        fecha pelo "‹ Voltar" dele, como a pessoa faria com o controle antes de ir para os títulos."""
+        self.preencher_campo(0, texto)
+        voltar = self.page.locator('.teclado-flutuante .cl-kb__key[aria-label="Voltar"]')
+        if voltar.count():
+            voltar.click()
+        self.page.wait_for_timeout(200)
+
     def clicar_no_botao_exato(self, texto):
         self.page.get_by_role('button', name=texto, exact=True).first.click()
 
@@ -272,6 +301,11 @@ class AppLib:
         if '/entrar.html' in self.page.url:
             TelaEntrar(self.page).esperar_pronta()
         self.page.keyboard.type(texto, delay=20)
+
+    def esperar_tela_pronta(self):
+        """A página terminou de carregar e o app (CL) já está de pé."""
+        self.page.wait_for_load_state('load')
+        self.page.wait_for_function("() => !!window.CL && document.readyState === 'complete'")
 
     def pressionar(self, tecla):
         self.page.keyboard.press(tecla)
@@ -416,27 +450,32 @@ class AppLib:
         return [t.strip() for t in self.page.locator('.cl-cat').all_inner_texts()]
 
     def conferir_ordem_do_menu(self, tipo='Filmes'):
-        """Menu de Filmes/Séries (issue #110): fixos na ordem do Cadu e depois os gêneros A–Z, sem
-        streamings (viraram o filtro Streaming). Todo botão tem (N)."""
+        """Menu de Filmes/Séries em árvore (issue #118): Continuar assistindo, Minha Lista de Filmes/Séries,
+        Adicionados recentemente, Todos e Gênero (fechado); sem streaming no menu (é filtro). Todo botão tem (N)."""
         r = self.rotulos_do_menu()
-        if tipo == 'Séries':
-            fixos = ['Todos', 'Minha lista', 'Últimos Incluídos', 'Top Semanal', 'Top Mensal', 'Emmy Awards']
-        else:
-            fixos = ['Todos', 'Minha lista', 'Últimos Incluídos', 'Top Semanal', 'Top Mensal', 'Nos Cinemas', 'Oscar 2026']
+        lista = 'Minha Lista de Séries' if tipo == 'Séries' else 'Minha Lista de Filmes'
+        fixos = ['Continuar assistindo', lista, 'Adicionados recentemente', 'Todos', 'Gênero']
         if not all(re.search(r'\(\d[\d.]*\)$', x) for x in r):
             raise AssertionError(f'Todo botão deve ter a contagem (N): {r}')
         nomes = [re.sub(r'\s*\(\d[\d.]*\)$', '', x) for x in r]
         if nomes[:len(fixos)] != fixos:
             raise AssertionError(f'Fixos fora da ordem pedida: esperava {fixos} e achei {nomes[:len(fixos)]}')
-        generos = nomes[len(fixos):]
-        if not generos:
-            raise AssertionError('Depois dos fixos deveriam vir os gêneros')
-        if generos != sorted(generos, key=self._norm):
-            raise AssertionError(f'Gêneros fora de ordem alfabética: {generos}')
-        if any(re.search(r'netflix|disney|apple tv|amc|hbo|prime|globoplay|paramount', n, re.I) for n in generos):
-            raise AssertionError(f'Streaming não fica no menu (é filtro): {generos}')
+        if any(re.search(r'netflix|disney|apple tv|amc|hbo|prime|globoplay|paramount|top semanal|oscar', n, re.I) for n in nomes):
+            raise AssertionError(f'Streaming/Top/Oscar não ficam no menu: {nomes}')
         self.evidencias.marcar(self.page.locator('.cl-cat').first)
-        self.evidencias.provar('Prova: menu = ' + ' · '.join(r[:len(fixos) + 3]) + ' ...')
+        self.evidencias.provar('Prova: menu = ' + ' · '.join(r[:len(fixos) + 1]))
+
+    def conferir_generos_do_menu(self):
+        """Gênero aberto (issue #118): a lista fixa do Cadu, na ordem dele, recuada embaixo de Gênero."""
+        esperado = ['Ação', 'Animação | Infantil', 'Aventura', 'Clássicos', 'Comédia', 'Documentários', 'Drama/Romance',
+                    'Fantasia', 'Faroeste', 'Ficção', 'Guerra', 'Nacional', 'Terror/Suspense', 'Religiosos']
+        loc = self.page.locator('.cl-cat--n1')
+        loc.first.wait_for()
+        nomes = [re.sub(r'\s*\(\d[\d.]*\)$', '', t.strip()) for t in loc.all_inner_texts()]
+        if nomes[:len(esperado)] != esperado:
+            raise AssertionError(f'Gêneros fora da lista do Cadu: {nomes}')
+        self.evidencias.marcar(loc.first)
+        self.evidencias.provar('Prova: Gênero › ' + ' · '.join(nomes[:6]) + ' ...')
 
     def filtros_visiveis(self):
         """Rótulos dos combos de filtro que aparecem em "Todos"."""
@@ -519,6 +558,53 @@ class AppLib:
             voltar.click()
         self.page.wait_for_timeout(200)
 
+    # ---------- Senha de Bloqueio (issue #118) ----------
+    def tela_de_senha_aparece(self):
+        """A tela de senha (cadeado + teclado numérico) está à vista e nenhum título/canal aparece junto."""
+        pin = self.page.locator('.cl-pin')
+        pin.wait_for(timeout=10000)
+        if self.page.locator('.cl-poster, .tvc__canal').count() > 0:
+            raise AssertionError('Com a senha pedida, nenhum título ou canal pode aparecer')
+        self.evidencias.marcar(pin)
+        self.evidencias.provar('Prova: tela de senha aberta e 0 títulos/canais à vista')
+
+    def tela_de_senha_nao_aparece(self):
+        self.page.wait_for_timeout(300)
+        if self.page.locator('.cl-pin').count() > 0:
+            raise AssertionError('A tela de senha não deveria aparecer aqui')
+        self.evidencias.provar('Prova: nenhuma tela de senha')
+
+    def digitar_senha_de_bloqueio(self, senha):
+        """Digita a senha no teclado numérico da tela (como no controle remoto) e toca OK."""
+        pin = self.page.locator('.cl-pin').first
+        pin.wait_for(timeout=10000)
+        for d in str(senha):
+            pin.locator('.cl-key', has_text=re.compile('^' + d + '$')).first.click()
+        pin.locator('.cl-key[aria-label="OK"]').click()
+        self.page.wait_for_timeout(250)
+
+    def mensagem_da_senha(self):
+        alvo = self.page.locator('.cl-pin__erro').first
+        alvo.wait_for(timeout=5000)
+        self.evidencias.marcar(alvo)
+        return alvo.inner_text().strip()
+
+    def alternar_bloqueio(self, tipo, nome):
+        """Configurações › Senha de Bloqueio: toca a ficha da categoria `nome` na seção `tipo` (TV ao Vivo, Filmes, Séries)."""
+        sec = self.page.locator('.bloq__card', has=self.page.locator('h2', has_text=re.compile('^' + re.escape(tipo) + '$')))
+        ficha = sec.locator('.bloq__ficha', has_text=re.compile('^' + re.escape(nome) + '$')).first
+        ficha.wait_for(timeout=15000)
+        ficha.click()
+        self.page.wait_for_timeout(200)
+        self.evidencias.marcar(ficha)
+
+    def categoria_bloqueada_em_configuracoes(self, tipo, nome):
+        sec = self.page.locator('.bloq__card', has=self.page.locator('h2', has_text=re.compile('^' + re.escape(tipo) + '$')))
+        ficha = sec.locator('.bloq__ficha', has_text=re.compile('^' + re.escape(nome) + '$')).first
+        ficha.wait_for(timeout=15000)
+        self.evidencias.marcar(ficha)
+        return ficha.get_attribute('aria-pressed') == 'true'
+
     def nomes_das_categorias(self):
         self.page.wait_for_selector('.tvc__cat')
         self.evidencias.marcar(self.page.locator('.tvc__cats'))
@@ -544,11 +630,49 @@ class AppLib:
         self.evidencias.marcar(linha)
 
     def escolher_categoria_tv(self, nome):
-        self.page.locator('.tvc__cat', has=self.page.locator('span', has_text=re.compile('^' + re.escape(nome) + '$'))).first.click()
+        alvo = self.page.locator('.tvc__cat', has=self.page.locator('span', has_text=re.compile('^' + re.escape(nome) + '$'))).first
+        if not alvo.count():
+            # menu em árvore (#118): grupos do provedor ficam dentro de "Todos"; abre a mãe como a pessoa faria
+            self.page.locator('.tvc__cat', has=self.page.locator('span', has_text=re.compile(r'^Todos'))).first.click()
+            self.page.wait_for_timeout(200)
+        alvo.click()
         self.page.wait_for_timeout(200)
 
     def abrir_canal(self, nome):
+        """Na lista da TV ao Vivo (#118) o 1º clique abre a prévia e o 2º no mesmo canal abre em tela cheia;
+        dentro do player (colunas por cima do vídeo) um clique já troca de canal."""
+        self._abrir(self._canal(nome))
+
+    def abrir_primeiro_canal(self):
+        self.page.wait_for_selector('.tvc__canal')
+        self._abrir(self.page.locator('.tvc__canal').first)
+
+    def _abrir(self, linha):
+        no_player = self.page.locator('#colunas').count() > 0
+        linha.click()
+        self.page.wait_for_timeout(300)
+        # canal que já estava na prévia (a TV já abre com o 1º canal em prévia) abre no 1º clique
+        if not no_player and 'tv.html' in self.page.url:
+            linha.click()
+
+    def clicar_uma_vez_no_canal(self, nome):
         self._canal(nome).click()
+        self.page.wait_for_timeout(300)
+
+    def segurar_poster(self, titulo):
+        """Segura a capa (mouse apertado 1 s), como o dedo no celular ou o OK do controle."""
+        alvo = self.page.locator('.cl-poster', has=self.page.locator('.cl-poster__title', has_text=titulo)).first
+        alvo.scroll_into_view_if_needed()
+        box = alvo.bounding_box()
+        self.page.mouse.move(box['x'] + box['width'] / 2, box['y'] + box['height'] / 3)
+        self.page.mouse.down(); self.page.wait_for_timeout(1000); self.page.mouse.up()
+        self.page.wait_for_timeout(200)
+
+    def poster_tem_coracao(self, titulo):
+        alvo = self.page.locator('.cl-poster', has=self.page.locator('.cl-poster__title', has_text=titulo)).first
+        tem = alvo.locator('.cl-poster__fav').count() > 0
+        self.evidencias.marcar(alvo)
+        return tem
 
     def categoria_e_canal_selecionados(self):
         """(categoria ativa, canal que está tocando) nas colunas abertas por cima do vídeo."""
@@ -583,9 +707,10 @@ class AppLib:
     def icones(self, onde):
         """onde: topo (TV ao Vivo) ou player (barra de ícones do canal)."""
         sel = {'topo': '.tvc__icones > .tvc__icone span, .tvc__icones .tvc__ordenar > .tvc__icone span', 'player': '.barra-tv .tvc__icone span'}[onde]
-        self.page.wait_for_selector(sel)
+        self.page.wait_for_selector('.barra-tv' if onde == 'player' else '.tvc__icones')  # Voltar/Início da barra ficam escondidos
         self.evidencias.marcar(self.page.locator(sel.split(' span')[0].split(',')[0]))
-        return [t.strip() for t in self.page.locator(sel).all_inner_texts()]
+        # só os visíveis: Voltar e Início da TV ao Vivo agora são os do topo de todas as telas (pedido de 14/dez/2026)
+        return [t.strip() for t in self.page.locator(sel).evaluate_all("els => els.filter((e) => e.offsetParent).map((e) => e.innerText)") if t.strip()]
 
     def tocar_icone(self, rotulo):
         self.page.locator('.tvc__icone', has_text=rotulo).first.click()
@@ -630,7 +755,7 @@ class AppLib:
         """Abre o canal pela TV ao Vivo, espera tocar e volta (fica no histórico de canais vistos)."""
         self.abrir_pagina('/tv.html')
         self.buscar_na_coluna('canais', nome)
-        self._canal(nome).click()
+        self._abrir(self._canal(nome))
         self.esperar_pagina('player.html')
         self.esperar_video_tocando(1)
         self.page.wait_for_timeout(300)
@@ -651,7 +776,8 @@ class AppLib:
     # ---------- Próximo episódio (issue #62) ----------
     def abrir_episodio(self, temporada, numero):
         """No detalhe da série, abre o episódio N da temporada T (o carrossel pode esconder o card; o clique vai direto nele)."""
-        self.page.locator('.cl-season', has_text=f'Temporada {int(temporada):02d}').first.click()
+        # aria-label exato: "Temporada 1" não pode pegar "Temporada 10" (no celular a aba mostra só o número)
+        self.page.locator(f'.cl-season[aria-label="Temporada {int(temporada)}"]').first.click()
         self.page.wait_for_selector('.cl-ep')
         self.page.locator('.cl-ep').nth(int(numero) - 1).evaluate('e => e.click()')
         self.esperar_pagina('player.html')
@@ -660,7 +786,8 @@ class AppLib:
         return self.page.locator('#ttl').inner_text().strip()
 
     def esperar_titulo_do_player(self, trecho, tempo_ms=30000):
-        self.page.wait_for_function("(t) => (document.getElementById('ttl') || {}).textContent.includes(t)", arg=trecho, timeout=int(tempo_ms))
+        # entre um episódio e outro a página troca e o título some por um instante: lê '' em vez de quebrar
+        self.page.wait_for_function("(t) => ((document.getElementById('ttl') || {}).textContent || '').includes(t)", arg=trecho, timeout=int(tempo_ms))
 
     def pular_para_faltar(self, segundos):
         """Leva o vídeo para perto do fim (faltando N segundos), como se a pessoa tivesse assistido até ali."""
@@ -677,6 +804,20 @@ class AppLib:
     def tem_botao_proximo(self):
         self.page.wait_for_timeout(2000)  # os episódios carregam em segundo plano; espera antes de dizer que não há
         return self.page.locator('#proximo').count() > 0
+
+    def cartao_do_proximo(self):
+        """Nos créditos: o cartão no canto mostra um quadro do PRÓXIMO episódio (vídeo carregado e parado numa cena)."""
+        alvo = self.page.locator('.contagem--cartao')
+        alvo.wait_for(state='visible', timeout=20000)
+        self.page.wait_for_function(
+            "() => { const v = document.querySelector('.contagem__quadro video'); return v && v.readyState >= 2 && v.paused && v.currentTime > 0; }",
+            timeout=10000)
+        r = self.page.evaluate("() => { const v = document.querySelector('.contagem__quadro video'), b = document.querySelector('.contagem--cartao').getBoundingClientRect(); return { t: v.currentTime, dir: innerWidth - b.right, baixo: innerHeight - b.bottom, titulo: document.querySelector('.contagem__titulo').textContent }; }")
+        if r['dir'] > innerw_tolerancia(self.page) or r['dir'] < 0:
+            raise AssertionError(f"O cartão deveria ficar à direita (sobra {r['dir']:.0f}px)")
+        self.evidencias.marcar(alvo)
+        self.evidencias.provar(f"Cartão: {r['titulo']}, quadro em {r['t']:.1f} s".replace('.', ','))
+        return r['titulo']
 
     def tem_contagem(self):
         return self.page.locator('.contagem').count() > 0
@@ -737,6 +878,219 @@ class AppLib:
         if float(segundos) > 0 and pos > float(segundos) + 5:
             raise AssertionError(f'Esperava voltar perto de {segundos}s e está em {pos:.1f}s')
 
+    # ---------- Player de filmes e séries (issue #104) ----------
+    def _mostrar_controles(self):
+        """Os controles somem depois de 4 s tocando; mexer o mouse traz de volta (para tocar e para a foto)."""
+        self.mexer_o_mouse()
+        self.page.wait_for_timeout(150)
+
+    def tocar_no_player(self, id_botao):
+        """Toca num botão do topo ou do rodapé do player (#back, #reportar, #reiniciar, #configuracoes, #proporcao...)."""
+        self.page.wait_for_selector(f'#{id_botao}', state='attached', timeout=20000)
+        self._mostrar_controles()
+        self.page.locator(f'#{id_botao}').click()
+
+    def ids_dos_botoes_do_player(self, onde):
+        """Ids dos botões, na ordem, do topo (.pc-acoes) ou do rodapé (.pc-botoes)."""
+        sel = {'topo': '.pc-acoes', 'rodape': '.pc-botoes'}[onde]
+        self.page.wait_for_selector(sel + ' button', state='attached', timeout=20000)
+        self.page.wait_for_timeout(1500)  # série: Episódios e Próximo entram quando os episódios chegam
+        ids = self.page.eval_on_selector_all(sel + ' button', 'els => els.map(e => e.id)')
+        self._mostrar_controles()
+        self.evidencias.marcar(self.page.locator(sel))
+        self.evidencias.provar('Botões: ' + ', '.join(ids))
+        return ids
+
+    def esperar_video_perto_do_comeco(self, limite=5):
+        """Reiniciar: o vídeo voltou para perto do 0 e está tocando."""
+        self.page.wait_for_function(
+            "(l) => { const v = document.querySelector('video'); return v && !v.paused && v.currentTime < l; }", arg=float(limite), timeout=10000)
+        self._provar_video()
+
+    def escolher_no_menu(self, texto):
+        """Opção do menu do player cujo texto COMEÇA com `texto` (a opção pode ter uma explicação embaixo)."""
+        self.page.locator('.menu-player button', has_text=re.compile('^' + re.escape(texto))).first.click()
+
+    def proporcao_do_video(self):
+        """Largura/altura da área do vídeo na tela e a proporção marcada."""
+        r = self.page.evaluate("() => { const v = document.querySelector('video'), b = v.getBoundingClientRect(); return { l: b.width, a: b.height, p: v.dataset.proporcao, fit: getComputedStyle(v).objectFit }; }")
+        self.evidencias.marcar(self.page.locator('video'))
+        self.evidencias.provar(f"Área do vídeo: {r['l']:.0f} x {r['a']:.0f} px ({r['p']}, {r['fit']})")
+        return r['l'] / r['a']
+
+    def recarregar_a_pagina(self):
+        self.page.reload()
+        self.page.wait_for_selector('video', state='attached')
+        self.page.wait_for_timeout(500)
+
+    def velocidade_do_video(self):
+        v = self.page.evaluate("() => document.querySelector('video').playbackRate")
+        self._mostrar_controles()
+        self.evidencias.marcar(self.page.locator('#velocidade'))
+        self.evidencias.provar(f'Velocidade do vídeo: {v}x'.replace('.', ','))
+        return v
+
+    def texto_do_botao(self, id_botao):
+        return self.page.locator(f'#{id_botao}').inner_text().strip()
+
+    def capturar_envio_do_report(self):
+        """Troca o envio de verdade (e-mail) por um falso que guarda o que seria enviado: nenhum e-mail sai no teste."""
+        self.page.evaluate("""() => { window.__reports = []; CL.auth.enviarFeedback = (d) => { window.__reports.push(d); return Promise.resolve({ ok: true }); }; }""")
+
+    def escolher_categoria_do_report(self, titulo):
+        self.page.locator('.pc-cat', has_text=titulo).first.click()
+
+    def marcar_opcao_do_report(self, texto):
+        self.page.locator('.pc-check', has_text=texto).first.click()
+
+    def escrever_detalhes_do_report(self, texto):
+        self.page.locator('#report-detalhes').fill(texto)
+
+    def report_enviado(self):
+        """O que foi para o envio por e-mail (tipo e mensagem)."""
+        self.page.wait_for_function("() => window.__reports && window.__reports.length > 0", timeout=10000)
+        d = self.page.evaluate("() => window.__reports[0]")
+        self.evidencias.marcar(self.page.locator('.pc-report__msg'))
+        self.evidencias.provar('Mensagem enviada: ' + d['mensagem'].replace('\n', ' | ')[:300])
+        return d
+
+    def secoes_das_configuracoes(self):
+        self.page.wait_for_selector('.pc-config__secao')
+        nomes = self.page.eval_on_selector_all('.pc-config__secao', 'els => els.map(e => e.getAttribute("aria-label"))')
+        self.evidencias.marcar(self.page.locator('.pc-config'))
+        return nomes
+
+    def opcoes_da_secao(self, secao):
+        return [t.strip() for t in self.page.locator(f'.pc-config__secao[aria-label="{secao}"] .pc-radio').all_inner_texts()]
+
+    def escolher_nas_configuracoes(self, texto):
+        self.page.locator('.pc-config .pc-radio', has_text=re.compile('^' + re.escape(texto) + '$')).first.click()
+
+    def estilo_da_legenda(self):
+        css = self.page.locator('#estilo-legenda').text_content()
+        self.evidencias.marcar(self.page.locator('.pc-config [aria-checked="true"]').last)
+        self.evidencias.provar('Estilo da legenda: ' + css)
+        return css
+
+    def esperar_video_passar_de(self, segundos):
+        """Com o controle, o vídeo só pula quando a pessoa para de apertar (0,7 s): espera o pulo acontecer."""
+        self.page.wait_for_function("(s) => document.querySelector('video').currentTime >= s", arg=float(segundos), timeout=5000)
+        self._provar_video()
+
+    def previa_da_cena(self):
+        """A janelinha da prévia está aparecendo: devolve o tempo escrito nela e espera o quadro chegar naquele ponto."""
+        alvo = self.page.locator('#previa')
+        alvo.wait_for(state='visible', timeout=5000)
+        tempo = alvo.locator('.pc-previa__tempo').inner_text().strip()
+        seg = int(alvo.get_attribute('data-tempo'))
+        self.page.wait_for_function(
+            "(s) => { const v = document.querySelector('.pc-previa__video'); return v && v.readyState >= 2 && Math.abs(v.currentTime - s) < 1.5; }",
+            arg=seg, timeout=8000)
+        q = self.page.evaluate("() => document.querySelector('.pc-previa__video').currentTime")
+        self.evidencias.marcar(alvo)
+        self.evidencias.provar(f'Prévia: janelinha em {tempo}, quadro do vídeo em {q:.1f} s'.replace('.', ','))
+        return tempo
+    # ---------- Tela da série (issue #106) — "page object" do detalhe da série ----------
+    SEL_ABA = '.cl-season'
+    SEL_EP = '.ep-grid .cl-ep'
+
+    def abas_das_temporadas(self):
+        """Textos VISÍVEIS das abas (na TV "Temporada 1"; no celular só "1")."""
+        self.page.wait_for_selector(self.SEL_ABA)
+        self.evidencias.marcar(self.page.locator('.cl-seasons'))
+        return [t.strip() for t in self.page.locator(self.SEL_ABA).all_inner_texts()]
+
+    def escolher_aba_da_temporada(self, rotulo):
+        self.page.locator(f'{self.SEL_ABA}[aria-label="{rotulo}"]').first.click()
+        self.page.wait_for_timeout(200)
+
+    def rotulo_das_temporadas_visivel(self):
+        self.page.wait_for_selector(self.SEL_ABA)
+        alvo = self.page.locator('.cl-seasons__title')
+        try:  # o regime da tela (data-layout) pode ser aplicado um instante depois do desenho
+            alvo.first.wait_for(state='visible', timeout=3000)
+        except Exception:
+            pass
+        visivel = alvo.count() > 0 and alvo.first.is_visible()
+        if visivel:
+            self.evidencias.marcar(alvo)
+        return alvo.first.inner_text().strip() if visivel else ''
+
+    def linhas_das_abas(self):
+        """Em quantas linhas as abas ficaram (abas que quebram para baixo, sem barra lateral)."""
+        self.page.wait_for_selector(self.SEL_ABA)
+        n = self.page.evaluate("""(s) => new Set([...document.querySelectorAll(s)].map(e => Math.round(e.getBoundingClientRect().top))).size""", self.SEL_ABA)
+        self.evidencias.marcar(self.page.locator('.cl-seasons'))
+        self.evidencias.provar(f'Prova: as abas ocupam {n} linha(s)')
+        return n
+
+    def texto_do_episodio(self, n):
+        alvo = self.page.locator(self.SEL_EP).nth(int(n) - 1)
+        alvo.wait_for(state='visible')
+        self.evidencias.marcar(alvo)
+        return alvo.inner_text()
+
+    def nota_no_canto_do_episodio(self, n):
+        """Texto da nota do episódio N; falha se ela não estiver no canto SUPERIOR DIREITO da imagem."""
+        ep = self.page.locator(self.SEL_EP).nth(int(n) - 1)
+        nota = ep.locator('.cl-ep__still .cl-rating')
+        nota.wait_for(state='visible')
+        img = ep.locator('.cl-ep__still').bounding_box()
+        b = nota.bounding_box()
+        folga_dir = (img['x'] + img['width']) - (b['x'] + b['width'])
+        folga_topo = b['y'] - img['y']
+        if not (0 <= folga_dir <= 20 and 0 <= folga_topo <= 20):
+            raise AssertionError(f'A nota não está no canto superior direito (folga direita {folga_dir:.0f}px, topo {folga_topo:.0f}px)')
+        self.evidencias.marcar(nota)
+        self.evidencias.provar(f'Prova: nota "{nota.inner_text().strip()}" a {folga_dir:.0f}px da direita e {folga_topo:.0f}px do topo da imagem')
+        return nota.inner_text().strip()
+
+    def notas_nos_episodios(self):
+        self.page.wait_for_selector(self.SEL_EP)
+        n = self.page.locator(f'{self.SEL_EP} .cl-rating').count()
+        self.evidencias.marcar(self.page.locator(self.SEL_EP))
+        self.evidencias.provar(f'Prova: {n} nota(s) nos episódios desta temporada')
+        return n
+
+    def elenco_fica_acima_das_temporadas(self):
+        self.page.wait_for_selector('.elenco')
+        self.page.wait_for_selector('.temporadas')
+        e = self.page.locator('.elenco').bounding_box()
+        t = self.page.locator('.temporadas').bounding_box()
+        self.evidencias.marcar(self.page.locator('.elenco'))
+        self.evidencias.provar(f'Prova: elenco começa em y={e["y"]:.0f}, temporadas em y={t["y"]:.0f}')
+        return e['y'] + e['height'] <= t['y'] + 1
+
+    def personagem_abaixo_da_foto(self, personagem):
+        """O nome do personagem aparece logo abaixo da foto do ator."""
+        card = self.page.locator('.cl-cast', has_text=personagem).first
+        card.wait_for(state='visible')
+        foto = card.locator('.cl-cast__photo').bounding_box()
+        papel = card.locator('.cl-cast__role').bounding_box()
+        self.evidencias.marcar(card)
+        if card.locator('.cl-cast__role').inner_text().strip() != personagem:
+            raise AssertionError(f'Abaixo da foto aparece "{card.locator(".cl-cast__role").inner_text()}", esperado "{personagem}"')
+        return papel['y'] >= foto['y'] + foto['height'] - 1
+
+    def bloco_fica_abaixo(self, de_baixo, de_cima):
+        """O bloco `de_baixo` (ex.: '.dicas') começa depois que o bloco `de_cima` termina."""
+        self.page.wait_for_selector(de_baixo)
+        self.page.wait_for_selector(de_cima)
+        b = self.page.locator(de_baixo).bounding_box()
+        c = self.page.locator(de_cima).bounding_box()
+        self.evidencias.marcar(self.page.locator(de_baixo))
+        self.evidencias.provar(f'Prova: {de_cima} termina em y={c["y"] + c["height"]:.0f}, {de_baixo} começa em y={b["y"]:.0f}')
+        return b['y'] >= c['y'] + c['height'] - 1
+
+    def titulo_do_detalhe(self):
+        self.page.wait_for_selector('h1')
+        return self.page.inner_text('h1').strip()
+
+    def titulos_das_dicas(self):
+        self.page.wait_for_selector('.dicas .cl-poster')
+        self.evidencias.marcar(self.page.locator('.dicas'))
+        return self.page.evaluate("""() => [...document.querySelectorAll('.dicas .cl-poster')].map(e => e.querySelector('.cl-poster__title').getAttribute('title'))""")
+
     # ---------- voltar para a lista no mesmo lugar ----------
     def rolar_para(self, y):
         self.page.evaluate("(y) => window.scrollTo(0, y)", int(y))
@@ -747,7 +1101,15 @@ class AppLib:
 
     def esperar_rolagem_em(self, y, tolerancia=3, tempo_ms=8000):
         """Espera a lista voltar para a altura `y` (a restauração leva um instante depois de a página abrir)."""
-        self.page.wait_for_function("([y, t]) => Math.abs(window.scrollY - y) <= t", arg=[int(y), int(tolerancia)], timeout=tempo_ms)
+        try:
+            self.page.wait_for_function("([y, t]) => Math.abs(window.scrollY - y) <= t", arg=[int(y), int(tolerancia)], timeout=tempo_ms)
+        except Exception:
+            # Falha só no CI: mostra o estado da página na própria mensagem (o print fica num arquivo que não dá para abrir no log)
+            estado = self.page.evaluate("""() => ({ url: location.pathname + location.search, y: Math.round(window.scrollY),
+                altura: document.documentElement.scrollHeight, cartoes: document.querySelectorAll('.grid5 .cl-poster').length,
+                nav: (performance.getEntriesByType('navigation')[0] || {}).type, ref: document.referrer,
+                salvo: sessionStorage.getItem('cl.lista.movie') })""")
+            raise AssertionError('A lista não voltou para %s px: %s' % (y, estado))
 
     def valor_do_campo(self, indice=0):
         return self.page.locator('.cl-field__input').nth(int(indice)).input_value()
@@ -843,3 +1205,322 @@ class AppLib:
     def erros_de_script(self):
         self.evidencias.provar(f'Prova: {len(self._erros)} erro(s) de script na página')
         return list(self._erros)
+
+    # ---------- busca no topo, qualidade e continuar assistindo (issue #119) ----------
+    def busca_esta_no_topo(self):
+        """True se o campo Buscar está na barra do topo, na mesma linha do Ordenar."""
+        caixa = self.page.locator('.topbar .topbar__busca')
+        caixa.wait_for()
+        self.evidencias.marcar(self.page.locator('.topbar__tools'))
+        return self.page.evaluate("""() => {
+            const b = document.querySelector('.topbar__busca').getBoundingClientRect();
+            const o = [...document.querySelectorAll('.topbar .cl-select')].pop().getBoundingClientRect();
+            return Math.abs((b.top + b.height / 2) - (o.top + o.height / 2)) < 40;
+        }""")
+
+    def posicao_do_menu_de_categorias(self):
+        """(x, y) do menu de categorias, para conferir que o teclado flutuante não empurrou nada."""
+        r = self.page.locator('.cl-cat').first.bounding_box()
+        return [round(r['x']), round(r['y'])]
+
+    def teclado_esta_flutuando(self):
+        """True se o teclado na tela está por cima da página (position: fixed)."""
+        alvo = self.page.locator('.teclado-flutuante')
+        alvo.wait_for()
+        self.evidencias.marcar(alvo)
+        return alvo.evaluate("(el) => getComputedStyle(el).position") == 'fixed'
+
+    def escolher_preferencia(self, tela, opcao):
+        """Configurações › Qualidade da imagem / Teclado na tela: toca na opção pelo texto."""
+        self.page.goto(self.app + '/configuracoes.html')
+        self.page.locator('.cl-hub', has_text=tela).first.click()
+        self.page.wait_for_selector('.opcoes__item')
+        self.page.locator('.opcoes__item', has=self.page.locator('span', has_text=re.compile('^' + re.escape(opcao)))).first.click()
+        alvo = self.page.locator('.opcoes__item.is-on')
+        self.evidencias.marcar(alvo)
+        return (alvo.inner_text() or '').strip()
+
+    def abrir_titulo(self, nome):
+        """Abre na listagem o título com exatamente esse nome."""
+        self.page.locator('.grid5 .cl-poster', has=self.page.locator('.cl-poster__title', has_text=re.compile('^' + re.escape(nome) + '$'))).first.click()
+
+    def progresso_da_capa(self, nome):
+        """% da barrinha embaixo da capa do título (0 = sem barrinha)."""
+        capa = self.page.locator('.cl-poster', has=self.page.locator('.cl-poster__title', has_text=re.compile('^' + re.escape(nome) + '$'))).first
+        capa.wait_for()
+        barra = capa.locator('.cl-progress')
+        if barra.count() == 0:
+            return 0
+        self.evidencias.marcar(barra)
+        return int(barra.get_attribute('aria-valuenow'))
+
+    def titulo_em_foco(self):
+        """Nome do título (capa) que está com o foco do controle remoto."""
+        self.page.wait_for_function("() => document.activeElement && document.activeElement.classList.contains('cl-poster')", timeout=10000)
+        self.evidencias.marcar(self.page.locator('.cl-poster:focus'))
+        return self.page.evaluate("() => document.activeElement.querySelector('.cl-poster__title').textContent.trim()")
+
+    def versao_que_esta_tocando(self):
+        """Arquivo que o player está tocando (ex.: 1003.mp4), depois de o vídeo andar."""
+        self.page.wait_for_function("() => { const v = document.querySelector('video'); return v && v.currentTime > 0.5; }", timeout=20000)
+        self.evidencias.marcar(self.page.locator('video'))
+        src = self.page.evaluate("() => document.querySelector('video').currentSrc || document.querySelector('video').src")
+        achou = re.search(r'(\d+\.mp4)', urllib.parse.unquote(src or ''))
+        return achou.group(1) if achou else src
+
+    def marcar_assistido(self, nome, pct):
+        """Grava no perfil que o filme `nome` foi assistido até `pct`% (como o player faz a cada 5 s)."""
+        self.page.evaluate("""([nome, pct]) => CL.loadKind('movie').then((l) => {
+            const x = l.find((f) => f.n === nome);
+            CL.saveProgress({ key: 'movie:' + x.id, t: 'movie', id: x.id, title: x.n, p: x.p || '', u: '', pos: pct, dur: 100 });
+        })""", [nome, int(pct)])
+    # ---------- seta Voltar do topo esquerdo (todas as telas menos Home e Entrar) ----------
+    SETA_VOLTAR = '.cl-voltar button[aria-label="Voltar"]'
+
+    def ver_seta_voltar_no_topo_esquerdo(self):
+        """A seta existe, está visível e fica no canto de cima à esquerda (primeiros 12% da largura e 120 px de altura)."""
+        seta = self.page.locator(self.SETA_VOLTAR)
+        seta.wait_for(state='visible', timeout=15000)
+        caixa = seta.bounding_box()
+        largura = self.page.viewport_size['width']
+        if caixa['x'] > largura * 0.12 or caixa['y'] > 120 * max(1, largura / 1280):
+            raise AssertionError(f'A seta Voltar não está no topo esquerdo: {caixa}')
+        self.evidencias.marcar(seta)
+        self.evidencias.provar(f'Prova: seta Voltar em x={caixa["x"]:.0f}, y={caixa["y"]:.0f} ({caixa["width"]:.0f}x{caixa["height"]:.0f} px) em {self.pagina_atual()}')
+        return caixa
+
+    def nao_ver_seta_voltar(self):
+        self.page.wait_for_timeout(400)  # dá tempo de o app colocar a seta, se fosse colocar
+        if self.page.locator(self.SETA_VOLTAR).count() > 0:
+            raise AssertionError(f'{self.pagina_atual()} não deveria ter a seta Voltar')
+        self.evidencias.provar(f'Prova: {self.pagina_atual()} não tem a seta Voltar')
+
+    def percorrer_telas_conferindo_seta(self, *paginas):
+        """Abre cada tela vindo da Home (como o usuário faz) e confere a seta no topo esquerdo."""
+        for p in paginas:
+            self.page.goto(self.app + '/home.html')
+            self.page.wait_for_selector('.page')
+            self.page.goto(self.app + p)
+            self.ver_seta_voltar_no_topo_esquerdo()
+            self.evidencias.foto_extra(self.page, 'Seta Voltar em ' + p)
+
+    def tocar_seta_voltar(self):
+        self.page.locator(self.SETA_VOLTAR).click()
+
+    def seta_voltar_tem_tamanho_de_toque(self):
+        caixa = self.ver_seta_voltar_no_topo_esquerdo()
+        if caixa['width'] < 44 or caixa['height'] < 44:
+            raise AssertionError(f'A seta Voltar é menor que 44 px no celular: {caixa}')
+
+    def seta_voltar_tem_o_foco(self):
+        seta = self.page.locator(self.SETA_VOLTAR)
+        if not seta.evaluate('el => el === document.activeElement'):
+            raise AssertionError('O foco do controle não está na seta Voltar')
+        self.evidencias.marcar(seta)
+        self.evidencias.provar('Prova: o foco do controle está na seta Voltar (anel de foco)')
+
+    def abrir_pagina_em_aba_nova(self, caminho):
+        """Abre a tela numa aba nova, sem tela anterior (como um link salvo): a seta usa a tela mãe."""
+        nova = self._ctx.new_page()
+        nova.goto(self.app + caminho)
+        self.page.close()
+        self.page = nova
+        self.page.on('pageerror', lambda e: self._erros.append(str(e)))
+
+    def seta_voltar_sem_o_foco(self):
+        """O foco saiu da seta (o controle não fica preso nela)."""
+        seta = self.page.locator(self.SETA_VOLTAR)
+        if seta.evaluate('el => el === document.activeElement'):
+            raise AssertionError('O foco ficou preso na seta Voltar')
+        self.evidencias.provar('Prova: o foco saiu da seta Voltar para ' + self.page.evaluate("() => (document.activeElement.getAttribute('aria-label') || document.activeElement.textContent || '').trim().slice(0, 40)"))
+
+
+    # ---------- tela do filme/série refeita e página do ator (pedido do Cadu, 14/dez/2026) ----------
+    INICIO = '.cl-inicio .cl-home'
+
+    def ver_inicio_no_topo_direito(self):
+        """O Início existe, está visível e fica no canto de cima à direita."""
+        b = self.page.locator(self.INICIO)
+        b.wait_for(state='visible', timeout=15000)
+        caixa = b.bounding_box()
+        largura = self.page.viewport_size['width']
+        if caixa['x'] + caixa['width'] < largura * 0.85 or caixa['y'] > 120 * max(1, largura / 1280):
+            raise AssertionError(f'O Início não está no topo direito: {caixa}')
+        self.evidencias.marcar(b)
+        self.evidencias.provar(f'Prova: Início em x={caixa["x"]:.0f}, y={caixa["y"]:.0f} em {self.pagina_atual()}')
+        return caixa
+
+    def nao_ver_inicio(self):
+        self.page.wait_for_timeout(400)
+        if self.page.locator(self.INICIO).count() > 0:
+            raise AssertionError(f'{self.pagina_atual()} não deveria ter o Início')
+        self.evidencias.provar(f'Prova: {self.pagina_atual()} não tem o botão Início')
+
+    def percorrer_telas_conferindo_topo(self, *paginas):
+        """Cada tela tem a seta Voltar no topo esquerdo E o Início no topo direito, e nenhum outro botão "Início"."""
+        for p in paginas:
+            self.page.goto(self.app + '/home.html')
+            self.page.wait_for_selector('.page')
+            self.page.goto(self.app + p)
+            self.ver_seta_voltar_no_topo_esquerdo()
+            self.ver_inicio_no_topo_direito()
+            outros = self.page.locator('.cl-btn:visible', has_text=re.compile(r'^\s*Início\s*$')).count()
+            if outros:
+                raise AssertionError(f'{p} ainda tem {outros} botão(ões) "Início" fora do topo')
+            self.evidencias.foto_extra(self.page, 'Voltar e Início em ' + p)
+
+    def tocar_inicio(self):
+        self.page.locator(self.INICIO).click()
+
+    def abrir_filme_pelo_nome(self, nome):
+        self.page.goto(self.app + '/filmes.html')
+        self.page.wait_for_selector('.grid5 .cl-poster')
+        self.buscar(nome)  # a lista carrega aos poucos: busca pelo nome, como a pessoa faria
+        self.page.locator('.cl-poster', has=self.page.locator('.cl-poster__title', has_text=nome)).first.click()
+        self.page.wait_for_selector('.detail-top')
+
+    def previa_fica_a_direita(self):
+        """A prévia está à direita das informações do título (mesma altura, mais para a direita)."""
+        pv = self.page.locator('.previa-titulo__tela')
+        pv.wait_for()
+        a, b = self.page.locator('.detail-info').bounding_box(), pv.bounding_box()
+        if b['x'] < a['x'] + a['width'] - 2 or b['y'] > a['y'] + a['height']:
+            raise AssertionError(f'A prévia não está à direita: info={a} previa={b}')
+        self.evidencias.marcar(pv)
+        self.evidencias.provar('Prova: a prévia fica à direita das informações, parada e pronta (▶)')
+
+    def tocar_na_previa(self):
+        self.page.locator('.previa-titulo__tela').click()
+
+    def previa_esta_tocando(self):
+        """O vídeo da prévia anda sozinho na própria tela do detalhe (sem abrir o player)."""
+        v = self.page.locator('.previa-titulo__tela video')
+        self.page.wait_for_function("() => { const v = document.querySelector('.previa-titulo__tela video'); return v && !v.paused && v.currentTime > 0.3; }", timeout=15000)
+        if 'detalhe.html' not in self.page.url:
+            raise AssertionError('Saiu da tela do detalhe: ' + self.page.url)
+        self.evidencias.marcar(self.page.locator('.previa-titulo__tela'))
+        self.evidencias.provar('Prova: a prévia está tocando (%.1f s) na própria tela do filme' % v.evaluate('el => el.currentTime'))
+
+    def previa_esta_pausada(self):
+        self.page.wait_for_function("() => document.querySelector('.previa-titulo__tela video').paused")
+        self.evidencias.marcar(self.page.locator('.previa-titulo__tela'))
+        self.evidencias.provar('Prova: a prévia pausou com o segundo toque')
+
+    def chips_do_titulo(self):
+        """Textos dos botões de ano/data, nota e gênero embaixo do título (só os que são botão)."""
+        self.page.wait_for_selector('.detail-info .cl-chip--link')
+        self.evidencias.marcar(self.page.locator('.detail-info .cl-meta'))
+        return [x.strip() for x in self.page.locator('.detail-info .cl-chip--link').all_inner_texts()]
+
+    def tocar_no_chip(self, texto):
+        self.page.locator('.detail-info .cl-chip--link', has_text=texto).first.click()
+        self.page.wait_for_selector('.list')
+
+    def combo_do_filtro(self, rotulo):
+        """Valor escolhido no combo de filtro (texto da opção)."""
+        sel = self.page.locator('.filtros select[aria-label="%s"]' % rotulo)
+        sel.wait_for()
+        self.evidencias.marcar(sel)
+        return sel.evaluate('el => el.options[el.selectedIndex].text')
+
+    def categoria_ativa(self):
+        el = self.page.locator('.cl-cat.is-active, .cl-cat[aria-current="true"], .cl-cat[aria-pressed="true"]').first
+        el.wait_for()
+        self.evidencias.marcar(el)
+        return el.inner_text().strip()
+
+    def dar_nota(self, n):
+        self.page.locator('.detail-info .cl-btn', has_text=re.compile('Dar nota|Minha nota')).click()
+        self.page.locator('.cl-stars__star[data-n="%s"]' % n).click()
+
+    def estrelas_acesas(self):
+        acesas = self.page.locator('.cl-stars__star.is-on').count()
+        self.evidencias.marcar(self.page.locator('.cl-stars__linha'))
+        self.evidencias.provar('Prova: %d estrela(s) acesa(s) de 10' % acesas)
+        return acesas
+
+    def total_de_estrelas(self):
+        return self.page.locator('.cl-stars__star').count()
+
+    def salvar_nota(self):
+        self.page.locator('.cl-stars .cl-btn', has_text='Salvar nota').click()
+        self.page.wait_for_selector('.cl-stars', state='detached')
+
+    def elenco_nome_acima_e_papel_abaixo(self, ator):
+        """No cartão do ator, o nome fica acima da foto e o papel (se houver) abaixo."""
+        cartao = self.page.locator('.elenco .cl-cast', has=self.page.locator('.cl-cast__name', has_text=ator)).first
+        cartao.wait_for()
+        nome, foto = cartao.locator('.cl-cast__name').bounding_box(), cartao.locator('.cl-cast__photo').bounding_box()
+        if nome['y'] + nome['height'] > foto['y'] + 1:
+            raise AssertionError('O nome do ator não está acima da foto')
+        papel = cartao.locator('.cl-cast__role')
+        if papel.count():
+            p = papel.bounding_box()
+            if p['y'] < foto['y'] + foto['height'] - 1:
+                raise AssertionError('O papel não está abaixo da foto')
+        self.evidencias.marcar(cartao)
+        self.evidencias.provar('Prova: "%s" acima da foto%s' % (ator, ' e o papel abaixo' if papel.count() else ''))
+
+    def foto_do_ator_aparece(self, ator):
+        img = self.page.locator('.cl-cast', has=self.page.locator('.cl-cast__name', has_text=ator)).first.locator('img')
+        img.wait_for(state='visible')
+        self.page.wait_for_function("(el) => el.complete && el.naturalWidth > 0", arg=img.element_handle())
+        self.evidencias.marcar(img)
+        self.evidencias.provar('Prova: foto de %s carregada' % ator)
+
+    def tocar_no_ator(self, ator):
+        self.page.locator('.elenco .cl-cast', has=self.page.locator('.cl-cast__name', has_text=ator)).first.click()
+        self.page.wait_for_selector('.ator')
+
+    def simular_wikidata(self, ator, descricao='atriz brasileira', bio='Atriz brasileira de cinema e televisão.', filmes=''):
+        """Responde no lugar do Wikidata/Wikipédia: a pessoa `ator` (Q1) com foto, nascimento, resumo e filmografia.
+        filmes: "Título:ano, Título:ano" (o que o Wikidata diria que ela fez)."""
+        import json
+        foto = open(os.path.join(RAIZ, 'app', 'assets', 'Pessoas', 'helen-mirren.jpg'), 'rb').read()
+        obras = [{'nome': {'value': f.split(':')[0].strip()}, 'ano': {'value': f.split(':')[1].strip()}} for f in filmes.split(',') if ':' in f]
+
+        def resposta(route):
+            u = route.request.url
+            if 'wbsearchentities' in u:
+                corpo = {'search': [{'id': 'Q1', 'label': ator, 'description': descricao}]}
+            elif 'wbgetentities' in u:
+                corpo = {'entities': {'Q1': {'descriptions': {'pt': {'value': descricao}}, 'sitelinks': {'ptwiki': {'title': ator}},
+                                             'claims': {'P18': [{'mainsnak': {'datavalue': {'value': 'Foto.jpg'}}}],
+                                                        'P569': [{'mainsnak': {'datavalue': {'value': {'time': '+1980-03-07T00:00:00Z'}}}}]}}}}
+            elif 'query.wikidata.org' in u:
+                corpo = {'results': {'bindings': obras}}
+            elif 'Special:FilePath' in u:
+                return route.fulfill(status=200, body=foto, headers={'Content-Type': 'image/jpeg', 'Access-Control-Allow-Origin': '*'})
+            elif 'page/summary' in u:
+                corpo = {'extract': bio}
+            else:
+                return route.abort()
+            route.fulfill(status=200, body=json.dumps(corpo), headers={'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*'})
+        self._ctx.unroute(re.compile(r'https://([a-z]+\.)?(wikidata|wikipedia|wikimedia)\.org/.*'))
+        self._ctx.route(re.compile(r'https://([a-z]+\.)?(wikidata|wikipedia|wikimedia)\.org/.*'), resposta)
+
+    def titulos_do_bloco(self, titulo):
+        bloco = self.page.locator('.ator__bloco', has=self.page.locator('.h-sec', has_text=titulo)).first
+        bloco.wait_for()
+        self.evidencias.marcar(bloco)
+        return [x.strip() for x in bloco.locator('.cl-poster__title').all_inner_texts()]
+
+    def primeiro_titulo_da_lista(self, secao):
+        """Nome do 1º título da listagem (Filmes/Séries), para conferir depois na página do ator."""
+        self.page.goto(self.app + ('/filmes.html' if secao == 'Filmes' else '/series.html'))
+        return self.page.locator('.grid5 .cl-poster__title').first.inner_text().strip()
+
+    def carrossel_por_touchpad(self, seletor):
+        """Dois dedos para o lado no touchpad = rolagem horizontal (deltaX) sobre o carrossel: muda de página."""
+        car = self.page.locator(seletor + ' .cl-carousel').first
+        car.scroll_into_view_if_needed()
+        antes = car.locator('.cl-carousel__dots i.on').evaluate('el => [...el.parentNode.children].indexOf(el)')
+        car.locator('.cl-carousel__viewport').hover()
+        for _ in range(3):
+            self.page.mouse.wheel(30, 0)
+            self.page.wait_for_timeout(30)
+        self.page.wait_for_timeout(500)
+        depois = car.locator('.cl-carousel__dots i.on').evaluate('el => [...el.parentNode.children].indexOf(el)')
+        self.evidencias.marcar(car)
+        self.evidencias.provar('Prova: touchpad (dois dedos) passou o carrossel da página %d para a %d' % (antes + 1, depois + 1))
+        return [antes, depois]

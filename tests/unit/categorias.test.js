@@ -141,3 +141,21 @@ test('gêneros: nome desconhecido tudo em maiúscula fica com só a primeira mai
   assert.deepEqual(G.generos('NACIONAIS').map((g) => g.nome), ['Nacionais']);
   assert.deepEqual(G.generos('Clássicos').map((g) => g.nome), ['Clássicos']);
 });
+
+/* ---------- issue #118 ---------- */
+test('símbolo do provedor (⚡ ⏰ ▶ ⛔) sai do nome mas fica guardado para os grupos da TV', () => {
+  assert.equal(G.simboloDe('⚡ Band'), '⚡');
+  assert.equal(G.simboloDe('▶ Alemanha'), '▶');
+  assert.equal(G.simboloDe('Band'), '');
+  const r = G.organizar([{ id: '1', name: '⏰ Animes' }, { id: '2', name: 'Noticias' }], [], {});
+  assert.deepEqual(r.categorias.map((c) => [c.name, c.simbolo || '']), [['Animes', '⏰'], ['Noticias', '']]);
+});
+
+test('"Filmes I Adultos LGBTQ+" (I no lugar da barra) perde o "Filmes I"; o nome adulto completo fica como o provedor mandou', () => {
+  assert.equal(G.limparNome('Filmes I Club Do Desejo - Adultos'), 'Club Do Desejo - Adultos');
+  assert.equal(G.limparNome('Filmes Infantis'), 'Filmes Infantis'); // "I" só como separador
+  const r = G.organizar([{ id: '1', name: 'Filmes I Tufos -Adultos XXX' }], [], { nomeAdultoCompleto: true });
+  assert.equal(r.categorias.find((c) => c.pai).name, 'Tufos -Adultos XXX');
+  assert.equal(G.ROTULO_ADULTO, 'Adultos');
+  assert.equal(G.ROTULO_ADULTO_TV, 'Adultos');
+});
