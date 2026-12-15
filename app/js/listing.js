@@ -1,14 +1,15 @@
 /**
  * Listagem: título e ordenação no topo, menu de botões à esquerda e títulos à direita.
- * Usada por filmes.html, series.html e tv.html (window.KIND = movie | series | live).
+ * Usada por filmes.html e series.html (window.KIND = movie | series).
+ * A TV ao Vivo tem tela própria, em colunas (js/tv.js, issue #98).
  * A lógica (busca, ordem, menu, contagens) está em js/listagem.js, testada no Node.
  * Regras: docs/REGRAS_DE_NEGOCIO.md (seção Listagens).
  */
 (function () {
   if (!CL.guard(true)) return;
   var h = React.createElement, C = window.CinemaLivre, L = window.CLListagem, KIND = window.KIND;
-  var TITLE = { movie: 'FILMES', series: 'SÉRIES', live: 'TV AO VIVO' }[KIND];
-  var UNIT = { movie: 'títulos', series: 'séries', live: 'canais' }[KIND];
+  var TITLE = { movie: 'FILMES', series: 'SÉRIES' }[KIND];
+  var UNIT = { movie: 'títulos', series: 'séries' }[KIND];
   var PAGE = 40;
   var ORDENS = [
     { value: 'az', label: 'De A até Z' },
@@ -35,40 +36,7 @@
 
   function open(x) {
     guardar(true);
-    if (KIND === 'live') {
-      var u = CL.streamUrl('live', x);
-      if (!u) return alert('Este é um canal de exemplo e não tem transmissão. Os canais de teste da categoria "Canais de teste" tocam de verdade.');
-      location.href = 'player.html?' + new URLSearchParams({ u: u, title: x.n, p: x.p || '', t: 'live', id: x.id, key: 'live:' + x.id });
-    } else location.href = 'detalhe.html?t=' + KIND + '&id=' + encodeURIComponent(x.id);
-  }
-
-  /* ----- prévia do canal em foco (só TV ao Vivo, issue #61) -----
-     Quando o foco PARA num canal (L.ATRASO_PREVIA_MS), a janelinha toca esse canal sem som e mostra
-     "Aperte OK para assistir". OK (Enter) no canal ou toque na janelinha abre a tela cheia (open). */
-  function Previa(props) {
-    var x = props.canal;
-    var video = React.useRef(null), fonte = React.useRef(null);
-    var e = React.useState(''), erro = e[0], setErro = e[1];
-    React.useEffect(function () {
-      fonte.current = new FonteDeVideo(video.current, function (info) {
-        var cod = window.CLRules.classificarErroDeMidia(info);
-        if (cod !== 'abortado') setErro(window.CLRules.mensagemDeErro(cod)); // nunca em silêncio: avisa na própria janelinha
-      });
-      return function () { fonte.current.parar(); };
-    }, []);
-    React.useEffect(function () {
-      setErro('');
-      var u = x && CL.streamUrl('live', x);
-      if (!u) { fonte.current.parar(); if (x) setErro('Canal de exemplo, sem transmissão.'); return; }
-      fonte.current.carregar(u);
-    }, [x && x.id]);
-    return h('div', { className: 'previa', 'aria-live': 'polite' },
-      h('div', { className: 'previa__tela', onClick: function () { if (x) open(x); } },
-        h('video', { ref: video, className: 'previa__video', muted: true, playsInline: true, autoPlay: true, 'aria-label': x ? 'Prévia de ' + x.n : 'Prévia do canal' }),
-        erro && h('div', { className: 'previa__erro', role: 'alert' }, erro)),
-      h('div', { className: 'previa__info' },
-        x ? h('b', { className: 'previa__nome' }, x.n) : null,
-        h('span', { className: 'previa__dica' }, x ? 'Aperte OK para assistir' : 'Pare num canal para ver a prévia')));
+    location.href = 'detalhe.html?t=' + KIND + '&id=' + encodeURIComponent(x.id);
   }
 
   function App() {
@@ -85,9 +53,6 @@
     var menuAberto = React.useState(false), aberto = menuAberto[0], setAberto = menuAberto[1];
     var tk = React.useState(false), teclado = tk[0], setTeclado = tk[1];
     var buscaRef = React.useRef(null), semReabrir = React.useRef(false);
-    var pv = React.useState(null), canalPrevia = pv[0], setCanalPrevia = pv[1];
-    var esperaPrevia = React.useRef(0);
-    React.useEffect(function () { return function () { clearTimeout(esperaPrevia.current); }; }, []);
 
     React.useEffect(function () {
       Promise.all([CL.loadKind(KIND), CL.loadCats()]).then(function (r) { set({ items: r[0], cats: r[1][KIND] || [] }); });
@@ -100,7 +65,7 @@
         itens: st.items, categorias: st.cats,
         favoritos: CL.favs().filter(function (k) { return k.indexOf(KIND + ':') === 0; }).map(function (k) { return k.slice(KIND.length + 1); }),
         historico: CL.history().filter(function (e) { return e.t === KIND; }).map(function (e) { return e.id; }),
-        anoAtual: new Date().getFullYear(), semAnos: KIND === 'live', aoVivo: KIND === 'live'
+        anoAtual: new Date().getFullYear()
       };
     }, [st.items, st.cats]);
     var menu = React.useMemo(function () { return ctx ? L.montarMenu(ctx) : []; }, [ctx]);
@@ -143,7 +108,7 @@
         h('div', { className: 'topbar__tools' },
           h(C.Select, { label: 'Ordenar', value: ordemEf === 'historico' ? '' : ordemEf, options: ORDENS, onChange: function (v) { set({ ordem: v, limit: PAGE }); } }),
           h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início'))),
-      h('div', { className: 'list' + (KIND === 'live' ? ' list--previa' : '') },
+      h('div', { className: 'list' },
         h('div', { className: 'list__side' },
           // Busca. Na TV, o foco no campo abre o teclado na tela (issue #64); celular/tablet usam o teclado do aparelho.
           h('div', {
@@ -174,23 +139,12 @@
               onSelect: function (id) { CL.set('cat.' + KIND, id); set({ cat: id, q: '', ordem: '', limit: PAGE }); setAberto(false); window.scrollTo(0, 0); }
             })
             : null),
-        // TV: a prévia fica numa coluna fixa à direita. Celular/tablet: aparece em cima da grade só depois do primeiro foco.
-        KIND === 'live' && (regime === 'tv' || canalPrevia) ? h(Previa, { canal: canalPrevia }) : null,
         h('div', { className: 'list__conteudo' },
           h('div', { className: 'sec-label', style: { marginTop: 0 } }, rotuloAtivo + ' · ' + CL.num(list.length) + ' ' + UNIT),
           list.length === 0
             ? h('div', { className: 'msg' }, catEf === 'cont' && !busca.ativo ? 'Você ainda não começou nada aqui.' : catEf === 'fav' && !busca.ativo ? 'Nenhum favorito ainda. Abra um título e use o botão Favorito.' : 'Nada encontrado.')
-            : h('div', {
-              className: 'grid5' + (KIND === 'live' ? ' live' : ''),
-              // TV ao Vivo: o foco que para num canal liga a prévia (o pôster não sabe disso; o foco "sobe" até a grade)
-              onFocus: KIND !== 'live' ? undefined : function (ev) {
-                var i = Array.prototype.indexOf.call(ev.currentTarget.children, ev.target);
-                if (i < 0 || !shown[i]) return;
-                clearTimeout(esperaPrevia.current);
-                esperaPrevia.current = setTimeout(function () { setCanalPrevia(shown[i]); }, L.ATRASO_PREVIA_MS);
-              }
-            }, shown.map(function (x) {
-              return h(C.PosterCard, { key: x.id, title: x.n, year: KIND === 'live' ? undefined : x.y || undefined, rating: x.r || undefined, src: x.p, ratio: KIND === 'live' ? '1/1' : undefined, fit: KIND === 'live' ? 'contain' : undefined, onClick: function () { open(x); } });
+            : h('div', { className: 'grid5' }, shown.map(function (x) {
+              return h(C.PosterCard, { key: x.id, title: x.n, year: x.y || undefined, rating: x.r || undefined, src: x.p, onClick: function () { open(x); } });
             })),
           h('div', { ref: sentinel, className: 'more muted' }, shown.length < list.length ? 'Carregando mais…' : ''))));
   }

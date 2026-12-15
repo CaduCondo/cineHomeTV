@@ -57,8 +57,7 @@ Cenário: Canal que virou o aviso de "serviço expirado" explica que a lista ven
     ...    de 10 s "Your service has expired" e o app tocava esse vídeo sem explicar nada.
     Dado que entrei com a lista "vence-agora" e o perfil "Admin"
     Quando abro a seção "TV ao Vivo"
-    E busco por "Canal 1 HD"
-    E abro o primeiro título
+    E abro o canal "Canal 1 HD"
     Então vejo o texto "A assinatura da lista do provedor venceu"
     E vejo o botão "Atualizar lista"
     Quando toco em "Atualizar lista"
@@ -78,28 +77,37 @@ Cenário: Canal ao vivo (HLS) toca
     [Tags]    smoke
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "TV ao Vivo"
-    E busco por "Canal 1 HD"
-    E abro o primeiro título
+    E busco o canal "Canal 1 HD"
+    E abro o primeiro canal
     Então estou na página "player.html"
     E o vídeo está tocando há 1 segundos
 
 Cenário: Canal fora do ar avisa em vez de ficar parado
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "TV ao Vivo"
-    E busco por "Canal Fora do Ar"
-    E abro o primeiro título
+    E busco o canal "Canal Fora do Ar"
+    E abro o primeiro canal
     Então vejo o texto "fora do ar"
     E vejo o botão "Tentar de novo"
 
-Cenário: Trocar de canal com as setas
+Cenário: Lista renovada no provedor toca mesmo com a data antiga guardada no app
+    [Documentation]    O app guardou o vencimento da importação; se o provedor renovou, ele não pode acusar "venceu" só pela data velha: confere com o painel.
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    E a assinatura da lista venceu no provedor
+    Quando abro a seção "TV ao Vivo"
+    E abro o canal "Canal 1 HD"
+    Então o vídeo está tocando há 1 segundos
+    E não vejo o texto "A assinatura da lista do provedor venceu"
+
+Cenário: Trocar de canal com as setas para o lado
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "TV ao Vivo"
-    E busco por "Canal 1 HD"
-    E abro o primeiro título
+    E escolho a categoria de canais "Abertos"
+    E abro o canal "Canal 1 HD"
     Então o vídeo está tocando há 1 segundos
-    Quando pressiono a seta "ArrowDown"
+    Quando pressiono a seta "ArrowRight"
     Então vejo o texto "fora do ar"
-    Quando pressiono a seta "ArrowDown"
+    Quando pressiono a seta "ArrowRight"
     Então o vídeo está tocando há 1 segundos
 
 Cenário: Voltar ao filme retoma de onde parou
