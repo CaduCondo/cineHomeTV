@@ -465,3 +465,16 @@ test('Dado o motivo da falha, mensagemDeErro explica em linguagem simples', () =
   assert.match(R.mensagemDeErro('video_nao_encontrado'), /não está mais disponível/);
   assert.match(R.mensagemDeErro('formato_4k'), /4K/);
 });
+
+/* ---------- lista do provedor vencida (09–13/dez: "Your service has expired!" tocava como se fosse o canal) ---------- */
+test('lista vencida: avisa com a data quando o provedor diz que venceu; lista em dia ou sem data não avisa', () => {
+  const R = require('../../app/js/rules.js');
+  const agora = Date.UTC(2026, 11, 13) ;
+  const venceu = R.avisoListaVencida({ kind: 'xtream', exp: Math.floor(Date.UTC(2026, 11, 8) / 1000) }, agora);
+  assert.match(venceu, /venceu em 08\/12\/2026/);
+  assert.match(venceu, /provedor/);
+  assert.equal(R.avisoListaVencida({ kind: 'xtream', exp: Math.floor(Date.UTC(2027, 0, 1) / 1000) }, agora), '');
+  assert.equal(R.avisoListaVencida({ kind: 'xtream', exp: 0 }, agora), ''); // sem data: não adivinha
+  assert.equal(R.avisoListaVencida({ kind: 'm3u' }, agora), '');
+  assert.equal(R.avisoListaVencida(null, agora), '');
+});
