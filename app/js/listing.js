@@ -65,7 +65,11 @@
     var buscaRef = React.useRef(null), semReabrir = React.useRef(false);
 
     React.useEffect(function () {
-      Promise.all([CL.loadKind(KIND), CL.loadCats()]).then(function (r) { set({ items: r[0], cats: r[1][KIND] || [] }); });
+      Promise.all([CL.loadKind(KIND), CL.loadCats()]).then(function (r) {
+        // categorias limpas e conteúdo adulto separado (issue #116); a lista guardada continua como veio
+        var o = CL.organizarCategorias(r[1][KIND] || [], r[0], window.CLCategorias && CLCategorias.ROTULO_ADULTO);
+        set({ items: o.itens, cats: o.categorias });
+      });
     }, []);
 
     /* menu e contagens (Todos, Minha lista, Últimos Incluídos, Top, Prêmios, gêneros).
@@ -81,7 +85,8 @@
     var menu = React.useMemo(function () { return ctx ? K.montarMenu(ctx) : []; }, [ctx]);
 
     var catEf = menu.some(function (m) { return m.id === st.cat; }) ? st.cat : 'all';
-    var busca = ctx ? L.filtrarPorBusca(st.items, st.q) : { ativo: false, itens: [] };
+    // a busca não traz conteúdo adulto, a não ser dentro da própria categoria Adulto (issue #116)
+    var busca = ctx ? L.filtrarPorBusca(catEf === 'g:adulto' ? st.items : L.semAdulto(st.items), st.q) : { ativo: false, itens: [] };
     var comFiltros = catEf === 'all' && !busca.ativo; // os combos só aparecem em "Todos"
     var ordemEf = st.ordem || K.ordemPadrao(catEf);
     var list = React.useMemo(function () {

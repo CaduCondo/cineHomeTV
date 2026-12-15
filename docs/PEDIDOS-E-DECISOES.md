@@ -143,3 +143,8 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - **Pedido:** filmes e séries com **Add lista / Tirar lista** no lugar de Favorito (favoritos só nos canais). Menu: Todos, Minha lista, Últimos Incluídos, Top Semanal, Top Mensal, Nos Cinemas (só filmes), Oscar 2026 (séries: Emmy Awards) e gêneros A–Z. Em **Todos**, filtros Ano, País, Streaming, Gênero e Nota que restringem mais a cada escolha.
 - **Leitura do Claude (pode mudar):** "Minha lista" apareceu duas vezes no pedido; ficou **uma só**, logo depois de Todos. Continuar assistindo, anos e streamings saíram do menu (home, filtro Ano e filtro Streaming).
 - **Pendente do Cadu:** fonte de fora (TMDB) para País, Top Semanal/Mensal e Nos Cinemas; lista de premiados para Oscar/Emmy.
+
+## 13/dez/2026 — Limpar categorias e Canais Adulto (issue #116)
+- **Pedido:** "aparece muita sujeira, muita categoria em canais e filmes/série, limpe; deixe os pornográficos dentro de uma categoria Canais Adulto e as subcategorias XXX do texto".
+- **Feito:** esconder o que não é conteúdo (Área do cliente etc.), juntar repetidas e as de mesmo começo (GLOBOS › CAPITAIS, SUDESTE), adulto em **Canais Adulto** com subcategorias pelo nome original sem "XXX", fora de Todos/Home/busca. Tela **Categorias da lista** (admin) para ajustar cada uma. A lista do provedor não é alterada.
+- **Leitura do Claude (pode mudar):** em Filmes e Séries a categoria se chama **Adulto** ("Canais Adulto" só na TV ao Vivo). O ajuste do admin vale para o aparelho (vai para todos quando existir a lista única do administrador, issue #62). A listagem de canais da imagem 1 e o menu do OK/↓ da imagem 2 estão em outra tarefa.

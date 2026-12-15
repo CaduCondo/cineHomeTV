@@ -531,6 +531,19 @@ class AppLib:
         self.evidencias.marcar(self.page.locator('.tvc__canais'))
         return [t.strip() for t in self.page.locator('.tvc__canais .tvc__nome').all_inner_texts()]
 
+    # ---------- Categorias da lista: ajuste do administrador (issue #116) ----------
+    def ajustar_categoria(self, nome, opcao):
+        """Abre Categorias da lista (TV ao Vivo), acha a linha da categoria e aperta a opção
+        (Automático/Mostrar/Esconder/Adulto). A prova é a opção ficar marcada."""
+        self.abrir_pagina('/categorias.html')
+        linha = self.page.locator('.cats-adm__linha[data-nome="%s"]' % nome).first
+        linha.wait_for(state='visible', timeout=15000)
+        linha.get_by_role('button', name=opcao, exact=True).click()
+        marcado = linha.locator('.cats-adm__op[aria-pressed="true"]')
+        if marcado.inner_text().strip() != opcao:
+            raise AssertionError(f'A opção "{opcao}" não ficou marcada na categoria "{nome}"')
+        self.evidencias.marcar(linha)
+
     def escolher_categoria_tv(self, nome):
         self.page.locator('.tvc__cat', has=self.page.locator('span', has_text=re.compile('^' + re.escape(nome) + '$'))).first.click()
         self.page.wait_for_timeout(200)

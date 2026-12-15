@@ -253,7 +253,7 @@ Percorro todas as telas e nada passa da largura
     App.Clicar No Botao    Salvar
     App.Esperar Pagina    home.html
     App.Conferir Sem Estouro
-    FOR    ${pagina}    IN    /filmes.html    /series.html    /tv.html    /perfil.html    /plano.html    /criar-usuario.html    /contas.html    /lista.html?trocar=1    /favoritos.html    /configuracoes.html    /minhas-informacoes.html    /versao.html
+    FOR    ${pagina}    IN    /filmes.html    /series.html    /tv.html    /perfil.html    /plano.html    /criar-usuario.html    /contas.html    /lista.html?trocar=1    /favoritos.html    /configuracoes.html    /minhas-informacoes.html    /versao.html    /categorias.html
         App.Abrir Pagina    ${pagina}
         App.Esperar Elementos    .page
         App.Conferir Sem Estouro
@@ -415,6 +415,26 @@ A coluna de categorias mostra só "${nome}"
     @{c}=    App.Nomes Das Categorias
     ${esperado}=    Create List    ${nome}
     Lists Should Be Equal    ${c}    ${esperado}
+
+A coluna de categorias tem "${nome}"
+    @{c}=    App.Nomes Das Categorias
+    List Should Contain Value    ${c}    ${nome}
+
+A coluna de categorias não tem "${nome}"
+    @{c}=    App.Nomes Das Categorias
+    List Should Not Contain Value    ${c}    ${nome}
+
+A coluna de canais tem "${a}" e "${b}"
+    @{c}=    App.Nomes Dos Canais
+    List Should Contain Value    ${c}    ${a}
+    List Should Contain Value    ${c}    ${b}
+
+A coluna de canais não tem "${nome}"
+    @{c}=    App.Nomes Dos Canais
+    List Should Not Contain Value    ${c}    ${nome}
+
+Marco a categoria "${nome}" como "${opcao}" em Categorias da lista
+    App.Ajustar Categoria    ${nome}    ${opcao}
 
 A coluna de canais mostra só "${nome}"
     @{c}=    App.Nomes Dos Canais
