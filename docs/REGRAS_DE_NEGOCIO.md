@@ -138,6 +138,17 @@ Pedido do Cadu (14/dez/2026). Regras em `app/js/regras-catalogo.js` (Filmes/Sér
 - Só um código de YouTube válido é aceito (nada estranho entra no endereço); se vier inválido, aparece um aviso em vez de tela preta.
 
 ## 14. Player de filmes e séries — pronto (issue #104; pedido do Cadu em 12/dez/2026; a prévia da cena da #48 continua a fazer)
+### Tela da série: temporadas, episódios e elenco (issue #106) — pronto
+- **Elenco acima das temporadas**: foto do ator e, **abaixo da foto, o nome do personagem** (e o nome do ator embaixo). No máximo 16, sem repetidos. O provedor Xtream manda **só os nomes** (sem foto e sem personagem): aí aparece a inicial e o nome do ator. Foto e personagem dependem de um catálogo externo (TMDB), a fazer.
+- **Temporadas em abas** "Temporada 1", "Temporada 2"… em ordem numérica (2 antes de 10; "01" vira "1"). Se não couberem na largura, **quebram para a linha de baixo** (nunca barra lateral).
+- **Celular:** rótulo **"Temporadas:"** e abas só com o número: | 1 | 2 | 3 |.
+- **Episódio:** código **TXXEXX** (T01E01 = temporada 1, episódio 1; acima de 99 não corta: T01E105), nome, breve descrição e a **nota do episódio no canto superior direito da imagem** (X,XX). Sem nota no provedor (ou nota 0/fora de 0 a 10): sem selo.
+- Todos os episódios da temporada aparecem numa grade que desce a página: 4 por linha na TV, 2 no tablet, 1 no celular (imagem à esquerda, texto à direita).
+- **Filme:** a mesma tela, sem temporadas e episódios (elenco logo abaixo dos dados).
+- **Dicas no fim da tela:** carrossel "Dicas de séries" abaixo do último episódio (série) ou "Dicas de filmes" logo abaixo do elenco (filme), com títulos da **mesma categoria**, sem o próprio título, até 20 (os com pôster primeiro). O botão **Relacionadas** saiu (as dicas ficam sempre visíveis).
+- Regras em `app/js/regras-serie.js`; testes em `tests/unit/regras-serie.test.js` e `tests/robot/features/22_tela_da_serie.robot`.
+
+## 14. Player em tela cheia — a fazer (issue #48)
 
 Regras em `app/js/regras-player.js` (testadas em `tests/unit/regras-player.test.js`); tela em `app/js/controles-player.js`. TV ao Vivo não muda (seção 16).
 

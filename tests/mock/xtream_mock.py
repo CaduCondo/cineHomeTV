@@ -98,8 +98,16 @@ def programacao(stream_id, so_futuro=False, limite=None):
     return {"epg_listings": out[:limite] if limite else out}
 
 
-def info_serie():
-    ep1 = [{"id": str(70000 + i), "episode_num": i, "title": f"Episódio {i}", "container_extension": "mp4", "info": {"plot": "Resumo do episódio.", "movie_image": f"{BASE}/img/{POSTERS[i % 9]}"}} for i in range(1, 7)]
+# "Série Longa" tem 12 temporadas: cenário das abas que quebram de linha (issue #106)
+SER[1]["name"] = "Série Longa (2010)"
+
+
+def info_serie(sid=""):
+    if sid == str(SER[1]["series_id"]):
+        temporadas = {str(t): [{"id": str(80000 + t * 100 + i), "episode_num": i, "title": f"Capítulo {i}", "container_extension": "mp4", "info": {}} for i in range(1, 3)] for t in range(1, 13)}
+        return {"info": {"plot": "Série com muitas temporadas.", "cast": "Ana Souza", "genre": "Drama", "rating": "7.0"}, "episodes": temporadas}
+    # temporada 1 com nota em cada episódio (7.1 a 7.6); a temporada 2 vem sem nota, como acontece em muitos provedores
+    ep1 = [{"id": str(70000 + i), "episode_num": i, "title": f"Episódio {i}", "container_extension": "mp4", "info": {"plot": "Resumo do episódio.", "movie_image": f"{BASE}/img/{POSTERS[i % 9]}", "rating": f"7.{i}"}} for i in range(1, 7)]
     ep2 = [{"id": str(70100 + i), "episode_num": i, "title": f"Ep {i} da T2", "container_extension": "mp4", "info": {}} for i in range(1, 4)]
     return {"info": {"plot": "Sinopse da série vinda do provedor.", "cast": "Diego Rocha, Elisa Prado", "genre": "Crime, Drama", "rating": "8.1"}, "episodes": {"1": ep1, "2": ep2}}
 
@@ -137,7 +145,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 if q.get("vod_id", [""])[0] == "1000":  # só o "Título Único" tem trailer (cenários do botão Assistir trailer)
                     out["info"]["youtube_trailer"] = "aqz-KE-bpKQ"
             if a == "get_series_info":
-                out = info_serie()
+                out = info_serie(q.get("series_id", [""])[0])
             sid = q.get("stream_id", [""])[0]
             if a == "get_simple_data_table":
                 out = programacao(sid)
