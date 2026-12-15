@@ -228,6 +228,7 @@
 
   /** 3 travadas (vídeo esperando carregar) em 30 s = a internet não está aguentando essa qualidade. */
   var TRAVADAS_PARA_DESCER = 3, JANELA_TRAVADAS_MS = 30000;
+  var TRAVADA_LONGA_MS = 8000; // uma travada só que dure isso também pede qualidade menor
   function travouDemais(travadas, agora) {
     return travadas.filter(function (t) { return agora - t < JANELA_TRAVADAS_MS; }).length >= TRAVADAS_PARA_DESCER;
   }
@@ -262,7 +263,7 @@
     quando: quando, programaDeAgora: programaDeAgora, acaoDoPrograma: acaoDoPrograma, urlDaGravacao: urlDaGravacao, hora: hora,
     agendar: agendar, desagendar: desagendar, chaveDoLembrete: chaveDoLembrete, lembretesNaHora: lembretesNaHora, marcarAvisado: marcarAvisado,
     BANDA_KBPS: BANDA_KBPS, qualidadeInicial: qualidadeInicial, qualidadeAbaixo: qualidadeAbaixo,
-    travouDemais: travouDemais, recuperacaoHls: recuperacaoHls, rotuloQualidade: rotuloQualidade
+    TRAVADA_LONGA_MS: TRAVADA_LONGA_MS, travouDemais: travouDemais, recuperacaoHls: recuperacaoHls, rotuloQualidade: rotuloQualidade
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLTvAoVivo = API;
 })(typeof window !== 'undefined' ? window : globalThis);
