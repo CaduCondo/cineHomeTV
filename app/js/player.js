@@ -52,8 +52,19 @@
       this._teclas(); this._despertar();
       if (this.url) this._botao('recarregar', '↻ Recarregar', function () { self.recarregar(); });
       if (!this.url) return this._mostrar('Este título é só demonstração e não tem vídeo. Os da categoria "Cinema livre" e os canais de teste tocam de verdade.', false);
+      this._avisarListaVencida();
       if (this.tipo === 'live') return this._iniciarAoVivo();
       CL.ready.then(function () { self._carregar(); });
+    }
+
+    /** Lista vencida no provedor: o canal "toca" um vídeo de aviso em inglês e o filme dá erro de formato. Explica em português. */
+    _avisarListaVencida() {
+      var texto = R.avisoListaVencida(CL.meta(), Date.now());
+      if (!texto) return false;
+      var a = document.createElement('div');
+      a.className = 'aviso-vencida'; a.setAttribute('role', 'alert'); a.textContent = texto;
+      document.body.appendChild(a);
+      return true;
     }
 
     /* ======================= AO VIVO (#98–#102) ======================= */
@@ -70,6 +81,7 @@
         self.canal = g.canais.filter(function (c) { return c.id === idGrupo; })[0] || null;
         // Canal +/−: o conteúdo adulto só entra na troca quando o canal atual já é adulto (issue #116)
         self._listaParaTrocar(g.canais.filter(function (c) { return !c.adulto || (self.canal && self.canal.adulto); }));
+        self._carregarProgramas();
         if (self.canal && self.canal.variantes) return self._tocarVersao(T.qualidadeInicial(self.canal.variantes, Number(CL.get('bandaKbps', 0))));
         self._carregar();
       }).catch(function (e) { console.error(e); self._carregar(); });
@@ -97,7 +109,7 @@
     /** Troca de canal sem sair do player (colunas de canais, ← →, lembrete). */
     trocarCanal(canal) {
       if (!canal) return;
-      this.canal = canal; this.auto = true;
+      this.canal = canal; this.auto = true; this.programas = [];
       this.titulo = canal.n;
       this.key = 'live:' + canal.id;
       this.q = new URLSearchParams({ u: CL.streamUrl('live', canal), title: canal.n, p: canal.p || '', t: 'live', id: canal.id, key: this.key });
@@ -106,6 +118,7 @@
       document.title = canal.n + ' · CineHomeTV';
       CL.set('tv.ultimoCanal', canal.id);
       this._tocarVersao(canal.variantes ? T.qualidadeInicial(canal.variantes, Number(CL.get('bandaKbps', 0))) : canal);
+      this._carregarProgramas();
       this._salvar();
     }
 
@@ -174,13 +187,14 @@
     _itensDaBarra() {
       var fav = !!this.canal && T.idsDoGrupo(CL.favs().filter(function (k) { return k.indexOf('live:') === 0; }).map(function (k) { return k.slice(5); }), this._grupoDe()).indexOf(this.canal.id) >= 0;
       var itens = [
+        // A cor embaixo de cada botão é a tecla colorida do controle remoto (imagem do Cadu): amarela, vermelha, verde, azul
         { id: 'programacao', icone: 'guide', rotulo: 'Programação' },
-        { id: 'favorito', icone: 'heart', rotulo: 'Favorito', ativo: fav },
-        { id: 'filmes', icone: 'film', rotulo: 'Filmes' },
-        { id: 'series', icone: 'series', rotulo: 'Séries' },
-        { id: 'buscar', icone: 'search', rotulo: 'Buscar' },
-        { id: 'legendas', icone: 'cc', rotulo: 'Legendas' },
-        { id: 'audio', icone: 'speaker', rotulo: 'Áudio' }
+        { id: 'favorito', icone: 'heart', rotulo: 'Favorito', ativo: fav, cor: '#fbbf24', corNome: 'amarela' },
+        { id: 'filmes', icone: 'film', rotulo: 'Filmes', cor: '#ef4444', corNome: 'vermelha' },
+        { id: 'series', icone: 'series', rotulo: 'Séries', cor: '#22c55e', corNome: 'verde' },
+        { id: 'buscar', icone: 'search', rotulo: 'Buscar', cor: '#38bdf8', corNome: 'azul' },
+        { id: 'legendas', icone: 'cc', rotulo: 'Faixa de legenda' },
+        { id: 'audio', icone: 'speaker', rotulo: 'Faixa de áudio' }
       ];
       if (this.canal && this.canal.variantes && this.canal.variantes.length > 1) itens.push({ id: 'qualidade', icone: 'quality', rotulo: T.rotuloQualidade(this.auto, this.versao) });
       return itens;
@@ -195,11 +209,35 @@
       el.className = 'barra-tv__lugar';
       this.ov.parentNode.insertBefore(el, this.ov.nextSibling);
       this.barraEl = el;
-      this.redesenharBarra = CLColunasTV.montarBarra(el, { itens: this._itensDaBarra(), aoEscolher: function (id) { self._acaoDaBarra(id); } });
+      this.redesenharBarra = CLColunasTV.montarBarra(el, this._propsDaBarra());
+      // a resolução (1920x1080) aparece quando o vídeo informa o tamanho
+      this.v.addEventListener('loadedmetadata', function () { self._atualizarBarra(); });
+      this.v.addEventListener('resize', function () { self._atualizarBarra(); });
+      setInterval(function () { self._carregarProgramas(); }, 60000); // programa de agora e barra de progresso andam sozinhos
+    }
+    _propsDaBarra() {
+      var self = this, c = this.canal, ps = this.programas || [], agora = Date.now();
+      var atual = T.programaDeAgora(ps, agora);
+      var prox = ps.filter(function (p) { return p.inicio >= (atual ? atual.fim : agora); })[0] || null;
+      return {
+        itens: this._itensDaBarra(), aoEscolher: function (id) { self._acaoDaBarra(id); },
+        info: { nome: this.titulo, logo: c ? c.p : this.q.get('p'), resolucao: this.v.videoWidth ? this.v.videoWidth + 'x' + this.v.videoHeight : '', agora: atual, proximo: prox }
+      };
     }
     _atualizarBarra() {
-      var self = this;
-      if (this.redesenharBarra) this.redesenharBarra({ itens: this._itensDaBarra(), aoEscolher: function (id) { self._acaoDaBarra(id); } });
+      if (this.redesenharBarra) this.redesenharBarra(this._propsDaBarra());
+    }
+    /** Busca a programação do canal para mostrar "agora" e "próximo" na barra (erro de rede: a barra fica sem os programas). */
+    _carregarProgramas() {
+      var self = this, c = this.canal;
+      if (!c) return;
+      CL.programacao(c).then(function (l) { if (self.canal === c) { self.programas = l; self._atualizarBarra(); } }, function (e) { console.warn('Programação indisponível', e); });
+    }
+    /** Mostra a barra (OK ou ↓) e põe o foco no primeiro botão. */
+    mostrarBarra() {
+      this.ov.classList.remove('fade'); if (this.barraEl) this.barraEl.classList.remove('fade');
+      var b = document.querySelector('.barra-tv .tvc__icone');
+      if (b) b.focus();
     }
     _acaoDaBarra(id) {
       var self = this, f = this.fonte;
@@ -474,7 +512,9 @@
           if (k === 'ChannelUp' || k === 'PageUp') { e.preventDefault(); return self.zapear(-1); }
           if (k === 'ChannelDown' || k === 'PageDown') { e.preventDefault(); return self.zapear(1); }
           if (naBarra && /^Arrow/.test(k)) { if (CL.moverFoco(k)) e.preventDefault(); return; }
-          if (k === 'ArrowDown') { e.preventDefault(); var p = document.querySelector('.barra-tv .tvc__icone'); if (p) p.focus(); return; } // ↓ mostra a barra de ícones
+          if (k === 'ArrowDown') { e.preventDefault(); return self.mostrarBarra(); } // ↓ mostra a barra de ícones
+          var porCor = { ColorF0Red: 'filmes', ColorF1Green: 'series', ColorF2Yellow: 'favorito', ColorF3Blue: 'buscar', Red: 'filmes', Green: 'series', Yellow: 'favorito', Blue: 'buscar' }[k];
+          if (porCor) { e.preventDefault(); return self._acaoDaBarra(porCor); } // teclas coloridas do controle
           if (k === 'ArrowUp') { e.preventDefault(); document.getElementById('back').focus(); return; }            // ↑ vai para a barra de cima (Voltar, Recarregar)
           if (k === 'ArrowLeft') { e.preventDefault(); return self.zapear(-1); }
           if (k === 'ArrowRight') { e.preventDefault(); return self.zapear(1); }
@@ -482,6 +522,7 @@
           if (k === 'ArrowRight') self.v.currentTime += 10;
           if (k === 'ArrowLeft') self.v.currentTime -= 10;
         }
+        if (self.tipo === 'live' && k === 'Enter') { e.preventDefault(); return self.mostrarBarra(); } // OK no canal ao vivo mostra as opções (não pausa)
         if (k === 'Enter' || k === ' ') { e.preventDefault(); self.v.paused ? self.v.play() : self.v.pause(); }
       });
     }

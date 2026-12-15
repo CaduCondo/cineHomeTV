@@ -163,13 +163,16 @@ Pedido do Cadu (13/dez/2026): a lista real traz "muita sujeira, muita categoria"
 
 **Dentro do canal (player ao vivo):**
 - **Voltar** abre as mesmas colunas **por cima do vídeo**, já na categoria e no canal em que a pessoa estava. **OK num canal** troca o canal (o vídeo continua atrás) e abre a coluna da **Programação** dele; OK no canal que já está tocando volta à tela cheia. Voltar de novo sai do player.
-- **↓** mostra a barra de ícones embaixo: **Programação** (abre a coluna da programação à esquerda), **Favorito**, **Filmes**, **Séries**, **Buscar** (abre as colunas com a busca de canais), **Legendas**, **Áudio** e, no canal com várias qualidades, **Qualidade**.
+- **OK ou ↓** mostram, embaixo, as **informações do canal** (símbolo, nome, resolução, programa de agora à esquerda, o próximo à direita e a barra de progresso) e a barra de ícones: **Programação** (abre a coluna da programação à esquerda), **Favorito** (tecla amarela do controle), **Filmes** (vermelha), **Séries** (verde), **Buscar** (azul; abre as colunas com a busca de canais), **Faixa de legenda**, **Faixa de áudio** e, no canal com várias qualidades, **Qualidade**. OK no canal ao vivo não pausa mais.
 - **← →** (ou Canal + / Canal − do controle) trocam de canal dentro da categoria. ↑ vai para a barra de cima (Voltar, Recarregar).
 
 **Canais repetidos (SD, HD, FHD, 4K):** canais com o mesmo nome e só a qualidade diferente (SD, HD, FHD/Full HD, 4K/UHD e 480/720/1080/2160) aparecem **uma vez só**, sem a qualidade no nome, em todas as categorias onde alguma versão aparecia. Favoritos e "vistos" antigos de uma versão continuam valendo para o canal.
 - **Qualidade automática:** o canal começa na **melhor qualidade que a internet aguenta** (o player mede a velocidade e o aparelho lembra). Se a versão não abre, ou se o vídeo **trava 3 vezes em 30 s**, desce sozinho para a próxima e avisa "Qualidade ajustada para…".
 - **Qualidade na mão:** botão **Qualidade** da barra: Automática, 4K, FHD, HD, SD.
 - Nada disso é fixo no código: o agrupamento é feito na hora, sobre a lista de cada usuário.
+
+**Lista vencida no provedor:** quando a assinatura do provedor vence, ele não dá erro: manda um vídeo de aviso em inglês ("Your service has expired!") no lugar do canal e o filme/série não abre ("formato que o aparelho não toca"). Se a data de validade que o provedor informou na importação já passou, o player mostra **"A assinatura da sua lista venceu em DD/MM/AAAA. Fale com o seu provedor para renovar; se já renovou, importe a lista de novo."** Sem data: não adivinha.
+- Linha do canal: barra fina de **progresso do programa** e, sem programação, "Nenhum programa encontrado".
 
 **Qualidade da imagem e travamentos (#102):** o servidor local repassa cada pedaço do vídeo **enquanto baixa** (antes esperava o pedaço inteiro) e reaproveita a conexão; o player tenta mais vezes cada pedaço, guarda mais vídeo à frente e **se recupera sozinho** (até 2 vezes seguidas) de erro passageiro de rede ou de vídeo antes de mostrar a mensagem. Canal que nem abre continua avisando logo "fora do ar".
 
