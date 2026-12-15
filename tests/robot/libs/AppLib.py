@@ -1174,13 +1174,6 @@ class AppLib:
         self.evidencias.marcar(tela.campo(rotulo))
         self.evidencias.provar(f'Prova: foco e cursor no campo {rotulo}')
 
-    def continuar_na_pagina(self, nome, segundos=2):
-        """Espera um pouco e confere que a tela NÃO mudou (ex.: o login não entra sozinho)."""
-        self.page.wait_for_timeout(int(float(segundos) * 1000))
-        if nome not in self.page.url:
-            raise AssertionError(f'Saiu da página {nome}: agora em {self.page.url}')
-        self.evidencias.provar(f'Prova: depois de {segundos} s continua em {nome}')
-
     def ver_texto(self, texto):
         alvo = self.page.get_by_text(texto, exact=False).first
         alvo.wait_for(state='visible', timeout=15000)

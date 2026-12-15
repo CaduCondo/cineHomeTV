@@ -373,9 +373,6 @@ Fico na mesma tela mesmo depois de ${n} tentativas
 Estou na página "${nome}"
     App.Esperar Pagina    ${nome}
 
-Continuo na página "${nome}"
-    App.Continuar Na Pagina    ${nome}
-
 O campo "${rotulo}" mostra "${numeros}"
     App.Conferir Campo Do Login    ${rotulo}    ${numeros}
 
