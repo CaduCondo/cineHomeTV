@@ -256,9 +256,14 @@ Perfil → **Configurações** abre os botões abaixo e **Senha de Bloqueio** (i
 - O usuário vê "aguardando confirmação do pagamento". O administrador vê um **relatório** com os pedidos e confere no banco; ao marcar **Confirmar pagamento**, só **aquele pedido** soma tempo à expiração (pagou 1 mês de dois pedidos: ganha 1 mês). As telas do plano novo valem quando ele começa.
 - Se o banco puder avisar sozinho, a confirmação passa a ser automática.
 
-## 19. Lista única do administrador — a fazer (issue #62, depende do banco #22)
-- Só o administrador importa e atualiza a lista. Usuário comum nunca vê a tela de importar e sempre enxerga a lista atual do administrador.
-- A lista (ou link e credencial) fica no servidor, nunca no repositório.
+## 19. Lista publicada pelo administrador para todos (issue #97)
+Decisão do Cadu (09/dez/2026): a lista distribuída é de **conteúdo próprio ou licenciado**.
+- Só o administrador importa e atualiza a lista (no aparelho dele) e aperta **Publicar para todos** no painel (`/admin/` > Minha lista).
+- O catálogo vai para o banco em pedaços de até ~700 KB (`catalogo/p-<versão>-<n>`) e só depois o `catalogo/atual` passa a apontar para a versão nova; os pedaços antigos são apagados. Quem baixar no meio pega a versão antiga inteira, nunca metade.
+- Cliente: ao entrar, baixa a lista publicada se a versão mudou (ou se o aparelho não tem lista); depois confere a cada 6 horas e, se mudou, recarrega a tela. Sem lista publicada: catálogo de demonstração.
+- Falhou o download ao entrar: a mensagem aparece na tela e o cliente segue com a lista que já tinha (ou a demonstração).
+- Para o vídeo tocar direto do provedor (sem proxy), o endereço/usuário da lista fica legível para quem está logado, como em qualquer player. Por isso só se publica lista própria ou licenciada.
+- A lista nunca vai para o repositório.
 
 ## 20. Preços (rascunho, aguardando confirmação do Cadu — issue #60)
 Preço por plano e número de telas. Mensal e a 1 tela dos demais planos foram dados pelo Cadu; o resto foi calculado pela mesma lógica (preço de 1 tela × telas − desconto por tela extra, desconto multiplicado pelos meses do plano, arredondado para terminar em ,90).
@@ -274,7 +279,47 @@ Preço por plano e número de telas. Mensal e a 1 tela dos demais planos foram d
 - Desconto por telas no Mensal: R$ 0, 6, 10, 14 e 18. O plano de 3 anos foi retirado (decisão do Cadu, 29/nov).
 - Pix: o nome no Pix vem do cadastro (campo opcional do usuário; se vazio, usa o nome do administrador). A chave Pix e a cidade ficam na configuração do sistema (banco), não no código.
 
-## 21. Botão Voltar (seta no topo esquerdo) — pronto (issue #108)
+## 21. Painel do administrador (issue #95)
+Endereço próprio: **/admin/** (leva para `app/admin.html`). Também abre pelo botão **Painel do administrador** em Contas.
+- **Quem entra:** só administrador. Cliente é mandado embora sem ver nada; mesmo que force, o servidor (`/api/admin`) recusa.
+- **Situação do usuário** (ordem de importância): Bloqueado > Administrador > Ativo (tem plano valendo agora) > Vencido.
+- **Vence em:** fim do último plano empilhado; o número de dias é arredondado para cima. Grátis e administrador: "Não vence".
+- **Bloquear:** pede confirmação na própria tela. Desativa o login no Firebase, derruba as sessões abertas e marca `bloqueado` no banco. Quem está bloqueado e tenta entrar vê **a mesma mensagem** de usuário/senha errados (não revela o bloqueio).
+- **Liberar:** volta a permitir o login na hora.
+- **Administrador nunca pode ser bloqueado** (nem por ele mesmo), para o dono não se trancar fora do sistema.
+- **Relatórios:** usuários, ativos, vencidos, bloqueados, vencem em 7 dias (só ativos), criados neste mês, entraram nos últimos 7 dias (todos, inclusive o administrador) e nunca entraram.
+- **Busca:** parte do número do usuário + filtro Todos/Ativos/Vencidos/Bloqueados.
+- **Minha lista:** importar/atualizar a lista e **Publicar para todos** (regra 19).
+
+## 22. App instalável (issue #10)
+- Um APK serve para celular Android, Android TV e Fire TV/Firestick; o iPhone usa o mesmo projeto (`mobile/`).
+- O app abre o site publicado; melhoria no site chega ao app sem reinstalar.
+- Dentro do app, canal `http` toca (conteúdo misto liberado só no app) e o provedor não bloqueia por CORS.
+- Sem internet: tela "Sem conexão" com "Tentar de novo" (volta sozinho quando a internet volta).
+- Passo a passo: `docs/APP-INSTALAVEL.md`.
+
+## 23. Telas ao mesmo tempo (aparelhos conectados) — issue #20
+Decisão do Cadu (09/dez/2026).
+- Cada plano tem um número de telas. Logar em vários aparelhos é permitido; **o que passa do limite derruba o mais antigo**.
+- Exemplo (plano de 1 tela): entrou no aparelho A; entrou no B → **A é derrubado**, B segue. Se A entrar de novo, derruba o B ("faça o login novamente e derrube ele").
+- O aparelho novo **sempre entra**; quem cai é o que entrou primeiro. Administrador não tem limite. Plano vencido não entra.
+- Ocupa vaga só quem deu sinal nos últimos 2 minutos e não foi derrubado. Sair da conta libera a vaga na hora.
+- O aparelho derrubado descobre no próximo batimento (a cada 30 s) e mostra um aviso com o texto exato:
+  > Foi detectado que um sangue suga acessou o sistema e por isso fomos obrigados a te deslogar.
+  > Faça o login novamente e derrube ele !!!!!
+  Botões: **Login** (vai para a tela de entrar) e **Fechar** (fecha o aplicativo; no navegador tenta fechar a aba ou deixa a página em branco).
+- Conta bloqueada pelo painel: o batimento falha e o aparelho volta ao login **sem** esse aviso.
+- Se o servidor de sessão não responder (ex.: computador local sem as funções da Vercel), o login segue sem o controle de telas.
+- Custo: o batimento só grava no Firestore a cada 60 s (cota do plano Spark: 20 mil gravações/dia).
+
+## 24. Teclado na tela (issue #64 e #119)
+- Só abre em aparelho de **TV** (Fire TV/Firestick, Android TV, TV box ou o que o Cadu escolher em Configurações); no **computador** (navegador ou app instalado), celular e tablet vale o teclado do próprio aparelho. A regra única é `CLAssistir.ehTv` (`app/js/regras-assistir.js`).
+
+## 25. Perfis (tela "Quem está assistindo?")
+- Perfis lado a lado, centralizados; **Novo perfil** é o último, à direita. Embaixo de cada perfil fica um **lápis** que abre a mesma tela de criar, já preenchida: só se muda **nome** e **cor** (e dá para excluir).
+- O nome é obrigatório e **não pode repetir** outro perfil da conta (ignora maiúsculas, acentos e espaços nas pontas), tanto ao criar quanto ao editar.
+
+## 26. Botão Voltar (seta no topo esquerdo) — pronto (issue #108)
 
 Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no topo esquerdo volta para a tela anterior.
 - **A seta e a tecla Voltar do controle (Esc) fazem a mesma coisa.** Regra num lugar só: `CLRules.destinoDoVoltar` (`app/js/rules.js`); o app coloca a seta sozinho em toda tela (`CL.voltar`, `app/js/app.js`).
@@ -285,7 +330,7 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - **Player e trailer** mantêm o próprio "‹ Voltar" no topo esquerdo, por cima do vídeo.
 - Os botões "‹ Perfil" e "‹ Configurações" do topo de Configurações, Plano, Versão e Minhas informações saíram (a seta faz o mesmo). O "Início" continua.
 
-## 22. Tela do filme e da série (refeita) e página do ator — pronto (issue #122; pedido do Cadu em 14/dez/2026)
+## 27. Tela do filme e da série (refeita) e página do ator — pronto (issue #122; pedido do Cadu em 14/dez/2026)
 - **Topo de todas as telas:** seta **Voltar** no canto esquerdo (volta para a tela anterior, seção 21) e botão **Início** no canto direito. O Início não aparece na própria Home, nas telas de antes de entrar (Entrar, abertura, Esqueci minha senha) nem sem perfil escolhido. Os botões "Início" que ficavam no meio das telas saíram (um só, sempre no mesmo lugar). Na TV ao Vivo, Voltar e Início saíram da barra de ícones (ficam os do topo). Regra: `CLRules.mostraInicio`.
 - **Prévia à direita** (igual à "telinha" da TV ao Vivo): fica parada, com a capa e o ▶, **sem baixar nada** antes do toque (a lista tem 1 conexão; baixar antes ocuparia essa conexão). Um toque no quadrado toca ali mesmo, com som; outro toque pausa. Série: toca o episódio que o "Assistir" tocaria. O ponto onde parou fica guardado e o "Assistir" (tela cheia) continua dali. No tablet e no celular a prévia desce para baixo das informações.
 - **Botões:** Assistir (ou "Continuar de 12:34"), Assistir trailer, **Add Lista / Remover da Lista** (Minha Lista; mesmo armazenamento dos favoritos) e **Dar nota**. Saíram: Favorito, Relacionadas, Ouvir, "Filmes/Séries" e Início do meio da tela.

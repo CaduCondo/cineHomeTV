@@ -13,8 +13,9 @@ REGRAS = [
     (r'^app/(css/|js/(bundle|app|rules|catalog|listing|react[^/]*)\.js|index\.html)', [TODAS]),  # base de todas as telas
     (r'^(servidor\.py|vercel\.json|index\.html)$', [TODAS]),
     (r'^app/(player|trailer)\.html|^app/js/(player|fonte-video|hls\.min)\.js', ['player']),
-    (r'^app/(entrar|recuperar)\.html|^app/js/(auth[^/]*|firebase-config)\.js|^(api|lib)/', ['login', 'firebase']),
-    (r'^app/(criar-usuario|contas)\.html', ['usuarios']),
+    (r'^app/(entrar|recuperar)\.html|^app/js/(auth[^/]*|firebase-config)\.js|^(api|lib)/', ['login', 'firebase', 'admin']),
+    (r'^app/(criar-usuario|contas)\.html', ['usuarios', 'admin']),
+    (r'^(app/admin\.html|admin/)', ['admin']),  # painel do administrador (issue #95)
     (r'^app/lista\.html', ['lista']),
     (r'^app/(filmes|series)\.html|^app/js/listagem\.js', ['listagem', 'catalogo']),
     (r'^app/tv\.html', ['tvaovivo']),

@@ -91,6 +91,20 @@ Se quiser parar os e-mails repetidos do próprio GitHub sobre cada rodada que fa
 
 Passo a passo em `docs/FLUXO-DE-BRANCHES.md`.
 
+## 4d. Painel do administrador
+
+Entre como administrador e abra **/admin/** (no computador: http://localhost:8080/admin/; no site: https://cinehometv.vercel.app/admin/), ou toque em **Painel do administrador** na tela Contas.
+- **Usuários:** busque pelo número, filtre (Ativos, Vencidos, Bloqueados), toque em **Bloquear** e depois em **Confirmar bloqueio**; para desfazer, **Liberar**. **Criar usuário** abre a tela de sempre.
+- **Relatórios:** totais de usuários, ativos, vencidos, bloqueados, quem vence em 7 dias, quem entrou na semana.
+- **Minha lista:** atualize a lista no seu aparelho e aperte **Publicar para todos**. Cada usuário recebe a lista ao entrar (e a cada 6 horas), sem configurar nada.
+- No computador, com o login de teste (`?modoLogin=teste`), o painel usa as contas de exemplo. Bloquear de verdade só funciona no site publicado (Vercel).
+
+**Se `/admin/` abrir vazio no seu computador:** a pasta ainda tem a versão antiga. O painel está no Pull Request #96 (ainda não juntado). Para ver no computador: abra o Prompt de Comando na pasta do projeto e digite `git fetch origin claude/project-thread-axlzwa`, depois `git checkout claude/project-thread-axlzwa`, depois `iniciar.bat`. No navegador abra **http://localhost:8080/app/entrar.html?modoLogin=teste**, entre com `010101` / `123456` e abra **http://localhost:8080/admin/**. (No computador o painel usa as contas de exemplo; bloquear de verdade só no site publicado.)
+
+## 4e. Instalar o app (celular, TV, Firestick)
+
+Passo a passo completo em `docs/APP-INSTALAVEL.md`. Resumo: o GitHub gera o APK de teste sozinho (aba **Actions** > **App instalável** > rodada com ✅ > **Artifacts**). O mesmo APK serve para celular Android, Android TV e Firestick.
+
 ## 5. Ajuda
 
 **Tela do filme ou da série:** a seta no canto de cima à esquerda volta para a tela anterior e a casinha no canto de cima à direita leva ao Início (em todas as telas). À direita fica a prévia: toque nela para assistir ali mesmo; "Assistir" abre em tela cheia. "Add Lista" põe o título na Minha Lista; "Dar nota" abre 10 estrelas. A data, a nota e os gêneros embaixo do título são botões: levam à lista já filtrada. Tocar num ator do Elenco abre a página dele com os filmes da sua lista em que ele aparece.

@@ -79,6 +79,82 @@ Que estou na tela de criar usuário
     Que entrei como administrador
     App.Abrir Pagina    /criar-usuario.html
 
+Que estou no painel do administrador
+    Que entrei como administrador
+    App.Abrir Endereco Da Raiz    /admin/
+    App.Esperar Pagina    admin.html
+    App.Esperar Elementos    .adm-usuario
+
+Que o administrador publicou a lista de teste para todos
+    Que entrei com a lista de teste e o perfil "Admin"
+    App.Abrir Pagina    /admin.html
+    Escolho "Minha lista"
+    App.Clicar No Botao Exato    Publicar para todos
+    App.Ver Texto    Lista publicada para todos
+
+Abro outro aparelho sem lista
+    App.Apagar Lista Do Aparelho
+    App.Abrir Pagina    /contas.html
+    App.Clicar No Botao    Sair da conta
+    App.Esperar Pagina    entrar.html
+
+A lista deste aparelho tem ${n} filmes
+    App.Lista Do Aparelho Tem Filmes    ${n}
+
+Que estou num computador de ${l}x${a}
+    # tv=False: computador de verdade, com a detecção automática de TV (sem forçar o teclado na tela)
+    App.Abrir Contexto    ${l}    ${a}    tv=${False}
+
+Que entrei com o usuário "${usuario}" e a senha "${senha}" conferindo a cada 0,3 segundo
+    App.Conferir A Cada    300
+    Entro com o usuário "${usuario}" e a senha "${senha}"
+    App.Esperar Pagina    perfis.html
+
+Outro aparelho entra com o usuário "${usuario}" e a senha "${senha}"
+    App.Outro Aparelho Entra    ${usuario}    ${senha}
+
+Espero ${n} segundo
+    Sleep    ${n}s
+
+Vejo o aviso de que fui deslogado
+    App.Aviso Derrubado
+
+Não vejo o aviso de que fui deslogado
+    App.Aviso Derrubado    ${False}
+
+O aviso tem os botões "${a}" e "${b}"
+    App.Aviso Tem Texto E Botoes    ${a}    ${b}
+
+Toco no botão "${nome}" do aviso
+    App.Clicar Botao Do Aviso    ${nome}
+
+Os perfis estão centralizados na tela
+    App.Perfis Centralizados
+
+O botão "${texto}" fica à direita dos perfis
+    App.Botao Novo A Direita    ${texto}
+
+Toco no botão Novo perfil
+    App.Clicar No Elemento    .perfil-col--novo .cl-profile
+
+Toco no lápis do perfil "${nome}"
+    App.Tocar Lapis Do Perfil    ${nome}
+
+O campo do nome mostra "${valor}"
+    App.Campo Do Nome Mostra    ${valor}
+
+Vejo a escolha de cor
+    App.Ver Escolha De Cor
+
+Troco o nome para "${nome}" e a cor para "${cor}"
+    App.Trocar Nome E Cor    ${nome}    ${cor}
+
+Vejo o perfil "${nome}" com a cor "${cor}"
+    App.Ver Perfil Com Cor    ${nome}    ${cor}
+
+Preencho o nome do perfil com "${nome}"
+    App.Preencher Campo    0    ${nome}
+
 Que estou num aparelho de ${l}x${a}
     App.Abrir Contexto    ${l}    ${a}
 
@@ -136,6 +212,9 @@ Toco nas teclas "${digitos}"
 
 Toco no botão do teclado "${nome}"
     App.Tocar No Botao Do Teclado    ${nome}
+
+Toco em "${botao}" no usuário "${usuario}"
+    App.Clicar No Botao Do Usuario    ${usuario}    ${botao}
 
 Escolho "${texto}"
     App.Clicar No Elemento    .choice:has(b:text-is("${texto}"))
@@ -285,7 +364,7 @@ Percorro todas as telas e nada passa da largura
     App.Clicar No Botao    Salvar
     App.Esperar Pagina    home.html
     App.Conferir Sem Estouro
-    FOR    ${pagina}    IN    /filmes.html    /series.html    /tv.html    /perfil.html    /plano.html    /criar-usuario.html    /contas.html    /lista.html?trocar=1    /favoritos.html    /configuracoes.html    /senha-bloqueio.html    /minhas-informacoes.html    /versao.html    /preferencia.html?o=qualidade    /preferencia.html?o=teclado    /ator.html?nome=Ana%20Souza    /categorias.html
+    FOR    ${pagina}    IN    /filmes.html    /series.html    /tv.html    /perfil.html    /plano.html    /criar-usuario.html    /admin.html    /contas.html    /lista.html?trocar=1    /favoritos.html    /configuracoes.html    /senha-bloqueio.html    /minhas-informacoes.html    /versao.html    /preferencia.html?o=qualidade    /preferencia.html?o=teclado    /ator.html?nome=Ana%20Souza    /categorias.html
         App.Abrir Pagina    ${pagina}
         App.Esperar Elementos    .page
         App.Conferir Sem Estouro
@@ -381,6 +460,18 @@ Os números entram no campo "${rotulo}"
 
 Vejo o texto "${texto}"
     App.Ver Texto    ${texto}
+
+O usuário "${usuario}" aparece como "${situacao}"
+    App.Situacao Do Usuario E    ${usuario}    ${situacao}
+
+Sou mandado embora da página "${nome}" sem ver dados de usuários
+    App.Fui Tirado Da Pagina    ${nome}
+
+O usuário "${usuario}" não tem o botão "${botao}"
+    App.Usuario Sem Botao    ${usuario}    ${botao}
+
+O indicador "${chave}" mostra ${valor}
+    App.Indicador Vale    ${chave}    ${valor}
 
 A função do servidor recebeu o token do administrador
     App.A Api Recebeu O Token Do Administrador

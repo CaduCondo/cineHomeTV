@@ -402,6 +402,45 @@ test('teclado: maiúsculas, Espaço, Apagar e Limpar', () => {
   assert.equal(R.aplicarTecla('ação', 'limpar', false), '');
 });
 
+/* ---------- Telas ao mesmo tempo: o NOVO entra e o MAIS ANTIGO é derrubado ---------- */
+const agoraT = 1000000;
+const ap = (id, entrouEm, extra) => Object.assign({ id, entrouEm, ultimoSinal: agoraT - 1000 }, extra || {});
+
+test('telas: plano de 1 tela com um aparelho online, o novo entra e o antigo é derrubado', () => {
+  const d = R.decidirEntrada([ap('a', 100)], 'b', 1, agoraT);
+  assert.deepEqual(d, { ok: true, derrubar: ['a'] });
+});
+
+test('telas: com vaga sobrando ninguém é derrubado', () => {
+  assert.deepEqual(R.decidirEntrada([ap('a', 100)], 'b', 2, agoraT), { ok: true, derrubar: [] });
+  assert.deepEqual(R.decidirEntrada([], 'a', 1, agoraT), { ok: true, derrubar: [] });
+});
+
+test('telas: derruba sempre o que entrou primeiro (e só o necessário)', () => {
+  const d = R.decidirEntrada([ap('novo', 300), ap('velho', 100), ap('meio', 200)], 'x', 3, agoraT);
+  assert.deepEqual(d, { ok: true, derrubar: ['velho'] });
+});
+
+test('telas: o mesmo aparelho entrando de novo não conta duas vezes nem se derruba', () => {
+  assert.deepEqual(R.decidirEntrada([ap('a', 100)], 'a', 1, agoraT), { ok: true, derrubar: [] });
+  // aparelho que tinha sido derrubado e volta: entra de novo, sem derrubar ninguém sozinho
+  assert.deepEqual(R.decidirEntrada([ap('a', 100, { derrubado: true })], 'a', 1, agoraT), { ok: true, derrubar: [] });
+});
+
+test('telas: aparelho sem sinal há mais de 2 minutos ou já derrubado não ocupa vaga', () => {
+  const parado = ap('p', 100, { ultimoSinal: agoraT - R.JANELA_ONLINE_MS - 1 });
+  assert.deepEqual(R.decidirEntrada([parado, ap('d', 50, { derrubado: true })], 'b', 1, agoraT), { ok: true, derrubar: [] });
+});
+
+test('telas: administrador não tem limite e plano vencido não entra', () => {
+  assert.deepEqual(R.decidirEntrada([ap('a', 1), ap('b', 2)], 'c', Infinity, agoraT), { ok: true, derrubar: [] });
+  assert.deepEqual(R.decidirEntrada([], 'a', 0, agoraT), { ok: false, motivo: 'plano_vencido', derrubar: [] });
+});
+
+test('telas: a mensagem de aparelho derrubado é a combinada com o Cadu, palavra por palavra', () => {
+  assert.equal(R.MENSAGENS.derrubado, 'Foi detectado que um sangue suga acessou o sistema e por isso fomos obrigados a te deslogar.');
+  assert.equal(R.MENSAGENS.derrubadoAcao, 'Faça o login novamente e derrube ele !!!!!');
+});
 // Quando o teclado aparece (só na TV) agora é CLAssistir.ehTv, testado em regras-assistir.test.js (issue #119).
 
 /* ---------- Player: atalho Episódios e Recarregar (issue #63) — escritos ANTES do código ---------- */
@@ -417,6 +456,32 @@ test('recarregar: filme/episódio volta do mesmo ponto; ao vivo reabre ao vivo (
   assert.equal(R.posicaoAoRecarregar('movie', 0), 0);
   assert.equal(R.posicaoAoRecarregar('live', 300), 0);
   assert.equal(R.posicaoAoRecarregar('movie', NaN), 0);
+});
+
+/* ---------- Perfis: nome único (pedido do Cadu, 09/dez/2026) ---------- */
+const perfisEx = [{ id: 'p1', name: 'CaDu', color: 'brand' }, { id: 'p2', name: 'Ana', color: 'accent' }];
+
+test('perfil: nome vazio é recusado', () => {
+  assert.deepEqual(R.validarNomeDePerfil('', perfisEx), { ok: false, erro: 'Digite um nome para o perfil.' });
+  assert.equal(R.validarNomeDePerfil('   ', perfisEx).ok, false);
+});
+
+test('perfil: nome igual a outro existente é recusado, sem diferenciar maiúsculas, acentos nem espaços nas pontas', () => {
+  const erro = { ok: false, erro: 'Já existe um perfil com esse nome. Escolha outro.' };
+  assert.deepEqual(R.validarNomeDePerfil('Ana', perfisEx), erro);
+  assert.deepEqual(R.validarNomeDePerfil('  ana ', perfisEx), erro);
+  assert.deepEqual(R.validarNomeDePerfil('cadu', perfisEx), erro);
+  assert.deepEqual(R.validarNomeDePerfil('Ána', perfisEx), erro);
+});
+
+test('perfil: ao editar, o próprio nome pode ficar (só muda a cor) mas não pode virar o de outro', () => {
+  assert.deepEqual(R.validarNomeDePerfil('Ana', perfisEx, 'p2'), { ok: true, nome: 'Ana' });
+  assert.deepEqual(R.validarNomeDePerfil('ANA', perfisEx, 'p2'), { ok: true, nome: 'ANA' }, 'trocar maiúsculas do próprio nome vale');
+  assert.equal(R.validarNomeDePerfil('CaDu', perfisEx, 'p2').ok, false);
+});
+
+test('perfil: nome novo diferente é aceito e volta sem espaços nas pontas', () => {
+  assert.deepEqual(R.validarNomeDePerfil('  Pai ', perfisEx), { ok: true, nome: 'Pai' });
 });
 
 /* ---------- Vídeo que não toca: descobrir o motivo e oferecer outra versão (issue #94) ---------- */

@@ -1,0 +1,71 @@
+Language: pt-BR
+
+*** Settings ***
+Documentation     Funcionalidade: painel do administrador em endereço próprio (/admin/): usuários, bloquear/liberar e relatórios (issue #95).
+Resource          ../resources/passos.resource
+Suite Setup       Preparar Ambiente
+Suite Teardown    Desligar Ambiente
+Test Setup        Abrir Aparelho Novo
+Test Teardown     Fechar Aparelho
+Force Tags        admin
+
+*** Test Cases ***
+Cenário: O administrador abre o painel pelo endereço próprio e vê os usuários
+    [Tags]    sanity
+    Dado que estou no painel do administrador
+    Então o usuário "111111" aparece como "Ativo"
+    E o usuário "333333" aparece como "Vencido"
+    E o usuário "010101" aparece como "Administrador"
+    E o usuário "010101" não tem o botão "Bloquear"
+
+Cenário: Cliente não entra no painel
+    Dado que entrei como cliente
+    Quando abro a página "/admin.html"
+    Então sou mandado embora da página "admin.html" sem ver dados de usuários
+
+Cenário: Bloquear um cliente pede confirmação e ele não entra mais
+    Dado que estou no painel do administrador
+    Quando toco em "Bloquear" no usuário "111111"
+    E toco em "Confirmar bloqueio" no usuário "111111"
+    Então o usuário "111111" aparece como "Bloqueado"
+    E vejo o texto "Usuário 111111 bloqueado."
+    Quando abro a página "/contas.html"
+    E toco exatamente em "Sair da conta"
+    E entro com o usuário "111111" e a senha "222222"
+    Então vejo o texto "Usuário ou senha incorretos."
+
+Cenário: Liberar um cliente bloqueado
+    Dado que estou no painel do administrador
+    Quando toco em "Bloquear" no usuário "111111"
+    E toco em "Confirmar bloqueio" no usuário "111111"
+    E toco em "Liberar" no usuário "111111"
+    Então o usuário "111111" aparece como "Ativo"
+    E vejo o texto "Usuário 111111 liberado."
+
+Cenário: Relatórios mostram os totais dos usuários
+    Dado que estou no painel do administrador
+    Quando escolho "Relatórios"
+    Então o indicador "total" mostra 5
+    E o indicador "ativos" mostra 3
+    E o indicador "vencidos" mostra 1
+    E o indicador "bloqueados" mostra 0
+
+Cenário: Buscar e filtrar usuários
+    Dado que estou no painel do administrador
+    Quando escolho "Vencidos"
+    Então o usuário "333333" aparece como "Vencido"
+    E não vejo o texto "111111"
+
+Cenário: O administrador publica a lista e o cliente já entra com ela
+    [Tags]    sanity    lista
+    Dado que o administrador publicou a lista de teste para todos
+    E vejo o texto "300 filmes"
+    Quando abro outro aparelho sem lista
+    E entro com o usuário "111111" e a senha "222222"
+    Então estou na página "perfis.html"
+    E a lista deste aparelho tem 300 filmes
+
+Cenário: Sem lista publicada o cliente entra na demonstração
+    Dado que entrei como cliente
+    Então estou na página "perfis.html"
+    E vejo o texto "Novo perfil"
