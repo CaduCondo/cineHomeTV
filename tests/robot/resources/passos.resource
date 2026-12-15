@@ -2,6 +2,7 @@
 Documentation     Palavras-chave em português para os cenários BDD (Dado / Quando / Então / E).
 Library           ../libs/AppLib.py    WITH NAME    App
 Library           String
+Library           Collections
 
 *** Keywords ***
 Preparar Ambiente
@@ -291,7 +292,25 @@ Os títulos estão em ordem ${sentido}
     App.Conferir Ordem Alfabetica    ${sentido}
 
 O menu segue a ordem pedida
-    App.Conferir Ordem Do Menu
+    App.Conferir Ordem Do Menu    Filmes
+
+O menu de ${tipo} segue a ordem pedida
+    App.Conferir Ordem Do Menu    ${tipo}
+
+Vejo os filtros "${lista}"
+    ${r}=    App.Filtros Visiveis
+    ${esperado}=    Evaluate    [x.strip() for x in """${lista}""".split(',')]
+    Lists Should Be Equal    ${r}    ${esperado}
+
+Não vejo os filtros
+    App.Nao Ver Elemento    .filtros
+
+Escolho no filtro "${campo}" a opção "${opcao}"
+    App.Escolher Filtro    ${campo}    ${opcao}
+
+O filtro "${campo}" está desligado por falta de dados
+    ${d}=    App.Filtro Desligado    ${campo}
+    Should Be True    ${d}
 
 O menu não tem barra de rolagem própria
     ${r}=    App.Menu Tem Rolagem Propria
@@ -315,7 +334,7 @@ Percorro todas as telas e nada passa da largura
     App.Clicar No Botao    Salvar
     App.Esperar Pagina    home.html
     App.Conferir Sem Estouro
-    FOR    ${pagina}    IN    /filmes.html    /series.html    /tv.html    /perfil.html    /plano.html    /criar-usuario.html    /admin.html    /contas.html    /lista.html?trocar=1    /favoritos.html    /configuracoes.html    /minhas-informacoes.html    /versao.html
+    FOR    ${pagina}    IN    /filmes.html    /series.html    /tv.html    /perfil.html    /plano.html    /criar-usuario.html    /admin.html    /contas.html    /lista.html?trocar=1    /favoritos.html    /configuracoes.html    /minhas-informacoes.html    /versao.html    /categorias.html
         App.Abrir Pagina    ${pagina}
         App.Esperar Elementos    .page
         App.Conferir Sem Estouro
@@ -489,6 +508,26 @@ A coluna de categorias mostra só "${nome}"
     @{c}=    App.Nomes Das Categorias
     ${esperado}=    Create List    ${nome}
     Lists Should Be Equal    ${c}    ${esperado}
+
+A coluna de categorias tem "${nome}"
+    @{c}=    App.Nomes Das Categorias
+    List Should Contain Value    ${c}    ${nome}
+
+A coluna de categorias não tem "${nome}"
+    @{c}=    App.Nomes Das Categorias
+    List Should Not Contain Value    ${c}    ${nome}
+
+A coluna de canais tem "${a}" e "${b}"
+    @{c}=    App.Nomes Dos Canais
+    List Should Contain Value    ${c}    ${a}
+    List Should Contain Value    ${c}    ${b}
+
+A coluna de canais não tem "${nome}"
+    @{c}=    App.Nomes Dos Canais
+    List Should Not Contain Value    ${c}    ${nome}
+
+Marco a categoria "${nome}" como "${opcao}" em Categorias da lista
+    App.Ajustar Categoria    ${nome}    ${opcao}
 
 A coluna de canais mostra só "${nome}"
     @{c}=    App.Nomes Dos Canais
