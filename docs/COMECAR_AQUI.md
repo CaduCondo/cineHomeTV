@@ -81,4 +81,6 @@ Passo a passo em `docs/FLUXO-DE-BRANCHES.md`.
 
 ## 5. Ajuda
 
+**Tela do filme ou da série:** a seta no canto de cima à esquerda volta para a tela anterior e a casinha no canto de cima à direita leva ao Início (em todas as telas). À direita fica a prévia: toque nela para assistir ali mesmo; "Assistir" abre em tela cheia. "Add Lista" põe o título na Minha Lista; "Dar nota" abre 10 estrelas. A data, a nota e os gêneros embaixo do título são botões: levam à lista já filtrada. Tocar num ator do Elenco abre a página dele com os filmes da sua lista em que ele aparece.
+
 Algo não funcionou? Conte para o Claude o que apareceu na tela (de preferência com print). Ele abre uma issue no GitHub e trata na fila.

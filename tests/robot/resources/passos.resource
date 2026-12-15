@@ -263,7 +263,7 @@ Percorro todas as telas e nada passa da largura
     App.Clicar No Botao    Salvar
     App.Esperar Pagina    home.html
     App.Conferir Sem Estouro
-    FOR    ${pagina}    IN    /filmes.html    /series.html    /tv.html    /perfil.html    /plano.html    /criar-usuario.html    /contas.html    /lista.html?trocar=1    /favoritos.html    /configuracoes.html    /senha-bloqueio.html    /minhas-informacoes.html    /versao.html    /preferencia.html?o=qualidade    /preferencia.html?o=teclado    /categorias.html
+    FOR    ${pagina}    IN    /filmes.html    /series.html    /tv.html    /perfil.html    /plano.html    /criar-usuario.html    /contas.html    /lista.html?trocar=1    /favoritos.html    /configuracoes.html    /senha-bloqueio.html    /minhas-informacoes.html    /versao.html    /preferencia.html?o=qualidade    /preferencia.html?o=teclado    /categorias.html    /ator.html?nome=Ana%20Souza
         App.Abrir Pagina    ${pagina}
         App.Esperar Elementos    .page
         App.Conferir Sem Estouro
@@ -876,6 +876,8 @@ Toco na seta Voltar
     App.Tocar Seta Voltar
 
 Aperto a tecla Voltar do controle
+    # espera a tela terminar de abrir: apertada no meio do carregamento a tecla ainda não tem quem a atenda
+    App.Esperar Tela Pronta
     App.Pressionar    Escape
 
 Continuo na página "${nome}"
@@ -901,3 +903,92 @@ Vejo a seta Voltar no topo esquerdo
 
 A seta Voltar não está mais com o foco
     App.Seta Voltar Sem O Foco
+
+# ---------- Tela do filme/série refeita e página do ator (24_tela_do_filme.robot, pedido de 14/dez/2026) ----------
+Vejo o botão Início no topo direito
+    App.Ver Inicio No Topo Direito
+
+Não vejo o botão Início
+    App.Nao Ver Inicio
+
+Percorro as telas conferindo a seta Voltar e o Início: ${lista}
+    @{paginas}=    Split String    ${lista}    ,${SPACE}
+    App.Percorrer Telas Conferindo Topo    @{paginas}
+
+Toco no botão Início
+    App.Tocar Inicio
+
+Abro o filme "${nome}"
+    App.Abrir Filme Pelo Nome    ${nome}
+
+A prévia fica à direita das informações, pronta para tocar
+    App.Previa Fica A Direita
+
+Toco na prévia
+    App.Tocar Na Previa
+
+A prévia está tocando na própria tela do filme
+    App.Previa Esta Tocando
+
+A prévia está pausada
+    App.Previa Esta Pausada
+
+Os botões embaixo do título são "${lista}"
+    ${chips}=    App.Chips Do Titulo
+    ${texto}=    Evaluate    ", ".join($chips)
+    Should Be Equal    ${texto}    ${lista}
+
+Toco no botão "${texto}" embaixo do título
+    App.Tocar No Chip    ${texto}
+
+O filtro "${rotulo}" está em "${valor}"
+    # a opção mostra a contagem junto: "1996 (3)"
+    ${atual}=    App.Combo Do Filtro    ${rotulo}
+    Should Start With    ${atual}    ${valor}${SPACE}(
+
+A categoria escolhida no menu é "${texto}"
+    ${atual}=    App.Categoria Ativa
+    Should Start With    ${atual}    ${texto}
+
+Dou nota ${n} estrelas
+    App.Dar Nota    ${n}
+
+Vejo ${n} estrelas acesas de ${total}
+    ${acesas}=    App.Estrelas Acesas
+    Should Be Equal As Integers    ${acesas}    ${n}
+    ${todas}=    App.Total De Estrelas
+    Should Be Equal As Integers    ${todas}    ${total}
+
+Salvo a nota
+    App.Salvar Nota
+
+No elenco, "${ator}" aparece acima da foto e o papel abaixo
+    App.Elenco Nome Acima E Papel Abaixo    ${ator}
+
+A foto de "${ator}" aparece no elenco
+    App.Foto Do Ator Aparece    ${ator}
+
+O Wikidata conhece a atriz "${ator}"
+    App.Simular Wikidata    ${ator}
+
+Toco no ator "${ator}"
+    App.Tocar No Ator    ${ator}
+
+O bloco "${titulo}" traz "${nome}"
+    ${titulos}=    App.Titulos Do Bloco    ${titulo}
+    Should Contain    ${titulos}    ${nome}
+
+Passo o carrossel "${seletor}" com dois dedos no touchpad
+    ${r}=    App.Carrossel Por Touchpad    ${seletor}
+    Should Be True    ${r}[1] > ${r}[0]    O carrossel não mudou de página com o touchpad
+
+Os botões embaixo do título trazem "${lista}"
+    ${chips}=    App.Chips Do Titulo
+    @{esperado}=    Split String    ${lista}    ,${SPACE}
+    FOR    ${item}    IN    @{esperado}
+        Should Contain    ${chips}    ${item}
+    END
+
+O filtro "${rotulo}" mostra "${trecho}"
+    ${atual}=    App.Combo Do Filtro    ${rotulo}
+    Should Contain    ${atual}    ${trecho}
