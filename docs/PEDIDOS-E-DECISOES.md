@@ -129,6 +129,16 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - **Evidência certa e relatório curto** (lição trazida de outro projeto do Cadu): a evidência é a foto do passo de validação, que prova o título do cenário (item conferido em destaque e a prova escrita na foto). O relatório completo vira lista de títulos → BDD → evidência no passo de conferência. O Cadu aprovou fazer isso antes de liberar a main.
 - **Fluxo:** o Claude altera, o Cadu testa no localhost, se estiver certo sobe para a **develop** (testa de novo no DEV) e só então vai para a **main** (produção na Vercel). Detalhe em `docs/FLUXO-DE-BRANCHES.md`.
 
+## 09/dez/2026 — TV ao vivo em colunas, programação e canais repetidos (issues #98 a #102)
+- **Colunas** Categorias | Canais | (Prévia + Programação), cada uma com a **sua busca** no topo (categoria só procura categoria; canal só dentro da categoria escolhida). Linha do canal com símbolo, nome e o programa de agora.
+- **Segurar** o canal põe/tira o coração (Favoritos).
+- **Programação** (não "EPG"): passado = assistir gravado; futuro = lembrete com aviso **Assistir / Fechar** na hora.
+- **Voltar dentro do canal** abre a lista por cima do vídeo, no canal e na categoria em que estava.
+- **Sem os 3 pontinhos:** ícones no topo (Voltar, Início, Ordenar, Configurações, Sair) junto com o relógio; no canal, barra embaixo (Programação, Favorito, Filmes, Séries, Buscar, Legendas, Áudio).
+- **Canais repetidos** SD/HD/FHD/4K viram um só; começa na melhor que a internet aguenta e desce sozinho; troca de qualidade dentro do canal.
+- **Decisão do Claude (pode mudar):** como ↓ passou a abrir a barra de ícones, a troca de canal no player foi para **← →** e Canal +/−.
+- Frase sobre a qualidade da TV ao vivo e dos vídeos chegou cortada ("não dá…"): perguntamos o sintoma; enquanto isso, melhoramos proxy, recuperação de erro e qualidade automática (#102).
+
 ## 12/dez/2026 — tela da série (issue #106)
 - **Pedido do Cadu:** cada temporada vira uma aba "Temporada 1", "Temporada 2"…; se não couberem, as abas descem para a linha de baixo. No celular: "Temporadas:" e abas só com o número | 1 | 2 | 3 |. Cada episódio com o código **TXXEXX**, nome, breve descrição e a nota no topo direito da imagem. Elenco acima das temporadas, com a foto do ator e o nome do papel abaixo da foto.
 - **Decisões do Claude (podem mudar):** os episódios saíram do carrossel e viraram uma grade com todos os da temporada (4 por linha na TV, 1 por linha no celular), porque com abas e código a lista inteira fica mais fácil de achar; a contagem "N ep" saiu das abas.
