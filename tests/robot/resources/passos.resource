@@ -217,6 +217,9 @@ Os títulos estão em ordem ${sentido}
 O menu segue a ordem pedida
     App.Conferir Ordem Do Menu    Filmes
 
+O menu mostra os gêneros do Cadu dentro de Gênero
+    App.Conferir Generos Do Menu
+
 O menu de ${tipo} segue a ordem pedida
     App.Conferir Ordem Do Menu    ${tipo}
 
@@ -257,7 +260,7 @@ Percorro todas as telas e nada passa da largura
     App.Clicar No Botao    Salvar
     App.Esperar Pagina    home.html
     App.Conferir Sem Estouro
-    FOR    ${pagina}    IN    /filmes.html    /series.html    /tv.html    /perfil.html    /plano.html    /criar-usuario.html    /contas.html    /lista.html?trocar=1    /favoritos.html    /configuracoes.html    /minhas-informacoes.html    /versao.html    /categorias.html
+    FOR    ${pagina}    IN    /filmes.html    /series.html    /tv.html    /perfil.html    /plano.html    /criar-usuario.html    /contas.html    /lista.html?trocar=1    /favoritos.html    /configuracoes.html    /senha-bloqueio.html    /minhas-informacoes.html    /versao.html    /categorias.html
         App.Abrir Pagina    ${pagina}
         App.Esperar Elementos    .page
         App.Conferir Sem Estouro
@@ -400,8 +403,21 @@ Busco o canal "${texto}"
     App.Buscar Na Coluna    canais    ${texto}
 
 Abro o primeiro canal
-    App.Esperar Elementos    .tvc__canal
-    App.Clicar No Elemento    .tvc__canal    0
+    App.Abrir Primeiro Canal
+
+Clico uma vez no canal "${nome}"
+    App.Clicar Uma Vez No Canal    ${nome}
+
+Seguro a capa "${titulo}"
+    App.Segurar Poster    ${titulo}
+
+A capa "${titulo}" mostra o coração
+    ${t}=    App.Poster Tem Coracao    ${titulo}
+    Should Be True    ${t}
+
+A capa "${titulo}" não mostra o coração
+    ${t}=    App.Poster Tem Coracao    ${titulo}
+    Should Not Be True    ${t}
 
 Abro o canal "${nome}"
     App.Abrir Canal    ${nome}
@@ -414,6 +430,41 @@ Busco "${texto}" na coluna de canais
 
 Escolho a categoria de canais "${nome}"
     App.Escolher Categoria Tv    ${nome}
+
+# ---------- Senha de Bloqueio (issue #118) ----------
+Aparece a tela pedindo a senha de bloqueio
+    App.Tela De Senha Aparece
+
+A tela de senha de bloqueio não aparece
+    App.Tela De Senha Nao Aparece
+
+Digito a senha de bloqueio "${senha}"
+    App.Digitar Senha De Bloqueio    ${senha}
+
+Vejo a mensagem da senha "${texto}"
+    ${m}=    App.Mensagem Da Senha
+    Should Contain    ${m}    ${texto}
+
+Entrei em Senha de Bloqueio com a senha "${senha}"
+    App.Abrir Pagina    /senha-bloqueio.html
+    App.Digitar Senha De Bloqueio    ${senha}
+    App.Esperar Elementos    .bloq__card
+
+Troco a senha de bloqueio para "${nova}"
+    App.Clicar No Botao    Trocar senha
+    App.Digitar Senha De Bloqueio    ${nova}
+    App.Digitar Senha De Bloqueio    ${nova}
+
+Toco na categoria "${nome}" de "${tipo}" em Senha de Bloqueio
+    App.Alternar Bloqueio    ${tipo}    ${nome}
+
+A categoria "${nome}" de "${tipo}" está bloqueada em Senha de Bloqueio
+    ${b}=    App.Categoria Bloqueada Em Configuracoes    ${tipo}    ${nome}
+    Should Be True    ${b}
+
+A categoria "${nome}" de "${tipo}" está liberada em Senha de Bloqueio
+    ${b}=    App.Categoria Bloqueada Em Configuracoes    ${tipo}    ${nome}
+    Should Not Be True    ${b}
 
 A coluna de categorias mostra só "${nome}"
     @{c}=    App.Nomes Das Categorias

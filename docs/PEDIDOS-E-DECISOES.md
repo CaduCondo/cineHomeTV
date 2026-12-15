@@ -149,6 +149,14 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - **Feito:** esconder o que não é conteúdo (Área do cliente etc.), juntar repetidas e as de mesmo começo (GLOBOS › CAPITAIS, SUDESTE), adulto em **Canais Adulto** com subcategorias pelo nome original sem "XXX", fora de Todos/Home/busca. Tela **Categorias da lista** (admin) para ajustar cada uma. A lista do provedor não é alterada.
 - **Leitura do Claude (pode mudar):** em Filmes e Séries a categoria se chama **Adulto** ("Canais Adulto" só na TV ao Vivo). O ajuste do admin vale para o aparelho (vai para todos quando existir a lista única do administrador, issue #62). A listagem de canais da imagem 1 e o menu do OK/↓ da imagem 2 estão em outra tarefa.
 
+## 14/dez/2026 — Senha de Bloqueio e menus em árvore (issue #118)
+- **Pedido:** Adultos (Filmes e TV ao Vivo) pede senha de 4 números, padrão 0000; Configurações › Senha de Bloqueio para trocar a senha e escolher as categorias bloqueadas de TV e de Filmes; Adultos de Filmes com Adultos XXX, Adultos LGBTQ+, Club Do Desejo - Adultos, Paródias Eróticas-Adultos XXX, Tufos -Adultos XXX, Onlyfans/Privacy Adultos XXX; menus de TV ao Vivo, Filmes e Séries na árvore que ele mandou.
+- **Leitura do Claude (pode mudar):** Séries também ganhou "Minha Lista de Séries" e a escolha de categorias bloqueadas; a senha libera por 30 min; Conteúdos em Alta, Eventos do Dia e Indicações da Semana ficam no menu com aviso até existir fonte (a lista do provedor não traz); gêneros fixos aparecem mesmo com 0.
+- **Outras frentes do mesmo pedido** (busca no topo com teclado flutuante, qualidade automática, canal atual selecionado, barrinha de progresso) estão em outras tarefas.
+
+## 15/dez/2026 (3ª rodada, issue #118)
+- Cadu: canais em lista (não em box) com programa de agora e barrinha; agrupar adultos atrás da senha; ⚽ vai para "Esportes" no topo; tirar "Canais - " repetido; canal Adulto não entra em "vistos recentemente". A tela dele ainda era a versão antiga (main), por isso via box: precisa `git checkout claude/project-thread-eva24x`.
+
 ## 12/dez/2026 — tela da série (issue #106)
 - **Pedido do Cadu:** cada temporada vira uma aba "Temporada 1", "Temporada 2"…; se não couberem, as abas descem para a linha de baixo. No celular: "Temporadas:" e abas só com o número | 1 | 2 | 3 |. Cada episódio com o código **TXXEXX**, nome, breve descrição e a nota no topo direito da imagem. Elenco acima das temporadas, com a foto do ator e o nome do papel abaixo da foto.
 - **Decisões do Claude (podem mudar):** os episódios saíram do carrossel e viraram uma grade com todos os da temporada (4 por linha na TV, 1 por linha no celular), porque com abas e código a lista inteira fica mais fácil de achar; a contagem "N ep" saiu das abas.

@@ -59,6 +59,19 @@ for _sid, _nome, _cat in [(9030, "Renove Sua Assinatura", "50"), (9031, "Regiona
 vcats.append({"category_id": "60", "category_name": "XXX | Filmes Adultos"})
 VOD.append({"stream_id": 1999, "name": "Filme Adulto Teste (2020)", "stream_icon": "", "rating": "5", "rating_5based": 2, "added": "1800000000", "category_id": "60", "container_extension": "mp4"})
 
+# Senha de Bloqueio e árvore da TV ao Vivo (issue #118): subcategoria adulta de filme com o nome do
+# provedor ("Filmes I Adultos LGBTQ+") e categorias com o símbolo na frente (⏰ 24 Horas, ▶ Outros Países, ✨ especial).
+vcats.append({"category_id": "61", "category_name": "Filmes I Adultos LGBTQ+"})
+VOD.append({"stream_id": 1998, "name": "Filme LGBTQ Teste (2021)", "stream_icon": "", "rating": "6", "rating_5based": 3, "added": "1800000001", "category_id": "61", "container_extension": "mp4"})
+lcats += [{"category_id": "55", "category_name": "⏰ Desenhos"}, {"category_id": "56", "category_name": "▶ Portugal"}, {"category_id": "57", "category_name": "✨ BBB"}]
+for _sid, _nome, _cat in [(9035, "Desenho Sem Parar", "55"), (9036, "Canal Portugal", "56"), (9037, "BBB Câmera 1", "57")]:
+    LIVE.append({"stream_id": _sid, "name": _nome, "stream_icon": "", "category_id": _cat, "added": "1700000000"})
+
+# Nomes reais da lista do Cadu (15/dez/2026): "⚽ Canais - X" (Esportes) e "⛔ Canais - X" (adulto)
+lcats += [{"category_id": "58", "category_name": "⚽ Canais - ESPN"}, {"category_id": "59", "category_name": "⛔ Canais - Noite C"}]
+for _sid, _nome, _cat in [(9038, "ESPN Brasil", "58"), (9039, "Noite C Um", "59")]:
+    LIVE.append({"stream_id": _sid, "name": _nome, "stream_icon": "", "category_id": _cat, "added": "1700000000"})
+
 PROG_MIN = 30  # programação falsa: um programa a cada 30 min, de 3 h atrás até 3 h na frente
 
 

@@ -23,6 +23,7 @@ Cenário: A home da demonstração mostra continuar assistindo e jogos de exempl
 Cenário: Filmes da demonstração têm várias categorias com vários títulos
     Dado que entrei pela demonstração com o perfil "CaDu"
     Quando abro a seção "Filmes"
+    E escolho a categoria "Gênero"
     E escolho a categoria "Ação"
     Então vejo pelo menos 5 pôsteres
 

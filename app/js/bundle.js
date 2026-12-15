@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"CinemaLivre","components":[{"name":"Icon"},{"name":"RatingBadge"},{"name":"PosterCard"},{"name":"CategoryMenu"},{"name":"MetaChips"},{"name":"CastAvatar"},{"name":"SeasonTabs"},{"name":"EpisodeCard"},{"name":"ActionButton"},{"name":"Field"},{"name":"ProfileItem"},{"name":"HubTile"},{"name":"DigitField"},{"name":"NumericKeypad"},{"name":"Carousel"},{"name":"Select"},{"name":"TextKeyboard"}]} */
+/* @ds-bundle: {"format":4,"namespace":"CinemaLivre","components":[{"name":"Icon"},{"name":"RatingBadge"},{"name":"PosterCard"},{"name":"CategoryMenu"},{"name":"MetaChips"},{"name":"CastAvatar"},{"name":"SeasonTabs"},{"name":"EpisodeCard"},{"name":"ActionButton"},{"name":"Field"},{"name":"ProfileItem"},{"name":"HubTile"},{"name":"DigitField"},{"name":"NumericKeypad"},{"name":"Carousel"},{"name":"Select"},{"name":"TextKeyboard"},{"name":"PinPrompt"}]} */
 (function () {
   var h = React.createElement;
 
@@ -47,7 +47,8 @@
     sort: 'M7 4v16 M4 17l3 3 3-3 M17 20V4 M14 7l3-3 3 3',
     guide: 'M4 5h16v14H4z M4 9h16 M9 9v10',
     cc: 'M3 6h18v12H3z M11 10.5a2 2 0 1 0 0 3 M17 10.5a2 2 0 1 0 0 3',
-    quality: 'M4 6h16v12H4z M8 9v6 M8 12h3 M11 9v6 M14 9h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2z'
+    quality: 'M4 6h16v12H4z M8 9v6 M8 12h3 M11 9v6 M14 9h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2z',
+    lock: 'M6 11h12v10H6z M8 11V8a4 4 0 0 1 8 0v3 M12 15v2'
   };
 
   /* Icon: 24px grid, 2px stroke, currentColor. */
@@ -103,28 +104,81 @@
     );
   }
 
+  /**
+   * useSegurar (TV ao Vivo #98; capas #118). Junta "tocar" e "segurar" no mesmo botão: OK/clique rápido = aoTocar; segurar 700 ms = aoSegurar.
+   * Controle remoto: segurar OK repete o keydown (e.repeat) — só o primeiro conta; soltar decide.
+   */
+  function useSegurar(aoTocar, aoSegurar, tempoMs) {
+    var timer = React.useRef(0), segurou = React.useRef(false), apertado = React.useRef(false), soltouTecla = React.useRef(0);
+    var acoes = React.useRef({}); acoes.current = { tocar: aoTocar, segurar: aoSegurar };
+    function comecar() {
+      segurou.current = false; apertado.current = true;
+      clearTimeout(timer.current);
+      timer.current = setTimeout(function () { if (!apertado.current) return; segurou.current = true; acoes.current.segurar(); }, tempoMs || 700);
+    }
+    function soltar() { apertado.current = false; clearTimeout(timer.current); }
+    React.useEffect(function () { return function () { clearTimeout(timer.current); }; }, []);
+    return {
+      onPointerDown: function (e) { if (e.button === 0 || e.pointerType !== 'mouse') comecar(); },
+      onPointerUp: soltar, onPointerLeave: soltar, onPointerCancel: soltar,
+      onContextMenu: function (e) { e.preventDefault(); }, // celular: segurar não abre o menu do navegador
+      onClick: function (e) {
+        // clique "de teclado" (detail 0 logo depois de uma tecla): quem decide é o keyup abaixo.
+        // Clique de leitor de tela/programa (detail 0 sem tecla) conta como tocar.
+        if (e.detail === 0 && (apertado.current || Date.now() - soltouTecla.current < 300)) return;
+        if (segurou.current) { segurou.current = false; return; }
+        acoes.current.tocar();
+      },
+      onKeyDown: function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault(); // sem o clique automático do botão: o soltar decide entre tocar e segurar
+        if (!e.repeat) comecar();
+      },
+      onKeyUp: function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        var foiSegurar = segurou.current;
+        soltar(); segurou.current = false; soltouTecla.current = Date.now();
+        if (!foiSegurar) acoes.current.tocar();
+      }
+    };
+  }
+
+  /**
+   * Capa de filme/série. onHold (opcional, #118): segurar a capa (dedo, mouse ou OK do controle) chama onHold
+   * (ex.: pôr/tirar da Minha lista); fav = coração no canto oposto ao da nota.
+   */
   function PosterCard(props) {
+    var seg = useSegurar(function () { if (props.onClick) props.onClick(); }, function () { if (props.onHold) props.onHold(); });
+    var eventos = props.onHold ? seg : { onClick: props.onClick };
+    var ladoNota = props.kind ? 'right' : 'left';
     return h(
       'div',
-      {
+      Object.assign({
         className: cx('cl-poster', props.focused && 'is-focused'),
         tabIndex: 0,
         role: 'button',
-        onClick: props.onClick
-      },
+        'aria-label': props.title + (props.fav ? ', na sua lista' : '')
+      }, eventos),
       h(
         'div',
         { className: 'cl-poster__art', style: props.ratio ? { aspectRatio: props.ratio } : undefined },
         h(Art, { src: props.src, label: props.title, mark: props.title, alt: 'Pôster de ' + props.title, fit: props.fit }),
         props.kind && h('span', { className: 'cl-flag' }, props.kind),
         props.rating != null && h(RatingBadge, { value: props.rating, side: props.kind ? 'right' : undefined }),
-        props.tag && h('span', { className: 'cl-tag' }, props.tag)
+        props.tag && h('span', { className: 'cl-tag' }, props.tag),
+        props.fav && h('span', { className: cx('cl-poster__fav', ladoNota === 'left' ? 'cl-poster__fav--right' : 'cl-poster__fav--left'), title: 'Na sua lista' }, h(Icon, { name: 'heart', size: 18, fill: true }))
       ),
       h('div', { className: 'cl-poster__title', title: props.title }, props.title),
       (props.meta != null || props.year != null) && h('div', { className: 'cl-poster__year' }, props.meta != null ? props.meta : props.year)
     );
   }
 
+  /**
+   * Menu de categorias. Cada item: { id, label, n?, count?, nivel?, temFilhas?, aberto?, bloqueada? }.
+   * nivel 1/2 = subcategoria (recuada); temFilhas = mãe (mostra ▸/▾); bloqueada = cadeado (Senha de Bloqueio, #118).
+   * Quem usa decide quais itens mostrar (ex.: CLListagem.visiveisNoMenu abre só a árvore onde a pessoa está).
+   */
   function CategoryMenu(props) {
     var items = props.items || [];
     return h(
@@ -137,12 +191,15 @@
           {
             key: it.id,
             type: 'button',
-            className: cx('cl-cat', active && 'is-active', it.id === props.focusedId && 'is-focused'),
+            'data-id': it.id,
+            className: cx('cl-cat', active && 'is-active', it.id === props.focusedId && 'is-focused', it.nivel ? 'cl-cat--n' + it.nivel : '', it.temFilhas && 'cl-cat--mae', it.temFilhas && it.aberto && 'is-aberta'),
             'aria-current': active ? 'true' : undefined,
+            'aria-expanded': it.temFilhas ? String(!!it.aberto) : undefined,
             onClick: function () {
               if (props.onSelect) props.onSelect(it.id);
             }
           },
+          it.bloqueada ? h(Icon, { name: 'lock', size: 16, className: 'cl-cat__lock' }) : null,
           it.label + (it.n != null ? ' (' + Number(it.n).toLocaleString('pt-BR') + ')' : ''),
           it.count ? h('span', { className: 'cl-cat__count' }, it.count) : null
         );
@@ -345,6 +402,51 @@
   }
 
   /**
+   * PinPrompt: pede uma senha de 4 números (Senha de Bloqueio, issue #118).
+   * Bolinhas no lugar dos números, teclado numérico na tela (controle remoto e toque) e também
+   * as teclas 0–9, Apagar e Enter do teclado de verdade. Ao completar os 4 números e confirmar,
+   * chama aoConfirmar(senha); quem usa responde com a mensagem de erro (ou '' se deu certo).
+   * props: { titulo, texto, erro, aoConfirmar(pin), aoCancelar?, rotuloCancelar?, bloqueadoAte? (ms do relógio) }
+   */
+  function PinPrompt(props) {
+    var st = React.useState(''), pin = st[0], setPin = st[1];
+    var raiz = React.useRef(null);
+    var agora = Date.now(), esperando = !!(props.bloqueadoAte && props.bloqueadoAte > agora); // !! : o número 0 apareceria na tela
+    var tk = React.useState(0), setTick = tk[1];
+    React.useEffect(function () { // foco no 1º número: o controle remoto já sai digitando
+      var k = raiz.current && raiz.current.querySelector('.cl-key');
+      if (k) k.focus();
+    }, []);
+    React.useEffect(function () { // relógio da espera depois de muitos erros
+      if (!esperando) return;
+      var i = setInterval(function () { setTick(Date.now()); }, 1000);
+      return function () { clearInterval(i); };
+    }, [esperando]);
+    React.useEffect(function () { if (props.erro) setPin(''); }, [props.erro, props.tentativa]);
+    function digito(d) { if (!esperando) setPin(function (p) { return p.length < 4 ? p + d : p; }); }
+    function apagar() { setPin(function (p) { return p.slice(0, -1); }); }
+    function confirmar() { if (!esperando && pin.length === 4) props.aoConfirmar(pin); }
+    function tecla(e) {
+      if (/^[0-9]$/.test(e.key)) { e.preventDefault(); digito(e.key); }
+      else if (e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); apagar(); }
+      else if (e.key === 'Enter' && e.target.classList && !e.target.classList.contains('cl-key')) { e.preventDefault(); confirmar(); }
+    }
+    var falta = esperando ? Math.ceil((props.bloqueadoAte - Date.now()) / 1000) : 0;
+    return h(
+      'div',
+      { className: 'cl-pin', role: 'dialog', 'aria-label': props.titulo, ref: raiz, onKeyDown: tecla },
+      h(Icon, { name: 'lock', size: 40, className: 'cl-pin__icone' }),
+      h('h2', { className: 'cl-pin__titulo' }, props.titulo),
+      props.texto && h('p', { className: 'cl-pin__texto' }, props.texto),
+      h(DigitField, { label: 'Senha (4 números)', value: pin, masked: true, active: true, error: !!props.erro, placeholder: '····' }),
+      props.erro && h('p', { className: 'cl-pin__erro', role: 'alert' }, props.erro),
+      esperando && h('p', { className: 'cl-pin__erro', role: 'alert' }, 'Muitas tentativas. Tente de novo em ' + falta + ' s.'),
+      h(NumericKeypad, { onDigit: digito, onBackspace: apagar, onEnter: confirmar, enterLabel: 'OK' }),
+      props.aoCancelar && h('button', { type: 'button', className: 'cl-pin__cancelar', onClick: props.aoCancelar }, props.rotuloCancelar || 'Cancelar')
+    );
+  }
+
+  /**
    * Carrossel: no lugar de qualquer barra de rolagem lateral.
    * Mostra `perPage` itens por vez; setas ‹ › e bolinhas; quando o foco (setas do controle)
    * chega a um item fora da vista, o carrossel avança sozinho.
@@ -450,6 +552,8 @@
   }
 
   window.CinemaLivre = {
+    useSegurar: useSegurar,
+    PinPrompt: PinPrompt,
     TextKeyboard: TextKeyboard,
     Select: Select,
     useRegime: useRegime,

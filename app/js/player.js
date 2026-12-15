@@ -334,6 +334,8 @@
     _salvar() {
       if (!this.key) return;
       var base = { key: this.key, t: this.tipo, id: this.q.get('id'), title: this.titulo, p: this.q.get('p'), u: this.url };
+      // Canal Adulto não entra em "Assistidos recentemente" (pedido do Cadu, 15/dez/2026)
+      if (this.tipo === 'live' && this.canal && this.canal.adulto) return;
       if (this.tipo === 'live') return CL.saveProgress(Object.assign(base, { id: this.canal ? this.canal.id : base.id, pos: 0, dur: 0 }));
       if (!(this.v.duration > 0)) return;
       CL.saveProgress(Object.assign(base, { pos: this.v.currentTime, dur: this.v.duration, ep: this.q.get('eid') ? { s: this.q.get('s'), n: this.q.get('n'), eid: this.q.get('eid') } : undefined }));
