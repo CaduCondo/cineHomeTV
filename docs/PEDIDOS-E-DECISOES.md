@@ -134,3 +134,13 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - Feito: importação com servidores alternativos, falha parcial vira aviso, formato do ao vivo conforme o provedor, e a ferramenta `tools/amostra_xtream.py` (amostra do catálogo **sem** usuário/senha, na pasta `amostras/` que não vai para o GitHub).
 - Explicação de usuários do provedor × usuários do CineHomeTV em `docs/USUARIOS-E-PROVEDOR.md` (decisão pendente do Cadu sobre o modelo).
 - 08/dez/2026, resposta do Cadu: ele **não quer** que o usuário cadastre a própria lista; quer ser o intermediário e liberar o acesso de cada pessoa com uma lista que ele providencia. O Claude não vai construir essa parte enquanto a origem for um provedor sem licença dos canais e catálogos (detalhe em `docs/USUARIOS-E-PROVEDOR.md`). Issue #89 em espera.
+
+## 09/dez/2026 — TV ao vivo em colunas, programação e canais repetidos (issues #98 a #102)
+- **Colunas** Categorias | Canais | (Prévia + Programação), cada uma com a **sua busca** no topo (categoria só procura categoria; canal só dentro da categoria escolhida). Linha do canal com símbolo, nome e o programa de agora.
+- **Segurar** o canal põe/tira o coração (Favoritos).
+- **Programação** (não "EPG"): passado = assistir gravado; futuro = lembrete com aviso **Assistir / Fechar** na hora.
+- **Voltar dentro do canal** abre a lista por cima do vídeo, no canal e na categoria em que estava.
+- **Sem os 3 pontinhos:** ícones no topo (Voltar, Início, Ordenar, Configurações, Sair) junto com o relógio; no canal, barra embaixo (Programação, Favorito, Filmes, Séries, Buscar, Legendas, Áudio).
+- **Canais repetidos** SD/HD/FHD/4K viram um só; começa na melhor que a internet aguenta e desce sozinho; troca de qualidade dentro do canal.
+- **Decisão do Claude (pode mudar):** como ↓ passou a abrir a barra de ícones, a troca de canal no player foi para **← →** e Canal +/−.
+- Frase sobre a qualidade da TV ao vivo e dos vídeos chegou cortada ("não dá…"): perguntamos o sintoma; enquanto isso, melhoramos proxy, recuperação de erro e qualidade automática (#102).

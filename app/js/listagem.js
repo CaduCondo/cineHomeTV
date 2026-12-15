@@ -40,11 +40,12 @@
     };
   }
 
-  /** Ordena SEM alterar a lista original. criterio: az | za | lancamento | nota | recentes | historico */
+  /** Ordena SEM alterar a lista original. criterio: az | za | lancamento | nota | recentes | historico | lista */
   function ordenar(itens, criterio) {
     var copia = itens.slice();
     switch (criterio) {
       case 'historico': return copia; // já vem do mais recente para o mais antigo (histórico do perfil)
+      case 'lista': return copia;     // ordem em que o provedor mandou (TV ao Vivo: a numeração dos canais)
       case 'za': return copia.sort(function (a, b) { return porNome(b, a); });
       case 'lancamento': return copia.sort(porNumero('y', true));
       case 'nota': return copia.sort(porNumero('r', true));
@@ -81,10 +82,10 @@
    * Continuar assistindo / Canais vistos recentemente seguem o histórico (mais recente primeiro),
    * Adicionados recentemente segue a data, o resto fica de A até Z.
    */
-  function ordemPadrao(idMenu) {
+  function ordemPadrao(idMenu, aoVivo) {
     if (idMenu === 'cont') return 'historico';
     if (idMenu === 'new') return 'recentes';
-    return 'az';
+    return aoVivo ? 'lista' : 'az'; // canais: na ordem (numeração) do provedor
   }
 
   /**
@@ -106,7 +107,8 @@
       var ano = Number(id.slice(4));
       return recentes(itens.filter(function (x) { return x.y === ano; })).slice(0, LIMITE_LISTA);
     }
-    if (id.indexOf('c:') === 0) { var c = id.slice(2); return itens.filter(function (x) { return x.c === c; }); }
+    // Canal agrupado (issue #101) pode estar em várias categorias: `cs` tem todas
+    if (id.indexOf('c:') === 0) { var c = id.slice(2); return itens.filter(function (x) { return x.cs ? x.cs.indexOf(c) >= 0 : x.c === c; }); }
     return itens;
   }
 
