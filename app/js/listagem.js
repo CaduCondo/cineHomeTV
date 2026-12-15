@@ -268,8 +268,10 @@
     [['esportes', 'Esportes'], ['all', 'Todos'], ['24h', '24 Horas'], ['streaming', 'Plataforma de streaming'], ['paises', 'Outros Países']].forEach(function (g) {
       var filhas = grupos[g[0]].sort(porSimboloENome);
       if (g[0] !== 'all' && !filhas.length) return;            // grupo sem categoria não aparece (Todos sempre)
-      menu.push({ id: g[0], rotulo: g[1], n: conta(g[0]), nivel: 0, temFilhas: filhas.length > 0, grupo: true });
-      filhas.forEach(function (c) { addCat(c, 1, g[0]); });
+      // categoria com o mesmo nome do grupo (o "Esportes" do provedor) É o grupo: os canais contam nele, sem botão repetido
+      var visiveis = filhas.filter(function (c) { return normalizarTexto(limparNomeCategoria(c.name)) !== normalizarTexto(g[1]); });
+      menu.push({ id: g[0], rotulo: g[1], n: conta(g[0]), nivel: 0, temFilhas: visiveis.length > 0, grupo: true });
+      visiveis.forEach(function (c) { addCat(c, 1, g[0]); });
     });
     grupos.topo.sort(porSimboloENome).forEach(function (c) { addCat(c, 0); });
     adultos.forEach(function (c) { addCat(c, 0, null, true); });

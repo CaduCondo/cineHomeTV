@@ -100,4 +100,4 @@ Cenário: Canal Adulto assistido não entra em Assistidos recentemente
     E aperto Voltar no controle
     E escolho a categoria de canais "Assistidos recentemente"
     Então vejo o texto "Você ainda não assistiu nenhum canal."
-    E a coluna de canais não lista "Noite A Um"
+    E a coluna de canais não tem "Noite A Um"
