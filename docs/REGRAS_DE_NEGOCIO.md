@@ -298,3 +298,9 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - **"Você também pode gostar:"** sempre aberto no fim da tela: títulos do **mesmo tipo** (filme só com filme, série só com série) e **mesmo gênero**, os que dividem mais gêneros primeiro, depois os com capa e nota maior; sem o próprio título e sem adulto. Título sem gênero conhecido: os da mesma categoria. Até 20.
 - **Carrossel:** além das setas e do arrastar no toque, passa de página com **dois dedos para o lado no touchpad** (ou Shift + roda do mouse). Um gesto = uma página.
 - Regras em `app/js/regras-detalhe.js`, `app/js/regras-catalogo.js` (`vocePodeGostar`, `pedidoDoEndereco`) e `app/js/rules.js` (`mostraInicio`); busca do Wikidata em `app/js/ator.js`. Testes: `tests/unit/regras-detalhe.test.js`, `tests/unit/inicio.test.js`, `tests/robot/features/24_tela_do_filme.robot`.
+
+## TV ao Vivo: ordem do menu, prefixos e barrinha (issues #124, #125, #127)
+- Prefixos repetidos do provedor ("⏰ 24 Horas - X", "▶ Canais - X", "⚽ Canais - X") nunca aparecem no nome, mesmo com uma categoria só; cada canal vai para o grupo pelo símbolo (⚽ Esportes, ⏰ 24 Horas, ▶ Outros Países, ⚡ Todos).
+- Plataformas de streaming seguem a ordem: Discovery+, HBO, Telecine, Disney+, Hbo Max, Paramount+, Prime Video. Em Esportes, "Jogos do dia" fica por último.
+- Fora dos grupos: NBA (⛹) vem antes de A Fazenda, BBB e UFC (✨); Adultos sempre por último.
+- A barrinha do programa de agora (linha do canal) muda de cor (vermelho → verde) conforme o programa passa, igual à dos filmes.

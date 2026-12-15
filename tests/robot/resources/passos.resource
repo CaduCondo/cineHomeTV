@@ -522,6 +522,15 @@ A linha do canal "${nome}" mostra o programa de agora "${programa}"
     ${t}=    App.Programa De Agora Na Linha    ${nome}
     Should Contain    ${t}    ${programa}
 
+A linha do canal "${nome}" tem a barrinha colorida de progresso
+    ${r}=    App.Barrinha Do Canal    ${nome}
+    Should Be True    ${r}[0] > 0 and ${r}[0] <= 100    Percentual da barrinha fora de 1 a 100: ${r}[0]
+    Should Match Regexp    ${r}[1]    ^rgb\\(    Cor da barrinha não calculada: ${r}[1]
+
+A linha do canal "${nome}" não tem barrinha
+    ${t}=    App.Linha Do Canal Tem Barrinha    ${nome}
+    Should Not Be True    ${t}
+
 Aperto Voltar no controle
     App.Pressionar    Escape
 
