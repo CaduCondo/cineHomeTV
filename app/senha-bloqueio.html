@@ -42,7 +42,7 @@ function App() {
   function salvar(novo, msg) { CL.bloqueio.salvar(novo); setEstado(novo); setAviso(msg); }
 
   var topo = h('div', { className: 'topbar' }, h('h1', { className: 'h-title' }, 'Senha de Bloqueio'),
-    h('div', { className: 'btns' }, h(C.ActionButton, { icon: 'back', onClick: function () { location.href = 'configuracoes.html'; } }, 'Configurações'), h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início')));
+    h('div', { className: 'btns' }, h(C.ActionButton, { icon: 'back', onClick: function () { location.href = 'configuracoes.html'; } }, 'Configurações')));
 
   if (!entrou) {
     return h('div', null, topo, h(C.PinPrompt, {

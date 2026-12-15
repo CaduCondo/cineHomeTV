@@ -141,19 +141,50 @@ Pedido do Cadu (14/dez/2026). Regras em `app/js/regras-catalogo.js` (Filmes/Sér
 - OK abre o trailer em **tela cheia** (player do YouTube sem cookies); Voltar/Esc retorna ao detalhe.
 - Só um código de YouTube válido é aceito (nada estranho entra no endereço); se vier inválido, aparece um aviso em vez de tela preta.
 
+## 14. Player de filmes e séries — pronto (issue #104; pedido do Cadu em 12/dez/2026; a prévia da cena da #48 continua a fazer)
+### Tela da série: temporadas, episódios e elenco (issue #106) — pronto
+- **Elenco acima das temporadas**: foto do ator e, **abaixo da foto, o nome do personagem** (e o nome do ator embaixo). No máximo 16, sem repetidos. O provedor Xtream manda **só os nomes** (sem foto e sem personagem): aí aparece a inicial e o nome do ator. Foto e personagem dependem de um catálogo externo (TMDB), a fazer.
+- **Temporadas em abas** "Temporada 1", "Temporada 2"… em ordem numérica (2 antes de 10; "01" vira "1"). Se não couberem na largura, **quebram para a linha de baixo** (nunca barra lateral).
+- **Celular:** rótulo **"Temporadas:"** e abas só com o número: | 1 | 2 | 3 |.
+- **Episódio:** código **TXXEXX** (T01E01 = temporada 1, episódio 1; acima de 99 não corta: T01E105), nome, breve descrição e a **nota do episódio no canto superior direito da imagem** (X,XX). Sem nota no provedor (ou nota 0/fora de 0 a 10): sem selo.
+- Todos os episódios da temporada aparecem numa grade que desce a página: 4 por linha na TV, 2 no tablet, 1 no celular (imagem à esquerda, texto à direita).
+- **Filme:** a mesma tela, sem temporadas e episódios (elenco logo abaixo dos dados).
+- **Dicas no fim da tela:** carrossel "Dicas de séries" abaixo do último episódio (série) ou "Dicas de filmes" logo abaixo do elenco (filme), com títulos da **mesma categoria**, sem o próprio título, até 20 (os com pôster primeiro). O botão **Relacionadas** saiu (as dicas ficam sempre visíveis).
+- Regras em `app/js/regras-serie.js`; testes em `tests/unit/regras-serie.test.js` e `tests/robot/features/22_tela_da_serie.robot`.
+
 ## 14. Player em tela cheia — a fazer (issue #48)
 
-- Seta ↓ mostra a barra de tempo (atual e total), título e opções; ao avançar mostra **prévia da cena**. Configurações: áudio, legenda (ligar/desligar, idioma, tempo, tamanho Normal/Grande/Pequeno, estilo).
+Regras em `app/js/regras-player.js` (testadas em `tests/unit/regras-player.test.js`); tela em `app/js/controles-player.js`. TV ao Vivo não muda (seção 16).
+
+- **Topo:** Voltar · título · à direita **Reportar** (bandeira), **Reiniciar** e **Configurações** (engrenagem). Na série o título é o código **S02E01** e, embaixo, o nome da série e do episódio.
+- **Rodapé:** Play/Pausa, tempo atual, barra de progresso, tempo total (até 1 h em `MM:SS`, acima `H:MM:SS`). Embaixo: **Episódios** (só série), **Proporção da tela**, **Velocidade** e **Próximo episódio** (só série, quando existe). Filme: só Proporção e Velocidade.
+- **Controle remoto:** com os controles escondidos, OK toca/pausa, ← → andam 10 s e ↑ ↓ mostram os controles. Com eles na tela, as setas andam entre os botões; na barra de progresso ← → andam 10 s. Os controles somem depois de 4 s tocando.
+- **Prévia da cena** (pedido de 12/dez, como Netflix/Prime): ao avançar ou voltar aparece, acima do marcador da barra, uma janelinha com o **quadro do vídeo naquele ponto** e o tempo. Com o controle, cada ← → soma 10 s num alvo e o vídeo só pula quando a pessoa para de apertar (0,7 s); no toque/mouse, arrastando mostra a prévia e pula ao soltar; mouse parado em cima da barra só mostra a prévia. A janelinha não sai da barra. Se o provedor não deixar abrir a prévia, ela mostra só o tempo (o vídeo principal não é afetado).
+- **Próximo episódio:** só aparece em série (e só se existir um próximo); filme nunca tem.
+- **Reiniciar:** volta o vídeo para o 0 e toca.
+- **Proporção da tela:** Automática (imagem inteira), Preencher a tela (sem faixas pretas, corta as bordas), Esticar, 16:9, 4:3 e 21:9 (cinema). Proporção fixa = a maior caixa daquele formato que cabe na tela. A escolha fica **gravada no aparelho** (cada TV tem a sua).
+- **Velocidade:** 0,5x · 0,75x · Normal · 1,25x · 1,5x · 2x. Vale só para o vídeo aberto.
+- **Reportar** (o vídeo pausa; Voltar fecha e ele continua): à esquerda as categorias, à direita as opções com caixas de marcar, "Adicionar mais detalhes (opcional)" e **Enviar**.
+  - *Travando ou carregando:* imagem borrada/baixa qualidade · para toda hora para carregar · não abre ou tela preta. Tem também **Recarregar o vídeo agora** (volta do mesmo ponto).
+  - *Legendas:* erros de ortografia, pontuação, gramática ou tradução · não acompanha o áudio · aparece errada (rápida demais ou não muda com a fala) · não há no idioma que eu quero.
+  - *Áudio e vídeo:* som fora de sincronia com a imagem · som ausente, baixo, alto ou oscilando · cortes, chiado ou distorção · imagem some ou fica estranha · dublagem ruim ou difícil de entender.
+  - *Outro problema:* classificação indicativa errada · episódios/temporadas fora de ordem · título ou descrição errados · imagens erradas, enganosas ou com spoiler.
+  - *Direitos autorais:* texto explicando e botão **Denunciar direitos autorais**; exige contar quem é o dono e como falar com ele (pelo menos 10 letras).
+  - Para enviar: pelo menos **uma opção marcada ou 5 letras** de detalhes; detalhes até **1000** letras. Sem isso, a mensagem diz o que falta.
+  - O report vai pelo mesmo caminho do **Feedback por e-mail** (#86), como tipo "Problema", com: categoria, opções, detalhes, filme ou série + S01E02, momento do vídeo, proporção e velocidade. **Nunca** vai o link do vídeo (nele estão o usuário e a senha da lista).
+- **Configurações** (painel à direita; o vídeo continua): **Faixas de vídeo** (Desativar = só o som; Automática quando há várias qualidades; cada qualidade com nome como "Full HD (1080p)"), **Faixas de áudio** (Desativar = sem som; cada faixa), **Faixas de legendas** (Desativar; cada legenda) e **Configurações de legendas** (tamanho Pequena/Média/Grande/Muito grande, cor Branca/Amarela, fundo Sem fundo/Fundo escuro, gravadas no aparelho).
+  - **Nomes amigáveis:** o código do idioma vira o nome em português ("por" → Português, "eng" → Inglês). Nome técnico ("2, AUDIO, aac, 124 kb/s, por") vira o idioma que está nele; sem idioma, "Áudio 3"/"Legenda 3". Dois iguais: "Inglês" e "Inglês (2)".
 
 ### Próximo episódio (issue #62) — pronto
-- No player de **série**, a barra de cima tem **Próximo episódio ›**: abre o episódio seguinte; no último da temporada, o primeiro da temporada seguinte (temporadas em ordem numérica: 2 antes de 10).
+- No player de **série**, o rodapé tem **Próximo episódio** (antes ficava na barra de cima; mudou na #104): abre o episódio seguinte; no último da temporada, o primeiro da temporada seguinte (temporadas em ordem numérica: 2 antes de 10).
 - Quando faltam **30 s** (padrão; vai poder mudar em Ajustes, #54) aparece a contagem **"Próximo episódio em N s"** com **Assistir agora** (já em foco: OK assiste) e **Cancelar**. Chegando a zero, o próximo começa sozinho. Em episódio muito curto a contagem dura no máximo **1/3** do episódio.
+- **Cartão nos créditos** (formato pedido pelo Cadu em 12/dez/2026, #104): a contagem aparece no **canto de baixo à direita**, num cartão do tamanho da prévia da barra de tempo, com **uma cena do próximo episódio** (logo depois da abertura, 1min30, nunca além de 10% do episódio), o código e o nome dele (S01E02 · nome) e o botão **Próximo episódio** (já em foco: OK começa na hora; tocar na cena também). Se a cena não abrir, o cartão fica sem a imagem e o botão continua funcionando. O "começo dos créditos" é o mesmo ponto da contagem (30 s antes do fim, no máximo 1/3 do episódio): a lista não informa onde os créditos começam.
 - **Cancelar:** o episódio atual termina e o player fica nele.
 - **Último episódio da série** e **filme**: sem botão e sem contagem.
 
 ### Episódios e Recarregar no player (issue #63) — pronto
-- **☰ Episódios** (só série): abre por cima do vídeo a lista da temporada, com o episódio atual destacado "(assistindo)" e botões das outras temporadas. Escolher outro episódio começa ele **sem voltar para o detalhe**. Esc/Voltar fecha a lista.
-- **↻ Recarregar** (filme, série e canal): reabre o vídeo quando trava. Filme/episódio voltam **do mesmo ponto**; canal ao vivo reabre **no ao vivo**.
+- **Episódios** (só série, no rodapé desde a #104): abre por cima do vídeo a lista da temporada, com o episódio atual destacado "(assistindo)" e botões das outras temporadas. Escolher outro episódio começa ele **sem voltar para o detalhe**. Esc/Voltar fecha a lista.
+- **↻ Recarregar**: reabre o vídeo quando trava. Canal ao vivo: na barra de cima; filme/série: em **Reportar > Travando ou carregando** (#104). Filme/episódio voltam **do mesmo ponto**; canal ao vivo reabre **no ao vivo**.
 - No celular a barra de cima quebra em duas linhas em vez de passar da largura.
 
 ## 15. Avaliação no fim do filme — a fazer (issue #49)
@@ -191,6 +222,22 @@ Pedido do Cadu (14/dez/2026). Regras em `app/js/regras-catalogo.js` (Filmes/Sér
 
 **Qualidade da imagem e travamentos (#102):** o servidor local repassa cada pedaço do vídeo **enquanto baixa** (antes esperava o pedaço inteiro) e reaproveita a conexão; o player tenta mais vezes cada pedaço, guarda mais vídeo à frente e **se recupera sozinho** (até 2 vezes seguidas) de erro passageiro de rede ou de vídeo antes de mostrar a mensagem. Canal que nem abre continua avisando logo "fora do ar".
 
+### Busca, qualidade da imagem e continuar assistindo (issue #119) — pronto
+
+Regras puras em `app/js/regras-assistir.js` (testes em `tests/unit/regras-assistir.test.js`, BDD em `22_busca_qualidade_continuar.robot`).
+
+- **Busca no topo:** em Filmes e Séries o campo **Buscar** fica na barra do topo, ao lado do **Ordenar** (a TV ao Vivo continua com a busca em cada coluna, desenho do Cadu de 09/dez).
+- **Teclado na tela só na TV:** aparece quando o app reconhece uma TV (nome do navegador: Samsung/Tizen, LG/webOS, Sony BRAVIA, Android TV/Google TV, Fire TV, Roku, Hisense VIDAA, Philips... ou aparelho sem mouse nem toque). Celular, tablet e computador usam o teclado do próprio aparelho. Ele **flutua** por cima da página (não empurra nada). **Configurações › Teclado na tela** (Automático / Sempre / Nunca, vale para o aparelho) resolve TV que não for reconhecida; por isso não foi preciso um app separado para TV.
+- **Qualidade da imagem:** **Configurações › Qualidade da imagem** (Automática / 4K / Full HD / HD / SD, por usuário). Automática = começa na melhor que a internet aguenta e, se travar 3 vezes em 30 s (ou a versão não abrir), desce sozinha para a próxima mais leve. Qualidade fixa = toca a escolhida; sem ela, a melhor abaixo; se só existe acima, a mais leve; **não desce sozinha**. No player dá para trocar só para o vídeo que está passando (barra do canal › Qualidade; filme › Configurações › Faixas de vídeo).
+  - **TV ao Vivo:** o canal aparece uma vez só e as versões (4K, FHD, HD, SD) ficam dentro do player.
+  - **Filmes:** só dá para trocar quando a lista tem o **mesmo filme em mais de uma versão** (mesmo nome sem a qualidade e mesmo ano, ex.: "Vingadores 4K" e "Vingadores"); a troca continua do mesmo minuto. Filme em MP4 com uma versão só tem um arquivo: não há qualidade para trocar.
+  - **Séries e vídeos HLS:** quando o provedor manda o vídeo em várias qualidades (HLS), a troca automática é a do próprio player (Faixas de vídeo › Automática). Episódio em MP4 tem uma qualidade só.
+- **Voltar para onde estava:**
+  - **Canais:** ao chamar a lista de novo, ela abre no **grupo de onde o canal foi escolhido** (ex.: Favoritos, mesmo o canal estando também em Globo Sul) e com o canal que está tocando em foco. Se o grupo não tem mais o canal, abre na última categoria aberta (se tiver o canal) ou na do canal. ← → trocam de canal dentro desse grupo (inclusive Favoritos e Assistidos recentemente).
+  - **Filmes e Séries:** voltando do detalhe ou do player (seta Voltar ou Voltar do controle), a lista volta com a mesma categoria, busca, ordem, filtros e rolagem e **com o foco no título que foi aberto**. Entrando pelo Início, começa do topo. A série abre na **temporada do último episódio assistido**.
+- **Continuar assistindo:** o player guarda o minuto a cada 5 s, ao pausar e ao sair. Ao abrir de novo, continua de onde parou (menos de 2 s ou os últimos 10 s: começa do zero). O botão do detalhe diz **"Continuar de 12:34"** (série: e o episódio, "· T2 E3"); terminado (95% ou mais), volta a "Assistir".
+  - **Barrinha:** capa de filme e série (listagem, Home, Minha lista/Histórico, Relacionadas) e episódio mostram uma **barrinha fina embaixo** com quanto já foi assistido. A **cor muda** conforme avança: vermelho no começo → amarelo → verde no fim. Série usa o último episódio assistido.
+
 ## 17. Configurações (todos os usuários) — pronto em parte (issue #61)
 
 Perfil → **Configurações** abre os botões abaixo e **Senha de Bloqueio** (issue #118, regras na seção 11):
@@ -199,6 +246,7 @@ Perfil → **Configurações** abre os botões abaixo e **Senha de Bloqueio** (i
 - **Versão do sistema:** mostra a versão instalada; **Verificar versão**; se houver mais nova, aparece **Atualizar**; caixinha **Atualizar automaticamente** (o app confere de tempos em tempos e atualiza sozinho). A versão fica em `app/version.json`, `package.json` e `app/js/app.js` (um teste confere que são iguais).
 - **Minhas informações:** usuário, tipo, plano atual, telas, **data de ativação** (início do primeiro plano), **data de expiração** (fim do último plano; Grátis = sem vencimento) e próximos planos.
 - **Planos:** a tela de planos (seção 3 e 4).
+- **Qualidade da imagem** e **Teclado na tela** (issue #119): ver "Busca, qualidade da imagem e continuar assistindo".
 
 ## 18. Pagamentos com baixa manual — a fazer (issue #60, bloqueada)
 
@@ -262,10 +310,36 @@ Decisão do Cadu (09/dez/2026).
 - Se o servidor de sessão não responder (ex.: computador local sem as funções da Vercel), o login segue sem o controle de telas.
 - Custo: o batimento só grava no Firestore a cada 60 s (cota do plano Spark: 20 mil gravações/dia).
 
-## 24. Teclado na tela (issue #64, ajustado em 09/dez/2026)
-- O teclado na tela só abre quando o aparelho é operado por **controle remoto** (TV, Fire TV/Firestick, TV box). No **computador** (navegador ou app instalado) e no celular/tablet vale o teclado do próprio aparelho.
-- Como reconhece: o navegador da TV (Fire TV, Android TV, Tizen, webOS, Bravia...) ou, sem mouse e sem toque, é controle remoto. Mouse ou toque = não é TV.
+## 24. Teclado na tela (issue #64 e #119)
+- Só abre em aparelho de **TV** (Fire TV/Firestick, Android TV, TV box ou o que o Cadu escolher em Configurações); no **computador** (navegador ou app instalado), celular e tablet vale o teclado do próprio aparelho. A regra única é `CLAssistir.ehTv` (`app/js/regras-assistir.js`).
 
 ## 25. Perfis (tela "Quem está assistindo?")
 - Perfis lado a lado, centralizados; **Novo perfil** é o último, à direita. Embaixo de cada perfil fica um **lápis** que abre a mesma tela de criar, já preenchida: só se muda **nome** e **cor** (e dá para excluir).
 - O nome é obrigatório e **não pode repetir** outro perfil da conta (ignora maiúsculas, acentos e espaços nas pontas), tanto ao criar quanto ao editar.
+
+## 26. Botão Voltar (seta no topo esquerdo) — pronto (issue #108)
+
+Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no topo esquerdo volta para a tela anterior.
+- **A seta e a tecla Voltar do controle (Esc) fazem a mesma coisa.** Regra num lugar só: `CLRules.destinoDoVoltar` (`app/js/rules.js`); o app coloca a seta sozinho em toda tela (`CL.voltar`, `app/js/app.js`).
+- **Veio de outra tela do app:** volta para ela (pelo histórico, então a lista volta com o mesmo filtro, busca e rolagem).
+- **Abriu a tela direto** (link salvo, aba nova): vai para a "tela mãe" do desenho de fluxo — Filmes/Séries/TV/Favoritos/Perfil → Início; Configurações/Plano/Criar usuário → Perfil; Versão/Minhas informações/Conta e lista/Em breve → Configurações; Detalhe → Filmes ou Séries; Esqueci minha senha → Entrar; Importar lista → Conta e lista.
+- **Nunca volta para Entrar** (nem para a abertura do app): voltar dos Perfis não reabre o login.
+- **Sem seta:** Início (Home) e Entrar, que são as telas de partida; Perfis logo depois de entrar (ainda sem perfil escolhido); Importar lista quando ainda não existe lista. Na Home a tecla Voltar não faz nada.
+- **Player e trailer** mantêm o próprio "‹ Voltar" no topo esquerdo, por cima do vídeo.
+- Os botões "‹ Perfil" e "‹ Configurações" do topo de Configurações, Plano, Versão e Minhas informações saíram (a seta faz o mesmo). O "Início" continua.
+
+## 27. Tela do filme e da série (refeita) e página do ator — pronto (issue #122; pedido do Cadu em 14/dez/2026)
+- **Topo de todas as telas:** seta **Voltar** no canto esquerdo (volta para a tela anterior, seção 21) e botão **Início** no canto direito. O Início não aparece na própria Home, nas telas de antes de entrar (Entrar, abertura, Esqueci minha senha) nem sem perfil escolhido. Os botões "Início" que ficavam no meio das telas saíram (um só, sempre no mesmo lugar). Na TV ao Vivo, Voltar e Início saíram da barra de ícones (ficam os do topo). Regra: `CLRules.mostraInicio`.
+- **Prévia à direita** (igual à "telinha" da TV ao Vivo): fica parada, com a capa e o ▶, **sem baixar nada** antes do toque (a lista tem 1 conexão; baixar antes ocuparia essa conexão). Um toque no quadrado toca ali mesmo, com som; outro toque pausa. Série: toca o episódio que o "Assistir" tocaria. O ponto onde parou fica guardado e o "Assistir" (tela cheia) continua dali. No tablet e no celular a prévia desce para baixo das informações.
+- **Botões:** Assistir (ou "Continuar de 12:34"), Assistir trailer, **Add Lista / Remover da Lista** (Minha Lista; mesmo armazenamento dos favoritos) e **Dar nota**. Saíram: Favorito, Relacionadas, Ouvir, "Filmes/Séries" e Início do meio da tela.
+- **Dar nota:** janelinha com **10 estrelas apagadas**; tocar na 5ª acende da 1ª à 5ª; "Salvar nota". Depois o botão vira **"Minha nota: 5,00"** (nota com duas casas e vírgula). Dá para trocar ou tirar a nota. É de cada perfil, guardada no aparelho.
+- **Data, nota e gêneros são botões** que abrem a listagem já filtrada:
+  - **Data** no formato **DD/MM/AAAA** (sem data completa do provedor, mostra o ano) → Todos com o filtro **Ano de lançamento** daquele ano.
+  - **Nota** → Todos com o filtro **Nota** "a partir de" a parte inteira (6,50 → "6,00 ou mais", que inclui o próprio título).
+  - **Gênero** → a listagem com a **categoria do gênero escolhida no menu** (ex.: Drama → Drama/Romance). Mistério, suspense, thriller, crime e policial caem em Terror/Suspense. Gênero que não existe no menu do Cadu aparece sem link.
+  - Voltando da listagem para o filme e de novo para a listagem pelo Voltar, a lista volta como estava; o endereço só manda quando se chega por um desses botões.
+- **Elenco:** **nome do ator acima da foto** e **papel (personagem) abaixo**. O provedor manda só os nomes: a **foto vem do Wikidata/Wikimedia** (aberto, sem chave). Só vai para lá o nome do ator. Se o Wikidata não tiver uma pessoa do cinema/TV com esse nome exato, fica a inicial (melhor sem foto que foto de um homônimo). O papel só aparece quando a lista manda (o Xtream não manda).
+- **Página do ator** (`ator.html`): foto, quem é, nascimento (DD/MM/AAAA), resumo da Wikipédia e link "Ler mais". Bloco **"Filmes que <nome> participou:"** (e "Séries que <nome> participou:") com os títulos **desta lista**: pelo elenco que o provedor mandou (títulos já abertos ficam guardados) e pela filmografia do Wikidata, casando nome e ano. Sem internet para o Wikidata, avisa e mostra só o que achou pelo elenco. Conteúdo adulto não entra.
+- **"Você também pode gostar:"** sempre aberto no fim da tela: títulos do **mesmo tipo** (filme só com filme, série só com série) e **mesmo gênero**, os que dividem mais gêneros primeiro, depois os com capa e nota maior; sem o próprio título e sem adulto. Título sem gênero conhecido: os da mesma categoria. Até 20.
+- **Carrossel:** além das setas e do arrastar no toque, passa de página com **dois dedos para o lado no touchpad** (ou Shift + roda do mouse). Um gesto = uma página.
+- Regras em `app/js/regras-detalhe.js`, `app/js/regras-catalogo.js` (`vocePodeGostar`, `pedidoDoEndereco`) e `app/js/rules.js` (`mostraInicio`); busca do Wikidata em `app/js/ator.js`. Testes: `tests/unit/regras-detalhe.test.js`, `tests/unit/inicio.test.js`, `tests/robot/features/24_tela_do_filme.robot`.

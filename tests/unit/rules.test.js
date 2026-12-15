@@ -402,29 +402,6 @@ test('teclado: maiúsculas, Espaço, Apagar e Limpar', () => {
   assert.equal(R.aplicarTecla('ação', 'limpar', false), '');
 });
 
-test('teclado: só aparece na TV com controle remoto (celular, tablet e computador usam o teclado do aparelho)', () => {
-  const tv = { controleRemoto: true }, pc = { controleRemoto: false };
-  assert.equal(R.usaTecladoNaTela('tv', tv), true);
-  assert.equal(R.usaTecladoNaTela('tv', pc), false, 'computador com janela grande não abre o teclado');
-  assert.equal(R.usaTecladoNaTela('phone', tv), false);
-  assert.equal(R.usaTecladoNaTela('tablet', tv), false);
-});
-
-test('aparelho: TV e Firestick são reconhecidos pelo navegador; computador com mouse e celular/tablet com toque não', () => {
-  const UA_TV = 'Mozilla/5.0 (Linux; Android 11; AFTKRT Build/RS8101) AppleWebKit/537.36 Chrome/114 Safari/537.36';
-  const UA_ANDROID_TV = 'Mozilla/5.0 (Linux; Android 12; BRAVIA 4K GB ATV3 Build/STT1) AppleWebKit/537.36 Chrome/120 Safari/537.36';
-  const UA_SAMSUNG = 'Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 Chrome/76 TV Safari/537.36';
-  const UA_PC = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36';
-  assert.equal(R.aparelhoComControleRemoto({ ua: UA_TV, mouse: false, toque: false }), true);
-  assert.equal(R.aparelhoComControleRemoto({ ua: UA_ANDROID_TV, mouse: false, toque: false }), true);
-  assert.equal(R.aparelhoComControleRemoto({ ua: UA_SAMSUNG, mouse: false, toque: false }), true);
-  assert.equal(R.aparelhoComControleRemoto({ ua: UA_PC, mouse: true, toque: false }), false);
-  assert.equal(R.aparelhoComControleRemoto({ ua: UA_PC, mouse: true, toque: true }), false, 'notebook com tela de toque');
-  assert.equal(R.aparelhoComControleRemoto({ ua: 'iPad', mouse: false, toque: true }), false, 'tablet deitado (1024 px) não é TV');
-  assert.equal(R.aparelhoComControleRemoto({ ua: 'desconhecido', mouse: false, toque: false }), true, 'sem mouse nem toque: é controle remoto');
-  assert.equal(R.aparelhoComControleRemoto({ ua: UA_TV, mouse: true, toque: false }), true, 'TV com mouse USB continua TV');
-});
-
 /* ---------- Telas ao mesmo tempo: o NOVO entra e o MAIS ANTIGO é derrubado ---------- */
 const agoraT = 1000000;
 const ap = (id, entrouEm, extra) => Object.assign({ id, entrouEm, ultimoSinal: agoraT - 1000 }, extra || {});
@@ -464,6 +441,7 @@ test('telas: a mensagem de aparelho derrubado é a combinada com o Cadu, palavra
   assert.equal(R.MENSAGENS.derrubado, 'Foi detectado que um sangue suga acessou o sistema e por isso fomos obrigados a te deslogar.');
   assert.equal(R.MENSAGENS.derrubadoAcao, 'Faça o login novamente e derrube ele !!!!!');
 });
+// Quando o teclado aparece (só na TV) agora é CLAssistir.ehTv, testado em regras-assistir.test.js (issue #119).
 
 /* ---------- Player: atalho Episódios e Recarregar (issue #63) — escritos ANTES do código ---------- */
 test('episódios: temporadas em ordem numérica e episódios em ordem de número', () => {

@@ -45,7 +45,7 @@
         if (k) { ev.preventDefault(); ev.stopPropagation(); k.focus(); }
       },
       onFocus: function (ev) {
-        if (ev.target.tagName !== 'INPUT' || !window.CLRules.usaTecladoNaTela(regime)) return;
+        if (ev.target.tagName !== 'INPUT' || !CL.aparelhoEhTv()) return;
         if (semReabrir.current) { semReabrir.current = false; return; }
         setTeclado(true);
       }
@@ -117,7 +117,7 @@
     }, []);
     React.useEffect(function () {
       setErro('');
-      tocar(x && x.variantes ? T.qualidadeInicial(x.variantes, Number(CL.get('bandaKbps', 0))) : x);
+      tocar(x && x.variantes ? window.CLAssistir.escolherVersao(x.variantes, CL.qualidadePreferida(), Number(CL.get('bandaKbps', 0))) : x); // Qualidade da imagem (#119)
     }, [x && x.id]);
     return h('div', { className: 'previa', 'aria-live': 'polite' },
       h('div', { className: 'previa__tela', onClick: function () { if (x) props.aoAssistir(x); } },
@@ -270,13 +270,16 @@
       return menuTodo.map(function (m) { return bloqueados.indexOf(m.id) >= 0 && !liberado ? Object.assign({}, m, { bloqueada: true }) : m; });
     }, [menuTodo, bloqueados, liberado]);
 
-    // categoria inicial: a guardada; no player, só se o canal atual estiver nela (senão a do canal)
+    // categoria inicial (issue #119): o grupo DE ONDE o canal que está tocando foi escolhido (ex.: Favoritos, e não
+    // Globo Sul, mesmo o canal estando nos dois); senão a última aberta; senão a do canal. Regra em CLAssistir.categoriaInicialTv.
     var catEf = cat;
     if (ctx && !catEf) {
-      var salva = CL.get('cat.live', 'all'), atualObj = dados.canais.filter(function (c) { return c.id === dados.atual; })[0];
-      var temAtual = function (id) { return !atualObj || L.itensDoMenu(id, ctx).indexOf(atualObj) >= 0; };
-      catEf = menu.some(function (m) { return m.id === salva; }) && (!noPlayer || temAtual(salva)) ? salva : (atualObj ? 'c:' + atualObj.c : 'all');
-      if (!menu.some(function (m) { return m.id === catEf; })) catEf = 'all';
+      var atualObj = dados.canais.filter(function (c) { return c.id === dados.atual; })[0];
+      catEf = window.CLAssistir.categoriaInicialTv({
+        origem: CL.origemDoCanal(), atual: atualObj ? atualObj.id : null, salva: CL.get('cat.live', 'all'), noPlayer: noPlayer,
+        menuIds: menu.map(function (m) { return m.id; }), catDoCanal: atualObj ? 'c:' + atualObj.c : '',
+        contem: function (id) { return !atualObj || L.itensDoMenu(id, ctx).indexOf(atualObj) >= 0; }
+      });
     }
     var ordemEf = catEf === 'cont' ? 'historico' : ordem;
     var pedeSenha = bloqueados.indexOf(catEf) >= 0 && !liberado;
@@ -334,6 +337,7 @@
     }
     function assistir(c) {
       CL.set('tv.ultimoCanal', c.id);
+      CL.lembrarOrigemDoCanal(c.id, catEf); // ao chamar a lista de novo, volta neste mesmo grupo (issue #119)
       if (noPlayer) return props.aoTrocar(c);
       var u = CL.urlDoCanal(c);
       if (!u) return alert('Este é um canal de exemplo e não tem transmissão.');
@@ -347,6 +351,7 @@
         return setSel(c);
       }
       if (ehAtual(c)) return props.aoFechar(); // OK no canal que já está tocando: volta à tela cheia
+      CL.set('tv.ultimoCanal', c.id); CL.lembrarOrigemDoCanal(c.id, catEf); // issue #119
       props.aoTrocar(c); setAtualId(c.id); setProg(c);
     }
     function ehAtual(c) { return !!atualId && (c.id === atualId || c.id === dados.grupoDe[atualId]); }

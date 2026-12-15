@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/rules.js"></script><script src="js/tvaovivo.js"></script><script src="js/regras-assistir.js"></script><script src="js/listagem.js"></script><script src="js/categorias.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><title>Preferência · CineHomeTV</title></head>
+<body><div class="page"><div id="root"></div></div>
+<script>
+/*
+ * Configurações › Qualidade da imagem e Configurações › Teclado na tela (issue #119).
+ * Uma página só para as duas escolhas (?o=qualidade | ?o=teclado): a lista de opções vem de js/regras-assistir.js.
+ *  - Qualidade da imagem: por usuário. Automática começa na melhor que a internet aguenta e desce sozinha se travar;
+ *    uma qualidade fixa fica nela (TV ao Vivo e filmes que têm mais de uma versão na lista).
+ *  - Teclado na tela: por aparelho (a TV da sala e o celular da mesma pessoa são diferentes).
+ */
+if (!CL.guard(true)) throw new Error('redirect');
+var h = React.createElement, C = window.CinemaLivre, A = window.CLAssistir;
+var TELAS = {
+  qualidade: {
+    titulo: 'Qualidade da imagem', opcoes: A.OPCOES_QUALIDADE,
+    ler: function () { return CL.qualidadePreferida(); }, gravar: function (v) { CL.prefSet('qualidade', v); },
+    explica: 'Vale para a TV ao Vivo e para os filmes que a lista tem em mais de uma versão (4K, Full HD, HD, SD). ' +
+      'Na Automática o vídeo começa na melhor qualidade que a sua internet aguenta e, se travar, passa sozinho para uma mais leve. ' +
+      'Dentro do player dá para trocar só para o vídeo que está passando.'
+  },
+  teclado: {
+    titulo: 'Teclado na tela', opcoes: A.OPCOES_TECLADO,
+    ler: function () { return CL.get('aparelho.teclado', 'auto'); }, gravar: function (v) { CL.set('aparelho.teclado', v); },
+    explica: 'O teclado na tela serve para escrever na busca com o controle remoto. No Automático ele só aparece quando o app reconhece uma TV; ' +
+      'celular, tablet e computador usam o teclado do próprio aparelho. Se a sua TV não for reconhecida, escolha "Sempre".'
+  }
+};
+var TELA = TELAS[CL.q('o')] || TELAS.qualidade;
+document.title = TELA.titulo + ' · CineHomeTV';
+
+function App() {
+  var s = React.useState(TELA.ler()), atual = s[0], setAtual = s[1];
+  var m = React.useState(''), aviso = m[0], setAviso = m[1];
+  function escolher(op) { TELA.gravar(op.id); setAtual(op.id); setAviso('Guardado: ' + op.rotulo + '.'); }
+  var detectado = CL.q('o') === 'teclado' ? (A.ehTv({ ua: navigator.userAgent }) ? 'Este aparelho foi reconhecido como TV.' : 'Este aparelho não foi reconhecido como TV.') : '';
+  return h('div', null,
+    h('div', { className: 'topbar' }, h('h1', { className: 'h-title' }, TELA.titulo),
+      h('div', { className: 'btns' }, h(C.ActionButton, { icon: 'back', onClick: function () { location.href = 'configuracoes.html'; } }, 'Configurações'))),
+    h('div', { className: 'opcoes', role: 'radiogroup', 'aria-label': TELA.titulo },
+      TELA.opcoes.map(function (op) {
+        var on = op.id === atual;
+        return h('button', { key: op.id, type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false', 'data-id': op.id, className: 'opcoes__item' + (on ? ' is-on' : ''), onClick: function () { escolher(op); } },
+          h('span', { className: 'opcoes__bola', 'aria-hidden': 'true' }), h('span', null, op.rotulo));
+      })),
+    aviso && h('div', { className: 'msg ok', role: 'status', style: { maxWidth: 720 } }, aviso),
+    h('p', { className: 'muted opcoes__explica' }, TELA.explica, detectado ? ' ' + detectado : ''));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+CL.initNav();
+setTimeout(function () { var b = document.querySelector('.opcoes__item.is-on') || document.querySelector('.opcoes__item'); if (b) b.focus(); }, 0);
+</script></body></html>

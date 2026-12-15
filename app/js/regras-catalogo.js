@@ -42,7 +42,7 @@
     { chave: 'ficcao', nome: 'Ficção', bate: [/ficcao/, /sci.?fi/, /science fiction/] },
     { chave: 'guerra', nome: 'Guerra', bate: [/guerra/, /\bwar\b/] },
     { chave: 'nacional', nome: 'Nacional', bate: [/nacion/, /brasileir/] },
-    { chave: 'terror', nome: 'Terror/Suspense', bate: [/terror/, /horror/, /suspense/, /thriller/, /misterio/, /mystery/] },
+    { chave: 'terror', nome: 'Terror/Suspense', bate: [/terror/, /horror/, /suspense/, /thriller/, /misterio/, /mystery/, /\bcrime\b/, /policia/] }, // crime/policial: a árvore do Cadu não tem gênero próprio
     { chave: 'religiosos', nome: 'Religiosos', bate: [/religi/, /gospel/, /biblic/] }
   ];
 
@@ -273,7 +273,11 @@
     CAMPOS.forEach(function (campo) {
       var base = filtrar(itens, filtros, cats, campo);
       if (campo === 'nota') {
-        out.nota = NOTAS.map(function (n) {
+        // a nota pedida pelo link do detalhe (ex.: 3) aparece no combo mesmo fora das faixas fixas
+        var faixas = NOTAS.slice();
+        var pedida = Number((filtros || {}).nota);
+        if ((filtros || {}).nota && faixas.indexOf(pedida) < 0) { faixas.push(pedida); faixas.sort(function (a, b) { return b - a; }); }
+        out.nota = faixas.map(function (n) {
           return { valor: String(n), rotulo: rotuloNota(n), n: base.filter(function (x) { return x.r != null && x.r >= n; }).length };
         }).filter(function (o) { return o.n > 0; });
         return;
@@ -291,10 +295,46 @@
     return out;
   }
 
+  /**
+   * "Você também pode gostar:" do detalhe (pedido do Cadu, 14/dez/2026): títulos do MESMO tipo (a lista já é só
+   * de filmes ou só de séries) e do MESMO gênero. Os que dividem mais gêneros vêm primeiro; depois os com capa
+   * e a nota maior. Sem o próprio título e sem adulto (a não ser que o aberto seja adulto).
+   * Título sem gênero conhecido: cai nos da mesma categoria do provedor. Até `max` (20).
+   */
+  function vocePodeGostar(itens, item, categorias, max) {
+    if (!item) return [];
+    var cats = mapaCategorias(categorias), limite = max || 20;
+    var meus = generosDoItem(item, cats).map(function (g) { return g.chave; });
+    var candidatos = (itens || []).filter(function (x) { return x && x.id !== item.id && !!x.adulto === !!item.adulto; });
+    var pontos = {};
+    var escolhidos = meus.length ? candidatos.filter(function (x) {
+      var n = generosDoItem(x, cats).filter(function (g) { return meus.indexOf(g.chave) >= 0; }).length;
+      pontos[x.id] = n;
+      return n > 0;
+    }) : candidatos.filter(function (x) { return item.c != null && x.c === item.c; });
+    return escolhidos.slice().sort(function (a, b) {
+      return (pontos[b.id] || 0) - (pontos[a.id] || 0) || (b.p ? 1 : 0) - (a.p ? 1 : 0) || (b.r || 0) - (a.r || 0);
+    }).slice(0, limite);
+  }
+
+  /** Chave do gênero fixo de um nome ("Mistério" → "terror"); '' quando não é gênero do menu. */
+  function chaveDoGenero(nome) { var g = generosDoNome(nome)[0]; return g ? g.chave : ''; }
+
+  /**
+   * Categoria e filtros pedidos pelo endereço da listagem (links do detalhe: ano, nota, gênero).
+   * "?c=all&ano=2007" → { cat: 'all', filtros: { ano: '2007' } }. Sem nada disso → null.
+   */
+  function pedidoDoEndereco(busca) {
+    var q = new URLSearchParams(busca || ''), filtros = {}, algum = false;
+    CAMPOS.forEach(function (c) { if (q.get(c)) { filtros[c] = q.get(c); algum = true; } });
+    if (!q.get('c') && !algum) return null;
+    return { cat: idDoMenu(q.get('c') || 'all'), filtros: filtros };
+  }
+
   /** Mensagem da lista vazia, por categoria (nunca vazia sem explicar o motivo). */
   function mensagemVazia(id, ctx) {
     id = idDoMenu(id);
-    if (id === 'lista') return 'Sua lista está vazia. Abra um título e toque em "Add lista".';
+    if (id === 'lista') return 'Sua lista está vazia. Abra um título e toque em "Add Lista".';
     if (id === 'cont') return 'Você ainda não começou a assistir nenhum título.';
     if (id.indexOf('g:') === 0) return 'A sua lista não tem títulos deste gênero.';
     return 'Nada encontrado.';
@@ -304,7 +344,8 @@
     CAMPOS: CAMPOS, GENEROS: GENEROS, ID_ADULTO: ID_ADULTO, LIMITE_CONTINUAR: LIMITE_CONTINUAR,
     idDoMenu: idDoMenu, montarMenu: montarMenu, itensDoMenu: itensDoMenu, ordemPadrao: ordemPadrao,
     aplicarFiltros: aplicarFiltros, opcoesDosFiltros: opcoesDosFiltros, mensagemVazia: mensagemVazia,
-    generosDoItem: generosDoItem, outrosDoItem: outrosDoItem, rotuloLista: rotuloLista
+    generosDoItem: generosDoItem, outrosDoItem: outrosDoItem, rotuloLista: rotuloLista,
+    vocePodeGostar: vocePodeGostar, chaveDoGenero: chaveDoGenero, pedidoDoEndereco: pedidoDoEndereco // detalhe refeito (14/dez/2026)
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLCatalogo = API;
 })(typeof window !== 'undefined' ? window : globalThis);

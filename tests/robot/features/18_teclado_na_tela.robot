@@ -7,7 +7,7 @@ Resource          ../resources/passos.resource
 Library           String
 Suite Setup       Preparar Ambiente
 Suite Teardown    Desligar Ambiente
-Test Setup        Abrir Aparelho Novo De TV
+Test Setup        Abrir Aparelho Novo
 Test Teardown     Fechar Aparelho
 Force Tags        listagem
 
