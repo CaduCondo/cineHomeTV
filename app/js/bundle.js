@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"CinemaLivre","components":[{"name":"Icon"},{"name":"RatingBadge"},{"name":"PosterCard"},{"name":"CategoryMenu"},{"name":"MetaChips"},{"name":"CastAvatar"},{"name":"SeasonTabs"},{"name":"EpisodeCard"},{"name":"ActionButton"},{"name":"Field"},{"name":"ProfileItem"},{"name":"HubTile"},{"name":"DigitField"},{"name":"NumericKeypad"},{"name":"Carousel"},{"name":"Select"},{"name":"TextKeyboard"},{"name":"PinPrompt"}]} */
+/* @ds-bundle: {"format":4,"namespace":"CinemaLivre","components":[{"name":"Icon"},{"name":"RatingBadge"},{"name":"PosterCard"},{"name":"ProgressBar"},{"name":"CategoryMenu"},{"name":"MetaChips"},{"name":"CastAvatar"},{"name":"SeasonTabs"},{"name":"EpisodeCard"},{"name":"ActionButton"},{"name":"Field"},{"name":"ProfileItem"},{"name":"HubTile"},{"name":"DigitField"},{"name":"NumericKeypad"},{"name":"Carousel"},{"name":"Select"},{"name":"TextKeyboard"},{"name":"PinPrompt"}]} */
 (function () {
   var h = React.createElement;
 
@@ -105,6 +105,16 @@
   }
 
   /**
+   * Barrinha fina de quanto já foi assistido (issue #119), embaixo da capa e do episódio.
+   * A cor muda com o progresso (vermelho no começo → amarelo → verde no fim): o CSS calcula pela variável --p.
+   */
+  function ProgressBar(props) {
+    var p = Math.max(0, Math.min(100, Math.round(props.value || 0)));
+    return h('span', { className: 'cl-progress', role: 'progressbar', 'aria-label': 'Assistido', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': p, style: { '--p': p } },
+      h('span', { className: 'cl-progress__fill', style: { width: p + '%' } }));
+  }
+
+  /**
    * useSegurar (TV ao Vivo #98; capas #118). Junta "tocar" e "segurar" no mesmo botão: OK/clique rápido = aoTocar; segurar 700 ms = aoSegurar.
    * Controle remoto: segurar OK repete o keydown (e.repeat) — só o primeiro conta; soltar decide.
    */
@@ -152,12 +162,14 @@
     var seg = useSegurar(function () { if (props.onClick) props.onClick(); }, function () { if (props.onHold) props.onHold(); });
     var eventos = props.onHold ? seg : { onClick: props.onClick };
     var ladoNota = props.kind ? 'right' : 'left';
+    var hasProgress = props.progress != null && props.progress > 0;
     return h(
       'div',
       Object.assign({
         className: cx('cl-poster', props.focused && 'is-focused'),
         tabIndex: 0,
         role: 'button',
+        'data-id': props.dataId,
         'aria-label': props.title + (props.fav ? ', na sua lista' : '')
       }, eventos),
       h(
@@ -167,6 +179,7 @@
         props.kind && h('span', { className: 'cl-flag' }, props.kind),
         props.rating != null && h(RatingBadge, { value: props.rating, side: props.kind ? 'right' : undefined }),
         props.tag && h('span', { className: 'cl-tag' }, props.tag),
+        hasProgress && h(ProgressBar, { value: props.progress }),
         props.fav && h('span', { className: cx('cl-poster__fav', ladoNota === 'left' ? 'cl-poster__fav--right' : 'cl-poster__fav--left'), title: 'Na sua lista' }, h(Icon, { name: 'heart', size: 18, fill: true }))
       ),
       h('div', { className: 'cl-poster__title', title: props.title }, props.title),
@@ -280,7 +293,7 @@
         { className: 'cl-ep__still' },
         h(Art, { src: props.still, label: 'Frame do episódio ' + props.number, mark: 'Frame do episódio', alt: 'Cena do episódio ' + props.number }),
         h('span', { className: 'cl-ep__num' }, props.number),
-        hasProgress && h('span', { className: 'cl-ep__bar' }, h('span', { className: 'cl-ep__fill', style: { width: props.progress + '%' } }))
+        hasProgress && h(ProgressBar, { value: props.progress })
       ),
       h('div', { className: 'cl-ep__info' }, 'Temporada ' + pad(props.season) + ' · Episódio ' + pad(props.number)),
       h('div', { className: 'cl-ep__title' }, props.title),
@@ -544,6 +557,7 @@
     Icon: Icon,
     RatingBadge: RatingBadge,
     PosterCard: PosterCard,
+    ProgressBar: ProgressBar,
     CategoryMenu: CategoryMenu,
     MetaChips: MetaChips,
     CastAvatar: CastAvatar,
