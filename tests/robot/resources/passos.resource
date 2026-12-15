@@ -687,3 +687,6 @@ O vídeo andou para depois de ${n} segundos
 A prévia da cena aparece em "${tempo}"
     ${t}=    App.Previa Da Cena
     Should Be Equal    ${t}    ${tempo}
+
+A assinatura da lista venceu no provedor
+    App.Vencer A Lista Do Provedor
