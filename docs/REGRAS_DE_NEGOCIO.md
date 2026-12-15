@@ -37,6 +37,8 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 
 ## 5. Login e mensagens
 
+- **Entrar só quando a pessoa confirma (issue #92):** digitar a senha completa **não** entra sozinho. Entra só com **Enter** (teclado do computador ou OK do controle) ou com a tecla **Entrar** do teclado da tela.
+- **Foco e cursor juntos (issue #92):** o campo com a borda acesa é sempre o que recebe os números. Tab/Shift+Tab, as setas do controle e o toque trocam o campo; o Próximo/Enter no Usuário leva o foco para a Senha.
 - Usuário ou senha errados: **sempre a mesma mensagem**: "Usuário ou senha incorretos." Nunca dizer qual dos dois errou.
 - Muitas tentativas erradas: bloqueio temporário com a mensagem "Muitas tentativas. Tente novamente em alguns minutos." (também igual para usuário que não existe).
 - Plano vencido: "Seu plano venceu. Escolha um plano para continuar."

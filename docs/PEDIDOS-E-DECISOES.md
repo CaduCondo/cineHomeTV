@@ -129,6 +129,11 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - **Evidência certa e relatório curto** (lição trazida de outro projeto do Cadu): a evidência é a foto do passo de validação, que prova o título do cenário (item conferido em destaque e a prova escrita na foto). O relatório completo vira lista de títulos → BDD → evidência no passo de conferência. O Cadu aprovou fazer isso antes de liberar a main.
 - **Fluxo:** o Claude altera, o Cadu testa no localhost, se estiver certo sobe para a **develop** (testa de novo no DEV) e só então vai para a **main** (produção na Vercel). Detalhe em `docs/FLUXO-DE-BRANCHES.md`.
 
+## 09/dez/2026 — tela Entrar (issue #92)
+
+- Tab do Usuário para a Senha tem de levar os números para a Senha (antes só a borda mudava).
+- Digitar a senha certa **não** pode entrar sozinho: entrar só com **Enter** (teclado físico ou controle) ou a tecla **Entrar** do teclado da tela, como nos outros sites.
+
 ## 08/dez/2026 — conteúdo de um provedor de verdade (issue #88)
 - Cadu assinou um **teste de 6 horas** de um provedor com painel Xtream (1 conexão, link principal + links alternativos) e pediu para "arrancar tudo" para o conteúdo entrar no nosso sistema, e para entender como criar usuários para outras pessoas usarem o nosso sistema.
 - Feito: importação com servidores alternativos, falha parcial vira aviso, formato do ao vivo conforme o provedor, e a ferramenta `tools/amostra_xtream.py` (amostra do catálogo **sem** usuário/senha, na pasta `amostras/` que não vai para o GitHub).
