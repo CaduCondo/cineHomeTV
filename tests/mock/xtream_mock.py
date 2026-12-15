@@ -42,9 +42,14 @@ VOD[1]["name"] = "Formato Estranho (2001)"
 VOD[1]["container_extension"] = "avi"
 LIVE[1]["name"] = "Canal Fora do Ar"
 # issue #94: filme 4K que o navegador não toca + a versão comum do mesmo título; e um filme que o provedor recusa (403)
-VOD[2].update(name="Morro Teste 4K [HDR]", container_extension="avi")
-VOD[3].update(name="Morro Teste (2020)", container_extension="mp4")
-VOD[4].update(name="Filme Recusado (2010)", container_extension="mp4")
+VOD[5].update(name="Morro Teste 4K [HDR]", container_extension="avi")
+VOD[6].update(name="Morro Teste (2020)", container_extension="mp4")
+VOD[7].update(name="Filme Recusado (2010)", container_extension="mp4")
+# o mesmo filme em duas versões (issue #119): o player começa na 4K, que está fora do ar, e passa sozinho para a outra.
+# Troca o nome de dois filmes já existentes: a contagem de "Todos" (300) não muda.
+VOD[3]["name"], VOD[3]["category_id"] = "Duas Versões (2010)", "1"
+VOD[4]["name"], VOD[4]["category_id"] = "Duas Versões 4K (2010)", "1"
+FILME_FORA_DO_AR = {"1004.mp4"}
 for _c in LIVE[:3]:
     _c["category_id"] = "40"  # os 3 primeiros canais ficam na mesma categoria (cenário de trocar de canal)
 LIVE[0]["tv_archive"] = 1  # "Canal 1 HD" guarda gravações (assistir o que já passou, issue #99)
@@ -54,6 +59,30 @@ LIVE[0]["tv_archive_duration"] = 3
 for _i, _q in enumerate(["SD", "HD", "FHD", "4K"]):
     LIVE.append({"stream_id": 9020 + _i, "name": f"Esporte Max {_q}", "stream_icon": "", "category_id": "41", "added": "1700000000"})
 FORA_DO_AR = {"9001.m3u8", "9023.m3u8"}
+# "Sujeira" de lista real (issue #116): categoria que não é conteúdo, categorias com o mesmo começo
+# e categorias adultas "XXX". O app esconde, agrupa e junta em "Canais Adulto"; a contagem de "Todos"
+# não muda com o adulto (fica só na própria categoria).
+lcats += [{"category_id": "50", "category_name": "AREA DO CLIENTE"}, {"category_id": "51", "category_name": "Regionais | Capitais"},
+          {"category_id": "52", "category_name": "Regionais | Sudeste"}, {"category_id": "53", "category_name": "XXX | Noite A"},
+          {"category_id": "54", "category_name": "XXX: Noite B"}]
+for _sid, _nome, _cat in [(9030, "Renove Sua Assinatura", "50"), (9031, "Regional Capital", "51"), (9032, "Regional Sudeste", "52"),
+                          (9033, "Noite A Um", "53"), (9034, "Noite B Um", "54")]:
+    LIVE.append({"stream_id": _sid, "name": _nome, "stream_icon": "", "category_id": _cat, "added": "1700000000"})
+vcats.append({"category_id": "60", "category_name": "XXX | Filmes Adultos"})
+VOD.append({"stream_id": 1999, "name": "Filme Adulto Teste (2020)", "stream_icon": "", "rating": "5", "rating_5based": 2, "added": "1800000000", "category_id": "60", "container_extension": "mp4"})
+
+# Senha de Bloqueio e árvore da TV ao Vivo (issue #118): subcategoria adulta de filme com o nome do
+# provedor ("Filmes I Adultos LGBTQ+") e categorias com o símbolo na frente (⏰ 24 Horas, ▶ Outros Países, ✨ especial).
+vcats.append({"category_id": "61", "category_name": "Filmes I Adultos LGBTQ+"})
+VOD.append({"stream_id": 1998, "name": "Filme LGBTQ Teste (2021)", "stream_icon": "", "rating": "6", "rating_5based": 3, "added": "1800000001", "category_id": "61", "container_extension": "mp4"})
+lcats += [{"category_id": "55", "category_name": "⏰ Desenhos"}, {"category_id": "56", "category_name": "▶ Portugal"}, {"category_id": "57", "category_name": "✨ BBB"}]
+for _sid, _nome, _cat in [(9035, "Desenho Sem Parar", "55"), (9036, "Canal Portugal", "56"), (9037, "BBB Câmera 1", "57")]:
+    LIVE.append({"stream_id": _sid, "name": _nome, "stream_icon": "", "category_id": _cat, "added": "1700000000"})
+
+# Nomes reais da lista do Cadu (15/dez/2026): "⚽ Canais - X" (Esportes) e "⛔ Canais - X" (adulto)
+lcats += [{"category_id": "58", "category_name": "⚽ Canais - ESPN"}, {"category_id": "59", "category_name": "⛔ Canais - Noite C"}]
+for _sid, _nome, _cat in [(9038, "ESPN Brasil", "58"), (9039, "Noite C Um", "59")]:
+    LIVE.append({"stream_id": _sid, "name": _nome, "stream_icon": "", "category_id": _cat, "added": "1700000000"})
 
 PROG_MIN = 30  # programação falsa: um programa a cada 30 min, de 3 h atrás até 3 h na frente
 
@@ -136,9 +165,11 @@ class H(http.server.BaseHTTPRequestHandler):
             t += "".join(f'#EXTINF:-1 group-title="Séries",Minha Série S01E0{e}\n{BASE}/series/x/y/{e}.mp4\n' for e in range(1, 4))
             t += f'#EXTINF:-1 group-title="Canais",Canal Teste\n{BASE}/live/x/y/1.m3u8\n'
             return self._send(t.encode(), "text/plain")
-        if p.path.startswith("/movie/") and os.path.basename(p.path).startswith(f"{VOD[4]['stream_id']}."):
+        if p.path.startswith("/movie/") and os.path.basename(p.path).startswith(f"{VOD[7]['stream_id']}."):
             return self._send(b"", "text/plain", 403)  # provedor recusou (conta vencida / conexão em uso)
         if p.path.startswith(("/movie/", "/series/")):
+            if p.path.rsplit("/", 1)[-1] in FILME_FORA_DO_AR:  # versão do filme fora do ar (issue #119)
+                return self._send(b"", "text/plain", 404)
             if p.path.endswith(".avi"):  # formato que o navegador não toca
                 return self._send(os.urandom(2048), "video/x-msvideo")
             return self._arquivo(MEDIA + "video.mp4", "video/mp4")

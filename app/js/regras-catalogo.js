@@ -1,0 +1,310 @@
+/**
+ * CineHomeTV — MENU E FILTROS DE FILMES E SÉRIES (issues #110 e #118).
+ *
+ * Módulo puro (sem navegador). A tela (js/listing.js) só chama estas funções.
+ * Reaproveita a busca, a ordenação e os nomes de categoria de js/listagem.js (CLListagem).
+ * Regras em linguagem simples: docs/REGRAS_DE_NEGOCIO.md (seção "Menus de Filmes e Séries").
+ *
+ * Menu pedido pelo Cadu (14/dez/2026, issue #118), em árvore:
+ *   Continuar assistindo · Minha Lista de Filmes (de Séries) · Adicionados recentemente · Todos (com os filtros)
+ *   Gênero › Ação, Animação | Infantil, Aventura ... Religiosos, Outros › (categorias do provedor que não são gênero)
+ *   Adultos › (subcategorias adultas do provedor) — protegida pela Senha de Bloqueio (js/bloqueio.js)
+ * Cada botão traz `nivel` (0, 1, 2) e `pai`: a tela mostra as filhas só quando a mãe (ou uma filha) está escolhida
+ * (CLListagem.visiveisNoMenu), assim o menu não vira uma lista enorme.
+ */
+(function (root) {
+  'use strict';
+
+  var L = typeof module !== 'undefined' && module.exports ? require('./listagem.js') : root.CLListagem;
+  // Limpeza de categorias (issue #116). Opcional: sem o módulo, os nomes vêm como antes.
+  var G = typeof module !== 'undefined' && module.exports ? require('./categorias.js') : root.CLCategorias;
+  var norm = L.normalizarTexto;
+
+  var NOTAS = [9, 8, 7, 6, 5];         // faixas do combo Nota: "9,00 ou mais"... "5,00 ou mais"
+  var LIMITE_CONTINUAR = { movie: 20, series: 10 }; // séries: "os últimos 10" (Cadu); filmes: 20
+  var ID_ADULTO = 'adulto';
+
+  /**
+   * Gêneros fixos do menu, na ordem do Cadu. `bate` = como o nome aparece na lista do provedor
+   * (sem acento, minúsculo; em português ou inglês). Um título pode cair em mais de um.
+   * Para incluir um gênero ou um nome novo do provedor: uma linha aqui.
+   */
+  var GENEROS = [
+    { chave: 'acao', nome: 'Ação', bate: [/\bacao\b/, /\baction\b/] },
+    { chave: 'animacao', nome: 'Animação | Infantil', bate: [/animac/, /animation/, /infantil/, /\bfamilia\b/, /\bfamily\b/] }, // "KIDS Desenhos" fica em Outros (árvore do Cadu)
+    { chave: 'aventura', nome: 'Aventura', bate: [/aventura/, /adventure/] },
+    { chave: 'classicos', nome: 'Clássicos', bate: [/classic/] },
+    { chave: 'comedia', nome: 'Comédia', bate: [/comedia/, /comedy/] },
+    { chave: 'documentarios', nome: 'Documentários', bate: [/document/] },
+    { chave: 'drama', nome: 'Drama/Romance', bate: [/(^|[^a-z])drama/, /romance/, /romant/] },
+    { chave: 'fantasia', nome: 'Fantasia', bate: [/fantas/] },
+    { chave: 'faroeste', nome: 'Faroeste', bate: [/faroeste/, /western/] },
+    { chave: 'ficcao', nome: 'Ficção', bate: [/ficcao/, /sci.?fi/, /science fiction/] },
+    { chave: 'guerra', nome: 'Guerra', bate: [/guerra/, /\bwar\b/] },
+    { chave: 'nacional', nome: 'Nacional', bate: [/nacion/, /brasileir/] },
+    { chave: 'terror', nome: 'Terror/Suspense', bate: [/terror/, /horror/, /suspense/, /thriller/, /misterio/, /mystery/] },
+    { chave: 'religiosos', nome: 'Religiosos', bate: [/religi/, /gospel/, /biblic/] }
+  ];
+
+  /**
+   * Categoria do provedor que não é gênero NEM vai para "Outros": é só um jeito de agrupar o catálogo
+   * (lançamentos, qualidade de imagem, ano, "top"). Os títulos continuam em Todos e nos filtros.
+   * "Legendados" e "Dublagem Não Oficial" NÃO entram aqui: o Cadu quer os dois em Gênero › Outros.
+   */
+  var NAO_MENU = [
+    /lancament/, /\b4k\b/, /\buhd\b/, /\bfhd\b/, /^hd$/, /^(19|20)\d\d$/, /\b(19|20)\d\d\b/, /em alta/, /destaques?/,
+    /^recentes?$/, /^novos?$/, /^novidades?$/, /\btop\b/, /mais vistos/, /^todos$/, /^geral$/, /^variados$/, /^outros$/, /^cinema$/
+  ];
+
+  function rotuloLista(tipo) { return tipo === 'series' ? 'Minha Lista de Séries' : 'Minha Lista de Filmes'; }
+
+  /** Botões fixos (antes de Gênero), na ordem do Cadu. */
+  function fixos(tipo) {
+    return [
+      { id: 'cont', rotulo: 'Continuar assistindo' }, { id: 'lista', rotulo: rotuloLista(tipo) },
+      { id: 'new', rotulo: 'Adicionados recentemente' }, { id: 'all', rotulo: 'Todos' }
+    ];
+  }
+
+  /**
+   * Converte a categoria guardada no aparelho (versões antigas do menu) para a nova:
+   * Favoritos → Minha lista; categoria do provedor "c:ID" → gênero "g:ID"; "g:adulto" → Adultos.
+   * O que não existir mais (Top Semanal, Oscar, anos) cai em Todos na tela.
+   */
+  function idDoMenu(id) {
+    id = String(id || 'all');
+    if (id === 'fav') return 'lista';
+    if (id === 'g:adulto' || id === 'g:adultos') return ID_ADULTO;
+    if (id.indexOf('ano:') === 0) return 'all';
+    if (id.indexOf('c:') === 0) return 'g:' + id.slice(2);
+    return id;
+  }
+
+  /* ---------- gêneros ---------- */
+
+  /** Nome limpo da categoria do provedor pelo id ("Filmes - Drama" → "Drama"); '^ID' = nome da mãe. */
+  function mapaCategorias(categorias) {
+    var m = {}, nomes = {};
+    (categorias || []).forEach(function (c) { nomes[c.id] = c.name; m[c.id] = L.limparNomeCategoria(c.name); });
+    (categorias || []).forEach(function (c) { if (c.pai && nomes[c.pai]) m['^' + c.id] = L.limparNomeCategoria(nomes[c.pai]); });
+    return m;
+  }
+
+  /** Gêneros fixos de um nome ("Sci-Fi & Fantasy" → Ficção + Fantasia). */
+  function generosDoNome(n) {
+    var k = norm(n);
+    return GENEROS.filter(function (g) { return g.bate.some(function (re) { return re.test(k); }); });
+  }
+
+  /** Categorias do título (a principal e as outras, se o título estiver em várias). */
+  function idsDoItem(x) { return (x.cs && x.cs.length ? x.cs : (x.c != null && x.c !== '' ? [x.c] : [])).map(String); }
+
+  /**
+   * Gêneros fixos de um título, cada um { chave, nome }: pelas categorias do provedor (menos streaming)
+   * e pelos gêneros que vieram com o título (campo `g`, ou `info.genre` da demonstração).
+   */
+  function generosDoItem(x, cats) {
+    if (x.adulto) return [];
+    var nomes = idsDoItem(x).map(function (i) { return cats[i]; }).filter(function (n) { return n && !L.ehStreaming(n); });
+    var extra = x.g || (x.info && x.info.genre) || '';
+    String(extra).split(/[,/|]/).forEach(function (s) { if (s.trim()) nomes.push(s.trim()); });
+    var vistos = {}, out = [];
+    nomes.forEach(function (n) {
+      generosDoNome(n).forEach(function (g) { if (!vistos[g.chave]) { vistos[g.chave] = true; out.push({ chave: g.chave, nome: g.nome }); } });
+    });
+    return out;
+  }
+
+  /**
+   * "Outros" de um título: as categorias do provedor que não são gênero fixo, nem streaming, nem
+   * agrupamento (Lançamentos, 4K...). Ex.: Marvel, DC Comics, Legendados, Novelas Turcas. Cada uma { chave, nome }.
+   */
+  function outrosDoItem(x, cats) {
+    if (x.adulto) return [];
+    var out = [], vistos = {};
+    idsDoItem(x).forEach(function (i) {
+      var n = cats[i];
+      if (!n || L.ehStreaming(n) || generosDoNome(n).length) return;
+      var nome = G ? G.limparNome(n) : n, k = norm(nome);
+      if (!k || NAO_MENU.some(function (re) { return re.test(k); }) || vistos[k]) return;
+      vistos[k] = true; out.push({ chave: k, nome: nome });
+    });
+    return out;
+  }
+
+  /** Streaming do título: só quando a categoria do provedor é um streaming (Netflix, Disney+...). */
+  function streamingDoItem(x, cats) {
+    var out = [], vistos = {};
+    idsDoItem(x).forEach(function (i) {
+      [cats[i], cats['^' + i]].forEach(function (n) {
+        if (n && L.ehStreaming(n) && !vistos[norm(n)]) { vistos[norm(n)] = true; out.push({ chave: norm(n), nome: n }); }
+      });
+    });
+    return out;
+  }
+
+  /** País (ainda não vem na lista do provedor; fica pronto para quando houver fonte: campo `pais`). */
+  function paisDoItem(x) {
+    return (x.pais || []).map(function (p) { return { chave: norm(p), nome: p }; });
+  }
+
+  /* ---------- itens de cada botão ---------- */
+
+  /** Títulos de uma lista de ids, na ordem dos ids, sem repetir e sem os que sumiram da lista do provedor. */
+  function porIds(itens, ids) {
+    var por = {}, visto = {};
+    itens.forEach(function (x) { por[x.id] = x; });
+    return (ids || []).filter(function (i) { if (visto[i]) return false; visto[i] = true; return true; })
+      .map(function (i) { return por[i]; }).filter(Boolean);
+  }
+
+  /**
+   * Itens de um botão do menu.
+   * ids: cont | lista | new | all | gen | g:CHAVE | g:outros | o:CHAVE | adulto | a:IDCATEGORIA
+   * ctx: { tipo, itens, categorias, minhaLista[ids na ordem em que foram adicionados], historico[ids, mais recente primeiro] }
+   */
+  function itensDoMenu(id, ctx) {
+    id = idDoMenu(id);
+    var cats = mapaCategorias(ctx.categorias);
+    // conteúdo adulto só na própria categoria (e na Minha lista, se a pessoa pôs lá) — issue #116
+    var normais = L.semAdulto(ctx.itens);
+    if (id === 'all' || id === 'gen') return normais;
+    if (id === 'lista') return porIds(ctx.itens, (ctx.minhaLista || []).slice().reverse()); // o último adicionado primeiro
+    if (id === 'cont') return porIds(ctx.itens, ctx.historico).slice(0, LIMITE_CONTINUAR[ctx.tipo] || 20);
+    if (id === 'new') return L.itensDoMenu('new', ctx);
+    if (id === ID_ADULTO) return ctx.itens.filter(function (x) { return x.adulto; });
+    if (id.indexOf('a:') === 0) { var c = id.slice(2); return ctx.itens.filter(function (x) { return x.adulto && idsDoItem(x).indexOf(c) >= 0; }); }
+    if (id === 'g:outros') return normais.filter(function (x) { return outrosDoItem(x, cats).length > 0; });
+    if (id.indexOf('o:') === 0) { var o = id.slice(2); return normais.filter(function (x) { return outrosDoItem(x, cats).some(function (g) { return g.chave === o; }); }); }
+    if (id.indexOf('g:') === 0) {
+      var chave = id.slice(2);
+      // aceita também o id de uma categoria antiga do provedor (guardado no aparelho antes do #110)
+      var porCat = cats[chave] ? (generosDoNome(cats[chave])[0] || {}).chave : chave;
+      return normais.filter(function (x) { return generosDoItem(x, cats).some(function (g) { return g.chave === porCat; }); });
+    }
+    return normais;
+  }
+
+  /**
+   * Ordem enquanto a pessoa não escolhe outra no combo: Continuar assistindo segue o histórico,
+   * Minha lista segue a ordem em que foi adicionado, Adicionados recentemente segue a data, o resto A–Z.
+   */
+  function ordemPadrao(id) {
+    id = idDoMenu(id);
+    if (id === 'lista' || id === 'cont') return 'historico';
+    if (id === 'new') return 'recentes';
+    return 'az';
+  }
+
+  function porNome(a, b) { return norm(a.rotulo).localeCompare(norm(b.rotulo), 'pt-BR'); }
+
+  /**
+   * Menu da esquerda de Filmes/Séries, na ordem da árvore do Cadu (14/dez/2026). Cada botão:
+   * { id, rotulo, n, nivel, pai?, temFilhas?, adulto? }. Gêneros fixos aparecem mesmo com (0)
+   * (é a lista do Cadu); "Outros" só lista as categorias que têm título; Adultos só existe se a lista tiver adulto.
+   */
+  function montarMenu(ctx) {
+    var cats = mapaCategorias(ctx.categorias);
+    var conta = function (id) { return itensDoMenu(id, ctx).length; };
+    var menu = fixos(ctx.tipo).map(function (f) { return { id: f.id, rotulo: f.rotulo, n: conta(f.id), nivel: 0 }; });
+
+    menu.push({ id: 'gen', rotulo: 'Gênero', n: conta('gen'), nivel: 0, temFilhas: true });
+    GENEROS.forEach(function (g) { menu.push({ id: 'g:' + g.chave, rotulo: g.nome, n: conta('g:' + g.chave), nivel: 1, pai: 'gen' }); });
+    var outros = {};
+    L.semAdulto(ctx.itens).forEach(function (x) { outrosDoItem(x, cats).forEach(function (o) { if (!outros[o.chave]) outros[o.chave] = o.nome; }); });
+    var filhasOutros = Object.keys(outros).map(function (k) { return { id: 'o:' + k, rotulo: outros[k], n: conta('o:' + k), nivel: 2, pai: 'g:outros' }; }).sort(porNome);
+    if (filhasOutros.length) menu.push({ id: 'g:outros', rotulo: 'Outros', n: conta('g:outros'), nivel: 1, pai: 'gen', temFilhas: true });
+    menu = menu.concat(filhasOutros);
+
+    var adultos = (ctx.categorias || []).filter(function (c) { return c.adulto && c.pai; });
+    var nAdulto = conta(ID_ADULTO);
+    if (nAdulto > 0) {
+      menu.push({ id: ID_ADULTO, rotulo: G ? G.ROTULO_ADULTO : 'Adultos', n: nAdulto, nivel: 0, temFilhas: adultos.length > 0, adulto: true, chave: 'adulto' });
+      adultos.forEach(function (c) {
+        var m = { id: 'a:' + c.id, rotulo: c.name, n: conta('a:' + c.id), nivel: 1, pai: ID_ADULTO, adulto: true };
+        if (m.n > 0) menu.push(m);
+      });
+    }
+    return menu;
+  }
+
+  /* ---------- filtros de "Todos" ---------- */
+
+  // Ordem da árvore do Cadu: Ano de lançamento, Gênero, Nota, País, Plataforma de streaming
+  var CAMPOS = ['ano', 'genero', 'nota', 'pais', 'streaming'];
+
+  /** Valores de um título para cada filtro (sempre lista de { chave, nome }). */
+  function valores(campo, x, cats) {
+    if (campo === 'ano') return x.y ? [{ chave: String(x.y), nome: String(x.y) }] : [];
+    if (campo === 'pais') return paisDoItem(x);
+    if (campo === 'streaming') return streamingDoItem(x, cats);
+    if (campo === 'genero') return generosDoItem(x, cats);
+    return [];
+  }
+
+  /** O título passa no filtro? Nota é "a partir de" (8 = nota 8,00 ou mais); os outros são "igual a". */
+  function passa(campo, valor, x, cats) {
+    if (!valor) return true;
+    if (campo === 'nota') return x.r != null && x.r >= Number(valor);
+    return valores(campo, x, cats).some(function (v) { return v.chave === valor; });
+  }
+
+  function filtrar(itens, filtros, cats, exceto) {
+    return itens.filter(function (x) {
+      return CAMPOS.every(function (c) { return c === exceto || passa(c, (filtros || {})[c], x, cats); });
+    });
+  }
+
+  /** Aplica todos os filtros escolhidos de uma vez: cada um restringe mais. filtros: { ano, genero, nota, pais, streaming } */
+  function aplicarFiltros(itens, filtros, categorias) { return filtrar(itens, filtros, mapaCategorias(categorias)); }
+
+  /** "8" → "8,00 ou mais" (nota sempre com duas casas e vírgula, regra do Cadu). */
+  function rotuloNota(n) { return n.toFixed(2).replace('.', ',') + ' ou mais'; }
+
+  /**
+   * Opções de cada combo com a contagem, considerando os OUTROS filtros já escolhidos
+   * (assim nunca aparece uma opção que leva a lista vazia). Ano do mais novo ao mais antigo;
+   * Gênero na ordem da lista fixa; o resto A–Z. Devolve { ano:[{valor, rotulo, n}], genero, nota, pais, streaming }.
+   */
+  function opcoesDosFiltros(itens, filtros, categorias) {
+    var cats = mapaCategorias(categorias), out = {};
+    itens = L.semAdulto(itens); // os combos são de "Todos", que não mostra conteúdo adulto (issue #116)
+    var ordemGenero = GENEROS.map(function (g) { return g.chave; });
+    CAMPOS.forEach(function (campo) {
+      var base = filtrar(itens, filtros, cats, campo);
+      if (campo === 'nota') {
+        out.nota = NOTAS.map(function (n) {
+          return { valor: String(n), rotulo: rotuloNota(n), n: base.filter(function (x) { return x.r != null && x.r >= n; }).length };
+        }).filter(function (o) { return o.n > 0; });
+        return;
+      }
+      var por = {};
+      base.forEach(function (x) {
+        valores(campo, x, cats).forEach(function (v) { if (!por[v.chave]) por[v.chave] = { valor: v.chave, rotulo: v.nome, n: 0 }; por[v.chave].n++; });
+      });
+      var lista = Object.keys(por).map(function (k) { return por[k]; });
+      if (campo === 'ano') lista.sort(function (a, b) { return Number(b.valor) - Number(a.valor); });
+      else if (campo === 'genero') lista.sort(function (a, b) { return ordemGenero.indexOf(a.valor) - ordemGenero.indexOf(b.valor); });
+      else lista.sort(function (a, b) { return a.valor.localeCompare(b.valor, 'pt-BR'); });
+      out[campo] = lista;
+    });
+    return out;
+  }
+
+  /** Mensagem da lista vazia, por categoria (nunca vazia sem explicar o motivo). */
+  function mensagemVazia(id, ctx) {
+    id = idDoMenu(id);
+    if (id === 'lista') return 'Sua lista está vazia. Abra um título e toque em "Add lista".';
+    if (id === 'cont') return 'Você ainda não começou a assistir nenhum título.';
+    if (id.indexOf('g:') === 0) return 'A sua lista não tem títulos deste gênero.';
+    return 'Nada encontrado.';
+  }
+
+  var API = {
+    CAMPOS: CAMPOS, GENEROS: GENEROS, ID_ADULTO: ID_ADULTO, LIMITE_CONTINUAR: LIMITE_CONTINUAR,
+    idDoMenu: idDoMenu, montarMenu: montarMenu, itensDoMenu: itensDoMenu, ordemPadrao: ordemPadrao,
+    aplicarFiltros: aplicarFiltros, opcoesDosFiltros: opcoesDosFiltros, mensagemVazia: mensagemVazia,
+    generosDoItem: generosDoItem, outrosDoItem: outrosDoItem, rotuloLista: rotuloLista
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLCatalogo = API;
+})(typeof window !== 'undefined' ? window : globalThis);

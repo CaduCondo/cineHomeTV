@@ -489,8 +489,7 @@
     return t + (maiusculas ? String(tecla).toLocaleUpperCase('pt-BR') : String(tecla));
   }
 
-  /** O teclado na tela só aparece na TV; celular e tablet têm o teclado do próprio aparelho. */
-  function usaTecladoNaTela(regime) { return regime === 'tv'; }
+  // Quando o teclado aparece: só em aparelho de TV (CLAssistir.ehTv, issue #119), não mais pelo tamanho da tela.
 
   /** Posição (s) para retomar um vídeo: só se passou de 2 s e não está nos últimos 10 s. */
   function posicaoParaRetomar(h) {
@@ -592,7 +591,7 @@
     CONTAGEM_PROXIMO_S: CONTAGEM_PROXIMO_S, proximoEpisodio: proximoEpisodio,
     ordemDasTemporadas: ordemDasTemporadas, episodiosDaTemporada: episodiosDaTemporada, posicaoAoRecarregar: posicaoAoRecarregar, segundosDaContagem: segundosDaContagem,
     idDoTrailer: idDoTrailer, // trailer (issue #65)
-    TECLADO: TECLADO, aplicarTecla: aplicarTecla, usaTecladoNaTela: usaTecladoNaTela, // teclado na tela (issue #64)
+    TECLADO: TECLADO, aplicarTecla: aplicarTecla, // teclado na tela (issue #64)
     PLANOS: PLANOS, TELAS_MIN: TELAS_MIN, TELAS_MAX: TELAS_MAX, JANELA_ONLINE_MS: JANELA_ONLINE_MS, MENSAGENS: MENSAGENS,
     planosDisponiveis: planosDisponiveis, adicionarMeses: adicionarMeses, novoPeriodo: novoPeriodo, planoAtivo: planoAtivo,
     telasPermitidas: telasPermitidas, gerarSenha: gerarSenha, gerarUsuarioAutomatico: gerarUsuarioAutomatico,

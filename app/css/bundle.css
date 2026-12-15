@@ -53,8 +53,9 @@
 .cl-ep { display: block; width: var(--still-w, 280px); padding: var(--space-2); border-radius: var(--radius-md); color: var(--ink); font-family: var(--font-sans); outline: none; cursor: pointer; }
 .cl-ep__still { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-sm); overflow: hidden; background: var(--surface-300); box-shadow: var(--shadow-poster); }
 .cl-ep__num { position: absolute; top: var(--space-2); left: var(--space-2); display: grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: var(--radius-sm); background: var(--rating-bg); color: var(--on-scrim); font: 700 14px/18px var(--font-sans); }
-.cl-ep__bar { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--rating-bg); }
-.cl-ep__fill { display: block; height: 100%; background: var(--brand); }
+/* ProgressBar (issue #119): barrinha fina no pé da capa/episódio; a cor vai de vermelho (0%) a verde (100%) pela variável --p */
+.cl-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: rgba(0, 0, 0, .55); pointer-events: none; }
+.cl-progress__fill { display: block; height: 100%; background: hsl(calc(var(--p, 0) * 1.2) 85% 48%); }
 .cl-ep__info { margin-top: var(--space-2); font: 700 12px/16px var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
 .cl-ep__title { margin-top: 2px; font: 600 16px/22px var(--font-sans); }
 .cl-ep__syn { margin: 4px 0 0; font: 400 14px/20px var(--font-sans); color: var(--ink-muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -145,6 +146,7 @@
 .cl-select__label { font: 600 14px/18px var(--font-sans); color: var(--ink-muted); }
 .cl-select__input { padding: 10px 14px; border-radius: var(--radius-pill); border: 2px solid var(--line-strong); background: var(--surface-200); color: var(--ink); font: 600 16px/20px var(--font-sans); cursor: pointer; }
 .cl-select__input:focus-visible { outline: 4px solid var(--focus); outline-offset: 2px; }
+.cl-select__input:disabled { opacity: .5; cursor: not-allowed; }
 .cl-carousel__link { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; border-radius: var(--radius-sm); }
 .cl-carousel__link:hover { color: var(--brand); }
 .cl-carousel__link:focus-visible { outline: 4px solid var(--focus); outline-offset: 2px; }
@@ -163,3 +165,29 @@
 .cl-kb__key:focus-visible { outline: 4px solid var(--focus); outline-offset: 1px; }
 .cl-kb__key.is-on { background: var(--surface-300); border-color: var(--brand); }
 .cl-kb__key--primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+
+/* ---------- Menu em árvore e Senha de Bloqueio (issue #118) ---------- */
+.cl-cat { display: flex; align-items: center; gap: 8px; }
+.cl-cat--n1 { margin-left: 18px; width: calc(100% - 18px); font-size: 16px; padding: 9px 14px; }
+.cl-cat--n2 { margin-left: 36px; width: calc(100% - 36px); font-size: 15px; padding: 8px 12px; }
+.cl-cat--mae::after { content: '▸'; margin-left: auto; opacity: .7; }
+.cl-cat--mae.is-aberta::after { content: '▾'; }
+.cl-cat__lock { flex: none; opacity: .85; }
+.cl-pin { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 360px; width: 100%; margin: 8px auto; padding: 16px 20px; border-radius: var(--radius-lg); background: var(--surface-100, var(--surface-200)); border: 2px solid var(--line-strong); text-align: center; }
+.cl-pin__icone { color: var(--brand); }
+.cl-pin__titulo { margin: 0; font: 700 22px/28px var(--font-sans); color: var(--ink); }
+.cl-pin__texto { margin: 0; color: var(--ink-muted, var(--ink)); font: 400 16px/22px var(--font-sans); }
+.cl-pin .cl-digits { width: 100%; align-items: center; }
+.cl-pin .cl-keypad { width: 100%; }
+.cl-pin .cl-key { height: 50px; font-size: 22px; } /* cabe inteiro numa TV de 720 linhas */
+.cl-pin .cl-digits { padding: 8px 14px; }
+.cl-pin__erro { margin: 0; color: var(--danger, #ff6b6b); font: 600 16px/22px var(--font-sans); }
+.cl-pin__cancelar { min-height: 44px; padding: 8px 18px; border-radius: var(--radius-md); border: 2px solid var(--line-strong); background: transparent; color: var(--ink); font: 600 16px/22px var(--font-sans); cursor: pointer; }
+.cl-pin__cancelar:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
+
+/* Coração na capa (Minha lista, #118): no canto oposto ao da nota */
+.cl-poster__art { position: relative; }
+.cl-poster__fav { position: absolute; top: var(--space-2); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,.6); color: #ff4d6d; }
+.cl-poster__fav--right { right: var(--space-2); }
+.cl-poster__fav--left { left: var(--space-2); }
+.cl-poster { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }

@@ -26,7 +26,7 @@
 ## Código (hoje)
 
 - **Páginas** (`app/*.html`) + React local; `app/js/bundle.js` (componentes), `app/js/app.js` (núcleo, `window.CL`), `app/js/catalog.js` (leitura de listas, testável no Node), `app/js/listing.js`, `app/js/demo.js`, `servidor.py` (proxy local).
-- **Alvo de organização (orientado a objeto, reuso, comentado):** `app/js/rules.js` (regras de negócio puras: planos, telas, senhas, bloqueio — **sem** navegador, testadas no Node) · `app/js/auth.js` (login de TESTE, contas de exemplo no navegador) e `app/js/auth-firebase.js` (login de verdade pelo Firebase, pelos endereços REST, sem o pacote pesado); os dois têm os mesmos métodos e `app/js/app.js` escolhe qual usar (`CLFirebaseConfig.modoLogin`) · `app/js/services/*` (acesso ao banco).
+- **Alvo de organização (orientado a objeto, reuso, comentado):** `app/js/rules.js` (regras de negócio puras: planos, telas, senhas, bloqueio — **sem** navegador, testadas no Node) · `app/js/categorias.js` (limpeza das categorias da lista e Canais Adulto, issue #116: só a forma de mostrar, a lista guardada não muda) · `app/js/bloqueio.js` (Senha de Bloqueio, issue #118) · `app/js/auth.js` (login de TESTE, contas de exemplo no navegador) e `app/js/auth-firebase.js` (login de verdade pelo Firebase, pelos endereços REST, sem o pacote pesado); os dois têm os mesmos métodos e `app/js/app.js` escolhe qual usar (`CLFirebaseConfig.modoLogin`) · `app/js/services/*` (acesso ao banco).
 - **Testes:** `tests/unit` (regras), `tests/robot` (BDD com **Page Objects**), `tests/security` (RLS/API/ZAP), `tests/load` (k6).
 
 ## Decisões em aberto

@@ -88,8 +88,40 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 - **Teclado na tela (issue #64):** na TV, o foco no campo **Buscar** abre um teclado com letras em ordem alfabética (a–z e ç), **123** (números e símbolos), **áã** (acentos), **⇧ Aa** (maiúsculas), Espaço, Apagar, Limpar, **‹ Voltar** (fecha e o texto fica; Esc faz o mesmo) e **Avançar ›** (vai para os resultados). ↓ no campo leva à tecla "a". No celular e no tablet vale o teclado do próprio aparelho.
 - **Continuar assistindo** mostra do **mais recente para o mais antigo** (não em A–Z), até a pessoa escolher outra ordem no combo.
 
+### Minha lista, categorias e filtros de Filmes e Séries (issue #110) — pronto
+- **Filmes e séries não têm "Favorito":** o detalhe tem **Add lista**, que vira **Tirar lista** quando o título já está na lista. Favoritos continuam só nos canais da TV ao Vivo. A Minha lista é do perfil e usa o mesmo lugar dos favoritos antigos (quem já tinha favoritado não perde nada).
+- **Menu, nesta ordem, com "(N)":** Todos · Minha lista (o último adicionado primeiro) · Últimos Incluídos (os 100 mais novos) · Top Semanal · Top Mensal · Nos Cinemas (**só filmes**) · Oscar 2026 (séries: **Emmy Awards**) · **gêneros A–Z** (Ação, Aventura, Comédia, Drama, Ficção científica...). Gênero sem título não aparece; um título com dois gêneros aparece nos dois.
+- Saíram do menu: **Continuar assistindo** (fica na home), os **anos** (viraram o filtro Ano) e os **streamings** (viraram o filtro Streaming). A categoria antiga guardada no aparelho é convertida (Favoritos → Minha lista).
+- **Filtros em Todos:** combos **Ano, País, Streaming, Gênero, Nota**. Cada escolha restringe mais a lista; cada combo só oferece o que ainda tem título com os outros filtros, com a contagem. Nota = "X,XX ou mais". **Limpar filtros** volta tudo.
+- **Dados que a lista do provedor não traz:** País, Top Semanal, Top Mensal, Nos Cinemas e Oscar/Emmy. Nada é inventado: o combo País fica desligado ("Sem dados") e essas categorias mostram (0) com o aviso do motivo, até ligarmos uma fonte de fora (catálogo de filmes e séries, ex.: TMDB).
+
 ### TV ao Vivo: prévia e Canais vistos recentemente (issue #61) — pronto
 - Continua valendo na TV ao Vivo em colunas (seção 16): a prévia toca **sem som** quando o foco **para** num canal (0,7 s), OK abre a tela cheia, canal fora do ar avisa dentro da janelinha e **Canais vistos recentemente** guarda no máximo 20 canais, do mais recente para o mais antigo.
+
+### Categorias limpas e Canais Adulto (issue #116) — pronto
+Pedido do Cadu (13/dez/2026): a lista real traz "muita sujeira, muita categoria". A lista do provedor fica guardada **como veio**; a limpeza é só na forma de mostrar (regras em `app/js/categorias.js`).
+- **Nome limpo:** sem enfeites (⭐, =====), sem bandeira do país no começo ("|BR|", "[BR]", "BR:") e sem o tipo ("Filmes - ").
+- **Escondidas:** categorias que não são conteúdo — Área do cliente, avisos, informações, suporte, teste, renovação, pagamento, vencimento, contato, WhatsApp, revenda — e as que são só separador. Os canais/títulos que só estavam nelas também somem.
+- **Repetidas:** o mesmo nome limpo vira uma categoria só ("Esportes" e "⭐ Esportes ⭐").
+- **Mesmo começo:** "GLOBOS | CAPITAIS" + "GLOBOS | SUDESTE" viram **GLOBOS** com as subcategorias CAPITAIS e SUDESTE (separadores "|", ":" e " - "). Só agrupa quando o começo é usado por 2 ou mais. Na TV ao Vivo as subcategorias aparecem recuadas embaixo da mãe quando ela (ou uma filha) está escolhida; a busca de categoria acha todas.
+- **Adulto:** categoria com XXX, adulto, +18, pornô (e alguns nomes conhecidos) vai para **Canais Adulto** (TV ao Vivo) ou **Adulto** (Filmes e Séries), sempre por último no menu. As subcategorias são o nome original sem o "XXX" ("XXX | BRAZZERS" → BRAZZERS; só "XXX" → Outros). Conteúdo adulto **não aparece** em Todos, Últimos incluídos/Adicionados recentemente, busca de Filmes/Séries, filtros, contagens e recentes da Home, nem no Canal +/− do player (a não ser que o canal atual já seja adulto). Desde a #118 o nome é **Adultos** e a categoria pede a Senha de Bloqueio (ver abaixo).
+- **Gêneros de Filmes/Séries:** inglês e português viram o mesmo (Action = Ação, Thriller = Suspense, Horror = Terror); "Sci-Fi & Fantasy" vira Ficção científica + Fantasia. Categoria que não é gênero (Lançamentos, 4K, HD, Legendados, Dublados, Cinema, ano, Em alta, Top, Coleção) sai do menu; os títulos continuam em Todos. Nome desconhecido todo em maiúscula fica só com a primeira maiúscula ("NACIONAIS" → Nacionais).
+- **Ajuste do administrador:** Contas › **Categorias da lista** mostra cada categoria do provedor (TV ao Vivo, Filmes, Séries) com o que o app faz e quantos itens tem; o admin troca para Automático, Mostrar, Esconder ou Adulto. O ajuste vale na hora, fica guardado **neste aparelho** e é pelo **nome** da categoria (o id muda a cada importação).
+
+### Menus em árvore e Senha de Bloqueio (issue #118) — pronto
+Pedido do Cadu (14/dez/2026). Regras em `app/js/regras-catalogo.js` (Filmes/Séries), `app/js/listagem.js` (TV ao Vivo, `montarMenuAoVivo`) e `app/js/bloqueio.js` (senha).
+- **Nome:** a categoria adulta passa a se chamar **Adultos** na TV ao Vivo, em Filmes e em Séries (antes "Canais Adulto"/"Adulto").
+- **Menu em árvore:** as subcategorias aparecem recuadas embaixo da mãe só quando ela (ou uma filha) está escolhida; ▸ fechada, ▾ aberta.
+- **Filmes/Séries:** Continuar assistindo (histórico do perfil, mais recente primeiro; séries: 10 últimos, filmes: 20) · **Minha Lista de Filmes** / **Minha Lista de Séries** · Adicionados recentemente (100 últimos) · Todos (filtros Ano de lançamento, Gênero, Nota, País, Plataforma de streaming) · **Gênero** › Ação, Animação | Infantil, Aventura, Clássicos, Comédia, Documentários, Drama/Romance, Fantasia, Faroeste, Ficção, Guerra, Nacional, Terror/Suspense, Religiosos (sempre, com a contagem, mesmo 0) e **Outros** › as categorias do provedor que não são gênero nem streaming (Marvel, DC Comics, Legendados, KIDS Desenhos, Novelas...) · **Adultos** › subcategorias com o **nome do provedor** ("Club Do Desejo - Adultos"; o "Filmes I " da frente sai). Lançamentos, 4K, anos e "Top" não entram no menu (os títulos ficam em Todos). Top Semanal/Mensal, Nos Cinemas e Oscar/Emmy saíram (não estão na árvore do Cadu).
+- **TV ao Vivo:** Assistidos recentemente · Favoritos · Conteúdos em Alta · Eventos do Dia · Indicações da Semana (estes 3 a lista do provedor não informa: aparecem com "–" e um aviso) · **Todos** › categorias com ⚡/⚽ ou sem símbolo · **24 Horas** › ⏰ · **Plataforma de streaming** › HBO, Telecine, Disney+, Prime Video... (mesmo com ⚡/⚽/⏰ na frente) · **Outros Países** › ▶ ou nome de país · categorias com outro símbolo (✨ BBB, ⛹ NBA) sozinhas · **Adultos** › ⛔ subcategorias. O símbolo do provedor aparece na frente do nome.
+- **Nomes reais da lista:** "⏰ 24 Horas - Animes" vira 24 Horas › ⏰ Animes (a mãe com nome de grupo some e as filhas entram direto no grupo; streaming vai para Plataforma de streaming).
+- **Canal na lista (15/dez):** 1º clique/OK abre a prévia; clicar de novo no **mesmo** canal abre em tela cheia; outro canal troca a prévia. A linha mostra logo, nome, programa de agora com início–fim e uma barrinha amarela fina do quanto já passou. Segurar favorita (coração na linha).
+- **Esportes e nomes repetidos (15/dez):** na TV ao Vivo, "⚽ Canais - X" e "JOGOS DO DIA - …" entram no grupo **Esportes**, que fica em cima de Todos; "⚡ Canais - X", "▶ Canais - X" e "⏰ 24 Horas - X" perdem o trecho repetido (ficam "⚡ X", "▶ X", "⏰ X" dentro do grupo certo). Categoria com ⛔ na frente é Adultos. **Canal Adulto nunca entra em Assistidos recentemente** (nem é gravado ao assistir, nem aparece se já estava no histórico).
+- **Capa de filme/série:** segurar põe/tira da Minha lista; coração no canto oposto ao da nota.
+- **Senha de Bloqueio:** 4 números, padrão **0000**. Categoria bloqueada mostra o cadeado no menu e, ao abrir, a tela de senha no lugar dos títulos/canais. Senha certa libera o tipo (TV, Filmes ou Séries) por **30 minutos** nesta aba. Senha errada: "Senha incorreta"; 5 erros seguidos = espera de 30 s. Enquanto não digitar a senha, o conteúdo bloqueado também some de Favoritos, Minha Lista e Assistidos/Continuar assistindo.
+- **Padrão:** Adultos bloqueada em TV ao Vivo, Filmes e Séries. Bloquear a mãe bloqueia as filhas.
+- **Configurações › Senha de Bloqueio:** pede a senha atual para entrar; **Trocar senha** (nova + repetir); fichas das categorias de TV ao Vivo, Filmes e Séries para bloquear/liberar (Todos, Gênero, Favoritos e listas da pessoa não podem ser bloqueados).
+- **Onde fica:** no aparelho (vale para todos os perfis daquela TV/celular). A senha não é guardada escrita, só um resumo (hash). É controle dos pais da casa, não proteção contra quem mexe no navegador.
 
 ## 12. Home — pronto
 
@@ -109,19 +141,39 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 - OK abre o trailer em **tela cheia** (player do YouTube sem cookies); Voltar/Esc retorna ao detalhe.
 - Só um código de YouTube válido é aceito (nada estranho entra no endereço); se vier inválido, aparece um aviso em vez de tela preta.
 
-## 14. Player em tela cheia — a fazer (issue #48)
+## 14. Player de filmes e séries — pronto (issue #104; pedido do Cadu em 12/dez/2026; a prévia da cena da #48 continua a fazer)
 
-- Seta ↓ mostra a barra de tempo (atual e total), título e opções; ao avançar mostra **prévia da cena**. Configurações: áudio, legenda (ligar/desligar, idioma, tempo, tamanho Normal/Grande/Pequeno, estilo).
+Regras em `app/js/regras-player.js` (testadas em `tests/unit/regras-player.test.js`); tela em `app/js/controles-player.js`. TV ao Vivo não muda (seção 16).
+
+- **Topo:** Voltar · título · à direita **Reportar** (bandeira), **Reiniciar** e **Configurações** (engrenagem). Na série o título é o código **S02E01** e, embaixo, o nome da série e do episódio.
+- **Rodapé:** Play/Pausa, tempo atual, barra de progresso, tempo total (até 1 h em `MM:SS`, acima `H:MM:SS`). Embaixo: **Episódios** (só série), **Proporção da tela**, **Velocidade** e **Próximo episódio** (só série, quando existe). Filme: só Proporção e Velocidade.
+- **Controle remoto:** com os controles escondidos, OK toca/pausa, ← → andam 10 s e ↑ ↓ mostram os controles. Com eles na tela, as setas andam entre os botões; na barra de progresso ← → andam 10 s. Os controles somem depois de 4 s tocando.
+- **Prévia da cena** (pedido de 12/dez, como Netflix/Prime): ao avançar ou voltar aparece, acima do marcador da barra, uma janelinha com o **quadro do vídeo naquele ponto** e o tempo. Com o controle, cada ← → soma 10 s num alvo e o vídeo só pula quando a pessoa para de apertar (0,7 s); no toque/mouse, arrastando mostra a prévia e pula ao soltar; mouse parado em cima da barra só mostra a prévia. A janelinha não sai da barra. Se o provedor não deixar abrir a prévia, ela mostra só o tempo (o vídeo principal não é afetado).
+- **Próximo episódio:** só aparece em série (e só se existir um próximo); filme nunca tem.
+- **Reiniciar:** volta o vídeo para o 0 e toca.
+- **Proporção da tela:** Automática (imagem inteira), Preencher a tela (sem faixas pretas, corta as bordas), Esticar, 16:9, 4:3 e 21:9 (cinema). Proporção fixa = a maior caixa daquele formato que cabe na tela. A escolha fica **gravada no aparelho** (cada TV tem a sua).
+- **Velocidade:** 0,5x · 0,75x · Normal · 1,25x · 1,5x · 2x. Vale só para o vídeo aberto.
+- **Reportar** (o vídeo pausa; Voltar fecha e ele continua): à esquerda as categorias, à direita as opções com caixas de marcar, "Adicionar mais detalhes (opcional)" e **Enviar**.
+  - *Travando ou carregando:* imagem borrada/baixa qualidade · para toda hora para carregar · não abre ou tela preta. Tem também **Recarregar o vídeo agora** (volta do mesmo ponto).
+  - *Legendas:* erros de ortografia, pontuação, gramática ou tradução · não acompanha o áudio · aparece errada (rápida demais ou não muda com a fala) · não há no idioma que eu quero.
+  - *Áudio e vídeo:* som fora de sincronia com a imagem · som ausente, baixo, alto ou oscilando · cortes, chiado ou distorção · imagem some ou fica estranha · dublagem ruim ou difícil de entender.
+  - *Outro problema:* classificação indicativa errada · episódios/temporadas fora de ordem · título ou descrição errados · imagens erradas, enganosas ou com spoiler.
+  - *Direitos autorais:* texto explicando e botão **Denunciar direitos autorais**; exige contar quem é o dono e como falar com ele (pelo menos 10 letras).
+  - Para enviar: pelo menos **uma opção marcada ou 5 letras** de detalhes; detalhes até **1000** letras. Sem isso, a mensagem diz o que falta.
+  - O report vai pelo mesmo caminho do **Feedback por e-mail** (#86), como tipo "Problema", com: categoria, opções, detalhes, filme ou série + S01E02, momento do vídeo, proporção e velocidade. **Nunca** vai o link do vídeo (nele estão o usuário e a senha da lista).
+- **Configurações** (painel à direita; o vídeo continua): **Faixas de vídeo** (Desativar = só o som; Automática quando há várias qualidades; cada qualidade com nome como "Full HD (1080p)"), **Faixas de áudio** (Desativar = sem som; cada faixa), **Faixas de legendas** (Desativar; cada legenda) e **Configurações de legendas** (tamanho Pequena/Média/Grande/Muito grande, cor Branca/Amarela, fundo Sem fundo/Fundo escuro, gravadas no aparelho).
+  - **Nomes amigáveis:** o código do idioma vira o nome em português ("por" → Português, "eng" → Inglês). Nome técnico ("2, AUDIO, aac, 124 kb/s, por") vira o idioma que está nele; sem idioma, "Áudio 3"/"Legenda 3". Dois iguais: "Inglês" e "Inglês (2)".
 
 ### Próximo episódio (issue #62) — pronto
-- No player de **série**, a barra de cima tem **Próximo episódio ›**: abre o episódio seguinte; no último da temporada, o primeiro da temporada seguinte (temporadas em ordem numérica: 2 antes de 10).
+- No player de **série**, o rodapé tem **Próximo episódio** (antes ficava na barra de cima; mudou na #104): abre o episódio seguinte; no último da temporada, o primeiro da temporada seguinte (temporadas em ordem numérica: 2 antes de 10).
 - Quando faltam **30 s** (padrão; vai poder mudar em Ajustes, #54) aparece a contagem **"Próximo episódio em N s"** com **Assistir agora** (já em foco: OK assiste) e **Cancelar**. Chegando a zero, o próximo começa sozinho. Em episódio muito curto a contagem dura no máximo **1/3** do episódio.
+- **Cartão nos créditos** (formato pedido pelo Cadu em 12/dez/2026, #104): a contagem aparece no **canto de baixo à direita**, num cartão do tamanho da prévia da barra de tempo, com **uma cena do próximo episódio** (logo depois da abertura, 1min30, nunca além de 10% do episódio), o código e o nome dele (S01E02 · nome) e o botão **Próximo episódio** (já em foco: OK começa na hora; tocar na cena também). Se a cena não abrir, o cartão fica sem a imagem e o botão continua funcionando. O "começo dos créditos" é o mesmo ponto da contagem (30 s antes do fim, no máximo 1/3 do episódio): a lista não informa onde os créditos começam.
 - **Cancelar:** o episódio atual termina e o player fica nele.
 - **Último episódio da série** e **filme**: sem botão e sem contagem.
 
 ### Episódios e Recarregar no player (issue #63) — pronto
-- **☰ Episódios** (só série): abre por cima do vídeo a lista da temporada, com o episódio atual destacado "(assistindo)" e botões das outras temporadas. Escolher outro episódio começa ele **sem voltar para o detalhe**. Esc/Voltar fecha a lista.
-- **↻ Recarregar** (filme, série e canal): reabre o vídeo quando trava. Filme/episódio voltam **do mesmo ponto**; canal ao vivo reabre **no ao vivo**.
+- **Episódios** (só série, no rodapé desde a #104): abre por cima do vídeo a lista da temporada, com o episódio atual destacado "(assistindo)" e botões das outras temporadas. Escolher outro episódio começa ele **sem voltar para o detalhe**. Esc/Voltar fecha a lista.
+- **↻ Recarregar**: reabre o vídeo quando trava. Canal ao vivo: na barra de cima; filme/série: em **Reportar > Travando ou carregando** (#104). Filme/episódio voltam **do mesmo ponto**; canal ao vivo reabre **no ao vivo**.
 - No celular a barra de cima quebra em duas linhas em vez de passar da largura.
 
 ## 15. Avaliação no fim do filme — a fazer (issue #49)
@@ -159,14 +211,31 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 
 **Qualidade da imagem e travamentos (#102):** o servidor local repassa cada pedaço do vídeo **enquanto baixa** (antes esperava o pedaço inteiro) e reaproveita a conexão; o player tenta mais vezes cada pedaço, guarda mais vídeo à frente e **se recupera sozinho** (até 2 vezes seguidas) de erro passageiro de rede ou de vídeo antes de mostrar a mensagem. Canal que nem abre continua avisando logo "fora do ar".
 
+### Busca, qualidade da imagem e continuar assistindo (issue #119) — pronto
+
+Regras puras em `app/js/regras-assistir.js` (testes em `tests/unit/regras-assistir.test.js`, BDD em `22_busca_qualidade_continuar.robot`).
+
+- **Busca no topo:** em Filmes e Séries o campo **Buscar** fica na barra do topo, ao lado do **Ordenar** (a TV ao Vivo continua com a busca em cada coluna, desenho do Cadu de 09/dez).
+- **Teclado na tela só na TV:** aparece quando o app reconhece uma TV (nome do navegador: Samsung/Tizen, LG/webOS, Sony BRAVIA, Android TV/Google TV, Fire TV, Roku, Hisense VIDAA, Philips... ou aparelho sem mouse nem toque). Celular, tablet e computador usam o teclado do próprio aparelho. Ele **flutua** por cima da página (não empurra nada). **Configurações › Teclado na tela** (Automático / Sempre / Nunca, vale para o aparelho) resolve TV que não for reconhecida; por isso não foi preciso um app separado para TV.
+- **Qualidade da imagem:** **Configurações › Qualidade da imagem** (Automática / 4K / Full HD / HD / SD, por usuário). Automática = começa na melhor que a internet aguenta e, se travar 3 vezes em 30 s (ou a versão não abrir), desce sozinha para a próxima mais leve. Qualidade fixa = toca a escolhida; sem ela, a melhor abaixo; se só existe acima, a mais leve; **não desce sozinha**. No player dá para trocar só para o vídeo que está passando (barra do canal › Qualidade; filme › Configurações › Faixas de vídeo).
+  - **TV ao Vivo:** o canal aparece uma vez só e as versões (4K, FHD, HD, SD) ficam dentro do player.
+  - **Filmes:** só dá para trocar quando a lista tem o **mesmo filme em mais de uma versão** (mesmo nome sem a qualidade e mesmo ano, ex.: "Vingadores 4K" e "Vingadores"); a troca continua do mesmo minuto. Filme em MP4 com uma versão só tem um arquivo: não há qualidade para trocar.
+  - **Séries e vídeos HLS:** quando o provedor manda o vídeo em várias qualidades (HLS), a troca automática é a do próprio player (Faixas de vídeo › Automática). Episódio em MP4 tem uma qualidade só.
+- **Voltar para onde estava:**
+  - **Canais:** ao chamar a lista de novo, ela abre no **grupo de onde o canal foi escolhido** (ex.: Favoritos, mesmo o canal estando também em Globo Sul) e com o canal que está tocando em foco. Se o grupo não tem mais o canal, abre na última categoria aberta (se tiver o canal) ou na do canal. ← → trocam de canal dentro desse grupo (inclusive Favoritos e Assistidos recentemente).
+  - **Filmes e Séries:** voltando do detalhe ou do player (seta Voltar ou Voltar do controle), a lista volta com a mesma categoria, busca, ordem, filtros e rolagem e **com o foco no título que foi aberto**. Entrando pelo Início, começa do topo. A série abre na **temporada do último episódio assistido**.
+- **Continuar assistindo:** o player guarda o minuto a cada 5 s, ao pausar e ao sair. Ao abrir de novo, continua de onde parou (menos de 2 s ou os últimos 10 s: começa do zero). O botão do detalhe diz **"Continuar de 12:34"** (série: e o episódio, "· T2 E3"); terminado (95% ou mais), volta a "Assistir".
+  - **Barrinha:** capa de filme e série (listagem, Home, Minha lista/Histórico, Relacionadas) e episódio mostram uma **barrinha fina embaixo** com quanto já foi assistido. A **cor muda** conforme avança: vermelho no começo → amarelo → verde no fim. Série usa o último episódio assistido.
+
 ## 17. Configurações (todos os usuários) — pronto em parte (issue #61)
 
-Perfil → **Configurações** abre cinco botões:
+Perfil → **Configurações** abre os botões abaixo e **Senha de Bloqueio** (issue #118, regras na seção 11):
 - **Linguagem do sistema** (Português, Inglês, Espanhol): a fazer (#59).
 - **Mensagens** (Recebidas e Enviadas; resposta do administrador abaixo da mensagem original; avisos do administrador para todos): a fazer (#58).
 - **Versão do sistema:** mostra a versão instalada; **Verificar versão**; se houver mais nova, aparece **Atualizar**; caixinha **Atualizar automaticamente** (o app confere de tempos em tempos e atualiza sozinho). A versão fica em `app/version.json`, `package.json` e `app/js/app.js` (um teste confere que são iguais).
 - **Minhas informações:** usuário, tipo, plano atual, telas, **data de ativação** (início do primeiro plano), **data de expiração** (fim do último plano; Grátis = sem vencimento) e próximos planos.
 - **Planos:** a tela de planos (seção 3 e 4).
+- **Qualidade da imagem** e **Teclado na tela** (issue #119): ver "Busca, qualidade da imagem e continuar assistindo".
 
 ## 18. Pagamentos com baixa manual — a fazer (issue #60, bloqueada)
 

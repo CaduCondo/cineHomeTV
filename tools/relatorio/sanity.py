@@ -20,6 +20,7 @@ REGRAS = [
     (r'^app/tv\.html', ['tvaovivo']),
     (r'^app/(detalhe|favoritos)\.html', ['catalogo']),
     (r'^app/js/demo\.js', ['demonstracao']),
+    (r'^app/(js/regras-assistir\.js|preferencia\.html)', ['assistir', 'configuracoes']),  # issue #119
     (r'^app/(home|embreve)\.html', ['home']),
     (r'^app/(perfis|perfil)\.html', ['perfis']),
     (r'^app/plano\.html', ['plano']),
