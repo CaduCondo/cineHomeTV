@@ -79,3 +79,25 @@ Cenário: Bloquear outra categoria da TV ao Vivo passa a pedir a senha nela
     E abro a TV ao Vivo
     E escolho a categoria de canais "Notícias"
     Então aparece a tela pedindo a senha de bloqueio
+
+Cenário: Esportes reúne os "⚽ Canais - X" sem repetir "Canais -", e o canal ⛔ vai para Adultos
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    E escolho a categoria de canais "Esportes"
+    Então a coluna de canais tem "ESPN Brasil" e "ESPN Brasil"
+    E não vejo o texto "Canais - ESPN"
+    Quando escolho a categoria de canais "Adultos"
+    E digito a senha de bloqueio "0000"
+    Então a coluna de canais tem "Noite C Um" e "Noite A Um"
+
+Cenário: Canal Adulto assistido não entra em Assistidos recentemente
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    E escolho a categoria de canais "Adultos"
+    E digito a senha de bloqueio "0000"
+    E abro o canal "Noite A Um"
+    E o vídeo está tocando há 1 segundos
+    E aperto Voltar no controle
+    E escolho a categoria de canais "Assistidos recentemente"
+    Então vejo o texto "Você ainda não assistiu nenhum canal."
+    E a coluna de canais não lista "Noite A Um"

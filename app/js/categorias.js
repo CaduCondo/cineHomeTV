@@ -121,6 +121,7 @@
     var a = (ajustes || {})[chaveDe(nome)];
     if (a === 'mostrar') return 'normal';
     if (a === 'esconder' || a === 'adulto') return a;
+    if (simboloDe(nome) === '⛔') return 'adulto'; // o provedor marca o adulto com ⛔ na frente do nome
     var n = norm(nome);
     if (ADULTO.some(function (re) { return re.test(n); })) return 'adulto';
     var limpo = norm(limparNome(nome));
@@ -248,7 +249,7 @@
 
   var API = {
     ID_ADULTO: ID_ADULTO, ROTULO_ADULTO: ROTULO_ADULTO, ROTULO_ADULTO_TV: ROTULO_ADULTO_TV, CHAVE_AJUSTES: CHAVE_AJUSTES,
-    limparNome: limparNome, simboloDe: simboloDe, chaveDe: chaveDe, separarGrupo: separarGrupo, nomeAdulto: nomeAdulto,
+    limparNome: limparNome, simboloDe: simboloDe, itemEhAdulto: function (x) { return !!(x && x.adulto); }, chaveDe: chaveDe, separarGrupo: separarGrupo, nomeAdulto: nomeAdulto,
     classificar: classificar, decisao: decisao, organizar: organizar, generos: generos
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLCategorias = API;

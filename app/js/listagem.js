@@ -128,7 +128,8 @@
     if (id === 'fav') return itens.filter(function (x) { return (ctx.favoritos || []).indexOf(x.id) >= 0; });
     if (id === 'cont') {
       var por = {}; itens.forEach(function (x) { por[x.id] = x; });
-      var vistos = (ctx.historico || []).map(function (i) { return por[i]; }).filter(Boolean);
+      // canal/título Adulto nunca aparece nos recentes (pedido do Cadu, 15/dez/2026), mesmo que já esteja no histórico
+      var vistos = (ctx.historico || []).map(function (i) { return por[i]; }).filter(Boolean).filter(function (x) { return !x.adulto; });
       return ctx.aoVivo ? vistos.slice(0, LIMITE_VISTOS) : vistos;
     }
     if (id.indexOf('ano:') === 0) {
@@ -179,12 +180,15 @@
    *  ⏰ ou "24 horas" → "24 Horas"; ▶ ou nome de país → "Outros Países";
    *  ⚡, ⚽ ou sem símbolo → "Todos"; outro símbolo (✨ BBB, ⛹ NBA) → fica sozinha no menu ('topo').
    */
+  // Esportes: ⚽ do provedor, "Jogos do dia - Futebol/NBA" e nomes de esporte (pedido do Cadu, 15/dez/2026)
+  var ESPORTES = /^(jogos do dia|esportes?\b|futebol|nba\b)/;
   function grupoDaTV(cat) {
     var n = normalizarTexto(cat.name), sb = cat.simbolo || '';
     if (ehStreaming(cat.name)) return 'streaming';
+    if (sb === '⚽' || (!sb && ESPORTES.test(n))) return 'esportes';
     if (sb === '⏰' || /\b24\s*(h|hs|hrs|horas)\b/.test(n)) return '24h';
     if (sb === '▶' || PAISES.test(n)) return 'paises';
-    if (!sb || sb === '⚡' || sb === '⚽') return 'all';
+    if (!sb || sb === '⚡') return 'all';
     return 'topo';
   }
 
@@ -197,6 +201,7 @@
     if (/^24 ?(h|hs|hrs|horas)$/.test(n)) return '24h';
     if (/^(outros )?pais(es)?$/.test(n)) return 'paises';
     if (/^(plataformas?( de streaming)?|streamings?)$/.test(n)) return 'streaming';
+    if (/^(jogos do dia|esportes?)$/.test(n)) return 'esportes';
     if (/^(todos|canais)$/.test(n)) return 'all';
     return '';
   }
@@ -222,7 +227,7 @@
    */
   function montarMenuAoVivo(ctx) {
     var cats = ctx.categorias || [], externos = ctx.externos || {};
-    var grupos = { all: [], '24h': [], streaming: [], paises: [], topo: [] }, adultos = [];
+    var grupos = { esportes: [], all: [], '24h': [], streaming: [], paises: [], topo: [] }, adultos = [];
     var soltas = {}; // filhas de uma mãe que tem o nome de um grupo ("⏰ 24 Horas - Animes" → 24 Horas › ⏰ Animes)
     cats.filter(function (c) { return !c.pai; }).forEach(function (c) {
       if (c.adulto) return adultos.push(c);
@@ -238,7 +243,7 @@
     });
     // ids das categorias de cada grupo: itensDoMenu usa para contar/listar os canais do grupo
     ctx._grupos = {};
-    ['24h', 'streaming', 'paises'].forEach(function (g) { ctx._grupos[g] = idsComFilhas(grupos[g], cats); });
+    ['esportes', '24h', 'streaming', 'paises'].forEach(function (g) { ctx._grupos[g] = idsComFilhas(grupos[g], cats); });
     var conta = function (id) { return itensDoMenu(id, ctx).length; };
     var menu = [
       { id: 'cont', rotulo: 'Assistidos recentemente', n: conta('cont'), nivel: 0 },
@@ -260,7 +265,7 @@
       menu.push(m);
       filhas.forEach(function (f) { addCat(f, nivel + 1, m.id, adulto); });
     }
-    [['all', 'Todos'], ['24h', '24 Horas'], ['streaming', 'Plataforma de streaming'], ['paises', 'Outros Países']].forEach(function (g) {
+    [['esportes', 'Esportes'], ['all', 'Todos'], ['24h', '24 Horas'], ['streaming', 'Plataforma de streaming'], ['paises', 'Outros Países']].forEach(function (g) {
       var filhas = grupos[g[0]].sort(porSimboloENome);
       if (g[0] !== 'all' && !filhas.length) return;            // grupo sem categoria não aparece (Todos sempre)
       menu.push({ id: g[0], rotulo: g[1], n: conta(g[0]), nivel: 0, temFilhas: filhas.length > 0, grupo: true });

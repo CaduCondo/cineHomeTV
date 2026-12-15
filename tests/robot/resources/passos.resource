@@ -480,7 +480,7 @@ A coluna de canais tem "${a}" e "${b}"
     List Should Contain Value    ${c}    ${a}
     List Should Contain Value    ${c}    ${b}
 
-A coluna de canais não tem "${nome}"
+A coluna de canais não lista "${nome}"
     @{c}=    App.Nomes Dos Canais
     List Should Not Contain Value    ${c}    ${nome}
 

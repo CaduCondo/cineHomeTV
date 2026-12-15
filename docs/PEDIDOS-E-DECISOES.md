@@ -153,3 +153,6 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - **Pedido:** Adultos (Filmes e TV ao Vivo) pede senha de 4 números, padrão 0000; Configurações › Senha de Bloqueio para trocar a senha e escolher as categorias bloqueadas de TV e de Filmes; Adultos de Filmes com Adultos XXX, Adultos LGBTQ+, Club Do Desejo - Adultos, Paródias Eróticas-Adultos XXX, Tufos -Adultos XXX, Onlyfans/Privacy Adultos XXX; menus de TV ao Vivo, Filmes e Séries na árvore que ele mandou.
 - **Leitura do Claude (pode mudar):** Séries também ganhou "Minha Lista de Séries" e a escolha de categorias bloqueadas; a senha libera por 30 min; Conteúdos em Alta, Eventos do Dia e Indicações da Semana ficam no menu com aviso até existir fonte (a lista do provedor não traz); gêneros fixos aparecem mesmo com 0.
 - **Outras frentes do mesmo pedido** (busca no topo com teclado flutuante, qualidade automática, canal atual selecionado, barrinha de progresso) estão em outras tarefas.
+
+## 15/dez/2026 (3ª rodada, issue #118)
+- Cadu: canais em lista (não em box) com programa de agora e barrinha; agrupar adultos atrás da senha; ⚽ vai para "Esportes" no topo; tirar "Canais - " repetido; canal Adulto não entra em "vistos recentemente". A tela dele ainda era a versão antiga (main), por isso via box: precisa `git checkout claude/project-thread-eva24x`.

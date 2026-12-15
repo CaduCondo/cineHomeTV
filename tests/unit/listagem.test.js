@@ -198,9 +198,10 @@ test('TV ao Vivo: menu em árvore do Cadu — fixos, Todos, 24 Horas, Plataforma
   const m = L.montarMenuAoVivo(ctx);
   const raiz = m.filter((x) => x.nivel === 0).map((x) => x.rotulo);
   assert.deepEqual(raiz, ['Assistidos recentemente', 'Favoritos', 'Conteúdos em Alta', 'Eventos do Dia', 'Indicações da Semana',
-    'Todos', '24 Horas', 'Plataforma de streaming', 'Outros Países', '✨ BBB', '⛹ NBA League Pass', 'Adultos']);
+    'Esportes', 'Todos', '24 Horas', 'Plataforma de streaming', 'Outros Países', '✨ BBB', '⛹ NBA League Pass', 'Adultos']);
   const filhas = (id) => m.filter((x) => x.pai === id).map((x) => x.rotulo);
-  assert.deepEqual(filhas('all'), ['⚡ Band', '⚡ Globo Sul', '⚽ ESPN', 'Noticias']);
+  assert.deepEqual(filhas('all'), ['⚡ Band', '⚡ Globo Sul', 'Noticias']);
+  assert.deepEqual(filhas('esportes'), ['⚽ ESPN']);
   assert.deepEqual(filhas('24h'), ['⏰ Animes']);
   assert.deepEqual(filhas('streaming'), ['⚡ HBO', '⚽ Disney+', '⏰ Discovery+']);
   assert.deepEqual(filhas('paises'), ['▶ Alemanha', 'Portugal']);
@@ -220,7 +221,7 @@ test('TV ao Vivo: as filhas só aparecem com a mãe aberta (a árvore abre onde 
   const v = (ativo) => L.visiveisNoMenu(m, ativo).map((x) => x.id);
   assert.ok(!v('fav').includes('c:0'));
   assert.ok(v('all').includes('c:0'));
-  assert.ok(v('c:0').includes('c:1'), 'escolher uma filha mantém as irmãs à vista');
+  assert.ok(v('c:0').includes('c:2'), 'escolher uma filha mantém as irmãs à vista');
   assert.ok(!v('c:0').includes('c:4'), 'outro grupo continua fechado');
   assert.equal(L.visiveisNoMenu(m, 'fav', 'x').length, m.length);
 });
@@ -239,4 +240,43 @@ test('TV ao Vivo: nomes reais "⏰ 24 Horas - Animes" viram 24 Horas › ⏰ Ani
   assert.ok(!m.some((x) => x.rotulo === '24 Horas' && x.pai), '24 Horas não aparece dentro de 24 Horas');
   assert.equal(m.find((x) => x.id === '24h').n, 2);
   assert.equal(m.find((x) => x.id === 'streaming').n, 1);
+});
+
+test('TV ao Vivo (15/dez): "⚽ Canais - X" vai para o grupo Esportes (em cima de Todos); "⚡ Canais - X" e "▶ Canais - X" perdem o trecho repetido', () => {
+  const G = require('../../app/js/categorias.js');
+  const nomes = ['⚡ Canais - 4K', '⚡ Canais - Band', '⚽ Canais - ESPN', '⚽ Canais - Premiere', '▶ Canais - Alemanha', '▶ Canais - Portugal', '⏰ 24 Horas - Animes', '⛔ Canais - Sexy Hot'];
+  const cats = nomes.map((n, i) => ({ id: String(i), name: n }));
+  const itens = nomes.map((n, i) => ({ id: 'k' + i, n: 'Canal ' + i, c: String(i) }));
+  const r = G.organizar(cats, itens, { rotuloAdulto: G.ROTULO_ADULTO_TV });
+  const m = L.montarMenuAoVivo({ itens: r.itens, categorias: r.categorias, favoritos: [], historico: [] });
+  const filhas = (id) => m.filter((x) => x.pai === id).map((x) => x.rotulo);
+  assert.deepEqual(filhas('esportes'), ['⚽ ESPN', '⚽ Premiere']);
+  assert.deepEqual(filhas('all'), ['⚡ 4K', '⚡ Band']);
+  assert.deepEqual(filhas('paises'), ['▶ Alemanha', '▶ Portugal']);
+  const ordem = m.filter((x) => x.nivel === 0).map((x) => x.id);
+  assert.ok(ordem.indexOf('esportes') < ordem.indexOf('all'), 'Esportes fica antes de Todos');
+  assert.ok(!m.some((x) => /Canais - /i.test(x.rotulo)), 'nenhum botão com "Canais - " repetido');
+  assert.ok(m.find((x) => x.chave === 'adulto'), 'o canal ⛔ foi para Adultos');
+});
+
+test('TV ao Vivo: "JOGOS DO DIA - FUTEBOL" (sem símbolo) também é Esportes', () => {
+  const G = require('../../app/js/categorias.js');
+  const nomes = ['JOGOS DO DIA - FUTEBOL', 'JOGOS DO DIA - NBA', 'GLOBOS | CAPITAIS'];
+  const cats = nomes.map((n, i) => ({ id: String(i), name: n }));
+  const itens = nomes.map((n, i) => ({ id: 'k' + i, n: 'Canal ' + i, c: String(i) }));
+  const r = G.organizar(cats, itens, { rotuloAdulto: G.ROTULO_ADULTO_TV });
+  const m = L.montarMenuAoVivo({ itens: r.itens, categorias: r.categorias, favoritos: [], historico: [] });
+  assert.equal(m.filter((x) => x.pai === 'esportes').length >= 2, true);
+});
+
+test('Canal Adulto nunca entra em Assistidos recentemente', () => {
+  const G = require('../../app/js/categorias.js');
+  const cats = [{ id: '1', name: 'XXX | Canais' }, { id: '2', name: 'Band' }];
+  const itens = [{ id: 'a', n: 'Canal X', c: '1' }, { id: 'b', n: 'Band', c: '2' }];
+  const r = G.organizar(cats, itens, { rotuloAdulto: G.ROTULO_ADULTO_TV });
+  const adulto = r.itens.find((x) => x.id === 'a'), normal = r.itens.find((x) => x.id === 'b');
+  assert.equal(G.itemEhAdulto(adulto), true);
+  assert.equal(G.itemEhAdulto(normal), false);
+  const m = L.montarMenuAoVivo({ itens: r.itens, categorias: r.categorias, favoritos: [], historico: ['a', 'b'], aoVivo: true });
+  assert.equal(m.find((x) => x.id === 'cont').n, 1);
 });
