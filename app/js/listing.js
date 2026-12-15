@@ -35,17 +35,18 @@
   ];
   var B = window.CLBloqueio;
   function lerSalvo() { try { return JSON.parse(sessionStorage.getItem(CHAVE) || 'null'); } catch (e) { return null; } }
-  function guardar(pendente) {
-    try { sessionStorage.setItem(CHAVE, JSON.stringify(Object.assign({}, atual, { scroll: window.scrollY, pendente: pendente, em: Date.now() }))); } catch (e) { /* sem armazenamento: simplesmente não restaura */ }
+  function guardar(pendente, foco) {
+    try { sessionStorage.setItem(CHAVE, JSON.stringify(Object.assign({}, atual, { scroll: window.scrollY, pendente: pendente, foco: foco || '', em: Date.now() }))); } catch (e) { /* sem armazenamento: simplesmente não restaura */ }
   }
+  /* Voltou para a lista? Pelo Voltar do navegador/controle ou vindo do detalhe/player (seta Voltar das telas), issue #119. */
   function voltando() {
     var n = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
-    return !!n && n.type === 'back_forward';
+    return window.CLAssistir.voltouParaLista(n ? n.type : '', document.referrer);
   }
   var RESTAURAR = L.estadoParaRestaurar(lerSalvo(), voltando(), Date.now());
 
   function open(x) {
-    guardar(true);
+    guardar(true, x.id); // foco: ao voltar, o controle remoto já está no título que foi aberto
     location.href = 'detalhe.html?t=' + KIND + '&id=' + encodeURIComponent(x.id);
   }
 
@@ -97,6 +98,8 @@
     var bloqueados = React.useMemo(function () { return B.idsBloqueados(estadoBloq, KIND, menuTodo); }, [menuTodo, JSON.stringify(estadoBloq)]);
     var menu = menuTodo.map(function (m) { return bloqueados.indexOf(m.id) >= 0 && !liberado ? Object.assign({}, m, { bloqueada: true }) : m; });
 
+    // barrinha de quanto já foi assistido embaixo de cada capa (issue #119): um mapa só para a tela toda
+    var progresso = React.useMemo(function () { return CL.mapaDeProgresso(KIND); }, [st.items]);
     var catEf = menu.some(function (m) { return m.id === st.cat; }) ? st.cat : 'all';
     var pedeSenha = bloqueados.indexOf(catEf) >= 0 && !liberado;
     var emAdulto = catEf === 'adulto' || catEf.indexOf('a:') === 0;
@@ -158,7 +161,12 @@
       if (!ctx || !RESTAURAR || rolou.current) return;
       rolou.current = true;
       var y = RESTAURAR.scroll, t = 0;
-      (function tentar() { window.scrollTo(0, y); if (Math.abs(window.scrollY - y) > 2 && t++ < 120) setTimeout(tentar, 50); /* até ~6 s: aparelho lento ainda está montando a lista */ })();
+      (function tentar() {
+        window.scrollTo(0, y);
+        if (Math.abs(window.scrollY - y) > 2 && t++ < 120) return setTimeout(tentar, 50); /* até ~6 s: aparelho lento ainda está montando a lista */
+        var el = RESTAURAR.foco && document.querySelector('.grid5 .cl-poster[data-id="' + CSS.escape(String(RESTAURAR.foco)) + '"]');
+        if (el) el.focus({ preventScroll: true }); // volta com o foco no título que estava aberto (issue #119)
+      })();
       guardar(false); // já voltou: não restaurar de novo sem um novo clique
     }, [ctx]);
 
@@ -175,13 +183,10 @@
       h('div', { className: 'topbar' },
         h('h1', { className: 'h-title' }, TITLE),
         h('div', { className: 'topbar__tools' },
-          h(C.Select, { label: 'Ordenar', value: ordemEf === 'historico' ? '' : ordemEf, options: ORDENS, onChange: function (v) { set({ ordem: v, limit: PAGE }); } }),
-          h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início'))),
-      h('div', { className: 'list' },
-        h('div', { className: 'list__side' },
-          // Busca. Na TV, o foco no campo abre o teclado na tela (issue #64); celular/tablet usam o teclado do aparelho.
+          // Busca no topo, junto do Ordenar (issue #119). Na TV o foco no campo abre o teclado na tela (#64),
+          // FLUTUANTE: aparece por cima da página e não empurra nada. Celular, tablet e computador usam o teclado do aparelho.
           h('div', {
-            ref: buscaRef,
+            ref: buscaRef, className: 'topbar__busca',
             // ↓ no campo com o teclado aberto vai para a 1ª tecla ("a"), não para a tecla que estiver mais perto do meio
             onKeyDown: function (ev) {
               if (!teclado || ev.key !== 'ArrowDown' || ev.target.tagName !== 'INPUT') return;
@@ -189,18 +194,22 @@
               if (k) { ev.preventDefault(); ev.stopPropagation(); k.focus(); }
             },
             onFocus: function (ev) {
-              if (ev.target.tagName !== 'INPUT' || !window.CLRules.usaTecladoNaTela(regime)) return;
+              if (ev.target.tagName !== 'INPUT' || !CL.aparelhoEhTv()) return;
               if (semReabrir.current) { semReabrir.current = false; return; } // acabou de fechar: não reabre
               setTeclado(true);
             }
           },
             h(C.Field, { label: 'Buscar', value: st.q, placeholder: 'Digite 3 letras ou mais…', onChange: function (v) { set({ q: v, limit: PAGE }); }, hint: tocouPouco ? 'Digite pelo menos 3 letras para filtrar.' : undefined }),
-            teclado && h(C.TextKeyboard, {
+            teclado && h('div', { className: 'teclado-flutuante' }, h(C.TextKeyboard, {
               value: st.q,
               onChange: function (v) { set({ q: v, limit: PAGE }); },
               onClose: function () { setTeclado(false); semReabrir.current = true; var i = buscaRef.current.querySelector('input'); if (i) i.focus(); },
               onDone: function () { setTeclado(false); setTimeout(function () { var p = document.querySelector('.grid5 .cl-poster'); if (p) p.focus(); else { semReabrir.current = true; buscaRef.current.querySelector('input').focus(); } }, 0); }
-            })),
+            }))),
+          h(C.Select, { label: 'Ordenar', value: ordemEf === 'historico' ? '' : ordemEf, options: ORDENS, onChange: function (v) { set({ ordem: v, limit: PAGE }); } }),
+          h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início'))),
+      h('div', { className: 'list' },
+        h('div', { className: 'list__side' },
           regime !== 'tv' && h(C.ActionButton, { icon: 'film', onClick: function () { setAberto(!aberto); } }, 'Categorias · ' + curto),
           regime === 'tv' || aberto
             ? h(C.CategoryMenu, {
@@ -223,7 +232,7 @@
             : list.length === 0
             ? h('div', { className: 'msg' }, busca.ativo ? 'Nada encontrado.' : K.mensagemVazia(catEf, ctx))
             : h('div', { className: 'grid5' }, shown.map(function (x) {
-              return h(C.PosterCard, { key: x.id, title: x.n, year: x.y || undefined, rating: x.r || undefined, src: x.p, onClick: function () { open(x); } });
+              return h(C.PosterCard, { key: x.id, dataId: x.id, title: x.n, year: x.y || undefined, rating: x.r || undefined, src: x.p, progress: progresso[x.id], onClick: function () { open(x); } });
             })),
           h('div', { ref: sentinel, className: 'more muted' }, shown.length < list.length ? 'Carregando mais…' : ''))));
   }

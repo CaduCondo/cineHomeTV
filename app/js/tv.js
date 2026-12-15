@@ -80,7 +80,7 @@
         if (k) { ev.preventDefault(); ev.stopPropagation(); k.focus(); }
       },
       onFocus: function (ev) {
-        if (ev.target.tagName !== 'INPUT' || !window.CLRules.usaTecladoNaTela(regime)) return;
+        if (ev.target.tagName !== 'INPUT' || !CL.aparelhoEhTv()) return;
         if (semReabrir.current) { semReabrir.current = false; return; }
         setTeclado(true);
       }
@@ -99,9 +99,10 @@
   function LinhaCanal(props) {
     var c = props.canal;
     var pa = React.useState(null), agora = pa[0], setAgora = pa[1];
+    var cr = React.useState(false), carregado = cr[0], setCarregado = cr[1];
     React.useEffect(function () {
       var vivo = true;
-      CL.programaAgora(c).then(function (p) { if (vivo) setAgora(p); }, function (e) {
+      CL.programaAgora(c).then(function (p) { if (vivo) { setAgora(p); setCarregado(true); } }, function (e) {
         console.warn('Programa de agora indisponível para ' + c.n, e); // a linha fica sem o programa; a coluna Programação mostra o erro
       });
       return function () { vivo = false; };
@@ -117,7 +118,8 @@
       h('span', { className: 'tvc__logo' }, c.p ? h('img', { src: c.p, alt: '', loading: 'lazy', onError: function (e) { e.currentTarget.style.display = 'none'; } }) : null, h('span', { className: 'tvc__inicial', 'aria-hidden': 'true' }, String(c.n || '?').charAt(0))),
       h('span', { className: 'tvc__textos' },
         h('span', { className: 'tvc__nome' }, c.n),
-        h('span', { className: 'tvc__agora' }, agora ? T.hora(agora.inicio) + ' · ' + agora.titulo : '')),
+        h('span', { className: 'tvc__agora' }, agora ? T.hora(agora.inicio) + ' · ' + agora.titulo : (carregado ? 'Nenhum programa encontrado' : '')),
+        agora ? h('span', { className: 'tvc__prog-barra', 'aria-hidden': 'true' }, h('i', { style: { width: Math.max(2, Math.min(100, Math.round((Date.now() - agora.inicio) / (agora.fim - agora.inicio) * 100))) + '%' } })) : null),
       c.variantes && c.variantes.length > 1 ? h('span', { className: 'tvc__qual', title: 'Qualidades: ' + c.variantes.map(function (v) { return v.qualidade || 'padrão'; }).join(', ') }, c.variantes[0].qualidade) : null,
       props.fav ? h('span', { className: 'tvc__fav', title: 'Favorito' }, h(C.Icon, { name: 'heart', size: 18, fill: true })) : null);
   }
@@ -149,7 +151,7 @@
     }, []);
     React.useEffect(function () {
       setErro('');
-      tocar(x && x.variantes ? T.qualidadeInicial(x.variantes, Number(CL.get('bandaKbps', 0))) : x);
+      tocar(x && x.variantes ? window.CLAssistir.escolherVersao(x.variantes, CL.qualidadePreferida(), Number(CL.get('bandaKbps', 0))) : x); // Qualidade da imagem (#119)
     }, [x && x.id]);
     return h('div', { className: 'previa', 'aria-live': 'polite' },
       h('div', { className: 'previa__tela', onClick: function () { if (x) props.aoAssistir(x); } },
@@ -232,7 +234,7 @@
   function Relogio() {
     var s = React.useState(Date.now()), t = s[0], set = s[1];
     React.useEffect(function () { var i = setInterval(function () { set(Date.now()); }, 15000); return function () { clearInterval(i); }; }, []);
-    return h('span', { className: 'tvc__relogio', 'aria-label': 'Hora' }, T.hora(t));
+    return h('span', { className: 'tvc__relogio', 'aria-label': 'Hora' }, T.hora(t), h('small', null, new Date(t).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })));
   }
   function Icone(props) {
     return h('button', { type: 'button', className: 'tvc__icone' + (props.ativo ? ' is-on' : ''), onClick: props.onClick, 'aria-label': props.rotulo, 'aria-expanded': props.expandido },
@@ -302,13 +304,16 @@
       return menuTodo.map(function (m) { return bloqueados.indexOf(m.id) >= 0 && !liberado ? Object.assign({}, m, { bloqueada: true }) : m; });
     }, [menuTodo, bloqueados, liberado]);
 
-    // categoria inicial: a guardada; no player, só se o canal atual estiver nela (senão a do canal)
+    // categoria inicial (issue #119): o grupo DE ONDE o canal que está tocando foi escolhido (ex.: Favoritos, e não
+    // Globo Sul, mesmo o canal estando nos dois); senão a última aberta; senão a do canal. Regra em CLAssistir.categoriaInicialTv.
     var catEf = cat;
     if (ctx && !catEf) {
-      var salva = CL.get('cat.live', 'all'), atualObj = dados.canais.filter(function (c) { return c.id === dados.atual; })[0];
-      var temAtual = function (id) { return !atualObj || L.itensDoMenu(id, ctx).indexOf(atualObj) >= 0; };
-      catEf = menu.some(function (m) { return m.id === salva; }) && (!noPlayer || temAtual(salva)) ? salva : (atualObj ? 'c:' + atualObj.c : 'all');
-      if (!menu.some(function (m) { return m.id === catEf; })) catEf = 'all';
+      var atualObj = dados.canais.filter(function (c) { return c.id === dados.atual; })[0];
+      catEf = window.CLAssistir.categoriaInicialTv({
+        origem: CL.origemDoCanal(), atual: atualObj ? atualObj.id : null, salva: CL.get('cat.live', 'all'), noPlayer: noPlayer,
+        menuIds: menu.map(function (m) { return m.id; }), catDoCanal: atualObj ? 'c:' + atualObj.c : '',
+        contem: function (id) { return !atualObj || L.itensDoMenu(id, ctx).indexOf(atualObj) >= 0; }
+      });
     }
     var ordemEf = catEf === 'cont' ? 'historico' : ordem;
     var pedeSenha = bloqueados.indexOf(catEf) >= 0 && !liberado;
@@ -366,6 +371,7 @@
     }
     function assistir(c) {
       CL.set('tv.ultimoCanal', c.id);
+      CL.lembrarOrigemDoCanal(c.id, catEf); // ao chamar a lista de novo, volta neste mesmo grupo (issue #119)
       if (noPlayer) return props.aoTrocar(c);
       var u = CL.urlDoCanal(c);
       if (!u) return alert('Este é um canal de exemplo e não tem transmissão.');
@@ -374,6 +380,7 @@
     function tocarCanal(c) {
       if (!noPlayer) return assistir(c);
       if (ehAtual(c)) return props.aoFechar(); // OK no canal que já está tocando: volta à tela cheia
+      CL.set('tv.ultimoCanal', c.id); CL.lembrarOrigemDoCanal(c.id, catEf); // issue #119
       props.aoTrocar(c); setAtualId(c.id); setProg(c);
     }
     function ehAtual(c) { return !!atualId && (c.id === atualId || c.id === dados.grupoDe[atualId]); }
@@ -439,10 +446,25 @@
   /* Barra de ícones do player ao vivo (#100, imagem 5 do Cadu)           */
   /* ------------------------------------------------------------------ */
   function BarraPlayer(props) {
-    return h('div', { className: 'barra-tv', role: 'toolbar', 'aria-label': 'Opções do canal' }, props.itens.map(function (it) {
-      return h('button', { key: it.id, id: 'bt-' + it.id, type: 'button', className: 'tvc__icone' + (it.ativo ? ' is-on' : ''), 'aria-pressed': it.ativo ? 'true' : undefined, onClick: function () { props.aoEscolher(it.id); } },
-        h(C.Icon, { name: it.icone, size: 26, fill: it.id === 'favorito' && it.ativo }), h('span', null, it.rotulo));
-    }));
+    var i = props.info || {}, ag = i.agora, px = i.proximo;
+    var pct = ag ? Math.max(1, Math.min(100, Math.round((Date.now() - ag.inicio) / (ag.fim - ag.inicio) * 100))) : 0;
+    return h('div', { className: 'barra-tv__tudo' },
+      // Informações do canal (imagem do Cadu): símbolo, nome, resolução, programa de agora, o próximo e a barra de progresso
+      i.nome ? h('div', { className: 'info-tv' },
+        h('div', { className: 'info-tv__canal' },
+          h('span', { className: 'tvc__logo info-tv__logo' }, i.logo ? h('img', { src: i.logo, alt: '' }) : null, h('span', { className: 'tvc__inicial', 'aria-hidden': 'true' }, String(i.nome).charAt(0))),
+          h('div', { className: 'info-tv__textos' },
+            h('div', { className: 'info-tv__nome' }, i.nome),
+            i.resolucao ? h('div', { className: 'info-tv__res' }, i.resolucao) : null)),
+        h('div', { className: 'info-tv__programas' },
+          h('span', { className: 'info-tv__agora' }, ag ? T.hora(ag.inicio) + '  ' + ag.titulo : ''),
+          h('span', { className: 'info-tv__proximo' }, px ? T.hora(px.inicio) + '  ' + px.titulo : '')),
+        h('div', { className: 'info-tv__barra', 'aria-hidden': 'true' }, h('i', { style: { width: pct + '%' } }))) : null,
+      h('div', { className: 'barra-tv', role: 'toolbar', 'aria-label': 'Opções do canal' }, props.itens.map(function (it) {
+        return h('button', { key: it.id, id: 'bt-' + it.id, type: 'button', className: 'tvc__icone' + (it.ativo ? ' is-on' : ''), 'aria-pressed': it.ativo ? 'true' : undefined, onClick: function () { props.aoEscolher(it.id); } },
+          h(C.Icon, { name: it.icone, size: 26, fill: it.id === 'favorito' && it.ativo }), h('span', null, it.rotulo),
+          it.cor ? h('i', { className: 'tvc__cor', style: { background: it.cor }, title: 'Tecla ' + it.corNome + ' do controle' }) : null);
+      })));
   }
 
   window.CLColunasTV = {

@@ -47,6 +47,14 @@ Cenário: Canal fora do ar avisa em vez de ficar parado
     Então vejo o texto "fora do ar"
     E vejo o botão "Tentar de novo"
 
+Cenário: Lista vencida no provedor avisa em português em vez de parecer defeito do app
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    E a assinatura da lista venceu no provedor
+    Quando abro a seção "TV ao Vivo"
+    E abro o canal "Canal 1 HD"
+    Então vejo o texto "A assinatura da sua lista venceu em"
+    E vejo o texto "Fale com o seu provedor"
+
 Cenário: Trocar de canal com as setas para o lado
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "TV ao Vivo"
@@ -66,8 +74,7 @@ Cenário: Voltar ao filme retoma de onde parou
     E abro o primeiro título
     E toco em "Assistir"
     Então o vídeo está tocando há 3 segundos
-    Quando mexo o mouse
-    E toco em "Voltar"
+    Quando toco em Voltar no player
     Então vejo o botão "Continuar"
     Quando toco em "Continuar"
     Então o vídeo retomou em 2.5 segundos

@@ -137,19 +137,39 @@ Pedido do Cadu (14/dez/2026). Regras em `app/js/regras-catalogo.js` (Filmes/Sér
 - OK abre o trailer em **tela cheia** (player do YouTube sem cookies); Voltar/Esc retorna ao detalhe.
 - Só um código de YouTube válido é aceito (nada estranho entra no endereço); se vier inválido, aparece um aviso em vez de tela preta.
 
-## 14. Player em tela cheia — a fazer (issue #48)
+## 14. Player de filmes e séries — pronto (issue #104; pedido do Cadu em 12/dez/2026; a prévia da cena da #48 continua a fazer)
 
-- Seta ↓ mostra a barra de tempo (atual e total), título e opções; ao avançar mostra **prévia da cena**. Configurações: áudio, legenda (ligar/desligar, idioma, tempo, tamanho Normal/Grande/Pequeno, estilo).
+Regras em `app/js/regras-player.js` (testadas em `tests/unit/regras-player.test.js`); tela em `app/js/controles-player.js`. TV ao Vivo não muda (seção 16).
+
+- **Topo:** Voltar · título · à direita **Reportar** (bandeira), **Reiniciar** e **Configurações** (engrenagem). Na série o título é o código **S02E01** e, embaixo, o nome da série e do episódio.
+- **Rodapé:** Play/Pausa, tempo atual, barra de progresso, tempo total (até 1 h em `MM:SS`, acima `H:MM:SS`). Embaixo: **Episódios** (só série), **Proporção da tela**, **Velocidade** e **Próximo episódio** (só série, quando existe). Filme: só Proporção e Velocidade.
+- **Controle remoto:** com os controles escondidos, OK toca/pausa, ← → andam 10 s e ↑ ↓ mostram os controles. Com eles na tela, as setas andam entre os botões; na barra de progresso ← → andam 10 s. Os controles somem depois de 4 s tocando.
+- **Prévia da cena** (pedido de 12/dez, como Netflix/Prime): ao avançar ou voltar aparece, acima do marcador da barra, uma janelinha com o **quadro do vídeo naquele ponto** e o tempo. Com o controle, cada ← → soma 10 s num alvo e o vídeo só pula quando a pessoa para de apertar (0,7 s); no toque/mouse, arrastando mostra a prévia e pula ao soltar; mouse parado em cima da barra só mostra a prévia. A janelinha não sai da barra. Se o provedor não deixar abrir a prévia, ela mostra só o tempo (o vídeo principal não é afetado).
+- **Próximo episódio:** só aparece em série (e só se existir um próximo); filme nunca tem.
+- **Reiniciar:** volta o vídeo para o 0 e toca.
+- **Proporção da tela:** Automática (imagem inteira), Preencher a tela (sem faixas pretas, corta as bordas), Esticar, 16:9, 4:3 e 21:9 (cinema). Proporção fixa = a maior caixa daquele formato que cabe na tela. A escolha fica **gravada no aparelho** (cada TV tem a sua).
+- **Velocidade:** 0,5x · 0,75x · Normal · 1,25x · 1,5x · 2x. Vale só para o vídeo aberto.
+- **Reportar** (o vídeo pausa; Voltar fecha e ele continua): à esquerda as categorias, à direita as opções com caixas de marcar, "Adicionar mais detalhes (opcional)" e **Enviar**.
+  - *Travando ou carregando:* imagem borrada/baixa qualidade · para toda hora para carregar · não abre ou tela preta. Tem também **Recarregar o vídeo agora** (volta do mesmo ponto).
+  - *Legendas:* erros de ortografia, pontuação, gramática ou tradução · não acompanha o áudio · aparece errada (rápida demais ou não muda com a fala) · não há no idioma que eu quero.
+  - *Áudio e vídeo:* som fora de sincronia com a imagem · som ausente, baixo, alto ou oscilando · cortes, chiado ou distorção · imagem some ou fica estranha · dublagem ruim ou difícil de entender.
+  - *Outro problema:* classificação indicativa errada · episódios/temporadas fora de ordem · título ou descrição errados · imagens erradas, enganosas ou com spoiler.
+  - *Direitos autorais:* texto explicando e botão **Denunciar direitos autorais**; exige contar quem é o dono e como falar com ele (pelo menos 10 letras).
+  - Para enviar: pelo menos **uma opção marcada ou 5 letras** de detalhes; detalhes até **1000** letras. Sem isso, a mensagem diz o que falta.
+  - O report vai pelo mesmo caminho do **Feedback por e-mail** (#86), como tipo "Problema", com: categoria, opções, detalhes, filme ou série + S01E02, momento do vídeo, proporção e velocidade. **Nunca** vai o link do vídeo (nele estão o usuário e a senha da lista).
+- **Configurações** (painel à direita; o vídeo continua): **Faixas de vídeo** (Desativar = só o som; Automática quando há várias qualidades; cada qualidade com nome como "Full HD (1080p)"), **Faixas de áudio** (Desativar = sem som; cada faixa), **Faixas de legendas** (Desativar; cada legenda) e **Configurações de legendas** (tamanho Pequena/Média/Grande/Muito grande, cor Branca/Amarela, fundo Sem fundo/Fundo escuro, gravadas no aparelho).
+  - **Nomes amigáveis:** o código do idioma vira o nome em português ("por" → Português, "eng" → Inglês). Nome técnico ("2, AUDIO, aac, 124 kb/s, por") vira o idioma que está nele; sem idioma, "Áudio 3"/"Legenda 3". Dois iguais: "Inglês" e "Inglês (2)".
 
 ### Próximo episódio (issue #62) — pronto
-- No player de **série**, a barra de cima tem **Próximo episódio ›**: abre o episódio seguinte; no último da temporada, o primeiro da temporada seguinte (temporadas em ordem numérica: 2 antes de 10).
+- No player de **série**, o rodapé tem **Próximo episódio** (antes ficava na barra de cima; mudou na #104): abre o episódio seguinte; no último da temporada, o primeiro da temporada seguinte (temporadas em ordem numérica: 2 antes de 10).
 - Quando faltam **30 s** (padrão; vai poder mudar em Ajustes, #54) aparece a contagem **"Próximo episódio em N s"** com **Assistir agora** (já em foco: OK assiste) e **Cancelar**. Chegando a zero, o próximo começa sozinho. Em episódio muito curto a contagem dura no máximo **1/3** do episódio.
+- **Cartão nos créditos** (formato pedido pelo Cadu em 12/dez/2026, #104): a contagem aparece no **canto de baixo à direita**, num cartão do tamanho da prévia da barra de tempo, com **uma cena do próximo episódio** (logo depois da abertura, 1min30, nunca além de 10% do episódio), o código e o nome dele (S01E02 · nome) e o botão **Próximo episódio** (já em foco: OK começa na hora; tocar na cena também). Se a cena não abrir, o cartão fica sem a imagem e o botão continua funcionando. O "começo dos créditos" é o mesmo ponto da contagem (30 s antes do fim, no máximo 1/3 do episódio): a lista não informa onde os créditos começam.
 - **Cancelar:** o episódio atual termina e o player fica nele.
 - **Último episódio da série** e **filme**: sem botão e sem contagem.
 
 ### Episódios e Recarregar no player (issue #63) — pronto
-- **☰ Episódios** (só série): abre por cima do vídeo a lista da temporada, com o episódio atual destacado "(assistindo)" e botões das outras temporadas. Escolher outro episódio começa ele **sem voltar para o detalhe**. Esc/Voltar fecha a lista.
-- **↻ Recarregar** (filme, série e canal): reabre o vídeo quando trava. Filme/episódio voltam **do mesmo ponto**; canal ao vivo reabre **no ao vivo**.
+- **Episódios** (só série, no rodapé desde a #104): abre por cima do vídeo a lista da temporada, com o episódio atual destacado "(assistindo)" e botões das outras temporadas. Escolher outro episódio começa ele **sem voltar para o detalhe**. Esc/Voltar fecha a lista.
+- **↻ Recarregar**: reabre o vídeo quando trava. Canal ao vivo: na barra de cima; filme/série: em **Reportar > Travando ou carregando** (#104). Filme/episódio voltam **do mesmo ponto**; canal ao vivo reabre **no ao vivo**.
 - No celular a barra de cima quebra em duas linhas em vez de passar da largura.
 
 ## 15. Avaliação no fim do filme — a fazer (issue #49)
@@ -174,7 +194,7 @@ Pedido do Cadu (14/dez/2026). Regras em `app/js/regras-catalogo.js` (Filmes/Sér
 
 **Dentro do canal (player ao vivo):**
 - **Voltar** abre as mesmas colunas **por cima do vídeo**, já na categoria e no canal em que a pessoa estava. **OK num canal** troca o canal (o vídeo continua atrás) e abre a coluna da **Programação** dele; OK no canal que já está tocando volta à tela cheia. Voltar de novo sai do player.
-- **↓** mostra a barra de ícones embaixo: **Programação** (abre a coluna da programação à esquerda), **Favorito**, **Filmes**, **Séries**, **Buscar** (abre as colunas com a busca de canais), **Legendas**, **Áudio** e, no canal com várias qualidades, **Qualidade**.
+- **OK ou ↓** mostram, embaixo, as **informações do canal** (símbolo, nome, resolução, programa de agora à esquerda, o próximo à direita e a barra de progresso) e a barra de ícones: **Programação** (abre a coluna da programação à esquerda), **Favorito** (tecla amarela do controle), **Filmes** (vermelha), **Séries** (verde), **Buscar** (azul; abre as colunas com a busca de canais), **Faixa de legenda**, **Faixa de áudio** e, no canal com várias qualidades, **Qualidade**. OK no canal ao vivo não pausa mais.
 - **← →** (ou Canal + / Canal − do controle) trocam de canal dentro da categoria. ↑ vai para a barra de cima (Voltar, Recarregar).
 
 **Canais repetidos (SD, HD, FHD, 4K):** canais com o mesmo nome e só a qualidade diferente (SD, HD, FHD/Full HD, 4K/UHD e 480/720/1080/2160) aparecem **uma vez só**, sem a qualidade no nome, em todas as categorias onde alguma versão aparecia. Favoritos e "vistos" antigos de uma versão continuam valendo para o canal.
@@ -182,7 +202,26 @@ Pedido do Cadu (14/dez/2026). Regras em `app/js/regras-catalogo.js` (Filmes/Sér
 - **Qualidade na mão:** botão **Qualidade** da barra: Automática, 4K, FHD, HD, SD.
 - Nada disso é fixo no código: o agrupamento é feito na hora, sobre a lista de cada usuário.
 
+**Lista vencida no provedor:** quando a assinatura do provedor vence, ele não dá erro: manda um vídeo de aviso em inglês ("Your service has expired!") no lugar do canal e o filme/série não abre ("formato que o aparelho não toca"). Se a data de validade que o provedor informou na importação já passou, o player mostra **"A assinatura da sua lista venceu em DD/MM/AAAA. Fale com o seu provedor para renovar; se já renovou, importe a lista de novo."** Sem data: não adivinha.
+- Linha do canal: barra fina de **progresso do programa** e, sem programação, "Nenhum programa encontrado".
+
 **Qualidade da imagem e travamentos (#102):** o servidor local repassa cada pedaço do vídeo **enquanto baixa** (antes esperava o pedaço inteiro) e reaproveita a conexão; o player tenta mais vezes cada pedaço, guarda mais vídeo à frente e **se recupera sozinho** (até 2 vezes seguidas) de erro passageiro de rede ou de vídeo antes de mostrar a mensagem. Canal que nem abre continua avisando logo "fora do ar".
+
+### Busca, qualidade da imagem e continuar assistindo (issue #119) — pronto
+
+Regras puras em `app/js/regras-assistir.js` (testes em `tests/unit/regras-assistir.test.js`, BDD em `22_busca_qualidade_continuar.robot`).
+
+- **Busca no topo:** em Filmes e Séries o campo **Buscar** fica na barra do topo, ao lado do **Ordenar** (a TV ao Vivo continua com a busca em cada coluna, desenho do Cadu de 09/dez).
+- **Teclado na tela só na TV:** aparece quando o app reconhece uma TV (nome do navegador: Samsung/Tizen, LG/webOS, Sony BRAVIA, Android TV/Google TV, Fire TV, Roku, Hisense VIDAA, Philips... ou aparelho sem mouse nem toque). Celular, tablet e computador usam o teclado do próprio aparelho. Ele **flutua** por cima da página (não empurra nada). **Configurações › Teclado na tela** (Automático / Sempre / Nunca, vale para o aparelho) resolve TV que não for reconhecida; por isso não foi preciso um app separado para TV.
+- **Qualidade da imagem:** **Configurações › Qualidade da imagem** (Automática / 4K / Full HD / HD / SD, por usuário). Automática = começa na melhor que a internet aguenta e, se travar 3 vezes em 30 s (ou a versão não abrir), desce sozinha para a próxima mais leve. Qualidade fixa = toca a escolhida; sem ela, a melhor abaixo; se só existe acima, a mais leve; **não desce sozinha**. No player dá para trocar só para o vídeo que está passando (barra do canal › Qualidade; filme › Configurações › Faixas de vídeo).
+  - **TV ao Vivo:** o canal aparece uma vez só e as versões (4K, FHD, HD, SD) ficam dentro do player.
+  - **Filmes:** só dá para trocar quando a lista tem o **mesmo filme em mais de uma versão** (mesmo nome sem a qualidade e mesmo ano, ex.: "Vingadores 4K" e "Vingadores"); a troca continua do mesmo minuto. Filme em MP4 com uma versão só tem um arquivo: não há qualidade para trocar.
+  - **Séries e vídeos HLS:** quando o provedor manda o vídeo em várias qualidades (HLS), a troca automática é a do próprio player (Faixas de vídeo › Automática). Episódio em MP4 tem uma qualidade só.
+- **Voltar para onde estava:**
+  - **Canais:** ao chamar a lista de novo, ela abre no **grupo de onde o canal foi escolhido** (ex.: Favoritos, mesmo o canal estando também em Globo Sul) e com o canal que está tocando em foco. Se o grupo não tem mais o canal, abre na última categoria aberta (se tiver o canal) ou na do canal. ← → trocam de canal dentro desse grupo (inclusive Favoritos e Assistidos recentemente).
+  - **Filmes e Séries:** voltando do detalhe ou do player (seta Voltar ou Voltar do controle), a lista volta com a mesma categoria, busca, ordem, filtros e rolagem e **com o foco no título que foi aberto**. Entrando pelo Início, começa do topo. A série abre na **temporada do último episódio assistido**.
+- **Continuar assistindo:** o player guarda o minuto a cada 5 s, ao pausar e ao sair. Ao abrir de novo, continua de onde parou (menos de 2 s ou os últimos 10 s: começa do zero). O botão do detalhe diz **"Continuar de 12:34"** (série: e o episódio, "· T2 E3"); terminado (95% ou mais), volta a "Assistir".
+  - **Barrinha:** capa de filme e série (listagem, Home, Minha lista/Histórico, Relacionadas) e episódio mostram uma **barrinha fina embaixo** com quanto já foi assistido. A **cor muda** conforme avança: vermelho no começo → amarelo → verde no fim. Série usa o último episódio assistido.
 
 ## 17. Configurações (todos os usuários) — pronto em parte (issue #61)
 
@@ -192,6 +231,7 @@ Perfil → **Configurações** abre os botões abaixo e **Senha de Bloqueio** (i
 - **Versão do sistema:** mostra a versão instalada; **Verificar versão**; se houver mais nova, aparece **Atualizar**; caixinha **Atualizar automaticamente** (o app confere de tempos em tempos e atualiza sozinho). A versão fica em `app/version.json`, `package.json` e `app/js/app.js` (um teste confere que são iguais).
 - **Minhas informações:** usuário, tipo, plano atual, telas, **data de ativação** (início do primeiro plano), **data de expiração** (fim do último plano; Grátis = sem vencimento) e próximos planos.
 - **Planos:** a tela de planos (seção 3 e 4).
+- **Qualidade da imagem** e **Teclado na tela** (issue #119): ver "Busca, qualidade da imagem e continuar assistindo".
 
 ## 18. Pagamentos com baixa manual — a fazer (issue #60, bloqueada)
 
