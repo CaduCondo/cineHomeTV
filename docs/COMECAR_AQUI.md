@@ -15,7 +15,8 @@ Se aparecer "Python não encontrado", refaça o passo 1 (a caixinha do PATH é a
 
 ### Importar a lista do seu provedor
 
-1. Entre como administrador → **Importar lista** (ou Contas → **Trocar lista**).
+1. Entre como administrador → **Importar lista** (ou Contas → **Trocar lista**, ou o botão **Atualizar lista** do aviso de vencimento na Home).
+   - Jeito mais fácil: aba **Colar mensagem** → cole a mensagem inteira que o provedor mandou → confira a linha "Encontrei: usuário… servidores… vence em…" → **Testar conexão** (confere sem importar) → **Importar**.
 2. Aba **Link M3U** → cole o link principal que o provedor mandou. Se ele mandou links alternativos, cole depois, separados por espaço: se o primeiro cair, o app usa o próximo.
 3. **Importar**. Uma lista grande (dezenas de milhares de filmes) leva alguns segundos.
 4. Se aparecer "A lista foi importada, mas faltou uma parte", toque em **Continuar** e depois tente **Contas → Atualizar lista**.

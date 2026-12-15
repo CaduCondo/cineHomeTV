@@ -41,6 +41,34 @@
   }
 
   /**
+   * Issue #112: o provedor manda os dados de acesso numa mensagem (WhatsApp/Telegram) cheia de enfeites,
+   * links de apps, lojas e portais. O administrador cola a mensagem inteira e aqui separamos só o que
+   * o app precisa: usuário, senha, servidores (principal + reservas, sem repetir) e a data de vencimento.
+   * Regra: usuário e senha vêm do primeiro link get.php (mais confiável); sem link, das linhas "Usuário"/"Senha".
+   * Servidores: primeiro os dos links get.php com o mesmo login, depois as linhas "DNS ...: http://".
+   * Links curtos, de loja, de portal e IP solto (DNS de STB) são ignorados. Nada disso sai do navegador.
+   */
+  function lerMensagemDoProvedor(texto) {
+    var t = String(texto || '').replace(/&amp;/g, '&');
+    var links = t.match(/https?:\/\/[^\s"'<>]+/gi) || [];
+    var creds = links.map(credenciaisDoLink).filter(Boolean);
+    var user = '', pass = '';
+    if (creds.length) { user = creds[0].user; pass = creds[0].pass; }
+    else {
+      // "Usuário: ➤ 123" / "Senha ➤ 456": pula enfeites (dois-pontos, setas, emojis) até o valor
+      var mu = /Usu[aá]rio[^A-Za-z0-9\n]*([^\s]+)/i.exec(t), mp = /Senha[^A-Za-z0-9\n]*([^\s]+)/i.exec(t);
+      user = mu ? mu[1] : ''; pass = mp ? mp[1] : '';
+    }
+    var candidatos = creds.filter(function (c) { return c.user === user && c.pass === pass; }).map(function (c) { return c.server; });
+    var reDns = /DNS[^\n]*?(https?:\/\/[^\s"'<>]+)/gi, m;
+    while ((m = reDns.exec(t))) candidatos.push(m[1]);
+    var mv = /Venc[a-z]*\s*(?:em)?[^\d\n]*(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[^\d\n]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/i.exec(t);
+    // data no horário do aparelho (é como o provedor escreve na mensagem)
+    var vence = mv ? new Date(+mv[3], +mv[2] - 1, +mv[1], +(mv[4] || 23), +(mv[5] || 59), +(mv[6] || 0)).getTime() : null;
+    return { user: user, pass: pass, servidores: listaDeServidores(candidatos), vence: vence };
+  }
+
+  /**
    * Formato do vídeo ao vivo: o painel diz quais libera (allowed_output_formats).
    * m3u8 (HLS) toca no navegador; se o provedor só liberar ts, usamos ts. Lista vazia = sem restrição.
    */
@@ -121,6 +149,6 @@
     };
   }
 
-  var K = { listaDeServidores: listaDeServidores, credenciaisDoLink: credenciaisDoLink, formatoAoVivo: formatoAoVivo, extensao: extensao, yearOf: yearOf, cleanName: cleanName, rate: rate, normServer: normServer, normalizeXtream: normalizeXtream, parseM3U: parseM3U };
+  var K = { listaDeServidores: listaDeServidores, lerMensagemDoProvedor: lerMensagemDoProvedor, credenciaisDoLink: credenciaisDoLink, formatoAoVivo: formatoAoVivo, extensao: extensao, yearOf: yearOf, cleanName: cleanName, rate: rate, normServer: normServer, normalizeXtream: normalizeXtream, parseM3U: parseM3U };
   if (typeof module !== 'undefined' && module.exports) module.exports = K; else root.CLCatalog = K;
 })(typeof window !== 'undefined' ? window : globalThis);

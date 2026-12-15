@@ -74,6 +74,7 @@
   /* ---------- utilidades de catálogo ---------- */
   function enc(s) { return encodeURIComponent(s); }
   var K = window.CLCatalog;
+  CL.K = K; // leitura de listas e da mensagem do provedor, usada pela tela de importar (issue #112)
   function byAddedDesc(a, b) { return (b.a || 0) - (a.a || 0); }
   CL.cleanName = K.cleanName;
 
@@ -84,8 +85,33 @@
    * Senha errada para de tentar na hora (os alternativos usam o mesmo usuário e senha).
    */
   CL.importXtream = function (server, user, pass, progress) {
-    var servidores = K.listaDeServidores(server);
     var say = progress || function () {};
+    return entrarNoXtream(server, user, pass, say).then(function (r) {
+      return baixarCatalogo(r.servidor, r.servidores, user, pass, r.ui, say);
+    });
+  };
+
+  /**
+   * Só confere o login no provedor, sem baixar o catálogo (botão "Testar conexão", issue #112).
+   * Devolve o servidor que respondeu e o que o painel diz da conta: situação, vencimento e telas.
+   */
+  CL.testarXtream = function (server, user, pass, progress) {
+    return entrarNoXtream(server, user, pass, progress || function () {}).then(function (r) {
+      var ui = r.ui;
+      return {
+        servidor: r.servidor,
+        status: ui.status === 'Active' ? 'Ativa' : ui.status === 'Expired' ? 'Vencida' : (ui.status || ''),
+        exp: Number(ui.exp_date) || 0, conexoes: Number(ui.max_connections) || 0, teste: String(ui.is_trial) === '1'
+      };
+    });
+  };
+
+  /**
+   * Login no painel Xtream, comum ao importar e ao testar. Tenta cada servidor em ordem até um aceitar
+   * (o primeiro que estiver fora do ar passa para o próximo); senha errada para na hora.
+   */
+  function entrarNoXtream(server, user, pass, say) {
+    var servidores = K.listaDeServidores(server);
     if (!servidores.length) return Promise.reject(new Error('inválida: Informe o endereço do servidor.'));
     function tentar(i, ultimoErro) {
       if (i >= servidores.length) return Promise.reject(ultimoErro);
@@ -94,11 +120,11 @@
       return getJson(apiBase(srv, user, pass)).then(function (auth) {
         var ui = auth && auth.user_info;
         if (!ui || ui.auth === 0 || ui.auth === '0') throw new Error('inválida: Usuário ou senha incorretos.');
-        return baixarCatalogo(srv, servidores, user, pass, ui, say);
+        return { servidor: srv, servidores: servidores, ui: ui };
       }, function (e) { return tentar(i + 1, e); }); // servidor fora do ar: tenta o próximo
     }
     return tentar(0, null);
-  };
+  }
   function apiBase(server, user, pass) { return server + '/player_api.php?username=' + enc(user) + '&password=' + enc(pass); }
 
   /**
@@ -456,6 +482,12 @@
   };
   CL.fmtDate = function (ts) {
     return ts ? new Date(ts * 1000).toLocaleDateString('pt-BR') : '';
+  };
+  /* Aviso de vencimento da lista do provedor, só para o administrador (issue #112); null = nada a avisar. */
+  CL.avisoDaLista = function () {
+    var m = CL.meta();
+    if (!CL.isAdmin() || !m || m.kind !== 'xtream') return null;
+    return window.CLRules.avisoDeVencimento(m.exp, Date.now());
   };
   CL.num = function (n) { return Number(n || 0).toLocaleString('pt-BR'); };
 

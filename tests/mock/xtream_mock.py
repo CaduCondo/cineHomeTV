@@ -49,15 +49,15 @@ VOD[0]["category_id"] = "1"
 VOD[1]["name"] = "Formato Estranho (2001)"
 VOD[1]["container_extension"] = "avi"
 LIVE[1]["name"] = "Canal Fora do Ar"
+# issue #94: filme 4K que o navegador não toca + a versão comum do mesmo título; e um filme que o provedor recusa (403)
+VOD[5].update(name="Morro Teste 4K [HDR]", container_extension="avi")
+VOD[6].update(name="Morro Teste (2020)", container_extension="mp4")
+VOD[7].update(name="Filme Recusado (2010)", container_extension="mp4")
 # o mesmo filme em duas versões (issue #119): o player começa na 4K, que está fora do ar, e passa sozinho para a outra.
 # Troca o nome de dois filmes já existentes: a contagem de "Todos" (300) não muda.
 VOD[3]["name"], VOD[3]["category_id"] = "Duas Versões (2010)", "1"
 VOD[4]["name"], VOD[4]["category_id"] = "Duas Versões 4K (2010)", "1"
 FILME_FORA_DO_AR = {"1004.mp4"}
-# issue #94: filme 4K que o navegador não toca + a versão comum do mesmo título; e um filme que o provedor recusa (403)
-VOD[5].update(name="Morro Teste 4K [HDR]", container_extension="avi")
-VOD[6].update(name="Morro Teste (2020)", container_extension="mp4")
-VOD[7].update(name="Filme Recusado (2010)", container_extension="mp4")
 for _c in LIVE[:3]:
     _c["category_id"] = "40"  # os 3 primeiros canais ficam na mesma categoria (cenário de trocar de canal)
 LIVE[0]["tv_archive"] = 1  # "Canal 1 HD" guarda gravações (assistir o que já passou, issue #99)
@@ -155,14 +155,14 @@ class H(http.server.BaseHTTPRequestHandler):
                 return self._send(open(f, "rb").read(), "image/jpeg")
         if p.path == "/player_api.php":
             usuario = q.get("username", [""])[0]
-            if usuario not in ("test", "serie-quebra") or q.get("password", [""])[0] != "123":
+            if usuario not in ("test", "serie-quebra", "vence-logo") or q.get("password", [""])[0] != "123":
                 return self._send(json.dumps({"user_info": {"auth": 0}}).encode())
             a = q.get("action", [""])[0]
             if usuario == "serie-quebra" and a == "get_series":  # provedor falhando só numa parte do catálogo
                 return self._send(b"erro interno", "text/plain", 500)
             out = {"get_vod_categories": vcats, "get_series_categories": scats, "get_live_categories": lcats, "get_vod_streams": VOD, "get_series": SER, "get_live_streams": LIVE}.get(a)
             if a == "":
-                out = {"user_info": {"auth": 1, "status": "Active", "exp_date": str(int(time.time()) + 86400 * 200)}, "server_info": {}}
+                out = {"user_info": {"auth": 1, "status": "Active", "exp_date": str(int(time.time()) + (3 * 3600 if usuario == "vence-logo" else 86400 * 200))}, "server_info": {}}
             if a == "get_vod_info":
                 out = {"info": {"plot": "Sinopse do filme vinda do provedor.", "cast": "Ana Souza, Bruno Lima, Clara Reis", "genre": "Ação, Drama", "rating": "7.4", "releasedate": data_do_filme(q.get("vod_id", [""])[0])}}
                 if q.get("vod_id", [""])[0] == "1000":  # só o "Título Único" tem trailer (cenários do botão Assistir trailer)
