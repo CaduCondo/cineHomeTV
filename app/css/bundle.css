@@ -219,3 +219,10 @@
 .cl-btn[disabled] { opacity: .5; cursor: default; }
 html[data-layout="phone"] .cl-stars__star { width: 44px; height: 44px; }
 html[data-layout="phone"] .cl-stars__star svg { width: 24px; height: 24px; }
+
+/* Coração na capa (Minha lista, #118): no canto oposto ao da nota */
+.cl-poster__art { position: relative; }
+.cl-poster__fav { position: absolute; top: var(--space-2); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,.6); color: #ff4d6d; }
+.cl-poster__fav--right { right: var(--space-2); }
+.cl-poster__fav--left { left: var(--space-2); }
+.cl-poster { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }

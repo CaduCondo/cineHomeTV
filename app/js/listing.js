@@ -83,6 +83,7 @@
     /* menu e contagens (Todos, Minha lista, Últimos Incluídos, Top, Prêmios, gêneros).
        "Minha lista" usa o mesmo armazenamento dos favoritos do perfil (chave "movie:ID" / "series:ID"):
        assim quem já tinha favoritado um filme encontra ele na Minha lista. Na TV ao Vivo continua "Favoritos". */
+    var fv = React.useState(0), versaoLista = fv[0], setVersaoLista = fv[1]; // muda quando a Minha lista muda (segurar a capa)
     var lb = React.useState(CL.bloqueio.liberado(KIND)), liberado = lb[0], setLiberado = lb[1];
     var pe = React.useState({ erro: '', n: 0 }), pinErro = pe[0], setPinErro = pe[1];
     var ctx = React.useMemo(function () {
@@ -94,7 +95,7 @@
         // Continuar assistindo: títulos do histórico do perfil, o mais recente primeiro, sem repetir (série = vários episódios)
         historico: CL.history().filter(function (e) { return e.t === KIND && !vistos[e.id] && (vistos[e.id] = true); }).map(function (e) { return String(e.id); })
       };
-    }, [st.items, st.cats]);
+    }, [st.items, st.cats, versaoLista]);
     var menuTodo = React.useMemo(function () { return ctx ? K.montarMenu(ctx) : []; }, [ctx]);
     // Senha de Bloqueio (#118): categorias bloqueadas e, enquanto não digitar a senha, os títulos delas ficam
     // fora também da Minha lista e do Continuar assistindo.
@@ -235,7 +236,11 @@
             : list.length === 0
             ? h('div', { className: 'msg' }, busca.ativo ? 'Nada encontrado.' : K.mensagemVazia(catEf, ctx))
             : h('div', { className: 'grid5' }, shown.map(function (x) {
-              return h(C.PosterCard, { key: x.id, dataId: x.id, title: x.n, year: x.y || undefined, rating: x.r || undefined, src: x.p, progress: progresso[x.id], onClick: function () { open(x); } });
+              // segurar a capa põe/tira da Minha lista (#118); o coração mostra quem já está nela
+              return h(C.PosterCard, {
+                key: x.id, dataId: x.id, title: x.n, year: x.y || undefined, rating: x.r || undefined, src: x.p, progress: progresso[x.id], fav: ctx.minhaLista.indexOf(String(x.id)) >= 0,
+                onClick: function () { open(x); }, onHold: function () { CL.toggleFav(KIND, x.id); setVersaoLista(function (v) { return v + 1; }); }
+              });
             })),
           h('div', { ref: sentinel, className: 'more muted' }, shown.length < list.length ? 'Carregando mais…' : ''))));
   }

@@ -80,6 +80,11 @@ lcats += [{"category_id": "55", "category_name": "⏰ Desenhos"}, {"category_id"
 for _sid, _nome, _cat in [(9035, "Desenho Sem Parar", "55"), (9036, "Canal Portugal", "56"), (9037, "BBB Câmera 1", "57")]:
     LIVE.append({"stream_id": _sid, "name": _nome, "stream_icon": "", "category_id": _cat, "added": "1700000000"})
 
+# Nomes reais da lista do Cadu (15/dez/2026): "⚽ Canais - X" (Esportes) e "⛔ Canais - X" (adulto)
+lcats += [{"category_id": "58", "category_name": "⚽ Canais - ESPN"}, {"category_id": "59", "category_name": "⛔ Canais - Noite C"}]
+for _sid, _nome, _cat in [(9038, "ESPN Brasil", "58"), (9039, "Noite C Um", "59")]:
+    LIVE.append({"stream_id": _sid, "name": _nome, "stream_icon": "", "category_id": _cat, "added": "1700000000"})
+
 PROG_MIN = 30  # programação falsa: um programa a cada 30 min, de 3 h atrás até 3 h na frente
 
 

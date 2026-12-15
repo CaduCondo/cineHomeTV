@@ -406,8 +406,21 @@ Busco o canal "${texto}"
     App.Buscar Na Coluna    canais    ${texto}
 
 Abro o primeiro canal
-    App.Esperar Elementos    .tvc__canal
-    App.Clicar No Elemento    .tvc__canal    0
+    App.Abrir Primeiro Canal
+
+Clico uma vez no canal "${nome}"
+    App.Clicar Uma Vez No Canal    ${nome}
+
+Seguro a capa "${titulo}"
+    App.Segurar Poster    ${titulo}
+
+A capa "${titulo}" mostra o coração
+    ${t}=    App.Poster Tem Coracao    ${titulo}
+    Should Be True    ${t}
+
+A capa "${titulo}" não mostra o coração
+    ${t}=    App.Poster Tem Coracao    ${titulo}
+    Should Not Be True    ${t}
 
 Abro o canal "${nome}"
     App.Abrir Canal    ${nome}

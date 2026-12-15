@@ -114,17 +114,64 @@
       h('span', { className: 'cl-progress__fill', style: { width: p + '%' } }));
   }
 
+  /**
+   * useSegurar (TV ao Vivo #98; capas #118). Junta "tocar" e "segurar" no mesmo botão: OK/clique rápido = aoTocar; segurar 700 ms = aoSegurar.
+   * Controle remoto: segurar OK repete o keydown (e.repeat) — só o primeiro conta; soltar decide.
+   */
+  function useSegurar(aoTocar, aoSegurar, tempoMs) {
+    var timer = React.useRef(0), segurou = React.useRef(false), apertado = React.useRef(false), soltouTecla = React.useRef(0);
+    var acoes = React.useRef({}); acoes.current = { tocar: aoTocar, segurar: aoSegurar };
+    function comecar() {
+      segurou.current = false; apertado.current = true;
+      clearTimeout(timer.current);
+      timer.current = setTimeout(function () { if (!apertado.current) return; segurou.current = true; acoes.current.segurar(); }, tempoMs || 700);
+    }
+    function soltar() { apertado.current = false; clearTimeout(timer.current); }
+    React.useEffect(function () { return function () { clearTimeout(timer.current); }; }, []);
+    return {
+      onPointerDown: function (e) { if (e.button === 0 || e.pointerType !== 'mouse') comecar(); },
+      onPointerUp: soltar, onPointerLeave: soltar, onPointerCancel: soltar,
+      onContextMenu: function (e) { e.preventDefault(); }, // celular: segurar não abre o menu do navegador
+      onClick: function (e) {
+        // clique "de teclado" (detail 0 logo depois de uma tecla): quem decide é o keyup abaixo.
+        // Clique de leitor de tela/programa (detail 0 sem tecla) conta como tocar.
+        if (e.detail === 0 && (apertado.current || Date.now() - soltouTecla.current < 300)) return;
+        if (segurou.current) { segurou.current = false; return; }
+        acoes.current.tocar();
+      },
+      onKeyDown: function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault(); // sem o clique automático do botão: o soltar decide entre tocar e segurar
+        if (!e.repeat) comecar();
+      },
+      onKeyUp: function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        var foiSegurar = segurou.current;
+        soltar(); segurou.current = false; soltouTecla.current = Date.now();
+        if (!foiSegurar) acoes.current.tocar();
+      }
+    };
+  }
+
+  /**
+   * Capa de filme/série. onHold (opcional, #118): segurar a capa (dedo, mouse ou OK do controle) chama onHold
+   * (ex.: pôr/tirar da Minha lista); fav = coração no canto oposto ao da nota.
+   */
   function PosterCard(props) {
+    var seg = useSegurar(function () { if (props.onClick) props.onClick(); }, function () { if (props.onHold) props.onHold(); });
+    var eventos = props.onHold ? seg : { onClick: props.onClick };
+    var ladoNota = props.kind ? 'right' : 'left';
     var hasProgress = props.progress != null && props.progress > 0;
     return h(
       'div',
-      {
+      Object.assign({
         className: cx('cl-poster', props.focused && 'is-focused'),
         tabIndex: 0,
         role: 'button',
         'data-id': props.dataId,
-        onClick: props.onClick
-      },
+        'aria-label': props.title + (props.fav ? ', na sua lista' : '')
+      }, eventos),
       h(
         'div',
         { className: 'cl-poster__art', style: props.ratio ? { aspectRatio: props.ratio } : undefined },
@@ -132,7 +179,8 @@
         props.kind && h('span', { className: 'cl-flag' }, props.kind),
         props.rating != null && h(RatingBadge, { value: props.rating, side: props.kind ? 'right' : undefined }),
         props.tag && h('span', { className: 'cl-tag' }, props.tag),
-        hasProgress && h(ProgressBar, { value: props.progress })
+        hasProgress && h(ProgressBar, { value: props.progress }),
+        props.fav && h('span', { className: cx('cl-poster__fav', ladoNota === 'left' ? 'cl-poster__fav--right' : 'cl-poster__fav--left'), title: 'Na sua lista' }, h(Icon, { name: 'heart', size: 18, fill: true }))
       ),
       h('div', { className: 'cl-poster__title', title: props.title }, props.title),
       (props.meta != null || props.year != null) && h('div', { className: 'cl-poster__year' }, props.meta != null ? props.meta : props.year)
@@ -605,6 +653,7 @@
   window.CinemaLivre = {
     HomeButton: HomeButton,
     StarRating: StarRating,
+    useSegurar: useSegurar,
     PinPrompt: PinPrompt,
     TextKeyboard: TextKeyboard,
     Select: Select,

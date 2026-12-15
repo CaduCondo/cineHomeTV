@@ -152,3 +152,12 @@ Cenário: Escolher a qualidade na mão
     E escolho "HD" no menu do player
     Então o botão Qualidade mostra "HD"
     E o vídeo está tocando há 1 segundos
+
+Cenário: 1º clique no canal abre a prévia e o 2º clique no mesmo canal abre em tela cheia
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    E clico uma vez no canal "Canal 3 HD"
+    Então estou na página "tv.html"
+    E a prévia está tocando "Canal 3 HD" sem som
+    Quando clico uma vez no canal "Canal 3 HD"
+    Então estou na página "player.html"
