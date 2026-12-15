@@ -83,7 +83,7 @@ Cenário: Detalhe e demais telas também não têm barra de rolagem lateral
     Quando abro a seção "Séries"
     E busco por "Terra da Máfia"
     E abro o primeiro título
-    Então vejo o texto "Temporada 02"
+    Então vejo o texto "Temporada 2"
     E nenhum bloco tem barra de rolagem lateral
 
 Cenário: Pagante de 4 telas vê o plano atual e o próximo de 2 telas na fila

@@ -31,7 +31,60 @@ Cenário: Digitar pelo teclado da tela, como no controle remoto
     Quando toco nas teclas "111111"
     E toco no botão do teclado "Próximo"
     E toco nas teclas "222222"
+    Então continuo na página "entrar.html"
+    Quando toco no botão do teclado "Entrar"
     Então estou na página "perfis.html"
+
+# ---------- issue #92: Tab e login só com Enter ----------
+Cenário: Tab do usuário para a senha leva os números para a senha
+    [Tags]    sanity
+    Dado que estou na tela de entrar
+    Quando digito o usuário "111111"
+    E aperto a tecla "Tab"
+    E digito a senha "222222"
+    Então o campo "Usuário" mostra "111111"
+    E o campo "Senha" mostra "222222"
+    E os números entram no campo "Senha"
+
+Cenário: Shift+Tab volta para o usuário e os números voltam a ir para ele
+    Dado que estou na tela de entrar
+    Quando digito o usuário "11111"
+    E aperto a tecla "Tab"
+    E aperto a tecla "Shift+Tab"
+    E digito o usuário "1"
+    Então o campo "Usuário" mostra "111111"
+    E o campo "Senha" mostra ""
+    E os números entram no campo "Usuário"
+
+Cenário: Digitar a senha certa não entra sozinho; só entra com Enter
+    [Tags]    smoke
+    Dado que estou na tela de entrar
+    Quando digito o usuário "111111"
+    E aperto a tecla "Tab"
+    E digito a senha "222222"
+    Então continuo na página "entrar.html"
+    Quando aperto a tecla "Enter"
+    Então estou na página "perfis.html"
+
+Cenário: Na TV, o controle desce do Usuário para a Senha e os números vão para a senha
+    Dado que estou na tela de entrar
+    E o foco do controle está no campo "Usuário"
+    Quando digito o usuário "111111"
+    E pressiono a seta "ArrowDown"
+    E digito a senha "222222"
+    Então o campo "Usuário" mostra "111111"
+    E o campo "Senha" mostra "222222"
+    E os números entram no campo "Senha"
+    E continuo na página "entrar.html"
+    Quando aperto a tecla "Enter"
+    Então estou na página "perfis.html"
+
+Cenário: O botão Próximo do teclado da tela leva o foco junto para a Senha
+    Dado que estou na tela de entrar
+    E o foco do controle está no campo "Usuário"
+    Quando digito o usuário "111111"
+    E aperto a tecla "Enter"
+    Então os números entram no campo "Senha"
 
 Cenário: Senha errada mostra a mensagem única
     [Tags]    smoke
@@ -50,11 +103,11 @@ Cenário: Cinco erros seguidos bloqueiam por alguns minutos
     [Tags]    sanity
     Dado que estou na tela de entrar
     Quando entro com o usuário "111111" e a senha "000000"
-    E digito a senha "000001"
-    E digito a senha "000002"
-    E digito a senha "000003"
-    E digito a senha "000004"
-    E digito a senha "222222"
+    E digito a senha "000001" e aperto Enter
+    E digito a senha "000002" e aperto Enter
+    E digito a senha "000003" e aperto Enter
+    E digito a senha "000004" e aperto Enter
+    E digito a senha "222222" e aperto Enter
     Então vejo o texto "Muitas tentativas"
     E estou na página "entrar.html"
 
@@ -63,10 +116,10 @@ Cenário: Plano vencido avisa depois de acertar a senha
     Quando entro com o usuário "333333" e a senha "444444"
     Então vejo o texto "Seu plano venceu"
 
-Cenário: Tela do plano já em uso por outro aparelho
+Cenário: Tela do plano já em uso por outro aparelho: o novo entra
     Dado que estou na tela de entrar
     Quando entro com o usuário "555555" e a senha "666666"
-    Então vejo o texto "1 tela(s) ao mesmo tempo"
+    Então estou na página "perfis.html"
 
 Cenário: Esqueci minha senha responde igual para usuário que existe e que não existe
     Dado que estou na tela de entrar
@@ -81,3 +134,22 @@ Cenário: Cliente sai da conta e volta para entrar
     Quando abro a página "/contas.html"
     E toco em "Sair da conta"
     Então estou na página "entrar.html"
+
+Cenário: Plano de 1 tela: quem estava logado vê o aviso quando outro aparelho entra
+    [Tags]    sanity
+    Dado que entrei com o usuário "555555" e a senha "666666" conferindo a cada 0,3 segundo
+    Quando outro aparelho entra com o usuário "555555" e a senha "666666"
+    Então vejo o aviso de que fui deslogado
+    E o aviso tem os botões "Login" e "Fechar"
+
+Cenário: O aviso de deslogado leva ao login
+    Dado que entrei com o usuário "555555" e a senha "666666" conferindo a cada 0,3 segundo
+    Quando outro aparelho entra com o usuário "555555" e a senha "666666"
+    E toco no botão "Login" do aviso
+    Então estou na página "entrar.html"
+
+Cenário: Plano de 2 telas: o segundo aparelho não derruba o primeiro
+    Dado que entrei com o usuário "111111" e a senha "222222" conferindo a cada 0,3 segundo
+    Quando outro aparelho entra com o usuário "111111" e a senha "222222"
+    E espero 1 segundo
+    Então não vejo o aviso de que fui deslogado

@@ -180,6 +180,23 @@
     return { ok: false, motivo: 'limite_telas', telas: limite };
   }
 
+  /**
+   * Entrada de um aparelho quando o plano tem limite de telas: o NOVO sempre entra e o MAIS ANTIGO sai
+   * (decisão do Cadu, 09/dez/2026: "se um estiver logado e o outro entrar, deslogar o que estava logado").
+   * Só conta como ocupando vaga quem está online (sinal nos últimos 2 min) e não foi derrubado, fora o próprio aparelho.
+   * @param {Array} aparelhos lista de { id, entrouEm(ms), ultimoSinal(ms), derrubado? } da conta
+   * @returns {{ok:boolean, derrubar:string[], motivo?:string}} ids a derrubar (do mais antigo para o mais novo)
+   */
+  function decidirEntrada(aparelhos, aparelhoId, limite, agora) {
+    if (limite === Infinity) return { ok: true, derrubar: [] };
+    if (limite <= 0) return { ok: false, motivo: 'plano_vencido', derrubar: [] };
+    var ativos = (aparelhos || []).filter(function (a) {
+      return a.id !== aparelhoId && !a.derrubado && agora - a.ultimoSinal <= JANELA_ONLINE_MS;
+    }).sort(function (x, y) { return (x.entrouEm || 0) - (y.entrouEm || 0); });
+    var sobra = ativos.length + 1 - limite; // +1 = o aparelho que está entrando
+    return { ok: true, derrubar: sobra > 0 ? ativos.slice(0, sobra).map(function (a) { return a.id; }) : [] };
+  }
+
   /* =====================================================================
    * BLOQUEIO POR TENTATIVAS (contra força bruta)
    * 5 falhas => bloqueia 5 min; cada nova rodada dobra (até 60 min). Sucesso zera.
@@ -240,6 +257,9 @@
     bloqueio: 'Muitas tentativas. Tente novamente em alguns minutos.',
     planoVencido: 'Seu plano venceu. Escolha um plano para continuar.',
     semRede: 'Não consegui conectar. Verifique a internet e tente de novo.',
+    // Aviso de aparelho derrubado: texto exato pedido pelo Cadu (09/dez/2026). Não mexer sem ele pedir.
+    derrubado: 'Foi detectado que um sangue suga acessou o sistema e por isso fomos obrigados a te deslogar.',
+    derrubadoAcao: 'Faça o login novamente e derrube ele !!!!!',
     generico: 'Algo deu errado. Tente de novo.'
   };
 
@@ -257,10 +277,25 @@
         return MENSAGENS.semRede;
       case 'formato_nao_suportado':
         return 'Este vídeo está em um formato que o aparelho não toca (por exemplo .mkv ou .avi). Tente outro título.';
+      case 'formato_4k':
+        return 'Este vídeo é 4K/HDR, um formato que este aparelho não consegue tocar. Tente a versão comum do mesmo título.';
+      case 'acesso_recusado':
+        return 'O provedor da lista recusou este vídeo agora. A assinatura pode ter vencido ou outra tela já está usando a conexão. Feche o vídeo nos outros aparelhos e tente de novo.';
+      case 'video_nao_encontrado':
+        return 'Este vídeo não está mais disponível no provedor. Escolha outro título.';
       case 'rede_falhou':
         return 'A conexão com o servidor falhou. Verifique a internet e tente de novo.';
       case 'canal_fora_do_ar':
         return 'Este canal está fora do ar no momento. Tente outro canal.';
+      case 'lista_vencida': {
+        // O provedor não avisa por erro: ele troca o canal por um vídeo de "Your service has expired".
+        var quando = dados && dados.exp ? ' em ' + dataHoraBR(new Date(dados.exp * 1000)) : '';
+        return 'A assinatura da lista do provedor venceu' + quando + '. Por isso o provedor mostra o aviso de "serviço expirado" no lugar do vídeo. ' +
+          (dados && dados.admin ? 'Toque em Atualizar lista e cole os dados novos do provedor.' : 'Peça para quem administra o app atualizar a lista.');
+      }
+      case 'login_recusado':
+        return 'O provedor não aceita mais o usuário e a senha da lista (a assinatura pode ter vencido). ' +
+          (dados && dados.admin ? 'Toque em Atualizar lista e cole os dados novos do provedor.' : 'Peça para quem administra o app atualizar a lista.');
       case 'decodificacao':
         return 'Não foi possível reproduzir este vídeo (arquivo com problema). Tente de novo ou escolha outro.';
       case 'limite_telas':
@@ -277,6 +312,17 @@
   function dataBR(d) {
     var p = function (n) { return String(n).padStart(2, '0'); };
     return p(d.getUTCDate()) + '/' + p(d.getUTCMonth() + 1) + '/' + d.getUTCFullYear();
+  }
+
+  /**
+   * A assinatura da lista (do PROVEDOR, não do CineHomeTV) venceu? Quando vence, o provedor não devolve erro:
+   * manda um vídeo de aviso ("Your service has expired!") que toca como se fosse o canal, ou um arquivo que o
+   * navegador não reconhece. Por isso o player avisa em português antes de a pessoa achar que o app quebrou.
+   * `meta.exp` é a data que o provedor informou na importação (segundos). Sem data: não adivinha.
+   */
+  function avisoListaVencida(meta, agora) {
+    if (!meta || meta.kind !== 'xtream' || !(meta.exp > 0) || meta.exp * 1000 > agora) return '';
+    return 'A assinatura da sua lista venceu em ' + dataBR(new Date(meta.exp * 1000)) + '. Fale com o seu provedor para renovar; se já renovou, importe a lista de novo.';
   }
 
   /* Data e hora no horário do aparelho (usado no plano Degustação, que dura só 2 horas). */
@@ -333,6 +379,74 @@
       if (e.hlsTipo === 'mediaError') return 'decodificacao';
     }
     return 'generico';
+  }
+
+  /* ---------- Vídeo que não toca (issue #94) ---------- */
+
+  /**
+   * Quando o navegador diz "formato não suportado" (código 4), ele diz o mesmo para um 403 do provedor
+   * (conta vencida ou a única conexão em uso). O player testa o endereço pelo servidor local (sonda) e
+   * esta regra traduz a resposta no motivo de verdade. nome = título, para reconhecer 4K/HDR.
+   */
+  function classificarSonda(sonda) {
+    var st = sonda ? Number(sonda.status) || 0 : 200;
+    if (st === 404 || st === 410) return 'video_nao_encontrado';
+    if (st >= 400 && st < 500) return 'acesso_recusado';
+    if (st === 0 || st >= 500) return 'rede_falhou';
+    return sonda && ehAltaQualidade(sonda.nome) ? 'formato_4k' : 'formato_nao_suportado';
+  }
+
+  /* ---------- Lista do provedor vencida (pedido do Cadu, 13/dez/2026) ---------- */
+
+  /**
+   * Com a assinatura vencida, o painel Xtream NÃO dá erro no canal: ele entrega no lugar um vídeo curto
+   * (≈10 s) escrito "Your service has expired". Canal ao vivo de verdade não tem fim (duração infinita),
+   * então canal com duração curta e finita é suspeito. Só desconfia: quem confirma é o painel (situacaoDaConta).
+   */
+  var MAX_AVISO_SEG = 60;
+  function pareceAvisoDoProvedor(tipo, duracaoSeg) {
+    var d = Number(duracaoSeg);
+    return tipo === 'live' && isFinite(d) && d > 0 && d <= MAX_AVISO_SEG;
+  }
+
+  /**
+   * Traduz a resposta do painel (CL.testarXtream: { status: 'Ativa'|'Vencida', exp em segundos } ou { erro })
+   * na situação da conta: vencida | ativa | login_recusado | desconhecida (sem resposta: não acusa nada).
+   */
+  function situacaoDaConta(r, agoraMs) {
+    if (!r) return 'desconhecida';
+    if (r.erro) return r.erro === 'credenciais' ? 'login_recusado' : 'desconhecida';
+    if (r.status === 'Vencida') return 'vencida';
+    if (r.exp && r.exp * 1000 <= agoraMs) return 'vencida';
+    return 'ativa';
+  }
+
+  /* Marcas de qualidade que os provedores põem no nome (4K, HDR, HEVC...). Palavra inteira: "4 Kamaradas" não conta. */
+  var MARCA_ALTA = /(^|[^a-z0-9])(4k|uhd|2160p|hdr10?|hevc|h\.?265|x265)([^a-z0-9]|$)/i;
+  function ehAltaQualidade(nome) { return MARCA_ALTA.test(String(nome || '')); }
+
+  /** Nome "puro" do título, sem aspas, ano, marcas de qualidade ou de legenda: serve para achar o mesmo filme em outra versão. */
+  function nomeBase(nome) {
+    return String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/["'“”‘’]/g, ' ')
+      .replace(/[\[(][^\])]*[\])]/g, ' ') // [HDR], [L], (2024)...
+      .replace(/(^|\s)(4k|uhd|2160p|1080p|720p|fhd|hd|sd|hdr10?|hevc|h\.?265|x265|dublado|legendado|dub|leg)(?=\s|$)/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+
+  /**
+   * Outras versões do mesmo título na lista (ex.: o 4K não toca → oferecer a versão comum).
+   * Ordem: versão comum, depois legendada, depois as de alta qualidade.
+   */
+  function outrasVersoes(lista, item) {
+    if (!Array.isArray(lista) || !item) return [];
+    var base = nomeBase(item.n);
+    if (!base) return [];
+    function peso(x) { return ehAltaQualidade(x.n) ? 2 : /\[l\]|legendado|\bleg\b/i.test(x.n) ? 1 : 0; }
+    return lista.filter(function (x) { return x.id !== item.id && nomeBase(x.n) === base; })
+      .map(function (x, i) { return { x: x, p: peso(x), i: i }; })
+      .sort(function (a, b) { return a.p - b.p || a.i - b.i; })
+      .map(function (o) { return o.x; });
   }
 
   /** Canal anterior (-1) ou próximo (+1) na lista; dá a volta nas pontas; null se não achar. */
@@ -429,8 +543,7 @@
     return t + (maiusculas ? String(tecla).toLocaleUpperCase('pt-BR') : String(tecla));
   }
 
-  /** O teclado na tela só aparece na TV; celular e tablet têm o teclado do próprio aparelho. */
-  function usaTecladoNaTela(regime) { return regime === 'tv'; }
+  // Quando o teclado aparece: só em aparelho de TV (CLAssistir.ehTv, issue #119), não mais pelo tamanho da tela.
 
   /** Posição (s) para retomar um vídeo: só se passou de 2 s e não está nos últimos 10 s. */
   function posicaoParaRetomar(h) {
@@ -451,6 +564,22 @@
   function regimeDeTela(largura, altura) {
     if (largura >= 1000 && altura >= 500) return 'tv';
     return largura >= 600 ? 'tablet' : 'phone';
+  }
+
+  /**
+   * Nome de perfil válido? Não pode ser vazio nem igual ao de outro perfil da conta (pedido do Cadu, 09/dez/2026).
+   * A comparação ignora maiúsculas, acentos e espaços nas pontas ("  ana " = "Ána").
+   * @param {Array} perfis perfis da conta ({id, name})
+   * @param {string} [idAtual] ao editar, o id do próprio perfil (ele pode manter o nome)
+   * @returns {{ok:true, nome:string}|{ok:false, erro:string}}
+   */
+  function chaveDoNome(n) { return String(n || '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function validarNomeDePerfil(nome, perfis, idAtual) {
+    var limpo = String(nome || '').trim();
+    if (!limpo) return { ok: false, erro: 'Digite um nome para o perfil.' };
+    var repetido = (perfis || []).some(function (p) { return p.id !== idAtual && chaveDoNome(p.name) === chaveDoNome(limpo); });
+    if (repetido) return { ok: false, erro: 'Já existe um perfil com esse nome. Escolha outro.' };
+    return { ok: true, nome: limpo };
   }
 
   /** Quanto ampliar o desenho de 1280 px na TV (1 = tamanho original; teto 3x para 4K). */
@@ -502,19 +631,172 @@
     };
   }
 
+  /* =====================================================================
+   * PAINEL DO ADMINISTRADOR (issue #95)
+   * Regras puras: o servidor (lib/adminUsuarios.js) e o modo de teste (js/auth.js) usam as mesmas,
+   * então a tela mostra a mesma situação e os mesmos totais em qualquer ambiente.
+   * ===================================================================== */
+  var DIA_MS = 86400000;
+  var SITUACOES = { admin: 'Administrador', ativo: 'Ativo', vencido: 'Vencido', bloqueado: 'Bloqueado' };
+
+  /** Data em que o acesso termina somando os planos empilhados (null = não vence, ex.: Grátis). */
+  function fimDoAcesso(periodos) {
+    var fim = 0;
+    for (var i = 0; i < (periodos || []).length; i++) {
+      if (periodos[i].fim === null) return null;
+      if (periodos[i].fim.getTime() > fim) fim = periodos[i].fim.getTime();
+    }
+    return fim ? new Date(fim) : null;
+  }
+
+  /**
+   * Situação de um usuário para o painel. u = { papel, bloqueado?, periodos (com Date) }.
+   * Ordem de importância: bloqueado > administrador > plano ativo > vencido.
+   * Devolve { codigo, texto, venceEmDias } (venceEmDias null quando não vence ou já venceu).
+   */
+  function situacaoDoUsuario(u, agora) {
+    var codigo, vence = null;
+    if (u.bloqueado) codigo = 'bloqueado';
+    else if (u.papel === 'admin') codigo = 'admin';
+    else if (planoAtivo(u.periodos, agora)) {
+      codigo = 'ativo';
+      var fim = fimDoAcesso(u.periodos);
+      if (fim) vence = Math.ceil((fim.getTime() - agora.getTime()) / DIA_MS);
+    } else codigo = 'vencido';
+    return { codigo: codigo, texto: SITUACOES[codigo], venceEmDias: vence };
+  }
+
+  /**
+   * Totais da tela Relatórios. Cada item: { papel, bloqueado?, periodos, criadoEm (ms), ultimoAcesso (ms|null) }.
+   * "Vencendo em 7 dias" só conta quem está ativo; "acessaram" conta todo mundo (inclusive o administrador).
+   */
+  function relatorioDeUsuarios(lista, agora) {
+    var t = agora.getTime(), r = { total: 0, clientes: 0, ativos: 0, vencidos: 0, bloqueados: 0, vencendo7: 0, criadosNoMes: 0, acessaram7: 0, nuncaAcessaram: 0 };
+    (lista || []).forEach(function (u) {
+      var s = situacaoDoUsuario(u, agora);
+      r.total++;
+      if (u.papel !== 'admin') r.clientes++;
+      if (s.codigo === 'ativo') r.ativos++;
+      if (s.codigo === 'vencido') r.vencidos++;
+      if (s.codigo === 'bloqueado') r.bloqueados++;
+      if (s.codigo === 'ativo' && s.venceEmDias !== null && s.venceEmDias <= 7) r.vencendo7++;
+      var c = u.criadoEm ? new Date(u.criadoEm) : null;
+      if (c && c.getFullYear() === agora.getFullYear() && c.getMonth() === agora.getMonth()) r.criadosNoMes++;
+      if (!u.ultimoAcesso) r.nuncaAcessaram++;
+      else if (t - u.ultimoAcesso <= 7 * DIA_MS) r.acessaram7++;
+    });
+    return r;
+  }
+
+  /** Bloquear/liberar: nunca um administrador (nem o próprio), para o dono não se trancar fora do sistema. */
+  function podeAlterarBloqueio(admin, alvo) {
+    if (!alvo) return { ok: false, codigo: 'usuario_inexistente' };
+    if (alvo.papel === 'admin' || alvo.uid === admin.uid) return { ok: false, codigo: 'nao_bloqueia_admin' };
+    return { ok: true };
+  }
+
+  /** Busca da lista de usuários: parte do número + situação ('todos' = qualquer uma). */
+  function filtrarUsuarios(lista, busca, situacao) {
+    var b = String(busca || '').replace(/\D/g, '');
+    return (lista || []).filter(function (u) {
+      return (!b || String(u.usuario).indexOf(b) >= 0) && (!situacao || situacao === 'todos' || u.situacao === situacao);
+    });
+  }
+
+  /* =====================================================================
+   * VENCIMENTO DA LISTA DO PROVEDOR (issue #112)
+   * ===================================================================== */
+
+  /**
+   * Aviso para o administrador quando a lista do provedor está vencendo.
+   * expSeg: vencimento em SEGUNDOS (é como o painel Xtream manda, exp_date); agoraMs: relógio em ms.
+   * Devolve null (sem aviso) ou { nivel, texto }:
+   *  - vencida: já passou; - urgente: menos de 24 h; - atencao: até 3 dias. Mais longe que isso não incomoda.
+   */
+  function avisoDeVencimento(expSeg, agoraMs) {
+    if (!expSeg) return null;
+    var faltaMs = expSeg * 1000 - agoraMs;
+    var HORA = 3600000, DIA = 24 * HORA;
+    function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
+    if (faltaMs <= 0) return { nivel: 'vencida', texto: 'A lista do provedor venceu em ' + dataHoraBR(new Date(expSeg * 1000)) + '. Atualize com os dados novos do provedor.' };
+    if (faltaMs < HORA) return { nivel: 'urgente', texto: 'A lista do provedor vence em ' + plural(Math.max(1, Math.floor(faltaMs / 60000)), 'minuto', 'minutos') + '.' };
+    if (faltaMs < DIA) return { nivel: 'urgente', texto: 'A lista do provedor vence em ' + plural(Math.floor(faltaMs / HORA), 'hora', 'horas') + '.' };
+    if (faltaMs <= 3 * DIA) return { nivel: 'atencao', texto: 'A lista do provedor vence em ' + plural(Math.floor(faltaMs / DIA), 'dia', 'dias') + '.' };
+    return null;
+  }
+
+  /* =====================================================================
+   * BOTÃO VOLTAR (seta no topo esquerdo de todas as telas)
+   * ===================================================================== */
+
+  /** Telas de partida: não têm para onde voltar, então não mostram a seta. */
+  var SEM_VOLTAR = ['home.html', 'entrar.html', 'index.html'];
+  /** Telas que só servem de porta de entrada: nunca voltamos PARA elas (ex.: voltar dos Perfis não reabre o login). */
+  var PORTAS = ['entrar.html', 'index.html'];
+  /** Tela "mãe" de cada tela, igual ao desenho de fluxo (docs/fluxo). Usada quando não há tela anterior do app. */
+  var TELA_MAE = {
+    'filmes.html': 'home.html', 'series.html': 'home.html', 'tv.html': 'home.html', 'favoritos.html': 'home.html',
+    'perfil.html': 'home.html', 'perfis.html': 'home.html', 'player.html': 'home.html', 'trailer.html': 'home.html',
+    'configuracoes.html': 'perfil.html', 'plano.html': 'perfil.html', 'criar-usuario.html': 'perfil.html',
+    'versao.html': 'configuracoes.html', 'minhas-informacoes.html': 'configuracoes.html', 'contas.html': 'configuracoes.html',
+    'embreve.html': 'configuracoes.html', 'recuperar.html': 'entrar.html', 'lista.html': 'contas.html',
+    'ator.html': 'home.html'
+  };
+
+  /**
+   * O botão Início (topo direito) aparece nesta tela? Pedido do Cadu (14/dez/2026): em TODAS as telas.
+   * Exceções: a própria Home e as telas de antes de entrar (não há "Início" para onde ir), e sem perfil escolhido.
+   */
+  var SEM_INICIO = ['', 'home.html', 'entrar.html', 'index.html', 'recuperar.html'];
+  function mostraInicio(pagina, ctx) {
+    return SEM_INICIO.indexOf(pagina || '') < 0 && !!(ctx && ctx.temPerfil);
+  }
+
+  /**
+   * Para onde a seta Voltar (e a tecla Voltar do controle) leva.
+   * `ctx.anterior`: tela do app de onde o usuário veio ('' se abriu direto); `ctx.temPerfil`, `ctx.temLista`;
+   * `ctx.tipo`: 'movie' ou 'series' (só no detalhe).
+   * Devolve { acao: 'historico' } (volta pelo histórico, que guarda filtro e rolagem da tela anterior),
+   * { acao: 'ir', url } (abre a tela mãe) ou null (sem seta: não há para onde voltar).
+   */
+  function destinoDoVoltar(pagina, ctx) {
+    ctx = ctx || {};
+    if (!pagina || SEM_VOLTAR.indexOf(pagina) >= 0) return null;
+    // Perfis logo após entrar (sem perfil) e Importar lista sem lista: o app ainda não tem "dentro" para voltar
+    var semDestino = (pagina === 'perfis.html' && !ctx.temPerfil) || (pagina === 'lista.html' && !ctx.temLista);
+    var anterior = ctx.anterior || '';
+    if (anterior && PORTAS.indexOf(anterior) < 0) return { acao: 'historico' };
+    if (semDestino) return null;
+    if (pagina === 'detalhe.html') return { acao: 'ir', url: ctx.tipo === 'series' ? 'series.html' : 'filmes.html' };
+    return { acao: 'ir', url: TELA_MAE[pagina] || 'home.html' };
+  }
+
+  /** Nome da tela (ex.: 'detalhe.html') a partir de um endereço; '' se for de outro site ou vazio. */
+  function paginaDoEndereco(endereco, origem) {
+    if (!endereco || endereco.indexOf(origem + '/') !== 0) return '';
+    var caminho = endereco.slice(origem.length).split(/[?#]/)[0];
+    return caminho.split('/').pop() || 'index.html';
+  }
+
   var API = {
+    avisoDeVencimento: avisoDeVencimento, // vencimento da lista do provedor (issue #112)
     compararVersoes: compararVersoes, resumoDoUsuario: resumoDoUsuario,
+    situacaoDoUsuario: situacaoDoUsuario, relatorioDeUsuarios: relatorioDeUsuarios, podeAlterarBloqueio: podeAlterarBloqueio, // painel admin (#95)
+    filtrarUsuarios: filtrarUsuarios, fimDoAcesso: fimDoAcesso, SITUACOES: SITUACOES,
     regimeDeTela: regimeDeTela, fatorDeZoom: fatorDeZoom, itensPorPagina: itensPorPagina,
-    classificarErroDeMidia: classificarErroDeMidia, canalVizinho: canalVizinho, posicaoParaRetomar: posicaoParaRetomar,
+    classificarErroDeMidia: classificarErroDeMidia, classificarSonda: classificarSonda, pareceAvisoDoProvedor: pareceAvisoDoProvedor, situacaoDaConta: situacaoDaConta, ehAltaQualidade: ehAltaQualidade, nomeBase: nomeBase, outrasVersoes: outrasVersoes, canalVizinho: canalVizinho, posicaoParaRetomar: posicaoParaRetomar,
     CONTAGEM_PROXIMO_S: CONTAGEM_PROXIMO_S, proximoEpisodio: proximoEpisodio,
     ordemDasTemporadas: ordemDasTemporadas, episodiosDaTemporada: episodiosDaTemporada, posicaoAoRecarregar: posicaoAoRecarregar, segundosDaContagem: segundosDaContagem,
     idDoTrailer: idDoTrailer, // trailer (issue #65)
-    TECLADO: TECLADO, aplicarTecla: aplicarTecla, usaTecladoNaTela: usaTecladoNaTela, // teclado na tela (issue #64)
+    destinoDoVoltar: destinoDoVoltar, paginaDoEndereco: paginaDoEndereco, // seta Voltar no topo
+    mostraInicio: mostraInicio, // botão Início no topo direito
+    TECLADO: TECLADO, aplicarTecla: aplicarTecla, // teclado na tela (issue #64)
+    validarNomeDePerfil: validarNomeDePerfil, decidirEntrada: decidirEntrada,
     PLANOS: PLANOS, TELAS_MIN: TELAS_MIN, TELAS_MAX: TELAS_MAX, JANELA_ONLINE_MS: JANELA_ONLINE_MS, MENSAGENS: MENSAGENS,
     planosDisponiveis: planosDisponiveis, adicionarMeses: adicionarMeses, novoPeriodo: novoPeriodo, planoAtivo: planoAtivo,
     telasPermitidas: telasPermitidas, gerarSenha: gerarSenha, gerarUsuarioAutomatico: gerarUsuarioAutomatico,
     validarUsuarioManual: validarUsuarioManual, limparTelefone: limparTelefone, podeEntrar: podeEntrar, BloqueioTentativas: BloqueioTentativas,
-    mensagemDeErro: mensagemDeErro, textoBoasVindas: textoBoasVindas, linkWhatsApp: linkWhatsApp, dataBR: dataBR, dataHoraBR: dataHoraBR
+    mensagemDeErro: mensagemDeErro, textoBoasVindas: textoBoasVindas, linkWhatsApp: linkWhatsApp, dataBR: dataBR, dataHoraBR: dataHoraBR, avisoListaVencida: avisoListaVencida
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLRules = API;
 })(typeof window !== 'undefined' ? window : globalThis);

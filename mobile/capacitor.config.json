@@ -1,0 +1,22 @@
+{
+  "appId": "app.cinehometv.player",
+  "appName": "CineHomeTV",
+  "webDir": "www",
+  "server": {
+    "url": "https://cinehometv.vercel.app/app/",
+    "errorPath": "sem-conexao.html",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "ios": {
+    "contentInset": "never",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "CapacitorHttp": { "enabled": true }
+  }
+}

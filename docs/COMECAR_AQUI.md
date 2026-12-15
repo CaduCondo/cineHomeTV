@@ -13,6 +13,16 @@ Abra https://caducondo.github.io/cineHomeTV/ no navegador (computador, celular o
 
 Se aparecer "Python não encontrado", refaça o passo 1 (a caixinha do PATH é a que costuma faltar).
 
+### Importar a lista do seu provedor
+
+1. Entre como administrador → **Importar lista** (ou Contas → **Trocar lista**, ou o botão **Atualizar lista** do aviso de vencimento na Home).
+   - Jeito mais fácil: aba **Colar mensagem** → cole a mensagem inteira que o provedor mandou → confira a linha "Encontrei: usuário… servidores… vence em…" → **Testar conexão** (confere sem importar) → **Importar**.
+2. Aba **Link M3U** → cole o link principal que o provedor mandou. Se ele mandou links alternativos, cole depois, separados por espaço: se o primeiro cair, o app usa o próximo.
+3. **Importar**. Uma lista grande (dezenas de milhares de filmes) leva alguns segundos.
+4. Se aparecer "A lista foi importada, mas faltou uma parte", toque em **Continuar** e depois tente **Contas → Atualizar lista**.
+
+**Amostra do catálogo (para desenvolver):** crie o arquivo `.env` na pasta do projeto (modelo em `.env.exemplo`) com `XTREAM_LINK=` e o link, e dê dois cliques em `tools\amostra_xtream.bat`. O resultado vai para a pasta `amostras\`, **sem** usuário e senha, e nunca sobe para o GitHub.
+
 ## 2. Entrar no app
 
 Na tela **Entrar**, digite o usuário e a senha (números) pelo teclado da tela, pelas setas + Enter, ou pelo teclado do computador.
@@ -37,11 +47,13 @@ O app entra pelas **contas de verdade** (Firebase). No seu computador ele usa o 
 | Tela em uso | 555555 | 666666 | mensagem de limite de telas |
 | Pagante de 4 telas | 777777 | 888888 | Trimestral com 4 telas e um Mensal de 2 telas na fila (testa a troca de 4 para 2 telas) |
 
-Depois escolha ou crie o seu **perfil**. No menu **Perfil → Configurações** ficam Minhas informações (ativação e expiração), Versão do sistema e Planos. Favoritos e "continuar assistindo" são de cada perfil.
+Depois escolha ou crie o seu **perfil**. No menu **Perfil → Configurações** ficam Minhas informações (ativação e expiração), Versão do sistema, Planos, **Qualidade da imagem** (Automática, 4K, Full HD, HD ou SD), **Teclado na tela** (se a sua TV não abrir o teclado na busca, escolha "Sempre") e **Senha de Bloqueio** (a categoria Adultos pede uma senha de 4 números; a senha que vem de fábrica é **0000**: entre em Senha de Bloqueio, digite 0000, toque em **Trocar senha** e escolha quais categorias ficam bloqueadas). Favoritos e "continuar assistindo" são de cada perfil: a capa do filme ganha uma barrinha colorida com quanto já foi assistido e o botão diz "Continuar de 12:34".
+Depois escolha ou crie o seu **perfil**. No menu **Perfil → Configurações** ficam Minhas informações (ativação e expiração), Versão do sistema, Planos, **Qualidade da imagem** (Automática, 4K, Full HD, HD ou SD) e **Teclado na tela** (se a sua TV não abrir o teclado na busca, escolha "Sempre"). Favoritos e "continuar assistindo" são de cada perfil: a capa do filme ganha uma barrinha colorida com quanto já foi assistido e o botão diz "Continuar de 12:34".
+Depois escolha ou crie o seu **perfil**. No menu **Perfil → Configurações** ficam Minhas informações (ativação e expiração), Versão do sistema, Planos e **Senha de Bloqueio** (a categoria Adultos pede uma senha de 4 números; a senha que vem de fábrica é **0000**: entre em Senha de Bloqueio, digite 0000, toque em **Trocar senha** e escolha quais categorias ficam bloqueadas). Favoritos e "continuar assistindo" são de cada perfil.
 
-**Administrador** (010101): na home, **Criar usuário** → automático ou manual → tempo de acesso → telas → **Criar usuário** → **Compartilhar por WhatsApp**. A lista do provedor só o administrador importa (Contas → Trocar lista).
+**Administrador** (010101): na home, **Criar usuário** → automático ou manual → tempo de acesso → telas → **Criar usuário** → **Compartilhar por WhatsApp**. A lista do provedor só o administrador importa (Contas → Trocar lista). Categoria sobrando ou no lugar errado: **Contas → Categorias da lista**, escolha a aba (TV ao Vivo, Filmes, Séries) e aperte **Mostrar**, **Esconder** ou **Adulto** na linha dela (**Automático** volta ao que o app decide sozinho).
 
-Teclas: setas navegam, **Enter** abre, **Esc** volta. No player: ← → pulam 10 segundos, espaço pausa.
+Teclas: setas navegam, **Enter** abre, **Esc** volta. No player de filme/série: ← → pulam 10 segundos, OK/espaço pausa, ↑ ↓ mostram os botões (Reportar, Reiniciar, Configurações, Episódios, Proporção da tela, Velocidade, Próximo episódio).
 
 ## 3. Atualizar a pasta com a versão mais nova (quando o Claude mexer no código pela nuvem)
 
@@ -79,6 +91,22 @@ Se quiser parar os e-mails repetidos do próprio GitHub sobre cada rodada que fa
 
 Passo a passo em `docs/FLUXO-DE-BRANCHES.md`.
 
+## 4d. Painel do administrador
+
+Entre como administrador e abra **/admin/** (no computador: http://localhost:8080/admin/; no site: https://cinehometv.vercel.app/admin/), ou toque em **Painel do administrador** na tela Contas.
+- **Usuários:** busque pelo número, filtre (Ativos, Vencidos, Bloqueados), toque em **Bloquear** e depois em **Confirmar bloqueio**; para desfazer, **Liberar**. **Criar usuário** abre a tela de sempre.
+- **Relatórios:** totais de usuários, ativos, vencidos, bloqueados, quem vence em 7 dias, quem entrou na semana.
+- **Minha lista:** atualize a lista no seu aparelho e aperte **Publicar para todos**. Cada usuário recebe a lista ao entrar (e a cada 6 horas), sem configurar nada.
+- No computador, com o login de teste (`?modoLogin=teste`), o painel usa as contas de exemplo. Bloquear de verdade só funciona no site publicado (Vercel).
+
+**Se `/admin/` abrir vazio no seu computador:** a pasta ainda tem a versão antiga. O painel está no Pull Request #96 (ainda não juntado). Para ver no computador: abra o Prompt de Comando na pasta do projeto e digite `git fetch origin claude/project-thread-axlzwa`, depois `git checkout claude/project-thread-axlzwa`, depois `iniciar.bat`. No navegador abra **http://localhost:8080/app/entrar.html?modoLogin=teste**, entre com `010101` / `123456` e abra **http://localhost:8080/admin/**. (No computador o painel usa as contas de exemplo; bloquear de verdade só no site publicado.)
+
+## 4e. Instalar o app (celular, TV, Firestick)
+
+Passo a passo completo em `docs/APP-INSTALAVEL.md`. Resumo: o GitHub gera o APK de teste sozinho (aba **Actions** > **App instalável** > rodada com ✅ > **Artifacts**). O mesmo APK serve para celular Android, Android TV e Firestick.
+
 ## 5. Ajuda
+
+**Tela do filme ou da série:** a seta no canto de cima à esquerda volta para a tela anterior e a casinha no canto de cima à direita leva ao Início (em todas as telas). À direita fica a prévia: toque nela para assistir ali mesmo; "Assistir" abre em tela cheia. "Add Lista" põe o título na Minha Lista; "Dar nota" abre 10 estrelas. A data, a nota e os gêneros embaixo do título são botões: levam à lista já filtrada. Tocar num ator do Elenco abre a página dele com os filmes da sua lista em que ele aparece.
 
 Algo não funcionou? Conte para o Claude o que apareceu na tela (de preferência com print). Ele abre uma issue no GitHub e trata na fila.

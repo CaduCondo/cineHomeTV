@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/rules.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><title>Entrar · CineHomeTV</title></head>
+<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/rules.js"></script><script src="js/tvaovivo.js"></script><script src="js/regras-assistir.js"></script><script src="js/listagem.js"></script><script src="js/categorias.js"></script><script src="js/bloqueio.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><title>Entrar · CineHomeTV</title></head>
 <body>
 <div class="entrar"><div class="entrar__hero"><div class="entrar__wall" id="wall"></div>
   <div class="entrar__brand"><div class="name">CineHome<b>TV</b></div><p>Filmes, séries e TV ao vivo, no seu controle remoto.</p></div></div>
@@ -23,9 +23,15 @@ function App() {
     set({ busy: true, erro: '', msg: '' });
     CL.auth.entrar(usuario, senha, CL.deviceId()).then(function (r) {
       if (!r.ok) return set({ busy: false, s: '', campo: 's', erro: R.mensagemDeErro(r.codigo, r) });
-      // sem lista ainda: carrega o catálogo de exemplo (a lista de verdade é cadastrada pelo administrador)
-      var pronto = CL.hasList() ? Promise.resolve() : CL.saveCatalog(CL.demoCatalog());
-      pronto.then(function () { location.href = CL.profile() ? 'home.html' : 'perfis.html'; });
+      // Cliente: baixa a lista que o administrador publicou para todos (#97). Sem lista publicada e sem lista no
+      // aparelho: catálogo de exemplo. Falhou o download: avisa na tela e segue com o que tiver.
+      var seguir = function () { location.href = CL.profile() ? 'home.html' : 'perfis.html'; };
+      var exemplo = function () { return CL.hasList() ? Promise.resolve() : CL.saveCatalog(CL.demoCatalog()); };
+      var lista = r.papel === 'admin' ? Promise.resolve() : CL.receberListaPublicada(function (t) { set({ msg: t }); });
+      lista.then(exemplo).then(seguir, function (e) {
+        set({ msg: '', erro: (e && e.message) || 'Não foi possível baixar a lista.' });
+        exemplo().then(function () { setTimeout(seguir, 2500); });
+      });
     }).catch(function () { set({ busy: false, erro: R.MENSAGENS.semRede }); });
   }
   function digito(d) {
@@ -33,7 +39,8 @@ function App() {
     if (v.length >= MAX[c]) return;
     var novo = v + d, p = { erro: '', msg: '' }; p[c] = novo; set(p);
     if (c === 'u' && novo.length === MAX.u) set({ campo: 's' });
-    if (c === 's' && novo.length === MAX.s) entrar(ref.current.u, novo);
+    /* A senha completa NÃO entra sozinha (issue #92): só com Enter (teclado/controle) ou a tecla Entrar da tela,
+       como nos outros sites. Entrar sozinho dava a impressão de falha de segurança e atrapalhava quem errou um número. */
   }
   function apagar() { var c = ref.current.campo, p = { erro: '' }; p[c] = ref.current[c].slice(0, -1); set(p); }
   function confirmar() {
@@ -41,11 +48,19 @@ function App() {
     if (x.campo === 'u') return x.u ? set({ campo: 's' }) : set({ erro: R.MENSAGENS.credenciais });
     entrar(x.u, x.s);
   }
+  /* Enter confirma (Próximo/Entrar) quando o foco está num dos campos ou em lugar nenhum. Num botão (tecla da tela,
+     olho, Esqueci minha senha) o Enter aperta aquele botão. O stopPropagation impede o CL.initNav de "clicar" no
+     campo em foco, o que devolvia o cursor ao campo e o login não acontecia. */
+  function enterConfirma(a) {
+    if (!a || a === document.body) return true;
+    if (a.classList && a.classList.contains('cl-digits')) return true;
+    return !(a.tagName === 'BUTTON' || a.getAttribute('role') === 'button');
+  }
   React.useEffect(function () {
     function onKey(e) {
       if (/^\d$/.test(e.key)) { e.preventDefault(); digito(e.key); }
       else if (e.key === 'Backspace') { e.preventDefault(); e.stopImmediatePropagation(); apagar(); }
-      else if (e.key === 'Enter' && !(document.activeElement && document.activeElement.tagName === 'BUTTON') && !(document.activeElement && document.activeElement.getAttribute('role') === 'button')) { e.preventDefault(); confirmar(); }
+      else if (e.key === 'Enter' && enterConfirma(document.activeElement)) { e.preventDefault(); e.stopPropagation(); confirmar(); }
     }
     document.addEventListener('keydown', onKey, true);
     return function () { document.removeEventListener('keydown', onKey, true); };

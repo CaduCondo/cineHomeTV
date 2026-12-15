@@ -41,11 +41,57 @@ Cenário: A busca procura a palavra em qualquer parte do nome
     Então vejo o texto "Casamento por Engano"
     E vejo 1 pôsteres
 
-Cenário: O menu tem a ordem pedida e a contagem em cada botão
+Cenário: O menu de Filmes tem a ordem pedida e a contagem em cada botão
+    [Tags]    sanity
     Dado que entrei pela demonstração com o perfil "CaDu"
     Quando abro a seção "Filmes"
-    Então o menu segue a ordem pedida
+    Então o menu de Filmes segue a ordem pedida
     E vejo o texto "Todos ("
+
+Cenário: O menu de Séries tem Minha Lista de Séries e Gênero
+    Dado que entrei pela demonstração com o perfil "CaDu"
+    Quando abro a seção "Séries"
+    Então o menu de Séries segue a ordem pedida
+    E não vejo o texto "Nos Cinemas"
+
+Cenário: Gênero abre a lista fixa de gêneros do Cadu
+    Dado que entrei pela demonstração com o perfil "CaDu"
+    Quando abro a seção "Filmes"
+    E escolho a categoria "Gênero"
+    Então o menu mostra os gêneros do Cadu dentro de Gênero
+
+Cenário: Em Todos aparecem os filtros Ano de lançamento, Gênero, Nota, País e Plataforma de streaming
+    Dado que entrei pela demonstração com o perfil "CaDu"
+    Quando abro a seção "Filmes"
+    E escolho a categoria "Todos"
+    Então vejo os filtros "Ano de lançamento, Gênero, Nota, País, Plataforma de streaming"
+    E o filtro "País" está desligado por falta de dados
+
+Cenário: Cada filtro escolhido restringe mais a lista
+    Dado que entrei pela demonstração com o perfil "CaDu"
+    Quando abro a seção "Filmes"
+    E escolho a categoria "Todos"
+    E escolho no filtro "Gênero" a opção "Drama/Romance"
+    Então vejo o texto "A Margem do Rio"
+    E vejo o texto "Silêncio de Inverno"
+    Quando escolho no filtro "Nota" a opção "8,00 ou mais"
+    Então vejo o texto "Silêncio de Inverno"
+    E não vejo o texto "A Margem do Rio"
+    E não vejo o texto "A Origem"
+
+Cenário: O filtro Plataforma de streaming mostra só os títulos daquele streaming
+    Dado que entrei pela demonstração com o perfil "CaDu"
+    Quando abro a seção "Filmes"
+    E escolho a categoria "Todos"
+    E escolho no filtro "Plataforma de streaming" a opção "Netflix"
+    Então vejo 3 pôsteres
+    E vejo o texto "Noites de Vidro"
+
+Cenário: Fora de Todos os filtros não aparecem
+    Dado que entrei pela demonstração com o perfil "CaDu"
+    Quando abro a seção "Filmes"
+    E escolho a categoria "Adicionados recentemente"
+    Então não vejo os filtros
 
 Cenário: O menu não tem barra de rolagem própria
     Dado que entrei pela demonstração com o perfil "CaDu"
@@ -63,3 +109,13 @@ Cenário: O título do carrossel de séries da home leva aos adicionados recente
     Quando toco no título "Últimas séries adicionadas"
     Então estou na página "series.html"
     E o botão selecionado do menu é "Adicionados recentemente"
+
+Cenário: Segurar a capa põe o filme na Minha Lista de Filmes e mostra o coração
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a seção "Filmes"
+    E busco por "Título Único"
+    E seguro a capa "Título Único"
+    Então a capa "Título Único" mostra o coração
+    E vejo o texto "Minha Lista de Filmes (1)"
+    Quando seguro a capa "Título Único"
+    Então a capa "Título Único" não mostra o coração

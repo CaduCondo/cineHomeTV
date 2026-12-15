@@ -402,11 +402,46 @@ test('teclado: maiúsculas, Espaço, Apagar e Limpar', () => {
   assert.equal(R.aplicarTecla('ação', 'limpar', false), '');
 });
 
-test('teclado: só aparece na TV (celular e tablet usam o teclado do aparelho)', () => {
-  assert.equal(R.usaTecladoNaTela('tv'), true);
-  assert.equal(R.usaTecladoNaTela('phone'), false);
-  assert.equal(R.usaTecladoNaTela('tablet'), false);
+/* ---------- Telas ao mesmo tempo: o NOVO entra e o MAIS ANTIGO é derrubado ---------- */
+const agoraT = 1000000;
+const ap = (id, entrouEm, extra) => Object.assign({ id, entrouEm, ultimoSinal: agoraT - 1000 }, extra || {});
+
+test('telas: plano de 1 tela com um aparelho online, o novo entra e o antigo é derrubado', () => {
+  const d = R.decidirEntrada([ap('a', 100)], 'b', 1, agoraT);
+  assert.deepEqual(d, { ok: true, derrubar: ['a'] });
 });
+
+test('telas: com vaga sobrando ninguém é derrubado', () => {
+  assert.deepEqual(R.decidirEntrada([ap('a', 100)], 'b', 2, agoraT), { ok: true, derrubar: [] });
+  assert.deepEqual(R.decidirEntrada([], 'a', 1, agoraT), { ok: true, derrubar: [] });
+});
+
+test('telas: derruba sempre o que entrou primeiro (e só o necessário)', () => {
+  const d = R.decidirEntrada([ap('novo', 300), ap('velho', 100), ap('meio', 200)], 'x', 3, agoraT);
+  assert.deepEqual(d, { ok: true, derrubar: ['velho'] });
+});
+
+test('telas: o mesmo aparelho entrando de novo não conta duas vezes nem se derruba', () => {
+  assert.deepEqual(R.decidirEntrada([ap('a', 100)], 'a', 1, agoraT), { ok: true, derrubar: [] });
+  // aparelho que tinha sido derrubado e volta: entra de novo, sem derrubar ninguém sozinho
+  assert.deepEqual(R.decidirEntrada([ap('a', 100, { derrubado: true })], 'a', 1, agoraT), { ok: true, derrubar: [] });
+});
+
+test('telas: aparelho sem sinal há mais de 2 minutos ou já derrubado não ocupa vaga', () => {
+  const parado = ap('p', 100, { ultimoSinal: agoraT - R.JANELA_ONLINE_MS - 1 });
+  assert.deepEqual(R.decidirEntrada([parado, ap('d', 50, { derrubado: true })], 'b', 1, agoraT), { ok: true, derrubar: [] });
+});
+
+test('telas: administrador não tem limite e plano vencido não entra', () => {
+  assert.deepEqual(R.decidirEntrada([ap('a', 1), ap('b', 2)], 'c', Infinity, agoraT), { ok: true, derrubar: [] });
+  assert.deepEqual(R.decidirEntrada([], 'a', 0, agoraT), { ok: false, motivo: 'plano_vencido', derrubar: [] });
+});
+
+test('telas: a mensagem de aparelho derrubado é a combinada com o Cadu, palavra por palavra', () => {
+  assert.equal(R.MENSAGENS.derrubado, 'Foi detectado que um sangue suga acessou o sistema e por isso fomos obrigados a te deslogar.');
+  assert.equal(R.MENSAGENS.derrubadoAcao, 'Faça o login novamente e derrube ele !!!!!');
+});
+// Quando o teclado aparece (só na TV) agora é CLAssistir.ehTv, testado em regras-assistir.test.js (issue #119).
 
 /* ---------- Player: atalho Episódios e Recarregar (issue #63) — escritos ANTES do código ---------- */
 test('episódios: temporadas em ordem numérica e episódios em ordem de número', () => {
@@ -421,4 +456,145 @@ test('recarregar: filme/episódio volta do mesmo ponto; ao vivo reabre ao vivo (
   assert.equal(R.posicaoAoRecarregar('movie', 0), 0);
   assert.equal(R.posicaoAoRecarregar('live', 300), 0);
   assert.equal(R.posicaoAoRecarregar('movie', NaN), 0);
+});
+
+/* ---------- Perfis: nome único (pedido do Cadu, 09/dez/2026) ---------- */
+const perfisEx = [{ id: 'p1', name: 'CaDu', color: 'brand' }, { id: 'p2', name: 'Ana', color: 'accent' }];
+
+test('perfil: nome vazio é recusado', () => {
+  assert.deepEqual(R.validarNomeDePerfil('', perfisEx), { ok: false, erro: 'Digite um nome para o perfil.' });
+  assert.equal(R.validarNomeDePerfil('   ', perfisEx).ok, false);
+});
+
+test('perfil: nome igual a outro existente é recusado, sem diferenciar maiúsculas, acentos nem espaços nas pontas', () => {
+  const erro = { ok: false, erro: 'Já existe um perfil com esse nome. Escolha outro.' };
+  assert.deepEqual(R.validarNomeDePerfil('Ana', perfisEx), erro);
+  assert.deepEqual(R.validarNomeDePerfil('  ana ', perfisEx), erro);
+  assert.deepEqual(R.validarNomeDePerfil('cadu', perfisEx), erro);
+  assert.deepEqual(R.validarNomeDePerfil('Ána', perfisEx), erro);
+});
+
+test('perfil: ao editar, o próprio nome pode ficar (só muda a cor) mas não pode virar o de outro', () => {
+  assert.deepEqual(R.validarNomeDePerfil('Ana', perfisEx, 'p2'), { ok: true, nome: 'Ana' });
+  assert.deepEqual(R.validarNomeDePerfil('ANA', perfisEx, 'p2'), { ok: true, nome: 'ANA' }, 'trocar maiúsculas do próprio nome vale');
+  assert.equal(R.validarNomeDePerfil('CaDu', perfisEx, 'p2').ok, false);
+});
+
+test('perfil: nome novo diferente é aceito e volta sem espaços nas pontas', () => {
+  assert.deepEqual(R.validarNomeDePerfil('  Pai ', perfisEx), { ok: true, nome: 'Pai' });
+});
+
+/* ---------- Vídeo que não toca: descobrir o motivo e oferecer outra versão (issue #94) ---------- */
+
+test('Dado o teste do endereço do vídeo, classificarSonda separa acesso recusado, vídeo sumido, rede e formato', () => {
+  assert.equal(R.classificarSonda({ status: 401 }), 'acesso_recusado');
+  assert.equal(R.classificarSonda({ status: 403 }), 'acesso_recusado');
+  assert.equal(R.classificarSonda({ status: 429 }), 'acesso_recusado');
+  assert.equal(R.classificarSonda({ status: 404 }), 'video_nao_encontrado');
+  assert.equal(R.classificarSonda({ status: 410 }), 'video_nao_encontrado');
+  assert.equal(R.classificarSonda({ status: 502 }), 'rede_falhou');
+  assert.equal(R.classificarSonda({ status: 0 }), 'rede_falhou');
+  assert.equal(R.classificarSonda({ status: 206 }), 'formato_nao_suportado');
+  assert.equal(R.classificarSonda({ status: 200, nome: '"O Morro dos Ventos Uivantes" 4K [HDR]' }), 'formato_4k');
+  assert.equal(R.classificarSonda(null), 'formato_nao_suportado');
+});
+
+test('Dado um título 4K/HDR, ehAltaQualidade reconhece as marcas comuns do provedor', () => {
+  assert.equal(R.ehAltaQualidade('Filme 4K [HDR]'), true);
+  assert.equal(R.ehAltaQualidade('Filme (UHD)'), true);
+  assert.equal(R.ehAltaQualidade('Filme HEVC'), true);
+  assert.equal(R.ehAltaQualidade('Filme H265'), true);
+  assert.equal(R.ehAltaQualidade('Os 4 Kamaradas'), false);
+  assert.equal(R.ehAltaQualidade('Filme Comum'), false);
+});
+
+test('Dado um filme 4K que não toca, outrasVersoes acha o mesmo título em outra qualidade, a comum primeiro', () => {
+  const lista = [
+    { id: '1', n: '"O Morro dos Ventos Uivantes" 4K [HDR]' },
+    { id: '2', n: 'O Morro dos Ventos Uivantes [L]' },
+    { id: '3', n: 'O Morro dos Ventos Uivantes' },
+    { id: '4', n: 'O Morro dos Ventos Uivantes 4K' },
+    { id: '5', n: 'Outro Filme' }
+  ];
+  assert.deepEqual(R.outrasVersoes(lista, lista[0]).map((x) => x.id), ['3', '2', '4']);
+  assert.deepEqual(R.outrasVersoes(lista, lista[4]), []);
+  assert.deepEqual(R.outrasVersoes(null, lista[0]), []);
+});
+
+test('Dado o motivo da falha, mensagemDeErro explica em linguagem simples', () => {
+  assert.match(R.mensagemDeErro('acesso_recusado'), /recusou/);
+  assert.match(R.mensagemDeErro('video_nao_encontrado'), /não está mais disponível/);
+  assert.match(R.mensagemDeErro('formato_4k'), /4K/);
+});
+
+// ---------- issue #112: aviso de vencimento da lista do provedor ----------
+test('avisoDeVencimento: sem data não avisa; longe do fim não avisa', () => {
+  const agora = Date.UTC(2026, 11, 13, 3, 0);
+  assert.equal(R.avisoDeVencimento(0, agora), null);
+  assert.equal(R.avisoDeVencimento(agora / 1000 + 10 * 86400, agora), null);
+});
+
+test('avisoDeVencimento: vencida, horas e dias', () => {
+  const agora = Date.UTC(2026, 11, 13, 3, 0);
+  const s = agora / 1000;
+  const vencida = R.avisoDeVencimento(s - 60, agora);
+  assert.equal(vencida.nivel, 'vencida');
+  assert.match(vencida.texto, /^A lista do provedor venceu/);
+  const horas = R.avisoDeVencimento(s + 3 * 3600 + 120, agora);
+  assert.equal(horas.nivel, 'urgente');
+  assert.match(horas.texto, /vence em 3 horas/);
+  const minutos = R.avisoDeVencimento(s + 40 * 60, agora);
+  assert.match(minutos.texto, /vence em 40 minutos/);
+  const umaHora = R.avisoDeVencimento(s + 3600 + 30, agora);
+  assert.match(umaHora.texto, /vence em 1 hora[^s]/);
+  const dias = R.avisoDeVencimento(s + 2 * 86400 + 60, agora);
+  assert.equal(dias.nivel, 'atencao');
+  assert.match(dias.texto, /vence em 2 dias/);
+});
+
+// ---------- lista do provedor vencida no meio do vídeo (issue do Cadu, 13/dez/2026) ----------
+test('Dado um canal ao vivo que virou um vídeo curto, pareceAvisoDoProvedor desconfia do aviso de "serviço expirado"', () => {
+  assert.equal(R.pareceAvisoDoProvedor('live', 10), true);    // o "Your service has expired" tem 10 s
+  assert.equal(R.pareceAvisoDoProvedor('live', 60), true);
+  assert.equal(R.pareceAvisoDoProvedor('live', 61), false);   // vídeo longo: não é o aviso
+  assert.equal(R.pareceAvisoDoProvedor('live', Infinity), false); // ao vivo de verdade não tem fim
+  assert.equal(R.pareceAvisoDoProvedor('live', NaN), false);
+  assert.equal(R.pareceAvisoDoProvedor('live', 0), false);
+  assert.equal(R.pareceAvisoDoProvedor('movie', 10), false);  // filme curto pode ser só um curta
+});
+
+test('Dado o que o painel diz da conta, situacaoDaConta separa vencida, ativa, login recusado e desconhecida', () => {
+  const agora = Date.UTC(2026, 11, 13, 12, 0, 0);
+  const s = agora / 1000;
+  assert.equal(R.situacaoDaConta({ status: 'Vencida', exp: s + 3600 }, agora), 'vencida');
+  assert.equal(R.situacaoDaConta({ status: 'Ativa', exp: s - 60 }, agora), 'vencida'); // data já passou
+  assert.equal(R.situacaoDaConta({ status: 'Ativa', exp: s + 3600 }, agora), 'ativa');
+  assert.equal(R.situacaoDaConta({ status: 'Ativa', exp: 0 }, agora), 'ativa');       // sem data = não vence
+  assert.equal(R.situacaoDaConta({ erro: 'credenciais' }, agora), 'login_recusado');
+  assert.equal(R.situacaoDaConta({ erro: 'rede' }, agora), 'desconhecida');
+  assert.equal(R.situacaoDaConta(null, agora), 'desconhecida');
+});
+
+test('Dada a lista vencida, a mensagem diz a data e o que fazer (admin atualiza; os outros pedem ao admin)', () => {
+  const exp = new Date(2026, 11, 13, 6, 4).getTime() / 1000;
+  const admin = R.mensagemDeErro('lista_vencida', { exp: exp, admin: true });
+  assert.match(admin, /lista do provedor venceu em 13\/12\/2026 às 06:04/);
+  assert.match(admin, /Atualizar lista/);
+  const cliente = R.mensagemDeErro('lista_vencida', { exp: exp, admin: false });
+  assert.match(cliente, /administra o app/);
+  assert.doesNotMatch(R.mensagemDeErro('lista_vencida', {}), /undefined/);
+  assert.match(R.mensagemDeErro('login_recusado', { admin: true }), /não aceita mais o usuário e a senha/);
+});
+
+/* ---------- lista do provedor vencida (09–13/dez: "Your service has expired!" tocava como se fosse o canal) ---------- */
+test('lista vencida: avisa com a data quando o provedor diz que venceu; lista em dia ou sem data não avisa', () => {
+  const R = require('../../app/js/rules.js');
+  const agora = Date.UTC(2026, 11, 13) ;
+  const venceu = R.avisoListaVencida({ kind: 'xtream', exp: Math.floor(Date.UTC(2026, 11, 8) / 1000) }, agora);
+  assert.match(venceu, /venceu em 08\/12\/2026/);
+  assert.match(venceu, /provedor/);
+  assert.equal(R.avisoListaVencida({ kind: 'xtream', exp: Math.floor(Date.UTC(2027, 0, 1) / 1000) }, agora), '');
+  assert.equal(R.avisoListaVencida({ kind: 'xtream', exp: 0 }, agora), ''); // sem data: não adivinha
+  assert.equal(R.avisoListaVencida({ kind: 'm3u' }, agora), '');
+  assert.equal(R.avisoListaVencida(null, agora), '');
 });

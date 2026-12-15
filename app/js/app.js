@@ -74,48 +74,105 @@
   /* ---------- utilidades de catálogo ---------- */
   function enc(s) { return encodeURIComponent(s); }
   var K = window.CLCatalog;
-  var normServer = K.normServer;
+  CL.K = K; // leitura de listas e da mensagem do provedor, usada pela tela de importar (issue #112)
   function byAddedDesc(a, b) { return (b.a || 0) - (a.a || 0); }
   CL.cleanName = K.cleanName;
 
   /* ---------- importar: Xtream ---------- */
+  /**
+   * Importa do painel Xtream. `server` pode ter vários endereços (principal + alternativos, um por linha
+   * ou separados por vírgula): tenta cada um em ordem até um aceitar o login (issue #88).
+   * Senha errada para de tentar na hora (os alternativos usam o mesmo usuário e senha).
+   */
   CL.importXtream = function (server, user, pass, progress) {
-    server = normServer(server);
-    var base = server + '/player_api.php?username=' + enc(user) + '&password=' + enc(pass);
     var say = progress || function () {};
-    function api(a) { return getJson(base + '&action=' + a).catch(function () { return []; }); }
-    say('Verificando usuário e senha…');
-    return getJson(base).then(function (auth) {
-      var ui = auth && auth.user_info;
-      if (!ui || ui.auth === 0 || ui.auth === '0') throw new Error('inválida: Usuário ou senha incorretos.');
-      say('Baixando categorias…');
-      return Promise.all([api('get_vod_categories'), api('get_series_categories'), api('get_live_categories')]).then(function (c) {
-        say('Baixando filmes…');
-        return api('get_vod_streams').then(function (vod) {
-          say('Baixando séries…');
-          return api('get_series').then(function (ser) {
-            say('Baixando canais…');
-            return api('get_live_streams').then(function (live) {
-              say('Organizando…');
-              return K.normalizeXtream({ userInfo: ui, server: server, user: user, pass: pass, vod: vod, series: ser, live: live, catMovie: c[0], catSeries: c[1], catLive: c[2] });
-            });
+    return entrarNoXtream(server, user, pass, say).then(function (r) {
+      return baixarCatalogo(r.servidor, r.servidores, user, pass, r.ui, say);
+    });
+  };
+
+  /**
+   * Só confere o login no provedor, sem baixar o catálogo (botão "Testar conexão", issue #112).
+   * Devolve o servidor que respondeu e o que o painel diz da conta: situação, vencimento e telas.
+   */
+  CL.testarXtream = function (server, user, pass, progress) {
+    return entrarNoXtream(server, user, pass, progress || function () {}).then(function (r) {
+      var ui = r.ui;
+      return {
+        servidor: r.servidor,
+        status: ui.status === 'Active' ? 'Ativa' : ui.status === 'Expired' ? 'Vencida' : (ui.status || ''),
+        exp: Number(ui.exp_date) || 0, conexoes: Number(ui.max_connections) || 0, teste: String(ui.is_trial) === '1'
+      };
+    });
+  };
+
+  /**
+   * Login no painel Xtream, comum ao importar e ao testar. Tenta cada servidor em ordem até um aceitar
+   * (o primeiro que estiver fora do ar passa para o próximo); senha errada para na hora.
+   */
+  function entrarNoXtream(server, user, pass, say) {
+    var servidores = K.listaDeServidores(server);
+    if (!servidores.length) return Promise.reject(new Error('inválida: Informe o endereço do servidor.'));
+    function tentar(i, ultimoErro) {
+      if (i >= servidores.length) return Promise.reject(ultimoErro);
+      var srv = servidores[i];
+      say(servidores.length > 1 ? 'Verificando usuário e senha (servidor ' + (i + 1) + ' de ' + servidores.length + ')…' : 'Verificando usuário e senha…');
+      return getJson(apiBase(srv, user, pass)).then(function (auth) {
+        var ui = auth && auth.user_info;
+        if (!ui || ui.auth === 0 || ui.auth === '0') throw new Error('inválida: Usuário ou senha incorretos.');
+        return { servidor: srv, servidores: servidores, ui: ui };
+      }, function (e) { return tentar(i + 1, e); }); // servidor fora do ar: tenta o próximo
+    }
+    return tentar(0, null);
+  }
+  function apiBase(server, user, pass) { return server + '/player_api.php?username=' + enc(user) + '&password=' + enc(pass); }
+
+  /**
+   * Baixa categorias, filmes, séries e canais. Uma parte que falha NÃO some em silêncio:
+   * vira aviso em meta.avisos (mostrado na importação) e o resto do catálogo segue (issue #88).
+   */
+  function baixarCatalogo(server, servidores, user, pass, ui, say) {
+    var base = apiBase(server, user, pass), avisos = [];
+    function api(acao, nome) {
+      return getJson(base + '&action=' + acao).then(function (r) {
+        if (!Array.isArray(r)) throw new Error('Resposta inválida do servidor.');
+        return r;
+      }).catch(function (e) {
+        avisos.push('Não consegui baixar ' + nome + ' (' + ((e && e.message) || 'erro') + ').');
+        return [];
+      });
+    }
+    say('Baixando categorias…');
+    return Promise.all([api('get_vod_categories', 'as categorias de filmes'), api('get_series_categories', 'as categorias de séries'), api('get_live_categories', 'as categorias de canais')]).then(function (c) {
+      say('Baixando filmes…');
+      return api('get_vod_streams', 'os filmes').then(function (vod) {
+        say('Baixando séries…');
+        return api('get_series', 'as séries').then(function (ser) {
+          say('Baixando canais…');
+          return api('get_live_streams', 'os canais').then(function (live) {
+            say('Organizando…');
+            return K.normalizeXtream({ userInfo: ui, server: server, servers: servidores, user: user, pass: pass, vod: vod, series: ser, live: live, catMovie: c[0], catSeries: c[1], catLive: c[2], avisos: avisos });
           });
         });
       });
     });
-  };
+  }
 
   /* ---------- importar: M3U (texto) ---------- */
   CL.parseM3U = K.parseM3U;
 
-  /* Aceita link M3U: se for get.php com usuário e senha, usa o fluxo Xtream (mais completo). */
+  /**
+   * Aceita link M3U. Se for get.php com usuário e senha, usa o fluxo Xtream (mais completo: episódios,
+   * elenco, notas). Várias linhas = link principal + alternativos do mesmo login (issue #88).
+   */
   CL.importUrl = function (url, progress) {
-    url = String(url || '').trim();
-    var m = /^(https?:\/\/[^\/]+)\/(?:get|player_api)\.php\?(.*)$/i.exec(url);
-    if (m) {
-      var q = new URLSearchParams(m[2]), u = q.get('username'), p = q.get('password');
-      if (u && p) return CL.importXtream(m[1], u, p, progress);
+    var linhas = String(url || '').split(/[\s,;]+/).filter(Boolean);
+    var cred = K.credenciaisDoLink(linhas[0]);
+    if (cred) {
+      var mesmos = linhas.map(K.credenciaisDoLink).filter(function (c) { return c && c.user === cred.user && c.pass === cred.pass; });
+      return CL.importXtream(mesmos.map(function (c) { return c.server; }), cred.user, cred.pass, progress);
     }
+    url = linhas[0] || '';
     if (progress) progress('Baixando a lista…');
     return getText(url).then(function (t) {
       if (t.indexOf('#EXTM3U') < 0 && t.indexOf('#EXTINF') < 0) throw new Error('inválida: O link não devolveu uma lista M3U.');
@@ -124,13 +181,36 @@
   };
 
   /* Grava o catálogo importado. */
+  /**
+   * Contagens e "recentes" da Home, contando como as telas mostram: canais SD/HD/FHD/4K juntos (#101),
+   * sem categoria escondida e sem conteúdo adulto (#116 — adulto nunca aparece misturado na Home).
+   */
+  CL.resumoDoCatalogo = function (data) {
+    var cats = data.cats || {};
+    var vis = function (tipo, itens) { return CL.organizarCategorias(cats[tipo] || [], itens || []).itens.filter(function (x) { return !x.adulto; }); };
+    var live = window.CLTvAoVivo ? window.CLTvAoVivo.agruparCanais(data.live || []).canais : (data.live || []);
+    var movie = vis('movie', data.movie), series = vis('series', data.series);
+    return {
+      counts: { movie: movie.length, series: series.length, live: vis('live', live).length },
+      recent: {
+        movie: movie.slice().sort(byAddedDesc).slice(0, 24),
+        series: series.slice().sort(byAddedDesc).slice(0, 24).map(function (s) { var o = {}; for (var k in s) if (k !== 'eps') o[k] = s[k]; return o; })
+      }
+    };
+  };
+  /** Refaz contagens e recentes da Home com a lista já guardada (depois de um ajuste de categorias). */
+  CL.recontarCatalogo = function () {
+    return Promise.all([CL.loadKind('movie'), CL.loadKind('series'), CL.loadKind('live'), CL.loadCats()]).then(function (r) {
+      var m = CL.meta(); if (!m) return;
+      var x = CL.resumoDoCatalogo({ movie: r[0], series: r[1], live: r[2], cats: r[3] });
+      m.counts = x.counts; m.recent = x.recent; CL.set('meta', m);
+    });
+  };
   CL.saveCatalog = function (data) {
     data.meta.updated = Date.now();
-    data.meta.counts = { movie: data.movie.length, series: data.series.length, live: data.live.length };
-    data.meta.recent = {
-      movie: data.movie.slice().sort(byAddedDesc).slice(0, 24),
-      series: data.series.slice().sort(byAddedDesc).slice(0, 24).map(function (s) { var o = {}; for (var k in s) if (k !== 'eps') o[k] = s[k]; return o; })
-    };
+    var resumo = CL.resumoDoCatalogo(data);
+    data.meta.counts = resumo.counts;
+    data.meta.recent = resumo.recent;
     return CL.idbClear().then(function () {
       return Promise.all([CL.idbSet('movie', data.movie), CL.idbSet('series', data.series), CL.idbSet('live', data.live), CL.idbSet('cats', data.cats)]);
     }).then(function () { CL.set('meta', data.meta); CL.set('detail', {}); });
@@ -142,9 +222,57 @@
   CL.reload = function (progress) {
     var m = CL.meta();
     if (!m) return Promise.reject(new Error('inválida: Nenhuma lista importada.'));
-    if (m.kind === 'xtream') return CL.importXtream(m.server, m.user, m.pass, progress).then(CL.saveCatalog);
+    if (m.kind === 'xtream') return CL.importXtream(m.servers || m.server, m.user, m.pass, progress).then(CL.saveCatalog); // tenta os reservas também
     return Promise.reject(new Error('inválida: Listas de arquivo precisam ser importadas de novo.'));
   };
+  /* ---------- lista publicada para todos (issue #97) ----------
+   * O administrador publica a lista que está no aparelho dele; cada cliente baixa a versão publicada ao entrar e,
+   * depois, a cada 6 horas. O fatiamento/junção é de js/catalog.js; ler e gravar no banco é do CL.auth. */
+  var SEIS_HORAS = 6 * 3600 * 1000;
+
+  /** Administrador: publica a lista deste aparelho para todos. Resultado { ok, versao, counts } ou { ok:false, erro }. */
+  CL.publicarParaTodos = function (progress) {
+    var say = progress || function () {}, meta = CL.meta();
+    if (!meta) return Promise.resolve({ ok: false, erro: 'Importe a sua lista primeiro (botão Atualizar minha lista).' });
+    say('Preparando a lista…');
+    return Promise.all([CL.loadKind('movie'), CL.loadKind('series'), CL.loadKind('live'), CL.loadCats()]).then(function (d) {
+      var pedacos = K.fatiarCatalogo({ meta: meta, movie: d[0], series: d[1], live: d[2], cats: d[3] });
+      say('Enviando ' + pedacos.length + ' parte(s)…');
+      return CL.auth.publicarLista(K.metaParaPublicar(meta), pedacos).then(function (r) {
+        if (!r.ok) return { ok: false, erro: r.codigo === 'nao_autorizado' ? 'Só o administrador publica a lista.' : (r.erro || 'Não foi possível publicar. Tente de novo.') };
+        CL.set('versaoPublicada', r.versao);
+        return { ok: true, versao: r.versao, counts: { movie: d[0].length, series: d[1].length, live: d[2].length } };
+      });
+    });
+  };
+
+  /**
+   * Cliente: baixa a lista publicada quando a versão mudou (ou quando o aparelho não tem lista).
+   * Resultado { mudou:true|false }. Falha de rede ou lista pela metade: a promessa é rejeitada (quem chamou avisa).
+   */
+  CL.receberListaPublicada = function (progress) {
+    var say = progress || function () {};
+    return CL.auth.versaoPublicada().then(function (v) {
+      CL.set('ultimaConferenciaLista', Date.now());
+      if (!v.ok || !v.versao) return { mudou: false };
+      if (v.versao === CL.get('versaoPublicada') && CL.hasList()) return { mudou: false };
+      say('Baixando a lista…');
+      var partes = [], cadeia = Promise.resolve();
+      v.pedacos.forEach(function (id) { cadeia = cadeia.then(function () { return CL.auth.baixarPedaco(id).then(function (t) { partes.push(t); }); }); });
+      return cadeia.then(function () {
+        return CL.saveCatalog(K.juntarCatalogo(v.meta, partes));
+      }).then(function () { CL.set('versaoPublicada', v.versao); return { mudou: true }; });
+    });
+  };
+
+  /** Nas telas do cliente: confere a lista publicada no máximo a cada 6 h, em segundo plano. Mudou: recarrega a tela. */
+  CL.conferirListaPublicada = function () {
+    if (CL.isAdmin() || !CL.auth.versaoPublicada) return;
+    if (Date.now() - CL.get('ultimaConferenciaLista', 0) < SEIS_HORAS) return;
+    CL.receberListaPublicada().then(function (r) { if (r.mudou) location.reload(); })
+      .catch(function (e) { console.warn('Lista publicada: vou tentar de novo depois.', e && e.message); }); // sem rede: a lista atual continua
+  };
+
   CL.signOut = function () { CL.del('meta'); CL.del('detail'); return CL.idbClear(); };
 
   /* URL de reprodução */
@@ -155,7 +283,7 @@
     if (m.kind !== 'xtream') return '';
     var b = m.server + '/', cred = enc(m.user) + '/' + enc(m.pass) + '/';
     if (type === 'movie') return b + 'movie/' + cred + item.id + '.' + (item.e || 'mp4');
-    if (type === 'live') return b + 'live/' + cred + item.id + '.m3u8';
+    if (type === 'live') return b + 'live/' + cred + item.id + '.' + (m.liveExt || 'm3u8'); // formato liberado pelo provedor (#88)
     if (type === 'series' && ep) return b + 'series/' + cred + ep.id + '.' + (ep.ext || 'mp4');
     return '';
   };
@@ -171,6 +299,8 @@
     var title = tipo === 'movie' ? item.n : item.n + ' · T' + temporada + ' E' + ep.num;
     var q = { u: url, title: title, p: ep && ep.img ? ep.img : item.p || '', t: tipo, id: item.id, key: key };
     if (tipo === 'series') { q.s = temporada; q.n = ep.num; q.eid = ep.id; q.pp = item.p || ''; }
+    // filme com outras versões na lista (4K, HD...): o player escolhe pela Qualidade da imagem e desce se travar (#119)
+    if (tipo === 'movie' && item.versoes && item.versoes.length > 1) q.vs = JSON.stringify(item.versoes);
     var pct = CL.progressOf(key);
     return 'player.html?' + new URLSearchParams(q) + (pct > 0 && pct < 95 ? '&resume=1' : '');
   };
@@ -180,11 +310,14 @@
     var m = CL.meta();
     if (!m || m.kind !== 'xtream') return Promise.resolve(null);
     var cache = CL.get('detail', {}), key = type + ':' + item.id;
-    if (cache[key]) return Promise.resolve(cache[key]);
+    // v: versão do formato guardado. Subiu para 2 na issue #106 (nota do episódio): o que
+    // estava guardado antes não tem a nota e é buscado de novo no provedor.
+    if (cache[key] && cache[key].v === 2) return Promise.resolve(cache[key]);
     var base = m.server + '/player_api.php?username=' + enc(m.user) + '&password=' + enc(m.pass);
     var url = type === 'movie' ? base + '&action=get_vod_info&vod_id=' + item.id : base + '&action=get_series_info&series_id=' + item.id;
     return getJson(url).then(function (d) {
       var info = d.info || {}, out = {
+        v: 2,
         plot: info.plot || info.description || '', cast: info.cast || info.actors || '', genre: info.genre || '',
         director: info.director || '', date: info.releasedate || info.releaseDate || '', backdrop: (info.backdrop_path && info.backdrop_path[0]) || '',
         r: K.rate(info.rating, info.rating_5based), duration: info.duration || '',
@@ -195,7 +328,8 @@
         var eps = d.episodes || {};
         Object.keys(eps).forEach(function (s) {
           seasons[s] = (eps[s] || []).map(function (e) {
-            return { id: String(e.id), num: Number(e.episode_num) || 0, title: e.title || ('Episódio ' + e.episode_num), ext: e.container_extension || 'mp4', img: (e.info && e.info.movie_image) || '', plot: (e.info && e.info.plot) || '' };
+            return { id: String(e.id), num: Number(e.episode_num) || 0, title: e.title || ('Episódio ' + e.episode_num), ext: K.extensao(e.container_extension), img: (e.info && e.info.movie_image) || '', plot: (e.info && e.info.plot) || '',
+              rating: (e.info && e.info.rating) || '' }; // nota do episódio, tratada na tela por CLSerie.notaDoEpisodio (issue #106)
           });
         });
         out.eps = seasons;
@@ -251,13 +385,58 @@
   };
   CL.isAdmin = function () { var s = CL.auth.sessao(); return !!s && s.papel === 'admin'; };
   CL.usuario = function () { var s = CL.auth.sessao(); return s ? s.usuario : null; };
-  /** Mantém o aparelho "online" (batimento a cada 30 s). Se foi derrubado, volta ao login. */
+  /** Intervalo do batimento. Só em localhost os testes podem encurtar (localStorage cl.batimentoMs). */
+  CL.batimentoMs = function () {
+    var t = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? Number(LS.getItem('cl.batimentoMs')) : 0;
+    return t >= 200 ? t : 30000;
+  };
+
+  /**
+   * Mantém o aparelho "online" (batimento a cada 30 s). Se outro aparelho entrou e tomou a tela (plano com limite de telas),
+   * mostra o aviso com Login e Fechar. Se a conta foi bloqueada, volta ao login sem aviso.
+   */
   CL.startHeartbeat = function () {
     if (CL._hb) return;
     CL._hb = setInterval(function () {
-      if (!CL.auth.batimento()) { clearInterval(CL._hb); CL.auth.sair().then(function () { location.replace('entrar.html?derrubado=1'); }); }
-    }, 30000);
+      if (CL.auth.batimento()) return;
+      clearInterval(CL._hb); CL._hb = null;
+      var motivo = CL.auth.motivoDaQueda ? CL.auth.motivoDaQueda() : 'derrubado';
+      CL.auth.sair().then(function () {
+        if (motivo === 'invalida') location.replace('entrar.html');
+        else CL.mostrarAvisoDerrubado();
+      });
+    }, CL.batimentoMs());
   };
+
+  /** Fecha o aplicativo. No app instalado (Android) sai de verdade; no navegador tenta fechar a aba e, se não deixar, esvazia a página. */
+  CL.fecharApp = function () {
+    var cap = window.Capacitor, app = cap && cap.Plugins && cap.Plugins.App;
+    if (app && app.exitApp) return app.exitApp();
+    window.close();
+    setTimeout(function () { location.replace('about:blank'); }, 300); // o navegador não fecha aba que ele mesmo abriu: deixa em branco
+  };
+
+  /**
+   * Aviso de aparelho derrubado (pedido do Cadu, 09/dez/2026): texto exato em CLRules.MENSAGENS, botões Login e Fechar.
+   * Tapa a tela inteira e deixa o resto "inerte" (sem foco), para o controle remoto só andar entre os dois botões.
+   */
+  CL.mostrarAvisoDerrubado = function () {
+    if (document.getElementById('aviso-derrubado')) return;
+    var h = React.createElement, C = window.CinemaLivre, R = window.CLRules;
+    Array.prototype.forEach.call(document.body.children, function (el) { el.inert = true; });
+    var raiz = document.createElement('div');
+    raiz.id = 'aviso-derrubado';
+    document.body.appendChild(raiz);
+    ReactDOM.createRoot(raiz).render(h('div', { className: 'aviso-derrubado', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'aviso-derrubado-msg' },
+      h('div', { className: 'aviso-derrubado__caixa' },
+        h('p', { id: 'aviso-derrubado-msg', className: 'aviso-derrubado__msg' }, R.MENSAGENS.derrubado),
+        h('p', { className: 'aviso-derrubado__acao' }, R.MENSAGENS.derrubadoAcao),
+        h('div', { className: 'btns' },
+          h(C.ActionButton, { variant: 'primary', icon: 'user', onClick: function () { location.replace('entrar.html'); } }, 'Login'),
+          h(C.ActionButton, { icon: 'back', onClick: CL.fecharApp }, 'Fechar')))));
+    setTimeout(function () { var b = raiz.querySelector('button, [role="button"]'); if (b) b.focus(); }, 50);
+  };
+
   /** Preferências do usuário (ex.: atualizar automaticamente). */
   CL.prefGet = function (k, d) { return CL.get('u.' + (CL.usuario() || 'x') + '.pref.' + k, d); };
   CL.prefSet = function (k, v) { CL.set('u.' + (CL.usuario() || 'x') + '.pref.' + k, v); };
@@ -296,11 +475,19 @@
   /* favoritos e histórico são do perfil ativo */
   function pk(s) { var p = CL.profile(); return 'p.' + (p ? p.id : 'x') + '.' + s; }
   CL.favs = function () { return CL.get(pk('fav'), []); };
+  CL.setFavs = function (f) { CL.set(pk('fav'), f); };
   CL.isFav = function (t, id) { return CL.favs().indexOf(t + ':' + id) >= 0; };
   CL.toggleFav = function (t, id) {
     var f = CL.favs(), k = t + ':' + id, i = f.indexOf(k);
     if (i >= 0) f.splice(i, 1); else f.push(k);
     CL.set(pk('fav'), f); return i < 0;
+  };
+  /* Minha nota (botão "Dar nota" do detalhe, 1 a 10 estrelas): de cada perfil, chave "movie:ID" / "series:ID" */
+  CL.minhaNota = function (t, id) { return CL.get(pk('notas'), {})[t + ':' + id] || 0; };
+  CL.darNota = function (t, id, n) {
+    var m = CL.get(pk('notas'), {});
+    if (n) m[t + ':' + id] = n; else delete m[t + ':' + id];
+    CL.set(pk('notas'), m);
   };
   CL.history = function () {
     var h = CL.get(pk('hist'), {});
@@ -322,6 +509,26 @@
     return e && e.dur ? Math.min(100, Math.round((e.pos / e.dur) * 100)) : 0;
   };
 
+  /* ---------- continuar assistindo, qualidade e teclado (issue #119; regras em js/regras-assistir.js) ---------- */
+  /** { id: % } dos filmes ou séries do perfil: a barrinha embaixo de cada capa. */
+  CL.mapaDeProgresso = function (tipo) { return window.CLAssistir.mapaDeProgresso(CL.history(), tipo); };
+  /** Progresso de um título ({ pct, pos, dur, key, ep } ou null). Série: o do último episódio assistido. */
+  CL.progressoDoTitulo = function (tipo, id) { return window.CLAssistir.progressoDoTitulo(CL.history(), tipo, id); };
+  /** Configurações › Qualidade da imagem (por usuário): 'auto' | '4K' | 'FHD' | 'HD' | 'SD'. */
+  CL.qualidadePreferida = function () { return CL.prefGet('qualidade', 'auto'); };
+  /**
+   * Este aparelho é TV? Decide se o teclado na tela aparece na busca.
+   * Configurações › Teclado na tela (guardado no aparelho) vence a detecção automática.
+   */
+  CL.aparelhoEhTv = function () {
+    var semPonteiro = false;
+    try { semPonteiro = window.matchMedia('(any-pointer: none)').matches; } catch (e) { /* navegador antigo: decide pelo nome */ }
+    return window.CLAssistir.ehTv({ ua: navigator.userAgent, semPonteiro: semPonteiro, preferencia: CL.get('aparelho.teclado', 'auto') });
+  };
+  /** De qual categoria o canal foi assistido (para a lista de canais voltar no mesmo grupo). */
+  CL.lembrarOrigemDoCanal = function (idCanal, cat) { CL.set('tv.origem', { canal: idCanal, cat: cat }); };
+  CL.origemDoCanal = function () { return CL.get('tv.origem', null); };
+
   /* ---------- páginas ---------- */
   CL.q = function (k) { return new URLSearchParams(location.search).get(k); };
   CL.go = function (page) { location.href = page; };
@@ -335,6 +542,8 @@
     if (needProfile && !CL.profile()) { location.replace('perfis.html'); return false; }
     CL.startHeartbeat();
     CL.autoAtualizar();
+    CL.conferirListaPublicada();
+    CL.vigiarLembretes();
     return true;
   };
   /**
@@ -368,7 +577,95 @@
   CL.fmtDate = function (ts) {
     return ts ? new Date(ts * 1000).toLocaleDateString('pt-BR') : '';
   };
+  /* Aviso de vencimento da lista do provedor, só para o administrador (issue #112); null = nada a avisar. */
+  CL.avisoDaLista = function () {
+    var m = CL.meta();
+    if (!CL.isAdmin() || !m || m.kind !== 'xtream') return null;
+    return window.CLRules.avisoDeVencimento(m.exp, Date.now());
+  };
+  /**
+   * Pergunta ao painel do provedor se a assinatura da lista ainda vale (usado pelo player quando o canal
+   * vira o vídeo "Your service has expired" ou o provedor recusa o vídeo). Grava a situação nova em meta,
+   * para o aviso de vencimento da Home/Contas ficar certo. Devolve { situacao, exp } (ver CLRules.situacaoDaConta).
+   * Lista que não é do painel Xtream (link/arquivo M3U): não há a quem perguntar, fica 'desconhecida'.
+   */
+  CL.situacaoDaLista = function () {
+    var m = CL.meta(), R = window.CLRules;
+    if (!m || m.kind !== 'xtream') return Promise.resolve({ situacao: 'desconhecida', exp: 0 });
+    return CL.testarXtream(m.servers || m.server, m.user, m.pass).then(function (r) {
+      var atual = CL.meta();
+      if (atual && atual.user === m.user) { atual.status = r.status; atual.exp = r.exp; CL.set('meta', atual); }
+      return { situacao: R.situacaoDaConta(r, Date.now()), exp: r.exp };
+    }, function (e) {
+      var credenciais = /Usuário ou senha incorretos/.test((e && e.message) || '');
+      if (!credenciais) console.warn('Não consegui consultar a situação da lista:', e); // sem resposta: o player segue com a mensagem que já tinha
+      return { situacao: R.situacaoDaConta({ erro: credenciais ? 'credenciais' : 'rede' }, Date.now()), exp: m.exp || 0 };
+    });
+  };
   CL.num = function (n) { return Number(n || 0).toLocaleString('pt-BR'); };
+
+  /* ---------- seta Voltar no topo esquerdo + tecla Voltar do controle ----------
+   * Pedido do Cadu (12/dez/2026): em todas as telas, uma seta no topo esquerdo volta para a tela anterior.
+   * Um lugar só decide o destino (CLRules.destinoDoVoltar): a seta e a tecla Voltar/Esc fazem a MESMA coisa.
+   * A seta é colocada aqui pelo app (não em cada tela), então toda tela nova já nasce com ela.
+   * Player e trailer têm o próprio "‹ Voltar" no topo esquerdo (body.player) e cuidam da própria tecla.
+   */
+  CL.paginaAtual = function () { return location.pathname.split('/').pop() || 'index.html'; };
+  CL.destinoDoVoltar = function (semAnterior) {
+    var R = window.CLRules, q = new URLSearchParams(location.search);
+    return R.destinoDoVoltar(CL.paginaAtual(), {
+      anterior: semAnterior ? '' : R.paginaDoEndereco(document.referrer, location.origin),
+      temPerfil: !!CL.profile(), temLista: CL.hasList(), tipo: q.get('t')
+    });
+  };
+  /** Volta para a tela anterior. Devolve false quando não há para onde voltar (Home, Entrar). */
+  CL.voltar = function () {
+    var d = CL.destinoDoVoltar();
+    // veio de outra tela mas o histórico desta aba está vazio (aberta em aba nova): usa a tela mãe
+    if (d && d.acao === 'historico' && history.length < 2) d = CL.destinoDoVoltar(true);
+    if (!d) return false;
+    if (d.acao === 'historico') history.back(); else location.href = d.url;
+    return true;
+  };
+  function ehTelaDePlayer() { return document.body && document.body.classList.contains('player'); }
+  function colocarSetaVoltar() {
+    if (ehTelaDePlayer() || document.querySelector('.cl-voltar') || !CL.destinoDoVoltar()) return;
+    var caixa = document.createElement('div');
+    caixa.className = 'cl-voltar';
+    document.body.insertBefore(caixa, document.body.firstChild);
+    document.body.classList.add('cl-com-voltar');
+    ReactDOM.createRoot(caixa).render(React.createElement(window.CinemaLivre.BackButton, { onClick: CL.voltar }));
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', colocarSetaVoltar); else colocarSetaVoltar();
+
+  /* ---------- botão Início no topo direito ----------
+   * Pedido do Cadu (14/dez/2026): o Início fica SEMPRE no topo à direita, em todas as telas (par da seta Voltar).
+   * Colocado aqui pelo app, como a seta: tela nova já nasce com ele. Quem decide se aparece é CLRules.mostraInicio.
+   */
+  function colocarInicio() {
+    if (ehTelaDePlayer() || document.querySelector('.cl-inicio')) return;
+    if (!window.CLRules.mostraInicio(CL.paginaAtual(), { temPerfil: !!CL.profile() })) return;
+    var caixa = document.createElement('div');
+    caixa.className = 'cl-inicio';
+    // depois da seta Voltar: no controle remoto o primeiro ↓ da tela continua indo para a seta (ordem de leitura)
+    var seta = document.querySelector('.cl-voltar');
+    document.body.insertBefore(caixa, seta ? seta.nextSibling : document.body.firstChild);
+    document.body.classList.add('cl-com-inicio');
+    ReactDOM.createRoot(caixa).render(React.createElement(window.CinemaLivre.HomeButton, { onClick: function () { location.href = 'home.html'; } }));
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', colocarInicio); else colocarInicio();
+  // Tecla Voltar do controle (Esc no teclado; BrowserBack/GoBack/Backspace; 10009 Samsung, 461 LG).
+  // Registrada aqui, antes do CL.initNav das telas, e para o evento: assim o initNav não faz um segundo "voltar".
+  // Teclado na tela e menus que tratam o Esc param o evento antes (stopPropagation) e não chegam aqui.
+  document.addEventListener('keydown', function (e) {
+    if (e.defaultPrevented || ehTelaDePlayer()) return;
+    var a = document.activeElement, emCampo = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+    var k = e.key, voltar = k === 'Escape' || k === 'BrowserBack' || k === 'GoBack' || e.keyCode === 10009 || e.keyCode === 461 || (k === 'Backspace' && !emCampo);
+    if (!voltar) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    CL.voltar(); // na Home e no Entrar não faz nada (não há tela anterior dentro do app)
+  });
 
   /* ---------- navegação por setas (controle remoto) ---------- */
   function focusable() {
@@ -377,30 +674,194 @@
       return r.width > 0 && r.height > 0 && r.bottom > -2000;
     });
   }
+  /**
+   * Move o foco para o item mais perto na direção da seta (controle remoto).
+   * Devolve true quando andou. Reaproveitado pelo CL.initNav e pelo player (painel de canais, barra de ícones).
+   */
+  CL.moverFoco = function (k) {
+    var a = document.activeElement;
+    var dir = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[k];
+    if (!dir) return false;
+    var els = focusable();
+    if (!a || a === document.body || els.indexOf(a) < 0) { if (els[0]) { els[0].focus(); return true; } return false; }
+    var r = a.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, best = null, bd = 1e9;
+    els.forEach(function (el) {
+      if (el === a) return;
+      var b = el.getBoundingClientRect(), bx = b.left + b.width / 2, by = b.top + b.height / 2, dx = bx - cx, dy = by - cy;
+      var along = dir[0] ? dx * dir[0] : dy * dir[1];
+      if (along <= 4) return;
+      var across = dir[0] ? Math.abs(dy) : Math.abs(dx);
+      var d = along + across * 2.2;
+      if (d < bd) { bd = d; best = el; }
+    });
+    if (best) { best.focus(); best.scrollIntoView({ block: 'nearest', inline: 'nearest' }); return true; }
+    return false;
+  };
   CL.initNav = function () {
     document.addEventListener('keydown', function (e) {
+      if (e.defaultPrevented) return; // a tela já tratou a tecla (ex.: segurar OK para favoritar)
       var a = document.activeElement, k = e.key, isInput = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
       if (k === 'Enter') {
         if (a && a.getAttribute && a.getAttribute('role') === 'button' && a.tagName !== 'BUTTON') { e.preventDefault(); a.click(); }
         return;
       }
       if ((k === 'Escape' || k === 'BrowserBack' || (k === 'Backspace' && !isInput)) && history.length > 1) { history.back(); return; }
-      var dir = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[k];
-      if (!dir) return;
-      if (isInput && dir[0] !== 0) return;
-      var els = focusable();
-      if (!a || a === document.body || els.indexOf(a) < 0) { if (els[0]) { els[0].focus(); e.preventDefault(); } return; }
-      var r = a.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, best = null, bd = 1e9;
-      els.forEach(function (el) {
-        if (el === a) return;
-        var b = el.getBoundingClientRect(), bx = b.left + b.width / 2, by = b.top + b.height / 2, dx = bx - cx, dy = by - cy;
-        var along = dir[0] ? dx * dir[0] : dy * dir[1];
-        if (along <= 4) return;
-        var across = dir[0] ? Math.abs(dy) : Math.abs(dx);
-        var d = along + across * 2.2;
-        if (d < bd) { bd = d; best = el; }
-      });
-      if (best) { best.focus(); best.scrollIntoView({ block: 'nearest', inline: 'nearest' }); e.preventDefault(); }
+      if (isInput && (k === 'ArrowLeft' || k === 'ArrowRight')) return;
+      if (CL.moverFoco(k)) e.preventDefault();
     });
+  };
+
+  /* ---------- TV ao Vivo (issues #98, #99, #101) ---------- */
+  var TV = function () { return window.CLTvAoVivo; };
+
+  /** Canais com as versões SD/HD/FHD/4K juntas (issue #101). Calculado uma vez por página. */
+  /**
+   * Categorias limpas para mostrar (js/categorias.js, issue #116), com o ajuste do administrador
+   * guardado neste aparelho. Sem o módulo na página, devolve tudo como veio (nada quebra).
+   */
+  CL.organizarCategorias = function (categorias, itens, rotuloAdulto, nomeAdultoCompleto) {
+    var G = window.CLCategorias;
+    if (!G) return { categorias: categorias || [], itens: itens || [], escondidos: 0 };
+    return G.organizar(categorias, itens, { ajustes: CL.get(G.CHAVE_AJUSTES, {}), rotuloAdulto: rotuloAdulto, nomeAdultoCompleto: !!nomeAdultoCompleto });
+  };
+
+  /* ---------- Senha de Bloqueio (issue #118) ----------
+     Regras em js/bloqueio.js (CLBloqueio). Aqui só o armazenamento:
+     - a senha (só o hash) e as categorias bloqueadas ficam no APARELHO (localStorage "cl.bloqueio"):
+       é o controle dos pais da casa, vale para todos os perfis daquela TV/celular;
+     - a liberação depois da senha certa fica só nesta aba (sessionStorage), por 30 minutos;
+     - os erros seguidos ficam no aparelho, para a espera de 30 s não sumir recarregando a página. */
+  CL.bloqueio = {
+    estado: function () { return window.CLBloqueio.normalizar(CL.get('bloqueio', null)); },
+    salvar: function (e) { CL.set('bloqueio', window.CLBloqueio.normalizar(e)); },
+    liberado: function (tipo) {
+      try { return window.CLBloqueio.liberacaoValida(Number(sessionStorage.getItem('cl.bloqueio.lib.' + tipo) || 0), Date.now()); } catch (e) { return false; }
+    },
+    liberar: function (tipo) { try { sessionStorage.setItem('cl.bloqueio.lib.' + tipo, String(Date.now())); } catch (e) { /* sem armazenamento: pede de novo na próxima vez */ } },
+    /** Confere a senha. Devolve '' (certa) ou a mensagem de erro para a tela. Conta os erros seguidos. */
+    tentar: function (senha) {
+      var B = window.CLBloqueio, agora = Date.now(), t = CL.get('bloqueio.erros', null);
+      if (B.esperaRestante(t, agora) > 0) return 'Muitas tentativas. Espere um pouco.';
+      if (B.conferir(CL.bloqueio.estado(), senha)) { CL.del('bloqueio.erros'); return ''; }
+      t = B.registrarErro(t, agora); CL.set('bloqueio.erros', t);
+      return B.esperaRestante(t, agora) > 0 ? 'Senha incorreta. Muitas tentativas: espere 30 segundos.' : 'Senha incorreta. Tente de novo.';
+    },
+    /** Até quando a tela tem de esperar (ms do relógio), ou 0. */
+    esperaAte: function () { var t = CL.get('bloqueio.erros', null), r = window.CLBloqueio.esperaRestante(t, Date.now()); return r > 0 ? Date.now() + r : 0; }
+  };
+  var canaisAgrupados = null;
+  CL.canaisAoVivo = function () {
+    if (!canaisAgrupados) canaisAgrupados = Promise.all([CL.loadKind('live'), CL.loadCats()]).then(function (r) {
+      var g = TV().agruparCanais(r[0]), cats = r[1].live || [];
+      // Limpeza das categorias e "Canais Adulto" (issue #116): só na forma de mostrar, a lista guardada não muda
+      var o = CL.organizarCategorias(cats, g.canais, window.CLCategorias && CLCategorias.ROTULO_ADULTO_TV);
+      return { canais: o.itens, grupoDe: g.grupoDe, cats: o.categorias };
+    });
+    return canaisAgrupados;
+  };
+
+  /** Endereço do player para um canal agrupado (o player escolhe a qualidade). */
+  CL.urlDoCanal = function (canal) {
+    var u = CL.streamUrl('live', canal);
+    if (!u) return '';
+    return 'player.html?' + new URLSearchParams({ u: u, title: canal.n, p: canal.p || '', t: 'live', id: canal.id, key: 'live:' + canal.id });
+  };
+
+  /** Endereço do player para a gravação de um programa que já passou (issue #99). '' = sem gravação. */
+  CL.urlDaGravacao = function (canal, prog) {
+    var u = TV().urlDaGravacao(CL.meta(), canal.id, prog);
+    if (!u) return '';
+    return 'player.html?' + new URLSearchParams({ u: u, title: canal.n + ' · ' + prog.titulo + ' (' + TV().hora(prog.inicio) + ')', p: canal.p || '', t: 'gravacao', id: canal.id });
+  };
+
+  /**
+   * Programação do canal (issue #99). Xtream: get_simple_data_table (passado + futuro, com gravação);
+   * se vier vazia, get_short_epg. Lista M3U não tem programação: devolve [].
+   * Guarda 10 min na memória. Erro de rede NÃO vira lista vazia: a tela mostra o aviso.
+   */
+  var cacheProg = {};
+  function apiDaLista() {
+    var m = CL.meta();
+    return m && m.kind === 'xtream' ? m.server + '/player_api.php?username=' + enc(m.user) + '&password=' + enc(m.pass) : '';
+  }
+  CL.programacao = function (canal) {
+    var base = apiDaLista();
+    if (!base) return Promise.resolve([]);
+    var c = cacheProg[canal.id];
+    if (c && Date.now() - c.em < 600000) return c.p;
+    var p = getJson(base + '&action=get_simple_data_table&stream_id=' + enc(canal.id)).then(function (d) {
+      var l = TV().montarProgramacao(d);
+      return l.length ? l : getJson(base + '&action=get_short_epg&stream_id=' + enc(canal.id) + '&limit=12').then(TV().montarProgramacao);
+    });
+    cacheProg[canal.id] = { em: Date.now(), p: p };
+    p.catch(function () { delete cacheProg[canal.id]; });
+    return p;
+  };
+
+  /** Programa de agora de um canal, para a linha da lista. Fila de 3 pedidos por vez: não derruba o provedor. */
+  var fila = [], rodando = 0, cacheAgora = {};
+  function andarFila() {
+    while (rodando < 3 && fila.length) {
+      var t = fila.shift();
+      rodando++;
+      t().then(function () { rodando--; andarFila(); }, function () { rodando--; andarFila(); });
+    }
+  }
+  CL.programaAgora = function (canal) {
+    var base = apiDaLista();
+    if (!base) return Promise.resolve(null);
+    var c = cacheAgora[canal.id];
+    if (c && Date.now() - c.em < 300000) return c.p;
+    var p = new Promise(function (res, rej) {
+      fila.push(function () {
+        return getJson(base + '&action=get_short_epg&stream_id=' + enc(canal.id) + '&limit=2')
+          .then(function (d) { return TV().programaDeAgora(TV().montarProgramacao(d), Date.now()); })
+          .then(res, rej);
+      });
+      andarFila();
+    });
+    cacheAgora[canal.id] = { em: Date.now(), p: p };
+    p.catch(function () { delete cacheAgora[canal.id]; });
+    return p;
+  };
+
+  /** Lembretes de programas (agenda) do perfil ativo. */
+  CL.agenda = function () { return CL.get(pk('agenda'), []); };
+  CL.salvarAgenda = function (a) { CL.set(pk('agenda'), a); };
+
+  /**
+   * Confere a cada 15 s se chegou a hora de algum lembrete e mostra o aviso com "Assistir" e "Fechar".
+   * Funciona em qualquer tela do app (inclusive no player). Feito sem React para servir em todas.
+   */
+  CL.vigiarLembretes = function () {
+    if (CL._lembretes || !TV()) return;
+    function conferir() {
+      if (document.querySelector('.lembrete')) return; // um aviso por vez
+      var x = TV().lembretesNaHora(CL.agenda(), Date.now())[0];
+      if (!x) return;
+      CL.salvarAgenda(TV().marcarAvisado(CL.agenda(), x.chave, Date.now()));
+      var caixa = document.createElement('div');
+      caixa.className = 'lembrete'; caixa.setAttribute('role', 'alertdialog'); caixa.setAttribute('aria-label', 'Lembrete');
+      caixa.innerHTML = '<div class="lembrete__titulo">Chegou a hora!</div><div class="lembrete__texto"></div><div class="btns"></div>';
+      caixa.querySelector('.lembrete__texto').textContent = x.titulo + ' começou em ' + x.nomeCanal + ' (' + TV().hora(x.inicio) + ').';
+      var assistir = document.createElement('button'), fechar = document.createElement('button');
+      assistir.type = fechar.type = 'button';
+      assistir.className = 'cl-btn cl-btn--primary'; assistir.textContent = 'Assistir';
+      fechar.className = 'cl-btn'; fechar.textContent = 'Fechar';
+      assistir.onclick = function () {
+        CL.canaisAoVivo().then(function (g) {
+          var id = g.grupoDe[x.canal] || x.canal, canal = g.canais.filter(function (c) { return c.id === id; })[0];
+          var u = canal && CL.urlDoCanal(canal);
+          if (u) location.href = u; else { caixa.querySelector('.lembrete__texto').textContent = 'Este canal não está mais na sua lista.'; }
+        });
+      };
+      fechar.onclick = function () { caixa.remove(); };
+      caixa.querySelector('.btns').append(assistir, fechar);
+      document.body.appendChild(caixa);
+      assistir.focus();
+    }
+    CL._lembretes = setInterval(conferir, 15000);
+    setTimeout(conferir, 500);
+    CL.conferirLembretes = conferir; // os testes chamam direto, sem esperar 15 s
   };
 })();

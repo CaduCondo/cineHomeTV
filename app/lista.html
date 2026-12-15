@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/rules.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><title>Importar lista · CineHomeTV</title></head>
+<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/rules.js"></script><script src="js/tvaovivo.js"></script><script src="js/regras-assistir.js"></script><script src="js/listagem.js"></script><script src="js/categorias.js"></script><script src="js/bloqueio.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><title>Importar lista · CineHomeTV</title></head>
 <body>
 <div class="stage" id="stage"><div class="stage__bg" id="bg"></div><div class="page"><div id="root"></div></div></div>
 <div class="devcode">Código do aparelho: <b id="dev"></b></div>
@@ -11,13 +11,22 @@ document.getElementById('bg').innerHTML = shots.concat(shots.slice(0, 4)).map(fu
 document.getElementById('dev').textContent = CL.deviceCode();
 
 function App() {
-  var s = React.useState({ tab: 'xtream', server: '', user: '', pass: '', url: '', text: '', busy: false, status: '', error: '' });
+  /* Ao trocar/atualizar, os campos já vêm com a lista atual: se só mudou a senha, basta corrigir ela (issue #112). */
+  var atual = CL.meta() || {};
+  var daLista = atual.kind === 'xtream' ? { server: (atual.servers || [atual.server]).join(', '), user: atual.user || '', pass: atual.pass || '' } : {};
+  var s = React.useState({ tab: 'mensagem', server: daLista.server || '', user: daLista.user || '', pass: daLista.pass || '', url: '', text: '', msg: '', busy: false, status: '', error: '', teste: null });
   var st = s[0];
   function set(p) { s[1](Object.assign({}, st, p)); }
   function patch(p) { s[1](function (o) { return Object.assign({}, o, p); }); }
 
+  function seguir() { location.href = CL.profiles().length ? 'perfis.html' : 'perfis.html?novo=1'; }
+  /* Se parte do catálogo falhou (ex.: séries), mostra o aviso e espera o "Continuar" em vez de esconder (issue #88). */
   function finish(data) {
-    return CL.saveCatalog(data).then(function () { location.href = CL.profiles().length ? 'perfis.html' : 'perfis.html?novo=1'; });
+    return CL.saveCatalog(data).then(function () {
+      var avisos = (data.meta && data.meta.avisos) || [];
+      if (avisos.length) patch({ busy: false, status: '', avisos: avisos });
+      else seguir();
+    });
   }
   function run(fn) {
     patch({ busy: true, error: '', status: 'Conectando…' });
@@ -31,7 +40,11 @@ function App() {
   }
   function submit() {
     if (st.busy) return;
-    if (st.tab === 'xtream') {
+    if (st.tab === 'mensagem') {
+      var d = CL.K.lerMensagemDoProvedor(st.msg);
+      if (!d.user || !d.pass || !d.servidores.length) return set({ error: 'Não achei usuário, senha e servidor na mensagem. Cole a mensagem inteira do provedor.' });
+      run(function (say) { return CL.importXtream(d.servidores, d.user, d.pass, say); });
+    } else if (st.tab === 'xtream') {
       if (!st.server.trim() || !st.user.trim() || !st.pass) return set({ error: 'Preencha servidor, usuário e senha.' });
       run(function (say) { return CL.importXtream(st.server, st.user.trim(), st.pass, say); });
     } else if (st.tab === 'url') {
@@ -42,6 +55,22 @@ function App() {
       run(function (say) { say('Lendo a lista…'); return Promise.resolve(CL.parseM3U(st.text, 'Lista importada')); });
     }
   }
+  /* Confere usuário e senha no provedor SEM baixar o catálogo (rápido; bom para ver se os dados novos funcionam). */
+  function dadosDaAba() {
+    if (st.tab === 'mensagem') { var d = CL.K.lerMensagemDoProvedor(st.msg); return { servidores: d.servidores, user: d.user, pass: d.pass }; }
+    if (st.tab === 'xtream') return { servidores: st.server, user: st.user.trim(), pass: st.pass };
+    var c = CL.K.credenciaisDoLink(String(st.url).split(/[\s,;]+/)[0]);
+    return c ? { servidores: String(st.url).split(/[\s,;]+/).map(CL.K.credenciaisDoLink).filter(Boolean).map(function (x) { return x.server; }), user: c.user, pass: c.pass } : null;
+  }
+  function testar() {
+    if (st.busy) return;
+    var d = dadosDaAba();
+    if (!d || !d.user || !d.pass || !CL.K.listaDeServidores(d.servidores).length) return set({ error: st.tab === 'mensagem' ? 'Não achei usuário, senha e servidor na mensagem. Cole a mensagem inteira do provedor.' : 'Para testar, informe servidor, usuário e senha (ou um link get.php com usuário e senha).', teste: null });
+    patch({ busy: true, error: '', teste: null, status: 'Testando…' });
+    CL.testarXtream(d.servidores, d.user, d.pass, function (m) { patch({ status: m }); })
+      .then(function (r) { patch({ busy: false, status: '', teste: r }); })
+      .catch(function (e) { patch({ busy: false, status: '', error: CL.netError(e) }); });
+  }
   function onKey(e) { if (e.key === 'Enter') submit(); }
   function pickFile(e) {
     var f = e.target.files && e.target.files[0]; if (!f) return;
@@ -50,12 +79,21 @@ function App() {
   function tab(id, label) { return h(C.ActionButton, { key: id, variant: st.tab === id ? 'primary' : 'secondary', onClick: function () { set({ tab: id, error: '' }); } }, label); }
 
   var form;
-  if (st.tab === 'xtream') form = [
-    h(C.Field, { key: 's', label: 'Servidor', placeholder: 'http://servidor.exemplo:8080', value: st.server, onChange: function (v) { set({ server: v }); }, onKeyDown: onKey, autoFocus: true }),
+  var lido = st.tab === 'mensagem' ? CL.K.lerMensagemDoProvedor(st.msg) : null;
+  if (st.tab === 'mensagem') form = [
+    h('label', { key: 'm', className: 'cl-field' }, h('span', { className: 'cl-field__label' }, 'Mensagem do provedor'),
+      h('textarea', { className: 'cl-field__input', 'data-testid': 'mensagem-provedor', rows: 6, placeholder: 'Cole aqui a mensagem inteira com os dados de acesso que o provedor mandou', value: st.msg, autoFocus: true, onChange: function (e) { set({ msg: e.target.value, error: '', teste: null }); } }),
+      h('span', { className: 'cl-field__hint muted' }, 'O app separa sozinho usuário, senha, servidores e vencimento. O resto da mensagem (apps, portais) é ignorado e nada sai do seu aparelho.')),
+    lido && (lido.user || lido.servidores.length) && h('div', { key: 'lido', className: 'msg ok', role: 'status', 'data-testid': 'mensagem-lida' },
+      'Encontrei: usuário ', h('b', null, lido.user || '—'), ' · ', lido.servidores.length, lido.servidores.length === 1 ? ' servidor' : ' servidores',
+      lido.vence ? ' · vence em ' + new Date(lido.vence).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '')
+  ];
+  else if (st.tab === 'xtream') form = [
+    h(C.Field, { key: 's', label: 'Servidor', placeholder: 'http://servidor.exemplo:8080', value: st.server, onChange: function (v) { set({ server: v }); }, onKeyDown: onKey, autoFocus: true, hint: 'Tem endereço alternativo? Coloque depois, separado por vírgula: se o primeiro cair, o app usa o próximo.' }),
     h(C.Field, { key: 'u', label: 'Usuário', value: st.user, onChange: function (v) { set({ user: v }); }, onKeyDown: onKey }),
     h(C.Field, { key: 'p', label: 'Senha', type: 'password', value: st.pass, onChange: function (v) { set({ pass: v }); }, onKeyDown: onKey })
   ];
-  else if (st.tab === 'url') form = [h(C.Field, { key: 'l', label: 'Link da lista (M3U)', placeholder: 'http://…/get.php?username=…&password=…&type=m3u_plus', value: st.url, onChange: function (v) { set({ url: v }); }, onKeyDown: onKey, autoFocus: true, hint: 'Links de provedor com usuário e senha usam o modo completo (filmes, séries e canais separados).' })];
+  else if (st.tab === 'url') form = [h(C.Field, { key: 'l', label: 'Link da lista (M3U)', placeholder: 'http://…/get.php?username=…&password=…&type=m3u_plus', value: st.url, onChange: function (v) { set({ url: v }); }, onKeyDown: onKey, autoFocus: true, hint: 'Links de provedor com usuário e senha usam o modo completo (filmes, séries e canais separados). Links alternativos: cole depois do principal, separados por espaço.' })];
   else form = [
     h('label', { key: 'f', className: 'cl-field' }, h('span', { className: 'cl-field__label' }, 'Arquivo da lista (.m3u)'), h('input', { type: 'file', accept: '.m3u,.m3u8,.txt', onChange: pickFile, className: 'cl-field__input' })),
     h('label', { key: 't', className: 'cl-field' }, h('span', { className: 'cl-field__label' }, 'ou cole o conteúdo'), h('textarea', { className: 'cl-field__input', value: st.text, onChange: function (e) { set({ text: e.target.value }); } }))
@@ -63,15 +101,22 @@ function App() {
 
   return h('div', null,
     h('div', { className: 'brand-mark' }, 'CineHome', h('b', null, 'TV')),
-    h('h1', { className: 'h-title', style: { marginTop: 40 } }, 'Importar lista'),
-    h('p', { className: 'muted', style: { font: '500 18px/26px var(--font-sans)', maxWidth: 460 } }, 'Importe a lista do provedor para liberar filmes, séries e canais. Só o administrador faz isso.'),
-    h('div', { className: 'tabs' }, tab('xtream', 'Usuário e senha'), tab('url', 'Link M3U'), tab('file', 'Arquivo')),
+    h('h1', { className: 'h-title', style: { marginTop: 40 } }, (CL.hasList() ? 'Atualizar lista' : 'Importar lista')),
+    h('p', { className: 'muted', style: { font: '500 18px/26px var(--font-sans)', maxWidth: 460 } }, 'Cole a mensagem que o provedor mandou (ou preencha os dados), teste a conexão e importe. Só o administrador faz isso.'),
+    h('div', { className: 'tabs' }, tab('mensagem', 'Colar mensagem'), tab('xtream', 'Usuário e senha'), tab('url', 'Link M3U'), tab('file', 'Arquivo')),
     h('div', { className: 'form' },
       form,
       st.error && h('div', { className: 'msg err', role: 'alert' }, st.error),
+      st.teste && h('div', { className: 'msg ok', role: 'status', 'data-testid': 'resultado-teste' },
+        'Conexão OK · situação: ', st.teste.status || '—', st.teste.exp ? ' · vence em ' + new Date(st.teste.exp * 1000).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '',
+        st.teste.conexoes ? ' · ' + st.teste.conexoes + (st.teste.conexoes === 1 ? ' tela' : ' telas') : '', st.teste.teste ? ' · conta de teste' : ''),
       st.status && !st.error && h('div', { className: 'msg', role: 'status' }, st.status),
+      st.avisos && h('div', { className: 'msg err', role: 'alert', 'data-testid': 'avisos-importacao' },
+        'A lista foi importada, mas faltou uma parte: ', st.avisos.join(' '), ' Você pode tentar de novo depois em Contas → Atualizar lista.'),
+      st.avisos ? h('div', { className: 'btns' }, h(C.ActionButton, { variant: 'primary', icon: 'check', onClick: seguir, autoFocus: true }, 'Continuar')) :
       h('div', { className: 'btns' },
-        h(C.ActionButton, { variant: 'primary', icon: 'check', onClick: submit }, st.busy ? 'Importando…' : 'Importar'),
+        h(C.ActionButton, { variant: 'primary', icon: 'check', onClick: submit }, st.busy ? 'Aguarde…' : 'Importar'),
+        st.tab !== 'file' && h(C.ActionButton, { icon: 'refresh', onClick: testar }, 'Testar conexão'),
         h(C.ActionButton, { icon: 'play', onClick: function () { if (st.busy) return; run(function (say) { say('Preparando a demonstração…'); return Promise.resolve(CL.demoCatalog()); }); } }, 'Usar demonstração')
       )
     )

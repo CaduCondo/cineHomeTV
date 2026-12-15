@@ -1,6 +1,8 @@
 *** Settings ***
 Documentation     Palavras-chave em português para os cenários BDD (Dado / Quando / Então / E).
 Library           ../libs/AppLib.py    WITH NAME    App
+Library           String
+Library           Collections
 
 *** Keywords ***
 Preparar Ambiente
@@ -43,6 +45,7 @@ Que estou na tela de importar a lista
 
 Que entrei com a lista de teste e o perfil "${nome}"
     Que estou na tela de importar a lista
+    App.Clicar No Botao    Usuário e senha
     ${srv}=    App.Provedor Url
     App.Preencher Campo    0    ${srv}
     App.Preencher Campo    1    test
@@ -76,11 +79,90 @@ Que estou na tela de criar usuário
     Que entrei como administrador
     App.Abrir Pagina    /criar-usuario.html
 
+Que estou no painel do administrador
+    Que entrei como administrador
+    App.Abrir Endereco Da Raiz    /admin/
+    App.Esperar Pagina    admin.html
+    App.Esperar Elementos    .adm-usuario
+
+Que o administrador publicou a lista de teste para todos
+    Que entrei com a lista de teste e o perfil "Admin"
+    App.Abrir Pagina    /admin.html
+    Escolho "Minha lista"
+    App.Clicar No Botao Exato    Publicar para todos
+    App.Ver Texto    Lista publicada para todos
+
+Abro outro aparelho sem lista
+    App.Apagar Lista Do Aparelho
+    App.Abrir Pagina    /contas.html
+    App.Clicar No Botao    Sair da conta
+    App.Esperar Pagina    entrar.html
+
+A lista deste aparelho tem ${n} filmes
+    App.Lista Do Aparelho Tem Filmes    ${n}
+
+Que estou num computador de ${l}x${a}
+    # tv=False: computador de verdade, com a detecção automática de TV (sem forçar o teclado na tela)
+    App.Abrir Contexto    ${l}    ${a}    tv=${False}
+
+Que entrei com o usuário "${usuario}" e a senha "${senha}" conferindo a cada 0,3 segundo
+    App.Conferir A Cada    300
+    Entro com o usuário "${usuario}" e a senha "${senha}"
+    App.Esperar Pagina    perfis.html
+
+Outro aparelho entra com o usuário "${usuario}" e a senha "${senha}"
+    App.Outro Aparelho Entra    ${usuario}    ${senha}
+
+Espero ${n} segundo
+    Sleep    ${n}s
+
+Vejo o aviso de que fui deslogado
+    App.Aviso Derrubado
+
+Não vejo o aviso de que fui deslogado
+    App.Aviso Derrubado    ${False}
+
+O aviso tem os botões "${a}" e "${b}"
+    App.Aviso Tem Texto E Botoes    ${a}    ${b}
+
+Toco no botão "${nome}" do aviso
+    App.Clicar Botao Do Aviso    ${nome}
+
+Os perfis estão centralizados na tela
+    App.Perfis Centralizados
+
+O botão "${texto}" fica à direita dos perfis
+    App.Botao Novo A Direita    ${texto}
+
+Toco no botão Novo perfil
+    App.Clicar No Elemento    .perfil-col--novo .cl-profile
+
+Toco no lápis do perfil "${nome}"
+    App.Tocar Lapis Do Perfil    ${nome}
+
+O campo do nome mostra "${valor}"
+    App.Campo Do Nome Mostra    ${valor}
+
+Vejo a escolha de cor
+    App.Ver Escolha De Cor
+
+Troco o nome para "${nome}" e a cor para "${cor}"
+    App.Trocar Nome E Cor    ${nome}    ${cor}
+
+Vejo o perfil "${nome}" com a cor "${cor}"
+    App.Ver Perfil Com Cor    ${nome}    ${cor}
+
+Preencho o nome do perfil com "${nome}"
+    App.Preencher Campo    0    ${nome}
+
 Que estou num aparelho de ${l}x${a}
     App.Abrir Contexto    ${l}    ${a}
 
 Que estou num celular de ${l}x${a}
     App.Abrir Contexto    ${l}    ${a}    ${True}
+
+Que estou num computador
+    App.Abrir Contexto    1280    720    ${False}    ${False}    ${False}
 
 # ---------- Quando ----------
 Mexo o mouse
@@ -102,19 +184,37 @@ Deslizo o dedo no carrossel "${titulo}"
     App.Deslizar Carrossel    ${titulo}
 
 Entro com o usuário "${usuario}" e a senha "${senha}"
+    # O login só acontece com Enter (ou o botão Entrar): digitar a senha certa não entra sozinho (issue #92).
     App.Abrir Pagina    /entrar.html
     App.Digitar    ${usuario}
     App.Pressionar    Enter
     App.Digitar    ${senha}
+    App.Pressionar    Enter
+
+Digito o usuário "${usuario}"
+    App.Digitar    ${usuario}
 
 Digito a senha "${senha}"
     App.Digitar    ${senha}
+
+Digito a senha "${senha}" e aperto Enter
+    App.Digitar    ${senha}
+    App.Pressionar    Enter
+
+Aperto a tecla "${tecla}"
+    App.Pressionar    ${tecla}
+
+O foco do controle está no campo "${rotulo}"
+    App.Focar Campo Do Login    ${rotulo}
 
 Toco nas teclas "${digitos}"
     App.Tocar Teclas    ${digitos}
 
 Toco no botão do teclado "${nome}"
     App.Tocar No Botao Do Teclado    ${nome}
+
+Toco em "${botao}" no usuário "${usuario}"
+    App.Clicar No Botao Do Usuario    ${usuario}    ${botao}
 
 Escolho "${texto}"
     App.Clicar No Elemento    .choice:has(b:text-is("${texto}"))
@@ -134,6 +234,7 @@ Peço a recuperação para o usuário "${usuario}"
     App.Clicar No Botao    Enviar código
 
 Preencho servidor, usuário "${usuario}" e senha "${senha}"
+    App.Clicar No Botao    Usuário e senha
     ${srv}=    App.Provedor Url
     App.Preencher Campo    0    ${srv}
     App.Preencher Campo    1    ${usuario}
@@ -149,6 +250,11 @@ Colo o link da lista M3U
     ${srv}=    App.Provedor Url
     App.Preencher Campo    0    ${srv}/lista.m3u
 
+Colo o link de um servidor fora do ar e depois o link alternativo do provedor
+    # porta 1 não tem ninguém escutando: simula o servidor principal fora do ar (issue #88)
+    ${srv}=    App.Provedor Url
+    App.Preencher Campo    0    http://127.0.0.1:1/get.php?username=test&password=123&type=m3u_plus ${srv}/get.php?username=test&password=123&type=m3u_plus
+
 Crio o perfil "${nome}"
     App.Preencher Campo    0    ${nome}
     App.Clicar No Botao    Salvar
@@ -160,7 +266,7 @@ Escolho a categoria "${categoria}"
     App.Clicar No Elemento    .cl-cat:has-text("${categoria}")
 
 Busco por "${texto}"
-    App.Preencher Campo    0    ${texto}
+    App.Buscar    ${texto}
 
 Abro o primeiro título
     App.Esperar Elementos    .cl-poster
@@ -170,7 +276,7 @@ Abro a página "${caminho}"
     App.Abrir Pagina    ${caminho}
 
 Escolho a temporada "${nome}"
-    App.Clicar No Elemento    .cl-season:has-text("${nome}")
+    App.Escolher Aba Da Temporada    ${nome}
 
 # ---------- Então ----------
 Marco a caixa "${seletor}"
@@ -188,6 +294,10 @@ Abro o pôster que estiver visível na tela
     App.Abrir Poster Visivel    1
 
 Volto da tela do título para a lista
+    [Documentation]    Espera a tela do título abrir de verdade antes do Esc: sem isso o Esc podia sair
+    ...                ainda na lista (voltando para o Início) e o cenário falhava de vez em quando (PR #107).
+    App.Esperar Pagina    detalhe.html
+    App.Esperar Elementos    h1
     App.Pressionar    Escape
 
 A lista está na mesma altura de ${y} pixels
@@ -209,7 +319,28 @@ Os títulos estão em ordem ${sentido}
     App.Conferir Ordem Alfabetica    ${sentido}
 
 O menu segue a ordem pedida
-    App.Conferir Ordem Do Menu
+    App.Conferir Ordem Do Menu    Filmes
+
+O menu mostra os gêneros do Cadu dentro de Gênero
+    App.Conferir Generos Do Menu
+
+O menu de ${tipo} segue a ordem pedida
+    App.Conferir Ordem Do Menu    ${tipo}
+
+Vejo os filtros "${lista}"
+    ${r}=    App.Filtros Visiveis
+    ${esperado}=    Evaluate    [x.strip() for x in """${lista}""".split(',')]
+    Lists Should Be Equal    ${r}    ${esperado}
+
+Não vejo os filtros
+    App.Nao Ver Elemento    .filtros
+
+Escolho no filtro "${campo}" a opção "${opcao}"
+    App.Escolher Filtro    ${campo}    ${opcao}
+
+O filtro "${campo}" está desligado por falta de dados
+    ${d}=    App.Filtro Desligado    ${campo}
+    Should Be True    ${d}
 
 O menu não tem barra de rolagem própria
     ${r}=    App.Menu Tem Rolagem Propria
@@ -233,7 +364,7 @@ Percorro todas as telas e nada passa da largura
     App.Clicar No Botao    Salvar
     App.Esperar Pagina    home.html
     App.Conferir Sem Estouro
-    FOR    ${pagina}    IN    /filmes.html    /series.html    /tv.html    /perfil.html    /plano.html    /criar-usuario.html    /contas.html    /lista.html?trocar=1    /favoritos.html    /configuracoes.html    /minhas-informacoes.html    /versao.html
+    FOR    ${pagina}    IN    /filmes.html    /series.html    /tv.html    /perfil.html    /plano.html    /criar-usuario.html    /admin.html    /contas.html    /lista.html?trocar=1    /favoritos.html    /configuracoes.html    /senha-bloqueio.html    /minhas-informacoes.html    /versao.html    /preferencia.html?o=qualidade    /preferencia.html?o=teclado    /ator.html?nome=Ana%20Souza    /categorias.html
         App.Abrir Pagina    ${pagina}
         App.Esperar Elementos    .page
         App.Conferir Sem Estouro
@@ -321,8 +452,26 @@ Fico na mesma tela mesmo depois de ${n} tentativas
 Estou na página "${nome}"
     App.Esperar Pagina    ${nome}
 
+O campo "${rotulo}" mostra "${numeros}"
+    App.Conferir Campo Do Login    ${rotulo}    ${numeros}
+
+Os números entram no campo "${rotulo}"
+    App.Conferir Campo Que Recebe Os Numeros    ${rotulo}
+
 Vejo o texto "${texto}"
     App.Ver Texto    ${texto}
+
+O usuário "${usuario}" aparece como "${situacao}"
+    App.Situacao Do Usuario E    ${usuario}    ${situacao}
+
+Sou mandado embora da página "${nome}" sem ver dados de usuários
+    App.Fui Tirado Da Pagina    ${nome}
+
+O usuário "${usuario}" não tem o botão "${botao}"
+    App.Usuario Sem Botao    ${usuario}    ${botao}
+
+O indicador "${chave}" mostra ${valor}
+    App.Indicador Vale    ${chave}    ${valor}
 
 A função do servidor recebeu o token do administrador
     App.A Api Recebeu O Token Do Administrador
@@ -362,13 +511,176 @@ Assisti aos canais "${a}", "${b}" e "${c}"
     App.Assistir Canal    ${c}
 
 Os canais aparecem nesta ordem: "${a}", "${b}" e "${c}"
-    @{t}=    App.Titulos Da Grade
+    @{t}=    App.Nomes Dos Canais
     ${esperado}=    Create List    ${a}    ${b}    ${c}
     Lists Should Be Equal    ${t}    ${esperado}
 
 Abro a TV ao Vivo
     App.Abrir Pagina    /tv.html
-    App.Esperar Elementos    .cl-poster
+    App.Esperar Elementos    .tvc__canal
+
+# ---------- TV ao Vivo em colunas (issues #98-#102) ----------
+Busco o canal "${texto}"
+    App.Esperar Elementos    .tvc__canal
+    App.Buscar Na Coluna    canais    ${texto}
+
+Abro o primeiro canal
+    App.Abrir Primeiro Canal
+
+Clico uma vez no canal "${nome}"
+    App.Clicar Uma Vez No Canal    ${nome}
+
+Seguro a capa "${titulo}"
+    App.Segurar Poster    ${titulo}
+
+A capa "${titulo}" mostra o coração
+    ${t}=    App.Poster Tem Coracao    ${titulo}
+    Should Be True    ${t}
+
+A capa "${titulo}" não mostra o coração
+    ${t}=    App.Poster Tem Coracao    ${titulo}
+    Should Not Be True    ${t}
+
+Abro o canal "${nome}"
+    App.Abrir Canal    ${nome}
+
+Busco "${texto}" na coluna de categorias
+    App.Buscar Na Coluna    categorias    ${texto}
+
+Busco "${texto}" na coluna de canais
+    App.Buscar Na Coluna    canais    ${texto}
+
+Escolho a categoria de canais "${nome}"
+    App.Escolher Categoria Tv    ${nome}
+
+# ---------- Senha de Bloqueio (issue #118) ----------
+Aparece a tela pedindo a senha de bloqueio
+    App.Tela De Senha Aparece
+
+A tela de senha de bloqueio não aparece
+    App.Tela De Senha Nao Aparece
+
+Digito a senha de bloqueio "${senha}"
+    App.Digitar Senha De Bloqueio    ${senha}
+
+Vejo a mensagem da senha "${texto}"
+    ${m}=    App.Mensagem Da Senha
+    Should Contain    ${m}    ${texto}
+
+Entrei em Senha de Bloqueio com a senha "${senha}"
+    App.Abrir Pagina    /senha-bloqueio.html
+    App.Digitar Senha De Bloqueio    ${senha}
+    App.Esperar Elementos    .bloq__card
+
+Troco a senha de bloqueio para "${nova}"
+    App.Clicar No Botao    Trocar senha
+    App.Digitar Senha De Bloqueio    ${nova}
+    App.Digitar Senha De Bloqueio    ${nova}
+
+Toco na categoria "${nome}" de "${tipo}" em Senha de Bloqueio
+    App.Alternar Bloqueio    ${tipo}    ${nome}
+
+A categoria "${nome}" de "${tipo}" está bloqueada em Senha de Bloqueio
+    ${b}=    App.Categoria Bloqueada Em Configuracoes    ${tipo}    ${nome}
+    Should Be True    ${b}
+
+A categoria "${nome}" de "${tipo}" está liberada em Senha de Bloqueio
+    ${b}=    App.Categoria Bloqueada Em Configuracoes    ${tipo}    ${nome}
+    Should Not Be True    ${b}
+
+A coluna de categorias mostra só "${nome}"
+    @{c}=    App.Nomes Das Categorias
+    ${esperado}=    Create List    ${nome}
+    Lists Should Be Equal    ${c}    ${esperado}
+
+A coluna de categorias tem "${nome}"
+    @{c}=    App.Nomes Das Categorias
+    List Should Contain Value    ${c}    ${nome}
+
+A coluna de categorias não tem "${nome}"
+    @{c}=    App.Nomes Das Categorias
+    List Should Not Contain Value    ${c}    ${nome}
+
+A coluna de canais tem "${a}" e "${b}"
+    @{c}=    App.Nomes Dos Canais
+    List Should Contain Value    ${c}    ${a}
+    List Should Contain Value    ${c}    ${b}
+
+A coluna de canais não tem "${nome}"
+    @{c}=    App.Nomes Dos Canais
+    List Should Not Contain Value    ${c}    ${nome}
+
+Marco a categoria "${nome}" como "${opcao}" em Categorias da lista
+    App.Ajustar Categoria    ${nome}    ${opcao}
+
+A coluna de canais mostra só "${nome}"
+    @{c}=    App.Nomes Dos Canais
+    ${esperado}=    Create List    ${nome}
+    Lists Should Be Equal    ${c}    ${esperado}
+
+A coluna de canais está vazia com o aviso "${texto}"
+    @{c}=    App.Nomes Dos Canais
+    Should Be Empty    ${c}
+    App.Ver Texto    ${texto}
+
+Seguro o canal "${nome}"
+    App.Segurar Canal    ${nome}
+
+Seguro o canal "${nome}" com o dedo
+    App.Segurar Canal Com O Dedo    ${nome}
+
+O canal "${nome}" mostra o coração
+    ${t}=    App.Canal Tem Coracao    ${nome}
+    Should Be True    ${t}
+
+O canal "${nome}" não mostra o coração
+    ${t}=    App.Canal Tem Coracao    ${nome}
+    Should Not Be True    ${t}
+
+A linha do canal "${nome}" mostra o programa de agora "${programa}"
+    ${t}=    App.Programa De Agora Na Linha    ${nome}
+    Should Contain    ${t}    ${programa}
+
+Aperto Voltar no controle
+    App.Pressionar    Escape
+
+As colunas abrem por cima do vídeo com "${categoria}" e "${canal}" selecionados
+    @{s}=    App.Categoria E Canal Selecionados
+    ${esperado}=    Create List    ${categoria}    ${canal}
+    Lists Should Be Equal    ${s}    ${esperado}
+
+Escolho um programa que já passou
+    App.Escolher Programa    passado
+
+Escolho um programa que ainda vai começar
+    App.Escolher Programa    futuro
+
+Chega o horário do programa
+    App.Chegar Hora Dos Lembretes
+
+O player está tocando uma gravação
+    ${t}=    App.Tipo No Player
+    Should Be Equal    ${t}    gravacao
+    App.Esperar Video Tocando    1
+
+Os ícones do topo são "${lista}"
+    @{t}=    App.Icones    topo
+    @{esperado}=    Split String    ${lista}    ,${SPACE}
+    Lists Should Be Equal    ${t}    ${esperado}
+
+Os ícones da barra do player são "${lista}"
+    @{t}=    App.Icones    player
+    @{esperado}=    Split String    ${lista}    ,${SPACE}
+    Lists Should Be Equal    ${t}    ${esperado}
+
+Toco no ícone "${rotulo}"
+    App.Tocar Icone    ${rotulo}
+
+Escolho "${opcao}" no menu do player
+    App.Escolher No Menu Do Player    ${opcao}
+
+O botão Qualidade mostra "${texto}"
+    App.Esperar Rotulo Da Qualidade    ${texto}
 
 Percorro a tela e nada passa da largura
     App.Conferir Sem Estouro
@@ -411,6 +723,13 @@ O vídeo termina
 Não há botão Próximo episódio
     ${b}=    App.Tem Botao Proximo
     Should Not Be True    ${b}
+
+Aparece no canto o cartão do próximo episódio "${trecho}" com a cena dele
+    ${t}=    App.Cartao Do Proximo
+    Should Contain    ${t}    ${trecho}
+
+Toco em Próximo episódio no cartão
+    App.Clicar No Elemento    \#proximo-agora
 
 Não há contagem do próximo episódio
     ${c}=    App.Tem Contagem
@@ -500,3 +819,334 @@ Que estou testando o site publicado
 A função "${caminho}" recusa quem não entrou
     ${status}=    App.Status Da Api Sem Login    ${caminho}
     Should Be Equal As Integers    ${status}    401    A função do servidor aceitou um pedido sem login (esperado 401)
+
+# ---------- issue #112: colar a mensagem do provedor, testar a conexão e aviso de vencimento ----------
+Colo a mensagem que o provedor mandou com usuário "${usuario}" e senha "${senha}"
+    ${srv}=    App.Provedor Url
+    ${msg}=    Catenate    SEPARATOR=\n
+    ...    >>> DADOS DE ACESSO <<<
+    ...    ⚡ Usuário: ➤ ${usuario}
+    ...    🔐 Senha ➤ ${senha}
+    ...    📆 Vence em:➤ 31/12/2099 06:04:01
+    ...    🔗 Link (M3U Principal): ${srv}/get.php?username=${usuario}&password=${senha}&type=m3u_plus&output=m3u8
+    ...    ⚡ZUXO PLAYER⚡
+    ...    ©️ Código: prime
+    ...    ⬇️ Portal: https://ativar.exemplo.test/painel/
+    App.Preencher Campo    0    ${msg}
+
+Que entrei com a lista "${usuario}" e o perfil "${nome}"
+    Que estou na tela de importar a lista
+    Colo a mensagem que o provedor mandou com usuário "${usuario}" e senha "123"
+    App.Clicar No Botao    Importar
+    App.Esperar Pagina    perfis.html
+    App.Preencher Campo    0    ${nome}
+    App.Clicar No Botao    Salvar
+    App.Esperar Pagina    home.html
+
+Preencho a mensagem com "${texto}"
+    App.Preencher Campo    0    ${texto}
+
+A assinatura da lista venceu no provedor
+    App.Vencer A Lista Do Provedor
+
+# ---------- Player de filmes e séries (21_player_novo.robot, issue #104) ----------
+Toco em Voltar no player
+    App.Tocar No Player    back
+
+Toco em Recarregar no Reportar
+    App.Tocar No Player    reportar
+    App.Escolher Categoria Do Report    Travando ou carregando
+    App.Clicar No Elemento    \#recarregar
+
+Aperto "${botao}" no player
+    ${id}=    Set Variable If    '${botao}'=='Reportar'    reportar    '${botao}'=='Reiniciar'    reiniciar    '${botao}'=='Configurações'    configuracoes    '${botao}'=='Proporção da tela'    proporcao    '${botao}'=='Velocidade'    velocidade    '${botao}'=='Episódios'    episodios    ${botao}
+    App.Tocar No Player    ${id}
+
+Os botões do ${onde} do player são "${lista}"
+    @{ids}=    App.Ids Dos Botoes Do Player    ${onde}
+    ${txt}=    Evaluate    ','.join($ids)
+    Should Be Equal    ${txt}    ${lista}
+
+O vídeo volta para o começo
+    App.Esperar Video Perto Do Comeco
+
+Escolho "${opcao}" no menu
+    App.Escolher No Menu    ${opcao}
+
+A área do vídeo tem a proporção ${largura}:${altura}
+    ${r}=    App.Proporcao Do Video
+    ${esperado}=    Evaluate    ${largura} / ${altura}
+    Should Be True    abs(${r} - ${esperado}) < 0.02    Proporção ${r} diferente de ${esperado}
+
+Abro o mesmo vídeo de novo
+    App.Recarregar A Pagina
+
+O vídeo está na velocidade ${v}
+    ${atual}=    App.Velocidade Do Video
+    Should Be Equal As Numbers    ${atual}    ${v}
+
+O botão "${id}" do player mostra "${texto}"
+    ${t}=    App.Texto Do Botao    ${id}
+    Should Contain    ${t}    ${texto}
+
+O envio do report está sendo observado
+    App.Capturar Envio Do Report
+
+Escolho a categoria "${titulo}" no report
+    App.Escolher Categoria Do Report    ${titulo}
+
+Marco "${texto}" no report
+    App.Marcar Opcao Do Report    ${texto}
+
+Escrevo "${texto}" nos detalhes do report
+    App.Escrever Detalhes Do Report    ${texto}
+
+O report enviado contém "${trecho}"
+    ${d}=    App.Report Enviado
+    Should Be Equal    ${d}[tipo]    problema
+    Should Contain    ${d}[mensagem]    ${trecho}
+
+O report enviado não contém "${trecho}"
+    ${d}=    App.Report Enviado
+    Should Not Contain    ${d}[mensagem]    ${trecho}
+
+As configurações têm as seções "${lista}"
+    @{s}=    App.Secoes Das Configuracoes
+    ${txt}=    Evaluate    ','.join($s)
+    Should Be Equal    ${txt}    ${lista}
+
+A seção "${secao}" tem a opção "${opcao}"
+    @{o}=    App.Opcoes Da Secao    ${secao}
+    Should Contain    ${o}    ${opcao}
+
+Escolho "${opcao}" nas configurações
+    App.Escolher Nas Configuracoes    ${opcao}
+
+A legenda fica com "${trecho}"
+    ${css}=    App.Estilo Da Legenda
+    Should Contain    ${css}    ${trecho}
+
+O vídeo andou para depois de ${n} segundos
+    App.Esperar Video Passar De    ${n}
+
+A prévia da cena aparece em "${tempo}"
+    ${t}=    App.Previa Da Cena
+    Should Be Equal    ${t}    ${tempo}
+
+# ---------- Busca no topo, qualidade e continuar assistindo (22_busca_qualidade_continuar.robot, issue #119) ----------
+A busca fica na barra do topo, ao lado do Ordenar
+    ${ok}=    App.Busca Esta No Topo
+    Should Be True    ${ok}    O campo Buscar não está na barra do topo junto do Ordenar
+
+Guardo a posição do menu de categorias
+    ${p}=    App.Posicao Do Menu De Categorias
+    Set Test Variable    ${POSICAO_MENU}    ${p}
+
+O teclado aparece flutuando por cima da tela
+    ${ok}=    App.Teclado Esta Flutuando
+    Should Be True    ${ok}    O teclado na tela não está flutuando (position: fixed)
+
+O menu de categorias continua no mesmo lugar
+    ${p}=    App.Posicao Do Menu De Categorias
+    Should Be Equal    ${p}    ${POSICAO_MENU}    O teclado empurrou o menu de categorias
+
+Escolho "${opcao}" em Configurações › ${tela}
+    ${t}=    App.Escolher Preferencia    ${tela}    ${opcao}
+    Should Start With    ${t}    ${opcao}
+
+Abro o título "${nome}"
+    App.Abrir Titulo    ${nome}
+
+A capa de "${nome}" tem a barrinha de quanto foi assistido
+    ${p}=    App.Progresso Da Capa    ${nome}
+    Should Be True    ${p} > 0    A capa de "${nome}" não mostra a barrinha de progresso
+
+O título em foco é "${nome}"
+    ${t}=    App.Titulo Em Foco
+    Should Be Equal    ${t}    ${nome}
+
+O player está tocando o arquivo "${arquivo}"
+    ${a}=    App.Versao Que Esta Tocando
+    Should Be Equal    ${a}    ${arquivo}
+# ---------- Tela da série (issue #106) ----------
+Vejo as abas "${abas}"
+    [Documentation]    Abas visíveis, na ordem, separadas por vírgula: "Temporada 1, Temporada 2" (no celular "1, 2").
+    ${lista}=    Evaluate    [a.strip() for a in $abas.split(',')]
+    ${vistas}=    App.Abas Das Temporadas
+    Should Be Equal    ${vistas}    ${lista}
+
+Vejo ${n} abas de temporada
+    ${vistas}=    App.Abas Das Temporadas
+    Length Should Be    ${vistas}    ${n}
+
+As abas ocupam mais de uma linha
+    ${linhas}=    App.Linhas Das Abas
+    Should Be True    ${linhas} > 1    As abas não quebraram de linha (${linhas} linha)
+
+Vejo o rótulo "${texto}" antes das abas
+    ${r}=    App.Rotulo Das Temporadas Visivel
+    Should Be Equal    ${r}    ${texto}
+
+Não vejo o rótulo das temporadas
+    ${r}=    App.Rotulo Das Temporadas Visivel
+    Should Be Empty    ${r}
+
+O episódio ${n} mostra "${trecho}"
+    ${t}=    App.Texto Do Episodio    ${n}
+    Should Contain    ${t}    ${trecho}
+
+A nota do episódio ${n} é "${nota}" no canto superior direito da imagem
+    ${t}=    App.Nota No Canto Do Episodio    ${n}
+    Should Be Equal    ${t}    ${nota}
+
+Nenhum episódio mostra nota
+    ${c}=    App.Notas Nos Episodios
+    Should Be Equal As Integers    ${c}    0
+
+O elenco aparece acima das temporadas
+    ${ok}=    App.Elenco Fica Acima Das Temporadas
+    Should Be True    ${ok}    O elenco não está acima das abas de temporada
+
+O personagem "${papel}" aparece abaixo da foto
+    ${ok}=    App.Personagem Abaixo Da Foto    ${papel}
+    Should Be True    ${ok}    O personagem não está abaixo da foto
+
+Vejo as dicas "${titulo}" abaixo de "${bloco}"
+    [Documentation]    Carrossel de dicas (mesma categoria) no fim do detalhe; `bloco` é o seletor do que vem antes.
+    App.Ver Texto    ${titulo}
+    ${ok}=    App.Bloco Fica Abaixo    .dicas    ${bloco}
+    Should Be True    ${ok}    As dicas não estão abaixo de ${bloco}
+
+As dicas não trazem o título aberto
+    ${aberto}=    App.Titulo Do Detalhe
+    ${dicas}=    App.Titulos Das Dicas
+    Should Not Be Empty    ${dicas}
+    Should Not Contain    ${dicas}    ${aberto}
+
+# ---------- seta Voltar do topo esquerdo (23_botao_voltar.robot) ----------
+Todas as telas têm a seta Voltar no topo esquerdo
+    App.Percorrer Telas Conferindo Seta    /filmes.html    /series.html    /tv.html    /detalhe.html?t=movie&id=d1    /detalhe.html?t=series&id=sd1    /favoritos.html    /perfil.html    /configuracoes.html    /plano.html    /criar-usuario.html    /contas.html    /lista.html?trocar=1    /minhas-informacoes.html    /versao.html    /embreve.html?t=Mensagens    /perfis.html    /recuperar.html
+
+Não vejo a seta Voltar
+    App.Nao Ver Seta Voltar
+
+Toco na seta Voltar
+    App.Tocar Seta Voltar
+
+Aperto a tecla Voltar do controle
+    # espera a tela terminar de abrir: apertada no meio do carregamento a tecla ainda não tem quem a atenda
+    App.Esperar Tela Pronta
+    App.Pressionar    Escape
+
+Continuo na página "${nome}"
+    Sleep    0.8s
+    ${atual}=    App.Pagina Atual
+    Should Be Equal    ${atual}    ${nome}
+    App.Nao Ver Seta Voltar
+
+A seta Voltar está com o foco
+    App.Seta Voltar Tem O Foco
+
+A seta Voltar tem pelo menos 44 pixels
+    App.Seta Voltar Tem Tamanho De Toque
+
+Abro direto a tela "${caminho}"
+    App.Abrir Pagina Em Aba Nova    ${caminho}
+
+Nada passa da largura nesta tela
+    App.Conferir Sem Estouro
+
+Vejo a seta Voltar no topo esquerdo
+    App.Ver Seta Voltar No Topo Esquerdo
+
+A seta Voltar não está mais com o foco
+    App.Seta Voltar Sem O Foco
+
+# ---------- Tela do filme/série refeita e página do ator (24_tela_do_filme.robot, pedido de 14/dez/2026) ----------
+Vejo o botão Início no topo direito
+    App.Ver Inicio No Topo Direito
+
+Não vejo o botão Início
+    App.Nao Ver Inicio
+
+Percorro as telas conferindo a seta Voltar e o Início: ${lista}
+    @{paginas}=    Split String    ${lista}    ,${SPACE}
+    App.Percorrer Telas Conferindo Topo    @{paginas}
+
+Toco no botão Início
+    App.Tocar Inicio
+
+Abro o filme "${nome}"
+    App.Abrir Filme Pelo Nome    ${nome}
+
+A prévia fica à direita das informações, pronta para tocar
+    App.Previa Fica A Direita
+
+Toco na prévia
+    App.Tocar Na Previa
+
+A prévia está tocando na própria tela do filme
+    App.Previa Esta Tocando
+
+A prévia está pausada
+    App.Previa Esta Pausada
+
+Os botões embaixo do título são "${lista}"
+    ${chips}=    App.Chips Do Titulo
+    ${texto}=    Evaluate    ", ".join($chips)
+    Should Be Equal    ${texto}    ${lista}
+
+Toco no botão "${texto}" embaixo do título
+    App.Tocar No Chip    ${texto}
+
+O filtro "${rotulo}" está em "${valor}"
+    # a opção mostra a contagem junto: "1996 (3)"
+    ${atual}=    App.Combo Do Filtro    ${rotulo}
+    Should Start With    ${atual}    ${valor}${SPACE}(
+
+A categoria escolhida no menu é "${texto}"
+    ${atual}=    App.Categoria Ativa
+    Should Start With    ${atual}    ${texto}
+
+Dou nota ${n} estrelas
+    App.Dar Nota    ${n}
+
+Vejo ${n} estrelas acesas de ${total}
+    ${acesas}=    App.Estrelas Acesas
+    Should Be Equal As Integers    ${acesas}    ${n}
+    ${todas}=    App.Total De Estrelas
+    Should Be Equal As Integers    ${todas}    ${total}
+
+Salvo a nota
+    App.Salvar Nota
+
+No elenco, "${ator}" aparece acima da foto e o papel abaixo
+    App.Elenco Nome Acima E Papel Abaixo    ${ator}
+
+A foto de "${ator}" aparece no elenco
+    App.Foto Do Ator Aparece    ${ator}
+
+O Wikidata conhece a atriz "${ator}"
+    App.Simular Wikidata    ${ator}
+
+Toco no ator "${ator}"
+    App.Tocar No Ator    ${ator}
+
+O bloco "${titulo}" traz "${nome}"
+    ${titulos}=    App.Titulos Do Bloco    ${titulo}
+    Should Contain    ${titulos}    ${nome}
+
+Passo o carrossel "${seletor}" com dois dedos no touchpad
+    ${r}=    App.Carrossel Por Touchpad    ${seletor}
+    Should Be True    ${r}[1] > ${r}[0]    O carrossel não mudou de página com o touchpad
+
+Os botões embaixo do título trazem "${lista}"
+    ${chips}=    App.Chips Do Titulo
+    @{esperado}=    Split String    ${lista}    ,${SPACE}
+    FOR    ${item}    IN    @{esperado}
+        Should Contain    ${chips}    ${item}
+    END
+
+O filtro "${rotulo}" mostra "${trecho}"
+    ${atual}=    App.Combo Do Filtro    ${rotulo}
+    Should Contain    ${atual}    ${trecho}

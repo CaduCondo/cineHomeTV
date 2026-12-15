@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"CinemaLivre","components":[{"name":"Icon"},{"name":"RatingBadge"},{"name":"PosterCard"},{"name":"CategoryMenu"},{"name":"MetaChips"},{"name":"CastAvatar"},{"name":"SeasonTabs"},{"name":"EpisodeCard"},{"name":"ActionButton"},{"name":"Field"},{"name":"ProfileItem"},{"name":"HubTile"},{"name":"DigitField"},{"name":"NumericKeypad"},{"name":"Carousel"},{"name":"Select"},{"name":"TextKeyboard"}]} */
+/* @ds-bundle: {"format":4,"namespace":"CinemaLivre","components":[{"name":"Icon"},{"name":"RatingBadge"},{"name":"PosterCard"},{"name":"ProgressBar"},{"name":"CategoryMenu"},{"name":"MetaChips"},{"name":"CastAvatar"},{"name":"SeasonTabs"},{"name":"EpisodeCard"},{"name":"ActionButton"},{"name":"Field"},{"name":"ProfileItem"},{"name":"HubTile"},{"name":"DigitField"},{"name":"NumericKeypad"},{"name":"Carousel"},{"name":"Select"},{"name":"TextKeyboard"},{"name":"BackButton"},{"name":"HomeButton"},{"name":"StarRating"},{"name":"PinPrompt"}]} */
 (function () {
   var h = React.createElement;
 
@@ -27,6 +27,7 @@
     heart: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
     home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
     back: 'M15 5l-7 7 7 7',
+    edit: 'M4 20h4L19 9l-4-4L4 16v4z M13 7l4 4',
     speaker: 'M4 9v6h4l5 4V5L8 9H4z M16 9a4 4 0 0 1 0 6 M18.5 6.5a8 8 0 0 1 0 11',
     play: 'M7 4l13 8-13 8z',
     search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M20 20l-4-4',
@@ -43,7 +44,12 @@
     logout: 'M10 4H5v16h5 M15 8l4 4-4 4 M19 12H9',
     pause: 'M8 5v14 M16 5v14',
     backspace: 'M21 5H9l-6 7 6 7h12z M14 9l4 6 M18 9l-4 6',
-    next: 'M9 5l7 7-7 7'
+    next: 'M9 5l7 7-7 7',
+    sort: 'M7 4v16 M4 17l3 3 3-3 M17 20V4 M14 7l3-3 3 3',
+    guide: 'M4 5h16v14H4z M4 9h16 M9 9v10',
+    cc: 'M3 6h18v12H3z M11 10.5a2 2 0 1 0 0 3 M17 10.5a2 2 0 1 0 0 3',
+    quality: 'M4 6h16v12H4z M8 9v6 M8 12h3 M11 9v6 M14 9h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2z',
+    lock: 'M6 11h12v10H6z M8 11V8a4 4 0 0 1 8 0v3 M12 15v2'
   };
 
   /* Icon: 24px grid, 2px stroke, currentColor. */
@@ -99,28 +105,94 @@
     );
   }
 
+  /**
+   * Barrinha fina de quanto já foi assistido (issue #119), embaixo da capa e do episódio.
+   * A cor muda com o progresso (vermelho no começo → amarelo → verde no fim): o CSS calcula pela variável --p.
+   */
+  function ProgressBar(props) {
+    var p = Math.max(0, Math.min(100, Math.round(props.value || 0)));
+    return h('span', { className: 'cl-progress', role: 'progressbar', 'aria-label': 'Assistido', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': p, style: { '--p': p } },
+      h('span', { className: 'cl-progress__fill', style: { width: p + '%' } }));
+  }
+
+  /**
+   * useSegurar (TV ao Vivo #98; capas #118). Junta "tocar" e "segurar" no mesmo botão: OK/clique rápido = aoTocar; segurar 700 ms = aoSegurar.
+   * Controle remoto: segurar OK repete o keydown (e.repeat) — só o primeiro conta; soltar decide.
+   */
+  function useSegurar(aoTocar, aoSegurar, tempoMs) {
+    var timer = React.useRef(0), segurou = React.useRef(false), apertado = React.useRef(false), soltouTecla = React.useRef(0);
+    var acoes = React.useRef({}); acoes.current = { tocar: aoTocar, segurar: aoSegurar };
+    function comecar() {
+      segurou.current = false; apertado.current = true;
+      clearTimeout(timer.current);
+      timer.current = setTimeout(function () { if (!apertado.current) return; segurou.current = true; acoes.current.segurar(); }, tempoMs || 700);
+    }
+    function soltar() { apertado.current = false; clearTimeout(timer.current); }
+    React.useEffect(function () { return function () { clearTimeout(timer.current); }; }, []);
+    return {
+      onPointerDown: function (e) { if (e.button === 0 || e.pointerType !== 'mouse') comecar(); },
+      onPointerUp: soltar, onPointerLeave: soltar, onPointerCancel: soltar,
+      onContextMenu: function (e) { e.preventDefault(); }, // celular: segurar não abre o menu do navegador
+      onClick: function (e) {
+        // clique "de teclado" (detail 0 logo depois de uma tecla): quem decide é o keyup abaixo.
+        // Clique de leitor de tela/programa (detail 0 sem tecla) conta como tocar.
+        if (e.detail === 0 && (apertado.current || Date.now() - soltouTecla.current < 300)) return;
+        if (segurou.current) { segurou.current = false; return; }
+        acoes.current.tocar();
+      },
+      onKeyDown: function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault(); // sem o clique automático do botão: o soltar decide entre tocar e segurar
+        if (!e.repeat) comecar();
+      },
+      onKeyUp: function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        var foiSegurar = segurou.current;
+        soltar(); segurou.current = false; soltouTecla.current = Date.now();
+        if (!foiSegurar) acoes.current.tocar();
+      }
+    };
+  }
+
+  /**
+   * Capa de filme/série. onHold (opcional, #118): segurar a capa (dedo, mouse ou OK do controle) chama onHold
+   * (ex.: pôr/tirar da Minha lista); fav = coração no canto oposto ao da nota.
+   */
   function PosterCard(props) {
+    var seg = useSegurar(function () { if (props.onClick) props.onClick(); }, function () { if (props.onHold) props.onHold(); });
+    var eventos = props.onHold ? seg : { onClick: props.onClick };
+    var ladoNota = props.kind ? 'right' : 'left';
+    var hasProgress = props.progress != null && props.progress > 0;
     return h(
       'div',
-      {
+      Object.assign({
         className: cx('cl-poster', props.focused && 'is-focused'),
         tabIndex: 0,
         role: 'button',
-        onClick: props.onClick
-      },
+        'data-id': props.dataId,
+        'aria-label': props.title + (props.fav ? ', na sua lista' : '')
+      }, eventos),
       h(
         'div',
         { className: 'cl-poster__art', style: props.ratio ? { aspectRatio: props.ratio } : undefined },
         h(Art, { src: props.src, label: props.title, mark: props.title, alt: 'Pôster de ' + props.title, fit: props.fit }),
         props.kind && h('span', { className: 'cl-flag' }, props.kind),
         props.rating != null && h(RatingBadge, { value: props.rating, side: props.kind ? 'right' : undefined }),
-        props.tag && h('span', { className: 'cl-tag' }, props.tag)
+        props.tag && h('span', { className: 'cl-tag' }, props.tag),
+        hasProgress && h(ProgressBar, { value: props.progress }),
+        props.fav && h('span', { className: cx('cl-poster__fav', ladoNota === 'left' ? 'cl-poster__fav--right' : 'cl-poster__fav--left'), title: 'Na sua lista' }, h(Icon, { name: 'heart', size: 18, fill: true }))
       ),
       h('div', { className: 'cl-poster__title', title: props.title }, props.title),
       (props.meta != null || props.year != null) && h('div', { className: 'cl-poster__year' }, props.meta != null ? props.meta : props.year)
     );
   }
 
+  /**
+   * Menu de categorias. Cada item: { id, label, n?, count?, nivel?, temFilhas?, aberto?, bloqueada? }.
+   * nivel 1/2 = subcategoria (recuada); temFilhas = mãe (mostra ▸/▾); bloqueada = cadeado (Senha de Bloqueio, #118).
+   * Quem usa decide quais itens mostrar (ex.: CLListagem.visiveisNoMenu abre só a árvore onde a pessoa está).
+   */
   function CategoryMenu(props) {
     var items = props.items || [];
     return h(
@@ -133,12 +205,15 @@
           {
             key: it.id,
             type: 'button',
-            className: cx('cl-cat', active && 'is-active', it.id === props.focusedId && 'is-focused'),
+            'data-id': it.id,
+            className: cx('cl-cat', active && 'is-active', it.id === props.focusedId && 'is-focused', it.nivel ? 'cl-cat--n' + it.nivel : '', it.temFilhas && 'cl-cat--mae', it.temFilhas && it.aberto && 'is-aberta'),
             'aria-current': active ? 'true' : undefined,
+            'aria-expanded': it.temFilhas ? String(!!it.aberto) : undefined,
             onClick: function () {
               if (props.onSelect) props.onSelect(it.id);
             }
           },
+          it.bloqueada ? h(Icon, { name: 'lock', size: 16, className: 'cl-cat__lock' }) : null,
           it.label + (it.n != null ? ' (' + Number(it.n).toLocaleString('pt-BR') + ')' : ''),
           it.count ? h('span', { className: 'cl-cat__count' }, it.count) : null
         );
@@ -146,16 +221,26 @@
     );
   }
 
+  /** Chip clicável = botão; chip só informativo = span. */
+  function chipTag(onClick) { return onClick ? 'button' : 'span'; }
+  function chipProps(onClick, className, label) {
+    return onClick
+      ? { type: 'button', className: className + ' cl-chip--link', onClick: onClick, 'aria-label': label, title: label }
+      : { className: className, 'aria-label': label };
+  }
+
   function MetaChips(props) {
     var genres = props.genres || [];
     return h(
       'div',
       { className: cx('cl-meta', props.className) },
-      props.year && h('span', { className: 'cl-chip' }, props.year),
+      // Pedido do Cadu (14/dez/2026): ano/data, nota e gêneros levam à listagem já filtrada.
+      // Com onYear/onRating/onGenre o chip vira <button> (focável no controle remoto); sem eles continua texto.
+      (props.date || props.year) && h(chipTag(props.onYear), chipProps(props.onYear, 'cl-chip', props.onYear ? 'Ver títulos de ' + props.year : undefined), props.date || props.year),
       props.rating != null &&
         h(
-          'span',
-          { className: 'cl-chip cl-chip--rating', 'aria-label': 'Nota ' + (props.source || 'IMDb') + ' ' + formatarNota(props.rating) },
+          chipTag(props.onRating),
+          chipProps(props.onRating, 'cl-chip cl-chip--rating', 'Nota ' + (props.source || 'IMDb') + ' ' + formatarNota(props.rating)),
           h(Icon, { name: 'star', size: 16, fill: true }),
           formatarNota(props.rating),
           h('span', { className: 'cl-chip__src' }, props.source || 'IMDb')
@@ -163,7 +248,8 @@
       props.age != null &&
         h('span', { className: 'cl-chip cl-chip--age', 'aria-label': 'Classificação indicativa ' + props.age }, props.age),
       genres.map(function (g) {
-        return h('span', { className: 'cl-chip', key: g }, g);
+        var ir = props.onGenre && (!props.genreOk || props.genreOk(g)) ? function () { props.onGenre(g); } : null;
+        return h(chipTag(ir), Object.assign({ key: g }, chipProps(ir, 'cl-chip', ir ? 'Ver títulos de ' + g : undefined)), g);
       }),
       props.extra
     );
@@ -172,22 +258,34 @@
   function CastAvatar(props) {
     return h(
       'div',
-      { className: cx('cl-cast', props.focused && 'is-focused'), tabIndex: 0, role: 'button', onClick: props.onClick },
+      {
+        className: cx('cl-cast', props.focused && 'is-focused'), tabIndex: 0, role: props.onClick ? 'link' : 'button', onClick: props.onClick,
+        'aria-label': props.name + (props.character ? ' como ' + props.character : ''),
+        onKeyDown: function (e) { if (e.key === 'Enter' && props.onClick) props.onClick(e); }
+      },
+      // pedido do Cadu (14/dez/2026): nome do ator ACIMA da foto e o papel (personagem) ABAIXO
+      h('div', { className: 'cl-cast__name' }, props.name),
       h(
         'div',
         { className: 'cl-cast__photo' },
         h(Art, { src: props.src, label: props.name, mark: initials(props.name), alt: 'Foto de ' + props.name })
       ),
-      props.character ? h('div', { className: 'cl-cast__role' }, props.character) : null,
-      h('div', { className: props.character ? 'cl-cast__name' : 'cl-cast__role' }, props.name)
+      props.character ? h('div', { className: 'cl-cast__role' }, props.character) : null
     );
   }
 
+  /**
+   * Abas das temporadas. Cada item: { label: "Temporada 1", short: "1", episodes? }.
+   * As abas quebram para a linha de baixo quando não cabem (nunca barra lateral).
+   * No celular (html[data-layout="phone"], ver app.css) aparece o rótulo `title`
+   * ("Temporadas:") e cada aba mostra só o `short` (o número). Issue #106.
+   */
   function SeasonTabs(props) {
     var seasons = props.seasons || [];
     return h(
       'div',
-      { className: 'cl-seasons', role: 'tablist', 'aria-label': 'Temporadas' },
+      { className: 'cl-seasons', role: 'tablist', 'aria-label': props.title || 'Temporadas' },
+      props.title && h('span', { className: 'cl-seasons__title', 'aria-hidden': true }, props.title),
       seasons.map(function (s, i) {
         var active = i === props.active;
         return h(
@@ -197,18 +295,26 @@
             type: 'button',
             role: 'tab',
             'aria-selected': active,
+            'aria-label': s.label,
             className: cx('cl-season', active && 'is-active', i === props.focusedIndex && 'is-focused'),
             onClick: function () {
               if (props.onSelect) props.onSelect(i);
             }
           },
-          s.label,
+          s.short != null
+            ? [h('span', { key: 'l', className: 'cl-season__long' }, s.label), h('span', { key: 's', className: 'cl-season__short' }, s.short)]
+            : s.label,
           s.episodes != null && h('span', { className: 'cl-season__count' }, s.episodes + ' ep')
         );
       })
     );
   }
 
+  /**
+   * Card do episódio. Com `code` (ex.: "T01E01", issue #106) a linha de cima mostra o código
+   * e o número some da imagem; com `rating` a nota do episódio fica no canto superior direito
+   * da imagem, no formato "X,XX".
+   */
   function EpisodeCard(props) {
     var hasProgress = props.progress != null && props.progress > 0;
     return h(
@@ -218,13 +324,20 @@
         'div',
         { className: 'cl-ep__still' },
         h(Art, { src: props.still, label: 'Frame do episódio ' + props.number, mark: 'Frame do episódio', alt: 'Cena do episódio ' + props.number }),
-        h('span', { className: 'cl-ep__num' }, props.number),
-        hasProgress && h('span', { className: 'cl-ep__bar' }, h('span', { className: 'cl-ep__fill', style: { width: props.progress + '%' } }))
+        !props.code && h('span', { className: 'cl-ep__num' }, props.number),
+        props.rating != null && h(RatingBadge, { value: props.rating, side: 'right' }),
+        hasProgress && h(ProgressBar, { value: props.progress })
       ),
-      h('div', { className: 'cl-ep__info' }, 'Temporada ' + pad(props.season) + ' · Episódio ' + pad(props.number)),
-      h('div', { className: 'cl-ep__title' }, props.title),
-      props.synopsis && h('p', { className: 'cl-ep__syn' }, props.synopsis),
-      hasProgress && h('div', { className: 'cl-ep__resume' }, 'Continuar ' + props.progress + '%')
+      h(
+        'div',
+        { className: 'cl-ep__body' },
+        props.code
+          ? h('div', { className: 'cl-ep__info cl-ep__code' }, props.code)
+          : h('div', { className: 'cl-ep__info' }, 'Temporada ' + pad(props.season) + ' · Episódio ' + pad(props.number)),
+        h('div', { className: 'cl-ep__title' }, props.title),
+        props.synopsis && h('p', { className: 'cl-ep__syn' }, props.synopsis),
+        hasProgress && h('div', { className: 'cl-ep__resume' }, 'Continuar ' + props.progress + '%')
+      )
     );
   }
 
@@ -234,7 +347,7 @@
       {
         type: 'button',
         className: cx('cl-btn', props.variant === 'primary' && 'cl-btn--primary', props.focused && 'is-focused'),
-        onClick: props.onClick
+        onClick: props.onClick, disabled: props.disabled || undefined
       },
       props.icon && h(Icon, { name: props.icon, size: 20 }),
       props.children
@@ -294,9 +407,21 @@
     var cursor = props.active ? h('span', { className: 'cl-digits__caret', 'aria-hidden': 'true' }) : null;
     if (!v) shown = h('span', { className: 'cl-digits__empty' }, h('span', { className: 'cl-digits__ph' }, props.placeholder || ''), cursor);
     else shown = h('span', null, texto, cursor);
+    var el = React.useRef(null);
+    /* Foco e cursor andam JUNTOS (issue #92): o campo com o anel de foco é sempre o que recebe os números.
+       1) Quando este campo passa a receber os números (ao abrir a tela, ou com Próximo/Enter), o foco vem
+          para ele, mas só se o foco estava em lugar nenhum ou em outro campo de números: quem está nas teclas
+          do teclado da tela (controle remoto) continua lá. */
+    React.useEffect(function () {
+      if (!props.active || !el.current) return;
+      var a = document.activeElement;
+      if (!a || a === document.body || (a !== el.current && a.classList && a.classList.contains('cl-digits'))) el.current.focus({ preventScroll: true });
+    }, [props.active]);
     return h(
       'div',
-      { className: cx('cl-digits', props.active && 'is-active', props.error && 'has-error'), tabIndex: 0, role: 'button', 'aria-label': props.label, onClick: props.onClick },
+      /* 2) Quando o foco chega ao campo (Tab, Shift+Tab, setas do controle ou toque), ele passa a receber os
+            números: antes o Tab mudava só a borda e os números continuavam indo para o campo anterior. */
+      { ref: el, className: cx('cl-digits', props.active && 'is-active', props.error && 'has-error'), tabIndex: 0, role: 'button', 'aria-label': props.label, onClick: props.onClick, onFocus: props.onClick },
       h('span', { className: 'cl-digits__label' }, props.label),
       h('span', { className: 'cl-digits__value' }, shown),
       props.masked && props.onToggleReveal && h('button', { type: 'button', className: 'cl-digits__eye', 'aria-label': props.reveal ? 'Esconder senha' : 'Mostrar senha', 'aria-pressed': !!props.reveal, onClick: function (e) { e.stopPropagation(); props.onToggleReveal(); } }, h(Icon, { name: props.reveal ? 'eyeoff' : 'eye', size: 24 }))
@@ -315,6 +440,51 @@
       h('button', { type: 'button', key: 'bs', className: 'cl-key', 'aria-label': 'Apagar', onClick: props.onBackspace }, h(Icon, { name: 'backspace', size: 28 })),
       key('0', function () { props.onDigit('0'); }),
       h('button', { type: 'button', key: 'ok', className: 'cl-key cl-key--primary', 'aria-label': props.enterLabel || 'Confirmar', onClick: props.onEnter }, h(Icon, { name: 'check', size: 28 }))
+    );
+  }
+
+  /**
+   * PinPrompt: pede uma senha de 4 números (Senha de Bloqueio, issue #118).
+   * Bolinhas no lugar dos números, teclado numérico na tela (controle remoto e toque) e também
+   * as teclas 0–9, Apagar e Enter do teclado de verdade. Ao completar os 4 números e confirmar,
+   * chama aoConfirmar(senha); quem usa responde com a mensagem de erro (ou '' se deu certo).
+   * props: { titulo, texto, erro, aoConfirmar(pin), aoCancelar?, rotuloCancelar?, bloqueadoAte? (ms do relógio) }
+   */
+  function PinPrompt(props) {
+    var st = React.useState(''), pin = st[0], setPin = st[1];
+    var raiz = React.useRef(null);
+    var agora = Date.now(), esperando = !!(props.bloqueadoAte && props.bloqueadoAte > agora); // !! : o número 0 apareceria na tela
+    var tk = React.useState(0), setTick = tk[1];
+    React.useEffect(function () { // foco no 1º número: o controle remoto já sai digitando
+      var k = raiz.current && raiz.current.querySelector('.cl-key');
+      if (k) k.focus();
+    }, []);
+    React.useEffect(function () { // relógio da espera depois de muitos erros
+      if (!esperando) return;
+      var i = setInterval(function () { setTick(Date.now()); }, 1000);
+      return function () { clearInterval(i); };
+    }, [esperando]);
+    React.useEffect(function () { if (props.erro) setPin(''); }, [props.erro, props.tentativa]);
+    function digito(d) { if (!esperando) setPin(function (p) { return p.length < 4 ? p + d : p; }); }
+    function apagar() { setPin(function (p) { return p.slice(0, -1); }); }
+    function confirmar() { if (!esperando && pin.length === 4) props.aoConfirmar(pin); }
+    function tecla(e) {
+      if (/^[0-9]$/.test(e.key)) { e.preventDefault(); digito(e.key); }
+      else if (e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); apagar(); }
+      else if (e.key === 'Enter' && e.target.classList && !e.target.classList.contains('cl-key')) { e.preventDefault(); confirmar(); }
+    }
+    var falta = esperando ? Math.ceil((props.bloqueadoAte - Date.now()) / 1000) : 0;
+    return h(
+      'div',
+      { className: 'cl-pin', role: 'dialog', 'aria-label': props.titulo, ref: raiz, onKeyDown: tecla },
+      h(Icon, { name: 'lock', size: 40, className: 'cl-pin__icone' }),
+      h('h2', { className: 'cl-pin__titulo' }, props.titulo),
+      props.texto && h('p', { className: 'cl-pin__texto' }, props.texto),
+      h(DigitField, { label: 'Senha (4 números)', value: pin, masked: true, active: true, error: !!props.erro, placeholder: '····' }),
+      props.erro && h('p', { className: 'cl-pin__erro', role: 'alert' }, props.erro),
+      esperando && h('p', { className: 'cl-pin__erro', role: 'alert' }, 'Muitas tentativas. Tente de novo em ' + falta + ' s.'),
+      h(NumericKeypad, { onDigit: digito, onBackspace: apagar, onEnter: confirmar, enterLabel: 'OK' }),
+      props.aoCancelar && h('button', { type: 'button', className: 'cl-pin__cancelar', onClick: props.aoCancelar }, props.rotuloCancelar || 'Cancelar')
     );
   }
 
@@ -342,6 +512,20 @@
     var vp = React.useRef(null);
     function ir(p) { setPage(Math.max(0, Math.min(pages - 1, p))); }
     var toque = React.useRef(null);
+    // Touchpad do notebook (dois dedos para o lado) e roda do mouse com Shift: rolagem horizontal = trocar de página.
+    // Soma o deslocamento até passar de 40 px e espera 350 ms entre páginas (um gesto = uma página, não dez).
+    var giro = React.useRef({ soma: 0, ate: 0 });
+    function aoRolar(e) {
+      var dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0);
+      if (!dx || pages < 2) return;
+      var g = giro.current, agora = Date.now();
+      if (agora < g.ate) return;
+      g.soma += dx;
+      if (Math.abs(g.soma) < 40) return;
+      var p = page + (g.soma > 0 ? 1 : -1);
+      g.soma = 0; g.ate = agora + 350;
+      ir(p);
+    }
     React.useEffect(function () {
       var el = vp.current; if (!el) return;
       var kids = el.firstChild ? el.firstChild.children : [];
@@ -367,7 +551,7 @@
           h('button', { type: 'button', tabIndex: -1, 'aria-label': 'Próximos', disabled: page === pages - 1, className: 'cl-carousel__btn', onClick: function () { ir(page + 1); } }, h(Icon, { name: 'next', size: 20 }))
         )
       ),
-      h('div', { className: 'cl-carousel__viewport', ref: vp, onFocus: aoFocar,
+      h('div', { className: 'cl-carousel__viewport', ref: vp, onFocus: aoFocar, onWheel: aoRolar,
         onTouchStart: function (e) { toque.current = e.touches[0].clientX; },
         onTouchEnd: function (e) { if (toque.current == null) return; var dx = e.changedTouches[0].clientX - toque.current; toque.current = null; if (Math.abs(dx) > 40) ir(page + (dx < 0 ? 1 : -1)); } }, h('div', { className: 'cl-carousel__track' }, items))
     );
@@ -379,7 +563,8 @@
       'label',
       { className: cx('cl-select', props.className) },
       props.label && h('span', { className: 'cl-select__label' }, props.label),
-      h('select', { className: 'cl-select__input', value: props.value, 'aria-label': props.label, onChange: function (e) { if (props.onChange) props.onChange(e.target.value); } },
+      // disabled: combo sem opções (ex.: filtro País quando a lista não traz país) fica cinza e fora do foco
+      h('select', { className: 'cl-select__input', value: props.value, disabled: !!props.disabled, 'aria-label': props.label, onChange: function (e) { if (props.onChange) props.onChange(e.target.value); } },
         (props.options || []).map(function (o) { return h('option', { key: o.value, value: o.value }, o.label); }))
     );
   }
@@ -422,7 +607,67 @@
     );
   }
 
+  /**
+   * Seta "Voltar" do topo esquerdo (pedido do Cadu: em todas as telas, volta para a tela anterior).
+   * Botão redondo só com a seta; o nome "Voltar" fica no aria-label (leitor de tela e testes).
+   * Quem decide PARA ONDE volta é o app (CL.voltar / CLRules.destinoDoVoltar), não o componente.
+   */
+  function BackButton(props) {
+    return h(
+      'button',
+      { type: 'button', className: 'cl-back', 'aria-label': props.label || 'Voltar', title: props.label || 'Voltar', onClick: props.onClick },
+      h(Icon, { name: 'back', size: 28 })
+    );
+  }
+
+  /** HomeButton: botão Início redondo do topo direito de todas as telas (pedido do Cadu, 14/dez/2026). */
+  function HomeButton(props) {
+    return h(
+      'button',
+      { type: 'button', className: 'cl-back cl-home', 'aria-label': 'Início', title: 'Início', onClick: props.onClick },
+      h(Icon, { name: 'home', size: 26 })
+    );
+  }
+
+  /**
+   * StarRating — janelinha "Dar nota" com 10 estrelas apagadas. Tocar na 5ª acende da 1ª à 5ª.
+   * props: value (nota atual ou 0), onSave(n), onRemove() (opcional, quando já tem nota), onClose().
+   * Setas ←/→ mudam a nota no controle remoto; Enter confirma; Esc fecha.
+   */
+  function StarRating(props) {
+    var s = React.useState(props.value || 0), n = s[0], setN = s[1];
+    var raiz = React.useRef(null);
+    React.useEffect(function () {
+      var b = raiz.current && raiz.current.querySelector('.cl-stars__star[data-n="' + Math.max(1, n) + '"]');
+      if (b) b.focus();
+    }, []);
+    return h('div', { className: 'cl-stars-fundo', onClick: function (e) { if (e.target === e.currentTarget) props.onClose(); } },
+      h('div', {
+        ref: raiz, className: 'cl-stars', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Dar nota',
+        onKeyDown: function (e) {
+          if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); props.onClose(); }
+        }
+      },
+        h('h2', { className: 'cl-stars__titulo' }, 'Dar nota'),
+        h('p', { className: 'cl-stars__texto' }, n ? 'Sua nota: ' + n + ' de 10' : 'Toque numa estrela: a 1ª é a pior, a 10ª é a melhor.'),
+        h('div', { className: 'cl-stars__linha', role: 'radiogroup', 'aria-label': 'Nota de 1 a 10' },
+          [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (i) {
+            return h('button', {
+              key: i, type: 'button', 'data-n': i, role: 'radio', 'aria-checked': i === n, 'aria-label': i + (i === 1 ? ' estrela' : ' estrelas'),
+              className: cx('cl-stars__star', i <= n && 'is-on'), onClick: function () { setN(i); }
+            }, h(Icon, { name: 'star', size: 30, fill: i <= n }));
+          })),
+        h('div', { className: 'cl-stars__acoes' },
+          h(ActionButton, { variant: 'primary', icon: 'check', disabled: !n, onClick: function () { if (n) props.onSave(n); } }, 'Salvar nota'),
+          props.value ? h(ActionButton, { icon: 'refresh', onClick: props.onRemove }, 'Tirar nota') : null,
+          h(ActionButton, { icon: 'back', onClick: props.onClose }, 'Cancelar'))));
+  }
+
   window.CinemaLivre = {
+    HomeButton: HomeButton,
+    StarRating: StarRating,
+    useSegurar: useSegurar,
+    PinPrompt: PinPrompt,
     TextKeyboard: TextKeyboard,
     Select: Select,
     useRegime: useRegime,
@@ -435,11 +680,13 @@
     Icon: Icon,
     RatingBadge: RatingBadge,
     PosterCard: PosterCard,
+    ProgressBar: ProgressBar,
     CategoryMenu: CategoryMenu,
     MetaChips: MetaChips,
     CastAvatar: CastAvatar,
     SeasonTabs: SeasonTabs,
     EpisodeCard: EpisodeCard,
-    ActionButton: ActionButton
+    ActionButton: ActionButton,
+    BackButton: BackButton
   };
 })();
