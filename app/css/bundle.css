@@ -192,3 +192,30 @@
 .cl-back { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--surface-200); color: var(--ink); cursor: pointer; }
 .cl-back:hover { background: var(--surface-300); }
 .cl-back:focus-visible, .cl-back.is-focused { outline: 4px solid var(--focus); outline-offset: 2px; }
+
+/* ---------- Tela do filme/série (pedido do Cadu, 14/dez/2026) ---------- */
+/* chips de ano/data, nota e gênero que levam à listagem filtrada */
+.cl-chip--link { cursor: pointer; }
+.cl-chip--link:hover { background: var(--surface-300); border-color: var(--ink-muted); }
+.cl-chip--link:focus-visible, .cl-chip--link.is-focused { outline: 4px solid var(--focus); outline-offset: 2px; }
+/* elenco: nome do ator ACIMA da foto, papel ABAIXO */
+.cl-cast { gap: 6px; }
+.cl-cast__name { font: 600 14px/18px var(--font-sans); color: var(--ink); min-height: 36px; display: flex; align-items: flex-end; justify-content: center; overflow-wrap: anywhere; }
+.cl-cast__role { margin-top: 0; font: 500 13px/16px var(--font-sans); color: var(--ink-muted); overflow-wrap: anywhere; }
+/* carrossel: gesto de dois dedos no touchpad não vira "voltar página" do navegador */
+.cl-carousel__viewport { overscroll-behavior-x: contain; }
+/* botão Início do topo direito (mesmo desenho da seta Voltar) */
+.cl-home { flex: none; }
+/* Dar nota: 10 estrelas */
+.cl-stars-fundo { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, .65); }
+.cl-stars { display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: 640px; width: 100%; padding: 22px 24px; border-radius: var(--radius-lg); background: var(--surface-100); border: 2px solid var(--line-strong); }
+.cl-stars__titulo { margin: 0; font: 700 24px/30px var(--font-sans); color: var(--ink); }
+.cl-stars__texto { margin: 0; color: var(--ink-muted); font: 500 16px/22px var(--font-sans); text-align: center; }
+.cl-stars__linha { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.cl-stars__star { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--line-strong); cursor: pointer; }
+.cl-stars__star.is-on { color: #f5c518; }
+.cl-stars__star:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.cl-stars__acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.cl-btn[disabled] { opacity: .5; cursor: default; }
+html[data-layout="phone"] .cl-stars__star { width: 44px; height: 44px; }
+html[data-layout="phone"] .cl-stars__star svg { width: 24px; height: 24px; }
