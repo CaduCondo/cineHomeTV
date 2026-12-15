@@ -278,9 +278,9 @@
     React.useEffect(function () { return function () { clearTimeout(espera.current); }; }, []);
 
     React.useEffect(function () {
-      Promise.all([CL.canaisAoVivo(), CL.loadCats()]).then(function (r) {
-        var g = r[0], atual = props.canalAtual ? (g.grupoDe[props.canalAtual] || props.canalAtual) : CL.get('tv.ultimoCanal', null);
-        setDados({ canais: g.canais, grupoDe: g.grupoDe, cats: r[1].live || [], atual: atual });
+      CL.canaisAoVivo().then(function (g) {
+        var atual = props.canalAtual ? (g.grupoDe[props.canalAtual] || props.canalAtual) : CL.get('tv.ultimoCanal', null);
+        setDados({ canais: g.canais, grupoDe: g.grupoDe, cats: g.cats, atual: atual }); // cats já limpas (issue #116)
       }, function (e) { console.error(e); setDados({ erro: true }); });
     }, []);
 
@@ -309,7 +309,11 @@
       if (!ctx) return [];
       return T.filtrarColuna(L.ordenar(L.itensDoMenu(catEf, ctx), ordemEf), buscaCanal, 'n');
     }, [ctx, catEf, ordemEf, buscaCanal]);
-    var cats = T.filtrarColuna(menu, buscaCat, 'rotulo');
+    // Subcategorias (issue #116): aparecem embaixo da mãe só quando ela (ou uma filha) está escolhida;
+    // na busca de categoria aparecem todas as que batem com o texto.
+    var ativoMenu = menu.filter(function (m) { return m.id === catEf; })[0];
+    var maeAberta = ativoMenu ? (ativoMenu.pai || (ativoMenu.temFilhas ? ativoMenu.id : '')) : '';
+    var cats = T.filtrarColuna(menu, buscaCat, 'rotulo').filter(function (m) { return !m.pai || buscaCat || m.pai === maeAberta; });
     var favIds = ctx ? ctx.favoritos : [];
 
     // primeiro desenho: foco no canal que estava (ou no primeiro) — o controle remoto já sai usando
@@ -370,7 +374,8 @@
         h('div', { className: 'tvc__lista' }, cats.length === 0
           ? h('div', { className: 'msg' }, 'Nenhuma categoria com esse nome.')
           : cats.map(function (m) {
-            return h('button', { key: m.id, type: 'button', className: 'tvc__cat cl-cat' + (m.id === catEf ? ' is-active' : ''), 'aria-current': m.id === catEf ? 'true' : undefined, onClick: function () { escolherCat(m.id); } },
+            var cls = 'tvc__cat cl-cat' + (m.id === catEf ? ' is-active' : '') + (m.pai ? ' tvc__cat--sub' : '') + (m.temFilhas ? ' tvc__cat--mae' : '') + (m.temFilhas && m.id === maeAberta ? ' is-aberta' : '');
+            return h('button', { key: m.id, type: 'button', className: cls, 'data-id': m.id, 'aria-current': m.id === catEf ? 'true' : undefined, 'aria-expanded': m.temFilhas ? String(m.id === maeAberta) : undefined, onClick: function () { escolherCat(m.id); } },
               h('span', null, m.rotulo), h('span', { className: 'tvc__n' }, CL.num(m.n)));
           }))));
 

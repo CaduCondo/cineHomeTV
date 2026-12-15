@@ -145,6 +145,7 @@
 .cl-select__label { font: 600 14px/18px var(--font-sans); color: var(--ink-muted); }
 .cl-select__input { padding: 10px 14px; border-radius: var(--radius-pill); border: 2px solid var(--line-strong); background: var(--surface-200); color: var(--ink); font: 600 16px/20px var(--font-sans); cursor: pointer; }
 .cl-select__input:focus-visible { outline: 4px solid var(--focus); outline-offset: 2px; }
+.cl-select__input:disabled { opacity: .5; cursor: not-allowed; }
 .cl-carousel__link { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; border-radius: var(--radius-sm); }
 .cl-carousel__link:hover { color: var(--brand); }
 .cl-carousel__link:focus-visible { outline: 4px solid var(--focus); outline-offset: 2px; }

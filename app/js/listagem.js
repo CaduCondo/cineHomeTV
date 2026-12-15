@@ -77,6 +77,24 @@
 
   function recentes(itens) { return ordenar(itens, 'recentes'); }
 
+  /** Tira o conteúdo adulto (marcado por js/categorias.js) de uma lista. */
+  function semAdulto(itens) { return itens.some(function (x) { return x.adulto; }) ? itens.filter(function (x) { return !x.adulto; }) : itens; }
+
+  /**
+   * Categorias na ordem do menu com subcategorias (issue #116): cada mãe seguida das filhas (A–Z);
+   * a categoria adulta sempre por último. Sem subcategorias, é a mesma ordem de ordenarCategorias.
+   */
+  function ordenarComFilhas(cats) {
+    var topo = cats.filter(function (c) { return !c.pai; });
+    var ordem = ordenarCategorias(topo.filter(function (c) { return !c.adulto; })).concat(topo.filter(function (c) { return c.adulto; }));
+    var out = [];
+    ordem.forEach(function (c) {
+      out.push(c);
+      out = out.concat(ordenarCategorias(cats.filter(function (f) { return f.pai === c.id; })));
+    });
+    return out;
+  }
+
   /**
    * Ordem usada quando a pessoa ainda não escolheu nenhuma no combo:
    * Continuar assistindo / Canais vistos recentemente seguem o histórico (mais recente primeiro),
@@ -95,8 +113,9 @@
    */
   function itensDoMenu(id, ctx) {
     var itens = ctx.itens;
-    if (id === 'all') return itens;
-    if (id === 'new') return recentes(itens).slice(0, LIMITE_LISTA);
+    // Conteúdo adulto (issue #116) só aparece dentro da própria categoria, nunca misturado em Todos/Recentes
+    if (id === 'all') return semAdulto(itens);
+    if (id === 'new') return recentes(semAdulto(itens)).slice(0, LIMITE_LISTA);
     if (id === 'fav') return itens.filter(function (x) { return (ctx.favoritos || []).indexOf(x.id) >= 0; });
     if (id === 'cont') {
       var por = {}; itens.forEach(function (x) { por[x.id] = x; });
@@ -128,8 +147,11 @@
         if (m.n > 0) menu.push(m);
       });
     }
-    ordenarCategorias(ctx.categorias || []).forEach(function (c) {
+    ordenarComFilhas(ctx.categorias || []).forEach(function (c) {
       var m = item('c:' + c.id, limparNomeCategoria(c.name));
+      if (c.pai) m.pai = 'c:' + c.pai;                 // subcategoria: a tela mostra embaixo da mãe
+      if (c.filhas && c.filhas.length) m.temFilhas = true;
+      if (c.adulto) m.adulto = true;
       if (m.n > 0) menu.push(m);
     });
     return menu;
@@ -158,6 +180,7 @@
     ordemPadrao: ordemPadrao,
     normalizarTexto: normalizarTexto, filtrarPorBusca: filtrarPorBusca, ordenar: ordenar,
     limparNomeCategoria: limparNomeCategoria, ehStreaming: ehStreaming, ordenarCategorias: ordenarCategorias,
+    ordenarComFilhas: ordenarComFilhas, semAdulto: semAdulto,
     itensDoMenu: itensDoMenu, montarMenu: montarMenu
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLListagem = API;
