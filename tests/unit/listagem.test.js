@@ -163,3 +163,21 @@ test('TV ao Vivo: canal agrupado aparece em todas as categorias das suas versõe
   assert.equal(L.ordemPadrao('all'), 'az');
   assert.deepEqual(L.ordenar(lista, 'lista').map((x) => x.n), ['B', 'A']);
 });
+
+/* ---------- issue #116: subcategorias e conteúdo adulto ---------- */
+test('menu da TV: mãe seguida das filhas, adulto por último, e Todos sem conteúdo adulto', () => {
+  const G = require('../../app/js/categorias.js');
+  const r = G.organizar(
+    [{ id: '1', name: 'GLOBOS | SUDESTE' }, { id: '2', name: 'GLOBOS | CAPITAIS' }, { id: '3', name: 'XXX | Canal A' }, { id: '4', name: 'Abertos' }, { id: '5', name: 'AREA DO CLIENTE' }],
+    [{ id: 'a', n: 'A', c: '1' }, { id: 'b', n: 'B', c: '2' }, { id: 'x', n: 'X', c: '3' }, { id: 'o', n: 'O', c: '4' }, { id: 'z', n: 'Z', c: '5' }],
+    { rotuloAdulto: 'Canais Adulto' });
+  const ctx = { itens: r.itens, categorias: r.categorias, favoritos: [], historico: [], semAnos: true, aoVivo: true };
+  const m = L.montarMenu(ctx);
+  const cats = m.slice(4).map((x) => (x.pai ? '  ' : '') + x.rotulo);
+  assert.deepEqual(cats, ['Abertos', 'GLOBOS', '  CAPITAIS', '  SUDESTE', 'Canais Adulto', '  Canal A']);
+  assert.equal(m.find((x) => x.id === 'all').n, 3); // A, B, O (adulto e área do cliente fora)
+  assert.equal(m.find((x) => x.rotulo === 'GLOBOS').n, 2);
+  assert.ok(m.find((x) => x.rotulo === 'GLOBOS').temFilhas);
+  assert.equal(m.find((x) => x.rotulo === 'Canais Adulto').n, 1);
+  assert.ok(!L.itensDoMenu('new', ctx).some((x) => x.adulto));
+});

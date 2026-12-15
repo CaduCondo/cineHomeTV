@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/rules.js"></script><script src="js/tvaovivo.js"></script><script src="js/listagem.js"></script><script src="js/categorias.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><title>Categorias da lista · CineHomeTV</title></head>
+<body><div class="page"><div id="root"></div></div>
+<script>
+/*
+ * Categorias da lista (issue #116) — só o ADMINISTRADOR.
+ * Mostra cada categoria do provedor e o que o app faz com ela (Mostrar, Esconder ou Adulto).
+ * O administrador pode trocar: o ajuste fica guardado neste aparelho, pelo NOME da categoria
+ * (o id do provedor muda quando a lista é importada de novo). A lista do provedor não é alterada.
+ */
+if (!CL.guard(true)) throw new Error('redirect');
+if (!CL.isAdmin()) location.replace('home.html');
+var h = React.createElement, C = window.CinemaLivre, G = window.CLCategorias;
+var TIPOS = [['live', 'TV ao Vivo'], ['movie', 'Filmes'], ['series', 'Séries']];
+var OPCOES = [['auto', 'Automático'], ['mostrar', 'Mostrar'], ['esconder', 'Esconder'], ['adulto', 'Adulto']];
+function plural(n, um, varios) { return CL.num(n) + ' ' + (n === 1 ? um : varios); }
+var ROTULO = { normal: 'aparece', esconder: 'escondida', adulto: 'em ' + G.ROTULO_ADULTO_TV };
+
+function App() {
+  var s = React.useState({ tipo: 'live', cats: null, n: {}, busca: '', ajustes: CL.get(G.CHAVE_AJUSTES, {}), salvo: '' });
+  var st = s[0];
+  function set(p) { s[1](function (o) { return Object.assign({}, o, p); }); }
+
+  React.useEffect(function () {
+    // quantos itens cada categoria tem (ajuda a decidir; "0" costuma ser categoria de enfeite)
+    Promise.all([CL.loadCats(), CL.loadKind('live'), CL.loadKind('movie'), CL.loadKind('series')]).then(function (r) {
+      var n = {};
+      [['live', r[1]], ['movie', r[2]], ['series', r[3]]].forEach(function (p) {
+        var c = n[p[0]] = {};
+        (p[1] || []).forEach(function (x) { c[x.c] = (c[x.c] || 0) + 1; });
+      });
+      set({ cats: r[0], n: n });
+    }, function (e) { console.error(e); set({ cats: { live: [], movie: [], series: [] }, erro: 'Não consegui ler as categorias desta lista.' }); });
+  }, []);
+
+  function ajustar(nome, valor) {
+    var a = Object.assign({}, st.ajustes), k = G.chaveDe(nome);
+    if (valor === 'auto') delete a[k]; else a[k] = valor;
+    CL.set(G.CHAVE_AJUSTES, a);
+    CL.recontarCatalogo(); // contagens e recentes da Home passam a seguir o ajuste
+    set({ ajustes: a, salvo: '"' + G.limparNome(nome || '(sem nome)') + '": ' + OPCOES.filter(function (o) { return o[0] === valor; })[0][1] + '. Já vale nas telas.' });
+  }
+
+  var lista = st.cats ? (st.cats[st.tipo] || []) : [];
+  var termo = CLListagem.normalizarTexto(st.busca);
+  if (termo) lista = lista.filter(function (c) { return CLListagem.normalizarTexto(c.name).indexOf(termo) >= 0; });
+  var contagem = { normal: 0, esconder: 0, adulto: 0 };
+  lista.forEach(function (c) { contagem[G.classificar(c.name, st.ajustes)]++; });
+
+  return h('div', null,
+    h('div', { className: 'topbar' }, h('h1', { className: 'h-title' }, 'Categorias da lista'),
+      h('div', { className: 'btns' }, h(C.ActionButton, { icon: 'back', onClick: function () { location.href = 'contas.html'; } }, 'Contas'), h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início'))),
+    h('p', { className: 'muted', style: { maxWidth: 760 } }, 'O app limpa as categorias sozinho: esconde as que não são conteúdo (Área do cliente, avisos, teste), junta as que começam igual e põe o conteúdo adulto em "' + G.ROTULO_ADULTO_TV + '". Aqui você troca a decisão de qualquer uma. A lista do provedor não muda.'),
+    h('div', { className: 'tabs' }, TIPOS.map(function (p) { return h(C.ActionButton, { key: p[0], variant: st.tipo === p[0] ? 'primary' : 'secondary', onClick: function () { set({ tipo: p[0] }); } }, p[1]); })),
+    h('div', { style: { maxWidth: 760 } }, h(C.Field, { label: 'Buscar categoria', value: st.busca, placeholder: 'Nome da categoria…', onChange: function (v) { set({ busca: v }); } })),
+    st.erro && h('div', { className: 'msg err', role: 'alert' }, st.erro),
+    st.salvo && h('div', { className: 'msg', role: 'status' }, st.salvo),
+    !st.cats ? h('div', { className: 'msg' }, 'Carregando…') :
+      h('div', null,
+        h('div', { className: 'muted cats-adm__resumo' }, plural(lista.length, 'categoria', 'categorias') + ' · ' + plural(contagem.normal, 'aparece', 'aparecem') + ' · ' + plural(contagem.esconder, 'escondida', 'escondidas') + ' · ' + CL.num(contagem.adulto) + ' adulto'),
+        lista.length === 0 ? h('div', { className: 'msg' }, 'Nenhuma categoria com esse nome.') :
+          h('div', { className: 'cats-adm' }, lista.map(function (c) {
+            var d = G.decisao(c.name, st.ajustes), n = (st.n[st.tipo] || {})[c.id] || 0;
+            return h('div', { key: c.id, className: 'cats-adm__linha', 'data-nome': c.name },
+              h('div', { className: 'cats-adm__nome' },
+                h('b', null, c.name || '(sem nome)'),
+                h('span', { className: 'muted' }, plural(n, 'item', 'itens') + ' · ' + ROTULO[d.final] + (d.ajuste === 'auto' ? ' (automático)' : ' (ajuste seu)'))),
+              h('div', { className: 'cats-adm__opcoes', role: 'group', 'aria-label': 'O que fazer com ' + c.name },
+                OPCOES.map(function (o) {
+                  return h('button', { key: o[0], type: 'button', className: 'cl-btn cats-adm__op' + (d.ajuste === o[0] ? ' cl-btn--primary' : ''), 'aria-pressed': String(d.ajuste === o[0]), onClick: function () { ajustar(c.name, o[0]); } }, o[1]);
+                })));
+          }))));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+CL.initNav();
+</script></body></html>
