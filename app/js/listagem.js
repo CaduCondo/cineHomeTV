@@ -188,6 +188,19 @@
     return 'topo';
   }
 
+  /**
+   * A categoria-mãe tem o nome de um dos grupos? A lista real do Cadu manda "⏰ 24 Horas - Animes", que a limpeza
+   * vira a mãe "24 Horas" com a filha "Animes": aí as filhas entram direto no grupo, sem "24 Horas" duas vezes.
+   */
+  function grupoPeloNome(nome) {
+    var n = normalizarTexto(nome).replace(/\s+/g, ' ');
+    if (/^24 ?(h|hs|hrs|horas)$/.test(n)) return '24h';
+    if (/^(outros )?pais(es)?$/.test(n)) return 'paises';
+    if (/^(plataformas?( de streaming)?|streamings?)$/.test(n)) return 'streaming';
+    if (/^(todos|canais)$/.test(n)) return 'all';
+    return '';
+  }
+
   /** Nome do botão: o símbolo do provedor na frente ("⚡ Band"), como na árvore do Cadu. */
   function rotuloComSimbolo(c) { return (c.simbolo ? c.simbolo + ' ' : '') + limparNomeCategoria(c.name); }
 
@@ -210,8 +223,18 @@
   function montarMenuAoVivo(ctx) {
     var cats = ctx.categorias || [], externos = ctx.externos || {};
     var grupos = { all: [], '24h': [], streaming: [], paises: [], topo: [] }, adultos = [];
+    var soltas = {}; // filhas de uma mãe que tem o nome de um grupo ("⏰ 24 Horas - Animes" → 24 Horas › ⏰ Animes)
     cats.filter(function (c) { return !c.pai; }).forEach(function (c) {
-      if (c.adulto) adultos.push(c); else grupos[grupoDaTV(c)].push(c);
+      if (c.adulto) return adultos.push(c);
+      var g = grupoPeloNome(c.name);
+      if (g && c.filhas && c.filhas.length) {
+        cats.filter(function (f) { return f.pai === c.id; }).forEach(function (f) {
+          soltas[f.id] = true;
+          grupos[ehStreaming(f.name) ? 'streaming' : g].push(f);
+        });
+        return;
+      }
+      grupos[grupoDaTV(c)].push(c);
     });
     // ids das categorias de cada grupo: itensDoMenu usa para contar/listar os canais do grupo
     ctx._grupos = {};

@@ -224,3 +224,19 @@ test('TV ao Vivo: as filhas só aparecem com a mãe aberta (a árvore abre onde 
   assert.ok(!v('c:0').includes('c:4'), 'outro grupo continua fechado');
   assert.equal(L.visiveisNoMenu(m, 'fav', 'x').length, m.length);
 });
+
+test('TV ao Vivo: nomes reais "⏰ 24 Horas - Animes" viram 24 Horas › ⏰ Animes (sem "24 Horas" duas vezes); streaming vai para Plataforma', () => {
+  const G = require('../../app/js/categorias.js');
+  const nomes = ['⏰ 24 Horas - Animes', '⏰ 24 Horas - Bíblicos', '⏰ 24 Horas - Discovery+', '⚡ Band'];
+  const cats = nomes.map((n, i) => ({ id: String(i), name: n }));
+  const itens = nomes.map((n, i) => ({ id: 'k' + i, n: 'Canal ' + i, c: String(i) }));
+  const r = G.organizar(cats, itens, { rotuloAdulto: G.ROTULO_ADULTO_TV });
+  const ctx = { itens: r.itens, categorias: r.categorias, favoritos: [], historico: [] };
+  const m = L.montarMenuAoVivo(ctx);
+  const filhas = (id) => m.filter((x) => x.pai === id).map((x) => x.rotulo);
+  assert.deepEqual(filhas('24h'), ['⏰ Animes', '⏰ Bíblicos']);
+  assert.deepEqual(filhas('streaming'), ['⏰ Discovery+']);
+  assert.ok(!m.some((x) => x.rotulo === '24 Horas' && x.pai), '24 Horas não aparece dentro de 24 Horas');
+  assert.equal(m.find((x) => x.id === '24h').n, 2);
+  assert.equal(m.find((x) => x.id === 'streaming').n, 1);
+});

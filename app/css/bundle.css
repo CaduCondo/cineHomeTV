@@ -183,3 +183,10 @@
 .cl-pin__erro { margin: 0; color: var(--danger, #ff6b6b); font: 600 16px/22px var(--font-sans); }
 .cl-pin__cancelar { min-height: 44px; padding: 8px 18px; border-radius: var(--radius-md); border: 2px solid var(--line-strong); background: transparent; color: var(--ink); font: 600 16px/22px var(--font-sans); cursor: pointer; }
 .cl-pin__cancelar:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
+
+/* Coração na capa (Minha lista, #118): no canto oposto ao da nota */
+.cl-poster__art { position: relative; }
+.cl-poster__fav { position: absolute; top: var(--space-2); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,.6); color: #ff4d6d; }
+.cl-poster__fav--right { right: var(--space-2); }
+.cl-poster__fav--left { left: var(--space-2); }
+.cl-poster { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }

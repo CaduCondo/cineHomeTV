@@ -344,3 +344,8 @@ html[data-layout="phone"] .filtros .cl-select__input { min-height: 44px; }
 .cats-adm__nome { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 260px; word-break: break-word; }
 .cats-adm__opcoes { display: flex; flex-wrap: wrap; gap: 6px; }
 .cats-adm__op { min-height: 44px; }
+
+/* Linha do canal (#118): barrinha amarela fina de quanto do programa de agora já passou */
+.tvc__progresso { display: block; height: 3px; margin-top: 4px; border-radius: 2px; background: rgba(255,255,255,.15); overflow: hidden; }
+.tvc__progresso > span { display: block; height: 100%; background: #f5c518; }
+.tvc__dica { font-size: 14px; margin: 4px 0 8px; }

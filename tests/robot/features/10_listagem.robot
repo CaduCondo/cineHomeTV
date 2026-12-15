@@ -109,3 +109,13 @@ Cenário: O título do carrossel de séries da home leva aos adicionados recente
     Quando toco no título "Últimas séries adicionadas"
     Então estou na página "series.html"
     E o botão selecionado do menu é "Adicionados recentemente"
+
+Cenário: Segurar a capa põe o filme na Minha Lista de Filmes e mostra o coração
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a seção "Filmes"
+    E busco por "Título Único"
+    E seguro a capa "Título Único"
+    Então a capa "Título Único" mostra o coração
+    E vejo o texto "Minha Lista de Filmes (1)"
+    Quando seguro a capa "Título Único"
+    Então a capa "Título Único" não mostra o coração

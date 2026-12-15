@@ -17,7 +17,7 @@ Cenário: Parar o foco num canal toca a prévia sem som
     Quando abro a seção "TV ao Vivo"
     E paro o foco no canal "Canal 1 HD"
     Então a prévia está tocando "Canal 1 HD" sem som
-    E vejo o texto "Aperte OK para assistir"
+    E vejo o texto "de novo no canal para tela cheia"
 
 Cenário: Apertar OK com a prévia tocando abre o canal em tela cheia
     [Tags]    sanity

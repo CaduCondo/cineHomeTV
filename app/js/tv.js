@@ -26,43 +26,8 @@
   /* Segurar para favoritar (#98)                                        */
   /* ------------------------------------------------------------------ */
 
-  /**
-   * Junta "tocar" e "segurar" no mesmo botão: OK/clique rápido = aoTocar; segurar 700 ms = aoSegurar.
-   * Controle remoto: segurar OK repete o keydown (e.repeat) — só o primeiro conta; soltar decide.
-   */
-  function useSegurar(aoTocar, aoSegurar) {
-    var timer = React.useRef(0), segurou = React.useRef(false), apertado = React.useRef(false);
-    var acoes = React.useRef({}); acoes.current = { tocar: aoTocar, segurar: aoSegurar };
-    function comecar() {
-      segurou.current = false; apertado.current = true;
-      clearTimeout(timer.current);
-      timer.current = setTimeout(function () { if (!apertado.current) return; segurou.current = true; acoes.current.segurar(); }, T.TEMPO_SEGURAR_MS);
-    }
-    function soltar() { apertado.current = false; clearTimeout(timer.current); }
-    React.useEffect(function () { return function () { clearTimeout(timer.current); }; }, []);
-    return {
-      onPointerDown: function (e) { if (e.button === 0 || e.pointerType !== 'mouse') comecar(); },
-      onPointerUp: soltar, onPointerLeave: soltar, onPointerCancel: soltar,
-      onContextMenu: function (e) { e.preventDefault(); }, // celular: segurar não abre o menu do navegador
-      onClick: function (e) {
-        if (e.detail === 0) return; // clique "de teclado": quem decide é o keyup abaixo
-        if (segurou.current) { segurou.current = false; return; }
-        acoes.current.tocar();
-      },
-      onKeyDown: function (e) {
-        if (e.key !== 'Enter' && e.key !== ' ') return;
-        e.preventDefault(); // sem o clique automático do botão: o soltar decide entre tocar e segurar
-        if (!e.repeat) comecar();
-      },
-      onKeyUp: function (e) {
-        if (e.key !== 'Enter' && e.key !== ' ') return;
-        e.preventDefault();
-        var foiSegurar = segurou.current;
-        soltar(); segurou.current = false;
-        if (!foiSegurar) acoes.current.tocar();
-      }
-    };
-  }
+  // Movido para o design system (bundle.js, C.useSegurar) para servir também às capas de filme/série (#118).
+  function useSegurar(aoTocar, aoSegurar) { return C.useSegurar(aoTocar, aoSegurar, T.TEMPO_SEGURAR_MS); }
 
   /* ------------------------------------------------------------------ */
   /* Campo de busca de uma coluna (com o teclado na tela na TV, #64)     */
@@ -117,7 +82,10 @@
       h('span', { className: 'tvc__logo' }, c.p ? h('img', { src: c.p, alt: '', loading: 'lazy', onError: function (e) { e.currentTarget.style.display = 'none'; } }) : null, h('span', { className: 'tvc__inicial', 'aria-hidden': 'true' }, String(c.n || '?').charAt(0))),
       h('span', { className: 'tvc__textos' },
         h('span', { className: 'tvc__nome' }, c.n),
-        h('span', { className: 'tvc__agora' }, agora ? T.hora(agora.inicio) + ' · ' + agora.titulo : '')),
+        // programa de agora com início e fim, e a barrinha amarela de quanto já passou (#118)
+        h('span', { className: 'tvc__agora' }, agora ? T.hora(agora.inicio) + (agora.fim ? '–' + T.hora(agora.fim) : '') + ' · ' + agora.titulo : ''),
+        agora && agora.fim > agora.inicio ? h('span', { className: 'tvc__progresso', 'aria-hidden': 'true' },
+          h('span', { style: { width: Math.max(0, Math.min(100, (Date.now() - agora.inicio) / (agora.fim - agora.inicio) * 100)).toFixed(1) + '%' } })) : null),
       c.variantes && c.variantes.length > 1 ? h('span', { className: 'tvc__qual', title: 'Qualidades: ' + c.variantes.map(function (v) { return v.qualidade || 'padrão'; }).join(', ') }, c.variantes[0].qualidade) : null,
       props.fav ? h('span', { className: 'tvc__fav', title: 'Favorito' }, h(C.Icon, { name: 'heart', size: 18, fill: true })) : null);
   }
@@ -157,7 +125,7 @@
         erro && h('div', { className: 'previa__erro', role: 'alert' }, erro)),
       h('div', { className: 'previa__info' },
         x ? h('b', { className: 'previa__nome' }, x.n) : null,
-        h('span', { className: 'previa__dica' }, x ? 'Aperte OK para assistir · segure para favoritar' : 'Pare num canal para ver a prévia')));
+        h('span', { className: 'previa__dica' }, x ? 'OK (ou clique) de novo no canal para tela cheia · segure para favoritar' : 'Pare num canal para ver a prévia')));
   }
 
   /* ------------------------------------------------------------------ */
@@ -372,7 +340,12 @@
       location.href = u;
     }
     function tocarCanal(c) {
-      if (!noPlayer) return assistir(c);
+      // Lista (#118): 1º clique abre a prévia; clicar de novo no MESMO canal abre em tela cheia; outro canal troca a prévia.
+      if (!noPlayer) {
+        clearTimeout(espera.current);
+        if (sel && sel.id === c.id) return assistir(c);
+        return setSel(c);
+      }
       if (ehAtual(c)) return props.aoFechar(); // OK no canal que já está tocando: volta à tela cheia
       props.aoTrocar(c); setAtualId(c.id); setProg(c);
     }

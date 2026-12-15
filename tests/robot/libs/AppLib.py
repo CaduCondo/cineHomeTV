@@ -597,7 +597,40 @@ class AppLib:
         self.page.wait_for_timeout(200)
 
     def abrir_canal(self, nome):
+        """Na lista da TV ao Vivo (#118) o 1º clique abre a prévia e o 2º no mesmo canal abre em tela cheia;
+        dentro do player (colunas por cima do vídeo) um clique já troca de canal."""
+        self._abrir(self._canal(nome))
+
+    def abrir_primeiro_canal(self):
+        self.page.wait_for_selector('.tvc__canal')
+        self._abrir(self.page.locator('.tvc__canal').first)
+
+    def _abrir(self, linha):
+        no_player = self.page.locator('#colunas').count() > 0
+        linha.click()
+        self.page.wait_for_timeout(300)
+        # canal que já estava na prévia (a TV já abre com o 1º canal em prévia) abre no 1º clique
+        if not no_player and 'tv.html' in self.page.url:
+            linha.click()
+
+    def clicar_uma_vez_no_canal(self, nome):
         self._canal(nome).click()
+        self.page.wait_for_timeout(300)
+
+    def segurar_poster(self, titulo):
+        """Segura a capa (mouse apertado 1 s), como o dedo no celular ou o OK do controle."""
+        alvo = self.page.locator('.cl-poster', has=self.page.locator('.cl-poster__title', has_text=titulo)).first
+        alvo.scroll_into_view_if_needed()
+        box = alvo.bounding_box()
+        self.page.mouse.move(box['x'] + box['width'] / 2, box['y'] + box['height'] / 3)
+        self.page.mouse.down(); self.page.wait_for_timeout(1000); self.page.mouse.up()
+        self.page.wait_for_timeout(200)
+
+    def poster_tem_coracao(self, titulo):
+        alvo = self.page.locator('.cl-poster', has=self.page.locator('.cl-poster__title', has_text=titulo)).first
+        tem = alvo.locator('.cl-poster__fav').count() > 0
+        self.evidencias.marcar(alvo)
+        return tem
 
     def categoria_e_canal_selecionados(self):
         """(categoria ativa, canal que está tocando) nas colunas abertas por cima do vídeo."""
@@ -679,7 +712,7 @@ class AppLib:
         """Abre o canal pela TV ao Vivo, espera tocar e volta (fica no histórico de canais vistos)."""
         self.abrir_pagina('/tv.html')
         self.buscar_na_coluna('canais', nome)
-        self._canal(nome).click()
+        self._abrir(self._canal(nome))
         self.esperar_pagina('player.html')
         self.esperar_video_tocando(1)
         self.page.wait_for_timeout(300)
