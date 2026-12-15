@@ -169,6 +169,16 @@
       (function tentar() {
         window.scrollTo(0, y);
         if (Math.abs(window.scrollY - y) > 2 && t++ < 120) return setTimeout(tentar, 50); /* até ~6 s: aparelho lento ainda está montando a lista */
+        // Chegou: confere mais 2 s se algo da página (foco, fontes, imagens) não puxou a lista de volta ao topo;
+        // se a pessoa mexeu (roda, toque ou tecla), para na hora e deixa ela mandar.
+        var mexeu = false, parar = function () { mexeu = true; };
+        ['wheel', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, parar, { once: true, passive: true }); });
+        var firme = 0;
+        (function conferir() {
+          if (mexeu || firme++ > 20) return;
+          if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
+          setTimeout(conferir, 100);
+        })();
         var el = RESTAURAR.foco && document.querySelector('.grid5 .cl-poster[data-id="' + CSS.escape(String(RESTAURAR.foco)) + '"]');
         if (el) el.focus({ preventScroll: true }); // volta com o foco no título que estava aberto (issue #119)
       })();
