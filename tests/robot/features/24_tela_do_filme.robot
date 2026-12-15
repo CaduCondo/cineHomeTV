@@ -1,0 +1,117 @@
+Language: pt-BR
+
+*** Settings ***
+Documentation     Funcionalidade: tela do filme/série refeita e página do ator (pedido do Cadu, 14/dez/2026).
+...               Prévia à direita que toca com um clique; Início no topo direito e seta Voltar no topo esquerdo em todas as telas;
+...               Add Lista / Remover da Lista; sem Relacionadas e sem Ouvir; "Você também pode gostar:" sempre aberto;
+...               elenco com foto, nome acima e papel abaixo, levando à página do ator ("Filmes que <nome> participou:");
+...               data DD/MM/AAAA, nota e gêneros levam à listagem filtrada; Dar nota com 10 estrelas vira Minha nota.
+...               Provedor falso: o "Título Único (1996)" tem data 05/10/1996, gêneros Ação e Drama e elenco Ana Souza, Bruno Lima, Clara Reis.
+...               O Wikidata é simulado (a foto e as informações da atriz não dependem da internet).
+Resource          ../resources/passos.resource
+Suite Setup       Preparar Ambiente
+Suite Teardown    Desligar Ambiente
+Test Setup        Abrir Aparelho Novo
+Test Teardown     Fechar Aparelho
+Force Tags        catalogo    detalhe
+
+*** Test Cases ***
+Cenário: A prévia fica à direita e toca na própria tela com um clique
+    [Tags]    sanity
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro o filme "Título Único"
+    Então a prévia fica à direita das informações, pronta para tocar
+    Quando toco na prévia
+    Então a prévia está tocando na própria tela do filme
+    Quando toco na prévia
+    Então a prévia está pausada
+
+Cenário: Todas as telas têm a seta Voltar no topo esquerdo e o Início no topo direito
+    [Tags]    sanity
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a seção "Filmes"
+    E toco no botão Início
+    Então estou na página "home.html"
+    E não vejo o botão Início
+    E percorro as telas conferindo a seta Voltar e o Início: /filmes.html, /series.html, /detalhe.html?t=movie&id=1000, /ator.html?nome=Ana%20Souza, /favoritos.html, /perfil.html, /configuracoes.html, /versao.html, /minhas-informacoes.html, /plano.html, /contas.html, /senha-bloqueio.html, /preferencia.html?o=qualidade
+
+Cenário: Add Lista vira Remover da Lista e não existem os botões Relacionadas, Ouvir e Favorito
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro o filme "Título Único"
+    Então vejo o texto "Add Lista"
+    E não vejo o texto "Relacionadas"
+    E não vejo o texto "Ouvir"
+    E não vejo o texto "Favorito"
+    Quando toco em "Add Lista"
+    Então vejo o texto "Remover da Lista"
+
+Cenário: Data no formato DD/MM/AAAA e gêneros viram botões
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro o filme "Título Único"
+    Então os botões embaixo do título trazem "05/10/1996, Ação, Drama"
+
+Cenário: Tocar na data abre Todos filtrado pelo ano
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro o filme "Título Único"
+    E toco no botão "05/10/1996" embaixo do título
+    Então estou na página "filmes.html"
+    E a categoria escolhida no menu é "Todos"
+    E o filtro "Ano de lançamento" está em "1996"
+
+Cenário: Tocar num gênero abre a listagem com aquele gênero escolhido no menu
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro o filme "Título Único"
+    E toco no botão "Drama" embaixo do título
+    Então estou na página "filmes.html"
+    E a categoria escolhida no menu é "Drama/Romance"
+
+Cenário: Tocar na nota abre Todos filtrado pela nota
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro o filme "Título Único"
+    E toco no botão "Nota" embaixo do título
+    Então estou na página "filmes.html"
+    E o filtro "Nota" mostra ",00 ou mais"
+
+Cenário: Dar nota com 10 estrelas e o botão vira Minha nota
+    [Tags]    sanity
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro o filme "Título Único"
+    E dou nota 5 estrelas
+    Então vejo 5 estrelas acesas de 10
+    Quando salvo a nota
+    Então vejo o texto "Minha nota: 5,00"
+    E não vejo o texto "Dar nota"
+
+Cenário: Elenco com o nome do ator acima da foto e a página do ator
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    E o Wikidata conhece a atriz "Ana Souza"
+    Quando abro o filme "Título Único"
+    Então no elenco, "Ana Souza" aparece acima da foto e o papel abaixo
+    E a foto de "Ana Souza" aparece no elenco
+    Quando toco no ator "Ana Souza"
+    Então estou na página "ator.html"
+    E vejo o texto "Atriz brasileira de cinema e televisão."
+    E vejo o texto "07/03/1980"
+    E o bloco "Filmes que Ana Souza participou:" traz "Título Único"
+
+Cenário: Página do ator sem internet para o Wikidata continua com os filmes da lista
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro o filme "Título Único"
+    E toco no ator "Bruno Lima"
+    Então vejo o texto "Não foi possível buscar a foto e as informações agora"
+    E o bloco "Filmes que Bruno Lima participou:" traz "Título Único"
+
+Cenário: "Você também pode gostar:" sempre aberto e passa com dois dedos no touchpad
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro o filme "Título Único"
+    Então vejo o texto "Você também pode gostar:"
+    E passo o carrossel ".dicas" com dois dedos no touchpad
+
+Cenário: No celular a prévia desce para baixo e nada passa da largura
+    [Tags]    responsivo
+    Dado que estou num celular de 390x844
+    E que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro o filme "Título Único"
+    Então vejo o botão Início no topo direito
+    E vejo a seta Voltar no topo esquerdo
+    E percorro a tela e nada passa da largura

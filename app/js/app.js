@@ -205,11 +205,14 @@
     var m = CL.meta();
     if (!m || m.kind !== 'xtream') return Promise.resolve(null);
     var cache = CL.get('detail', {}), key = type + ':' + item.id;
-    if (cache[key]) return Promise.resolve(cache[key]);
+    // v: versão do formato guardado. Subiu para 2 na issue #106 (nota do episódio): o que
+    // estava guardado antes não tem a nota e é buscado de novo no provedor.
+    if (cache[key] && cache[key].v === 2) return Promise.resolve(cache[key]);
     var base = m.server + '/player_api.php?username=' + enc(m.user) + '&password=' + enc(m.pass);
     var url = type === 'movie' ? base + '&action=get_vod_info&vod_id=' + item.id : base + '&action=get_series_info&series_id=' + item.id;
     return getJson(url).then(function (d) {
       var info = d.info || {}, out = {
+        v: 2,
         plot: info.plot || info.description || '', cast: info.cast || info.actors || '', genre: info.genre || '',
         director: info.director || '', date: info.releasedate || info.releaseDate || '', backdrop: (info.backdrop_path && info.backdrop_path[0]) || '',
         r: K.rate(info.rating, info.rating_5based), duration: info.duration || '',
@@ -220,7 +223,8 @@
         var eps = d.episodes || {};
         Object.keys(eps).forEach(function (s) {
           seasons[s] = (eps[s] || []).map(function (e) {
-            return { id: String(e.id), num: Number(e.episode_num) || 0, title: e.title || ('Episódio ' + e.episode_num), ext: e.container_extension || 'mp4', img: (e.info && e.info.movie_image) || '', plot: (e.info && e.info.plot) || '' };
+            return { id: String(e.id), num: Number(e.episode_num) || 0, title: e.title || ('Episódio ' + e.episode_num), ext: e.container_extension || 'mp4', img: (e.info && e.info.movie_image) || '', plot: (e.info && e.info.plot) || '',
+              rating: (e.info && e.info.rating) || '' }; // nota do episódio, tratada na tela por CLSerie.notaDoEpisodio (issue #106)
           });
         });
         out.eps = seasons;
@@ -327,6 +331,13 @@
     var f = CL.favs(), k = t + ':' + id, i = f.indexOf(k);
     if (i >= 0) f.splice(i, 1); else f.push(k);
     CL.set(pk('fav'), f); return i < 0;
+  };
+  /* Minha nota (botão "Dar nota" do detalhe, 1 a 10 estrelas): de cada perfil, chave "movie:ID" / "series:ID" */
+  CL.minhaNota = function (t, id) { return CL.get(pk('notas'), {})[t + ':' + id] || 0; };
+  CL.darNota = function (t, id, n) {
+    var m = CL.get(pk('notas'), {});
+    if (n) m[t + ':' + id] = n; else delete m[t + ':' + id];
+    CL.set(pk('notas'), m);
   };
   CL.history = function () {
     var h = CL.get(pk('hist'), {});
@@ -452,6 +463,23 @@
     ReactDOM.createRoot(caixa).render(React.createElement(window.CinemaLivre.BackButton, { onClick: CL.voltar }));
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', colocarSetaVoltar); else colocarSetaVoltar();
+
+  /* ---------- botão Início no topo direito ----------
+   * Pedido do Cadu (14/dez/2026): o Início fica SEMPRE no topo à direita, em todas as telas (par da seta Voltar).
+   * Colocado aqui pelo app, como a seta: tela nova já nasce com ele. Quem decide se aparece é CLRules.mostraInicio.
+   */
+  function colocarInicio() {
+    if (ehTelaDePlayer() || document.querySelector('.cl-inicio')) return;
+    if (!window.CLRules.mostraInicio(CL.paginaAtual(), { temPerfil: !!CL.profile() })) return;
+    var caixa = document.createElement('div');
+    caixa.className = 'cl-inicio';
+    // depois da seta Voltar: no controle remoto o primeiro ↓ da tela continua indo para a seta (ordem de leitura)
+    var seta = document.querySelector('.cl-voltar');
+    document.body.insertBefore(caixa, seta ? seta.nextSibling : document.body.firstChild);
+    document.body.classList.add('cl-com-inicio');
+    ReactDOM.createRoot(caixa).render(React.createElement(window.CinemaLivre.HomeButton, { onClick: function () { location.href = 'home.html'; } }));
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', colocarInicio); else colocarInicio();
   // Tecla Voltar do controle (Esc no teclado; BrowserBack/GoBack/Backspace; 10009 Samsung, 461 LG).
   // Registrada aqui, antes do CL.initNav das telas, e para o evento: assim o initNav não faz um segundo "voltar".
   // Teclado na tela e menus que tratam o Esc param o evento antes (stopPropagation) e não chegam aqui.
