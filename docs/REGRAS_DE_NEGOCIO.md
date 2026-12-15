@@ -367,3 +367,13 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - O administrador pode **colar a mensagem inteira** do provedor: o app tira usuário, senha, servidores (principal e reservas, sem repetir) e a data de vencimento. Usuário e senha vêm do primeiro link `get.php`; sem link, das linhas "Usuário" e "Senha". Links de apps, lojas, portais e IPs soltos são ignorados. Nada sai do aparelho e nada é gravado no repositório.
 - **Testar conexão** só confere usuário e senha no provedor (mostra situação, vencimento e telas); não baixa nem troca a lista.
 - **Aviso de vencimento** (só administrador, na Home e em Contas): lista vencida; vence em menos de 24 h (em horas ou minutos); vence em até 3 dias. Mais longe que isso, sem aviso. O botão leva para a tela de atualizar com os dados atuais já preenchidos.
+
+## 26. Lista do provedor vencida no player (issue #114) — pronto
+
+- Com a assinatura vencida, o painel do provedor **não dá erro**: no canal ao vivo ele entrega um vídeo curto (≈10 s) escrito "Your service has expired"; no filme/episódio ele recusa (403) e o navegador chama isso de "formato".
+- O player pergunta ao painel se a lista ainda vale (sem baixar o catálogo) em três momentos: **antes de tocar**, se a data de vencimento guardada já passou (pode ter sido renovada); quando um **canal ao vivo tem duração curta e finita** (até 60 s; canal de verdade não tem fim); e em **qualquer erro** do vídeo.
+- Se a conta está vencida (situação "Expired" ou data passada): o vídeo para e aparece "A assinatura da lista do provedor venceu em DD/MM/AAAA às HH:MM…". Administrador: botão **Atualizar lista** (vai para colar os dados novos). Outros perfis: "Peça para quem administra o app atualizar a lista." Se o painel não aceita mais o usuário e a senha, a mensagem diz isso.
+- A resposta do painel atualiza a data guardada (o aviso da Home/Contas fica certo). Sem resposta do painel, nada é acusado e vale a mensagem normal do erro.
+- Erro de "formato": enquanto confere, mostra "Conferindo por que o vídeo não abriu…" em vez de dizer um motivo que pode estar errado.
+- Vale também para o **ao vivo em colunas**: o canal só começa a tocar depois da conferência. Se o painel diz que a conta está em dia, a data velha guardada é ignorada (lista renovada) e o vencimento guardado é atualizado.
+- Se o painel **não responde** (sem internet, servidor fora do ar) e a data guardada já passou, o player mostra a faixa "A assinatura da sua lista venceu em…" (aviso pela data guardada) e deixa tentar tocar.

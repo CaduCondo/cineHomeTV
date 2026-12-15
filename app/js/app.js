@@ -583,6 +583,25 @@
     if (!CL.isAdmin() || !m || m.kind !== 'xtream') return null;
     return window.CLRules.avisoDeVencimento(m.exp, Date.now());
   };
+  /**
+   * Pergunta ao painel do provedor se a assinatura da lista ainda vale (usado pelo player quando o canal
+   * vira o vídeo "Your service has expired" ou o provedor recusa o vídeo). Grava a situação nova em meta,
+   * para o aviso de vencimento da Home/Contas ficar certo. Devolve { situacao, exp } (ver CLRules.situacaoDaConta).
+   * Lista que não é do painel Xtream (link/arquivo M3U): não há a quem perguntar, fica 'desconhecida'.
+   */
+  CL.situacaoDaLista = function () {
+    var m = CL.meta(), R = window.CLRules;
+    if (!m || m.kind !== 'xtream') return Promise.resolve({ situacao: 'desconhecida', exp: 0 });
+    return CL.testarXtream(m.servers || m.server, m.user, m.pass).then(function (r) {
+      var atual = CL.meta();
+      if (atual && atual.user === m.user) { atual.status = r.status; atual.exp = r.exp; CL.set('meta', atual); }
+      return { situacao: R.situacaoDaConta(r, Date.now()), exp: r.exp };
+    }, function (e) {
+      var credenciais = /Usuário ou senha incorretos/.test((e && e.message) || '');
+      if (!credenciais) console.warn('Não consegui consultar a situação da lista:', e); // sem resposta: o player segue com a mensagem que já tinha
+      return { situacao: R.situacaoDaConta({ erro: credenciais ? 'credenciais' : 'rede' }, Date.now()), exp: m.exp || 0 };
+    });
+  };
   CL.num = function (n) { return Number(n || 0).toLocaleString('pt-BR'); };
 
   /* ---------- seta Voltar no topo esquerdo + tecla Voltar do controle ----------

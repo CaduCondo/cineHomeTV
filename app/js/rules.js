@@ -287,6 +287,15 @@
         return 'A conexão com o servidor falhou. Verifique a internet e tente de novo.';
       case 'canal_fora_do_ar':
         return 'Este canal está fora do ar no momento. Tente outro canal.';
+      case 'lista_vencida': {
+        // O provedor não avisa por erro: ele troca o canal por um vídeo de "Your service has expired".
+        var quando = dados && dados.exp ? ' em ' + dataHoraBR(new Date(dados.exp * 1000)) : '';
+        return 'A assinatura da lista do provedor venceu' + quando + '. Por isso o provedor mostra o aviso de "serviço expirado" no lugar do vídeo. ' +
+          (dados && dados.admin ? 'Toque em Atualizar lista e cole os dados novos do provedor.' : 'Peça para quem administra o app atualizar a lista.');
+      }
+      case 'login_recusado':
+        return 'O provedor não aceita mais o usuário e a senha da lista (a assinatura pode ter vencido). ' +
+          (dados && dados.admin ? 'Toque em Atualizar lista e cole os dados novos do provedor.' : 'Peça para quem administra o app atualizar a lista.');
       case 'decodificacao':
         return 'Não foi possível reproduzir este vídeo (arquivo com problema). Tente de novo ou escolha outro.';
       case 'limite_telas':
@@ -385,6 +394,31 @@
     if (st >= 400 && st < 500) return 'acesso_recusado';
     if (st === 0 || st >= 500) return 'rede_falhou';
     return sonda && ehAltaQualidade(sonda.nome) ? 'formato_4k' : 'formato_nao_suportado';
+  }
+
+  /* ---------- Lista do provedor vencida (pedido do Cadu, 13/dez/2026) ---------- */
+
+  /**
+   * Com a assinatura vencida, o painel Xtream NÃO dá erro no canal: ele entrega no lugar um vídeo curto
+   * (≈10 s) escrito "Your service has expired". Canal ao vivo de verdade não tem fim (duração infinita),
+   * então canal com duração curta e finita é suspeito. Só desconfia: quem confirma é o painel (situacaoDaConta).
+   */
+  var MAX_AVISO_SEG = 60;
+  function pareceAvisoDoProvedor(tipo, duracaoSeg) {
+    var d = Number(duracaoSeg);
+    return tipo === 'live' && isFinite(d) && d > 0 && d <= MAX_AVISO_SEG;
+  }
+
+  /**
+   * Traduz a resposta do painel (CL.testarXtream: { status: 'Ativa'|'Vencida', exp em segundos } ou { erro })
+   * na situação da conta: vencida | ativa | login_recusado | desconhecida (sem resposta: não acusa nada).
+   */
+  function situacaoDaConta(r, agoraMs) {
+    if (!r) return 'desconhecida';
+    if (r.erro) return r.erro === 'credenciais' ? 'login_recusado' : 'desconhecida';
+    if (r.status === 'Vencida') return 'vencida';
+    if (r.exp && r.exp * 1000 <= agoraMs) return 'vencida';
+    return 'ativa';
   }
 
   /* Marcas de qualidade que os provedores põem no nome (4K, HDR, HEVC...). Palavra inteira: "4 Kamaradas" não conta. */
@@ -750,7 +784,7 @@
     situacaoDoUsuario: situacaoDoUsuario, relatorioDeUsuarios: relatorioDeUsuarios, podeAlterarBloqueio: podeAlterarBloqueio, // painel admin (#95)
     filtrarUsuarios: filtrarUsuarios, fimDoAcesso: fimDoAcesso, SITUACOES: SITUACOES,
     regimeDeTela: regimeDeTela, fatorDeZoom: fatorDeZoom, itensPorPagina: itensPorPagina,
-    classificarErroDeMidia: classificarErroDeMidia, classificarSonda: classificarSonda, ehAltaQualidade: ehAltaQualidade, nomeBase: nomeBase, outrasVersoes: outrasVersoes, canalVizinho: canalVizinho, posicaoParaRetomar: posicaoParaRetomar,
+    classificarErroDeMidia: classificarErroDeMidia, classificarSonda: classificarSonda, pareceAvisoDoProvedor: pareceAvisoDoProvedor, situacaoDaConta: situacaoDaConta, ehAltaQualidade: ehAltaQualidade, nomeBase: nomeBase, outrasVersoes: outrasVersoes, canalVizinho: canalVizinho, posicaoParaRetomar: posicaoParaRetomar,
     CONTAGEM_PROXIMO_S: CONTAGEM_PROXIMO_S, proximoEpisodio: proximoEpisodio,
     ordemDasTemporadas: ordemDasTemporadas, episodiosDaTemporada: episodiosDaTemporada, posicaoAoRecarregar: posicaoAoRecarregar, segundosDaContagem: segundosDaContagem,
     idDoTrailer: idDoTrailer, // trailer (issue #65)
