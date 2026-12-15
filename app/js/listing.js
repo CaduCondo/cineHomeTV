@@ -2,8 +2,9 @@
  * Listagem: título e ordenação no topo, menu de botões à esquerda e títulos à direita.
  * Usada por filmes.html e series.html (window.KIND = movie | series).
  * A TV ao Vivo tem tela própria, em colunas (js/tv.js, issue #98).
- * A lógica está em módulos puros testados no Node: busca e ordem em js/listagem.js; menu
- * (Todos, Minha lista, Últimos Incluídos, Top, Prêmios, gêneros) e filtros de "Todos" em js/regras-catalogo.js (issue #110).
+ * A lógica está em módulos puros testados no Node: busca e ordem em js/listagem.js; menu em árvore
+ * (Continuar assistindo, Minha Lista, Gênero › Outros, Adultos) e filtros de "Todos" em js/regras-catalogo.js (#110, #118);
+ * Senha de Bloqueio em js/bloqueio.js (#118): categoria bloqueada mostra a tela de senha no lugar dos títulos.
  * Regras: docs/REGRAS_DE_NEGOCIO.md (seção Listagens).
  */
 (function () {
@@ -26,24 +27,30 @@
   var CHAVE = 'cl.lista.' + KIND;
   var atual = { cat: 'all', q: '', ordem: '', limit: 40, filtros: {} }; // atualizado a cada desenho da tela
 
-  /* Combos de filtro que aparecem em "Todos" (issue #110). País ainda não vem na lista do provedor:
-     o combo aparece, mas desligado e explicando o motivo, até existir uma fonte de fora. */
+  /* Combos de filtro que aparecem em "Todos", na ordem da árvore do Cadu (issues #110 e #118). País ainda não vem
+     na lista do provedor: o combo aparece, mas desligado e explicando o motivo, até existir uma fonte de fora. */
   var FILTROS = [
-    { campo: 'ano', rotulo: 'Ano' }, { campo: 'pais', rotulo: 'País' }, { campo: 'streaming', rotulo: 'Streaming' },
-    { campo: 'genero', rotulo: 'Gênero' }, { campo: 'nota', rotulo: 'Nota' }
+    { campo: 'ano', rotulo: 'Ano de lançamento' }, { campo: 'genero', rotulo: 'Gênero' }, { campo: 'nota', rotulo: 'Nota' },
+    { campo: 'pais', rotulo: 'País' }, { campo: 'streaming', rotulo: 'Plataforma de streaming' }
   ];
+  var B = window.CLBloqueio;
   function lerSalvo() { try { return JSON.parse(sessionStorage.getItem(CHAVE) || 'null'); } catch (e) { return null; } }
-  function guardar(pendente) {
-    try { sessionStorage.setItem(CHAVE, JSON.stringify(Object.assign({}, atual, { scroll: window.scrollY, pendente: pendente, em: Date.now() }))); } catch (e) { /* sem armazenamento: simplesmente não restaura */ }
+  function guardar(pendente, foco) {
+    try { sessionStorage.setItem(CHAVE, JSON.stringify(Object.assign({}, atual, { scroll: window.scrollY, pendente: pendente, foco: foco || '', em: Date.now() }))); } catch (e) { /* sem armazenamento: simplesmente não restaura */ }
   }
+  /* Voltou para a lista? Pelo Voltar do navegador/controle ou vindo do detalhe/player (seta Voltar das telas), issue #119. */
   function voltando() {
     var n = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
-    return !!n && n.type === 'back_forward';
+    return window.CLAssistir.voltouParaLista(n ? n.type : '', document.referrer);
   }
-  var RESTAURAR = L.estadoParaRestaurar(lerSalvo(), voltando(), Date.now());
+  /* Veio de um botão do detalhe (ano, data, nota ou gênero, pedido do Cadu em 14/dez/2026)? Ex.: ?c=all&ano=2007.
+     O endereço manda, a não ser no Voltar do navegador (aí volta como a pessoa tinha deixado a lista). */
+  var navTipo = (function () { var n = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null; return n ? n.type : ''; })();
+  var DO_LINK = navTipo === 'back_forward' ? null : K.pedidoDoEndereco(location.search);
+  var RESTAURAR = DO_LINK ? null : L.estadoParaRestaurar(lerSalvo(), voltando(), Date.now());
 
   function open(x) {
-    guardar(true);
+    guardar(true, x.id); // foco: ao voltar, o controle remoto já está no título que foi aberto
     location.href = 'detalhe.html?t=' + KIND + '&id=' + encodeURIComponent(x.id);
   }
 
@@ -51,8 +58,8 @@
     var s = React.useState({
       items: null, cats: [],
       // K.idDoMenu converte a categoria guardada pela versão antiga do menu (Favoritos → Minha lista etc.)
-      cat: K.idDoMenu(RESTAURAR ? RESTAURAR.cat : (CL.q('c') || CL.get('cat.' + KIND, 'all'))),
-      filtros: (RESTAURAR && RESTAURAR.filtros) || {},
+      cat: K.idDoMenu(DO_LINK ? DO_LINK.cat : RESTAURAR ? RESTAURAR.cat : (CL.q('c') || CL.get('cat.' + KIND, 'all'))),
+      filtros: DO_LINK ? DO_LINK.filtros : (RESTAURAR && RESTAURAR.filtros) || {},
       q: RESTAURAR ? RESTAURAR.q : '', ordem: RESTAURAR ? RESTAURAR.ordem : '',
       limit: RESTAURAR ? Math.max(PAGE, RESTAURAR.limit) : PAGE
     });
@@ -67,7 +74,8 @@
     React.useEffect(function () {
       Promise.all([CL.loadKind(KIND), CL.loadCats()]).then(function (r) {
         // categorias limpas e conteúdo adulto separado (issue #116); a lista guardada continua como veio
-        var o = CL.organizarCategorias(r[1][KIND] || [], r[0], window.CLCategorias && CLCategorias.ROTULO_ADULTO);
+        // Filmes/Séries: a subcategoria adulta fica com o nome do provedor ("Club Do Desejo - Adultos"), issue #118
+        var o = CL.organizarCategorias(r[1][KIND] || [], r[0], window.CLCategorias && CLCategorias.ROTULO_ADULTO, true);
         set({ items: o.itens, cats: o.categorias });
       });
     }, []);
@@ -75,27 +83,58 @@
     /* menu e contagens (Todos, Minha lista, Últimos Incluídos, Top, Prêmios, gêneros).
        "Minha lista" usa o mesmo armazenamento dos favoritos do perfil (chave "movie:ID" / "series:ID"):
        assim quem já tinha favoritado um filme encontra ele na Minha lista. Na TV ao Vivo continua "Favoritos". */
+    var fv = React.useState(0), versaoLista = fv[0], setVersaoLista = fv[1]; // muda quando a Minha lista muda (segurar a capa)
+    var lb = React.useState(CL.bloqueio.liberado(KIND)), liberado = lb[0], setLiberado = lb[1];
+    var pe = React.useState({ erro: '', n: 0 }), pinErro = pe[0], setPinErro = pe[1];
     var ctx = React.useMemo(function () {
       if (!st.items) return null;
+      var vistos = {};
       return {
         tipo: KIND, itens: st.items, categorias: st.cats,
-        minhaLista: CL.favs().filter(function (k) { return k.indexOf(KIND + ':') === 0; }).map(function (k) { return k.slice(KIND.length + 1); })
+        minhaLista: CL.favs().filter(function (k) { return k.indexOf(KIND + ':') === 0; }).map(function (k) { return k.slice(KIND.length + 1); }),
+        // Continuar assistindo: títulos do histórico do perfil, o mais recente primeiro, sem repetir (série = vários episódios)
+        historico: CL.history().filter(function (e) { return e.t === KIND && !vistos[e.id] && (vistos[e.id] = true); }).map(function (e) { return String(e.id); })
       };
-    }, [st.items, st.cats]);
-    var menu = React.useMemo(function () { return ctx ? K.montarMenu(ctx) : []; }, [ctx]);
+    }, [st.items, st.cats, versaoLista]);
+    var menuTodo = React.useMemo(function () { return ctx ? K.montarMenu(ctx) : []; }, [ctx]);
+    // Senha de Bloqueio (#118): categorias bloqueadas e, enquanto não digitar a senha, os títulos delas ficam
+    // fora também da Minha lista e do Continuar assistindo.
+    var estadoBloq = CL.bloqueio.estado();
+    var bloqueados = React.useMemo(function () { return B.idsBloqueados(estadoBloq, KIND, menuTodo); }, [menuTodo, JSON.stringify(estadoBloq)]);
+    var menu = menuTodo.map(function (m) { return bloqueados.indexOf(m.id) >= 0 && !liberado ? Object.assign({}, m, { bloqueada: true }) : m; });
 
+    // barrinha de quanto já foi assistido embaixo de cada capa (issue #119): um mapa só para a tela toda
+    var progresso = React.useMemo(function () { return CL.mapaDeProgresso(KIND); }, [st.items]);
     var catEf = menu.some(function (m) { return m.id === st.cat; }) ? st.cat : 'all';
-    // a busca não traz conteúdo adulto, a não ser dentro da própria categoria Adulto (issue #116)
-    var busca = ctx ? L.filtrarPorBusca(catEf === 'g:adulto' ? st.items : L.semAdulto(st.items), st.q) : { ativo: false, itens: [] };
+    var pedeSenha = bloqueados.indexOf(catEf) >= 0 && !liberado;
+    var emAdulto = catEf === 'adulto' || catEf.indexOf('a:') === 0;
+    // a busca não traz conteúdo adulto, a não ser dentro da própria categoria Adultos (issue #116)
+    var busca = ctx && !pedeSenha ? L.filtrarPorBusca(emAdulto ? st.items.filter(function (x) { return x.adulto; }) : L.semAdulto(st.items), st.q) : { ativo: false, itens: [] };
     var comFiltros = catEf === 'all' && !busca.ativo; // os combos só aparecem em "Todos"
     var ordemEf = st.ordem || K.ordemPadrao(catEf);
     var list = React.useMemo(function () {
       if (!ctx) return [];
       if (busca.ativo) return L.ordenar(busca.itens, ordemEf);
+      if (pedeSenha) return [];
       var itens = K.itensDoMenu(catEf, ctx);
+      if (!liberado && bloqueados.length) itens = semBloqueados(itens);
       if (catEf === 'all') itens = K.aplicarFiltros(itens, st.filtros, st.cats); // cada filtro restringe mais
       return L.ordenar(itens, ordemEf);
-    }, [ctx, catEf, st.q, ordemEf, st.filtros]);
+    }, [ctx, catEf, st.q, ordemEf, st.filtros, pedeSenha, liberado]);
+
+    /** Tira os títulos que estão em categoria bloqueada (ex.: filme adulto posto na Minha lista). */
+    function semBloqueados(itens) {
+      if (bloqueados.indexOf(catEf) >= 0) return itens; // já está dentro da categoria liberada
+      var fora = {};
+      bloqueados.forEach(function (id) { K.itensDoMenu(id, ctx).forEach(function (x) { fora[x.id] = true; }); });
+      return itens.filter(function (x) { return !fora[x.id]; });
+    }
+    function conferirSenha(pin) {
+      var erro = CL.bloqueio.tentar(pin);
+      if (erro) return setPinErro({ erro: erro, n: pinErro.n + 1 });
+      CL.bloqueio.liberar(KIND); setLiberado(true); setPinErro({ erro: '', n: 0 });
+      setTimeout(function () { var p = document.querySelector('.grid5 .cl-poster'); if (p) p.focus(); }, 0);
+    }
     var opcoes = React.useMemo(function () { return ctx && comFiltros ? K.opcoesDosFiltros(st.items, st.filtros, st.cats) : null; }, [ctx, comFiltros, st.filtros]); // ctx nulo = lista ainda carregando
     var algumFiltro = Object.keys(st.filtros).some(function (k) { return st.filtros[k]; });
 
@@ -127,7 +166,12 @@
       if (!ctx || !RESTAURAR || rolou.current) return;
       rolou.current = true;
       var y = RESTAURAR.scroll, t = 0;
-      (function tentar() { window.scrollTo(0, y); if (Math.abs(window.scrollY - y) > 2 && t++ < 120) setTimeout(tentar, 50); /* até ~6 s: aparelho lento ainda está montando a lista */ })();
+      (function tentar() {
+        window.scrollTo(0, y);
+        if (Math.abs(window.scrollY - y) > 2 && t++ < 120) return setTimeout(tentar, 50); /* até ~6 s: aparelho lento ainda está montando a lista */
+        var el = RESTAURAR.foco && document.querySelector('.grid5 .cl-poster[data-id="' + CSS.escape(String(RESTAURAR.foco)) + '"]');
+        if (el) el.focus({ preventScroll: true }); // volta com o foco no título que estava aberto (issue #119)
+      })();
       guardar(false); // já voltou: não restaurar de novo sem um novo clique
     }, [ctx]);
 
@@ -138,18 +182,16 @@
     var rotuloAtivo = busca.ativo ? 'Busca: "' + st.q.trim() + '"' : (ativo ? ativo.rotulo : 'Todos');
     var curto = busca.ativo ? 'Busca' : rotuloAtivo;
     var tocouPouco = st.q.trim().length > 0 && !busca.ativo;
+    var visiveis = L.visiveisNoMenu(menu, catEf); // menu em árvore (#118): filhas só com a mãe aberta
 
     return h('div', null,
       h('div', { className: 'topbar' },
         h('h1', { className: 'h-title' }, TITLE),
         h('div', { className: 'topbar__tools' },
-          h(C.Select, { label: 'Ordenar', value: ordemEf === 'historico' ? '' : ordemEf, options: ORDENS, onChange: function (v) { set({ ordem: v, limit: PAGE }); } }),
-          h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início'))),
-      h('div', { className: 'list' },
-        h('div', { className: 'list__side' },
-          // Busca. Na TV, o foco no campo abre o teclado na tela (issue #64); celular/tablet usam o teclado do aparelho.
+          // Busca no topo, junto do Ordenar (issue #119). Na TV o foco no campo abre o teclado na tela (#64),
+          // FLUTUANTE: aparece por cima da página e não empurra nada. Celular, tablet e computador usam o teclado do aparelho.
           h('div', {
-            ref: buscaRef,
+            ref: buscaRef, className: 'topbar__busca',
             // ↓ no campo com o teclado aberto vai para a 1ª tecla ("a"), não para a tecla que estiver mais perto do meio
             onKeyDown: function (ev) {
               if (!teclado || ev.key !== 'ArrowDown' || ev.target.tagName !== 'INPUT') return;
@@ -157,32 +199,48 @@
               if (k) { ev.preventDefault(); ev.stopPropagation(); k.focus(); }
             },
             onFocus: function (ev) {
-              if (ev.target.tagName !== 'INPUT' || !window.CLRules.usaTecladoNaTela(regime)) return;
+              if (ev.target.tagName !== 'INPUT' || !CL.aparelhoEhTv()) return;
               if (semReabrir.current) { semReabrir.current = false; return; } // acabou de fechar: não reabre
               setTeclado(true);
             }
           },
             h(C.Field, { label: 'Buscar', value: st.q, placeholder: 'Digite 3 letras ou mais…', onChange: function (v) { set({ q: v, limit: PAGE }); }, hint: tocouPouco ? 'Digite pelo menos 3 letras para filtrar.' : undefined }),
-            teclado && h(C.TextKeyboard, {
+            teclado && h('div', { className: 'teclado-flutuante' }, h(C.TextKeyboard, {
               value: st.q,
               onChange: function (v) { set({ q: v, limit: PAGE }); },
               onClose: function () { setTeclado(false); semReabrir.current = true; var i = buscaRef.current.querySelector('input'); if (i) i.focus(); },
               onDone: function () { setTeclado(false); setTimeout(function () { var p = document.querySelector('.grid5 .cl-poster'); if (p) p.focus(); else { semReabrir.current = true; buscaRef.current.querySelector('input').focus(); } }, 0); }
-            })),
+            }))),
+          h(C.Select, { label: 'Ordenar', value: ordemEf === 'historico' ? '' : ordemEf, options: ORDENS, onChange: function (v) { set({ ordem: v, limit: PAGE }); } }))),
+      h('div', { className: 'list' },
+        h('div', { className: 'list__side' },
           regime !== 'tv' && h(C.ActionButton, { icon: 'film', onClick: function () { setAberto(!aberto); } }, 'Categorias · ' + curto),
           regime === 'tv' || aberto
             ? h(C.CategoryMenu, {
-              items: menu.map(function (m) { return { id: m.id, label: m.rotulo, n: m.n }; }), active: busca.ativo ? '' : catEf,
+              // menu em árvore (#118): as filhas só aparecem com a mãe aberta
+              items: visiveis.map(function (m) {
+                return { id: m.id, label: m.rotulo, n: m.n, nivel: m.nivel, temFilhas: m.temFilhas, bloqueada: m.bloqueada, aberto: visiveis.some(function (f) { return f.pai === m.id; }) };
+              }), active: busca.ativo ? '' : catEf,
               onSelect: function (id) { CL.set('cat.' + KIND, id); set({ cat: id, q: '', ordem: '', filtros: {}, limit: PAGE }); setAberto(false); window.scrollTo(0, 0); }
             })
             : null),
         h('div', { className: 'list__conteudo' },
-          h('div', { className: 'sec-label', style: { marginTop: 0 } }, rotuloAtivo + ' · ' + CL.num(list.length) + ' ' + UNIT),
+          h('div', { className: 'sec-label', style: { marginTop: 0 } }, rotuloAtivo + (pedeSenha ? '' : ' · ' + CL.num(list.length) + ' ' + UNIT)),
           comFiltros && h(BarraDeFiltros),
-          list.length === 0
+          pedeSenha
+            ? h(C.PinPrompt, {
+              titulo: 'Categoria bloqueada', texto: 'Digite a senha de bloqueio para ver "' + rotuloAtivo + '".',
+              erro: pinErro.erro, tentativa: pinErro.n, bloqueadoAte: CL.bloqueio.esperaAte(), aoConfirmar: conferirSenha,
+              aoCancelar: function () { CL.set('cat.' + KIND, 'all'); set({ cat: 'all', q: '', limit: PAGE }); setPinErro({ erro: '', n: 0 }); }, rotuloCancelar: 'Voltar para Todos'
+            })
+            : list.length === 0
             ? h('div', { className: 'msg' }, busca.ativo ? 'Nada encontrado.' : K.mensagemVazia(catEf, ctx))
             : h('div', { className: 'grid5' }, shown.map(function (x) {
-              return h(C.PosterCard, { key: x.id, title: x.n, year: x.y || undefined, rating: x.r || undefined, src: x.p, onClick: function () { open(x); } });
+              // segurar a capa põe/tira da Minha lista (#118); o coração mostra quem já está nela; barrinha = quanto já assistiu (#119)
+              return h(C.PosterCard, {
+                key: x.id, dataId: x.id, title: x.n, year: x.y || undefined, rating: x.r || undefined, src: x.p, progress: progresso[x.id], fav: ctx.minhaLista.indexOf(String(x.id)) >= 0,
+                onClick: function () { open(x); }, onHold: function () { CL.toggleFav(KIND, x.id); setVersaoLista(function (v) { return v + 1; }); }
+              });
             })),
           h('div', { ref: sentinel, className: 'more muted' }, shown.length < list.length ? 'Carregando mais…' : ''))));
   }

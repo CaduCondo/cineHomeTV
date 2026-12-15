@@ -15,8 +15,9 @@ Cenário: Filmes lista os pôsteres e a categoria muda a lista
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Filmes"
     Então vejo o texto "Todos · 300 títulos"
-    Quando escolho a categoria "Drama"
-    Então vejo o texto "Drama ·"
+    Quando escolho a categoria "Gênero"
+    E escolho a categoria "Drama/Romance"
+    Então vejo o texto "Drama/Romance ·"
     E a página não tem erros de script
 
 Cenário: A busca encontra o título pelo nome
@@ -25,29 +26,29 @@ Cenário: A busca encontra o título pelo nome
     E busco por "Título Único"
     Então vejo 1 pôsteres
 
-Cenário: Add lista vira Tirar lista e o filme aparece na Minha lista de Filmes
+Cenário: Add Lista vira Remover da Lista e o filme aparece na Minha lista de Filmes
     [Tags]    sanity
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Filmes"
     E busco por "Título Único"
     E abro o primeiro título
-    E toco em "Add lista"
-    Então vejo o texto "Tirar lista"
+    E toco em "Add Lista"
+    Então vejo o texto "Remover da Lista"
     Quando abro a página "/filmes.html"
-    E escolho a categoria "Minha lista"
+    E escolho a categoria "Minha Lista de Filmes"
     Então vejo o texto "Título Único"
-    E vejo o texto "Minha lista (1)"
+    E vejo o texto "Minha Lista de Filmes (1)"
 
-Cenário: Tirar lista tira o filme da Minha lista
+Cenário: Remover da Lista tira o filme da Minha lista
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Filmes"
     E busco por "Título Único"
     E abro o primeiro título
-    E toco em "Add lista"
-    E toco em "Tirar lista"
-    Então vejo o texto "Add lista"
+    E toco em "Add Lista"
+    E toco em "Remover da Lista"
+    Então vejo o texto "Add Lista"
     Quando abro a página "/filmes.html"
-    E escolho a categoria "Minha lista"
+    E escolho a categoria "Minha Lista de Filmes"
     Então vejo o texto "Sua lista está vazia"
 
 Cenário: O filme da Minha lista não aparece na Minha lista de Séries
@@ -55,21 +56,21 @@ Cenário: O filme da Minha lista não aparece na Minha lista de Séries
     Quando abro a seção "Filmes"
     E busco por "Título Único"
     E abro o primeiro título
-    E toco em "Add lista"
+    E toco em "Add Lista"
     Quando abro a página "/series.html"
-    Então vejo o texto "Minha lista (0)"
+    Então vejo o texto "Minha Lista de Séries (0)"
 
 Cenário: A série mostra temporadas e episódios
     [Tags]    smoke
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Séries"
     E abro o primeiro título
-    Então vejo o texto "Temporada 01"
+    Então vejo o texto "Temporada 1"
     E vejo 6 episódios
-    Quando escolho a temporada "Temporada 02"
+    Quando escolho a temporada "Temporada 2"
     Então vejo 3 episódios
 
 Cenário: TV ao Vivo lista os canais
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "TV ao Vivo"
-    Então vejo o texto "Todos · 23 canais"
+    Então vejo o texto "Todos · 27 canais"

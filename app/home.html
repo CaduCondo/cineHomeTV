@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/rules.js"></script><script src="js/tvaovivo.js"></script><script src="js/listagem.js"></script><script src="js/categorias.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><title>Início · CineHomeTV</title></head>
+<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/rules.js"></script><script src="js/tvaovivo.js"></script><script src="js/regras-assistir.js"></script><script src="js/listagem.js"></script><script src="js/categorias.js"></script><script src="js/bloqueio.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><title>Início · CineHomeTV</title></head>
 <body>
 <div class="page"><div id="root"></div></div>
 <script>
@@ -29,7 +29,7 @@ function Wide(props) {
     x.p ? h('img', { src: x.p, alt: '', loading: 'lazy', onError: function (e) { e.target.style.display = 'none'; } }) : null,
     h('span', { className: 'kind' }, props.kind),
     h('span', { className: 'cap' }, props.title || x.n),
-    props.progress ? h('span', { className: 'bar', style: { width: props.progress + '%' } }) : null);
+    props.progress ? h(C.ProgressBar, { value: props.progress }) : null); // mesma barrinha colorida das capas (issue #119)
 }
 
 function App() {
@@ -38,6 +38,7 @@ function App() {
   React.useEffect(function () { var i = setInterval(function () { set({ now: new Date() }); }, 30000); return function () { clearInterval(i); }; }, []);
 
   var hist = CL.history().slice(0, 12);
+  var progFilmes = CL.mapaDeProgresso('movie'), progSeries = CL.mapaDeProgresso('series'); // barrinha nas capas (issue #119)
   var rec = meta.recent || {};
   var filmes = (rec.movie || []).slice(0, 20), series = (rec.series || []).slice(0, 20);
   var jogos = DEMO ? jogosDeExemplo() : [];
@@ -67,12 +68,12 @@ function App() {
 
     filmes.length > 0 && h('div', { className: 'bloco' },
       h(C.Carousel, { titulo: 'Últimos filmes adicionados', tituloHref: 'filmes.html?c=new', perPage: 6 }, filmes.map(function (x) {
-        return h(C.PosterCard, { key: x.id, title: x.n, year: x.y || undefined, rating: x.r || undefined, src: x.p, kind: 'Filme', onClick: function () { location.href = 'detalhe.html?t=movie&id=' + encodeURIComponent(x.id); } });
+        return h(C.PosterCard, { key: x.id, title: x.n, year: x.y || undefined, rating: x.r || undefined, src: x.p, kind: 'Filme', progress: progFilmes[x.id], onClick: function () { location.href = 'detalhe.html?t=movie&id=' + encodeURIComponent(x.id); } });
       }))),
 
     series.length > 0 && h('div', { className: 'bloco' },
       h(C.Carousel, { titulo: 'Últimas séries adicionadas', tituloHref: 'series.html?c=new', perPage: 6 }, series.map(function (x) {
-        return h(C.PosterCard, { key: x.id, title: x.n, year: x.y || undefined, rating: x.r || undefined, src: x.p, kind: 'Série', onClick: function () { location.href = 'detalhe.html?t=series&id=' + encodeURIComponent(x.id); } });
+        return h(C.PosterCard, { key: x.id, title: x.n, year: x.y || undefined, rating: x.r || undefined, src: x.p, kind: 'Série', progress: progSeries[x.id], onClick: function () { location.href = 'detalhe.html?t=series&id=' + encodeURIComponent(x.id); } });
       }))),
 
     hist.length > 0 && h('div', { className: 'bloco' },

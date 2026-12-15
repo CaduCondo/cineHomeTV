@@ -29,7 +29,7 @@ Administrador `010101` / `123456` · Cliente `111111` / `222222`. Servem só par
 
 ## Telas
 
-Entrar · Criar usuário · Importar lista · Perfis · Home · Filmes · Séries · TV ao Vivo · Detalhe (elenco, temporadas, episódios) · Player · Favoritos/Histórico · Contas. A tela de ator ainda é só um modelo (`app/modelo-ator.html`).
+Entrar · Criar usuário · Importar lista · Perfis · Home · Filmes · Séries · TV ao Vivo · Detalhe (elenco, temporadas, episódios) · Player · Favoritos/Histórico · Contas. · Página do ator (foto e "Filmes que … participou").
 
 ## Testes
 

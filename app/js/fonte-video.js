@@ -86,23 +86,39 @@
     faixasDeAudio() {
       if (this.hls) {
         var atual = this.hls.audioTrack;
-        return (this.hls.audioTracks || []).map(function (t, i) { return { i: i, nome: t.name || t.lang || 'Áudio ' + (i + 1), ativa: i === atual }; });
+        return (this.hls.audioTracks || []).map(function (t, i) { return { i: i, nome: t.name || t.lang || 'Áudio ' + (i + 1), idioma: t.lang || '', ativa: i === atual }; });
       }
       var a = this.v.audioTracks || [];
-      return Array.prototype.map.call(a, function (t, i) { return { i: i, nome: t.label || t.language || 'Áudio ' + (i + 1), ativa: !!t.enabled }; });
+      return Array.prototype.map.call(a, function (t, i) { return { i: i, nome: t.label || t.language || 'Áudio ' + (i + 1), idioma: t.language || '', ativa: !!t.enabled }; });
     }
     escolherAudio(i) {
       if (this.hls) { this.hls.audioTrack = i; return; }
       Array.prototype.forEach.call(this.v.audioTracks || [], function (t, k) { t.enabled = k === i; });
     }
+    /**
+     * Faixas de vídeo (#104, painel Configurações): as qualidades do HLS, ou a única do arquivo direto.
+     * [{ i, altura, kbps, ativa }]; nenhuma ativa = qualidade automática.
+     */
+    faixasDeVideo() {
+      var h = this.hls;
+      if (h && h.levels && h.levels.length) {
+        return h.levels.map(function (l, i) { return { i: i, altura: l.height || 0, kbps: Math.round((l.bitrate || 0) / 1000), ativa: !h.autoLevelEnabled && h.currentLevel === i }; });
+      }
+      return this.v.videoHeight ? [{ i: 0, altura: this.v.videoHeight, kbps: 0, ativa: true }] : [];
+    }
+    /** HLS com mais de uma qualidade: a automática (pela internet) está ligada? */
+    qualidadeAutomatica() { return !!this.hls && this.hls.autoLevelEnabled; }
+    /** i = -1 volta para a automática. Arquivo direto só tem uma qualidade: nada a fazer. */
+    escolherVideo(i) { if (this.hls) this.hls.currentLevel = i; }
+
     /** Legendas; i = -1 desliga. */
     faixasDeLegenda() {
       if (this.hls) {
         var atual = this.hls.subtitleTrack;
-        return (this.hls.subtitleTracks || []).map(function (t, i) { return { i: i, nome: t.name || t.lang || 'Legenda ' + (i + 1), ativa: i === atual }; });
+        return (this.hls.subtitleTracks || []).map(function (t, i) { return { i: i, nome: t.name || t.lang || 'Legenda ' + (i + 1), idioma: t.lang || '', ativa: i === atual }; });
       }
       return Array.prototype.filter.call(this.v.textTracks || [], function (t) { return t.kind === 'subtitles' || t.kind === 'captions'; })
-        .map(function (t, i) { return { i: i, nome: t.label || t.language || 'Legenda ' + (i + 1), ativa: t.mode === 'showing' }; });
+        .map(function (t, i) { return { i: i, nome: t.label || t.language || 'Legenda ' + (i + 1), idioma: t.language || '', ativa: t.mode === 'showing' }; });
     }
     escolherLegenda(i) {
       if (this.hls) { this.hls.subtitleTrack = i; this.hls.subtitleDisplay = i >= 0; return; }

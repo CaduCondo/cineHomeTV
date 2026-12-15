@@ -225,6 +225,8 @@
     var title = tipo === 'movie' ? item.n : item.n + ' · T' + temporada + ' E' + ep.num;
     var q = { u: url, title: title, p: ep && ep.img ? ep.img : item.p || '', t: tipo, id: item.id, key: key };
     if (tipo === 'series') { q.s = temporada; q.n = ep.num; q.eid = ep.id; q.pp = item.p || ''; }
+    // filme com outras versões na lista (4K, HD...): o player escolhe pela Qualidade da imagem e desce se travar (#119)
+    if (tipo === 'movie' && item.versoes && item.versoes.length > 1) q.vs = JSON.stringify(item.versoes);
     var pct = CL.progressOf(key);
     return 'player.html?' + new URLSearchParams(q) + (pct > 0 && pct < 95 ? '&resume=1' : '');
   };
@@ -234,11 +236,14 @@
     var m = CL.meta();
     if (!m || m.kind !== 'xtream') return Promise.resolve(null);
     var cache = CL.get('detail', {}), key = type + ':' + item.id;
-    if (cache[key]) return Promise.resolve(cache[key]);
+    // v: versão do formato guardado. Subiu para 2 na issue #106 (nota do episódio): o que
+    // estava guardado antes não tem a nota e é buscado de novo no provedor.
+    if (cache[key] && cache[key].v === 2) return Promise.resolve(cache[key]);
     var base = m.server + '/player_api.php?username=' + enc(m.user) + '&password=' + enc(m.pass);
     var url = type === 'movie' ? base + '&action=get_vod_info&vod_id=' + item.id : base + '&action=get_series_info&series_id=' + item.id;
     return getJson(url).then(function (d) {
       var info = d.info || {}, out = {
+        v: 2,
         plot: info.plot || info.description || '', cast: info.cast || info.actors || '', genre: info.genre || '',
         director: info.director || '', date: info.releasedate || info.releaseDate || '', backdrop: (info.backdrop_path && info.backdrop_path[0]) || '',
         r: K.rate(info.rating, info.rating_5based), duration: info.duration || '',
@@ -249,7 +254,8 @@
         var eps = d.episodes || {};
         Object.keys(eps).forEach(function (s) {
           seasons[s] = (eps[s] || []).map(function (e) {
-            return { id: String(e.id), num: Number(e.episode_num) || 0, title: e.title || ('Episódio ' + e.episode_num), ext: K.extensao(e.container_extension), img: (e.info && e.info.movie_image) || '', plot: (e.info && e.info.plot) || '' };
+            return { id: String(e.id), num: Number(e.episode_num) || 0, title: e.title || ('Episódio ' + e.episode_num), ext: K.extensao(e.container_extension), img: (e.info && e.info.movie_image) || '', plot: (e.info && e.info.plot) || '',
+              rating: (e.info && e.info.rating) || '' }; // nota do episódio, tratada na tela por CLSerie.notaDoEpisodio (issue #106)
           });
         });
         out.eps = seasons;
@@ -357,6 +363,13 @@
     if (i >= 0) f.splice(i, 1); else f.push(k);
     CL.set(pk('fav'), f); return i < 0;
   };
+  /* Minha nota (botão "Dar nota" do detalhe, 1 a 10 estrelas): de cada perfil, chave "movie:ID" / "series:ID" */
+  CL.minhaNota = function (t, id) { return CL.get(pk('notas'), {})[t + ':' + id] || 0; };
+  CL.darNota = function (t, id, n) {
+    var m = CL.get(pk('notas'), {});
+    if (n) m[t + ':' + id] = n; else delete m[t + ':' + id];
+    CL.set(pk('notas'), m);
+  };
   CL.history = function () {
     var h = CL.get(pk('hist'), {});
     return Object.keys(h).map(function (k) { return h[k]; }).sort(function (a, b) { return b.at - a.at; });
@@ -376,6 +389,26 @@
     var e = CL.get(pk('hist'), {})[key];
     return e && e.dur ? Math.min(100, Math.round((e.pos / e.dur) * 100)) : 0;
   };
+
+  /* ---------- continuar assistindo, qualidade e teclado (issue #119; regras em js/regras-assistir.js) ---------- */
+  /** { id: % } dos filmes ou séries do perfil: a barrinha embaixo de cada capa. */
+  CL.mapaDeProgresso = function (tipo) { return window.CLAssistir.mapaDeProgresso(CL.history(), tipo); };
+  /** Progresso de um título ({ pct, pos, dur, key, ep } ou null). Série: o do último episódio assistido. */
+  CL.progressoDoTitulo = function (tipo, id) { return window.CLAssistir.progressoDoTitulo(CL.history(), tipo, id); };
+  /** Configurações › Qualidade da imagem (por usuário): 'auto' | '4K' | 'FHD' | 'HD' | 'SD'. */
+  CL.qualidadePreferida = function () { return CL.prefGet('qualidade', 'auto'); };
+  /**
+   * Este aparelho é TV? Decide se o teclado na tela aparece na busca.
+   * Configurações › Teclado na tela (guardado no aparelho) vence a detecção automática.
+   */
+  CL.aparelhoEhTv = function () {
+    var semPonteiro = false;
+    try { semPonteiro = window.matchMedia('(any-pointer: none)').matches; } catch (e) { /* navegador antigo: decide pelo nome */ }
+    return window.CLAssistir.ehTv({ ua: navigator.userAgent, semPonteiro: semPonteiro, preferencia: CL.get('aparelho.teclado', 'auto') });
+  };
+  /** De qual categoria o canal foi assistido (para a lista de canais voltar no mesmo grupo). */
+  CL.lembrarOrigemDoCanal = function (idCanal, cat) { CL.set('tv.origem', { canal: idCanal, cat: cat }); };
+  CL.origemDoCanal = function () { return CL.get('tv.origem', null); };
 
   /* ---------- páginas ---------- */
   CL.q = function (k) { return new URLSearchParams(location.search).get(k); };
@@ -425,6 +458,69 @@
     return ts ? new Date(ts * 1000).toLocaleDateString('pt-BR') : '';
   };
   CL.num = function (n) { return Number(n || 0).toLocaleString('pt-BR'); };
+
+  /* ---------- seta Voltar no topo esquerdo + tecla Voltar do controle ----------
+   * Pedido do Cadu (12/dez/2026): em todas as telas, uma seta no topo esquerdo volta para a tela anterior.
+   * Um lugar só decide o destino (CLRules.destinoDoVoltar): a seta e a tecla Voltar/Esc fazem a MESMA coisa.
+   * A seta é colocada aqui pelo app (não em cada tela), então toda tela nova já nasce com ela.
+   * Player e trailer têm o próprio "‹ Voltar" no topo esquerdo (body.player) e cuidam da própria tecla.
+   */
+  CL.paginaAtual = function () { return location.pathname.split('/').pop() || 'index.html'; };
+  CL.destinoDoVoltar = function (semAnterior) {
+    var R = window.CLRules, q = new URLSearchParams(location.search);
+    return R.destinoDoVoltar(CL.paginaAtual(), {
+      anterior: semAnterior ? '' : R.paginaDoEndereco(document.referrer, location.origin),
+      temPerfil: !!CL.profile(), temLista: CL.hasList(), tipo: q.get('t')
+    });
+  };
+  /** Volta para a tela anterior. Devolve false quando não há para onde voltar (Home, Entrar). */
+  CL.voltar = function () {
+    var d = CL.destinoDoVoltar();
+    // veio de outra tela mas o histórico desta aba está vazio (aberta em aba nova): usa a tela mãe
+    if (d && d.acao === 'historico' && history.length < 2) d = CL.destinoDoVoltar(true);
+    if (!d) return false;
+    if (d.acao === 'historico') history.back(); else location.href = d.url;
+    return true;
+  };
+  function ehTelaDePlayer() { return document.body && document.body.classList.contains('player'); }
+  function colocarSetaVoltar() {
+    if (ehTelaDePlayer() || document.querySelector('.cl-voltar') || !CL.destinoDoVoltar()) return;
+    var caixa = document.createElement('div');
+    caixa.className = 'cl-voltar';
+    document.body.insertBefore(caixa, document.body.firstChild);
+    document.body.classList.add('cl-com-voltar');
+    ReactDOM.createRoot(caixa).render(React.createElement(window.CinemaLivre.BackButton, { onClick: CL.voltar }));
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', colocarSetaVoltar); else colocarSetaVoltar();
+
+  /* ---------- botão Início no topo direito ----------
+   * Pedido do Cadu (14/dez/2026): o Início fica SEMPRE no topo à direita, em todas as telas (par da seta Voltar).
+   * Colocado aqui pelo app, como a seta: tela nova já nasce com ele. Quem decide se aparece é CLRules.mostraInicio.
+   */
+  function colocarInicio() {
+    if (ehTelaDePlayer() || document.querySelector('.cl-inicio')) return;
+    if (!window.CLRules.mostraInicio(CL.paginaAtual(), { temPerfil: !!CL.profile() })) return;
+    var caixa = document.createElement('div');
+    caixa.className = 'cl-inicio';
+    // depois da seta Voltar: no controle remoto o primeiro ↓ da tela continua indo para a seta (ordem de leitura)
+    var seta = document.querySelector('.cl-voltar');
+    document.body.insertBefore(caixa, seta ? seta.nextSibling : document.body.firstChild);
+    document.body.classList.add('cl-com-inicio');
+    ReactDOM.createRoot(caixa).render(React.createElement(window.CinemaLivre.HomeButton, { onClick: function () { location.href = 'home.html'; } }));
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', colocarInicio); else colocarInicio();
+  // Tecla Voltar do controle (Esc no teclado; BrowserBack/GoBack/Backspace; 10009 Samsung, 461 LG).
+  // Registrada aqui, antes do CL.initNav das telas, e para o evento: assim o initNav não faz um segundo "voltar".
+  // Teclado na tela e menus que tratam o Esc param o evento antes (stopPropagation) e não chegam aqui.
+  document.addEventListener('keydown', function (e) {
+    if (e.defaultPrevented || ehTelaDePlayer()) return;
+    var a = document.activeElement, emCampo = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+    var k = e.key, voltar = k === 'Escape' || k === 'BrowserBack' || k === 'GoBack' || e.keyCode === 10009 || e.keyCode === 461 || (k === 'Backspace' && !emCampo);
+    if (!voltar) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    CL.voltar(); // na Home e no Entrar não faz nada (não há tela anterior dentro do app)
+  });
 
   /* ---------- navegação por setas (controle remoto) ---------- */
   function focusable() {
@@ -478,10 +574,35 @@
    * Categorias limpas para mostrar (js/categorias.js, issue #116), com o ajuste do administrador
    * guardado neste aparelho. Sem o módulo na página, devolve tudo como veio (nada quebra).
    */
-  CL.organizarCategorias = function (categorias, itens, rotuloAdulto) {
+  CL.organizarCategorias = function (categorias, itens, rotuloAdulto, nomeAdultoCompleto) {
     var G = window.CLCategorias;
     if (!G) return { categorias: categorias || [], itens: itens || [], escondidos: 0 };
-    return G.organizar(categorias, itens, { ajustes: CL.get(G.CHAVE_AJUSTES, {}), rotuloAdulto: rotuloAdulto });
+    return G.organizar(categorias, itens, { ajustes: CL.get(G.CHAVE_AJUSTES, {}), rotuloAdulto: rotuloAdulto, nomeAdultoCompleto: !!nomeAdultoCompleto });
+  };
+
+  /* ---------- Senha de Bloqueio (issue #118) ----------
+     Regras em js/bloqueio.js (CLBloqueio). Aqui só o armazenamento:
+     - a senha (só o hash) e as categorias bloqueadas ficam no APARELHO (localStorage "cl.bloqueio"):
+       é o controle dos pais da casa, vale para todos os perfis daquela TV/celular;
+     - a liberação depois da senha certa fica só nesta aba (sessionStorage), por 30 minutos;
+     - os erros seguidos ficam no aparelho, para a espera de 30 s não sumir recarregando a página. */
+  CL.bloqueio = {
+    estado: function () { return window.CLBloqueio.normalizar(CL.get('bloqueio', null)); },
+    salvar: function (e) { CL.set('bloqueio', window.CLBloqueio.normalizar(e)); },
+    liberado: function (tipo) {
+      try { return window.CLBloqueio.liberacaoValida(Number(sessionStorage.getItem('cl.bloqueio.lib.' + tipo) || 0), Date.now()); } catch (e) { return false; }
+    },
+    liberar: function (tipo) { try { sessionStorage.setItem('cl.bloqueio.lib.' + tipo, String(Date.now())); } catch (e) { /* sem armazenamento: pede de novo na próxima vez */ } },
+    /** Confere a senha. Devolve '' (certa) ou a mensagem de erro para a tela. Conta os erros seguidos. */
+    tentar: function (senha) {
+      var B = window.CLBloqueio, agora = Date.now(), t = CL.get('bloqueio.erros', null);
+      if (B.esperaRestante(t, agora) > 0) return 'Muitas tentativas. Espere um pouco.';
+      if (B.conferir(CL.bloqueio.estado(), senha)) { CL.del('bloqueio.erros'); return ''; }
+      t = B.registrarErro(t, agora); CL.set('bloqueio.erros', t);
+      return B.esperaRestante(t, agora) > 0 ? 'Senha incorreta. Muitas tentativas: espere 30 segundos.' : 'Senha incorreta. Tente de novo.';
+    },
+    /** Até quando a tela tem de esperar (ms do relógio), ou 0. */
+    esperaAte: function () { var t = CL.get('bloqueio.erros', null), r = window.CLBloqueio.esperaRestante(t, Date.now()); return r > 0 ? Date.now() + r : 0; }
   };
   var canaisAgrupados = null;
   CL.canaisAoVivo = function () {
