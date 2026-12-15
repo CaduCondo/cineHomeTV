@@ -33,9 +33,9 @@ Cenário: A série da demonstração tem temporadas e episódios
     E busco por "Terra da Máfia"
     E abro o primeiro título
     # a demonstração já vem com o T2 E8 assistido: a série abre na temporada do último episódio (issue #119)
-    Então vejo o texto "Temporada 02"
+    Então vejo o texto "Temporada 2"
     E vejo 9 episódios
-    Quando escolho a temporada "Temporada 01"
+    Quando escolho a temporada "Temporada 1"
     Então vejo 10 episódios
 
 Cenário: Título de exemplo sem vídeo avisa em vez de quebrar

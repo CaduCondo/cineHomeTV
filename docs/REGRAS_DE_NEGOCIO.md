@@ -142,6 +142,17 @@ Pedido do Cadu (14/dez/2026). Regras em `app/js/regras-catalogo.js` (Filmes/Sér
 - Só um código de YouTube válido é aceito (nada estranho entra no endereço); se vier inválido, aparece um aviso em vez de tela preta.
 
 ## 14. Player de filmes e séries — pronto (issue #104; pedido do Cadu em 12/dez/2026; a prévia da cena da #48 continua a fazer)
+### Tela da série: temporadas, episódios e elenco (issue #106) — pronto
+- **Elenco acima das temporadas**: foto do ator e, **abaixo da foto, o nome do personagem** (e o nome do ator embaixo). No máximo 16, sem repetidos. O provedor Xtream manda **só os nomes** (sem foto e sem personagem): aí aparece a inicial e o nome do ator. Foto e personagem dependem de um catálogo externo (TMDB), a fazer.
+- **Temporadas em abas** "Temporada 1", "Temporada 2"… em ordem numérica (2 antes de 10; "01" vira "1"). Se não couberem na largura, **quebram para a linha de baixo** (nunca barra lateral).
+- **Celular:** rótulo **"Temporadas:"** e abas só com o número: | 1 | 2 | 3 |.
+- **Episódio:** código **TXXEXX** (T01E01 = temporada 1, episódio 1; acima de 99 não corta: T01E105), nome, breve descrição e a **nota do episódio no canto superior direito da imagem** (X,XX). Sem nota no provedor (ou nota 0/fora de 0 a 10): sem selo.
+- Todos os episódios da temporada aparecem numa grade que desce a página: 4 por linha na TV, 2 no tablet, 1 no celular (imagem à esquerda, texto à direita).
+- **Filme:** a mesma tela, sem temporadas e episódios (elenco logo abaixo dos dados).
+- **Dicas no fim da tela:** carrossel "Dicas de séries" abaixo do último episódio (série) ou "Dicas de filmes" logo abaixo do elenco (filme), com títulos da **mesma categoria**, sem o próprio título, até 20 (os com pôster primeiro). O botão **Relacionadas** saiu (as dicas ficam sempre visíveis).
+- Regras em `app/js/regras-serie.js`; testes em `tests/unit/regras-serie.test.js` e `tests/robot/features/22_tela_da_serie.robot`.
+
+## 14. Player em tela cheia — a fazer (issue #48)
 
 Regras em `app/js/regras-player.js` (testadas em `tests/unit/regras-player.test.js`); tela em `app/js/controles-player.js`. TV ao Vivo não muda (seção 16).
 
@@ -260,3 +271,30 @@ Preço por plano e número de telas. Mensal e a 1 tela dos demais planos foram d
 
 - Desconto por telas no Mensal: R$ 0, 6, 10, 14 e 18. O plano de 3 anos foi retirado (decisão do Cadu, 29/nov).
 - Pix: o nome no Pix vem do cadastro (campo opcional do usuário; se vazio, usa o nome do administrador). A chave Pix e a cidade ficam na configuração do sistema (banco), não no código.
+
+## 21. Botão Voltar (seta no topo esquerdo) — pronto (issue #108)
+
+Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no topo esquerdo volta para a tela anterior.
+- **A seta e a tecla Voltar do controle (Esc) fazem a mesma coisa.** Regra num lugar só: `CLRules.destinoDoVoltar` (`app/js/rules.js`); o app coloca a seta sozinho em toda tela (`CL.voltar`, `app/js/app.js`).
+- **Veio de outra tela do app:** volta para ela (pelo histórico, então a lista volta com o mesmo filtro, busca e rolagem).
+- **Abriu a tela direto** (link salvo, aba nova): vai para a "tela mãe" do desenho de fluxo — Filmes/Séries/TV/Favoritos/Perfil → Início; Configurações/Plano/Criar usuário → Perfil; Versão/Minhas informações/Conta e lista/Em breve → Configurações; Detalhe → Filmes ou Séries; Esqueci minha senha → Entrar; Importar lista → Conta e lista.
+- **Nunca volta para Entrar** (nem para a abertura do app): voltar dos Perfis não reabre o login.
+- **Sem seta:** Início (Home) e Entrar, que são as telas de partida; Perfis logo depois de entrar (ainda sem perfil escolhido); Importar lista quando ainda não existe lista. Na Home a tecla Voltar não faz nada.
+- **Player e trailer** mantêm o próprio "‹ Voltar" no topo esquerdo, por cima do vídeo.
+- Os botões "‹ Perfil" e "‹ Configurações" do topo de Configurações, Plano, Versão e Minhas informações saíram (a seta faz o mesmo). O "Início" continua.
+
+## 22. Tela do filme e da série (refeita) e página do ator — pronto (issue #122; pedido do Cadu em 14/dez/2026)
+- **Topo de todas as telas:** seta **Voltar** no canto esquerdo (volta para a tela anterior, seção 21) e botão **Início** no canto direito. O Início não aparece na própria Home, nas telas de antes de entrar (Entrar, abertura, Esqueci minha senha) nem sem perfil escolhido. Os botões "Início" que ficavam no meio das telas saíram (um só, sempre no mesmo lugar). Na TV ao Vivo, Voltar e Início saíram da barra de ícones (ficam os do topo). Regra: `CLRules.mostraInicio`.
+- **Prévia à direita** (igual à "telinha" da TV ao Vivo): fica parada, com a capa e o ▶, **sem baixar nada** antes do toque (a lista tem 1 conexão; baixar antes ocuparia essa conexão). Um toque no quadrado toca ali mesmo, com som; outro toque pausa. Série: toca o episódio que o "Assistir" tocaria. O ponto onde parou fica guardado e o "Assistir" (tela cheia) continua dali. No tablet e no celular a prévia desce para baixo das informações.
+- **Botões:** Assistir (ou "Continuar de 12:34"), Assistir trailer, **Add Lista / Remover da Lista** (Minha Lista; mesmo armazenamento dos favoritos) e **Dar nota**. Saíram: Favorito, Relacionadas, Ouvir, "Filmes/Séries" e Início do meio da tela.
+- **Dar nota:** janelinha com **10 estrelas apagadas**; tocar na 5ª acende da 1ª à 5ª; "Salvar nota". Depois o botão vira **"Minha nota: 5,00"** (nota com duas casas e vírgula). Dá para trocar ou tirar a nota. É de cada perfil, guardada no aparelho.
+- **Data, nota e gêneros são botões** que abrem a listagem já filtrada:
+  - **Data** no formato **DD/MM/AAAA** (sem data completa do provedor, mostra o ano) → Todos com o filtro **Ano de lançamento** daquele ano.
+  - **Nota** → Todos com o filtro **Nota** "a partir de" a parte inteira (6,50 → "6,00 ou mais", que inclui o próprio título).
+  - **Gênero** → a listagem com a **categoria do gênero escolhida no menu** (ex.: Drama → Drama/Romance). Mistério, suspense, thriller, crime e policial caem em Terror/Suspense. Gênero que não existe no menu do Cadu aparece sem link.
+  - Voltando da listagem para o filme e de novo para a listagem pelo Voltar, a lista volta como estava; o endereço só manda quando se chega por um desses botões.
+- **Elenco:** **nome do ator acima da foto** e **papel (personagem) abaixo**. O provedor manda só os nomes: a **foto vem do Wikidata/Wikimedia** (aberto, sem chave). Só vai para lá o nome do ator. Se o Wikidata não tiver uma pessoa do cinema/TV com esse nome exato, fica a inicial (melhor sem foto que foto de um homônimo). O papel só aparece quando a lista manda (o Xtream não manda).
+- **Página do ator** (`ator.html`): foto, quem é, nascimento (DD/MM/AAAA), resumo da Wikipédia e link "Ler mais". Bloco **"Filmes que <nome> participou:"** (e "Séries que <nome> participou:") com os títulos **desta lista**: pelo elenco que o provedor mandou (títulos já abertos ficam guardados) e pela filmografia do Wikidata, casando nome e ano. Sem internet para o Wikidata, avisa e mostra só o que achou pelo elenco. Conteúdo adulto não entra.
+- **"Você também pode gostar:"** sempre aberto no fim da tela: títulos do **mesmo tipo** (filme só com filme, série só com série) e **mesmo gênero**, os que dividem mais gêneros primeiro, depois os com capa e nota maior; sem o próprio título e sem adulto. Título sem gênero conhecido: os da mesma categoria. Até 20.
+- **Carrossel:** além das setas e do arrastar no toque, passa de página com **dois dedos para o lado no touchpad** (ou Shift + roda do mouse). Um gesto = uma página.
+- Regras em `app/js/regras-detalhe.js`, `app/js/regras-catalogo.js` (`vocePodeGostar`, `pedidoDoEndereco`) e `app/js/rules.js` (`mostraInicio`); busca do Wikidata em `app/js/ator.js`. Testes: `tests/unit/regras-detalhe.test.js`, `tests/unit/inicio.test.js`, `tests/robot/features/24_tela_do_filme.robot`.

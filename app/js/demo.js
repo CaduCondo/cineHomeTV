@@ -41,7 +41,7 @@ CL.demoCatalog = function () {
     var eps = {};
     seasons.forEach(function (count, si) {
       eps[String(si + 1)] = [];
-      for (var i = 1; i <= count; i++) eps[String(si + 1)].push({ id: base + 's' + (si + 1) + 'e' + i, num: i, title: 'Episódio ' + i, plot: 'Sinopse curta de exemplo do episódio ' + i + '.' });
+      for (var i = 1; i <= count; i++) eps[String(si + 1)].push({ id: base + 's' + (si + 1) + 'e' + i, num: i, title: 'Episódio ' + i, plot: 'Sinopse curta de exemplo do episódio ' + i + '.', rating: String(7 + (i % 10) / 5) }); // nota de exemplo (issue #106)
     });
     return eps;
   }

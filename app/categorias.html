@@ -49,7 +49,7 @@ function App() {
 
   return h('div', null,
     h('div', { className: 'topbar' }, h('h1', { className: 'h-title' }, 'Categorias da lista'),
-      h('div', { className: 'btns' }, h(C.ActionButton, { icon: 'back', onClick: function () { location.href = 'contas.html'; } }, 'Contas'), h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início'))),
+      h('div', { className: 'btns' }, h(C.ActionButton, { icon: 'back', onClick: function () { location.href = 'contas.html'; } }, 'Contas'))),
     h('p', { className: 'muted', style: { maxWidth: 760 } }, 'O app limpa as categorias sozinho: esconde as que não são conteúdo (Área do cliente, avisos, teste), junta as que começam igual e põe o conteúdo adulto em "' + G.ROTULO_ADULTO_TV + '". Aqui você troca a decisão de qualquer uma. A lista do provedor não muda.'),
     h('div', { className: 'tabs' }, TIPOS.map(function (p) { return h(C.ActionButton, { key: p[0], variant: st.tipo === p[0] ? 'primary' : 'secondary', onClick: function () { set({ tipo: p[0] }); } }, p[1]); })),
     h('div', { style: { maxWidth: 760 } }, h(C.Field, { label: 'Buscar categoria', value: st.busca, placeholder: 'Nome da categoria…', onChange: function (v) { set({ busca: v }); } })),
