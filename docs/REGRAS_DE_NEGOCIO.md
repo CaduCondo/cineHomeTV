@@ -340,3 +340,9 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - Erro de "formato": enquanto confere, mostra "Conferindo por que o vídeo não abriu…" em vez de dizer um motivo que pode estar errado.
 - Vale também para o **ao vivo em colunas**: o canal só começa a tocar depois da conferência. Se o painel diz que a conta está em dia, a data velha guardada é ignorada (lista renovada) e o vencimento guardado é atualizado.
 - Se o painel **não responde** (sem internet, servidor fora do ar) e a data guardada já passou, o player mostra a faixa "A assinatura da sua lista venceu em…" (aviso pela data guardada) e deixa tentar tocar.
+
+## Dados do TMDB com cache em banco (issues #160 e #161)
+- Função de servidor `api/titulo.js` (login obrigatório) chama o TMDB com o token da variável **`TMDB_READ_TOKEN`** da Vercel (nunca no repositório; o teste `tests/unit/tmdb.test.js` varre os arquivos atrás de tokens).
+- Cache sob demanda na coleção `cache_titulos` do Firestore: só o título que alguém abriu é guardado; vale **30 dias**, depois renova na próxima abertura. Leitura: usuário logado; escrita: só o servidor (regra testada).
+- TMDB fora do ar ou sem token: devolve o cache velho ou `semDados`, e a tela segue com os dados do provedor.
+- Falta ligar as telas do filme/série a essa função e mostrar a atribuição do TMDB em Configurações › Sobre (depende do Cadu colocar o token na Vercel).
