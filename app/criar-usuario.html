@@ -59,7 +59,7 @@ function App() {
 
   var x = st, passo = x.resultado ? 4 : (x.plano && (x.plano === 'degustacao' || x.telas)) ? 3 : x.plano ? 3 : (x.modo === 'auto' || x.manualOk) ? 2 : 1;
   var cab = h('div', null,
-    h('div', { className: 'topbar' }, h('h1', { className: 'h-title' }, 'Criar usuário'), h('div', { className: 'btns' }, h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início'))),
+    h('div', { className: 'topbar' }, h('h1', { className: 'h-title' }, 'Criar usuário')),
     h('div', { className: 'stepper' }, ['1 Como criar', '2 Tempo de acesso', '3 Telas', '4 Pronto'].map(function (t, i) { return h('span', { key: i, className: i + 1 <= passo ? 'on' : '' }, t); })));
 
   if (x.resultado) {

@@ -526,8 +526,18 @@
     'perfil.html': 'home.html', 'perfis.html': 'home.html', 'player.html': 'home.html', 'trailer.html': 'home.html',
     'configuracoes.html': 'perfil.html', 'plano.html': 'perfil.html', 'criar-usuario.html': 'perfil.html',
     'versao.html': 'configuracoes.html', 'minhas-informacoes.html': 'configuracoes.html', 'contas.html': 'configuracoes.html',
-    'embreve.html': 'configuracoes.html', 'recuperar.html': 'entrar.html', 'lista.html': 'contas.html'
+    'embreve.html': 'configuracoes.html', 'recuperar.html': 'entrar.html', 'lista.html': 'contas.html',
+    'ator.html': 'home.html'
   };
+
+  /**
+   * O botão Início (topo direito) aparece nesta tela? Pedido do Cadu (14/dez/2026): em TODAS as telas.
+   * Exceções: a própria Home e as telas de antes de entrar (não há "Início" para onde ir), e sem perfil escolhido.
+   */
+  var SEM_INICIO = ['', 'home.html', 'entrar.html', 'index.html', 'recuperar.html'];
+  function mostraInicio(pagina, ctx) {
+    return SEM_INICIO.indexOf(pagina || '') < 0 && !!(ctx && ctx.temPerfil);
+  }
 
   /**
    * Para onde a seta Voltar (e a tecla Voltar do controle) leva.
@@ -563,6 +573,7 @@
     ordemDasTemporadas: ordemDasTemporadas, episodiosDaTemporada: episodiosDaTemporada, posicaoAoRecarregar: posicaoAoRecarregar, segundosDaContagem: segundosDaContagem,
     idDoTrailer: idDoTrailer, // trailer (issue #65)
     destinoDoVoltar: destinoDoVoltar, paginaDoEndereco: paginaDoEndereco, // seta Voltar no topo
+    mostraInicio: mostraInicio, // botão Início no topo direito
     TECLADO: TECLADO, aplicarTecla: aplicarTecla, // teclado na tela (issue #64)
     PLANOS: PLANOS, TELAS_MIN: TELAS_MIN, TELAS_MAX: TELAS_MAX, JANELA_ONLINE_MS: JANELA_ONLINE_MS, MENSAGENS: MENSAGENS,
     planosDisponiveis: planosDisponiveis, adicionarMeses: adicionarMeses, novoPeriodo: novoPeriodo, planoAtivo: planoAtivo,
