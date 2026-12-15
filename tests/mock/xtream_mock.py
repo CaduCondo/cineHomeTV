@@ -7,6 +7,7 @@ import http.server
 import json
 import os
 import random
+import re
 import socketserver
 import sys
 import time
@@ -22,6 +23,13 @@ random.seed(7)
 vcats = [{"category_id": str(i), "category_name": n} for i, n in enumerate(["Ação", "Comédia", "Drama", "Terror", "Ficção científica", "Lançamentos 2025", "Clássicos"], 1)]
 scats = [{"category_id": str(i), "category_name": n} for i, n in enumerate(["Drama", "Crime", "Comédia", "Documentário"], 20)]
 lcats = [{"category_id": str(i), "category_name": n} for i, n in enumerate(["Abertos", "Esportes", "Notícias"], 40)]
+
+
+def data_do_filme(vod_id):
+    """Data de lançamento (AAAA-MM-DD) com o ano que está no nome do filme: o detalhe mostra 05/10/AAAA."""
+    v = next((x for x in VOD if str(x["stream_id"]) == str(vod_id)), None)
+    m = re.search(r"\((\d{4})\)", v["name"]) if v else None
+    return f"{m.group(1)}-10-05" if m else ""
 
 
 def nome():
@@ -146,7 +154,7 @@ class H(http.server.BaseHTTPRequestHandler):
             if a == "":
                 out = {"user_info": {"auth": 1, "status": "Active", "exp_date": str(int(time.time()) + 86400 * 200)}, "server_info": {}}
             if a == "get_vod_info":
-                out = {"info": {"plot": "Sinopse do filme vinda do provedor.", "cast": "Ana Souza, Bruno Lima, Clara Reis", "genre": "Ação, Drama", "rating": "7.4"}}
+                out = {"info": {"plot": "Sinopse do filme vinda do provedor.", "cast": "Ana Souza, Bruno Lima, Clara Reis", "genre": "Ação, Drama", "rating": "7.4", "releasedate": data_do_filme(q.get("vod_id", [""])[0])}}
                 if q.get("vod_id", [""])[0] == "1000":  # só o "Título Único" tem trailer (cenários do botão Assistir trailer)
                     out["info"]["youtube_trailer"] = "aqz-KE-bpKQ"
             if a == "get_series_info":

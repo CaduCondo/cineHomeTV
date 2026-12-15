@@ -26,27 +26,27 @@ Cenário: A busca encontra o título pelo nome
     E busco por "Título Único"
     Então vejo 1 pôsteres
 
-Cenário: Add lista vira Tirar lista e o filme aparece na Minha lista de Filmes
+Cenário: Add Lista vira Remover da Lista e o filme aparece na Minha lista de Filmes
     [Tags]    sanity
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Filmes"
     E busco por "Título Único"
     E abro o primeiro título
-    E toco em "Add lista"
-    Então vejo o texto "Tirar lista"
+    E toco em "Add Lista"
+    Então vejo o texto "Remover da Lista"
     Quando abro a página "/filmes.html"
     E escolho a categoria "Minha Lista de Filmes"
     Então vejo o texto "Título Único"
     E vejo o texto "Minha Lista de Filmes (1)"
 
-Cenário: Tirar lista tira o filme da Minha lista
+Cenário: Remover da Lista tira o filme da Minha lista
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Filmes"
     E busco por "Título Único"
     E abro o primeiro título
-    E toco em "Add lista"
-    E toco em "Tirar lista"
-    Então vejo o texto "Add lista"
+    E toco em "Add Lista"
+    E toco em "Remover da Lista"
+    Então vejo o texto "Add Lista"
     Quando abro a página "/filmes.html"
     E escolho a categoria "Minha Lista de Filmes"
     Então vejo o texto "Sua lista está vazia"
@@ -56,7 +56,7 @@ Cenário: O filme da Minha lista não aparece na Minha lista de Séries
     Quando abro a seção "Filmes"
     E busco por "Título Único"
     E abro o primeiro título
-    E toco em "Add lista"
+    E toco em "Add Lista"
     Quando abro a página "/series.html"
     Então vejo o texto "Minha Lista de Séries (0)"
 

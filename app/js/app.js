@@ -332,6 +332,13 @@
     if (i >= 0) f.splice(i, 1); else f.push(k);
     CL.set(pk('fav'), f); return i < 0;
   };
+  /* Minha nota (botão "Dar nota" do detalhe, 1 a 10 estrelas): de cada perfil, chave "movie:ID" / "series:ID" */
+  CL.minhaNota = function (t, id) { return CL.get(pk('notas'), {})[t + ':' + id] || 0; };
+  CL.darNota = function (t, id, n) {
+    var m = CL.get(pk('notas'), {});
+    if (n) m[t + ':' + id] = n; else delete m[t + ':' + id];
+    CL.set(pk('notas'), m);
+  };
   CL.history = function () {
     var h = CL.get(pk('hist'), {});
     return Object.keys(h).map(function (k) { return h[k]; }).sort(function (a, b) { return b.at - a.at; });
@@ -420,6 +427,69 @@
     return ts ? new Date(ts * 1000).toLocaleDateString('pt-BR') : '';
   };
   CL.num = function (n) { return Number(n || 0).toLocaleString('pt-BR'); };
+
+  /* ---------- seta Voltar no topo esquerdo + tecla Voltar do controle ----------
+   * Pedido do Cadu (12/dez/2026): em todas as telas, uma seta no topo esquerdo volta para a tela anterior.
+   * Um lugar só decide o destino (CLRules.destinoDoVoltar): a seta e a tecla Voltar/Esc fazem a MESMA coisa.
+   * A seta é colocada aqui pelo app (não em cada tela), então toda tela nova já nasce com ela.
+   * Player e trailer têm o próprio "‹ Voltar" no topo esquerdo (body.player) e cuidam da própria tecla.
+   */
+  CL.paginaAtual = function () { return location.pathname.split('/').pop() || 'index.html'; };
+  CL.destinoDoVoltar = function (semAnterior) {
+    var R = window.CLRules, q = new URLSearchParams(location.search);
+    return R.destinoDoVoltar(CL.paginaAtual(), {
+      anterior: semAnterior ? '' : R.paginaDoEndereco(document.referrer, location.origin),
+      temPerfil: !!CL.profile(), temLista: CL.hasList(), tipo: q.get('t')
+    });
+  };
+  /** Volta para a tela anterior. Devolve false quando não há para onde voltar (Home, Entrar). */
+  CL.voltar = function () {
+    var d = CL.destinoDoVoltar();
+    // veio de outra tela mas o histórico desta aba está vazio (aberta em aba nova): usa a tela mãe
+    if (d && d.acao === 'historico' && history.length < 2) d = CL.destinoDoVoltar(true);
+    if (!d) return false;
+    if (d.acao === 'historico') history.back(); else location.href = d.url;
+    return true;
+  };
+  function ehTelaDePlayer() { return document.body && document.body.classList.contains('player'); }
+  function colocarSetaVoltar() {
+    if (ehTelaDePlayer() || document.querySelector('.cl-voltar') || !CL.destinoDoVoltar()) return;
+    var caixa = document.createElement('div');
+    caixa.className = 'cl-voltar';
+    document.body.insertBefore(caixa, document.body.firstChild);
+    document.body.classList.add('cl-com-voltar');
+    ReactDOM.createRoot(caixa).render(React.createElement(window.CinemaLivre.BackButton, { onClick: CL.voltar }));
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', colocarSetaVoltar); else colocarSetaVoltar();
+
+  /* ---------- botão Início no topo direito ----------
+   * Pedido do Cadu (14/dez/2026): o Início fica SEMPRE no topo à direita, em todas as telas (par da seta Voltar).
+   * Colocado aqui pelo app, como a seta: tela nova já nasce com ele. Quem decide se aparece é CLRules.mostraInicio.
+   */
+  function colocarInicio() {
+    if (ehTelaDePlayer() || document.querySelector('.cl-inicio')) return;
+    if (!window.CLRules.mostraInicio(CL.paginaAtual(), { temPerfil: !!CL.profile() })) return;
+    var caixa = document.createElement('div');
+    caixa.className = 'cl-inicio';
+    // depois da seta Voltar: no controle remoto o primeiro ↓ da tela continua indo para a seta (ordem de leitura)
+    var seta = document.querySelector('.cl-voltar');
+    document.body.insertBefore(caixa, seta ? seta.nextSibling : document.body.firstChild);
+    document.body.classList.add('cl-com-inicio');
+    ReactDOM.createRoot(caixa).render(React.createElement(window.CinemaLivre.HomeButton, { onClick: function () { location.href = 'home.html'; } }));
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', colocarInicio); else colocarInicio();
+  // Tecla Voltar do controle (Esc no teclado; BrowserBack/GoBack/Backspace; 10009 Samsung, 461 LG).
+  // Registrada aqui, antes do CL.initNav das telas, e para o evento: assim o initNav não faz um segundo "voltar".
+  // Teclado na tela e menus que tratam o Esc param o evento antes (stopPropagation) e não chegam aqui.
+  document.addEventListener('keydown', function (e) {
+    if (e.defaultPrevented || ehTelaDePlayer()) return;
+    var a = document.activeElement, emCampo = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+    var k = e.key, voltar = k === 'Escape' || k === 'BrowserBack' || k === 'GoBack' || e.keyCode === 10009 || e.keyCode === 461 || (k === 'Backspace' && !emCampo);
+    if (!voltar) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    CL.voltar(); // na Home e no Entrar não faz nada (não há tela anterior dentro do app)
+  });
 
   /* ---------- navegação por setas (controle remoto) ---------- */
   function focusable() {

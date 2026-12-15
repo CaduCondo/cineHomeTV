@@ -1,92 +1,185 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/rules.js"></script><script src="js/tvaovivo.js"></script><script src="js/regras-assistir.js"></script><script src="js/listagem.js"></script><script src="js/categorias.js"></script><script src="js/bloqueio.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><title>Detalhe · CineHomeTV</title></head>
+<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/rules.js"></script><script src="js/tvaovivo.js"></script><script src="js/regras-assistir.js"></script><script src="js/listagem.js"></script><script src="js/categorias.js"></script><script src="js/bloqueio.js"></script><script src="js/regras-catalogo.js"></script><script src="js/regras-detalhe.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><script src="js/hls.min.js"></script><script src="js/fonte-video.js"></script><script src="js/ator.js"></script><title>Detalhe · CineHomeTV</title></head>
 <body><div class="page"><div id="root"></div></div>
 <script src="js/regras-serie.js"></script><!-- regras da tela da série (issue #106) -->
 <script>
+/*
+ * Tela do filme / da série (refeita a pedido do Cadu, 14/dez/2026):
+ *  - à direita, a prévia: o vídeo fica pronto e um clique no quadrado dá play ali mesmo (como na TV ao Vivo);
+ *  - Início no topo direito e seta Voltar no topo esquerdo vêm do app.js (iguais em todas as telas);
+ *  - Add Lista / Remover da Lista, Dar nota (10 estrelas) → Minha nota; sem Relacionadas e sem Ouvir;
+ *  - data DD/MM/AAAA (ou ano), nota e gêneros são botões que abrem a listagem já filtrada;
+ *  - Elenco com foto, nome do ator acima e papel abaixo; cada ator abre a página dele (ator.html);
+ *  - "Você também pode gostar:" sempre aberto: mesmo tipo e mesmo gênero.
+ * Regras puras: js/regras-detalhe.js (CLDetalhe), js/regras-catalogo.js (vocePodeGostar), js/regras-serie.js.
+ */
 if (!CL.guard(true)) throw new Error('redirect');
-var h = React.createElement, C = window.CinemaLivre;
+var h = React.createElement, C = window.CinemaLivre, D = window.CLDetalhe, K = window.CLCatalogo;
 var T = CL.q('t') === 'series' ? 'series' : 'movie', ID = CL.q('id');
 
 var S = window.CLSerie; // regras puras da tela da série (js/regras-serie.js, issue #106)
 
+/**
+ * Prévia do título à direita. Fica parada, com a capa e o ▶, sem baixar nada: a lista do Cadu tem 1 conexão
+ * e baixar o vídeo antes do clique ocuparia essa conexão. Um clique no quadrado dá play ALI MESMO (com som);
+ * outro clique pausa. O ponto onde parou fica guardado (o "Assistir" continua dali na tela cheia).
+ */
+function PreviaDoTitulo(props) {
+  var video = React.useRef(null), fonte = React.useRef(null);
+  var e = React.useState({ estado: 'pronto', erro: '' }), st = e[0], setSt = e[1];
+  var alvo = props.alvo; // { url, chave, titulo, ep } do que o "Assistir" tocaria
+  function guardarOnde() {
+    var v = video.current;
+    if (!alvo || !v || !(v.duration > 0) || v.currentTime < 5) return;
+    CL.saveProgress({ key: alvo.chave, t: T, id: props.item.id, title: alvo.titulo, p: props.item.p || '', u: alvo.url, pos: v.currentTime, dur: v.duration, ep: alvo.ep });
+  }
+  React.useEffect(function () {
+    return function () { guardarOnde(); if (fonte.current) fonte.current.parar(); };
+  }, [alvo && alvo.url]);
+  function clicar() {
+    if (!alvo) return setSt({ estado: 'pronto', erro: props.semVideo });
+    var v = video.current;
+    if (!fonte.current) {
+      fonte.current = new FonteDeVideo(v, function (info) {
+        var cod = window.CLRules.classificarErroDeMidia(info);
+        if (cod === 'abortado') return;
+        setSt({ estado: 'erro', erro: window.CLRules.mensagemDeErro(cod) }); // nunca em silêncio: avisa na própria janelinha
+      });
+      // continua de onde parou (prévia ou player), como o botão "Continuar de"
+      var visto = CL.get('p.' + (CL.profile() || {}).id + '.hist', {})[alvo.chave];
+      v.addEventListener('loadedmetadata', function () { if (visto && visto.pos && visto.pos < (v.duration || 0) * 0.95) v.currentTime = visto.pos; }, { once: true });
+      v.addEventListener('pause', guardarOnde);
+      fonte.current.carregar(alvo.url);
+      return setSt({ estado: 'tocando', erro: '' });
+    }
+    if (v.paused) { v.play().catch(function () {}); setSt({ estado: 'tocando', erro: '' }); } else { v.pause(); setSt({ estado: 'pausado', erro: '' }); }
+  }
+  var capa = (props.info && props.info.backdrop) || props.item.p || '';
+  return h('div', { className: 'previa-titulo' },
+    h('button', {
+      type: 'button', className: 'previa-titulo__tela is-' + st.estado, onClick: clicar,
+      'aria-label': st.estado === 'tocando' ? 'Pausar a prévia' : 'Tocar a prévia de ' + props.item.n
+    },
+      h('video', { ref: video, className: 'previa__video', playsInline: true, preload: 'none', poster: capa || undefined, 'aria-hidden': 'true' }),
+      st.estado !== 'tocando' && h('span', { className: 'previa-titulo__play', 'aria-hidden': 'true' }, h(C.Icon, { name: 'play', size: 40, fill: true })),
+      st.erro && h('span', { className: 'previa__erro', role: 'alert' }, st.erro)),
+    h('div', { className: 'previa__info' },
+      h('b', { className: 'previa__nome' }, props.rotulo),
+      h('span', { className: 'previa__dica' }, st.estado === 'tocando' ? 'Toque na prévia para pausar · "Assistir" abre em tela cheia' : 'Toque na prévia para assistir aqui')));
+}
+
 function App() {
-  var s = React.useState({ item: undefined, info: null, season: null, fav: false, msg: '', speaking: false, related: [] });
+  var s = React.useState({ item: undefined, info: null, season: null, fav: false, msg: '', related: [], cats: [], lista: [], fotos: {}, nota: CL.minhaNota(T, ID), dandoNota: false });
   var st = s[0];
   function set(p) { s[1](function (o) { return Object.assign({}, o, p); }); }
 
   React.useEffect(function () {
-    CL.loadKind(T).then(function (list) {
+    Promise.all([CL.loadKind(T), CL.loadCats()]).then(function (r) {
+      var list = r[0], cats = (r[1] || {})[T] || [];
       var item = list.filter(function (x) { return x.id === ID; })[0] || null;
       // outras versões do mesmo filme (4K, HD...): o player escolhe pela Qualidade da imagem e desce se travar (issue #119)
       if (item && T === 'movie') item.versoes = window.CLAssistir.versoesDoFilme(list, item);
-      set({ item: item, fav: item ? CL.isFav(T, ID) : false, related: S.titulosParecidos(list, item) }); // dicas da mesma categoria (issue #106)
+      set({ item: item, fav: item ? CL.isFav(T, ID) : false, lista: list, cats: cats, related: K.vocePodeGostar(list, item, cats) });
       if (item) {
         document.title = item.n + ' · CineHomeTV';
         if (item.info) set({ info: item.info });
         else CL.fetchInfo(T, item).then(function (info) { if (info) set({ info: info }); }).catch(function () {});
       }
     });
-    return function () { if (window.speechSynthesis) speechSynthesis.cancel(); };
   }, []);
 
+  // o gênero completo chega com o detalhe do provedor: refaz o "Você também pode gostar" com ele
+  React.useEffect(function () {
+    if (!st.item || !st.info || !st.info.genre) return;
+    set({ related: K.vocePodeGostar(st.lista, Object.assign({}, st.item, { g: st.info.genre }), st.cats) });
+  }, [st.info]);
+
+  // fotos do elenco (Wikidata): o provedor só manda os nomes
+  var elencoNomes = st.info ? S.elencoDaSerie(st.info.cast).map(function (c) { return c.name; }).join('|') : '';
+  React.useEffect(function () {
+    if (!elencoNomes || !window.CLAtor) return;
+    CLAtor.fotosDoElenco(elencoNomes.split('|')).then(function (f) { set({ fotos: f }); })
+      .catch(function (err) { console.warn('Fotos do elenco: ' + err.message); }); // sem foto continua a inicial do nome
+  }, [elencoNomes]);
+
   if (st.item === undefined) return h('div', { className: 'msg' }, 'Carregando…');
-  if (st.item === null) return h('div', null, h('div', { className: 'msg err' }, 'Título não encontrado nesta lista.'), h('div', { style: { marginTop: 16 } }, h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início')));
+  if (st.item === null) return h('div', { className: 'msg err' }, 'Título não encontrado nesta lista.');
 
   var item = st.item, info = st.info || {};
   var eps = item.eps || info.eps || null, abas = S.abasDasTemporadas(eps);
-  var keys = abas.map(function (a) { return a.chave; });
+  var keys = abas.map(function (a) { return a.chave; }), sk;
   var visto = CL.progressoDoTitulo(T, item.id); // onde parou (filme) ou o último episódio assistido (série), issue #119
   // série abre na temporada do último episódio assistido; depois, a que a pessoa escolher
-  var sk = keys[st.season == null ? window.CLAssistir.temporadaInicial(keys, visto) : st.season] || keys[0];
+  sk = keys[st.season == null ? window.CLAssistir.temporadaInicial(keys, visto) : st.season] || keys[0];
   var plot = info.plot || item.plot || '';
-  var genres = String(info.genre || '').split(',').map(function (g) { return g.trim(); }).filter(Boolean);
-  var cast = S.elencoDaSerie(info.cast); // o provedor manda só nomes; foto e personagem quando houver
+  var genres = String(info.genre || '').split(/[,/]/).map(function (g) { return g.trim(); }).filter(Boolean);
+  var cast = S.elencoDaSerie(info.cast); // o provedor manda só nomes; foto pelo Wikidata, personagem quando houver
   var rating = item.r || info.r || null;
+  var data = D.dataBR(info.date || item.date || ''), ano = item.y || D.anoDe(info.date || '') || null; // o filtro Ano usa o ano da lista
+  var SEM_VIDEO = 'Este título é só uma vitrine de demonstração e não tem vídeo. Experimente os títulos da categoria "Cinema livre".';
 
-  function play(ep, seasonKey) {
-    var url = CL.urlDoPlayer(T, item, ep, seasonKey); // mesmo endereço que o "Próximo episódio" do player monta
-    if (!url) return set({ msg: 'Este título é só uma vitrine de demonstração e não tem vídeo. Experimente os títulos da categoria "Cinema livre".' });
-    location.href = url;
-  }
-  function playMain() {
-    if (T === 'movie') return play(null);
+  /** O que o "Assistir" toca: filme, ou o episódio de onde a pessoa parou (série). */
+  function escolhido() {
+    if (T === 'movie') return { e: null, k: null };
     var all = []; keys.forEach(function (k) { eps[k].forEach(function (e) { all.push({ e: e, k: k }); }); });
     var last = CL.history().filter(function (x) { return x.t === 'series' && x.id === item.id; })[0];
     var pick = all[0];
     if (last) { var i = all.findIndex(function (a) { return a.e.id === last.ep.eid; }); pick = i >= 0 ? (CL.progressOf(last.key) >= 95 && all[i + 1] ? all[i + 1] : all[i]) : all[0]; }
-    if (pick) play(pick.e, pick.k); else set({ msg: 'Esta série ainda não tem episódios carregados.' });
+    return pick || null;
   }
-  function listen() {
-    if (!window.speechSynthesis) return set({ msg: 'Seu navegador não tem leitura em voz alta.' });
-    if (st.speaking) { speechSynthesis.cancel(); return set({ speaking: false }); }
-    if (!plot) return set({ msg: 'Sem sinopse para ler.' });
-    var u = new SpeechSynthesisUtterance(item.n + '. ' + plot); u.lang = 'pt-BR'; u.onend = function () { set({ speaking: false }); };
-    speechSynthesis.speak(u); set({ speaking: true });
+  function play(ep, seasonKey) {
+    var url = CL.urlDoPlayer(T, item, ep, seasonKey); // mesmo endereço que o "Próximo episódio" do player monta
+    if (!url) return set({ msg: SEM_VIDEO });
+    location.href = url;
   }
+  function playMain() {
+    var p = escolhido();
+    if (!p) return set({ msg: 'Esta série ainda não tem episódios carregados.' });
+    play(p.e, p.k);
+  }
+  var pAlvo = st.item && (T === 'movie' || keys.length) ? escolhido() : null;
+  var urlPrevia = pAlvo ? CL.streamUrl(T, item, pAlvo.e) : '';
+  var alvoPrevia = urlPrevia ? {
+    url: urlPrevia, titulo: T === 'movie' ? item.n : item.n + ' · T' + pAlvo.k + ' E' + pAlvo.e.num,
+    chave: T === 'movie' ? 'movie:' + item.id : 'series:' + item.id + ':' + pAlvo.e.id,
+    ep: T === 'series' ? { s: pAlvo.k, n: pAlvo.e.num, eid: pAlvo.e.id } : undefined
+  } : null;
+  function irPara(url) { if (url) location.href = url; }
+  function salvarNota(n) { CL.darNota(T, item.id, n); set({ nota: n, dandoNota: false }); }
 
   return h('div', null,
-    h('div', { className: 'detail-top' },
+    h('div', { className: 'detail-top detail-top--previa' },
       h('div', { className: 'detail-poster' },
         item.p ? h('img', { className: 'cl-art', src: item.p, alt: 'Pôster de ' + item.n, onError: function (e) { e.target.style.display = 'none'; } }) : h('div', { className: 'cl-art cl-ph cl-ph-0' }, item.n)),
-      h('div', null,
+      h('div', { className: 'detail-info' },
         h('h1', { className: 'h-xl', style: { marginBottom: 12 } }, item.n),
-        h(C.MetaChips, { year: item.y || undefined, rating: rating || undefined, source: 'Nota', genres: genres }),
+        // data (DD/MM/AAAA, ou o ano), nota e gêneros: cada um abre a listagem já filtrada
+        h(C.MetaChips, {
+          year: ano || undefined, date: data || undefined, rating: rating || undefined, source: 'Nota', genres: genres,
+          onYear: ano ? function () { irPara(D.linkDoAno(T, ano)); } : undefined,
+          onRating: rating ? function () { irPara(D.linkDaNota(T, rating)); } : undefined,
+          onGenre: function (g) { irPara(D.linkDoGenero(T, g)); }, genreOk: function (g) { return !!D.linkDoGenero(T, g); }
+        }),
         plot ? h('p', { className: 'plot' }, plot) : h('p', { className: 'plot muted' }, 'Sem sinopse nesta lista.'),
         st.msg && h('div', { className: 'msg', role: 'status', style: { marginBottom: 12 } }, st.msg),
         h('div', { className: 'btns' },
           // "Continuar de 12:34": diz de onde volta (série: e qual episódio). Terminado (95% ou mais): Assistir.
           h(C.ActionButton, { variant: 'primary', icon: 'play', onClick: playMain }, visto && visto.pct < 95 ? window.CLAssistir.textoContinuar(visto.pos) + (visto.ep ? ' · T' + visto.ep.s + ' E' + visto.ep.n : '') : 'Assistir'),
           info.trailer && h(C.ActionButton, { icon: 'film', onClick: function () { location.href = 'trailer.html?' + new URLSearchParams({ v: info.trailer, title: item.n }); } }, 'Assistir trailer'),
-          // Minha lista (issue #110): filmes e séries não têm "Favorito"; o botão alterna Add lista / Tirar lista.
-          // Usa o mesmo armazenamento dos favoritos do perfil (CL.toggleFav), então quem já favoritou não perde nada.
-          h(C.ActionButton, { icon: st.fav ? 'check' : 'plus', onClick: function () { set({ fav: CL.toggleFav(T, item.id) }); } }, st.fav ? 'Tirar lista' : 'Add lista'),
-          h(C.ActionButton, { icon: 'back', onClick: function () { history.length > 1 ? history.back() : (location.href = T === 'movie' ? 'filmes.html' : 'series.html'); } }, T === 'movie' ? 'Filmes' : 'Séries'),
-          h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início'),
-          h(C.ActionButton, { icon: 'speaker', onClick: listen }, st.speaking ? 'Parar' : 'Ouvir')))),
+          // Minha lista (#110): Add Lista / Remover da Lista (pedido do Cadu, 14/dez/2026). Mesmo armazenamento dos favoritos.
+          h(C.ActionButton, { icon: st.fav ? 'check' : 'plus', onClick: function () { set({ fav: CL.toggleFav(T, item.id) }); } }, st.fav ? 'Remover da Lista' : 'Add Lista'),
+          // Dar nota → janelinha com 10 estrelas; depois vira "Minha nota"
+          h(C.ActionButton, { icon: 'star', onClick: function () { set({ dandoNota: true }); } }, st.nota ? 'Minha nota: ' + Number(st.nota).toFixed(2).replace('.', ',') : 'Dar nota'))),
+      h(PreviaDoTitulo, { item: item, info: info, alvo: alvoPrevia, semVideo: SEM_VIDEO, rotulo: alvoPrevia ? alvoPrevia.titulo : item.n })),
 
-    /* Elenco fica ACIMA das temporadas: foto e, abaixo dela, o personagem (pedido do Cadu, issue #106) */
+    st.dandoNota && h(C.StarRating, { value: st.nota, onSave: salvarNota, onRemove: function () { salvarNota(0); }, onClose: function () { set({ dandoNota: false }); } }),
+
+    /* Elenco: nome do ator ACIMA da foto, papel ABAIXO; cada ator abre a página dele */
     cast.length > 0 && h('div', { className: 'elenco' }, h('h2', { className: 'h-sec' }, 'Elenco'),
-      h(C.Carousel, { perPage: { tv: 8, tablet: 5, phone: 3 } }, cast.map(function (c, i) { return h(C.CastAvatar, { key: i, name: c.name, character: c.character, src: c.img || undefined }); }))),
+      h(C.Carousel, { perPage: { tv: 8, tablet: 5, phone: 3 } }, cast.map(function (c, i) {
+        return h(C.CastAvatar, { key: i, name: c.name, character: c.character, src: c.img || st.fotos[c.name] || undefined,
+          onClick: function () { location.href = 'ator.html?' + new URLSearchParams({ nome: c.name, t: T }); } });
+      }))),
 
     /* Temporadas em abas ("Temporada 1"…; no celular "Temporadas: | 1 | 2 |") que quebram de linha,
        e TODOS os episódios da temporada numa grade (código TXXEXX, nome, descrição e nota na imagem) */
@@ -97,9 +190,8 @@ function App() {
       }))),
     T === 'series' && keys.length === 0 && h('div', { className: 'msg', style: { marginTop: 16 } }, 'Carregando episódios…'),
 
-    /* Dicas no FIM da tela (pedido do Cadu, 12/dez/2026): na série vem abaixo do último episódio,
-       no filme (que não tem temporadas) logo abaixo do elenco. Mesma categoria do título aberto. */
-    st.related.length > 0 && h('div', { className: 'dicas' }, h('h2', { className: 'h-sec' }, T === 'movie' ? 'Dicas de filmes' : 'Dicas de séries'),
+    /* "Você também pode gostar:" sempre aberto, no fim da tela: mesmo tipo (filme ou série) e mesmo gênero */
+    st.related.length > 0 && h('div', { className: 'dicas' }, h('h2', { className: 'h-sec' }, 'Você também pode gostar:'),
       h(C.Carousel, { perPage: 6 }, st.related.map(function (x) {
         return h(C.PosterCard, { key: x.id, title: x.n, year: x.y || undefined, rating: x.r || undefined, src: x.p, progress: (CL.progressoDoTitulo(T, x.id) || {}).pct, onClick: function () { location.href = 'detalhe.html?t=' + T + '&id=' + encodeURIComponent(x.id); } });
       })))

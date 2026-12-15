@@ -37,6 +37,7 @@ O app entra pelas **contas de verdade** (Firebase). No seu computador ele usa o 
 | Tela em uso | 555555 | 666666 | mensagem de limite de telas |
 | Pagante de 4 telas | 777777 | 888888 | Trimestral com 4 telas e um Mensal de 2 telas na fila (testa a troca de 4 para 2 telas) |
 
+Depois escolha ou crie o seu **perfil**. No menu **Perfil → Configurações** ficam Minhas informações (ativação e expiração), Versão do sistema, Planos, **Qualidade da imagem** (Automática, 4K, Full HD, HD ou SD), **Teclado na tela** (se a sua TV não abrir o teclado na busca, escolha "Sempre") e **Senha de Bloqueio** (a categoria Adultos pede uma senha de 4 números; a senha que vem de fábrica é **0000**: entre em Senha de Bloqueio, digite 0000, toque em **Trocar senha** e escolha quais categorias ficam bloqueadas). Favoritos e "continuar assistindo" são de cada perfil: a capa do filme ganha uma barrinha colorida com quanto já foi assistido e o botão diz "Continuar de 12:34".
 Depois escolha ou crie o seu **perfil**. No menu **Perfil → Configurações** ficam Minhas informações (ativação e expiração), Versão do sistema, Planos, **Qualidade da imagem** (Automática, 4K, Full HD, HD ou SD) e **Teclado na tela** (se a sua TV não abrir o teclado na busca, escolha "Sempre"). Favoritos e "continuar assistindo" são de cada perfil: a capa do filme ganha uma barrinha colorida com quanto já foi assistido e o botão diz "Continuar de 12:34".
 Depois escolha ou crie o seu **perfil**. No menu **Perfil → Configurações** ficam Minhas informações (ativação e expiração), Versão do sistema, Planos e **Senha de Bloqueio** (a categoria Adultos pede uma senha de 4 números; a senha que vem de fábrica é **0000**: entre em Senha de Bloqueio, digite 0000, toque em **Trocar senha** e escolha quais categorias ficam bloqueadas). Favoritos e "continuar assistindo" são de cada perfil.
 
@@ -81,5 +82,7 @@ Se quiser parar os e-mails repetidos do próprio GitHub sobre cada rodada que fa
 Passo a passo em `docs/FLUXO-DE-BRANCHES.md`.
 
 ## 5. Ajuda
+
+**Tela do filme ou da série:** a seta no canto de cima à esquerda volta para a tela anterior e a casinha no canto de cima à direita leva ao Início (em todas as telas). À direita fica a prévia: toque nela para assistir ali mesmo; "Assistir" abre em tela cheia. "Add Lista" põe o título na Minha Lista; "Dar nota" abre 10 estrelas. A data, a nota e os gêneros embaixo do título são botões: levam à lista já filtrada. Tocar num ator do Elenco abre a página dele com os filmes da sua lista em que ele aparece.
 
 Algo não funcionou? Conte para o Claude o que apareceu na tela (de preferência com print). Ele abre uma issue no GitHub e trata na fila.

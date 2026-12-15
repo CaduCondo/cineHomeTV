@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"CinemaLivre","components":[{"name":"Icon"},{"name":"RatingBadge"},{"name":"PosterCard"},{"name":"ProgressBar"},{"name":"CategoryMenu"},{"name":"MetaChips"},{"name":"CastAvatar"},{"name":"SeasonTabs"},{"name":"EpisodeCard"},{"name":"ActionButton"},{"name":"Field"},{"name":"ProfileItem"},{"name":"HubTile"},{"name":"DigitField"},{"name":"NumericKeypad"},{"name":"Carousel"},{"name":"Select"},{"name":"TextKeyboard"},{"name":"PinPrompt"}]} */
+/* @ds-bundle: {"format":4,"namespace":"CinemaLivre","components":[{"name":"Icon"},{"name":"RatingBadge"},{"name":"PosterCard"},{"name":"ProgressBar"},{"name":"CategoryMenu"},{"name":"MetaChips"},{"name":"CastAvatar"},{"name":"SeasonTabs"},{"name":"EpisodeCard"},{"name":"ActionButton"},{"name":"Field"},{"name":"ProfileItem"},{"name":"HubTile"},{"name":"DigitField"},{"name":"NumericKeypad"},{"name":"Carousel"},{"name":"Select"},{"name":"TextKeyboard"},{"name":"BackButton"},{"name":"HomeButton"},{"name":"StarRating"},{"name":"PinPrompt"}]} */
 (function () {
   var h = React.createElement;
 
@@ -220,16 +220,26 @@
     );
   }
 
+  /** Chip clicável = botão; chip só informativo = span. */
+  function chipTag(onClick) { return onClick ? 'button' : 'span'; }
+  function chipProps(onClick, className, label) {
+    return onClick
+      ? { type: 'button', className: className + ' cl-chip--link', onClick: onClick, 'aria-label': label, title: label }
+      : { className: className, 'aria-label': label };
+  }
+
   function MetaChips(props) {
     var genres = props.genres || [];
     return h(
       'div',
       { className: cx('cl-meta', props.className) },
-      props.year && h('span', { className: 'cl-chip' }, props.year),
+      // Pedido do Cadu (14/dez/2026): ano/data, nota e gêneros levam à listagem já filtrada.
+      // Com onYear/onRating/onGenre o chip vira <button> (focável no controle remoto); sem eles continua texto.
+      (props.date || props.year) && h(chipTag(props.onYear), chipProps(props.onYear, 'cl-chip', props.onYear ? 'Ver títulos de ' + props.year : undefined), props.date || props.year),
       props.rating != null &&
         h(
-          'span',
-          { className: 'cl-chip cl-chip--rating', 'aria-label': 'Nota ' + (props.source || 'IMDb') + ' ' + formatarNota(props.rating) },
+          chipTag(props.onRating),
+          chipProps(props.onRating, 'cl-chip cl-chip--rating', 'Nota ' + (props.source || 'IMDb') + ' ' + formatarNota(props.rating)),
           h(Icon, { name: 'star', size: 16, fill: true }),
           formatarNota(props.rating),
           h('span', { className: 'cl-chip__src' }, props.source || 'IMDb')
@@ -237,7 +247,8 @@
       props.age != null &&
         h('span', { className: 'cl-chip cl-chip--age', 'aria-label': 'Classificação indicativa ' + props.age }, props.age),
       genres.map(function (g) {
-        return h('span', { className: 'cl-chip', key: g }, g);
+        var ir = props.onGenre && (!props.genreOk || props.genreOk(g)) ? function () { props.onGenre(g); } : null;
+        return h(chipTag(ir), Object.assign({ key: g }, chipProps(ir, 'cl-chip', ir ? 'Ver títulos de ' + g : undefined)), g);
       }),
       props.extra
     );
@@ -246,14 +257,19 @@
   function CastAvatar(props) {
     return h(
       'div',
-      { className: cx('cl-cast', props.focused && 'is-focused'), tabIndex: 0, role: 'button', onClick: props.onClick },
+      {
+        className: cx('cl-cast', props.focused && 'is-focused'), tabIndex: 0, role: props.onClick ? 'link' : 'button', onClick: props.onClick,
+        'aria-label': props.name + (props.character ? ' como ' + props.character : ''),
+        onKeyDown: function (e) { if (e.key === 'Enter' && props.onClick) props.onClick(e); }
+      },
+      // pedido do Cadu (14/dez/2026): nome do ator ACIMA da foto e o papel (personagem) ABAIXO
+      h('div', { className: 'cl-cast__name' }, props.name),
       h(
         'div',
         { className: 'cl-cast__photo' },
         h(Art, { src: props.src, label: props.name, mark: initials(props.name), alt: 'Foto de ' + props.name })
       ),
-      props.character ? h('div', { className: 'cl-cast__role' }, props.character) : null,
-      h('div', { className: props.character ? 'cl-cast__name' : 'cl-cast__role' }, props.name)
+      props.character ? h('div', { className: 'cl-cast__role' }, props.character) : null
     );
   }
 
@@ -330,7 +346,7 @@
       {
         type: 'button',
         className: cx('cl-btn', props.variant === 'primary' && 'cl-btn--primary', props.focused && 'is-focused'),
-        onClick: props.onClick
+        onClick: props.onClick, disabled: props.disabled || undefined
       },
       props.icon && h(Icon, { name: props.icon, size: 20 }),
       props.children
@@ -483,6 +499,20 @@
     var vp = React.useRef(null);
     function ir(p) { setPage(Math.max(0, Math.min(pages - 1, p))); }
     var toque = React.useRef(null);
+    // Touchpad do notebook (dois dedos para o lado) e roda do mouse com Shift: rolagem horizontal = trocar de página.
+    // Soma o deslocamento até passar de 40 px e espera 350 ms entre páginas (um gesto = uma página, não dez).
+    var giro = React.useRef({ soma: 0, ate: 0 });
+    function aoRolar(e) {
+      var dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0);
+      if (!dx || pages < 2) return;
+      var g = giro.current, agora = Date.now();
+      if (agora < g.ate) return;
+      g.soma += dx;
+      if (Math.abs(g.soma) < 40) return;
+      var p = page + (g.soma > 0 ? 1 : -1);
+      g.soma = 0; g.ate = agora + 350;
+      ir(p);
+    }
     React.useEffect(function () {
       var el = vp.current; if (!el) return;
       var kids = el.firstChild ? el.firstChild.children : [];
@@ -508,7 +538,7 @@
           h('button', { type: 'button', tabIndex: -1, 'aria-label': 'Próximos', disabled: page === pages - 1, className: 'cl-carousel__btn', onClick: function () { ir(page + 1); } }, h(Icon, { name: 'next', size: 20 }))
         )
       ),
-      h('div', { className: 'cl-carousel__viewport', ref: vp, onFocus: aoFocar,
+      h('div', { className: 'cl-carousel__viewport', ref: vp, onFocus: aoFocar, onWheel: aoRolar,
         onTouchStart: function (e) { toque.current = e.touches[0].clientX; },
         onTouchEnd: function (e) { if (toque.current == null) return; var dx = e.changedTouches[0].clientX - toque.current; toque.current = null; if (Math.abs(dx) > 40) ir(page + (dx < 0 ? 1 : -1)); } }, h('div', { className: 'cl-carousel__track' }, items))
     );
@@ -564,7 +594,65 @@
     );
   }
 
+  /**
+   * Seta "Voltar" do topo esquerdo (pedido do Cadu: em todas as telas, volta para a tela anterior).
+   * Botão redondo só com a seta; o nome "Voltar" fica no aria-label (leitor de tela e testes).
+   * Quem decide PARA ONDE volta é o app (CL.voltar / CLRules.destinoDoVoltar), não o componente.
+   */
+  function BackButton(props) {
+    return h(
+      'button',
+      { type: 'button', className: 'cl-back', 'aria-label': props.label || 'Voltar', title: props.label || 'Voltar', onClick: props.onClick },
+      h(Icon, { name: 'back', size: 28 })
+    );
+  }
+
+  /** HomeButton: botão Início redondo do topo direito de todas as telas (pedido do Cadu, 14/dez/2026). */
+  function HomeButton(props) {
+    return h(
+      'button',
+      { type: 'button', className: 'cl-back cl-home', 'aria-label': 'Início', title: 'Início', onClick: props.onClick },
+      h(Icon, { name: 'home', size: 26 })
+    );
+  }
+
+  /**
+   * StarRating — janelinha "Dar nota" com 10 estrelas apagadas. Tocar na 5ª acende da 1ª à 5ª.
+   * props: value (nota atual ou 0), onSave(n), onRemove() (opcional, quando já tem nota), onClose().
+   * Setas ←/→ mudam a nota no controle remoto; Enter confirma; Esc fecha.
+   */
+  function StarRating(props) {
+    var s = React.useState(props.value || 0), n = s[0], setN = s[1];
+    var raiz = React.useRef(null);
+    React.useEffect(function () {
+      var b = raiz.current && raiz.current.querySelector('.cl-stars__star[data-n="' + Math.max(1, n) + '"]');
+      if (b) b.focus();
+    }, []);
+    return h('div', { className: 'cl-stars-fundo', onClick: function (e) { if (e.target === e.currentTarget) props.onClose(); } },
+      h('div', {
+        ref: raiz, className: 'cl-stars', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Dar nota',
+        onKeyDown: function (e) {
+          if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); props.onClose(); }
+        }
+      },
+        h('h2', { className: 'cl-stars__titulo' }, 'Dar nota'),
+        h('p', { className: 'cl-stars__texto' }, n ? 'Sua nota: ' + n + ' de 10' : 'Toque numa estrela: a 1ª é a pior, a 10ª é a melhor.'),
+        h('div', { className: 'cl-stars__linha', role: 'radiogroup', 'aria-label': 'Nota de 1 a 10' },
+          [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (i) {
+            return h('button', {
+              key: i, type: 'button', 'data-n': i, role: 'radio', 'aria-checked': i === n, 'aria-label': i + (i === 1 ? ' estrela' : ' estrelas'),
+              className: cx('cl-stars__star', i <= n && 'is-on'), onClick: function () { setN(i); }
+            }, h(Icon, { name: 'star', size: 30, fill: i <= n }));
+          })),
+        h('div', { className: 'cl-stars__acoes' },
+          h(ActionButton, { variant: 'primary', icon: 'check', disabled: !n, onClick: function () { if (n) props.onSave(n); } }, 'Salvar nota'),
+          props.value ? h(ActionButton, { icon: 'refresh', onClick: props.onRemove }, 'Tirar nota') : null,
+          h(ActionButton, { icon: 'back', onClick: props.onClose }, 'Cancelar'))));
+  }
+
   window.CinemaLivre = {
+    HomeButton: HomeButton,
+    StarRating: StarRating,
     useSegurar: useSegurar,
     PinPrompt: PinPrompt,
     TextKeyboard: TextKeyboard,
@@ -585,6 +673,7 @@
     CastAvatar: CastAvatar,
     SeasonTabs: SeasonTabs,
     EpisodeCard: EpisodeCard,
-    ActionButton: ActionButton
+    ActionButton: ActionButton,
+    BackButton: BackButton
   };
 })();
