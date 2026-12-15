@@ -48,6 +48,9 @@
 .cl-season__count { font-weight: 500; color: var(--ink-muted); }
 .cl-season.is-active { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
 .cl-season.is-active .cl-season__count { color: var(--on-brand); }
+/* rótulo "Temporadas:" e abas só com o número: aparecem no celular (regras em app.css, issue #106) */
+.cl-seasons__title { display: none; align-items: center; margin-right: var(--space-1); font: 600 16px/20px var(--font-sans); color: var(--ink-muted); }
+.cl-season__short { display: none; }
 
 /* Episódio */
 .cl-ep { display: block; width: var(--still-w, 280px); padding: var(--space-2); border-radius: var(--radius-md); color: var(--ink); font-family: var(--font-sans); outline: none; cursor: pointer; }
@@ -57,6 +60,7 @@
 .cl-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: rgba(0, 0, 0, .55); pointer-events: none; }
 .cl-progress__fill { display: block; height: 100%; background: hsl(calc(var(--p, 0) * 1.2) 85% 48%); }
 .cl-ep__info { margin-top: var(--space-2); font: 700 12px/16px var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
+.cl-ep__code { text-transform: none; letter-spacing: .04em; font-size: 14px; line-height: 18px; color: var(--brand); } /* código TXXEXX (issue #106) */
 .cl-ep__title { margin-top: 2px; font: 600 16px/22px var(--font-sans); }
 .cl-ep__syn { margin: 4px 0 0; font: 400 14px/20px var(--font-sans); color: var(--ink-muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .cl-ep__resume { margin-top: 4px; font: 600 14px/18px var(--font-sans); color: var(--brand); }
@@ -184,6 +188,37 @@
 .cl-pin__erro { margin: 0; color: var(--danger, #ff6b6b); font: 600 16px/22px var(--font-sans); }
 .cl-pin__cancelar { min-height: 44px; padding: 8px 18px; border-radius: var(--radius-md); border: 2px solid var(--line-strong); background: transparent; color: var(--ink); font: 600 16px/22px var(--font-sans); cursor: pointer; }
 .cl-pin__cancelar:focus-visible { outline: 3px solid var(--focus, var(--brand)); outline-offset: 2px; }
+/* BackButton: seta Voltar redonda do topo esquerdo (48 px na TV/tablet; 44 px no celular = alvo de toque mínimo) */
+.cl-back { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--surface-200); color: var(--ink); cursor: pointer; }
+.cl-back:hover { background: var(--surface-300); }
+.cl-back:focus-visible, .cl-back.is-focused { outline: 4px solid var(--focus); outline-offset: 2px; }
+
+/* ---------- Tela do filme/série (pedido do Cadu, 14/dez/2026) ---------- */
+/* chips de ano/data, nota e gênero que levam à listagem filtrada */
+.cl-chip--link { cursor: pointer; }
+.cl-chip--link:hover { background: var(--surface-300); border-color: var(--ink-muted); }
+.cl-chip--link:focus-visible, .cl-chip--link.is-focused { outline: 4px solid var(--focus); outline-offset: 2px; }
+/* elenco: nome do ator ACIMA da foto, papel ABAIXO */
+.cl-cast { gap: 6px; }
+.cl-cast__name { font: 600 14px/18px var(--font-sans); color: var(--ink); min-height: 36px; display: flex; align-items: flex-end; justify-content: center; overflow-wrap: anywhere; }
+.cl-cast__role { margin-top: 0; font: 500 13px/16px var(--font-sans); color: var(--ink-muted); overflow-wrap: anywhere; }
+/* carrossel: gesto de dois dedos no touchpad não vira "voltar página" do navegador */
+.cl-carousel__viewport { overscroll-behavior-x: contain; }
+/* botão Início do topo direito (mesmo desenho da seta Voltar) */
+.cl-home { flex: none; }
+/* Dar nota: 10 estrelas */
+.cl-stars-fundo { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, .65); }
+.cl-stars { display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: 640px; width: 100%; padding: 22px 24px; border-radius: var(--radius-lg); background: var(--surface-100); border: 2px solid var(--line-strong); }
+.cl-stars__titulo { margin: 0; font: 700 24px/30px var(--font-sans); color: var(--ink); }
+.cl-stars__texto { margin: 0; color: var(--ink-muted); font: 500 16px/22px var(--font-sans); text-align: center; }
+.cl-stars__linha { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.cl-stars__star { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--line-strong); cursor: pointer; }
+.cl-stars__star.is-on { color: #f5c518; }
+.cl-stars__star:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.cl-stars__acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.cl-btn[disabled] { opacity: .5; cursor: default; }
+html[data-layout="phone"] .cl-stars__star { width: 44px; height: 44px; }
+html[data-layout="phone"] .cl-stars__star svg { width: 24px; height: 24px; }
 
 /* Coração na capa (Minha lista, #118): no canto oposto ao da nota */
 .cl-poster__art { position: relative; }

@@ -43,7 +43,11 @@
     var n = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
     return window.CLAssistir.voltouParaLista(n ? n.type : '', document.referrer);
   }
-  var RESTAURAR = L.estadoParaRestaurar(lerSalvo(), voltando(), Date.now());
+  /* Veio de um botão do detalhe (ano, data, nota ou gênero, pedido do Cadu em 14/dez/2026)? Ex.: ?c=all&ano=2007.
+     O endereço manda, a não ser no Voltar do navegador (aí volta como a pessoa tinha deixado a lista). */
+  var navTipo = (function () { var n = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null; return n ? n.type : ''; })();
+  var DO_LINK = navTipo === 'back_forward' ? null : K.pedidoDoEndereco(location.search);
+  var RESTAURAR = DO_LINK ? null : L.estadoParaRestaurar(lerSalvo(), voltando(), Date.now());
 
   function open(x) {
     guardar(true, x.id); // foco: ao voltar, o controle remoto já está no título que foi aberto
@@ -54,8 +58,8 @@
     var s = React.useState({
       items: null, cats: [],
       // K.idDoMenu converte a categoria guardada pela versão antiga do menu (Favoritos → Minha lista etc.)
-      cat: K.idDoMenu(RESTAURAR ? RESTAURAR.cat : (CL.q('c') || CL.get('cat.' + KIND, 'all'))),
-      filtros: (RESTAURAR && RESTAURAR.filtros) || {},
+      cat: K.idDoMenu(DO_LINK ? DO_LINK.cat : RESTAURAR ? RESTAURAR.cat : (CL.q('c') || CL.get('cat.' + KIND, 'all'))),
+      filtros: DO_LINK ? DO_LINK.filtros : (RESTAURAR && RESTAURAR.filtros) || {},
       q: RESTAURAR ? RESTAURAR.q : '', ordem: RESTAURAR ? RESTAURAR.ordem : '',
       limit: RESTAURAR ? Math.max(PAGE, RESTAURAR.limit) : PAGE
     });
@@ -207,8 +211,7 @@
               onClose: function () { setTeclado(false); semReabrir.current = true; var i = buscaRef.current.querySelector('input'); if (i) i.focus(); },
               onDone: function () { setTeclado(false); setTimeout(function () { var p = document.querySelector('.grid5 .cl-poster'); if (p) p.focus(); else { semReabrir.current = true; buscaRef.current.querySelector('input').focus(); } }, 0); }
             }))),
-          h(C.Select, { label: 'Ordenar', value: ordemEf === 'historico' ? '' : ordemEf, options: ORDENS, onChange: function (v) { set({ ordem: v, limit: PAGE }); } }),
-          h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início'))),
+          h(C.Select, { label: 'Ordenar', value: ordemEf === 'historico' ? '' : ordemEf, options: ORDENS, onChange: function (v) { set({ ordem: v, limit: PAGE }); } }))),
       h('div', { className: 'list' },
         h('div', { className: 'list__side' },
           regime !== 'tv' && h(C.ActionButton, { icon: 'film', onClick: function () { setAberto(!aberto); } }, 'Categorias · ' + curto),

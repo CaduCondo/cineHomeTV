@@ -16,6 +16,16 @@ h1, h2, h3 { margin: 0; }
 .brand-mark { font: 700 28px/32px var(--font-display); letter-spacing: -0.01em; }
 .brand-mark b { color: var(--brand); }
 .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+/* Seta Voltar do topo esquerdo (colocada pelo app.js em todas as telas menos Home/Entrar/player).
+   Fica no canto da .page (mesmo recuo) e a primeira linha da tela anda para a direita para não ficar embaixo dela. */
+.cl-voltar { position: absolute; top: 30px; left: 32px; z-index: 5; }
+html[data-layout="tv"] .cl-voltar { zoom: var(--z, 1); }
+html[data-layout="tablet"] .cl-voltar { top: 22px; left: 24px; }
+html[data-layout="phone"] .cl-voltar { top: 14px; left: 16px; }
+html[data-layout="phone"] .cl-voltar .cl-back { width: 44px; height: 44px; }
+.cl-com-voltar .topbar, .cl-com-voltar .brand-mark, .cl-com-voltar .detail-top, .cl-com-voltar #root > div > .msg:first-child { margin-left: 64px; }
+html[data-layout="phone"] .cl-com-voltar .topbar, html[data-layout="phone"] .cl-com-voltar .brand-mark { margin-left: 56px; min-height: 44px; }
+html[data-layout="phone"] .cl-com-voltar .detail-top { margin-left: 0; margin-top: 56px; }
 .badge-demo { display: inline-block; padding: 3px 10px; border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); font: 700 12px/16px var(--font-sans); }
 
 /* login / perfis: mosaico de pôsteres ao fundo */
@@ -69,6 +79,10 @@ textarea.cl-field__input { min-height: 120px; font: 400 14px/18px monospace; res
 
 /* detalhe */
 .detail-top { display: grid; grid-template-columns: 190px 1fr; column-gap: 32px; align-items: start; }
+/* tela da série (issue #106): todos os episódios da temporada numa grade que desce a página
+   (sem barra lateral); 4 por linha na TV, 2 no tablet e 1 no celular (imagem à esquerda) */
+.ep-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 12px; margin-top: 12px; }
+.ep-grid .cl-ep { width: 100%; }
 .detail-poster { aspect-ratio: 2 / 3; border-radius: var(--radius-md); overflow: hidden; background: var(--surface-300); box-shadow: var(--shadow-poster); position: relative; }
 .plot { margin: 16px 0; font: 400 20px/30px var(--font-sans); max-width: 900px; }
 
@@ -164,6 +178,7 @@ html:not([data-layout="tv"]) .plano { grid-template-columns: minmax(0, 1fr); }
 
 /* tablet */
 html[data-layout="tablet"] .page { padding: 24px; }
+html[data-layout="tablet"] .ep-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 html[data-layout="tablet"] .grid5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 html[data-layout="tablet"] .choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 html[data-layout="tablet"] .choices.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -191,6 +206,15 @@ html[data-layout="phone"] .hub3 .cl-hub, html[data-layout="phone"] .hub3 .cl-hub
 html[data-layout="phone"] .hub3 .cl-hub__title { font-size: 22px; line-height: 28px; }
 html[data-layout="phone"] .detail-top { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
 html[data-layout="phone"] .detail-poster { max-width: 150px; }
+/* série no celular (issue #106): "Temporadas: | 1 | 2 | 3 |" e episódio com a imagem à esquerda */
+html[data-layout="phone"] .cl-seasons__title { display: inline-flex; }
+html[data-layout="phone"] .cl-season__long { display: none; }
+html[data-layout="phone"] .cl-season__short { display: inline; }
+html[data-layout="phone"] .cl-season { min-width: 44px; justify-content: center; padding: 8px 12px; }
+html[data-layout="phone"] .ep-grid { grid-template-columns: minmax(0, 1fr); }
+html[data-layout="phone"] .ep-grid .cl-ep { display: grid; grid-template-columns: 42% minmax(0, 1fr); column-gap: 10px; align-items: start; }
+html[data-layout="phone"] .ep-grid .cl-ep__info { margin-top: 0; }
+html[data-layout="phone"] .ep-grid .cl-ep__syn { -webkit-line-clamp: 2; }
 html[data-layout="phone"] .result .big { font-size: 30px; line-height: 36px; }
 html[data-layout="phone"] .stage__bg { grid-template-columns: repeat(3, 1fr); }
 html[data-layout="phone"] .featured { display: none; }
@@ -509,5 +533,39 @@ html[data-layout="phone"] .topbar__busca input { min-height: 44px; }
 .opcoes__bola { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--ink-muted); }
 .opcoes__item.is-on .opcoes__bola { border-color: var(--brand); background: radial-gradient(circle, var(--brand) 45%, transparent 50%); }
 .opcoes__explica { max-width: 720px; margin-top: 16px; font: 500 16px/24px var(--font-sans); }
+
+/* ---------- botão Início no topo direito de todas as telas (pedido do Cadu, 14/dez/2026) ---------- */
+.cl-inicio { position: absolute; top: 30px; right: 32px; z-index: 5; }
+html[data-layout="tv"] .cl-inicio { zoom: var(--z, 1); }
+html[data-layout="tablet"] .cl-inicio { top: 22px; right: 24px; }
+html[data-layout="phone"] .cl-inicio { top: 14px; right: 16px; }
+html[data-layout="phone"] .cl-inicio .cl-back { width: 44px; height: 44px; }
+.cl-com-inicio .topbar, .cl-com-inicio .brand-mark, .cl-com-inicio .detail-top, .cl-com-inicio .tvc__topo { margin-right: 64px; }
+html[data-layout="phone"] .cl-com-inicio .topbar, html[data-layout="phone"] .cl-com-inicio .brand-mark { margin-right: 56px; }
+html[data-layout="phone"] .cl-com-inicio .detail-top { margin-right: 0; }
+/* TV ao Vivo tinha Voltar e Início na própria barra de ícones: agora são os do topo (um só de cada) */
+.cl-com-inicio .tvc__icone[aria-label="Início"], .cl-com-voltar .tvc__icone[aria-label="Voltar"] { display: none; }
+
+/* ---------- Tela do filme/série refeita (pedido do Cadu, 14/dez/2026) ---------- */
+/* pôster | informações | prévia à direita (a mesma "telinha" da TV ao Vivo) */
+.detail-top--previa { grid-template-columns: 190px minmax(0, 1fr) minmax(280px, 400px); }
+.detail-info { min-width: 0; }
+.previa-titulo { display: flex; flex-direction: column; gap: 10px; }
+.previa-titulo__tela { position: relative; display: block; width: 100%; padding: 0; aspect-ratio: 16 / 9; border-radius: var(--radius-md); overflow: hidden; background: #000; border: 2px solid var(--line-strong); cursor: pointer; color: var(--ink); }
+.previa-titulo__tela:focus-visible, .previa-titulo__tela.is-focused { outline: 4px solid var(--focus); outline-offset: 2px; }
+.previa-titulo__tela video { object-fit: cover; }
+.previa-titulo__tela.is-tocando video { object-fit: contain; }
+.previa-titulo__play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; width: 76px; height: 76px; border-radius: 50%; background: rgba(0, 0, 0, .6); border: 2px solid rgba(255, 255, 255, .8); }
+/* tablet: a prévia desce para baixo das informações, do tamanho da coluna */
+html[data-layout="tablet"] .detail-top--previa { grid-template-columns: 170px minmax(0, 1fr); }
+html[data-layout="tablet"] .previa-titulo { grid-column: 1 / -1; max-width: 560px; margin-top: 16px; }
+html[data-layout="phone"] .detail-top--previa { grid-template-columns: minmax(0, 1fr); }
+html[data-layout="phone"] .previa-titulo { max-width: none; }
+.dicas, .elenco { margin-top: 8px; }
+/* página do ator */
+.ator__foto { aspect-ratio: 4 / 5; }
+.ator__foto img { object-position: 50% 20%; }
+.ator__inicial { display: flex; align-items: center; justify-content: center; font: 700 56px/1 var(--font-display); }
+.ator__bio { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 =======
 .tvc__dica { font-size: 14px; margin: 4px 0 8px; }

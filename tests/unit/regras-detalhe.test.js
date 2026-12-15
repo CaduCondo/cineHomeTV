@@ -1,0 +1,119 @@
+// Testes (escritos ANTES do código — TDD) da tela do filme/série e da página do ator (pedido do Cadu, 14/dez/2026).
+// Regras em linguagem simples: docs/REGRAS_DE_NEGOCIO.md, seção "Tela do filme e da série (refeita)".
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const D = require('../../app/js/regras-detalhe.js');
+const K = require('../../app/js/regras-catalogo.js');
+
+/* ---------- data DD/MM/AAAA ---------- */
+test('data de lançamento sempre no formato DD/MM/AAAA, venha como vier do provedor', () => {
+  assert.equal(D.dataBR('2007-10-05'), '05/10/2007');
+  assert.equal(D.dataBR('2007-10-05 00:00:00'), '05/10/2007');
+  assert.equal(D.dataBR('5/10/2007'), '05/10/2007');
+  assert.equal(D.dataBR('2007'), ''); // só o ano: a tela mostra o ano
+  assert.equal(D.dataBR(''), '');
+  assert.equal(D.dataBR('0000-00-00'), '');
+  assert.equal(D.dataBR('lixo'), '');
+});
+
+test('ano da data (o botão da data filtra por esse ano)', () => {
+  assert.equal(D.anoDe('2007-10-05'), 2007);
+  assert.equal(D.anoDe('05/10/2007'), 2007);
+  assert.equal(D.anoDe('2007'), 2007);
+  assert.equal(D.anoDe(''), null);
+});
+
+/* ---------- ano, nota e gênero levam à listagem filtrada ---------- */
+test('ano e data abrem Todos com o filtro Ano de lançamento', () => {
+  assert.equal(D.linkDoAno('movie', 2007), 'filmes.html?c=all&ano=2007');
+  assert.equal(D.linkDoAno('series', '2019'), 'series.html?c=all&ano=2019');
+  assert.equal(D.linkDoAno('movie', null), '');
+});
+
+test('nota abre Todos com o filtro Nota "a partir de" a parte inteira (6,50 → 6,00 ou mais)', () => {
+  assert.equal(D.linkDaNota('movie', 6.5), 'filmes.html?c=all&nota=6');
+  assert.equal(D.linkDaNota('series', 9.99), 'series.html?c=all&nota=9');
+  assert.equal(D.linkDaNota('movie', 0.4), 'filmes.html?c=all&nota=0');
+  assert.equal(D.linkDaNota('movie', null), '');
+});
+
+test('gênero abre a listagem com a categoria do gênero já escolhida no menu', () => {
+  assert.equal(D.linkDoGenero('movie', 'Terror'), 'filmes.html?c=g%3Aterror');
+  assert.equal(D.linkDoGenero('movie', 'Mistério'), 'filmes.html?c=g%3Aterror'); // Terror/Suspense
+  assert.equal(D.linkDoGenero('series', 'Comédia'), 'series.html?c=g%3Acomedia');
+  assert.equal(D.linkDoGenero('movie', 'Crime'), 'filmes.html?c=g%3Aterror'); // policial fica em Terror/Suspense
+  assert.equal(D.linkDoGenero('movie', 'Ficção científica'), 'filmes.html?c=g%3Aficcao');
+  assert.equal(D.linkDoGenero('movie', 'Xyz'), ''); // gênero que não existe no menu: chip sem link
+});
+
+test('a listagem entende o endereço que o detalhe montou (categoria + filtros)', () => {
+  assert.deepEqual(K.pedidoDoEndereco('?c=all&ano=2007'), { cat: 'all', filtros: { ano: '2007' } });
+  assert.deepEqual(K.pedidoDoEndereco('?c=all&nota=6'), { cat: 'all', filtros: { nota: '6' } });
+  assert.deepEqual(K.pedidoDoEndereco('?c=g%3Aterror'), { cat: 'g:terror', filtros: {} });
+  assert.equal(K.pedidoDoEndereco(''), null);
+  assert.equal(K.pedidoDoEndereco('?x=1'), null);
+});
+
+test('combo Nota mostra a opção pedida pelo link mesmo fora das faixas 9 a 5 (ex.: 3,00 ou mais)', () => {
+  const itens = [{ id: '1', n: 'A', r: 3.4, c: 'x' }, { id: '2', n: 'B', r: 8, c: 'x' }];
+  const op = K.opcoesDosFiltros(itens, { nota: '3' }, []);
+  assert.ok(op.nota.some((o) => o.valor === '3' && o.rotulo === '3,00 ou mais' && o.n === 2));
+});
+
+/* ---------- Você também pode gostar: mesmo tipo e mesmo gênero ---------- */
+test('"Você também pode gostar": só títulos do mesmo gênero, os que mais combinam primeiro, sem o próprio título', () => {
+  const cats = [{ id: 't', name: 'Terror' }, { id: 'c', name: 'Comédia' }, { id: 'a', name: 'Ação' }];
+  const lista = [
+    { id: '1', n: 'Aberto', c: 't', g: 'Terror, Mistério', p: 'x.jpg' },
+    { id: '2', n: 'Riso', c: 'c', p: 'x.jpg' },
+    { id: '3', n: 'Medo', c: 't', p: 'x.jpg', r: 7 },
+    { id: '4', n: 'Susto sem capa', c: 't' },
+    { id: '5', n: 'Pancada de medo', c: 'a', g: 'Ação, Terror', p: 'x.jpg', r: 9 },
+    { id: '6', n: 'Adulto', c: 't', adulto: true, p: 'x.jpg' }
+  ];
+  const r = K.vocePodeGostar(lista, lista[0], cats).map((x) => x.id);
+  assert.deepEqual(r, ['5', '3', '4']); // nota maior primeiro entre os com capa; sem capa no fim; sem adulto, sem comédia
+});
+
+test('"Você também pode gostar" sem gênero conhecido: cai nos títulos da mesma categoria', () => {
+  const lista = [{ id: '1', n: 'A', c: 'z' }, { id: '2', n: 'B', c: 'z', p: 'p' }, { id: '3', n: 'C', c: 'y' }];
+  assert.deepEqual(K.vocePodeGostar(lista, lista[0], [{ id: 'z', name: 'Coisas' }]).map((x) => x.id), ['2']);
+  assert.deepEqual(K.vocePodeGostar(lista, null, []), []);
+});
+
+/* ---------- página do ator ---------- */
+test('escolhe na busca do Wikidata a pessoa que é do cinema (não o homônimo jogador de futebol)', () => {
+  const cand = [
+    { id: 'Q1', label: 'Ben Messmer', description: 'jogador de futebol' },
+    { id: 'Q2', label: 'Ben Messmer', description: 'American actor' },
+    { id: 'Q3', label: 'Ben Messmer', description: 'ator' }
+  ];
+  assert.equal(D.escolherPessoa(cand, 'Ben Messmer').id, 'Q2');
+  assert.equal(D.escolherPessoa([{ id: 'Q9', label: 'Outro Nome', description: 'actor' }], 'Ben Messmer'), null); // nome diferente
+  assert.equal(D.escolherPessoa([], 'X'), null);
+});
+
+test('foto do ator vem do Wikimedia Commons em tamanho pequeno', () => {
+  assert.equal(D.urlDaFoto('Ben Messmer 2019.jpg', 300), 'https://commons.wikimedia.org/wiki/Special:FilePath/Ben%20Messmer%202019.jpg?width=300');
+  assert.equal(D.urlDaFoto('', 300), '');
+});
+
+test('"Filmes que <ator> participou": títulos da lista com o ator no elenco ou na filmografia (mesmo nome e ano)', () => {
+  const itens = [
+    { id: '1', n: 'As Fitas de Poughkeepsie', y: 2007 },
+    { id: '2', n: 'Outro Filme', y: 2010, cast: 'Fulano, Ben Messmer' },
+    { id: '3', n: 'Sem Ele', y: 2011, cast: 'Fulano' },
+    { id: '4', n: 'Homônimo (2020)', y: 2020 },
+    { id: '5', n: 'Homônimo', y: 1990 }
+  ];
+  const infos = { 3: 'Ciclano' };
+  const filmografia = [{ titulo: 'As Fitas de Poughkeepsie', ano: 2007 }, { titulo: 'Homônimo', ano: 2020 }];
+  const r = D.filmesDoAtor('ben messmer', itens, { infos: infos, filmografia: filmografia }).map((x) => x.id);
+  assert.deepEqual(r, ['1', '2', '4']);
+});
+
+test('nome do ator no elenco vale sem acento e sem diferença de maiúsculas', () => {
+  assert.equal(D.temNoElenco('Fulano, JOSÉ Wilker', 'Jose Wilker'), true);
+  assert.equal(D.temNoElenco('Fulano, José Wilker Filho', 'José Wilker'), false);
+  assert.equal(D.temNoElenco('', 'José'), false);
+});
