@@ -257,10 +257,25 @@
         return MENSAGENS.semRede;
       case 'formato_nao_suportado':
         return 'Este vídeo está em um formato que o aparelho não toca (por exemplo .mkv ou .avi). Tente outro título.';
+      case 'formato_4k':
+        return 'Este vídeo é 4K/HDR, um formato que este aparelho não consegue tocar. Tente a versão comum do mesmo título.';
+      case 'acesso_recusado':
+        return 'O provedor da lista recusou este vídeo agora. A assinatura pode ter vencido ou outra tela já está usando a conexão. Feche o vídeo nos outros aparelhos e tente de novo.';
+      case 'video_nao_encontrado':
+        return 'Este vídeo não está mais disponível no provedor. Escolha outro título.';
       case 'rede_falhou':
         return 'A conexão com o servidor falhou. Verifique a internet e tente de novo.';
       case 'canal_fora_do_ar':
         return 'Este canal está fora do ar no momento. Tente outro canal.';
+      case 'lista_vencida': {
+        // O provedor não avisa por erro: ele troca o canal por um vídeo de "Your service has expired".
+        var quando = dados && dados.exp ? ' em ' + dataHoraBR(new Date(dados.exp * 1000)) : '';
+        return 'A assinatura da lista do provedor venceu' + quando + '. Por isso o provedor mostra o aviso de "serviço expirado" no lugar do vídeo. ' +
+          (dados && dados.admin ? 'Toque em Atualizar lista e cole os dados novos do provedor.' : 'Peça para quem administra o app atualizar a lista.');
+      }
+      case 'login_recusado':
+        return 'O provedor não aceita mais o usuário e a senha da lista (a assinatura pode ter vencido). ' +
+          (dados && dados.admin ? 'Toque em Atualizar lista e cole os dados novos do provedor.' : 'Peça para quem administra o app atualizar a lista.');
       case 'decodificacao':
         return 'Não foi possível reproduzir este vídeo (arquivo com problema). Tente de novo ou escolha outro.';
       case 'limite_telas':
@@ -344,6 +359,74 @@
       if (e.hlsTipo === 'mediaError') return 'decodificacao';
     }
     return 'generico';
+  }
+
+  /* ---------- Vídeo que não toca (issue #94) ---------- */
+
+  /**
+   * Quando o navegador diz "formato não suportado" (código 4), ele diz o mesmo para um 403 do provedor
+   * (conta vencida ou a única conexão em uso). O player testa o endereço pelo servidor local (sonda) e
+   * esta regra traduz a resposta no motivo de verdade. nome = título, para reconhecer 4K/HDR.
+   */
+  function classificarSonda(sonda) {
+    var st = sonda ? Number(sonda.status) || 0 : 200;
+    if (st === 404 || st === 410) return 'video_nao_encontrado';
+    if (st >= 400 && st < 500) return 'acesso_recusado';
+    if (st === 0 || st >= 500) return 'rede_falhou';
+    return sonda && ehAltaQualidade(sonda.nome) ? 'formato_4k' : 'formato_nao_suportado';
+  }
+
+  /* ---------- Lista do provedor vencida (pedido do Cadu, 13/dez/2026) ---------- */
+
+  /**
+   * Com a assinatura vencida, o painel Xtream NÃO dá erro no canal: ele entrega no lugar um vídeo curto
+   * (≈10 s) escrito "Your service has expired". Canal ao vivo de verdade não tem fim (duração infinita),
+   * então canal com duração curta e finita é suspeito. Só desconfia: quem confirma é o painel (situacaoDaConta).
+   */
+  var MAX_AVISO_SEG = 60;
+  function pareceAvisoDoProvedor(tipo, duracaoSeg) {
+    var d = Number(duracaoSeg);
+    return tipo === 'live' && isFinite(d) && d > 0 && d <= MAX_AVISO_SEG;
+  }
+
+  /**
+   * Traduz a resposta do painel (CL.testarXtream: { status: 'Ativa'|'Vencida', exp em segundos } ou { erro })
+   * na situação da conta: vencida | ativa | login_recusado | desconhecida (sem resposta: não acusa nada).
+   */
+  function situacaoDaConta(r, agoraMs) {
+    if (!r) return 'desconhecida';
+    if (r.erro) return r.erro === 'credenciais' ? 'login_recusado' : 'desconhecida';
+    if (r.status === 'Vencida') return 'vencida';
+    if (r.exp && r.exp * 1000 <= agoraMs) return 'vencida';
+    return 'ativa';
+  }
+
+  /* Marcas de qualidade que os provedores põem no nome (4K, HDR, HEVC...). Palavra inteira: "4 Kamaradas" não conta. */
+  var MARCA_ALTA = /(^|[^a-z0-9])(4k|uhd|2160p|hdr10?|hevc|h\.?265|x265)([^a-z0-9]|$)/i;
+  function ehAltaQualidade(nome) { return MARCA_ALTA.test(String(nome || '')); }
+
+  /** Nome "puro" do título, sem aspas, ano, marcas de qualidade ou de legenda: serve para achar o mesmo filme em outra versão. */
+  function nomeBase(nome) {
+    return String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/["'“”‘’]/g, ' ')
+      .replace(/[\[(][^\])]*[\])]/g, ' ') // [HDR], [L], (2024)...
+      .replace(/(^|\s)(4k|uhd|2160p|1080p|720p|fhd|hd|sd|hdr10?|hevc|h\.?265|x265|dublado|legendado|dub|leg)(?=\s|$)/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+
+  /**
+   * Outras versões do mesmo título na lista (ex.: o 4K não toca → oferecer a versão comum).
+   * Ordem: versão comum, depois legendada, depois as de alta qualidade.
+   */
+  function outrasVersoes(lista, item) {
+    if (!Array.isArray(lista) || !item) return [];
+    var base = nomeBase(item.n);
+    if (!base) return [];
+    function peso(x) { return ehAltaQualidade(x.n) ? 2 : /\[l\]|legendado|\bleg\b/i.test(x.n) ? 1 : 0; }
+    return lista.filter(function (x) { return x.id !== item.id && nomeBase(x.n) === base; })
+      .map(function (x, i) { return { x: x, p: peso(x), i: i }; })
+      .sort(function (a, b) { return a.p - b.p || a.i - b.i; })
+      .map(function (o) { return o.x; });
   }
 
   /** Canal anterior (-1) ou próximo (+1) na lista; dá a volta nas pontas; null se não achar. */
@@ -513,6 +596,28 @@
   }
 
   /* =====================================================================
+   * VENCIMENTO DA LISTA DO PROVEDOR (issue #112)
+   * ===================================================================== */
+
+  /**
+   * Aviso para o administrador quando a lista do provedor está vencendo.
+   * expSeg: vencimento em SEGUNDOS (é como o painel Xtream manda, exp_date); agoraMs: relógio em ms.
+   * Devolve null (sem aviso) ou { nivel, texto }:
+   *  - vencida: já passou; - urgente: menos de 24 h; - atencao: até 3 dias. Mais longe que isso não incomoda.
+   */
+  function avisoDeVencimento(expSeg, agoraMs) {
+    if (!expSeg) return null;
+    var faltaMs = expSeg * 1000 - agoraMs;
+    var HORA = 3600000, DIA = 24 * HORA;
+    function plural(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
+    if (faltaMs <= 0) return { nivel: 'vencida', texto: 'A lista do provedor venceu em ' + dataHoraBR(new Date(expSeg * 1000)) + '. Atualize com os dados novos do provedor.' };
+    if (faltaMs < HORA) return { nivel: 'urgente', texto: 'A lista do provedor vence em ' + plural(Math.max(1, Math.floor(faltaMs / 60000)), 'minuto', 'minutos') + '.' };
+    if (faltaMs < DIA) return { nivel: 'urgente', texto: 'A lista do provedor vence em ' + plural(Math.floor(faltaMs / HORA), 'hora', 'horas') + '.' };
+    if (faltaMs <= 3 * DIA) return { nivel: 'atencao', texto: 'A lista do provedor vence em ' + plural(Math.floor(faltaMs / DIA), 'dia', 'dias') + '.' };
+    return null;
+  }
+
+  /* =====================================================================
    * BOTÃO VOLTAR (seta no topo esquerdo de todas as telas)
    * ===================================================================== */
 
@@ -566,9 +671,10 @@
   }
 
   var API = {
+    avisoDeVencimento: avisoDeVencimento, // vencimento da lista do provedor (issue #112)
     compararVersoes: compararVersoes, resumoDoUsuario: resumoDoUsuario,
     regimeDeTela: regimeDeTela, fatorDeZoom: fatorDeZoom, itensPorPagina: itensPorPagina,
-    classificarErroDeMidia: classificarErroDeMidia, canalVizinho: canalVizinho, posicaoParaRetomar: posicaoParaRetomar,
+    classificarErroDeMidia: classificarErroDeMidia, classificarSonda: classificarSonda, pareceAvisoDoProvedor: pareceAvisoDoProvedor, situacaoDaConta: situacaoDaConta, ehAltaQualidade: ehAltaQualidade, nomeBase: nomeBase, outrasVersoes: outrasVersoes, canalVizinho: canalVizinho, posicaoParaRetomar: posicaoParaRetomar,
     CONTAGEM_PROXIMO_S: CONTAGEM_PROXIMO_S, proximoEpisodio: proximoEpisodio,
     ordemDasTemporadas: ordemDasTemporadas, episodiosDaTemporada: episodiosDaTemporada, posicaoAoRecarregar: posicaoAoRecarregar, segundosDaContagem: segundosDaContagem,
     idDoTrailer: idDoTrailer, // trailer (issue #65)

@@ -14,6 +14,7 @@ from robot.api.deco import not_keyword
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from evidencias import Evidencias, slug  # noqa: E402  (mesma pasta da biblioteca)
+from paginas.tela_entrar import TelaEntrar  # noqa: E402
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 
@@ -166,6 +167,9 @@ class AppLib:
         # Wikidata/Wikipédia (fotos e página do ator): fora do ar por padrão nos testes, para o resultado não depender
         # da internet nem de homônimos reais. O cenário que precisa usa "o Wikidata conhece ..." (simular_wikidata).
         self._ctx.route(re.compile(r'https://([a-z]+\.)?(wikidata|wikipedia|wikimedia)\.org/.*'), lambda r: r.abort())
+        # APP_CPU_LENTA=N: simula um aparelho N vezes mais lento (para reproduzir falha que só aparece no CI)
+        if os.environ.get('APP_CPU_LENTA'):
+            self._ctx.new_cdp_session(self.page).send('Emulation.setCPUThrottlingRate', {'rate': float(os.environ['APP_CPU_LENTA'])})
         self._erros = []
         self.page.on('pageerror', lambda e: self._erros.append(str(e)))
         self.page.set_default_timeout(15000)
@@ -295,9 +299,7 @@ class AppLib:
         Na tela Entrar, espera o teclado numérico estar pronto: digitar antes de a tela escutar o teclado
         perdia os números e o login não acontecia (teste instável, issue #73)."""
         if '/entrar.html' in self.page.url:
-            self.page.wait_for_selector('.cl-digits__caret', timeout=15000)
-            self.page.wait_for_load_state('load')
-            self.page.wait_for_timeout(150)
+            TelaEntrar(self.page).esperar_pronta()
         self.page.keyboard.type(texto, delay=20)
 
     def esperar_tela_pronta(self):
@@ -1109,7 +1111,15 @@ class AppLib:
 
     def esperar_rolagem_em(self, y, tolerancia=3, tempo_ms=8000):
         """Espera a lista voltar para a altura `y` (a restauração leva um instante depois de a página abrir)."""
-        self.page.wait_for_function("([y, t]) => Math.abs(window.scrollY - y) <= t", arg=[int(y), int(tolerancia)], timeout=tempo_ms)
+        try:
+            self.page.wait_for_function("([y, t]) => Math.abs(window.scrollY - y) <= t", arg=[int(y), int(tolerancia)], timeout=tempo_ms)
+        except Exception:
+            # Falha só no CI: mostra o estado da página na própria mensagem (o print fica num arquivo que não dá para abrir no log)
+            estado = self.page.evaluate("""() => ({ url: location.pathname + location.search, y: Math.round(window.scrollY),
+                altura: document.documentElement.scrollHeight, cartoes: document.querySelectorAll('.grid5 .cl-poster').length,
+                nav: (performance.getEntriesByType('navigation')[0] || {}).type, ref: document.referrer,
+                salvo: sessionStorage.getItem('cl.lista.movie') })""")
+            raise AssertionError('A lista não voltou para %s px: %s' % (y, estado))
 
     def valor_do_campo(self, indice=0):
         return self.page.locator('.cl-field__input').nth(int(indice)).input_value()
@@ -1144,6 +1154,35 @@ class AppLib:
 
     def pagina_atual(self):
         return self.page.url.split('/')[-1].split('?')[0]
+
+    # ---------- tela Entrar (Page Object em paginas/tela_entrar.py) ----------
+    def focar_campo_do_login(self, rotulo):
+        tela = TelaEntrar(self.page)
+        tela.esperar_pronta()
+        tela.focar(rotulo)
+
+    def conferir_campo_do_login(self, rotulo, esperado):
+        """O campo mostra exatamente estes números (na senha, a quantidade de bolinhas)."""
+        tela = TelaEntrar(self.page)
+        if rotulo == 'Senha':
+            n = tela.quantos_numeros(rotulo)
+            if n != len(esperado):
+                raise AssertionError(f'O campo Senha tem {n} número(s); esperado {len(esperado)}')
+        else:
+            v = tela.texto_do_campo(rotulo)
+            if v != esperado:
+                raise AssertionError(f'O campo {rotulo} mostra "{v}"; esperado "{esperado}"')
+        self.evidencias.marcar(tela.campo(rotulo))
+        self.evidencias.provar(f'Prova: campo {rotulo} com {len(esperado)} número(s)')
+
+    def conferir_campo_que_recebe_os_numeros(self, rotulo):
+        """O anel de foco E o cursor estão no MESMO campo: o que se vê é onde os números entram (bug do Tab)."""
+        tela = TelaEntrar(self.page)
+        recebe, foco = tela.campo_que_recebe(), tela.campo_em_foco()
+        if recebe != rotulo or foco != rotulo:
+            raise AssertionError(f'Cursor em "{recebe}" e foco em "{foco}"; esperado os dois em "{rotulo}"')
+        self.evidencias.marcar(tela.campo(rotulo))
+        self.evidencias.provar(f'Prova: foco e cursor no campo {rotulo}')
 
     def ver_texto(self, texto):
         alvo = self.page.get_by_text(texto, exact=False).first

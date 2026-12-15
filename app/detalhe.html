@@ -193,7 +193,7 @@ function App() {
     /* "Você também pode gostar:" sempre aberto, no fim da tela: mesmo tipo (filme ou série) e mesmo gênero */
     st.related.length > 0 && h('div', { className: 'dicas' }, h('h2', { className: 'h-sec' }, 'Você também pode gostar:'),
       h(C.Carousel, { perPage: 6 }, st.related.map(function (x) {
-        return h(C.PosterCard, { key: x.id, title: x.n, year: x.y || undefined, rating: x.r || undefined, src: x.p, onClick: function () { location.href = 'detalhe.html?t=' + T + '&id=' + encodeURIComponent(x.id); } });
+        return h(C.PosterCard, { key: x.id, title: x.n, year: x.y || undefined, rating: x.r || undefined, src: x.p, progress: (CL.progressoDoTitulo(T, x.id) || {}).pct, onClick: function () { location.href = 'detalhe.html?t=' + T + '&id=' + encodeURIComponent(x.id); } });
       })))
   );
 }

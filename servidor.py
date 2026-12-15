@@ -63,6 +63,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         url = (q.get("url") or [""])[0]
         if not re.match(r"^https?://", url, re.I):
             return self.reply(400, b"url invalida", "text/plain")
+        if "sonda" in q:
+            return self.sonda(url)
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
             r = urllib.request.urlopen(req, timeout=90)
@@ -84,6 +86,26 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             data = rewrite_m3u8(data.decode("utf-8", "replace"), r.geturl()).encode()
             ctype = "application/vnd.apple.mpegurl"
         self.reply(200, data, ctype)
+
+    def sonda(self, url):
+        """Testa um endereço de vídeo SEM baixar o vídeo (pede só o 1º byte) e conta o que o provedor respondeu.
+
+        Por quê: quando o navegador não toca um arquivo, ele dá o mesmo erro ("formato não suportado") para
+        um vídeo 4K que ele não decodifica e para um 403 do provedor (conta vencida, conexão em uso).
+        O player pergunta aqui para mostrar o motivo certo (issue #94). Resposta: {"status": N, "tipo": "..."}.
+        """
+        import json
+        status, tipo = 0, ""
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*", "Range": "bytes=0-0"})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                status, tipo = r.status, r.headers.get("Content-Type", "")
+                r.read(1)
+        except urllib.error.HTTPError as e:
+            status = e.code
+        except Exception:
+            status = 0
+        self.reply(200, json.dumps({"status": status, "tipo": tipo}).encode(), "application/json")
 
     def repassar(self, r, tamanho, ctype):
         """Pedaço de vídeo: manda para o navegador ENQUANTO baixa do provedor, em vez de esperar o

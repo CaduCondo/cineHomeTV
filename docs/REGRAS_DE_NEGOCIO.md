@@ -37,6 +37,8 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 
 ## 5. Login e mensagens
 
+- **Entrar só quando a pessoa confirma (issue #92):** digitar a senha completa **não** entra sozinho. Entra só com **Enter** (teclado do computador ou OK do controle) ou com a tecla **Entrar** do teclado da tela.
+- **Foco e cursor juntos (issue #92):** o campo com a borda acesa é sempre o que recebe os números. Tab/Shift+Tab, as setas do controle e o toque trocam o campo; o Próximo/Enter no Usuário leva o foco para a Senha.
 - Usuário ou senha errados: **sempre a mesma mensagem**: "Usuário ou senha incorretos." Nunca dizer qual dos dois errou.
 - Muitas tentativas erradas: bloqueio temporário com a mensagem "Muitas tentativas. Tente novamente em alguns minutos." (também igual para usuário que não existe).
 - Plano vencido: "Seu plano venceu. Escolha um plano para continuar."
@@ -141,7 +143,6 @@ Pedido do Cadu (14/dez/2026). Regras em `app/js/regras-catalogo.js` (Filmes/Sér
 - OK abre o trailer em **tela cheia** (player do YouTube sem cookies); Voltar/Esc retorna ao detalhe.
 - Só um código de YouTube válido é aceito (nada estranho entra no endereço); se vier inválido, aparece um aviso em vez de tela preta.
 
-## 14. Player de filmes e séries — pronto (issue #104; pedido do Cadu em 12/dez/2026; a prévia da cena da #48 continua a fazer)
 ### Tela da série: temporadas, episódios e elenco (issue #106) — pronto
 - **Elenco acima das temporadas**: foto do ator e, **abaixo da foto, o nome do personagem** (e o nome do ator embaixo). No máximo 16, sem repetidos. O provedor Xtream manda **só os nomes** (sem foto e sem personagem): aí aparece a inicial e o nome do ator. Foto e personagem dependem de um catálogo externo (TMDB), a fazer.
 - **Temporadas em abas** "Temporada 1", "Temporada 2"… em ordem numérica (2 antes de 10; "01" vira "1"). Se não couberem na largura, **quebram para a linha de baixo** (nunca barra lateral).
@@ -149,9 +150,10 @@ Pedido do Cadu (14/dez/2026). Regras em `app/js/regras-catalogo.js` (Filmes/Sér
 - **Episódio:** código **TXXEXX** (T01E01 = temporada 1, episódio 1; acima de 99 não corta: T01E105), nome, breve descrição e a **nota do episódio no canto superior direito da imagem** (X,XX). Sem nota no provedor (ou nota 0/fora de 0 a 10): sem selo.
 - Todos os episódios da temporada aparecem numa grade que desce a página: 4 por linha na TV, 2 no tablet, 1 no celular (imagem à esquerda, texto à direita).
 - **Filme:** a mesma tela, sem temporadas e episódios (elenco logo abaixo dos dados).
-- **Dicas no fim da tela:** carrossel "Dicas de séries" abaixo do último episódio (série) ou "Dicas de filmes" logo abaixo do elenco (filme), com títulos da **mesma categoria**, sem o próprio título, até 20 (os com pôster primeiro). O botão **Relacionadas** saiu (as dicas ficam sempre visíveis).
+- **Dicas no fim da tela:** o carrossel **"Você também pode gostar:"** fica abaixo do último episódio (série) ou logo abaixo do elenco (filme), com títulos do mesmo tipo e da mesma categoria/gênero (regra em `regras-catalogo.js`, `vocePodeGostar`; ver issue #122).
 - Regras em `app/js/regras-serie.js`; testes em `tests/unit/regras-serie.test.js` e `tests/robot/features/22_tela_da_serie.robot`.
 
+## 14. Player de filmes e séries — pronto (issue #104; pedido do Cadu em 12/dez/2026; a prévia da cena da #48 continua a fazer)
 ## 14. Player em tela cheia — a fazer (issue #48)
 
 Regras em `app/js/regras-player.js` (testadas em `tests/unit/regras-player.test.js`); tela em `app/js/controles-player.js`. TV ao Vivo não muda (seção 16).
@@ -304,3 +306,37 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - Plataformas de streaming seguem a ordem: Discovery+, HBO, Telecine, Disney+, Hbo Max, Paramount+, Prime Video. Em Esportes, "Jogos do dia" fica por último.
 - Fora dos grupos: NBA (⛹) vem antes de A Fazenda, BBB e UFC (✨); Adultos sempre por último.
 - A barrinha do programa de agora (linha do canal) muda de cor (vermelho → verde) conforme o programa passa, igual à dos filmes.
+
+## 23. Importar lista do provedor (issue #88) — pronto
+- O administrador importa por **usuário e senha** (painel Xtream), por **link M3U** ou por **arquivo**. Link M3U com usuário e senha (`get.php?username=…&password=…`) usa o modo completo do painel (filmes, séries com episódios, canais, categorias, capas).
+- **Servidores alternativos:** o provedor costuma mandar um link principal e links reserva (outro endereço, mesmo usuário e senha). O administrador cola todos (no campo Servidor separados por vírgula, ou no campo Link separados por espaço). O app tenta em ordem e usa o primeiro que aceitar o login; "Atualizar lista" tenta todos de novo.
+- **Senha errada** não tenta os outros endereços (o login é o mesmo): mostra "Usuário ou senha incorretos."
+- **Falha numa parte** (ex.: as séries) **não some em silêncio:** a lista é salva com o que veio e a tela mostra "A lista foi importada, mas faltou uma parte: Não consegui baixar as séries (…)" com o botão **Continuar**.
+- **Formato do ao vivo:** usa `.m3u8` quando o provedor libera; se ele só liberar `ts`, usa `.ts`.
+- O app guarda do provedor: situação da conta, vencimento, **limite de conexões** e se é **conta de teste**. Usuário, senha e links **nunca** vão para o repositório; ficam só no navegador do administrador (e, no futuro, no servidor — item 19).
+- Conta do provedor ≠ usuário do CineHomeTV: ver `docs/USUARIOS-E-PROVEDOR.md`.
+
+## 24. Vídeo que não toca: motivo certo e outra versão (issue #94) — pronto
+- Quando o aparelho não toca um filme, o app testa o endereço no provedor (pelo servidor local, pedindo só 1 byte) e mostra o motivo:
+  - provedor recusou (401/403/429): "O provedor da lista recusou este vídeo agora…" (assinatura vencida ou conexão em uso em outra tela);
+  - vídeo sumiu (404/410): "Este vídeo não está mais disponível no provedor.";
+  - sem resposta: falha de conexão;
+  - respondeu normal: é o formato. Se o nome tem 4K/UHD/HDR/HEVC/H265: "Este vídeo é 4K/HDR, um formato que este aparelho não consegue tocar."
+- Se a lista tem o **mesmo título em outra versão** (sem aspas, ano, 4K, HDR, [L], dublado/legendado), aparece o botão **Assistir outra versão: …**, preferindo a versão comum, depois a legendada, depois outra de alta qualidade.
+- No site publicado (sem servidor local) não há teste do endereço: vale a mensagem de formato (com o aviso de 4K pelo nome).
+
+## 25. Vencimento da lista do provedor e mensagem de acesso (issue #112) — pronto
+
+- O administrador pode **colar a mensagem inteira** do provedor: o app tira usuário, senha, servidores (principal e reservas, sem repetir) e a data de vencimento. Usuário e senha vêm do primeiro link `get.php`; sem link, das linhas "Usuário" e "Senha". Links de apps, lojas, portais e IPs soltos são ignorados. Nada sai do aparelho e nada é gravado no repositório.
+- **Testar conexão** só confere usuário e senha no provedor (mostra situação, vencimento e telas); não baixa nem troca a lista.
+- **Aviso de vencimento** (só administrador, na Home e em Contas): lista vencida; vence em menos de 24 h (em horas ou minutos); vence em até 3 dias. Mais longe que isso, sem aviso. O botão leva para a tela de atualizar com os dados atuais já preenchidos.
+
+## 26. Lista do provedor vencida no player (issue #114) — pronto
+
+- Com a assinatura vencida, o painel do provedor **não dá erro**: no canal ao vivo ele entrega um vídeo curto (≈10 s) escrito "Your service has expired"; no filme/episódio ele recusa (403) e o navegador chama isso de "formato".
+- O player pergunta ao painel se a lista ainda vale (sem baixar o catálogo) em três momentos: **antes de tocar**, se a data de vencimento guardada já passou (pode ter sido renovada); quando um **canal ao vivo tem duração curta e finita** (até 60 s; canal de verdade não tem fim); e em **qualquer erro** do vídeo.
+- Se a conta está vencida (situação "Expired" ou data passada): o vídeo para e aparece "A assinatura da lista do provedor venceu em DD/MM/AAAA às HH:MM…". Administrador: botão **Atualizar lista** (vai para colar os dados novos). Outros perfis: "Peça para quem administra o app atualizar a lista." Se o painel não aceita mais o usuário e a senha, a mensagem diz isso.
+- A resposta do painel atualiza a data guardada (o aviso da Home/Contas fica certo). Sem resposta do painel, nada é acusado e vale a mensagem normal do erro.
+- Erro de "formato": enquanto confere, mostra "Conferindo por que o vídeo não abriu…" em vez de dizer um motivo que pode estar errado.
+- Vale também para o **ao vivo em colunas**: o canal só começa a tocar depois da conferência. Se o painel diz que a conta está em dia, a data velha guardada é ignorada (lista renovada) e o vencimento guardado é atualizado.
+- Se o painel **não responde** (sem internet, servidor fora do ar) e a data guardada já passou, o player mostra a faixa "A assinatura da sua lista venceu em…" (aviso pela data guardada) e deixa tentar tocar.
