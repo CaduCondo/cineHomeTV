@@ -402,11 +402,7 @@ test('teclado: maiúsculas, Espaço, Apagar e Limpar', () => {
   assert.equal(R.aplicarTecla('ação', 'limpar', false), '');
 });
 
-test('teclado: só aparece na TV (celular e tablet usam o teclado do aparelho)', () => {
-  assert.equal(R.usaTecladoNaTela('tv'), true);
-  assert.equal(R.usaTecladoNaTela('phone'), false);
-  assert.equal(R.usaTecladoNaTela('tablet'), false);
-});
+// Quando o teclado aparece (só na TV) agora é CLAssistir.ehTv, testado em regras-assistir.test.js (issue #119).
 
 /* ---------- Player: atalho Episódios e Recarregar (issue #63) — escritos ANTES do código ---------- */
 test('episódios: temporadas em ordem numérica e episódios em ordem de número', () => {

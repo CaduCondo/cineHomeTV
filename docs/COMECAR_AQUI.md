@@ -37,11 +37,12 @@ O app entra pelas **contas de verdade** (Firebase). No seu computador ele usa o 
 | Tela em uso | 555555 | 666666 | mensagem de limite de telas |
 | Pagante de 4 telas | 777777 | 888888 | Trimestral com 4 telas e um Mensal de 2 telas na fila (testa a troca de 4 para 2 telas) |
 
+Depois escolha ou crie o seu **perfil**. No menu **Perfil → Configurações** ficam Minhas informações (ativação e expiração), Versão do sistema, Planos, **Qualidade da imagem** (Automática, 4K, Full HD, HD ou SD) e **Teclado na tela** (se a sua TV não abrir o teclado na busca, escolha "Sempre"). Favoritos e "continuar assistindo" são de cada perfil: a capa do filme ganha uma barrinha colorida com quanto já foi assistido e o botão diz "Continuar de 12:34".
 Depois escolha ou crie o seu **perfil**. No menu **Perfil → Configurações** ficam Minhas informações (ativação e expiração), Versão do sistema, Planos e **Senha de Bloqueio** (a categoria Adultos pede uma senha de 4 números; a senha que vem de fábrica é **0000**: entre em Senha de Bloqueio, digite 0000, toque em **Trocar senha** e escolha quais categorias ficam bloqueadas). Favoritos e "continuar assistindo" são de cada perfil.
 
 **Administrador** (010101): na home, **Criar usuário** → automático ou manual → tempo de acesso → telas → **Criar usuário** → **Compartilhar por WhatsApp**. A lista do provedor só o administrador importa (Contas → Trocar lista). Categoria sobrando ou no lugar errado: **Contas → Categorias da lista**, escolha a aba (TV ao Vivo, Filmes, Séries) e aperte **Mostrar**, **Esconder** ou **Adulto** na linha dela (**Automático** volta ao que o app decide sozinho).
 
-Teclas: setas navegam, **Enter** abre, **Esc** volta. No player: ← → pulam 10 segundos, espaço pausa.
+Teclas: setas navegam, **Enter** abre, **Esc** volta. No player de filme/série: ← → pulam 10 segundos, OK/espaço pausa, ↑ ↓ mostram os botões (Reportar, Reiniciar, Configurações, Episódios, Proporção da tela, Velocidade, Próximo episódio).
 
 ## 3. Atualizar a pasta com a versão mais nova (quando o Claude mexer no código pela nuvem)
 
