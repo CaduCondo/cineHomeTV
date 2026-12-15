@@ -419,6 +419,74 @@ test('recarregar: filme/episódio volta do mesmo ponto; ao vivo reabre ao vivo (
   assert.equal(R.posicaoAoRecarregar('movie', NaN), 0);
 });
 
+/* ---------- Vídeo que não toca: descobrir o motivo e oferecer outra versão (issue #94) ---------- */
+
+test('Dado o teste do endereço do vídeo, classificarSonda separa acesso recusado, vídeo sumido, rede e formato', () => {
+  assert.equal(R.classificarSonda({ status: 401 }), 'acesso_recusado');
+  assert.equal(R.classificarSonda({ status: 403 }), 'acesso_recusado');
+  assert.equal(R.classificarSonda({ status: 429 }), 'acesso_recusado');
+  assert.equal(R.classificarSonda({ status: 404 }), 'video_nao_encontrado');
+  assert.equal(R.classificarSonda({ status: 410 }), 'video_nao_encontrado');
+  assert.equal(R.classificarSonda({ status: 502 }), 'rede_falhou');
+  assert.equal(R.classificarSonda({ status: 0 }), 'rede_falhou');
+  assert.equal(R.classificarSonda({ status: 206 }), 'formato_nao_suportado');
+  assert.equal(R.classificarSonda({ status: 200, nome: '"O Morro dos Ventos Uivantes" 4K [HDR]' }), 'formato_4k');
+  assert.equal(R.classificarSonda(null), 'formato_nao_suportado');
+});
+
+test('Dado um título 4K/HDR, ehAltaQualidade reconhece as marcas comuns do provedor', () => {
+  assert.equal(R.ehAltaQualidade('Filme 4K [HDR]'), true);
+  assert.equal(R.ehAltaQualidade('Filme (UHD)'), true);
+  assert.equal(R.ehAltaQualidade('Filme HEVC'), true);
+  assert.equal(R.ehAltaQualidade('Filme H265'), true);
+  assert.equal(R.ehAltaQualidade('Os 4 Kamaradas'), false);
+  assert.equal(R.ehAltaQualidade('Filme Comum'), false);
+});
+
+test('Dado um filme 4K que não toca, outrasVersoes acha o mesmo título em outra qualidade, a comum primeiro', () => {
+  const lista = [
+    { id: '1', n: '"O Morro dos Ventos Uivantes" 4K [HDR]' },
+    { id: '2', n: 'O Morro dos Ventos Uivantes [L]' },
+    { id: '3', n: 'O Morro dos Ventos Uivantes' },
+    { id: '4', n: 'O Morro dos Ventos Uivantes 4K' },
+    { id: '5', n: 'Outro Filme' }
+  ];
+  assert.deepEqual(R.outrasVersoes(lista, lista[0]).map((x) => x.id), ['3', '2', '4']);
+  assert.deepEqual(R.outrasVersoes(lista, lista[4]), []);
+  assert.deepEqual(R.outrasVersoes(null, lista[0]), []);
+});
+
+test('Dado o motivo da falha, mensagemDeErro explica em linguagem simples', () => {
+  assert.match(R.mensagemDeErro('acesso_recusado'), /recusou/);
+  assert.match(R.mensagemDeErro('video_nao_encontrado'), /não está mais disponível/);
+  assert.match(R.mensagemDeErro('formato_4k'), /4K/);
+});
+
+// ---------- issue #112: aviso de vencimento da lista do provedor ----------
+test('avisoDeVencimento: sem data não avisa; longe do fim não avisa', () => {
+  const agora = Date.UTC(2026, 11, 13, 3, 0);
+  assert.equal(R.avisoDeVencimento(0, agora), null);
+  assert.equal(R.avisoDeVencimento(agora / 1000 + 10 * 86400, agora), null);
+});
+
+test('avisoDeVencimento: vencida, horas e dias', () => {
+  const agora = Date.UTC(2026, 11, 13, 3, 0);
+  const s = agora / 1000;
+  const vencida = R.avisoDeVencimento(s - 60, agora);
+  assert.equal(vencida.nivel, 'vencida');
+  assert.match(vencida.texto, /^A lista do provedor venceu/);
+  const horas = R.avisoDeVencimento(s + 3 * 3600 + 120, agora);
+  assert.equal(horas.nivel, 'urgente');
+  assert.match(horas.texto, /vence em 3 horas/);
+  const minutos = R.avisoDeVencimento(s + 40 * 60, agora);
+  assert.match(minutos.texto, /vence em 40 minutos/);
+  const umaHora = R.avisoDeVencimento(s + 3600 + 30, agora);
+  assert.match(umaHora.texto, /vence em 1 hora[^s]/);
+  const dias = R.avisoDeVencimento(s + 2 * 86400 + 60, agora);
+  assert.equal(dias.nivel, 'atencao');
+  assert.match(dias.texto, /vence em 2 dias/);
+});
+
 /* ---------- lista do provedor vencida (09–13/dez: "Your service has expired!" tocava como se fosse o canal) ---------- */
 test('lista vencida: avisa com a data quando o provedor diz que venceu; lista em dia ou sem data não avisa', () => {
   const R = require('../../app/js/rules.js');

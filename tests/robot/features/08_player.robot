@@ -30,6 +30,28 @@ Cenário: Formato que o navegador não toca avisa e oferece tentar de novo
     Então vejo o texto "formato que o aparelho não toca"
     E vejo o botão "Tentar de novo"
 
+Cenário: Filme 4K que o aparelho não toca oferece a versão comum
+    [Documentation]    Issue #94: o filme 4K/HDR da lista real não tocava e a mensagem não dizia o que fazer.
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a seção "Filmes"
+    E busco por "Morro Teste 4K"
+    E abro o primeiro título
+    E toco em "Assistir"
+    Então vejo o texto "Este vídeo é 4K/HDR"
+    E vejo o botão "Assistir outra versão: Morro Teste"
+    Quando toco em "Assistir outra versão: Morro Teste"
+    Então o vídeo está tocando há 1 segundos
+
+Cenário: Provedor que recusa o vídeo mostra o motivo certo
+    [Documentation]    Issue #94: antes um 403 do provedor aparecia como "formato que o aparelho não toca".
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a seção "Filmes"
+    E busco por "Filme Recusado"
+    E abro o primeiro título
+    E toco em "Assistir"
+    Então vejo o texto "O provedor da lista recusou este vídeo"
+    E vejo o botão "Tentar de novo"
+
 Cenário: Canal ao vivo (HLS) toca
     [Tags]    smoke
     Dado que entrei com a lista de teste e o perfil "CaDu"

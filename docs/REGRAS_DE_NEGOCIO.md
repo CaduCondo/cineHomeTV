@@ -298,3 +298,27 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - **"Você também pode gostar:"** sempre aberto no fim da tela: títulos do **mesmo tipo** (filme só com filme, série só com série) e **mesmo gênero**, os que dividem mais gêneros primeiro, depois os com capa e nota maior; sem o próprio título e sem adulto. Título sem gênero conhecido: os da mesma categoria. Até 20.
 - **Carrossel:** além das setas e do arrastar no toque, passa de página com **dois dedos para o lado no touchpad** (ou Shift + roda do mouse). Um gesto = uma página.
 - Regras em `app/js/regras-detalhe.js`, `app/js/regras-catalogo.js` (`vocePodeGostar`, `pedidoDoEndereco`) e `app/js/rules.js` (`mostraInicio`); busca do Wikidata em `app/js/ator.js`. Testes: `tests/unit/regras-detalhe.test.js`, `tests/unit/inicio.test.js`, `tests/robot/features/24_tela_do_filme.robot`.
+
+## 23. Importar lista do provedor (issue #88) — pronto
+- O administrador importa por **usuário e senha** (painel Xtream), por **link M3U** ou por **arquivo**. Link M3U com usuário e senha (`get.php?username=…&password=…`) usa o modo completo do painel (filmes, séries com episódios, canais, categorias, capas).
+- **Servidores alternativos:** o provedor costuma mandar um link principal e links reserva (outro endereço, mesmo usuário e senha). O administrador cola todos (no campo Servidor separados por vírgula, ou no campo Link separados por espaço). O app tenta em ordem e usa o primeiro que aceitar o login; "Atualizar lista" tenta todos de novo.
+- **Senha errada** não tenta os outros endereços (o login é o mesmo): mostra "Usuário ou senha incorretos."
+- **Falha numa parte** (ex.: as séries) **não some em silêncio:** a lista é salva com o que veio e a tela mostra "A lista foi importada, mas faltou uma parte: Não consegui baixar as séries (…)" com o botão **Continuar**.
+- **Formato do ao vivo:** usa `.m3u8` quando o provedor libera; se ele só liberar `ts`, usa `.ts`.
+- O app guarda do provedor: situação da conta, vencimento, **limite de conexões** e se é **conta de teste**. Usuário, senha e links **nunca** vão para o repositório; ficam só no navegador do administrador (e, no futuro, no servidor — item 19).
+- Conta do provedor ≠ usuário do CineHomeTV: ver `docs/USUARIOS-E-PROVEDOR.md`.
+
+## 24. Vídeo que não toca: motivo certo e outra versão (issue #94) — pronto
+- Quando o aparelho não toca um filme, o app testa o endereço no provedor (pelo servidor local, pedindo só 1 byte) e mostra o motivo:
+  - provedor recusou (401/403/429): "O provedor da lista recusou este vídeo agora…" (assinatura vencida ou conexão em uso em outra tela);
+  - vídeo sumiu (404/410): "Este vídeo não está mais disponível no provedor.";
+  - sem resposta: falha de conexão;
+  - respondeu normal: é o formato. Se o nome tem 4K/UHD/HDR/HEVC/H265: "Este vídeo é 4K/HDR, um formato que este aparelho não consegue tocar."
+- Se a lista tem o **mesmo título em outra versão** (sem aspas, ano, 4K, HDR, [L], dublado/legendado), aparece o botão **Assistir outra versão: …**, preferindo a versão comum, depois a legendada, depois outra de alta qualidade.
+- No site publicado (sem servidor local) não há teste do endereço: vale a mensagem de formato (com o aviso de 4K pelo nome).
+
+## 25. Vencimento da lista do provedor e mensagem de acesso (issue #112) — pronto
+
+- O administrador pode **colar a mensagem inteira** do provedor: o app tira usuário, senha, servidores (principal e reservas, sem repetir) e a data de vencimento. Usuário e senha vêm do primeiro link `get.php`; sem link, das linhas "Usuário" e "Senha". Links de apps, lojas, portais e IPs soltos são ignorados. Nada sai do aparelho e nada é gravado no repositório.
+- **Testar conexão** só confere usuário e senha no provedor (mostra situação, vencimento e telas); não baixa nem troca a lista.
+- **Aviso de vencimento** (só administrador, na Home e em Contas): lista vencida; vence em menos de 24 h (em horas ou minutos); vence em até 3 dias. Mais longe que isso, sem aviso. O botão leva para a tela de atualizar com os dados atuais já preenchidos.

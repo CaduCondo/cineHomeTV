@@ -2,6 +2,9 @@
 
 Uso: python tests/mock/xtream_mock.py PORTA
 Usuário "test", senha "123". Nenhum dado real.
+Volume (teste de carga): MOCK_FILMES, MOCK_SERIES, MOCK_CANAIS. Ex.: o provedor real de 08/dez/2026 tinha
+~43 mil filmes, ~10 mil séries e ~5 mil canais.
+Usuário "serie-quebra", senha "123": igual ao "test", mas a lista de séries dá erro 500 (issue #88).
 """
 import http.server
 import json
@@ -36,9 +39,9 @@ def nome():
     return " ".join(random.sample(W, 2))
 
 
-VOD = [{"stream_id": 1000 + i, "name": f"{nome()} ({random.randint(1995, 2025)})", "stream_icon": f"{BASE}/img/{random.choice(POSTERS)}", "rating": str(round(random.uniform(4, 9.4), 1)), "rating_5based": 3, "added": str(1700000000 + i * 1000), "category_id": str(random.randint(1, 7)), "container_extension": "mp4"} for i in range(300)]
-SER = [{"series_id": 5000 + i, "name": f"{nome()} ({random.randint(2005, 2025)})", "cover": f"{BASE}/img/{random.choice(POSTERS)}", "rating": str(round(random.uniform(5, 9.2), 1)), "last_modified": str(1700000000 + i * 5000), "category_id": str(random.randint(20, 23)), "releaseDate": "2021-05-01"} for i in range(40)]
-LIVE = [{"stream_id": 9000 + i, "name": f"Canal {i + 1} HD", "stream_icon": "", "category_id": str(random.randint(40, 42)), "added": "1700000000"} for i in range(20)]
+VOD = [{"stream_id": 1000 + i, "name": f"{nome()} ({random.randint(1995, 2025)})", "stream_icon": f"{BASE}/img/{random.choice(POSTERS)}", "rating": str(round(random.uniform(4, 9.4), 1)), "rating_5based": 3, "added": str(1700000000 + i * 1000), "category_id": str(random.randint(1, 7)), "container_extension": "mp4"} for i in range(int(os.environ.get("MOCK_FILMES", 300)))]
+SER = [{"series_id": 5000 + i, "name": f"{nome()} ({random.randint(2005, 2025)})", "cover": f"{BASE}/img/{random.choice(POSTERS)}", "rating": str(round(random.uniform(5, 9.2), 1)), "last_modified": str(1700000000 + i * 5000), "category_id": str(random.randint(20, 23)), "releaseDate": "2021-05-01"} for i in range(int(os.environ.get("MOCK_SERIES", 40)))]
+LIVE = [{"stream_id": 9000 + i, "name": f"Canal {i + 1} HD", "stream_icon": "", "category_id": str(random.randint(40, 42)), "added": "1700000000"} for i in range(int(os.environ.get("MOCK_CANAIS", 20)))]
 # títulos fixos para os cenários procurarem
 VOD[0]["name"] = "Título Único (1996)"
 VOD[0]["category_id"] = "1"
@@ -46,6 +49,10 @@ VOD[0]["category_id"] = "1"
 VOD[1]["name"] = "Formato Estranho (2001)"
 VOD[1]["container_extension"] = "avi"
 LIVE[1]["name"] = "Canal Fora do Ar"
+# issue #94: filme 4K que o navegador não toca + a versão comum do mesmo título; e um filme que o provedor recusa (403)
+VOD[5].update(name="Morro Teste 4K [HDR]", container_extension="avi")
+VOD[6].update(name="Morro Teste (2020)", container_extension="mp4")
+VOD[7].update(name="Filme Recusado (2010)", container_extension="mp4")
 # o mesmo filme em duas versões (issue #119): o player começa na 4K, que está fora do ar, e passa sozinho para a outra.
 # Troca o nome de dois filmes já existentes: a contagem de "Todos" (300) não muda.
 VOD[3]["name"], VOD[3]["category_id"] = "Duas Versões (2010)", "1"
@@ -147,12 +154,15 @@ class H(http.server.BaseHTTPRequestHandler):
             if os.path.exists(f):
                 return self._send(open(f, "rb").read(), "image/jpeg")
         if p.path == "/player_api.php":
-            if q.get("username", [""])[0] != "test" or q.get("password", [""])[0] != "123":
+            usuario = q.get("username", [""])[0]
+            if usuario not in ("test", "serie-quebra", "vence-logo") or q.get("password", [""])[0] != "123":
                 return self._send(json.dumps({"user_info": {"auth": 0}}).encode())
             a = q.get("action", [""])[0]
+            if usuario == "serie-quebra" and a == "get_series":  # provedor falhando só numa parte do catálogo
+                return self._send(b"erro interno", "text/plain", 500)
             out = {"get_vod_categories": vcats, "get_series_categories": scats, "get_live_categories": lcats, "get_vod_streams": VOD, "get_series": SER, "get_live_streams": LIVE}.get(a)
             if a == "":
-                out = {"user_info": {"auth": 1, "status": "Active", "exp_date": str(int(time.time()) + 86400 * 200)}, "server_info": {}}
+                out = {"user_info": {"auth": 1, "status": "Active", "exp_date": str(int(time.time()) + (3 * 3600 if usuario == "vence-logo" else 86400 * 200))}, "server_info": {}}
             if a == "get_vod_info":
                 out = {"info": {"plot": "Sinopse do filme vinda do provedor.", "cast": "Ana Souza, Bruno Lima, Clara Reis", "genre": "Ação, Drama", "rating": "7.4", "releasedate": data_do_filme(q.get("vod_id", [""])[0])}}
                 if q.get("vod_id", [""])[0] == "1000":  # só o "Título Único" tem trailer (cenários do botão Assistir trailer)
@@ -171,6 +181,8 @@ class H(http.server.BaseHTTPRequestHandler):
             t += "".join(f'#EXTINF:-1 group-title="Séries",Minha Série S01E0{e}\n{BASE}/series/x/y/{e}.mp4\n' for e in range(1, 4))
             t += f'#EXTINF:-1 group-title="Canais",Canal Teste\n{BASE}/live/x/y/1.m3u8\n'
             return self._send(t.encode(), "text/plain")
+        if p.path.startswith("/movie/") and os.path.basename(p.path).startswith(f"{VOD[7]['stream_id']}."):
+            return self._send(b"", "text/plain", 403)  # provedor recusou (conta vencida / conexão em uso)
         if p.path.startswith(("/movie/", "/series/")):
             if p.path.rsplit("/", 1)[-1] in FILME_FORA_DO_AR:  # versão do filme fora do ar (issue #119)
                 return self._send(b"", "text/plain", 404)
