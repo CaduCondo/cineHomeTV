@@ -22,10 +22,11 @@
       return { id: String(x.stream_id), n: cleanName(x.name), y: yearOf(x.name) || (parseInt(x.year, 10) || null), r: rate(x.rating, x.rating_5based), p: x.stream_icon || '', c: String(x.category_id || ''), a: Number(x.added) || 0, e: x.container_extension || 'mp4' };
     });
     var series = arr(raw.series).map(function (x) {
-      return { id: String(x.series_id), n: cleanName(x.name), y: yearOf(x.name) || yearOf(x.releaseDate) || (parseInt(String(x.releaseDate || x.release_date || '').slice(0, 4), 10) || null), r: rate(x.rating, x.rating_5based), p: x.cover || '', c: String(x.category_id || ''), a: Number(x.last_modified) || 0 };
+      return { id: String(x.series_id), n: cleanName(x.name), y: yearOf(x.name) || yearOf(x.releaseDate) || (parseInt(String(x.releaseDate || x.release_date || '').slice(0, 4), 10) || null), r: rate(x.rating, x.rating_5based), p: x.cover || '', c: String(x.category_id || ''), a: Number(x.last_modified) || 0, g: x.genre || '' }; // g = gêneros que o provedor manda na série (ex.: "Drama, Crime"), para o menu e o filtro Gênero (#110)
     });
     var live = arr(raw.live).map(function (x) {
-      return { id: String(x.stream_id), n: x.name, p: x.stream_icon || '', c: String(x.category_id || ''), a: Number(x.added) || 0 };
+      // arq = dias de gravação que o provedor guarda (tv_archive), para assistir o que já passou (issue #99)
+      return { id: String(x.stream_id), n: x.name, p: x.stream_icon || '', c: String(x.category_id || ''), a: Number(x.added) || 0, arq: Number(x.tv_archive) === 1 ? (Number(x.tv_archive_duration) || 1) : 0 };
     });
     return {
       meta: { kind: 'xtream', server: raw.server, user: raw.user, pass: raw.pass, name: raw.user, status: ui.status === 'Active' ? 'Ativa' : ui.status === 'Expired' ? 'Vencida' : (ui.status || ''), exp: Number(ui.exp_date) || 0 },
