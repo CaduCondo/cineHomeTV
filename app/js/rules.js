@@ -440,8 +440,7 @@
     return t + (maiusculas ? String(tecla).toLocaleUpperCase('pt-BR') : String(tecla));
   }
 
-  /** O teclado na tela só aparece na TV; celular e tablet têm o teclado do próprio aparelho. */
-  function usaTecladoNaTela(regime) { return regime === 'tv'; }
+  // Quando o teclado aparece: só em aparelho de TV (CLAssistir.ehTv, issue #119), não mais pelo tamanho da tela.
 
   /** Posição (s) para retomar um vídeo: só se passou de 2 s e não está nos últimos 10 s. */
   function posicaoParaRetomar(h) {
@@ -513,6 +512,59 @@
     };
   }
 
+  /* =====================================================================
+   * BOTÃO VOLTAR (seta no topo esquerdo de todas as telas)
+   * ===================================================================== */
+
+  /** Telas de partida: não têm para onde voltar, então não mostram a seta. */
+  var SEM_VOLTAR = ['home.html', 'entrar.html', 'index.html'];
+  /** Telas que só servem de porta de entrada: nunca voltamos PARA elas (ex.: voltar dos Perfis não reabre o login). */
+  var PORTAS = ['entrar.html', 'index.html'];
+  /** Tela "mãe" de cada tela, igual ao desenho de fluxo (docs/fluxo). Usada quando não há tela anterior do app. */
+  var TELA_MAE = {
+    'filmes.html': 'home.html', 'series.html': 'home.html', 'tv.html': 'home.html', 'favoritos.html': 'home.html',
+    'perfil.html': 'home.html', 'perfis.html': 'home.html', 'player.html': 'home.html', 'trailer.html': 'home.html',
+    'configuracoes.html': 'perfil.html', 'plano.html': 'perfil.html', 'criar-usuario.html': 'perfil.html',
+    'versao.html': 'configuracoes.html', 'minhas-informacoes.html': 'configuracoes.html', 'contas.html': 'configuracoes.html',
+    'embreve.html': 'configuracoes.html', 'recuperar.html': 'entrar.html', 'lista.html': 'contas.html',
+    'ator.html': 'home.html'
+  };
+
+  /**
+   * O botão Início (topo direito) aparece nesta tela? Pedido do Cadu (14/dez/2026): em TODAS as telas.
+   * Exceções: a própria Home e as telas de antes de entrar (não há "Início" para onde ir), e sem perfil escolhido.
+   */
+  var SEM_INICIO = ['', 'home.html', 'entrar.html', 'index.html', 'recuperar.html'];
+  function mostraInicio(pagina, ctx) {
+    return SEM_INICIO.indexOf(pagina || '') < 0 && !!(ctx && ctx.temPerfil);
+  }
+
+  /**
+   * Para onde a seta Voltar (e a tecla Voltar do controle) leva.
+   * `ctx.anterior`: tela do app de onde o usuário veio ('' se abriu direto); `ctx.temPerfil`, `ctx.temLista`;
+   * `ctx.tipo`: 'movie' ou 'series' (só no detalhe).
+   * Devolve { acao: 'historico' } (volta pelo histórico, que guarda filtro e rolagem da tela anterior),
+   * { acao: 'ir', url } (abre a tela mãe) ou null (sem seta: não há para onde voltar).
+   */
+  function destinoDoVoltar(pagina, ctx) {
+    ctx = ctx || {};
+    if (!pagina || SEM_VOLTAR.indexOf(pagina) >= 0) return null;
+    // Perfis logo após entrar (sem perfil) e Importar lista sem lista: o app ainda não tem "dentro" para voltar
+    var semDestino = (pagina === 'perfis.html' && !ctx.temPerfil) || (pagina === 'lista.html' && !ctx.temLista);
+    var anterior = ctx.anterior || '';
+    if (anterior && PORTAS.indexOf(anterior) < 0) return { acao: 'historico' };
+    if (semDestino) return null;
+    if (pagina === 'detalhe.html') return { acao: 'ir', url: ctx.tipo === 'series' ? 'series.html' : 'filmes.html' };
+    return { acao: 'ir', url: TELA_MAE[pagina] || 'home.html' };
+  }
+
+  /** Nome da tela (ex.: 'detalhe.html') a partir de um endereço; '' se for de outro site ou vazio. */
+  function paginaDoEndereco(endereco, origem) {
+    if (!endereco || endereco.indexOf(origem + '/') !== 0) return '';
+    var caminho = endereco.slice(origem.length).split(/[?#]/)[0];
+    return caminho.split('/').pop() || 'index.html';
+  }
+
   var API = {
     compararVersoes: compararVersoes, resumoDoUsuario: resumoDoUsuario,
     regimeDeTela: regimeDeTela, fatorDeZoom: fatorDeZoom, itensPorPagina: itensPorPagina,
@@ -520,7 +572,9 @@
     CONTAGEM_PROXIMO_S: CONTAGEM_PROXIMO_S, proximoEpisodio: proximoEpisodio,
     ordemDasTemporadas: ordemDasTemporadas, episodiosDaTemporada: episodiosDaTemporada, posicaoAoRecarregar: posicaoAoRecarregar, segundosDaContagem: segundosDaContagem,
     idDoTrailer: idDoTrailer, // trailer (issue #65)
-    TECLADO: TECLADO, aplicarTecla: aplicarTecla, usaTecladoNaTela: usaTecladoNaTela, // teclado na tela (issue #64)
+    destinoDoVoltar: destinoDoVoltar, paginaDoEndereco: paginaDoEndereco, // seta Voltar no topo
+    mostraInicio: mostraInicio, // botão Início no topo direito
+    TECLADO: TECLADO, aplicarTecla: aplicarTecla, // teclado na tela (issue #64)
     PLANOS: PLANOS, TELAS_MIN: TELAS_MIN, TELAS_MAX: TELAS_MAX, JANELA_ONLINE_MS: JANELA_ONLINE_MS, MENSAGENS: MENSAGENS,
     planosDisponiveis: planosDisponiveis, adicionarMeses: adicionarMeses, novoPeriodo: novoPeriodo, planoAtivo: planoAtivo,
     telasPermitidas: telasPermitidas, gerarSenha: gerarSenha, gerarUsuarioAutomatico: gerarUsuarioAutomatico,

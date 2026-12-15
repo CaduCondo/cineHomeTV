@@ -16,6 +16,16 @@ h1, h2, h3 { margin: 0; }
 .brand-mark { font: 700 28px/32px var(--font-display); letter-spacing: -0.01em; }
 .brand-mark b { color: var(--brand); }
 .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+/* Seta Voltar do topo esquerdo (colocada pelo app.js em todas as telas menos Home/Entrar/player).
+   Fica no canto da .page (mesmo recuo) e a primeira linha da tela anda para a direita para não ficar embaixo dela. */
+.cl-voltar { position: absolute; top: 30px; left: 32px; z-index: 5; }
+html[data-layout="tv"] .cl-voltar { zoom: var(--z, 1); }
+html[data-layout="tablet"] .cl-voltar { top: 22px; left: 24px; }
+html[data-layout="phone"] .cl-voltar { top: 14px; left: 16px; }
+html[data-layout="phone"] .cl-voltar .cl-back { width: 44px; height: 44px; }
+.cl-com-voltar .topbar, .cl-com-voltar .brand-mark, .cl-com-voltar .detail-top, .cl-com-voltar #root > div > .msg:first-child { margin-left: 64px; }
+html[data-layout="phone"] .cl-com-voltar .topbar, html[data-layout="phone"] .cl-com-voltar .brand-mark { margin-left: 56px; min-height: 44px; }
+html[data-layout="phone"] .cl-com-voltar .detail-top { margin-left: 0; margin-top: 56px; }
 .badge-demo { display: inline-block; padding: 3px 10px; border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); font: 700 12px/16px var(--font-sans); }
 
 /* login / perfis: mosaico de pôsteres ao fundo */
@@ -48,7 +58,6 @@ textarea.cl-field__input { min-height: 120px; font: 400 14px/18px monospace; res
 .wide-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .wide-card .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 20px 12px 10px; background: linear-gradient(0deg, var(--rating-bg), transparent); color: var(--on-scrim); font: 600 16px/20px var(--font-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wide-card .kind { position: absolute; top: 8px; left: 8px; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--brand); color: var(--on-brand); font: 700 12px/16px var(--font-sans); }
-.wide-card .bar { position: absolute; left: 0; bottom: 0; height: 5px; background: var(--brand); }
 .wide-card:focus-visible { outline: 4px solid var(--focus); outline-offset: 2px; }
 .hub { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
 .hub .cl-hub, .hub .cl-hub--big { min-height: 112px; padding: 12px; }
@@ -70,6 +79,10 @@ textarea.cl-field__input { min-height: 120px; font: 400 14px/18px monospace; res
 
 /* detalhe */
 .detail-top { display: grid; grid-template-columns: 190px 1fr; column-gap: 32px; align-items: start; }
+/* tela da série (issue #106): todos os episódios da temporada numa grade que desce a página
+   (sem barra lateral); 4 por linha na TV, 2 no tablet e 1 no celular (imagem à esquerda) */
+.ep-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 12px; margin-top: 12px; }
+.ep-grid .cl-ep { width: 100%; }
 .detail-poster { aspect-ratio: 2 / 3; border-radius: var(--radius-md); overflow: hidden; background: var(--surface-300); box-shadow: var(--shadow-poster); position: relative; }
 .plot { margin: 16px 0; font: 400 20px/30px var(--font-sans); max-width: 900px; }
 
@@ -165,6 +178,7 @@ html:not([data-layout="tv"]) .plano { grid-template-columns: minmax(0, 1fr); }
 
 /* tablet */
 html[data-layout="tablet"] .page { padding: 24px; }
+html[data-layout="tablet"] .ep-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 html[data-layout="tablet"] .grid5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 html[data-layout="tablet"] .choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 html[data-layout="tablet"] .choices.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -192,6 +206,15 @@ html[data-layout="phone"] .hub3 .cl-hub, html[data-layout="phone"] .hub3 .cl-hub
 html[data-layout="phone"] .hub3 .cl-hub__title { font-size: 22px; line-height: 28px; }
 html[data-layout="phone"] .detail-top { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
 html[data-layout="phone"] .detail-poster { max-width: 150px; }
+/* série no celular (issue #106): "Temporadas: | 1 | 2 | 3 |" e episódio com a imagem à esquerda */
+html[data-layout="phone"] .cl-seasons__title { display: inline-flex; }
+html[data-layout="phone"] .cl-season__long { display: none; }
+html[data-layout="phone"] .cl-season__short { display: inline; }
+html[data-layout="phone"] .cl-season { min-width: 44px; justify-content: center; padding: 8px 12px; }
+html[data-layout="phone"] .ep-grid { grid-template-columns: minmax(0, 1fr); }
+html[data-layout="phone"] .ep-grid .cl-ep { display: grid; grid-template-columns: 42% minmax(0, 1fr); column-gap: 10px; align-items: start; }
+html[data-layout="phone"] .ep-grid .cl-ep__info { margin-top: 0; }
+html[data-layout="phone"] .ep-grid .cl-ep__syn { -webkit-line-clamp: 2; }
 html[data-layout="phone"] .result .big { font-size: 30px; line-height: 36px; }
 html[data-layout="phone"] .stage__bg { grid-template-columns: repeat(3, 1fr); }
 html[data-layout="phone"] .featured { display: none; }
@@ -239,10 +262,26 @@ html[data-layout="phone"] .wide-card { height: 120px; }
 .tvc__titulo { margin: 0; font: 700 14px/18px var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tvc__busca { position: relative; flex: none; }
 .tvc__busca .cl-field__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.tvc__teclado { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 30; width: min(760px, 96vw); padding: 12px; border-radius: var(--radius-lg); background: var(--surface-200); border: 2px solid var(--line-strong); box-shadow: var(--shadow-poster); }
+.tvc__teclado, .teclado-flutuante { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 30; width: min(760px, 96vw); padding: 12px; border-radius: var(--radius-lg); background: var(--surface-200); border: 2px solid var(--line-strong); box-shadow: var(--shadow-poster); }
 .tvc__lista { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 6px; padding: 4px; scrollbar-width: thin; }
 .tvc__cat { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; font-size: 16px; line-height: 20px; flex: none; }
+/* Subcategorias (issue #116): recuadas embaixo da mãe; a mãe mostra a setinha ▸ / ▾ */
+.tvc__cat--sub { padding-left: 28px; font-size: 15px; opacity: .92; }
+.tvc__cat--mae > span:first-child::after { content: ' ▸'; opacity: .6; }
+.tvc__cat--mae.is-aberta > span:first-child::after { content: ' ▾'; }
 .tvc__n { opacity: .75; font-weight: 500; }
+/* Árvore da TV ao Vivo (#118): 3º nível (ex.: Todos › GLOBOS › SUDESTE) e o cadeado da Senha de Bloqueio */
+.tvc__cat--n2 { padding-left: 44px; font-size: 14px; }
+.tvc__cat .cl-cat__lock { margin-right: 6px; vertical-align: -2px; }
+/* Configurações › Senha de Bloqueio (#118): categorias em "fichas" que quebram linha (nunca rolagem lateral) */
+.bloq { display: flex; flex-direction: column; gap: 20px; max-width: 1100px; }
+.bloq__card { padding: 18px; border-radius: var(--radius-lg); border: 2px solid var(--line-strong); background: var(--surface-200); }
+.bloq__card h2 { margin: 0 0 6px; font: 700 22px/28px var(--font-sans); }
+.bloq__fichas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.bloq__ficha { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 2px solid var(--line-strong); background: transparent; color: var(--ink); font: 600 15px/20px var(--font-sans); cursor: pointer; }
+.bloq__ficha.is-on { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.bloq__ficha--sub { font-weight: 500; opacity: .95; }
+.bloq__ficha:focus-visible { outline: 4px solid var(--focus); outline-offset: 2px; }
 .tvc__canal { flex: none; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 10px; text-align: left; border-radius: var(--radius-md); border: 2px solid var(--line); background: var(--surface-200); color: var(--ink); cursor: pointer; font-family: var(--font-sans); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .tvc__canal:focus-visible { outline: 4px solid var(--focus); outline-offset: 0; }
 .tvc__canal.is-sel { border-color: var(--brand); }
@@ -312,8 +351,54 @@ html:not([data-layout="tv"]) .tvc--player .tvc__lista { max-height: 45vh; }
 html[data-layout="phone"] .player .barra-tv .tvc__icone { min-width: 64px; font-size: 11px; }
 .player.com-colunas .overlay, .player.com-colunas .barra-tv__lugar { visibility: hidden; }
 
-/* =====================================================================
- * Player de filmes e séries (issue #104): topo, rodapé, Reportar e Configurações.
+/* Filtros de "Todos" em Filmes/Séries (issue #110): combos lado a lado que quebram de linha (nunca barra lateral).
+   Celular: dois por linha e alvo de toque de 44 px. */
+.filtros { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; margin: 0 0 16px; }
+.filtros .cl-select { flex-direction: column; align-items: flex-start; gap: 4px; }
+.filtros .cl-select__input { min-width: 140px; max-width: 100%; }
+html[data-layout="phone"] .filtros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html[data-layout="phone"] .filtros .cl-select, html[data-layout="phone"] .filtros .cl-select__input { width: 100%; min-width: 0; }
+html[data-layout="phone"] .filtros .cl-select__input { min-height: 44px; }
+
+/* Categorias da lista — ajuste do administrador (issue #116). Linhas empilhadas: nunca rolagem lateral. */
+.cats-adm { display: flex; flex-direction: column; gap: 8px; max-width: 980px; margin-top: 8px; }
+.cats-adm__resumo { margin: 12px 0 4px; }
+.cats-adm__linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 12px; border-radius: 10px; background: var(--surface-200, rgba(255,255,255,.04)); }
+.cats-adm__nome { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 260px; word-break: break-word; }
+.cats-adm__opcoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.cats-adm__op { min-height: 44px; }
+.player .aviso-vencida { position: fixed; left: 50%; bottom: 150px; transform: translateX(-50%); z-index: 9; width: min(640px, calc(100vw - 32px)); box-sizing: border-box; padding: 12px 16px; border-radius: var(--radius-md); background: var(--surface-200); border: 2px solid var(--danger); color: var(--ink); font: 600 17px/24px var(--font-sans); text-align: center; }
+.tvc__prog-barra { display: block; height: 3px; margin-top: 3px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.tvc__prog-barra i { display: block; height: 100%; background: var(--accent); }
+.tvc__canal.is-atual .tvc__prog-barra { background: rgba(255, 255, 255, .35); }
+.tvc__canal.is-atual .tvc__prog-barra i { background: var(--on-brand); }
+/* informações do canal acima da barra (imagem do Cadu) e tecla colorida embaixo de cada botão */
+.player .barra-tv__tudo { display: flex; flex-direction: column; gap: 8px; width: min(1100px, 100%); }
+.player .info-tv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; padding: 12px 16px 4px; border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: linear-gradient(0deg, rgba(10, 12, 16, .85), rgba(10, 12, 16, .55)); color: var(--on-scrim); pointer-events: none; }
+.player .info-tv__canal { display: flex; align-items: center; gap: 14px; grid-column: 1 / -1; }
+.player .info-tv__logo { width: 72px; height: 72px; }
+.player .info-tv__nome { font: 700 30px/36px var(--font-display); }
+.player .info-tv__res { font: 500 15px/20px var(--font-sans); color: var(--ink-muted); }
+.player .info-tv__programas { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 16px; font: 600 18px/24px var(--font-sans); white-space: pre; }
+.player .info-tv__programas span { overflow: hidden; text-overflow: ellipsis; }
+.player .info-tv__barra { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .3); overflow: hidden; }
+.player .info-tv__barra i { display: block; height: 100%; background: #fff; }
+.player .barra-tv__tudo .barra-tv { border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+.tvc__icone { position: relative; }
+.tvc__cor { display: block; width: 28px; height: 4px; border-radius: 2px; margin-top: 2px; }
+/* TV ao Vivo: linhas planas com traço embaixo e programação em texto, como no desenho do Cadu */
+.tvc__canal { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
+.tvc__canal.is-sel { background: var(--surface-300); }
+.tvc__canal.is-atual { border-radius: var(--radius-sm); }
+.tvc__cat { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+.tvc__cat.is-active { background: var(--brand); color: var(--on-brand); border-radius: var(--radius-sm); }
+.tvc__programa { border: 0; border-radius: 0; background: transparent; padding: 8px 4px; }
+.tvc__programa.is-agora .tvc__hora, .tvc__programa.is-agora .tvc__ptitulo { color: var(--focus); }
+.tvc__programa.is-agora .tvc__resumo { display: block; -webkit-line-clamp: unset; color: var(--ink); }
+.tvc__programa.is-marcado .tvc__hora, .tvc__programa.is-marcado .tvc__ptitulo { color: var(--accent); }
+.tvc__relogio small { display: block; font: 500 14px/16px var(--font-sans); color: var(--ink-muted); text-align: right; }
+
+/* ============================================================== * Player de filmes e séries (issue #104): topo, rodapé, Reportar e Configurações.
  * Tamanhos em função da tela (clamp) para caber de celular a TV grande; nada passa da largura.
  * ===================================================================== */
 .player.vod video { left: 0; top: 0; }
@@ -460,3 +545,56 @@ html[data-layout="phone"] .pc-tempo { font-size: 13px; }
 .tvc__programa.is-agora .tvc__resumo { display: block; -webkit-line-clamp: unset; color: var(--ink); }
 .tvc__programa.is-marcado .tvc__hora, .tvc__programa.is-marcado .tvc__ptitulo { color: var(--accent); }
 .tvc__relogio small { display: block; font: 500 14px/16px var(--font-sans); color: var(--ink-muted); text-align: right; }
+/* Busca no topo, junto do Ordenar (issue #119). Quebra de linha em tela estreita (nunca barra lateral);
+   no celular a busca ocupa a linha inteira, com alvo de toque de 44 px. */
+.topbar__tools:has(.topbar__busca) { flex: 1 1 auto; justify-content: flex-end; }
+.topbar__busca { flex: 0 1 340px; min-width: 200px; }
+.topbar__busca .cl-field { width: 100%; }
+html[data-layout="phone"] .topbar__tools { width: 100%; }
+html[data-layout="phone"] .topbar__busca { flex-basis: 100%; max-width: none; min-width: 0; }
+html[data-layout="phone"] .topbar__busca input { min-height: 44px; }
+.teclado-flutuante .cl-kb { margin-top: 0; }
+
+/* Configurações › Qualidade da imagem / Teclado na tela (issue #119): opções empilhadas, alvo de 44 px */
+.opcoes { display: flex; flex-direction: column; gap: 8px; max-width: 720px; }
+.opcoes__item { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 10px 16px; border: 2px solid var(--line); border-radius: var(--radius-md); background: var(--surface-200); color: var(--ink); font: 600 18px/24px var(--font-sans); text-align: left; cursor: pointer; }
+.opcoes__item.is-on { border-color: var(--brand); }
+.opcoes__item:focus-visible { outline: 4px solid var(--focus); outline-offset: 2px; }
+.opcoes__bola { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--ink-muted); }
+.opcoes__item.is-on .opcoes__bola { border-color: var(--brand); background: radial-gradient(circle, var(--brand) 45%, transparent 50%); }
+.opcoes__explica { max-width: 720px; margin-top: 16px; font: 500 16px/24px var(--font-sans); }
+
+/* ---------- botão Início no topo direito de todas as telas (pedido do Cadu, 14/dez/2026) ---------- */
+.cl-inicio { position: absolute; top: 30px; right: 32px; z-index: 5; }
+html[data-layout="tv"] .cl-inicio { zoom: var(--z, 1); }
+html[data-layout="tablet"] .cl-inicio { top: 22px; right: 24px; }
+html[data-layout="phone"] .cl-inicio { top: 14px; right: 16px; }
+html[data-layout="phone"] .cl-inicio .cl-back { width: 44px; height: 44px; }
+.cl-com-inicio .topbar, .cl-com-inicio .brand-mark, .cl-com-inicio .detail-top, .cl-com-inicio .tvc__topo { margin-right: 64px; }
+html[data-layout="phone"] .cl-com-inicio .topbar, html[data-layout="phone"] .cl-com-inicio .brand-mark { margin-right: 56px; }
+html[data-layout="phone"] .cl-com-inicio .detail-top { margin-right: 0; }
+/* TV ao Vivo tinha Voltar e Início na própria barra de ícones: agora são os do topo (um só de cada) */
+.cl-com-inicio .tvc__icone[aria-label="Início"], .cl-com-voltar .tvc__icone[aria-label="Voltar"] { display: none; }
+
+/* ---------- Tela do filme/série refeita (pedido do Cadu, 14/dez/2026) ---------- */
+/* pôster | informações | prévia à direita (a mesma "telinha" da TV ao Vivo) */
+.detail-top--previa { grid-template-columns: 190px minmax(0, 1fr) minmax(280px, 400px); }
+.detail-info { min-width: 0; }
+.previa-titulo { display: flex; flex-direction: column; gap: 10px; }
+.previa-titulo__tela { position: relative; display: block; width: 100%; padding: 0; aspect-ratio: 16 / 9; border-radius: var(--radius-md); overflow: hidden; background: #000; border: 2px solid var(--line-strong); cursor: pointer; color: var(--ink); }
+.previa-titulo__tela:focus-visible, .previa-titulo__tela.is-focused { outline: 4px solid var(--focus); outline-offset: 2px; }
+.previa-titulo__tela video { object-fit: cover; }
+.previa-titulo__tela.is-tocando video { object-fit: contain; }
+.previa-titulo__play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; width: 76px; height: 76px; border-radius: 50%; background: rgba(0, 0, 0, .6); border: 2px solid rgba(255, 255, 255, .8); }
+/* tablet: a prévia desce para baixo das informações, do tamanho da coluna */
+html[data-layout="tablet"] .detail-top--previa { grid-template-columns: 170px minmax(0, 1fr); }
+html[data-layout="tablet"] .previa-titulo { grid-column: 1 / -1; max-width: 560px; margin-top: 16px; }
+html[data-layout="phone"] .detail-top--previa { grid-template-columns: minmax(0, 1fr); }
+html[data-layout="phone"] .previa-titulo { max-width: none; }
+.dicas, .elenco { margin-top: 8px; }
+/* página do ator */
+.ator__foto { aspect-ratio: 4 / 5; }
+.ator__foto img { object-position: 50% 20%; }
+.ator__inicial { display: flex; align-items: center; justify-content: center; font: 700 56px/1 var(--font-display); }
+.ator__bio { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.tvc__dica { font-size: 14px; margin: 4px 0 8px; }

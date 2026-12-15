@@ -549,7 +549,14 @@
       vs.forEach(function (x) {
         itensV.push({ id: 'v:' + x.i, rotulo: P.nomeDaQualidade(x.altura), ativo: !semImagem && (vs.length === 1 || (!auto && x.ativa)), acao: function () { document.body.classList.remove('so-audio'); f.escolherVideo(x.i); } });
       });
-      if (!vs.length) itensV.push({ id: 'v:0', rotulo: 'Vídeo', ativo: !semImagem, acao: function () { document.body.classList.remove('so-audio'); } });
+      // Filme com mais de uma versão na lista (4K, HD...): troca de versão continuando do mesmo ponto (issue #119)
+      var r = this.r, versoes = !vs.length && r._variantes ? r._variantes() : null;
+      if (versoes) {
+        itensV.push({ id: 'q:auto', rotulo: 'Automática (pela sua internet)', ativo: !semImagem && r.auto, acao: function () { document.body.classList.remove('so-audio'); r.trocarVersaoDoFilme(null); } });
+        versoes.forEach(function (x) {
+          itensV.push({ id: 'q:' + x.id, rotulo: x.qualidade || 'Padrão', ativo: !semImagem && !r.auto && r.versao && r.versao.id === x.id, acao: function () { document.body.classList.remove('so-audio'); r.trocarVersaoDoFilme(x); } });
+        });
+      } else if (!vs.length) itensV.push({ id: 'v:0', rotulo: 'Vídeo', ativo: !semImagem, acao: function () { document.body.classList.remove('so-audio'); } });
       this._secao('video', 'Faixas de vídeo', itensV);
 
       // Faixas de áudio: Desativar (sem som) e cada faixa com o nome do idioma

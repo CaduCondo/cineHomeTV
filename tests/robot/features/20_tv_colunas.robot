@@ -104,9 +104,12 @@ Cenário: Canal que não guarda gravação avisa em vez de abrir
     Então vejo o texto "não guarda os programas que já passaram"
 
 Cenário: Barra de ícones no topo da TV ao Vivo
+    # Voltar e Início saíram da barra: são a seta do topo esquerdo e o Início do topo direito de todas as telas (14/dez/2026)
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a TV ao Vivo
-    Então os ícones do topo são "Voltar, Início, Ordenar, Configurações, Sair"
+    Então os ícones do topo são "Ordenar, Configurações, Sair"
+    E vejo a seta Voltar no topo esquerdo
+    E vejo o botão Início no topo direito
 
 Cenário: Barra de ícones do canal e o botão Programação
     Dado que entrei com a lista de teste e o perfil "CaDu"
@@ -149,3 +152,12 @@ Cenário: Escolher a qualidade na mão
     E escolho "HD" no menu do player
     Então o botão Qualidade mostra "HD"
     E o vídeo está tocando há 1 segundos
+
+Cenário: 1º clique no canal abre a prévia e o 2º clique no mesmo canal abre em tela cheia
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    E clico uma vez no canal "Canal 3 HD"
+    Então estou na página "tv.html"
+    E a prévia está tocando "Canal 3 HD" sem som
+    Quando clico uma vez no canal "Canal 3 HD"
+    Então estou na página "player.html"

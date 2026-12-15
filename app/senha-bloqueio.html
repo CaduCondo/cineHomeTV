@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/rules.js"></script><script src="js/tvaovivo.js"></script><script src="js/listagem.js"></script><script src="js/categorias.js"></script><script src="js/regras-catalogo.js"></script><script src="js/bloqueio.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><title>Senha de Bloqueio · CineHomeTV</title></head>
+<body><div class="page"><div id="root"></div></div>
+<script>
+/*
+ * Configurações › Senha de Bloqueio (issue #118, pedido do Cadu de 14/dez/2026).
+ * 1) Para entrar pede a senha atual (senão qualquer pessoa da casa desligaria o bloqueio).
+ * 2) Trocar a senha: nova + repetir (4 números). A senha padrão é 0000.
+ * 3) Escolher quais categorias de TV ao Vivo, Filmes e Séries ficam bloqueadas (Adultos vem bloqueada).
+ * As regras estão em js/bloqueio.js; os menus são os mesmos das telas (js/listagem.js e js/regras-catalogo.js).
+ */
+if (!CL.guard(true)) throw new Error('redirect');
+var h = React.createElement, C = window.CinemaLivre, B = window.CLBloqueio, L = window.CLListagem, K = window.CLCatalogo;
+var TIPOS = [{ tipo: 'live', titulo: 'TV ao Vivo' }, { tipo: 'movie', titulo: 'Filmes' }, { tipo: 'series', titulo: 'Séries' }];
+
+/** Menus das três telas, montados com a lista guardada no aparelho. */
+function carregarMenus() {
+  return Promise.all([CL.canaisAoVivo(), CL.loadKind('movie'), CL.loadKind('series'), CL.loadCats()]).then(function (r) {
+    var menus = { live: L.montarMenuAoVivo({ itens: r[0].canais, categorias: r[0].cats, favoritos: [], historico: [] }) };
+    [['movie', r[1]], ['series', r[2]]].forEach(function (p) {
+      var o = CL.organizarCategorias((r[3] || {})[p[0]] || [], p[1] || [], CLCategorias.ROTULO_ADULTO, true);
+      menus[p[0]] = K.montarMenu({ tipo: p[0], itens: o.itens, categorias: o.categorias, minhaLista: [], historico: [] });
+    });
+    return menus;
+  });
+}
+
+function App() {
+  var en = React.useState(false), entrou = en[0], setEntrou = en[1];
+  var pe = React.useState({ erro: '', n: 0 }), pinErro = pe[0], setPinErro = pe[1];
+  var es = React.useState(CL.bloqueio.estado()), estado = es[0], setEstado = es[1];
+  var tr = React.useState(null), troca = tr[0], setTroca = tr[1];     // null | { passo: 'nova'|'repetir', nova }
+  var av = React.useState(''), aviso = av[0], setAviso = av[1];
+  var mn = React.useState(null), menus = mn[0], setMenus = mn[1];
+  var er = React.useState(''), erroLista = er[0], setErroLista = er[1];
+
+  React.useEffect(function () {
+    if (!entrou || menus) return;
+    carregarMenus().then(setMenus, function (e) { console.error(e); setErroLista('Não consegui ler as categorias da lista. Importe a lista de novo em Conta e lista.'); });
+  }, [entrou]);
+
+  function salvar(novo, msg) { CL.bloqueio.salvar(novo); setEstado(novo); setAviso(msg); }
+
+  var topo = h('div', { className: 'topbar' }, h('h1', { className: 'h-title' }, 'Senha de Bloqueio'),
+    h('div', { className: 'btns' }, h(C.ActionButton, { icon: 'back', onClick: function () { location.href = 'configuracoes.html'; } }, 'Configurações')));
+
+  if (!entrou) {
+    return h('div', null, topo, h(C.PinPrompt, {
+      titulo: 'Digite a senha de bloqueio', texto: 'Para mudar a senha ou as categorias bloqueadas. Se nunca trocou, a senha é 0000.',
+      erro: pinErro.erro, tentativa: pinErro.n, bloqueadoAte: CL.bloqueio.esperaAte(),
+      aoConfirmar: function (pin) { var e = CL.bloqueio.tentar(pin); if (e) return setPinErro({ erro: e, n: pinErro.n + 1 }); setEntrou(true); },
+      aoCancelar: function () { location.href = 'configuracoes.html'; }, rotuloCancelar: 'Voltar'
+    }));
+  }
+
+  if (troca) {
+    var repetir = troca.passo === 'repetir';
+    return h('div', null, topo, h(C.PinPrompt, {
+      key: troca.passo, titulo: repetir ? 'Repita a nova senha' : 'Digite a nova senha', texto: 'São 4 números. Guarde bem: ela abre as categorias bloqueadas.',
+      erro: troca.erro || '', tentativa: troca.n || 0,
+      aoConfirmar: function (pin) {
+        if (!repetir) return setTroca({ passo: 'repetir', nova: pin });
+        var r = B.trocarSenha(estado, troca.nova, pin);
+        if (!r.ok) return setTroca({ passo: 'nova', erro: r.erro, n: (troca.n || 0) + 1 });
+        setTroca(null); salvar(r.estado, 'Senha trocada. A partir de agora use a senha nova.');
+      },
+      aoCancelar: function () { setTroca(null); }
+    }));
+  }
+
+  function Secao(p) {
+    var opcoes = menus ? B.opcoesDeBloqueio(estado, p.tipo, menus[p.tipo]) : [];
+    return h('section', { className: 'bloq__card', 'aria-label': p.titulo, 'data-tipo': p.tipo },
+      h('h2', null, p.titulo),
+      h('p', { className: 'muted', style: { margin: 0 } }, 'Toque numa categoria para bloquear ou liberar. Bloquear a categoria-mãe bloqueia as de dentro.'),
+      !menus ? h('div', { className: 'msg' }, erroLista || 'Carregando…')
+        : opcoes.length === 0 ? h('div', { className: 'msg' }, 'A lista não tem categorias aqui.')
+          : h('div', { className: 'bloq__fichas' }, opcoes.map(function (o) {
+            return h('button', {
+              key: o.id, type: 'button', className: 'bloq__ficha' + (o.bloqueada ? ' is-on' : '') + (o.nivel ? ' bloq__ficha--sub' : ''),
+              'aria-pressed': String(o.bloqueada), 'data-id': o.id, disabled: o.herdada,
+              title: o.herdada ? 'Bloqueada junto com a categoria-mãe' : undefined,
+              onClick: function () { salvar(B.alternar(estado, p.tipo, o.chave, !o.bloqueada), (o.bloqueada ? 'Liberada: ' : 'Bloqueada: ') + o.rotulo); }
+            }, o.bloqueada ? h(C.Icon, { name: 'lock', size: 16 }) : null, o.rotulo);
+          })));
+  }
+
+  return h('div', null, topo,
+    h('div', { className: 'bloq' },
+      h('section', { className: 'bloq__card', 'aria-label': 'Senha' },
+        h('h2', null, 'Senha'),
+        h('p', { className: 'muted', style: { margin: 0 } }, B.ehPadrao(estado) ? 'Sua senha ainda é a padrão (0000). Troque para proteger de verdade.' : 'Senha de 4 números já personalizada.'),
+        h('div', { style: { marginTop: 12 } }, h(C.ActionButton, { icon: 'lock', onClick: function () { setAviso(''); setTroca({ passo: 'nova' }); } }, 'Trocar senha'))),
+      aviso && h('div', { className: 'msg ok', role: 'status' }, aviso),
+      TIPOS.map(function (t) { return h(Secao, { key: t.tipo, tipo: t.tipo, titulo: t.titulo }); })));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+CL.initNav();
+</script></body></html>
