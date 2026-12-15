@@ -3,7 +3,7 @@ Language: pt-BR
 *** Settings ***
 Documentation     Funcionalidade: seta Voltar no topo esquerdo de todas as telas (pedido do Cadu, 12/dez/2026).
 ...               A seta e a tecla Voltar do controle (Esc) fazem a mesma coisa: voltam para a tela anterior.
-...               Home e Entrar não têm seta (são as telas de partida). Player e trailer têm o próprio "‹ Voltar".
+...               Home e Entrar não têm seta (são as telas de partida). TV ao Vivo, player e trailer têm o próprio "‹ Voltar".
 ...               Regra: CLRules.destinoDoVoltar (docs/REGRAS_DE_NEGOCIO.md, seção 21). Issue #108.
 Resource          ../resources/passos.resource
 Suite Setup       Preparar Ambiente
@@ -17,6 +17,10 @@ Cenário: Todas as telas têm a seta Voltar no topo esquerdo
     [Tags]    sanity
     Dado que entrei pela demonstração com o perfil "CaDu"
     Então todas as telas têm a seta Voltar no topo esquerdo
+
+Cenário: A TV ao Vivo usa o Voltar da própria barra, sem seta duplicada
+    Dado que entrei pela demonstração com o perfil "CaDu"
+    Então a TV ao Vivo tem o próprio Voltar no topo esquerdo
 
 Cenário: Home e Entrar não têm seta Voltar
     Dado que estou na tela de entrar

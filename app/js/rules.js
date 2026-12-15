@@ -279,6 +279,17 @@
     return p(d.getUTCDate()) + '/' + p(d.getUTCMonth() + 1) + '/' + d.getUTCFullYear();
   }
 
+  /**
+   * A assinatura da lista (do PROVEDOR, não do CineHomeTV) venceu? Quando vence, o provedor não devolve erro:
+   * manda um vídeo de aviso ("Your service has expired!") que toca como se fosse o canal, ou um arquivo que o
+   * navegador não reconhece. Por isso o player avisa em português antes de a pessoa achar que o app quebrou.
+   * `meta.exp` é a data que o provedor informou na importação (segundos). Sem data: não adivinha.
+   */
+  function avisoListaVencida(meta, agora) {
+    if (!meta || meta.kind !== 'xtream' || !(meta.exp > 0) || meta.exp * 1000 > agora) return '';
+    return 'A assinatura da sua lista venceu em ' + dataBR(new Date(meta.exp * 1000)) + '. Fale com o seu provedor para renovar; se já renovou, importe a lista de novo.';
+  }
+
   /* Data e hora no horário do aparelho (usado no plano Degustação, que dura só 2 horas). */
   function dataHoraBR(d) {
     var p = function (n) { return String(n).padStart(2, '0'); };
@@ -558,7 +569,7 @@
     planosDisponiveis: planosDisponiveis, adicionarMeses: adicionarMeses, novoPeriodo: novoPeriodo, planoAtivo: planoAtivo,
     telasPermitidas: telasPermitidas, gerarSenha: gerarSenha, gerarUsuarioAutomatico: gerarUsuarioAutomatico,
     validarUsuarioManual: validarUsuarioManual, limparTelefone: limparTelefone, podeEntrar: podeEntrar, BloqueioTentativas: BloqueioTentativas,
-    mensagemDeErro: mensagemDeErro, textoBoasVindas: textoBoasVindas, linkWhatsApp: linkWhatsApp, dataBR: dataBR, dataHoraBR: dataHoraBR
+    mensagemDeErro: mensagemDeErro, textoBoasVindas: textoBoasVindas, linkWhatsApp: linkWhatsApp, dataBR: dataBR, dataHoraBR: dataHoraBR, avisoListaVencida: avisoListaVencida
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLRules = API;
 })(typeof window !== 'undefined' ? window : globalThis);
