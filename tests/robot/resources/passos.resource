@@ -84,6 +84,9 @@ Que estou num aparelho de ${l}x${a}
 Que estou num celular de ${l}x${a}
     App.Abrir Contexto    ${l}    ${a}    ${True}
 
+Que estou num computador
+    App.Abrir Contexto    1280    720    ${False}    ${False}    ${False}
+
 # ---------- Quando ----------
 Mexo o mouse
     App.Mexer O Mouse
@@ -162,7 +165,7 @@ Escolho a categoria "${categoria}"
     App.Clicar No Elemento    .cl-cat:has-text("${categoria}")
 
 Busco por "${texto}"
-    App.Preencher Campo    0    ${texto}
+    App.Buscar    ${texto}
 
 Abro o primeiro título
     App.Esperar Elementos    .cl-poster
@@ -260,7 +263,7 @@ Percorro todas as telas e nada passa da largura
     App.Clicar No Botao    Salvar
     App.Esperar Pagina    home.html
     App.Conferir Sem Estouro
-    FOR    ${pagina}    IN    /filmes.html    /series.html    /tv.html    /perfil.html    /plano.html    /criar-usuario.html    /contas.html    /lista.html?trocar=1    /favoritos.html    /configuracoes.html    /senha-bloqueio.html    /minhas-informacoes.html    /versao.html    /categorias.html
+    FOR    ${pagina}    IN    /filmes.html    /series.html    /tv.html    /perfil.html    /plano.html    /criar-usuario.html    /contas.html    /lista.html?trocar=1    /favoritos.html    /configuracoes.html    /senha-bloqueio.html    /minhas-informacoes.html    /versao.html    /preferencia.html?o=qualidade    /preferencia.html?o=teclado    /categorias.html
         App.Abrir Pagina    ${pagina}
         App.Esperar Elementos    .page
         App.Conferir Sem Estouro
@@ -602,6 +605,13 @@ Não há botão Próximo episódio
     ${b}=    App.Tem Botao Proximo
     Should Not Be True    ${b}
 
+Aparece no canto o cartão do próximo episódio "${trecho}" com a cena dele
+    ${t}=    App.Cartao Do Proximo
+    Should Contain    ${t}    ${trecho}
+
+Toco em Próximo episódio no cartão
+    App.Clicar No Elemento    \#proximo-agora
+
 Não há contagem do próximo episódio
     ${c}=    App.Tem Contagem
     Should Not Be True    ${c}
@@ -748,3 +758,123 @@ As dicas não trazem o título aberto
 
 A assinatura da lista venceu no provedor
     App.Vencer A Lista Do Provedor
+
+# ---------- Player de filmes e séries (21_player_novo.robot, issue #104) ----------
+Toco em Voltar no player
+    App.Tocar No Player    back
+
+Toco em Recarregar no Reportar
+    App.Tocar No Player    reportar
+    App.Escolher Categoria Do Report    Travando ou carregando
+    App.Clicar No Elemento    \#recarregar
+
+Aperto "${botao}" no player
+    ${id}=    Set Variable If    '${botao}'=='Reportar'    reportar    '${botao}'=='Reiniciar'    reiniciar    '${botao}'=='Configurações'    configuracoes    '${botao}'=='Proporção da tela'    proporcao    '${botao}'=='Velocidade'    velocidade    '${botao}'=='Episódios'    episodios    ${botao}
+    App.Tocar No Player    ${id}
+
+Os botões do ${onde} do player são "${lista}"
+    @{ids}=    App.Ids Dos Botoes Do Player    ${onde}
+    ${txt}=    Evaluate    ','.join($ids)
+    Should Be Equal    ${txt}    ${lista}
+
+O vídeo volta para o começo
+    App.Esperar Video Perto Do Comeco
+
+Escolho "${opcao}" no menu
+    App.Escolher No Menu    ${opcao}
+
+A área do vídeo tem a proporção ${largura}:${altura}
+    ${r}=    App.Proporcao Do Video
+    ${esperado}=    Evaluate    ${largura} / ${altura}
+    Should Be True    abs(${r} - ${esperado}) < 0.02    Proporção ${r} diferente de ${esperado}
+
+Abro o mesmo vídeo de novo
+    App.Recarregar A Pagina
+
+O vídeo está na velocidade ${v}
+    ${atual}=    App.Velocidade Do Video
+    Should Be Equal As Numbers    ${atual}    ${v}
+
+O botão "${id}" do player mostra "${texto}"
+    ${t}=    App.Texto Do Botao    ${id}
+    Should Contain    ${t}    ${texto}
+
+O envio do report está sendo observado
+    App.Capturar Envio Do Report
+
+Escolho a categoria "${titulo}" no report
+    App.Escolher Categoria Do Report    ${titulo}
+
+Marco "${texto}" no report
+    App.Marcar Opcao Do Report    ${texto}
+
+Escrevo "${texto}" nos detalhes do report
+    App.Escrever Detalhes Do Report    ${texto}
+
+O report enviado contém "${trecho}"
+    ${d}=    App.Report Enviado
+    Should Be Equal    ${d}[tipo]    problema
+    Should Contain    ${d}[mensagem]    ${trecho}
+
+O report enviado não contém "${trecho}"
+    ${d}=    App.Report Enviado
+    Should Not Contain    ${d}[mensagem]    ${trecho}
+
+As configurações têm as seções "${lista}"
+    @{s}=    App.Secoes Das Configuracoes
+    ${txt}=    Evaluate    ','.join($s)
+    Should Be Equal    ${txt}    ${lista}
+
+A seção "${secao}" tem a opção "${opcao}"
+    @{o}=    App.Opcoes Da Secao    ${secao}
+    Should Contain    ${o}    ${opcao}
+
+Escolho "${opcao}" nas configurações
+    App.Escolher Nas Configuracoes    ${opcao}
+
+A legenda fica com "${trecho}"
+    ${css}=    App.Estilo Da Legenda
+    Should Contain    ${css}    ${trecho}
+
+O vídeo andou para depois de ${n} segundos
+    App.Esperar Video Passar De    ${n}
+
+A prévia da cena aparece em "${tempo}"
+    ${t}=    App.Previa Da Cena
+    Should Be Equal    ${t}    ${tempo}
+
+# ---------- Busca no topo, qualidade e continuar assistindo (22_busca_qualidade_continuar.robot, issue #119) ----------
+A busca fica na barra do topo, ao lado do Ordenar
+    ${ok}=    App.Busca Esta No Topo
+    Should Be True    ${ok}    O campo Buscar não está na barra do topo junto do Ordenar
+
+Guardo a posição do menu de categorias
+    ${p}=    App.Posicao Do Menu De Categorias
+    Set Test Variable    ${POSICAO_MENU}    ${p}
+
+O teclado aparece flutuando por cima da tela
+    ${ok}=    App.Teclado Esta Flutuando
+    Should Be True    ${ok}    O teclado na tela não está flutuando (position: fixed)
+
+O menu de categorias continua no mesmo lugar
+    ${p}=    App.Posicao Do Menu De Categorias
+    Should Be Equal    ${p}    ${POSICAO_MENU}    O teclado empurrou o menu de categorias
+
+Escolho "${opcao}" em Configurações › ${tela}
+    ${t}=    App.Escolher Preferencia    ${tela}    ${opcao}
+    Should Start With    ${t}    ${opcao}
+
+Abro o título "${nome}"
+    App.Abrir Titulo    ${nome}
+
+A capa de "${nome}" tem a barrinha de quanto foi assistido
+    ${p}=    App.Progresso Da Capa    ${nome}
+    Should Be True    ${p} > 0    A capa de "${nome}" não mostra a barrinha de progresso
+
+O título em foco é "${nome}"
+    ${t}=    App.Titulo Em Foco
+    Should Be Equal    ${t}    ${nome}
+
+O player está tocando o arquivo "${arquivo}"
+    ${a}=    App.Versao Que Esta Tocando
+    Should Be Equal    ${a}    ${arquivo}

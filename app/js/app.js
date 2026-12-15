@@ -194,6 +194,8 @@
     var title = tipo === 'movie' ? item.n : item.n + ' · T' + temporada + ' E' + ep.num;
     var q = { u: url, title: title, p: ep && ep.img ? ep.img : item.p || '', t: tipo, id: item.id, key: key };
     if (tipo === 'series') { q.s = temporada; q.n = ep.num; q.eid = ep.id; q.pp = item.p || ''; }
+    // filme com outras versões na lista (4K, HD...): o player escolhe pela Qualidade da imagem e desce se travar (#119)
+    if (tipo === 'movie' && item.versoes && item.versoes.length > 1) q.vs = JSON.stringify(item.versoes);
     var pct = CL.progressOf(key);
     return 'player.html?' + new URLSearchParams(q) + (pct > 0 && pct < 95 ? '&resume=1' : '');
   };
@@ -349,6 +351,26 @@
     var e = CL.get(pk('hist'), {})[key];
     return e && e.dur ? Math.min(100, Math.round((e.pos / e.dur) * 100)) : 0;
   };
+
+  /* ---------- continuar assistindo, qualidade e teclado (issue #119; regras em js/regras-assistir.js) ---------- */
+  /** { id: % } dos filmes ou séries do perfil: a barrinha embaixo de cada capa. */
+  CL.mapaDeProgresso = function (tipo) { return window.CLAssistir.mapaDeProgresso(CL.history(), tipo); };
+  /** Progresso de um título ({ pct, pos, dur, key, ep } ou null). Série: o do último episódio assistido. */
+  CL.progressoDoTitulo = function (tipo, id) { return window.CLAssistir.progressoDoTitulo(CL.history(), tipo, id); };
+  /** Configurações › Qualidade da imagem (por usuário): 'auto' | '4K' | 'FHD' | 'HD' | 'SD'. */
+  CL.qualidadePreferida = function () { return CL.prefGet('qualidade', 'auto'); };
+  /**
+   * Este aparelho é TV? Decide se o teclado na tela aparece na busca.
+   * Configurações › Teclado na tela (guardado no aparelho) vence a detecção automática.
+   */
+  CL.aparelhoEhTv = function () {
+    var semPonteiro = false;
+    try { semPonteiro = window.matchMedia('(any-pointer: none)').matches; } catch (e) { /* navegador antigo: decide pelo nome */ }
+    return window.CLAssistir.ehTv({ ua: navigator.userAgent, semPonteiro: semPonteiro, preferencia: CL.get('aparelho.teclado', 'auto') });
+  };
+  /** De qual categoria o canal foi assistido (para a lista de canais voltar no mesmo grupo). */
+  CL.lembrarOrigemDoCanal = function (idCanal, cat) { CL.set('tv.origem', { canal: idCanal, cat: cat }); };
+  CL.origemDoCanal = function () { return CL.get('tv.origem', null); };
 
   /* ---------- páginas ---------- */
   CL.q = function (k) { return new URLSearchParams(location.search).get(k); };

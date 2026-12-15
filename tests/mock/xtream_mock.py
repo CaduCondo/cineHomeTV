@@ -38,6 +38,11 @@ VOD[0]["category_id"] = "1"
 VOD[1]["name"] = "Formato Estranho (2001)"
 VOD[1]["container_extension"] = "avi"
 LIVE[1]["name"] = "Canal Fora do Ar"
+# o mesmo filme em duas versões (issue #119): o player começa na 4K, que está fora do ar, e passa sozinho para a outra.
+# Troca o nome de dois filmes já existentes: a contagem de "Todos" (300) não muda.
+VOD[3]["name"], VOD[3]["category_id"] = "Duas Versões (2010)", "1"
+VOD[4]["name"], VOD[4]["category_id"] = "Duas Versões 4K (2010)", "1"
+FILME_FORA_DO_AR = {"1004.mp4"}
 for _c in LIVE[:3]:
     _c["category_id"] = "40"  # os 3 primeiros canais ficam na mesma categoria (cenário de trocar de canal)
 LIVE[0]["tv_archive"] = 1  # "Canal 1 HD" guarda gravações (assistir o que já passou, issue #99)
@@ -159,6 +164,8 @@ class H(http.server.BaseHTTPRequestHandler):
             t += f'#EXTINF:-1 group-title="Canais",Canal Teste\n{BASE}/live/x/y/1.m3u8\n'
             return self._send(t.encode(), "text/plain")
         if p.path.startswith(("/movie/", "/series/")):
+            if p.path.rsplit("/", 1)[-1] in FILME_FORA_DO_AR:  # versão do filme fora do ar (issue #119)
+                return self._send(b"", "text/plain", 404)
             if p.path.endswith(".avi"):  # formato que o navegador não toca
                 return self._send(os.urandom(2048), "video/x-msvideo")
             return self._arquivo(MEDIA + "video.mp4", "video/mp4")
