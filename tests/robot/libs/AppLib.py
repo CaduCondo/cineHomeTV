@@ -1343,6 +1343,11 @@ class AppLib:
         self.page.locator('.cl-poster', has=self.page.locator('.cl-poster__title', has_text=nome)).first.click()
         self.page.wait_for_selector('.detail-top')
 
+    def abrir_poster_da_lista(self, nome):
+        """Abre o pôster com esse nome na lista que já está na tela (sem recarregar a página, sem busca)."""
+        self.page.locator('.cl-poster', has=self.page.locator('.cl-poster__title', has_text=nome)).first.click()
+        self.page.wait_for_selector('.detail-top')
+
     def previa_fica_a_direita(self):
         """A prévia está à direita das informações do título (mesma altura, mais para a direita)."""
         pv = self.page.locator('.previa-titulo__tela')

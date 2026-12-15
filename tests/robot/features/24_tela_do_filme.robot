@@ -94,6 +94,21 @@ Cenário: Elenco com o nome do ator acima da foto e a página do ator
     E vejo o texto "07/03/1980"
     E o bloco "Filmes que Ana Souza participou:" traz "Título Único"
 
+Cenário: Filmes › Gênero › Ação → título → ator → voltar duas vezes devolve a lista em Ação (#144)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    E o Wikidata conhece a atriz "Ana Souza"
+    Quando abro a página "/filmes.html"
+    E escolho a categoria "Gênero"
+    E escolho a categoria "Ação"
+    E abro o pôster "Título Único" da lista que está na tela
+    E toco no ator "Ana Souza"
+    Então estou na página "ator.html"
+    Quando aperto Voltar no controle
+    Então estou na página "detalhe.html"
+    Quando aperto Voltar no controle
+    Então estou na página "filmes.html"
+    E o botão selecionado do menu é "Ação"
+
 Cenário: Página do ator sem internet para o Wikidata continua com os filmes da lista
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro o filme "Título Único"

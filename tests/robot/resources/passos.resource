@@ -940,6 +940,9 @@ Percorro as telas conferindo a seta Voltar e o Início: ${lista}
 Toco no botão Início
     App.Tocar Inicio
 
+Abro o pôster "${nome}" da lista que está na tela
+    App.Abrir Poster Da Lista    ${nome}
+
 Abro o filme "${nome}"
     App.Abrir Filme Pelo Nome    ${nome}
 
