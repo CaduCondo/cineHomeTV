@@ -13,7 +13,7 @@ function App() {
     CL.checarVersao().then(function (r) { set({ busy: false, res: r }); }).catch(function () { set({ busy: false, erro: 'Não consegui verificar agora. Confira a internet e tente de novo.' }); });
   }
   return h('div', null,
-    h('div', { className: 'topbar' }, h('h1', { className: 'h-title' }, 'Versão do sistema'), h('div', { className: 'btns' }, h(C.ActionButton, { icon: 'back', onClick: function () { location.href = 'configuracoes.html'; } }, 'Configurações'), h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início'))),
+    h('div', { className: 'topbar' }, h('h1', { className: 'h-title' }, 'Versão do sistema'), h('div', { className: 'btns' }, h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início'))),
     h('div', { className: 'result', style: { maxWidth: 560 } },
       h('div', null, h('div', { className: 'lbl' }, 'VERSÃO INSTALADA'), h('div', { className: 'big', id: 'versao-atual' }, CL.VERSION)),
       st.res && !st.res.nova && h('div', { className: 'msg ok', role: 'status' }, 'Você está na versão mais recente (' + st.res.atual + ').'),

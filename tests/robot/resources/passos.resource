@@ -865,3 +865,39 @@ As dicas não trazem o título aberto
     Should Not Be Empty    ${dicas}
     Should Not Contain    ${dicas}    ${aberto}
 
+# ---------- seta Voltar do topo esquerdo (23_botao_voltar.robot) ----------
+Todas as telas têm a seta Voltar no topo esquerdo
+    App.Percorrer Telas Conferindo Seta    /filmes.html    /series.html    /tv.html    /detalhe.html?t=movie&id=d1    /detalhe.html?t=series&id=sd1    /favoritos.html    /perfil.html    /configuracoes.html    /plano.html    /criar-usuario.html    /contas.html    /lista.html?trocar=1    /minhas-informacoes.html    /versao.html    /embreve.html?t=Mensagens    /perfis.html    /recuperar.html
+
+Não vejo a seta Voltar
+    App.Nao Ver Seta Voltar
+
+Toco na seta Voltar
+    App.Tocar Seta Voltar
+
+Aperto a tecla Voltar do controle
+    App.Pressionar    Escape
+
+Continuo na página "${nome}"
+    Sleep    0.8s
+    ${atual}=    App.Pagina Atual
+    Should Be Equal    ${atual}    ${nome}
+    App.Nao Ver Seta Voltar
+
+A seta Voltar está com o foco
+    App.Seta Voltar Tem O Foco
+
+A seta Voltar tem pelo menos 44 pixels
+    App.Seta Voltar Tem Tamanho De Toque
+
+Abro direto a tela "${caminho}"
+    App.Abrir Pagina Em Aba Nova    ${caminho}
+
+Nada passa da largura nesta tela
+    App.Conferir Sem Estouro
+
+Vejo a seta Voltar no topo esquerdo
+    App.Ver Seta Voltar No Topo Esquerdo
+
+A seta Voltar não está mais com o foco
+    App.Seta Voltar Sem O Foco

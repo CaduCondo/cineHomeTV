@@ -173,3 +173,7 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - **Sem dado no provedor:** foto do ator e nome do personagem não vêm do painel Xtream (só os nomes). Precisam do TMDB.
 - **Pedido do Cadu (mesmo dia):** a tela do filme é igual, só sem temporadas e episódios. No fim da série, abaixo do último episódio, carrossel de dicas com séries da mesma categoria; no filme, abaixo do elenco, filmes da mesma categoria. Decisão do Claude: o botão Relacionadas saiu, porque as dicas agora ficam sempre na tela.
 
+## 12/dez/2026 — seta Voltar no topo de todas as telas (issue #108)
+- **Pedido do Cadu:** no topo esquerdo de todas as telas, um botão com seta para a esquerda que volta para a tela anterior.
+- **Decisões do Claude (podem mudar):** Início e Entrar ficam sem seta (são as telas de partida; na Home a tecla Voltar não faz nada); a seta nunca volta para o login; tela aberta direto volta para a tela "mãe" do fluxo; player e trailer mantêm o "‹ Voltar" próprio; saíram os botões "‹ Perfil"/"‹ Configurações" que ficaram repetidos.
+- Os outros pedidos da mesma mensagem (filme igual à série sem temporadas, carrossel de parecidos no fim, quadrinho "Próximo episódio" nos créditos) seguem em outras frentes.

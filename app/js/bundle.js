@@ -516,6 +516,19 @@
     );
   }
 
+  /**
+   * Seta "Voltar" do topo esquerdo (pedido do Cadu: em todas as telas, volta para a tela anterior).
+   * Botão redondo só com a seta; o nome "Voltar" fica no aria-label (leitor de tela e testes).
+   * Quem decide PARA ONDE volta é o app (CL.voltar / CLRules.destinoDoVoltar), não o componente.
+   */
+  function BackButton(props) {
+    return h(
+      'button',
+      { type: 'button', className: 'cl-back', 'aria-label': props.label || 'Voltar', title: props.label || 'Voltar', onClick: props.onClick },
+      h(Icon, { name: 'back', size: 28 })
+    );
+  }
+
   window.CinemaLivre = {
     PinPrompt: PinPrompt,
     TextKeyboard: TextKeyboard,
@@ -536,6 +549,7 @@
     CastAvatar: CastAvatar,
     SeasonTabs: SeasonTabs,
     EpisodeCard: EpisodeCard,
-    ActionButton: ActionButton
+    ActionButton: ActionButton,
+    BackButton: BackButton
   };
 })();

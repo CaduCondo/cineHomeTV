@@ -16,6 +16,16 @@ h1, h2, h3 { margin: 0; }
 .brand-mark { font: 700 28px/32px var(--font-display); letter-spacing: -0.01em; }
 .brand-mark b { color: var(--brand); }
 .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+/* Seta Voltar do topo esquerdo (colocada pelo app.js em todas as telas menos Home/Entrar/player).
+   Fica no canto da .page (mesmo recuo) e a primeira linha da tela anda para a direita para não ficar embaixo dela. */
+.cl-voltar { position: absolute; top: 30px; left: 32px; z-index: 5; }
+html[data-layout="tv"] .cl-voltar { zoom: var(--z, 1); }
+html[data-layout="tablet"] .cl-voltar { top: 22px; left: 24px; }
+html[data-layout="phone"] .cl-voltar { top: 14px; left: 16px; }
+html[data-layout="phone"] .cl-voltar .cl-back { width: 44px; height: 44px; }
+.cl-com-voltar .topbar, .cl-com-voltar .brand-mark, .cl-com-voltar .detail-top, .cl-com-voltar #root > div > .msg:first-child { margin-left: 64px; }
+html[data-layout="phone"] .cl-com-voltar .topbar, html[data-layout="phone"] .cl-com-voltar .brand-mark { margin-left: 56px; min-height: 44px; }
+html[data-layout="phone"] .cl-com-voltar .detail-top { margin-left: 0; margin-top: 56px; }
 .badge-demo { display: inline-block; padding: 3px 10px; border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); font: 700 12px/16px var(--font-sans); }
 
 /* login / perfis: mosaico de pôsteres ao fundo */
