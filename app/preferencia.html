@@ -36,7 +36,7 @@ function App() {
   var detectado = CL.q('o') === 'teclado' ? (A.ehTv({ ua: navigator.userAgent }) ? 'Este aparelho foi reconhecido como TV.' : 'Este aparelho não foi reconhecido como TV.') : '';
   return h('div', null,
     h('div', { className: 'topbar' }, h('h1', { className: 'h-title' }, TELA.titulo),
-      h('div', { className: 'btns' }, h(C.ActionButton, { icon: 'back', onClick: function () { location.href = 'configuracoes.html'; } }, 'Configurações'), h(C.ActionButton, { icon: 'home', onClick: function () { location.href = 'home.html'; } }, 'Início'))),
+      h('div', { className: 'btns' }, h(C.ActionButton, { icon: 'back', onClick: function () { location.href = 'configuracoes.html'; } }, 'Configurações'))),
     h('div', { className: 'opcoes', role: 'radiogroup', 'aria-label': TELA.titulo },
       TELA.opcoes.map(function (op) {
         var on = op.id === atual;
