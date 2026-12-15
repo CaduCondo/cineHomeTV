@@ -47,6 +47,17 @@ LIVE[0]["tv_archive_duration"] = 3
 for _i, _q in enumerate(["SD", "HD", "FHD", "4K"]):
     LIVE.append({"stream_id": 9020 + _i, "name": f"Esporte Max {_q}", "stream_icon": "", "category_id": "41", "added": "1700000000"})
 FORA_DO_AR = {"9001.m3u8", "9023.m3u8"}
+# "Sujeira" de lista real (issue #116): categoria que não é conteúdo, categorias com o mesmo começo
+# e categorias adultas "XXX". O app esconde, agrupa e junta em "Canais Adulto"; a contagem de "Todos"
+# não muda com o adulto (fica só na própria categoria).
+lcats += [{"category_id": "50", "category_name": "AREA DO CLIENTE"}, {"category_id": "51", "category_name": "Regionais | Capitais"},
+          {"category_id": "52", "category_name": "Regionais | Sudeste"}, {"category_id": "53", "category_name": "XXX | Noite A"},
+          {"category_id": "54", "category_name": "XXX: Noite B"}]
+for _sid, _nome, _cat in [(9030, "Renove Sua Assinatura", "50"), (9031, "Regional Capital", "51"), (9032, "Regional Sudeste", "52"),
+                          (9033, "Noite A Um", "53"), (9034, "Noite B Um", "54")]:
+    LIVE.append({"stream_id": _sid, "name": _nome, "stream_icon": "", "category_id": _cat, "added": "1700000000"})
+vcats.append({"category_id": "60", "category_name": "XXX | Filmes Adultos"})
+VOD.append({"stream_id": 1999, "name": "Filme Adulto Teste (2020)", "stream_icon": "", "rating": "5", "rating_5based": 2, "added": "1800000000", "category_id": "60", "container_extension": "mp4"})
 
 PROG_MIN = 30  # programação falsa: um programa a cada 30 min, de 3 h atrás até 3 h na frente
 

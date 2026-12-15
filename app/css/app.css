@@ -242,6 +242,10 @@ html[data-layout="phone"] .wide-card { height: 120px; }
 .tvc__teclado { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 30; width: min(760px, 96vw); padding: 12px; border-radius: var(--radius-lg); background: var(--surface-200); border: 2px solid var(--line-strong); box-shadow: var(--shadow-poster); }
 .tvc__lista { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 6px; padding: 4px; scrollbar-width: thin; }
 .tvc__cat { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; font-size: 16px; line-height: 20px; flex: none; }
+/* Subcategorias (issue #116): recuadas embaixo da mãe; a mãe mostra a setinha ▸ / ▾ */
+.tvc__cat--sub { padding-left: 28px; font-size: 15px; opacity: .92; }
+.tvc__cat--mae > span:first-child::after { content: ' ▸'; opacity: .6; }
+.tvc__cat--mae.is-aberta > span:first-child::after { content: ' ▾'; }
 .tvc__n { opacity: .75; font-weight: 500; }
 .tvc__canal { flex: none; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 10px; text-align: left; border-radius: var(--radius-md); border: 2px solid var(--line); background: var(--surface-200); color: var(--ink); cursor: pointer; font-family: var(--font-sans); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .tvc__canal:focus-visible { outline: 4px solid var(--focus); outline-offset: 0; }
@@ -311,6 +315,23 @@ html:not([data-layout="tv"]) .tvc--player .tvc__lista { max-height: 45vh; }
 .aviso-player { position: fixed; top: 80px; right: 24px; z-index: 9; max-width: min(420px, calc(100vw - 48px)); padding: 10px 14px; border-radius: var(--radius-md); background: var(--surface-200); border: 2px solid var(--accent); color: var(--ink); font: 600 16px/22px var(--font-sans); }
 html[data-layout="phone"] .player .barra-tv .tvc__icone { min-width: 64px; font-size: 11px; }
 .player.com-colunas .overlay, .player.com-colunas .barra-tv__lugar { visibility: hidden; }
+
+/* Filtros de "Todos" em Filmes/Séries (issue #110): combos lado a lado que quebram de linha (nunca barra lateral).
+   Celular: dois por linha e alvo de toque de 44 px. */
+.filtros { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; margin: 0 0 16px; }
+.filtros .cl-select { flex-direction: column; align-items: flex-start; gap: 4px; }
+.filtros .cl-select__input { min-width: 140px; max-width: 100%; }
+html[data-layout="phone"] .filtros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html[data-layout="phone"] .filtros .cl-select, html[data-layout="phone"] .filtros .cl-select__input { width: 100%; min-width: 0; }
+html[data-layout="phone"] .filtros .cl-select__input { min-height: 44px; }
+
+/* Categorias da lista — ajuste do administrador (issue #116). Linhas empilhadas: nunca rolagem lateral. */
+.cats-adm { display: flex; flex-direction: column; gap: 8px; max-width: 980px; margin-top: 8px; }
+.cats-adm__resumo { margin: 12px 0 4px; }
+.cats-adm__linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 12px; border-radius: 10px; background: var(--surface-200, rgba(255,255,255,.04)); }
+.cats-adm__nome { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 260px; word-break: break-word; }
+.cats-adm__opcoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.cats-adm__op { min-height: 44px; }
 .player .aviso-vencida { position: fixed; left: 50%; bottom: 150px; transform: translateX(-50%); z-index: 9; width: min(640px, calc(100vw - 32px)); box-sizing: border-box; padding: 12px 16px; border-radius: var(--radius-md); background: var(--surface-200); border: 2px solid var(--danger); color: var(--ink); font: 600 17px/24px var(--font-sans); text-align: center; }
 .tvc__prog-barra { display: block; height: 3px; margin-top: 3px; border-radius: 2px; background: var(--line); overflow: hidden; }
 .tvc__prog-barra i { display: block; height: 100%; background: var(--accent); }
