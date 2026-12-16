@@ -712,6 +712,9 @@
     var dir = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[k];
     if (!dir) return false;
     var els = focusable();
+    // dentro do teclado na tela, as setas andam só pelas teclas (o que fica por baixo do teclado flutuante não conta)
+    var kb = a && a.closest && a.closest('.cl-kb');
+    if (kb) { var nas = els.filter(function (el) { return kb.contains(el); }); if (nas.length) els = nas; }
     if (!a || a === document.body || els.indexOf(a) < 0) { if (els[0]) { els[0].focus(); return true; } return false; }
     var r = a.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, best = null, bd = 1e9;
     els.forEach(function (el) {
