@@ -1170,6 +1170,12 @@ O filtro "${rotulo}" mostra "${trecho}"
 O TMDB diz que "${titulo}" está na "${streaming}"
     App.Simular Tmdb    ${titulo}    ${streaming}
 
+O TMDB diz que "${titulo}" é de "${pais}" e que "${ator}" faz "${papel}"
+    App.Simular Tmdb Ficha    ${titulo}    ${pais}    ${ator}    ${papel}
+
+A ficha mostra "${texto}"
+    App.Ver Texto Na Ficha    ${texto}
+
 O símbolo da "${nome}" aparece bem pequeno abaixo da prévia
     App.Streaming Abaixo Da Previa    ${nome}
 

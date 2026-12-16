@@ -134,10 +134,14 @@ function App() {
   var visto = CL.progressoDoTitulo(T, item.id); // onde parou (filme) ou o último episódio assistido (série), issue #119
   // série abre na temporada do último episódio assistido; depois, a que a pessoa escolher
   sk = keys[st.season == null ? window.CLAssistir.temporadaInicial(keys, visto) : st.season] || keys[0];
-  var plot = info.plot || item.plot || '';
-  var genres = String(info.genre || '').split(/[,/]/).map(function (g) { return g.trim(); }).filter(Boolean);
-  var cast = S.elencoDaSerie(info.cast); // o provedor manda só nomes; foto pelo Wikidata, personagem quando houver
-  var rating = item.r || info.r || null;
+  // o provedor manda primeiro; o TMDB só preenche o que faltou (sinopse, gêneros, nota, elenco com foto e personagem) e traz o país (#160)
+  var completo = S.completarComTmdb({
+    plot: info.plot || item.plot || '',
+    genres: String(info.genre || '').split(/[,/]/).map(function (g) { return g.trim(); }).filter(Boolean),
+    rating: item.r || info.r || null,
+    cast: S.elencoDaSerie(info.cast) // o provedor manda só nomes; foto pelo TMDB ou Wikidata, personagem quando houver
+  }, st.tmdb);
+  var plot = completo.plot, genres = completo.genres, cast = completo.cast, rating = completo.rating, pais = completo.pais;
   var data = D.dataBR(info.date || item.date || ''), ano = item.y || D.anoDe(info.date || '') || null; // o filtro Ano usa o ano da lista
   var SEM_VIDEO = 'Este título é só uma vitrine de demonstração e não tem vídeo. Experimente os títulos da categoria "Cinema livre".';
 
@@ -183,6 +187,7 @@ function App() {
           onRating: rating ? function () { irPara(D.linkDaNota(T, rating)); } : undefined,
           onGenre: function (g) { irPara(D.linkDoGenero(T, g)); }, genreOk: function (g) { return !!D.linkDoGenero(T, g); }
         }),
+        pais.length > 0 && h('p', { className: 'pais' }, 'País: ' + pais.join(', ')),
         plot ? h('p', { className: 'plot' }, plot) : h('p', { className: 'plot muted' }, 'Sem sinopse nesta lista.'),
         st.msg && h('div', { className: 'msg', role: 'status', style: { marginBottom: 12 } }, st.msg),
         h('div', { className: 'btns' },

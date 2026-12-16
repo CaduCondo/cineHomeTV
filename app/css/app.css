@@ -633,3 +633,4 @@ html[data-layout="phone"] .cl-barra__hora small { display: none; }
 .tvc__dia { min-height: 28px; padding: 0 10px; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--surface-200); color: var(--ink); font: 600 12px/1 var(--font-sans); cursor: pointer; }
 .tvc__dia.is-on { background: var(--brand); color: var(--on-accent, #fff); border-color: var(--brand); }
 .tvc__dia:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.pais { margin: 8px 0 0; font: 500 16px/22px var(--font-sans); color: var(--ink-muted); }
