@@ -391,3 +391,14 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - Cache sob demanda na coleção `cache_titulos` do Firestore: só o título que alguém abriu é guardado; vale **30 dias**, depois renova na próxima abertura. Leitura: usuário logado; escrita: só o servidor (regra testada).
 - TMDB fora do ar ou sem token: devolve o cache velho ou `semDados`, e a tela segue com os dados do provedor.
 - Falta ligar as telas do filme/série a essa função e mostrar a atribuição do TMDB em Configurações › Sobre (depende do Cadu colocar o token na Vercel).
+
+## TV ao Vivo: Eventos do Dia e Conteúdos em Alta (issue #126, decisão do Cadu 16/dez)
+- **Eventos do Dia** = canais das categorias "Jogos do Dia" do provedor; sem canais, a tela diz que hoje não há eventos.
+- **Conteúdos em Alta** = os 10 canais mais abertos por todos os usuários nas últimas 3 horas (função `api/em-alta`, coleção `em_alta` só do servidor; cada abertura soma 1 por canal e hora). Canal adulto nunca é contado nem mostrado. Sem servidor, a tela avisa em vez de ficar vazia.
+- **Indicações da Semana** = canais escolhidos pelo administrador no painel (aba "Indicações da Semana": um nome por linha, até 30); gravado em `catalogo/indicacoes` (todos leem, só o administrador grava).
+
+## Créditos TMDB, streaming e progresso (issues #167, #168, #169; pedido do Cadu 16/dez)
+- Toda tela de filme/série mostra, bem pequeno abaixo da prévia, o crédito "TMDB" com o aviso exigido; também em Versão do sistema. O crédito aparece mesmo sem dados do TMDB.
+- O símbolo do streaming (ex.: Netflix) vem do TMDB (Brasil, assinatura) e aparece bem pequeno (18 px) abaixo da prévia, no máximo 4. Sem dados, nada aparece.
+- Progresso: filme e episódio gravam a posição a cada 5 s tocando, ao pausar e ao sair da página (player e prévia); a tela do título oferece "Continuar de MM:SS" (série: com o episódio) e termina em "Assistir" a partir de 95%.
+- O logo oficial do TMDB pode substituir a marca de texto quando o arquivo oficial for adicionado ao projeto.

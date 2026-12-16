@@ -190,6 +190,8 @@
       document.getElementById('ttl').textContent = canal.n;
       document.title = canal.n + ' · CineHomeTV';
       CL.set('tv.ultimoCanal', canal.id);
+      // Conteúdos em Alta (#126): conta a abertura para todos os usuários (adulto nunca; sem servidor, em silêncio)
+      if (!canal.adulto && CL.auth && CL.auth.emAltaRegistrar) CL.auth.emAltaRegistrar(canal.n);
       this._tocarVersao(canal.variantes ? this._versaoInicial(canal.variantes) : canal);
       this._carregarProgramas();
       this._salvar();

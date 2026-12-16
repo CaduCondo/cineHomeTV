@@ -250,16 +250,23 @@
       }, function (e) { console.error(e); setDados({ erro: true }); });
     }, []);
 
+    // Conteúdos em Alta (#126): vem do servidor; null = ainda não chegou / sem servidor
+    var ea = React.useState(null), nomesEmAlta = ea[0], setEmAlta = ea[1];
+    React.useEffect(function () { if (CL.auth && CL.auth.emAltaTop) CL.auth.emAltaTop().then(setEmAlta); }, []);
+    // Indicações da Semana (#126): os nomes que o administrador escolheu
+    var ei = React.useState(null), indicados = ei[0], setIndicados = ei[1];
+    React.useEffect(function () { if (CL.auth && CL.auth.indicacoesLer) CL.auth.indicacoesLer().then(setIndicados); }, []);
     var ctx = React.useMemo(function () {
       if (!dados || dados.erro) return null;
+      var fontes = L.fontesDaTV(dados.canais, dados.cats, nomesEmAlta, indicados);
       var ids = function (lista) { return T.idsDoGrupo(lista, dados.grupoDe); };
       return {
         itens: dados.canais, categorias: dados.cats,
         favoritos: ids(favs.filter(function (k) { return k.indexOf('live:') === 0; }).map(function (k) { return k.slice(5); })),
         historico: ids(CL.history().filter(function (e) { return e.t === 'live'; }).map(function (e) { return e.id; })),
-        semAnos: true, aoVivo: true
+        externos: fontes, semAnos: true, aoVivo: true
       };
-    }, [dados, favs]);
+    }, [dados, favs, nomesEmAlta, indicados]);
     // Menu em árvore do Cadu (#118): Todos › ⚡/⚽, 24 Horas › ⏰, Plataforma de streaming, Outros Países › ▶, Adultos › ⛔
     var menuTodo = React.useMemo(function () { return ctx ? L.montarMenuAoVivo(ctx) : []; }, [ctx]);
     // Senha de Bloqueio (#118): categoria bloqueada mostra a senha no lugar dos canais
@@ -388,6 +395,10 @@
       !pedeSenha && h('div', { className: 'tvc__lista', onScroll: function (e) { var el = e.currentTarget; if (el.scrollTop + el.clientHeight > el.scrollHeight - 400 && limite < canais.length) setLimite(limite + LOTE); } },
         canais.length === 0
           ? h('div', { className: 'msg' }, catEf === 'fav' && !buscaCanal ? 'Nenhum favorito ainda. Segure OK (ou o dedo) num canal para favoritar.' : catEf === 'cont' && !buscaCanal ? 'Você ainda não assistiu nenhum canal.'
+            : catEf === 'eventos' && !buscaCanal ? 'Hoje não há eventos nos "Jogos do dia" da sua lista.'
+            : catEf === 'alta' && !buscaCanal && !ativo.semFonte ? 'Ainda não há canais em alta agora.'
+            : catEf === 'alta' && !buscaCanal ? 'Os canais em alta aparecem quando o servidor responder (site publicado, com internet).'
+            : catEf === 'indica' && !buscaCanal ? 'O administrador ainda não escolheu as indicações da semana.'
             : ativo && ativo.semFonte && !buscaCanal ? 'A lista do provedor não informa "' + ativo.rotulo + '". Esta categoria vai funcionar quando ligarmos uma fonte de fora.' : 'Nenhum canal com esse nome nesta categoria.')
           : mostrados.map(function (c) {
             return h(LinhaCanal, {

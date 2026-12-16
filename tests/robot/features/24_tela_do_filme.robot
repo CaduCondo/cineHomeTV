@@ -130,3 +130,22 @@ Cenário: No celular a prévia desce para baixo e nada passa da largura
     Então vejo o botão Início no topo direito
     E vejo a seta Voltar no topo esquerdo
     E percorro a tela e nada passa da largura
+
+Cenário: O crédito ao TMDB e o símbolo do streaming aparecem bem pequenos abaixo da prévia (#167, #168)
+    [Tags]    sanity
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    E o TMDB diz que "Título Único" está na "Netflix"
+    Quando abro o filme "Título Único"
+    Então o símbolo da "Netflix" aparece bem pequeno abaixo da prévia
+    E o crédito ao TMDB aparece abaixo da prévia
+
+Cenário: Sem dados do TMDB o crédito continua e nada quebra (#167)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro o filme "Título Único"
+    Então o crédito ao TMDB aparece abaixo da prévia
+    E a página não tem erros de script
+
+Cenário: Em Versão do sistema aparece o aviso do TMDB (#167)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a página "/versao.html"
+    Então vejo o texto "Dados e imagens de filmes e séries: TMDB"

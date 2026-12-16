@@ -288,6 +288,55 @@
     return this._admin({ acao: bloquear ? 'bloquear' : 'liberar', uid: uid });
   };
 
+  /* ---------- Conteúdos em Alta (issue #126): função /api/em-alta ---------- */
+  /** Avisa o servidor que o canal foi aberto. Sem rede/servidor: segue em silêncio (é só estatística). */
+  ServicoAuthFirebase.prototype.emAltaRegistrar = function (nome) {
+    var self = this;
+    if (!this.sessao()) return Promise.resolve(false);
+    return this._token().then(function (t) { return t ? self._post(self.apiBase + '/api/em-alta', { nome: nome }, { Authorization: 'Bearer ' + t }).then(function (r) { return !!r.ok; }) : false; })
+      .catch(function () { return false; });
+  };
+  /** Os 10 canais mais abertos agora: lista de nomes, ou null quando o servidor não responde (a categoria mostra o aviso). */
+  ServicoAuthFirebase.prototype.emAltaTop = function () {
+    var self = this;
+    if (!this.sessao()) return Promise.resolve(null);
+    return this._token().then(function (t) {
+      if (!t) return null;
+      return self.fetch(self.apiBase + '/api/em-alta', { headers: { Authorization: 'Bearer ' + t } }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { return j && j.canais ? j.canais.map(function (c) { return c.nome; }) : null; });
+    }).catch(function () { return null; });
+  };
+
+  /* ---------- dados do TMDB (issues #160/#168): função /api/titulo, com cache no banco ---------- */
+  /** { tipo: 'filme'|'serie', titulo, ano } → dados do TMDB, ou null (sem servidor/sem dados: a tela segue sem eles). */
+  ServicoAuthFirebase.prototype.tmdbTitulo = function (tipo, titulo, ano) {
+    var self = this;
+    if (!this.sessao()) return Promise.resolve(null);
+    return this._token().then(function (t) {
+      if (!t) return null;
+      var q = new URLSearchParams({ tipo: tipo, titulo: titulo }); if (ano) q.set('ano', String(ano));
+      return self.fetch(self.apiBase + '/api/titulo?' + q, { headers: { Authorization: 'Bearer ' + t } }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { return j && j.dados ? j.dados : null; });
+    }).catch(function () { return null; });
+  };
+
+  /* ---------- Indicações da Semana (issue #126): documento catalogo/indicacoes (todos leem, só o administrador grava) ---------- */
+  ServicoAuthFirebase.prototype.indicacoesLer = function () {
+    var self = this;
+    if (!this.sessao()) return Promise.resolve(null);
+    return this._token().then(function (t) {
+      if (!t) return null;
+      return self._lerDoc('catalogo/indicacoes', t).then(function (d) { return d && d.fields && d.fields.nomes ? JSON.parse(valor(d.fields.nomes) || '[]') : []; });
+    }).catch(function () { return null; });
+  };
+  ServicoAuthFirebase.prototype.indicacoesGravar = function (nomes) {
+    var self = this;
+    return this._token().then(function (t) {
+      if (!t) return { ok: false, codigo: 'nao_autorizado' };
+      return self._escreverCatalogo('PATCH', 'indicacoes', { nomes: { stringValue: JSON.stringify(nomes) } }, t).then(function () { return { ok: true }; });
+    }).catch(function (e) { return { ok: false, codigo: (e && e.codigo) || 'sem_rede', erro: e && e.codigo ? undefined : R.MENSAGENS.semRede }; });
+  };
+
   /* ---------- lista publicada para todos (issue #97): coleção catalogo/ do Firestore ---------- */
   // Regras (firestore.rules): todo logado lê; só o administrador grava e apaga. O banco é quem barra o cliente.
 

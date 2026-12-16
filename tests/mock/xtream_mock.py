@@ -101,6 +101,10 @@ lcats += [{"category_id": "62", "category_name": "⏰ 24 Horas - Animes"}, {"cat
 for _sid, _nome, _cat in [(9040, "Anime Sem Fim", "62"), (9041, "Canal Buenos Aires", "63")]:
     LIVE.append({"stream_id": _sid, "name": _nome, "stream_icon": "", "category_id": _cat, "added": "1700000000"})
 
+# Eventos do Dia (issue #126): canais da categoria "Jogos do Dia" do provedor
+lcats += [{"category_id": "64", "category_name": "⚽ Jogos Do Dia"}]
+LIVE.append({"stream_id": 9042, "name": "Jogo Da Rodada", "stream_icon": "", "category_id": "64", "added": "1700000000"})
+
 PROG_MIN = 30  # programação falsa: um programa a cada 30 min, de 3 h atrás até 3 h na frente
 
 

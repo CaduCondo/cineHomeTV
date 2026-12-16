@@ -70,6 +70,11 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Contagem de canais abertos (Conteúdos em Alta, #126): só a função de servidor lê e grava.
+    match /em_alta/{id} {
+      allow read, write: if false;
+    }
+
     // Segredos (link e senha da lista, chaves de API): nenhum aparelho lê nem escreve, nem o administrador.
     match /segredos/{doc} {
       allow read, write: if false;

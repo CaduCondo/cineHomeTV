@@ -341,6 +341,26 @@
     return t === null ? Promise.reject(new Error('A lista publicada está incompleta. Tente de novo em alguns minutos.')) : Promise.resolve(t);
   };
 
+  /* ---------- dados do TMDB, modo de teste: o teste põe respostas prontas em cl.mock.tmdb (nome → dados) ---------- */
+  ServicoAuth.prototype.tmdbTitulo = function (tipo, titulo) {
+    var d = this.sessao() ? (this._ler('cl.mock.tmdb', {}) || {})[titulo] : null;
+    return Promise.resolve(d || null);
+  };
+
+  /* ---------- Indicações da Semana (issue #126), modo de teste: o administrador escolhe, todos leem ---------- */
+  var CHAVE_INDICACOES = 'cl.mock.indicacoes';
+  ServicoAuth.prototype.indicacoesLer = function () {
+    return Promise.resolve(this.sessao() ? this._ler(CHAVE_INDICACOES, []) : null);
+  };
+  ServicoAuth.prototype.indicacoesGravar = function (nomes) {
+    var self = this;
+    return this._db().then(function (db) {
+      if (!self._admin(db)) return { ok: false, codigo: 'nao_autorizado' };
+      self._gravar(CHAVE_INDICACOES, nomes);
+      return { ok: true };
+    });
+  };
+
   /* ---------- esqueci minha senha ---------- */
 
   /** Sempre a mesma resposta, exista ou não o usuário (não revela cadastros). */
