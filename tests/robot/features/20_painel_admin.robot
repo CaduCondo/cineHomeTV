@@ -69,3 +69,14 @@ Cenário: Sem lista publicada o cliente entra na demonstração
     Dado que entrei como cliente
     Então estou na página "perfis.html"
     E vejo o texto "Novo perfil"
+
+Cenário: O administrador escolhe as Indicações da Semana e elas aparecem na TV ao Vivo (#126)
+    Dado que entrei com a lista de teste e o perfil "Admin"
+    Quando abro a página "/admin.html"
+    E escolho "Indicações da Semana"
+    E escrevo as indicações "Canal 1 HD"
+    E toco em "Salvar indicações"
+    Então vejo o texto "Indicações salvas: 1 canal(is)."
+    Quando abro a TV ao Vivo
+    E escolho a categoria de canais "Indicações da Semana"
+    Então a coluna de canais mostra só "Canal 1 HD"

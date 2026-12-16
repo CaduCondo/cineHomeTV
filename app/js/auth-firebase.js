@@ -307,6 +307,23 @@
     }).catch(function () { return null; });
   };
 
+  /* ---------- Indicações da Semana (issue #126): documento catalogo/indicacoes (todos leem, só o administrador grava) ---------- */
+  ServicoAuthFirebase.prototype.indicacoesLer = function () {
+    var self = this;
+    if (!this.sessao()) return Promise.resolve(null);
+    return this._token().then(function (t) {
+      if (!t) return null;
+      return self._lerDoc('catalogo/indicacoes', t).then(function (d) { return d && d.fields && d.fields.nomes ? JSON.parse(valor(d.fields.nomes) || '[]') : []; });
+    }).catch(function () { return null; });
+  };
+  ServicoAuthFirebase.prototype.indicacoesGravar = function (nomes) {
+    var self = this;
+    return this._token().then(function (t) {
+      if (!t) return { ok: false, codigo: 'nao_autorizado' };
+      return self._escreverCatalogo('PATCH', 'indicacoes', { nomes: { stringValue: JSON.stringify(nomes) } }, t).then(function () { return { ok: true }; });
+    }).catch(function (e) { return { ok: false, codigo: (e && e.codigo) || 'sem_rede', erro: e && e.codigo ? undefined : R.MENSAGENS.semRede }; });
+  };
+
   /* ---------- lista publicada para todos (issue #97): coleção catalogo/ do Firestore ---------- */
   // Regras (firestore.rules): todo logado lê; só o administrador grava e apaga. O banco é quem barra o cliente.
 

@@ -229,18 +229,19 @@
    * Fontes dos três botões ⭐ (issue #126):
    *  - eventos: os canais das categorias "Jogos do dia" (o provedor já separa os jogos de hoje);
    *  - alta: nomes vindos do servidor (os 10 mais abertos agora) → ids dos canais com o mesmo nome; null = sem servidor;
+   *  - indica: nomes que o administrador escolheu no painel (aba Indicações);
    * Adulto nunca entra. Devolve { eventos: [ids], alta?: [ids] } para ctx.externos.
    */
-  function fontesDaTV(canais, categorias, nomesEmAlta) {
+  function fontesDaTV(canais, categorias, nomesEmAlta, nomesIndicados) {
     var jogos = {};
     (categorias || []).forEach(function (c) { if (/^jogos do dia/.test(normalizarTexto(limparNomeCategoria(c.name)))) jogos[String(c.id)] = true; });
     var visiveis = (canais || []).filter(function (x) { return !x.adulto; });
     var out = { eventos: visiveis.filter(function (x) { return (x.cs || [x.c]).some(function (c) { return jogos[String(c)]; }); }).map(function (x) { return x.id; }) };
-    if (nomesEmAlta) {
-      var porNome = {};
-      visiveis.forEach(function (x) { var k = normalizarTexto(x.n); if (!porNome[k]) porNome[k] = x.id; });
-      out.alta = nomesEmAlta.map(function (n) { return porNome[normalizarTexto(n)]; }).filter(Boolean).slice(0, 10);
-    }
+    var porNome = {};
+    visiveis.forEach(function (x) { var k = normalizarTexto(x.n); if (!porNome[k]) porNome[k] = x.id; });
+    var achar = function (nomes) { return nomes.map(function (n) { return porNome[normalizarTexto(n)]; }).filter(Boolean); };
+    if (nomesEmAlta) out.alta = achar(nomesEmAlta).slice(0, 10);
+    if (nomesIndicados) out.indica = achar(nomesIndicados); // lista escolhida pelo administrador (sem lista = [] com aviso)
     return out;
   }
 

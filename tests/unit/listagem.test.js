@@ -303,3 +303,10 @@ test('TV ao Vivo (#126): Eventos do Dia = canais de "Jogos do dia"; Em Alta = no
   const f = L.fontesDaTV(canais, cats, ['Globo', 'Noite', 'Canal que não existe']);
   assert.deepEqual(f.alta, ['b']);
 });
+
+test('TV ao Vivo (#126): Indicações da Semana = canais que o administrador escolheu (por nome), sem adulto', () => {
+  const canais = [{ id: 'a', n: 'Globo', c: '1' }, { id: 'n', n: 'Noite', c: '1', adulto: true }];
+  const f = L.fontesDaTV(canais, [], null, ['GLOBO', 'Noite', 'Outro']);
+  assert.deepEqual(f.indica, ['a']);
+  assert.equal(L.fontesDaTV(canais, [], null, null).indica, undefined);
+});

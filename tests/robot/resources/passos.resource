@@ -219,6 +219,9 @@ Toco em "${botao}" no usuário "${usuario}"
 Escolho "${texto}"
     App.Clicar No Elemento    .choice:has(b:text-is("${texto}"))
 
+Escrevo as indicações "${texto}"
+    App.Preencher Campo    0    ${texto}
+
 Toco exatamente em "${botao}"
     App.Clicar No Botao Exato    ${botao}
 

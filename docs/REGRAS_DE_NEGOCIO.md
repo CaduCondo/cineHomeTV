@@ -395,4 +395,4 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 ## TV ao Vivo: Eventos do Dia e Conteúdos em Alta (issue #126, decisão do Cadu 16/dez)
 - **Eventos do Dia** = canais das categorias "Jogos do Dia" do provedor; sem canais, a tela diz que hoje não há eventos.
 - **Conteúdos em Alta** = os 10 canais mais abertos por todos os usuários nas últimas 3 horas (função `api/em-alta`, coleção `em_alta` só do servidor; cada abertura soma 1 por canal e hora). Canal adulto nunca é contado nem mostrado. Sem servidor, a tela avisa em vez de ficar vazia.
-- **Indicações da Semana** = escolha do administrador (ainda sem tela no painel; mostra aviso).
+- **Indicações da Semana** = canais escolhidos pelo administrador no painel (aba "Indicações da Semana": um nome por linha, até 30); gravado em `catalogo/indicacoes` (todos leem, só o administrador grava).

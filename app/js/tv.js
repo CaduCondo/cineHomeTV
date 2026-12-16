@@ -253,9 +253,12 @@
     // Conteúdos em Alta (#126): vem do servidor; null = ainda não chegou / sem servidor
     var ea = React.useState(null), nomesEmAlta = ea[0], setEmAlta = ea[1];
     React.useEffect(function () { if (CL.auth && CL.auth.emAltaTop) CL.auth.emAltaTop().then(setEmAlta); }, []);
+    // Indicações da Semana (#126): os nomes que o administrador escolheu
+    var ei = React.useState(null), indicados = ei[0], setIndicados = ei[1];
+    React.useEffect(function () { if (CL.auth && CL.auth.indicacoesLer) CL.auth.indicacoesLer().then(setIndicados); }, []);
     var ctx = React.useMemo(function () {
       if (!dados || dados.erro) return null;
-      var fontes = L.fontesDaTV(dados.canais, dados.cats, nomesEmAlta);
+      var fontes = L.fontesDaTV(dados.canais, dados.cats, nomesEmAlta, indicados);
       var ids = function (lista) { return T.idsDoGrupo(lista, dados.grupoDe); };
       return {
         itens: dados.canais, categorias: dados.cats,
@@ -263,7 +266,7 @@
         historico: ids(CL.history().filter(function (e) { return e.t === 'live'; }).map(function (e) { return e.id; })),
         externos: fontes, semAnos: true, aoVivo: true
       };
-    }, [dados, favs, nomesEmAlta]);
+    }, [dados, favs, nomesEmAlta, indicados]);
     // Menu em árvore do Cadu (#118): Todos › ⚡/⚽, 24 Horas › ⏰, Plataforma de streaming, Outros Países › ▶, Adultos › ⛔
     var menuTodo = React.useMemo(function () { return ctx ? L.montarMenuAoVivo(ctx) : []; }, [ctx]);
     // Senha de Bloqueio (#118): categoria bloqueada mostra a senha no lugar dos canais

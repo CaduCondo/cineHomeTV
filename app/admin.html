@@ -10,7 +10,7 @@ if (!CL.isAdmin()) { location.replace('home.html'); throw new Error('redirect');
 CL.startHeartbeat();
 var h = React.createElement, C = window.CinemaLivre, R = window.CLRules;
 
-var ABAS = [{ id: 'usuarios', nome: 'Usuários' }, { id: 'relatorios', nome: 'Relatórios' }, { id: 'lista', nome: 'Minha lista' }];
+var ABAS = [{ id: 'usuarios', nome: 'Usuários' }, { id: 'relatorios', nome: 'Relatórios' }, { id: 'lista', nome: 'Minha lista' }, { id: 'indicacoes', nome: 'Indicações da Semana' }];
 var FILTROS = [{ id: 'todos', nome: 'Todos' }, { id: 'ativo', nome: 'Ativos' }, { id: 'vencido', nome: 'Vencidos' }, { id: 'bloqueado', nome: 'Bloqueados' }];
 var MSG_ERRO = {
   nao_autorizado: 'Você não tem permissão para usar o painel.',
@@ -52,6 +52,29 @@ function Relatorios(props) {
   return h('div', { className: 'adm-kpis' }, kpis.map(function (k) {
     return h('div', { key: k[0], className: 'adm-kpi', 'data-kpi': k[0] }, h('b', null, String(r[k[0]])), h('span', null, k[1]));
   }));
+}
+
+/** Indicações da Semana (#126): o administrador escolhe os canais; aparecem para todos na TV ao Vivo. */
+function Indicacoes(props) {
+  var e = React.useState({ texto: '', carregado: false, msg: '', erro: '' }), st = e[0];
+  function set(p) { e[1](function (o) { return Object.assign({}, o, p); }); }
+  React.useEffect(function () {
+    CL.auth.indicacoesLer().then(function (n) { set({ texto: (n || []).join('\n'), carregado: true }); });
+  }, []);
+  function salvar() {
+    var nomes = st.texto.split('\n').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 30);
+    set({ msg: '', erro: '' });
+    CL.auth.indicacoesGravar(nomes).then(function (r) {
+      if (!r.ok) return set({ erro: textoDoErro(r) });
+      set({ msg: 'Indicações salvas: ' + nomes.length + ' canal(is).' });
+    });
+  }
+  return h('div', { style: { maxWidth: 720, display: 'flex', flexDirection: 'column', gap: 12, marginTop: 16 } },
+    h('p', { className: 'muted' }, 'Escreva um canal por linha, com o nome igual ao da lista (até 30). Eles aparecem para todos em TV ao Vivo › Indicações da Semana.'),
+    h('textarea', { id: 'indicacoes-texto', className: 'cl-field__input', rows: 8, value: st.texto, disabled: !st.carregado, 'aria-label': 'Canais indicados, um por linha', onChange: function (ev) { set({ texto: ev.target.value }); }, style: { minHeight: 160, fontSize: 18, padding: 12 } }),
+    st.erro && h('div', { className: 'msg err', role: 'alert' }, st.erro),
+    st.msg && h('div', { className: 'msg ok', role: 'status', id: 'indicacoes-ok' }, st.msg),
+    h('div', { className: 'btns' }, h(C.ActionButton, { variant: 'primary', icon: 'check', onClick: salvar }, 'Salvar indicações')));
 }
 
 function App() {
@@ -101,7 +124,9 @@ function App() {
   ];
 
   var corpo = null;
-  if (st.aba === 'lista') {
+  if (st.aba === 'indicacoes') {
+    corpo = h(Indicacoes);
+  } else if (st.aba === 'lista') {
     var meta = CL.meta(), cont = (meta && meta.counts) || {};
     var pub = CL.get('versaoPublicada');
     corpo = h('div', { style: { maxWidth: 720, display: 'flex', flexDirection: 'column', gap: 12, marginTop: 16 } },
