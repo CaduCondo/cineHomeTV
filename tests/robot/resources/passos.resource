@@ -219,6 +219,9 @@ Toco em "${botao}" no usuário "${usuario}"
 Escolho "${texto}"
     App.Clicar No Elemento    .choice:has(b:text-is("${texto}"))
 
+Escrevo as indicações "${texto}"
+    App.Preencher Campo    0    ${texto}
+
 Toco exatamente em "${botao}"
     App.Clicar No Botao Exato    ${botao}
 
@@ -640,6 +643,15 @@ O canal "${nome}" não mostra o coração
 A linha do canal "${nome}" mostra o programa de agora "${programa}"
     ${t}=    App.Programa De Agora Na Linha    ${nome}
     Should Contain    ${t}    ${programa}
+
+A linha do canal "${nome}" tem a barrinha colorida de progresso
+    ${r}=    App.Barrinha Do Canal    ${nome}
+    Should Be True    ${r}[0] > 0 and ${r}[0] <= 100    Percentual da barrinha fora de 1 a 100: ${r}[0]
+    Should Match Regexp    ${r}[1]    ^rgb\\(    Cor da barrinha não calculada: ${r}[1]
+
+A linha do canal "${nome}" não tem barrinha
+    ${t}=    App.Linha Do Canal Tem Barrinha    ${nome}
+    Should Not Be True    ${t}
 
 Aperto Voltar no controle
     App.Pressionar    Escape
@@ -1076,6 +1088,9 @@ Percorro as telas conferindo a seta Voltar e o Início: ${lista}
 Toco no botão Início
     App.Tocar Inicio
 
+Abro o pôster "${nome}" da lista que está na tela
+    App.Abrir Poster Da Lista    ${nome}
+
 Abro o filme "${nome}"
     App.Abrir Filme Pelo Nome    ${nome}
 
@@ -1150,3 +1165,13 @@ Os botões embaixo do título trazem "${lista}"
 O filtro "${rotulo}" mostra "${trecho}"
     ${atual}=    App.Combo Do Filtro    ${rotulo}
     Should Contain    ${atual}    ${trecho}
+
+# ---------- Créditos TMDB e streaming (issues #167/#168) ----------
+O TMDB diz que "${titulo}" está na "${streaming}"
+    App.Simular Tmdb    ${titulo}    ${streaming}
+
+O símbolo da "${nome}" aparece bem pequeno abaixo da prévia
+    App.Streaming Abaixo Da Previa    ${nome}
+
+O crédito ao TMDB aparece abaixo da prévia
+    App.Credito Tmdb Abaixo Da Previa

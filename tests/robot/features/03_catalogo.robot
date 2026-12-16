@@ -73,4 +73,4 @@ Cenário: A série mostra temporadas e episódios
 Cenário: TV ao Vivo lista os canais
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "TV ao Vivo"
-    Então vejo o texto "Todos · 27 canais"
+    Então vejo o texto "Todos · 30 canais"

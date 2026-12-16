@@ -198,12 +198,12 @@ test('TV ao Vivo: menu em árvore do Cadu — fixos, Todos, 24 Horas, Plataforma
   const m = L.montarMenuAoVivo(ctx);
   const raiz = m.filter((x) => x.nivel === 0).map((x) => x.rotulo);
   assert.deepEqual(raiz, ['Assistidos recentemente', 'Favoritos', 'Conteúdos em Alta', 'Eventos do Dia', 'Indicações da Semana',
-    'Esportes', 'Todos', '24 Horas', 'Plataforma de streaming', 'Outros Países', '✨ BBB', '⛹ NBA League Pass', 'Adultos']);
+    'Esportes', 'Todos', '24 Horas', 'Plataforma de streaming', 'Outros Países', '⛹ NBA League Pass', '✨ BBB', 'Adultos']);
   const filhas = (id) => m.filter((x) => x.pai === id).map((x) => x.rotulo);
   assert.deepEqual(filhas('all'), ['⚡ Band', '⚡ Globo Sul', 'Noticias']);
   assert.deepEqual(filhas('esportes'), ['⚽ ESPN']);
   assert.deepEqual(filhas('24h'), ['⏰ Animes']);
-  assert.deepEqual(filhas('streaming'), ['⚡ HBO', '⚽ Disney+', '⏰ Discovery+']);
+  assert.deepEqual(filhas('streaming'), ['⏰ Discovery+', '⚡ HBO', '⚽ Disney+']);
   assert.deepEqual(filhas('paises'), ['▶ Alemanha', 'Portugal']);
   assert.deepEqual(filhas('c:adulto'), ['⛔ Brasileirinhas', '⛔ Onlyfans - Privacy']);
   const n = (id) => m.find((x) => x.id === id).n;
@@ -279,4 +279,34 @@ test('Canal Adulto nunca entra em Assistidos recentemente', () => {
   assert.equal(G.itemEhAdulto(normal), false);
   const m = L.montarMenuAoVivo({ itens: r.itens, categorias: r.categorias, favoritos: [], historico: ['a', 'b'], aoVivo: true });
   assert.equal(m.find((x) => x.id === 'cont').n, 1);
+});
+
+test('TV ao Vivo (#124): streaming na ordem do pedido, NBA antes de A Fazenda/BBB/UFC e Jogos do Dia por último em Esportes', () => {
+  const G = require('../../app/js/categorias.js');
+  const nomes = ['Prime Video', 'Paramount+', 'Hbo Max', 'Disney+', 'Telecine', 'HBO', 'Discovery+',
+    '⚽ Jogos Do Dia', '⚽ SporTV', '⚽ Caze TV', '✨ UFC Fight Pass', '✨ BBB', '✨ A Fazenda', '⛹♂ Canais - NBA League Pass'];
+  const cats = nomes.map((n, i) => ({ id: String(i), name: n }));
+  const itens = nomes.map((n, i) => ({ id: 'k' + i, n: 'Canal ' + i, c: String(i) }));
+  const r = G.organizar(cats, itens, { rotuloAdulto: G.ROTULO_ADULTO_TV });
+  const m = L.montarMenuAoVivo({ itens: r.itens, categorias: r.categorias, favoritos: [], historico: [], aoVivo: true });
+  const filhas = (id) => m.filter((x) => x.pai === id).map((x) => x.rotulo);
+  assert.deepEqual(filhas('streaming'), ['Discovery+', 'HBO', 'Telecine', 'Disney+', 'Hbo Max', 'Paramount+', 'Prime Video']);
+  assert.deepEqual(filhas('esportes'), ['⚽ Caze TV', '⚽ SporTV', '⚽ Jogos Do Dia']);
+  const raiz = m.filter((x) => x.nivel === 0).map((x) => x.rotulo).slice(-4);
+  assert.deepEqual(raiz, ['⛹ NBA League Pass', '✨ A Fazenda', '✨ BBB', '✨ UFC Fight Pass']);
+});
+
+test('TV ao Vivo (#126): Eventos do Dia = canais de "Jogos do dia"; Em Alta = nomes do servidor; adulto nunca', () => {
+  const canais = [{ id: 'a', n: 'Premiere 1', c: '1' }, { id: 'b', n: 'Globo', c: '2' }, { id: 'c', n: 'Noite', c: '1', adulto: true }];
+  const cats = [{ id: '1', name: 'Jogos do Dia' }, { id: '2', name: 'Abertos' }];
+  assert.deepEqual(L.fontesDaTV(canais, cats, null), { eventos: ['a'] });                 // sem servidor: sem "alta"
+  const f = L.fontesDaTV(canais, cats, ['Globo', 'Noite', 'Canal que não existe']);
+  assert.deepEqual(f.alta, ['b']);
+});
+
+test('TV ao Vivo (#126): Indicações da Semana = canais que o administrador escolheu (por nome), sem adulto', () => {
+  const canais = [{ id: 'a', n: 'Globo', c: '1' }, { id: 'n', n: 'Noite', c: '1', adulto: true }];
+  const f = L.fontesDaTV(canais, [], null, ['GLOBO', 'Noite', 'Outro']);
+  assert.deepEqual(f.indica, ['a']);
+  assert.equal(L.fontesDaTV(canais, [], null, null).indica, undefined);
 });

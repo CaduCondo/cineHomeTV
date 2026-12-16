@@ -159,3 +159,12 @@ test('"Filmes I Adultos LGBTQ+" (I no lugar da barra) perde o "Filmes I"; o nome
   assert.equal(G.ROTULO_ADULTO, 'Adultos');
   assert.equal(G.ROTULO_ADULTO_TV, 'Adultos');
 });
+
+test('prefixos repetidos "24 Horas -" e "Canais -" saem mesmo com uma categoria só (#125)', () => {
+  const G = require('../../app/js/categorias.js');
+  const cats = [{ id: '1', name: '⏰ 24 Horas - Animes' }, { id: '2', name: '▶ Canais - Argentina' }];
+  const r = G.organizar(cats, [{ id: 'a', n: 'A', c: '1' }, { id: 'b', n: 'B', c: '2' }], {});
+  const nomes = r.categorias.map((c) => c.name);
+  assert.ok(nomes.includes('Animes') && nomes.includes('Argentina'));
+  assert.ok(!nomes.some((n) => /Canais -|24 Horas -/.test(n)));
+});

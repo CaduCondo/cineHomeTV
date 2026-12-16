@@ -199,3 +199,7 @@ test('recuperar o HLS: erro no meio tenta de novo até 2 vezes; canal que nem ab
   assert.equal(T.recuperacaoHls('networkError', 'manifestLoadError', 0), null);
   assert.equal(T.recuperacaoHls('otherError', 'x', 0), null);
 });
+
+test('travada longa: uma única parada de 8 s já conta como travamento (#141)', () => {
+  assert.equal(T.TRAVADA_LONGA_MS, 8000);
+});

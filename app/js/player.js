@@ -54,7 +54,9 @@
       if (this.tipo === 'series') this._prepararProximo();
       this.v.addEventListener('loadedmetadata', function () { self._retomar(); self._desconfiarDoAviso(); });
       this.v.addEventListener('timeupdate', function () { var n = Date.now(); if (n - self.ultimoSalvo > 5000) { self.ultimoSalvo = n; self._salvar(); self._guardarBanda(); } self._contagem(); });
-      this.v.addEventListener('waiting', function () { self._travou(); });
+      this.v.addEventListener('waiting', function () { self._travou(); self._vigiarTravadaLonga(); });
+      // voltou a andar: a travada longa acabou (issue #141)
+      ['playing', 'timeupdate', 'seeked', 'pause'].forEach(function (ev) { self.v.addEventListener(ev, function () { clearTimeout(self.timerTravada); }); });
       this.v.addEventListener('ended', function () { if (self.proximo && !self.cancelado) self.irParaProximo(); });
       this.v.addEventListener('pause', function () { self._salvar(); });
       window.addEventListener('pagehide', function () { self._salvar(); });
@@ -188,6 +190,8 @@
       document.getElementById('ttl').textContent = canal.n;
       document.title = canal.n + ' · CineHomeTV';
       CL.set('tv.ultimoCanal', canal.id);
+      // Conteúdos em Alta (#126): conta a abertura para todos os usuários (adulto nunca; sem servidor, em silêncio)
+      if (!canal.adulto && CL.auth && CL.auth.emAltaRegistrar) CL.auth.emAltaRegistrar(canal.n);
       this._tocarVersao(canal.variantes ? this._versaoInicial(canal.variantes) : canal);
       this._carregarProgramas();
       this._salvar();
@@ -224,6 +228,17 @@
       if (agora - this.carregouEm < 5000) return; // o começo sempre carrega um pouco: não conta
       this.travadas.push(agora);
       if (T.travouDemais(this.travadas, agora)) this._descerQualidade('a internet não está aguentando');
+    }
+
+    /** Uma travada só, mas longa (8 s sem andar), também conta como "a internet não aguenta" (issue #141). */
+    _vigiarTravadaLonga() {
+      var self = this;
+      clearTimeout(this.timerTravada);
+      if (!this.auto || !this._variantes() || this.v.seeking) return;
+      this.timerTravada = setTimeout(function () {
+        if (self.v.paused || self.v.seeking || self.v.readyState >= 3) return;
+        self._descerQualidade('a imagem ficou parada carregando');
+      }, T.TRAVADA_LONGA_MS);
     }
 
     /** Qualidade automática: vai para a próxima abaixo. Devolve false se já está na mais leve. */

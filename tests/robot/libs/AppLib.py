@@ -273,6 +273,30 @@ class AppLib:
         """Abre um endereço fora de app/ (raiz do site ou endereço antigo, de antes da pasta app/)."""
         self.page.goto(self.raiz + caminho)
 
+    def simular_tmdb(self, titulo, streaming):
+        """Põe uma resposta pronta do TMDB (só no modo de teste): o título está nesse streaming, com um símbolo desenhado."""
+        import json
+        svg = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='92' height='92'><rect width='92' height='92' fill='%23e50914'/></svg>"
+        dados = {titulo: {'plataformas': [streaming], 'plataformasLogos': [{'nome': streaming, 'logo': svg}]}}
+        self.page.evaluate("(d) => localStorage.setItem('cl.mock.tmdb', JSON.stringify(d))", dados)
+
+    def streaming_abaixo_da_previa(self, nome):
+        """O símbolo do streaming aparece bem pequeno (até 24 px) e ABAIXO da prévia."""
+        img = self.page.locator(f'.creditos__logo[alt="{nome}"]')
+        img.wait_for(timeout=15000)
+        a, b = img.bounding_box(), self.page.locator('.previa-titulo__tela').bounding_box()
+        if a['y'] < b['y'] + b['height'] or a['width'] > 24:
+            raise AssertionError(f'O símbolo não está pequeno e abaixo da prévia: símbolo={a} prévia={b}')
+        self.evidencias.marcar(self.page.locator('.creditos'))
+
+    def credito_tmdb_abaixo_da_previa(self):
+        c = self.page.locator('.creditos__tmdb')
+        c.wait_for(timeout=15000)
+        a, b = c.bounding_box(), self.page.locator('.previa-titulo__tela').bounding_box()
+        if a['y'] < b['y'] + b['height']:
+            raise AssertionError(f'O crédito do TMDB não está abaixo da prévia: crédito={a} prévia={b}')
+        self.evidencias.marcar(self.page.locator('.creditos'))
+
     def abrir_pagina(self, caminho):
         self.page.goto(self.app + caminho)
 
@@ -835,6 +859,16 @@ class AppLib:
         self.page.wait_for_function("(el) => el.textContent.trim().length > 0", arg=alvo.element_handle(), timeout=15000)
         self.evidencias.marcar(alvo)
         return alvo.inner_text().strip()
+
+    def barrinha_do_canal(self, nome):
+        """Percentual (--p) e cor calculada da barrinha de progresso na linha do canal (issue #127)."""
+        barra = self._canal(nome).locator('.tvc__prog-barra')
+        barra.wait_for(timeout=15000)
+        self.evidencias.marcar(barra)
+        return barra.evaluate("el => [Number(el.style.getPropertyValue('--p')), getComputedStyle(el.querySelector('i')).backgroundColor]")
+
+    def linha_do_canal_tem_barrinha(self, nome):
+        return self._canal(nome).locator('.tvc__prog-barra').count() > 0
 
     def escolher_programa(self, quando):
         """quando: passado | agora | futuro — escolhe o primeiro programa assim na coluna Programação."""
@@ -1516,6 +1550,11 @@ class AppLib:
         self.page.goto(self.app + '/filmes.html')
         self.page.wait_for_selector('.grid5 .cl-poster')
         self.buscar(nome)  # a lista carrega aos poucos: busca pelo nome, como a pessoa faria
+        self.page.locator('.cl-poster', has=self.page.locator('.cl-poster__title', has_text=nome)).first.click()
+        self.page.wait_for_selector('.detail-top')
+
+    def abrir_poster_da_lista(self, nome):
+        """Abre o pôster com esse nome na lista que já está na tela (sem recarregar a página, sem busca)."""
         self.page.locator('.cl-poster', has=self.page.locator('.cl-poster__title', has_text=nome)).first.click()
         self.page.wait_for_selector('.detail-top')
 
