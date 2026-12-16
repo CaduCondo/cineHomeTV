@@ -391,3 +391,8 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - Cache sob demanda na coleção `cache_titulos` do Firestore: só o título que alguém abriu é guardado; vale **30 dias**, depois renova na próxima abertura. Leitura: usuário logado; escrita: só o servidor (regra testada).
 - TMDB fora do ar ou sem token: devolve o cache velho ou `semDados`, e a tela segue com os dados do provedor.
 - Falta ligar as telas do filme/série a essa função e mostrar a atribuição do TMDB em Configurações › Sobre (depende do Cadu colocar o token na Vercel).
+
+## TV ao Vivo: Eventos do Dia e Conteúdos em Alta (issue #126, decisão do Cadu 16/dez)
+- **Eventos do Dia** = canais das categorias "Jogos do Dia" do provedor; sem canais, a tela diz que hoje não há eventos.
+- **Conteúdos em Alta** = os 10 canais mais abertos por todos os usuários nas últimas 3 horas (função `api/em-alta`, coleção `em_alta` só do servidor; cada abertura soma 1 por canal e hora). Canal adulto nunca é contado nem mostrado. Sem servidor, a tela avisa em vez de ficar vazia.
+- **Indicações da Semana** = escolha do administrador (ainda sem tela no painel; mostra aviso).

@@ -288,6 +288,25 @@
     return this._admin({ acao: bloquear ? 'bloquear' : 'liberar', uid: uid });
   };
 
+  /* ---------- Conteúdos em Alta (issue #126): função /api/em-alta ---------- */
+  /** Avisa o servidor que o canal foi aberto. Sem rede/servidor: segue em silêncio (é só estatística). */
+  ServicoAuthFirebase.prototype.emAltaRegistrar = function (nome) {
+    var self = this;
+    if (!this.sessao()) return Promise.resolve(false);
+    return this._token().then(function (t) { return t ? self._post(self.apiBase + '/api/em-alta', { nome: nome }, { Authorization: 'Bearer ' + t }).then(function (r) { return !!r.ok; }) : false; })
+      .catch(function () { return false; });
+  };
+  /** Os 10 canais mais abertos agora: lista de nomes, ou null quando o servidor não responde (a categoria mostra o aviso). */
+  ServicoAuthFirebase.prototype.emAltaTop = function () {
+    var self = this;
+    if (!this.sessao()) return Promise.resolve(null);
+    return this._token().then(function (t) {
+      if (!t) return null;
+      return self.fetch(self.apiBase + '/api/em-alta', { headers: { Authorization: 'Bearer ' + t } }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { return j && j.canais ? j.canais.map(function (c) { return c.nome; }) : null; });
+    }).catch(function () { return null; });
+  };
+
   /* ---------- lista publicada para todos (issue #97): coleção catalogo/ do Firestore ---------- */
   // Regras (firestore.rules): todo logado lê; só o administrador grava e apaga. O banco é quem barra o cliente.
 
