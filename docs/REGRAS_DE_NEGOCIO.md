@@ -402,3 +402,11 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - O símbolo do streaming (ex.: Netflix) vem do TMDB (Brasil, assinatura) e aparece bem pequeno (18 px) abaixo da prévia, no máximo 4. Sem dados, nada aparece.
 - Progresso: filme e episódio gravam a posição a cada 5 s tocando, ao pausar e ao sair da página (player e prévia); a tela do título oferece "Continuar de MM:SS" (série: com o episódio) e termina em "Assistir" a partir de 95%.
 - O logo oficial do TMDB pode substituir a marca de texto quando o arquivo oficial for adicionado ao projeto.
+
+## Barra padrão do topo e programação por dia (#171, #172, #173 — pedido do Cadu, 16/dez/2026)
+
+- Toda tela de dentro do app tem a mesma barra no topo: à esquerda **Voltar, Início, TV ao Vivo, Filmes, Séries**; no centro o **título** da tela; à direita **hora, data e botão Perfil**, que abre o menu **Perfil, Configurações, Sair**. Botões e letras menores que antes.
+- **Nunca repetir destino:** não mostra o botão da tela em que o usuário já está, nem botão que leva ao mesmo lugar do Voltar (ex.: quando o Voltar leva ao Início, não há botão Início). No menu do Perfil também some o item da tela atual. Regra pura em `CLRules.botoesDaBarra` / `itensDoMenuPerfil`.
+- Sem barra: Entrar, abertura, player e trailer. Sem perfil escolhido só aparece o Voltar quando há para onde voltar (ex.: Esqueci minha senha).
+- **Linha do canal na TV ao Vivo:** logo, nome e, embaixo, "12:00 às 13:00 - Nome do programa" com a barrinha colorida.
+- **Programação do canal:** abas de data entre a prévia e a lista ("12/12/26 Sábado"), só dias com programa, até 7 dias para trás; a aba de hoje começa marcada com o programa de agora no topo. Programa futuro vira lembrete e, na hora, avisa "O programa X começou" com **Acessar canal** (abre em tela cheia) e **Fechar**. Programa passado toca a gravação; sem gravação mostra "Programa indisponível".

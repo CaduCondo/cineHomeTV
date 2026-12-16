@@ -59,7 +59,7 @@ Cenário: No controle remoto a seta recebe o foco e o OK volta
     Então a seta Voltar está com o foco
     Quando pressiono a seta "ArrowRight"
     Então a seta Voltar não está mais com o foco
-    Quando pressiono a seta "ArrowUp"
+    Quando pressiono a seta "ArrowLeft"
     Então a seta Voltar está com o foco
     Quando pressiono a seta "Enter"
     Então estou na página "home.html"
