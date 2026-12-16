@@ -78,8 +78,37 @@
     return saida;
   }
 
+
+  /**
+   * Completa os dados da tela com o TMDB (#160): o PROVEDOR manda primeiro; o TMDB só preenche o que faltou.
+   *  - sinopse, gêneros e nota: usa a do TMDB se o provedor não mandou;
+   *  - elenco: com os mesmos nomes do provedor, acrescenta foto e personagem do TMDB; sem elenco do provedor, usa o do TMDB;
+   *  - país: só existe no TMDB.
+   * `base`: { plot, genres: [], rating, cast: [{ name, character, img }] } (cast já passou por elencoDaSerie); `tmdb`: dados de lib/tmdb.js ou null.
+   * Devolve { plot, genres, rating, cast, pais: [] }; sem TMDB devolve o que veio, sem mudar nada.
+   */
+  function completarComTmdb(base, tmdb) {
+    var saida = { plot: base.plot || '', genres: (base.genres || []).slice(), rating: base.rating || null, cast: (base.cast || []).slice(), pais: [] };
+    if (!tmdb || tmdb.semDados) return saida;
+    if (!saida.plot && tmdb.sinopse) saida.plot = tmdb.sinopse;
+    if (!saida.genres.length && tmdb.generos) saida.genres = tmdb.generos.slice();
+    if (!saida.rating && tmdb.nota) saida.rating = tmdb.nota;
+    saida.pais = (tmdb.pais || []).slice();
+    var porNome = {};
+    (tmdb.elenco || []).forEach(function (a) { porNome[String(a.nome || '').trim().toLowerCase()] = a; });
+    if (saida.cast.length) {
+      saida.cast = saida.cast.map(function (c) {
+        var a = porNome[c.name.toLowerCase()];
+        return a ? { name: c.name, character: c.character || a.papel || '', img: c.img || a.foto || '' } : c;
+      });
+    } else {
+      saida.cast = elencoDaSerie((tmdb.elenco || []).map(function (a) { return { name: a.nome, character: a.papel, img: a.foto }; }));
+    }
+    return saida;
+  }
+
   var API = {
-    MAX_ELENCO: MAX_ELENCO,
+    MAX_ELENCO: MAX_ELENCO, completarComTmdb: completarComTmdb,
     codigoDoEpisodio: codigoDoEpisodio,
     abasDasTemporadas: abasDasTemporadas,
     notaDoEpisodio: notaDoEpisodio,

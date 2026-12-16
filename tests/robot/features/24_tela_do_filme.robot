@@ -139,6 +139,13 @@ Cenário: O crédito ao TMDB e o símbolo do streaming aparecem bem pequenos aba
     Então o símbolo da "Netflix" aparece bem pequeno abaixo da prévia
     E o crédito ao TMDB aparece abaixo da prévia
 
+Cenário: O TMDB completa a ficha com o país e o personagem do elenco (#160)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    E o TMDB diz que "Título Único" é de "Brasil e Portugal" e que "Ana Souza" faz "Dona Ana"
+    Quando abro o filme "Título Único"
+    Então a ficha mostra "País: Brasil, Portugal"
+    E a ficha mostra "Dona Ana"
+
 Cenário: Sem dados do TMDB o crédito continua e nada quebra (#167)
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro o filme "Título Único"

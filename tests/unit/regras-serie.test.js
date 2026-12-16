@@ -77,3 +77,23 @@ test('elenco mostra no máximo 16 atores', () => {
   assert.equal(S.elencoDaSerie(nomes).length, 16);
 });
 
+
+// ---- TMDB completa a ficha (#160): o provedor manda primeiro ----
+test('completarComTmdb: provedor primeiro, TMDB só preenche o que faltou e acrescenta país e personagem', () => {
+  const S = require('../../app/js/regras-serie.js');
+  const tmdb = { sinopse: 'do TMDB', generos: ['Drama'], nota: 8.12, pais: ['Brasil'], elenco: [{ nome: 'Ana Souza', papel: 'Dona Ana', foto: 'f.jpg' }, { nome: 'Zé', papel: 'Zé', foto: '' }] };
+  const base = { plot: 'do provedor', genres: ['Ação'], rating: 7.4, cast: S.elencoDaSerie('Ana Souza, Bruno Lima') };
+  const r = S.completarComTmdb(base, tmdb);
+  assert.equal(r.plot, 'do provedor'); assert.deepEqual(r.genres, ['Ação']); assert.equal(r.rating, 7.4);
+  assert.deepEqual(r.pais, ['Brasil']);
+  assert.equal(r.cast[0].character, 'Dona Ana'); assert.equal(r.cast[0].img, 'f.jpg'); assert.equal(r.cast[1].name, 'Bruno Lima');
+  const vazio = S.completarComTmdb({ plot: '', genres: [], rating: null, cast: [] }, tmdb);
+  assert.equal(vazio.plot, 'do TMDB'); assert.deepEqual(vazio.genres, ['Drama']); assert.equal(vazio.rating, 8.12);
+  assert.deepEqual(vazio.cast.map((c) => c.name), ['Ana Souza', 'Zé']);
+});
+
+test('completarComTmdb: sem TMDB ou sem dados nada muda', () => {
+  const S = require('../../app/js/regras-serie.js');
+  const base = { plot: 'p', genres: ['a'], rating: 5, cast: [] };
+  for (const t of [null, { semDados: true }]) assert.deepEqual(S.completarComTmdb(base, t), { plot: 'p', genres: ['a'], rating: 5, cast: [], pais: [] });
+});
