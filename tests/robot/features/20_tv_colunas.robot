@@ -134,9 +134,9 @@ Cenário: Barra de ícones no topo da TV ao Vivo
     # Voltar e Início saíram da barra: são a seta do topo esquerdo e o Início do topo direito de todas as telas (14/dez/2026)
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a TV ao Vivo
-    Então os ícones do topo são "Ordenar, Configurações, Sair"
+    Então os ícones do topo são "Ordenar"
     E vejo a seta Voltar no topo esquerdo
-    E vejo o botão Início no topo direito
+    E vejo o botão Início no topo
 
 Cenário: Barra de ícones do canal e o botão Programação
     Dado que entrei com a lista de teste e o perfil "CaDu"

@@ -1075,7 +1075,7 @@ A seta Voltar não está mais com o foco
     App.Seta Voltar Sem O Foco
 
 # ---------- Tela do filme/série refeita e página do ator (24_tela_do_filme.robot, pedido de 14/dez/2026) ----------
-Vejo o botão Início no topo direito
+Vejo o botão Início no topo
     App.Ver Inicio No Topo Direito
 
 Não vejo o botão Início
