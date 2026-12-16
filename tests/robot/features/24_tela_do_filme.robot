@@ -26,7 +26,7 @@ Cenário: A prévia fica à direita e toca na própria tela com um clique
     Quando toco na prévia
     Então a prévia está pausada
 
-Cenário: Todas as telas têm a seta Voltar no topo esquerdo e o Início no topo direito
+Cenário: Todas as telas têm a seta Voltar no topo esquerdo e a barra do topo
     [Tags]    sanity
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Filmes"
@@ -127,7 +127,7 @@ Cenário: No celular a prévia desce para baixo e nada passa da largura
     Dado que estou num celular de 390x844
     E que entrei com a lista de teste e o perfil "CaDu"
     Quando abro o filme "Título Único"
-    Então vejo o botão Início no topo direito
+    Então vejo o botão Início no topo
     E vejo a seta Voltar no topo esquerdo
     E percorro a tela e nada passa da largura
 

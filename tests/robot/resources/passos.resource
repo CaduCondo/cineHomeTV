@@ -1075,7 +1075,7 @@ A seta Voltar não está mais com o foco
     App.Seta Voltar Sem O Foco
 
 # ---------- Tela do filme/série refeita e página do ator (24_tela_do_filme.robot, pedido de 14/dez/2026) ----------
-Vejo o botão Início no topo direito
+Vejo o botão Início no topo
     App.Ver Inicio No Topo Direito
 
 Não vejo o botão Início
@@ -1175,3 +1175,20 @@ O símbolo da "${nome}" aparece bem pequeno abaixo da prévia
 
 O crédito ao TMDB aparece abaixo da prévia
     App.Credito Tmdb Abaixo Da Previa
+
+A barra do topo tem os botões "${tem}" e não tem "${nao}"
+    @{lista}=    Split String    ${tem}    ,${SPACE}
+    App.Barra Do Topo Tem    ${nao}    @{lista}
+
+Abro o menu Perfil
+    App.Abrir Menu Perfil
+
+O menu Perfil tem "${itens}"
+    @{lista}=    Split String    ${itens}    ,${SPACE}
+    App.Menu Perfil Tem    @{lista}
+
+A linha do canal "${nome}" mostra horário "às" e o nome do programa
+    App.Linha Do Canal Tem Horario    ${nome}
+
+A programação tem a aba de hoje marcada
+    App.Aba De Hoje Marcada

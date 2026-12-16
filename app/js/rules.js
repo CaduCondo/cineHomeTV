@@ -771,6 +771,63 @@
     return { acao: 'ir', url: TELA_MAE[pagina] || 'home.html' };
   }
 
+
+  /* =====================================================================
+   * BARRA PADRÃO DO TOPO (issues #171 e #172, pedido do Cadu em 16/dez/2026)
+   * ===================================================================== */
+
+  /** Título centralizado da barra, por tela (telas que não estão aqui ficam sem título no centro). */
+  var TITULO_DA_TELA = {
+    'home.html': 'Início', 'tv.html': 'TV ao Vivo', 'filmes.html': 'Filmes', 'series.html': 'Séries', 'favoritos.html': 'Favoritos',
+    'perfil.html': 'Perfil', 'perfis.html': 'Perfis', 'configuracoes.html': 'Configurações', 'versao.html': 'Versão do sistema',
+    'minhas-informacoes.html': 'Minhas informações', 'plano.html': 'Plano', 'contas.html': 'Contas', 'lista.html': 'Importar lista',
+    'criar-usuario.html': 'Criar usuário', 'admin.html': 'Painel do administrador', 'categorias.html': 'Categorias da lista',
+    'senha-bloqueio.html': 'Senha de Bloqueio', 'preferencia.html': 'Preferência', 'embreve.html': 'Em breve', 'ator.html': 'Ator', 'detalhe.html': ''
+  };
+  /** Botões de seção da barra, na ordem do pedido do Cadu: Início, TV ao Vivo, Filmes, Séries. */
+  var SECOES_DA_BARRA = [
+    { id: 'tv', rotulo: 'TV ao Vivo', url: 'tv.html', icone: 'live' },
+    { id: 'filmes', rotulo: 'Filmes', url: 'filmes.html', icone: 'film' },
+    { id: 'series', rotulo: 'Séries', url: 'series.html', icone: 'series' }
+  ];
+
+  /**
+   * Quais botões a barra do topo mostra nesta tela, em ordem (Voltar, Início, TV ao Vivo, Filmes, Séries).
+   * Regra do Cadu: nunca repetir botão que leva ao mesmo lugar que o Voltar nem à tela em que o usuário já está.
+   * `ctx`: { temPerfil, temLista, anterior, tipo } (os mesmos de destinoDoVoltar).
+   * Devolve [{ id, rotulo, url? }]; o Voltar não tem url (quem decide é CL.voltar).
+   */
+  function botoesDaBarra(pagina, ctx) {
+    ctx = ctx || {};
+    var lista = [], volta = destinoDoVoltar(pagina, ctx);
+    var vaiParaInicio = !!volta && volta.acao === 'ir' && volta.url === 'home.html';
+    if (volta) lista.push({ id: 'voltar', rotulo: 'Voltar' });
+    // Início: some na própria Home e quando o Voltar já leva para ele
+    if (mostraInicio(pagina, ctx) && !vaiParaInicio) lista.push({ id: 'inicio', rotulo: 'Início', url: 'home.html' });
+    if (ctx.temPerfil && ctx.temLista) {
+      SECOES_DA_BARRA.forEach(function (sec) {
+        if (sec.url === pagina) return;                                   // já está nela
+        if (volta && volta.acao === 'ir' && volta.url === sec.url) return; // o Voltar já leva para ela
+        lista.push({ id: sec.id, rotulo: sec.rotulo, url: sec.url, icone: sec.icone });
+      });
+    }
+    return lista;
+  }
+  /** A barra aparece? Não em Entrar/abertura/player/trailer; sem perfil só quando há para onde voltar (ex.: Esqueci minha senha). */
+  function mostraBarra(pagina, ctx) {
+    ctx = ctx || {};
+    if (['', 'entrar.html', 'index.html', 'player.html', 'trailer.html'].indexOf(pagina || '') >= 0) return false;
+    return !!ctx.temPerfil || !!destinoDoVoltar(pagina, ctx);
+  }
+  /** Itens do menu do Perfil (Perfil, Configurações, Sair), sem o que leva à tela em que já está. */
+  function itensDoMenuPerfil(pagina) {
+    return [
+      { id: 'perfil', rotulo: 'Perfil', url: 'perfil.html' },
+      { id: 'configuracoes', rotulo: 'Configurações', url: 'configuracoes.html' },
+      { id: 'sair', rotulo: 'Sair' }
+    ].filter(function (i) { return !i.url || i.url !== pagina; });
+  }
+
   /** Nome da tela (ex.: 'detalhe.html') a partir de um endereço; '' se for de outro site ou vazio. */
   function paginaDoEndereco(endereco, origem) {
     if (!endereco || endereco.indexOf(origem + '/') !== 0) return '';
@@ -789,7 +846,8 @@
     ordemDasTemporadas: ordemDasTemporadas, episodiosDaTemporada: episodiosDaTemporada, posicaoAoRecarregar: posicaoAoRecarregar, segundosDaContagem: segundosDaContagem,
     idDoTrailer: idDoTrailer, // trailer (issue #65)
     destinoDoVoltar: destinoDoVoltar, paginaDoEndereco: paginaDoEndereco, // seta Voltar no topo
-    mostraInicio: mostraInicio, // botão Início no topo direito
+    mostraInicio: mostraInicio, // botão Início no topo
+    botoesDaBarra: botoesDaBarra, mostraBarra: mostraBarra, itensDoMenuPerfil: itensDoMenuPerfil, TITULO_DA_TELA: TITULO_DA_TELA, // barra padrão (#171, #172)
     TECLADO: TECLADO, aplicarTecla: aplicarTecla, // teclado na tela (issue #64)
     validarNomeDePerfil: validarNomeDePerfil, decidirEntrada: decidirEntrada,
     PLANOS: PLANOS, TELAS_MIN: TELAS_MIN, TELAS_MAX: TELAS_MAX, JANELA_ONLINE_MS: JANELA_ONLINE_MS, MENSAGENS: MENSAGENS,
