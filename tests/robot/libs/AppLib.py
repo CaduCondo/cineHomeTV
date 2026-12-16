@@ -280,6 +280,16 @@ class AppLib:
         dados = {titulo: {'plataformas': [streaming], 'plataformasLogos': [{'nome': streaming, 'logo': svg}]}}
         self.page.evaluate("(d) => localStorage.setItem('cl.mock.tmdb', JSON.stringify(d))", dados)
 
+    def simular_tmdb_ficha(self, titulo, pais, ator, papel):
+        """Resposta pronta do TMDB com país e um ator do elenco (o provedor manda o nome; o TMDB acrescenta o personagem)."""
+        import json
+        dados = {titulo: {'pais': pais.split(' e '), 'elenco': [{'nome': ator, 'papel': papel, 'foto': ''}], 'plataformas': [], 'plataformasLogos': []}}
+        self.page.evaluate("(d) => localStorage.setItem('cl.mock.tmdb', JSON.stringify(d))", dados)
+
+    def ver_texto_na_ficha(self, texto):
+        self.page.get_by_text(texto, exact=False).first.wait_for(state='visible', timeout=15000)
+        self.evidencias.provar('Prova: a ficha mostra "' + texto + '"')
+
     def streaming_abaixo_da_previa(self, nome):
         """O símbolo do streaming aparece bem pequeno (até 24 px) e ABAIXO da prévia."""
         img = self.page.locator(f'.creditos__logo[alt="{nome}"]')

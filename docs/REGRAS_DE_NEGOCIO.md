@@ -410,3 +410,10 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - Sem barra: Entrar, abertura, player e trailer. Sem perfil escolhido só aparece o Voltar quando há para onde voltar (ex.: Esqueci minha senha).
 - **Linha do canal na TV ao Vivo:** logo, nome e, embaixo, "12:00 às 13:00 - Nome do programa" com a barrinha colorida.
 - **Programação do canal:** abas de data entre a prévia e a lista ("12/12/26 Sábado"), só dias com programa, até 7 dias para trás; a aba de hoje começa marcada com o programa de agora no topo. Programa futuro vira lembrete e, na hora, avisa "O programa X começou" com **Acessar canal** (abre em tela cheia) e **Fechar**. Programa passado toca a gravação; sem gravação mostra "Programa indisponível".
+
+## Ficha do filme/série completada pelo TMDB (#160)
+
+- O **provedor da lista manda primeiro**; o TMDB só preenche o que faltou: sinopse, gêneros e nota (X,XX) quando o provedor não mandou.
+- **Elenco:** com os mesmos nomes do provedor, o TMDB acrescenta foto e personagem; sem elenco do provedor, usa o do TMDB.
+- **País** (ex.: "País: Brasil, Portugal") só vem do TMDB e aparece abaixo dos botões de data/nota/gênero. Sem dados do TMDB a tela abre igual a antes.
+- Regra pura em `CLSerie.completarComTmdb` (`app/js/regras-serie.js`).
