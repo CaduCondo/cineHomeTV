@@ -859,7 +859,7 @@
   CL.salvarAgenda = function (a) { CL.set(pk('agenda'), a); };
 
   /**
-   * Confere a cada 15 s se chegou a hora de algum lembrete e mostra o aviso com "Assistir" e "Fechar".
+   * Confere a cada 15 s se chegou a hora de algum lembrete e mostra o aviso com "Acessar canal" e "Fechar".
    * Funciona em qualquer tela do app (inclusive no player). Feito sem React para servir em todas.
    */
   CL.vigiarLembretes = function () {
@@ -872,10 +872,10 @@
       var caixa = document.createElement('div');
       caixa.className = 'lembrete'; caixa.setAttribute('role', 'alertdialog'); caixa.setAttribute('aria-label', 'Lembrete');
       caixa.innerHTML = '<div class="lembrete__titulo">Chegou a hora!</div><div class="lembrete__texto"></div><div class="btns"></div>';
-      caixa.querySelector('.lembrete__texto').textContent = x.titulo + ' começou em ' + x.nomeCanal + ' (' + TV().hora(x.inicio) + ').';
+      caixa.querySelector('.lembrete__texto').textContent = 'O programa ' + x.titulo + ' começou em ' + x.nomeCanal + ' (' + TV().hora(x.inicio) + ').';
       var assistir = document.createElement('button'), fechar = document.createElement('button');
       assistir.type = fechar.type = 'button';
-      assistir.className = 'cl-btn cl-btn--primary'; assistir.textContent = 'Assistir';
+      assistir.className = 'cl-btn cl-btn--primary'; assistir.textContent = 'Acessar canal';
       fechar.className = 'cl-btn'; fechar.textContent = 'Fechar';
       assistir.onclick = function () {
         CL.canaisAoVivo().then(function (g) {

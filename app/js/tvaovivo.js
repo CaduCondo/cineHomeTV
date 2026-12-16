@@ -166,6 +166,32 @@
     return p.gravado || canalGrava ? 'gravado' : 'sem-gravacao';
   }
 
+
+  /* ---------- programação por dia (#173, pedido do Cadu em 16/dez/2026) ---------- */
+  var DIAS_PARA_TRAS = 7; // os programas que já passaram podem ser vistos gravados por até 7 dias
+  var SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+  /** Chave do dia ("2026-12-12", no horário do aparelho) de um instante. */
+  function chaveDoDia(ms) { var d = new Date(ms); return d.getFullYear() + '-' + doisDigitos(d.getMonth() + 1) + '-' + doisDigitos(d.getDate()); }
+  /** Rótulo da aba: "12/12/26 Sábado". */
+  function rotuloDoDia(ms) { var d = new Date(ms); return doisDigitos(d.getDate()) + '/' + doisDigitos(d.getMonth() + 1) + '/' + doisDigitos(d.getFullYear() % 100) + ' ' + SEMANA[d.getDay()]; }
+  /**
+   * Abas de data da programação: um dia por aba, só dias que têm programa, de 7 dias atrás até o último dia da lista.
+   * Devolve [{ chave, rotulo, hoje }] em ordem; hoje sempre aparece (mesmo sem programa) para a aba inicial existir.
+   */
+  function diasDaProgramacao(lista, agora) {
+    var limite = agora - DIAS_PARA_TRAS * 86400000, vistos = {}, dias = [];
+    function por(ms) { var k = chaveDoDia(ms); if (!vistos[k]) { vistos[k] = true; dias.push({ chave: k, ms: ms, rotulo: rotuloDoDia(ms), hoje: k === chaveDoDia(agora) }); } }
+    (lista || []).forEach(function (p) { if (p.fim > limite) por(Math.max(p.inicio, limite)); });
+    por(agora);
+    return dias.sort(function (a, b) { return a.ms - b.ms; }).map(function (d) { return { chave: d.chave, rotulo: d.rotulo, hoje: d.hoje }; });
+  }
+  /** Programas que começam no dia da chave, em ordem. */
+  function programasDoDia(lista, chave) {
+    return (lista || []).filter(function (p) { return chaveDoDia(p.inicio) === chave; }).sort(function (a, b) { return a.inicio - b.inicio; });
+  }
+  /** Texto da linha do canal: "12:00 às 13:00 - Nome do programa". */
+  function linhaDoPrograma(p) { return hora(p.inicio) + (p.fim ? ' às ' + hora(p.fim) : '') + ' - ' + p.titulo; }
+
   /** "2026-12-09 20:05:00" (horário do servidor) → "2026-12-09:20-05", o formato do timeshift do Xtream. */
   function inicioParaTimeshift(p) {
     var m = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})/.exec(p.inicioServidor || '');
@@ -260,6 +286,7 @@
     QUALIDADES: QUALIDADES, qualidadeDoNome: qualidadeDoNome, agruparCanais: agruparCanais, idsDoGrupo: idsDoGrupo,
     filtrarColuna: filtrarColuna, TEMPO_SEGURAR_MS: TEMPO_SEGURAR_MS, ehSegurar: ehSegurar,
     textoDoEpg: textoDoEpg, decodificarPrograma: decodificarPrograma, montarProgramacao: montarProgramacao,
+    chaveDoDia: chaveDoDia, rotuloDoDia: rotuloDoDia, diasDaProgramacao: diasDaProgramacao, programasDoDia: programasDoDia, linhaDoPrograma: linhaDoPrograma, DIAS_PARA_TRAS: DIAS_PARA_TRAS,
     quando: quando, programaDeAgora: programaDeAgora, acaoDoPrograma: acaoDoPrograma, urlDaGravacao: urlDaGravacao, hora: hora,
     agendar: agendar, desagendar: desagendar, chaveDoLembrete: chaveDoLembrete, lembretesNaHora: lembretesNaHora, marcarAvisado: marcarAvisado,
     BANDA_KBPS: BANDA_KBPS, qualidadeInicial: qualidadeInicial, qualidadeAbaixo: qualidadeAbaixo,

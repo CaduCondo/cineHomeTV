@@ -102,7 +102,7 @@ Cenário: Voltar dentro do canal abre a lista no canal e na categoria em que eu 
     Então vejo o texto "Programação · Canal 1 HD"
     E o vídeo está tocando há 1 segundos
 
-Cenário: Programa que vai começar vira lembrete e avisa na hora com Assistir e Fechar
+Cenário: Programa que vai começar vira lembrete e avisa na hora com Acessar canal e Fechar
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a TV ao Vivo
     E paro o foco no canal "Canal 3 HD"
@@ -110,9 +110,9 @@ Cenário: Programa que vai começar vira lembrete e avisa na hora com Assistir e
     Então vejo o texto "Lembrete marcado"
     Quando chega o horário do programa
     Então vejo o texto "Chegou a hora!"
-    E vejo o botão "Assistir"
+    E vejo o botão "Acessar canal"
     E vejo o botão "Fechar"
-    Quando toco em "Assistir"
+    Quando toco em "Acessar canal"
     Então estou na página "player.html"
     E o vídeo está tocando há 1 segundos
 
@@ -128,7 +128,7 @@ Cenário: Canal que não guarda gravação avisa em vez de abrir
     Quando abro a TV ao Vivo
     E paro o foco no canal "Canal 3 HD"
     E escolho um programa que já passou
-    Então vejo o texto "não guarda os programas que já passaram"
+    Então vejo o texto "Programa indisponível"
 
 Cenário: Barra de ícones no topo da TV ao Vivo
     # Voltar e Início saíram da barra: são a seta do topo esquerdo e o Início do topo direito de todas as telas (14/dez/2026)
@@ -136,7 +136,11 @@ Cenário: Barra de ícones no topo da TV ao Vivo
     Quando abro a TV ao Vivo
     Então os ícones do topo são "Ordenar"
     E vejo a seta Voltar no topo esquerdo
-    E vejo o botão Início no topo
+    # o Voltar da TV já leva ao Início: a barra não repete o botão (#171)
+    E não vejo o botão Início
+    E a barra do topo tem os botões "Voltar, Filmes, Séries, Perfil" e não tem "TV ao Vivo"
+    Quando abro o menu Perfil
+    Então o menu Perfil tem "Perfil, Configurações, Sair"
 
 Cenário: Barra de ícones do canal e o botão Programação
     Dado que entrei com a lista de teste e o perfil "CaDu"
@@ -188,3 +192,10 @@ Cenário: 1º clique no canal abre a prévia e o 2º clique no mesmo canal abre 
     E a prévia está tocando "Canal 3 HD" sem som
     Quando clico uma vez no canal "Canal 3 HD"
     Então estou na página "player.html"
+
+Cenário: A programação tem abas de data e o canal mostra horário e programa (#173)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    E paro o foco no canal "Canal 3 HD"
+    Então a linha do canal "Canal 3 HD" mostra horário "às" e o nome do programa
+    E a programação tem a aba de hoje marcada

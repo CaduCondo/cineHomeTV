@@ -203,3 +203,27 @@ test('recuperar o HLS: erro no meio tenta de novo até 2 vezes; canal que nem ab
 test('travada longa: uma única parada de 8 s já conta como travamento (#141)', () => {
   assert.equal(T.TRAVADA_LONGA_MS, 8000);
 });
+
+// ---- Programação por dia (#173) ----
+test('abas de data: rótulo "dd/mm/aa Dia da semana", só dias com programa, até 7 dias para trás e sempre hoje', () => {
+  const T = require('../../app/js/tvaovivo.js');
+  const agora = new Date(2026, 11, 12, 12, 0).getTime(); // sábado
+  const dia = (d, h) => new Date(2026, 11, d, h, 0).getTime();
+  const lista = [
+    { inicio: dia(2, 10), fim: dia(2, 11), titulo: 'velho demais' },
+    { inicio: dia(10, 20), fim: dia(10, 21), titulo: 'quinta' },
+    { inicio: dia(12, 11), fim: dia(12, 13), titulo: 'agora' },
+    { inicio: dia(13, 9), fim: dia(13, 10), titulo: 'amanhã' }
+  ];
+  const dias = T.diasDaProgramacao(lista, agora);
+  assert.deepEqual(dias.map((d) => d.rotulo), ['10/12/26 Quinta', '12/12/26 Sábado', '13/12/26 Domingo']);
+  assert.equal(dias.filter((d) => d.hoje).length, 1);
+  assert.equal(T.programasDoDia(lista, T.chaveDoDia(agora)).map((p) => p.titulo).join(), 'agora');
+  assert.equal(T.rotuloDoDia(agora), '12/12/26 Sábado');
+});
+
+test('linha do canal: "12:00 às 13:00 - Nome do programa"', () => {
+  const T = require('../../app/js/tvaovivo.js');
+  const i = new Date(2026, 11, 12, 12, 0).getTime();
+  assert.equal(T.linhaDoPrograma({ inicio: i, fim: i + 3600000, titulo: 'Jornal' }), '12:00 às 13:00 - Jornal');
+});

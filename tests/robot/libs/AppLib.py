@@ -1543,6 +1543,42 @@ class AppLib:
                 raise AssertionError(f'{p} ainda tem {outros} botão(ões) "Início" fora do topo')
             self.evidencias.foto_extra(self.page, 'Barra do topo em ' + p)
 
+    def barra_do_topo_tem(self, nao, *botoes):
+        """Os botões da barra padrão (#171): os de `botoes` existem e o de `nao` não (nada repetido)."""
+        self.page.locator('.cl-barra').wait_for(state='visible', timeout=15000)
+        for b in botoes:
+            if self.page.locator(f'.cl-barra [aria-label="{b}"]').count() == 0:
+                raise AssertionError(f'A barra do topo não tem o botão {b}')
+        if self.page.locator(f'.cl-barra [aria-label="{nao}"]').count() > 0:
+            raise AssertionError(f'A barra do topo repete o botão {nao}')
+        self.evidencias.provar('Prova: barra do topo com ' + ', '.join(botoes) + f' e sem {nao}')
+
+    def abrir_menu_perfil(self):
+        self.page.locator('.cl-perfil__botao').click()
+        self.page.locator('.cl-perfil__menu').wait_for(state='visible')
+
+    def menu_perfil_tem(self, *itens):
+        achados = [t.strip() for t in self.page.locator('.cl-perfil__item').all_inner_texts()]
+        if achados != list(itens):
+            raise AssertionError(f'Menu do Perfil: esperava {list(itens)}, veio {achados}')
+        self.evidencias.marcar(self.page.locator('.cl-perfil__menu'))
+        self.evidencias.provar('Prova: menu do Perfil com ' + ', '.join(achados))
+
+    def linha_do_canal_tem_horario(self, nome):
+        txt = self._canal(nome).locator('.tvc__agora').inner_text()
+        if not re.match(r'^\d\d:\d\d às \d\d:\d\d - .+', txt):
+            raise AssertionError(f'Linha do canal sem o formato "12:00 às 13:00 - Programa": {txt!r}')
+        self.evidencias.provar('Prova: ' + txt)
+
+    def aba_de_hoje_marcada(self):
+        aba = self.page.locator('.tvc__dia.is-on')
+        aba.first.wait_for(state='visible', timeout=15000)
+        txt = aba.first.inner_text()
+        if not re.match(r'^\d\d/\d\d/\d\d \S+', txt):
+            raise AssertionError(f'Aba de data fora do formato "12/12/26 Sábado": {txt!r}')
+        self.evidencias.marcar(aba.first)
+        self.evidencias.provar('Prova: aba de hoje marcada: ' + txt)
+
     def tocar_inicio(self):
         self.page.locator(self.INICIO).click()
 

@@ -84,7 +84,7 @@
       h('span', { className: 'tvc__textos' },
         h('span', { className: 'tvc__nome' }, c.n),
         // programa de agora com início e fim (#118) e a barrinha de quanto já passou (#103)
-        h('span', { className: 'tvc__agora' }, agora ? T.hora(agora.inicio) + (agora.fim ? '–' + T.hora(agora.fim) : '') + ' · ' + agora.titulo : (carregado ? 'Nenhum programa encontrado' : '')),
+        h('span', { className: 'tvc__agora' }, agora ? T.linhaDoPrograma(agora) : (carregado ? 'Nenhum programa encontrado' : '')),
         agora && agora.fim > agora.inicio ? (function () { var pct = Math.max(2, Math.min(100, Math.round((Date.now() - agora.inicio) / (agora.fim - agora.inicio) * 100))); /* --p: a cor muda com o avanço do programa (CSS), igual à barrinha dos filmes (#127) */ return h('span', { className: 'tvc__prog-barra', 'aria-hidden': 'true', 'data-pct': pct, style: { '--p': pct } }, h('i', { style: { width: pct + '%' } })); })() : null),
       c.variantes && c.variantes.length > 1 ? h('span', { className: 'tvc__qual', title: 'Qualidades: ' + c.variantes.map(function (v) { return v.qualidade || 'padrão'; }).join(', ') }, c.variantes[0].qualidade) : null,
       props.fav ? h('span', { className: 'tvc__fav', title: 'Favorito' }, h(C.Icon, { name: 'heart', size: 18, fill: true })) : null);
@@ -136,14 +136,15 @@
     var s = React.useState({ estado: 'carregando', lista: [] }), st = s[0], set = s[1];
     var ag = React.useState(CL.agenda()), agenda = ag[0], setAgenda = ag[1];
     var av = React.useState(''), aviso = av[0], setAviso = av[1];
+    var dd = React.useState(T.chaveDoDia(Date.now())), dia = dd[0], setDia = dd[1];
     var lista = React.useRef(null);
     function carregar() {
       set({ estado: 'carregando', lista: [] });
       CL.programacao(c).then(function (l) {
-        var agora = Date.now(), dias = Math.max(1, c.arq || 0);
-        // janela: o que o canal ainda guarda gravado (ou 1 dia) para trás e 1 dia para a frente
-        var vis = l.filter(function (p) { return p.fim > agora - dias * 86400000 && p.inicio < agora + 86400000; });
+        // sem janela fixa: as abas de data separam os dias (até 7 dias para trás, como pediu o Cadu, #173)
+        var vis = l.filter(function (p) { return p.fim > Date.now() - T.DIAS_PARA_TRAS * 86400000; });
         set({ estado: vis.length ? 'ok' : 'vazia', lista: vis });
+        setDia(T.chaveDoDia(Date.now()));
       }, function (e) {
         console.warn('Programação indisponível', e);
         set({ estado: 'erro', lista: [] });
@@ -156,15 +157,15 @@
       var el = lista.current.querySelector('.is-agora') || lista.current.firstChild;
       // rola só a coluna (scrollIntoView rolaria a tela inteira junto)
       if (el) { lista.current.scrollTop = el.offsetTop - lista.current.offsetTop; if (props.autoFoco) el.focus({ preventScroll: true }); }
-    }, [st.estado]);
+    }, [st.estado, dia]);
     function avisar(t) { setAviso(t); clearTimeout(avisar.t); avisar.t = setTimeout(function () { setAviso(''); }, 4000); }
     function escolher(p) {
       var acao = T.acaoDoPrograma(p, Date.now(), c.arq > 0);
       if (acao === 'ao-vivo') return props.aoAoVivo(c);
-      if (acao === 'sem-gravacao') return avisar('Este canal não guarda os programas que já passaram.');
+      if (acao === 'sem-gravacao') return avisar('Programa indisponível: este canal não guarda gravação dele.');
       if (acao === 'gravado') {
         var u = CL.urlDaGravacao(c, p);
-        return u ? (location.href = u) : avisar('Esta lista não tem gravação dos programas que já passaram.');
+        return u ? (location.href = u) : avisar('Programa indisponível: esta lista não tem gravação dele.');
       }
       var chave = T.chaveDoLembrete(c, p), nova;
       if (agenda.some(function (x) { return x.chave === chave; })) {
@@ -183,7 +184,10 @@
       st.estado === 'carregando' && h('div', { className: 'msg' }, 'Carregando a programação…'),
       st.estado === 'vazia' && h('div', { className: 'msg' }, 'Este canal não tem programação na lista.'),
       st.estado === 'erro' && h('div', { className: 'msg err', role: 'alert' }, 'Não consegui baixar a programação.', h('button', { type: 'button', className: 'cl-btn', style: { marginTop: 8 }, onClick: carregar }, 'Tentar de novo')),
-      st.estado === 'ok' && h('div', { className: 'tvc__lista', ref: lista }, st.lista.map(function (p) {
+      st.estado === 'ok' && h('div', { className: 'tvc__dias', role: 'tablist', 'aria-label': 'Dia da programação' }, T.diasDaProgramacao(st.lista, agora).map(function (d) {
+        return h('button', { key: d.chave, type: 'button', role: 'tab', 'aria-selected': d.chave === dia, className: 'tvc__dia' + (d.chave === dia ? ' is-on' : ''), onClick: function () { setDia(d.chave); } }, d.rotulo);
+      })),
+      st.estado === 'ok' && h('div', { className: 'tvc__lista', ref: lista }, T.programasDoDia(st.lista, dia).map(function (p) {
         var q = T.quando(p, agora), marcado = agenda.some(function (x) { return x.chave === T.chaveDoLembrete(c, p); });
         var etiqueta = q === 'agora' ? 'Agora' : q === 'futuro' ? (marcado ? '⏰ Lembrete marcado' : '⏰ Lembrar') : (p.gravado || c.arq > 0 ? '▶ Assistir gravado' : 'Já passou');
         return h('button', { key: p.inicio + p.titulo, type: 'button', className: 'tvc__programa is-' + q + (marcado ? ' is-marcado' : ''), onClick: function () { escolher(p); } },
