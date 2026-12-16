@@ -607,3 +607,11 @@ html[data-layout="phone"] .previa-titulo { max-width: none; }
 .ator__inicial { display: flex; align-items: center; justify-content: center; font: 700 56px/1 var(--font-display); }
 .ator__bio { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 .tvc__dica { font-size: 14px; margin: 4px 0 8px; }
+
+/* Créditos bem pequenos abaixo da prévia: streaming (TMDB) e crédito ao TMDB (pedido do Cadu, 16/dez/2026) */
+.creditos { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; font: 400 11px/14px var(--font-sans); color: var(--muted, #9aa); }
+.creditos__streaming { display: flex; gap: 6px; flex-wrap: wrap; }
+.creditos__logo { height: 18px; width: 18px; border-radius: 4px; object-fit: cover; }
+.creditos__tmdb { color: inherit; text-decoration: none; }
+.creditos__tmdb b { display: inline-block; padding: 0 5px; margin-right: 4px; border-radius: 3px; background: linear-gradient(90deg, #90cea1, #01b4e4); color: #032541; font-weight: 800; letter-spacing: .5px; }
+.creditos__tmdb:focus { outline: 2px solid var(--focus); outline-offset: 2px; }

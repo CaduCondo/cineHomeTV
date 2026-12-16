@@ -8,7 +8,7 @@ const T = require('../../lib/tmdb.js');
 const DET = { id: 7, title: 'Filme Teste', overview: 'Sinopse.', release_date: '2020-03-07', vote_average: 7.456, genres: [{ name: 'Drama' }],
   production_countries: [{ name: 'Brasil' }], runtime: 100, poster_path: '/p.jpg',
   credits: { cast: [{ id: 1, name: 'Ana', character: 'Mãe', profile_path: '/a.jpg' }], crew: [{ job: 'Director', name: 'Dir' }] },
-  videos: { results: [{ site: 'YouTube', type: 'Trailer', key: 'abc' }] }, 'watch/providers': { results: { BR: { flatrate: [{ provider_name: 'Netflix' }] } } } };
+  videos: { results: [{ site: 'YouTube', type: 'Trailer', key: 'abc' }] }, 'watch/providers': { results: { BR: { flatrate: [{ provider_name: 'Netflix', logo_path: '/n.jpg' }] } } } };
 function fetchFalso(contagem) {
   return async (url) => { contagem.n++; return url.includes('/search/') ? { ok: true, json: async () => ({ results: [{ id: 7 }] }) } : { ok: true, json: async () => DET }; };
 }
@@ -21,6 +21,7 @@ test('Dado um filme do TMDB, quando normaliza, então vêm data DD/MM/AAAA, nota
   assert.deepEqual(d.elenco[0], { id: 1, nome: 'Ana', papel: 'Mãe', foto: 'https://image.tmdb.org/t/p/w185/a.jpg' });
   assert.equal(d.trailer, 'https://www.youtube.com/watch?v=abc');
   assert.deepEqual(d.plataformas, ['Netflix']);
+  assert.deepEqual(d.plataformasLogos, [{ nome: 'Netflix', logo: 'https://image.tmdb.org/t/p/w92/n.jpg' }]);
   assert.equal(d.diretor, 'Dir');
 });
 

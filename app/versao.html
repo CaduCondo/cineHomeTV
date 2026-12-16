@@ -22,6 +22,7 @@ function App() {
       h('div', { className: 'btns' },
         h(C.ActionButton, { variant: st.res && st.res.nova ? 'secondary' : 'primary', icon: 'refresh', onClick: verificar }, st.busy ? 'Verificando…' : 'Verificar versão'),
         st.res && st.res.nova && h(C.ActionButton, { variant: 'primary', icon: 'check', onClick: function () { CL.atualizarAgora(); } }, 'Atualizar')),
+      h('p', { className: 'muted', id: 'creditos-tmdb', style: { fontSize: 13 } }, 'Dados e imagens de filmes e séries: TMDB. Este produto usa a API do TMDB, mas não é endossado nem certificado por ele.'),
       h('label', { className: 'choice', style: { flexDirection: 'row', alignItems: 'center', gap: 12, cursor: 'pointer' } },
         h('input', { type: 'checkbox', id: 'auto', checked: st.auto, style: { width: 24, height: 24 }, onChange: function (e) { CL.prefSet('autoupdate', e.target.checked); set({ auto: e.target.checked }); } }),
         h('span', null, h('b', { style: { display: 'block' } }, 'Atualizar automaticamente'), h('span', null, 'O app confere a versão de tempos em tempos e atualiza sozinho.')))));

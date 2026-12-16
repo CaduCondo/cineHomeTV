@@ -95,3 +95,11 @@ Cenário: O filme tem a mesma tela, sem temporadas, com "Você também pode gost
     E as dicas não trazem o título aberto
     E vejo 0 episódios
 
+
+Cenário: Série assistida: ao voltar à tela, o botão continua de onde parou, com o episódio (#169)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a primeira série
+    E toco em "Assistir"
+    E o vídeo está tocando há 3 segundos
+    E toco em Voltar no player
+    Então vejo o botão "Continuar de 0:0"

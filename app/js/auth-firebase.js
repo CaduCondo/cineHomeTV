@@ -307,6 +307,19 @@
     }).catch(function () { return null; });
   };
 
+  /* ---------- dados do TMDB (issues #160/#168): função /api/titulo, com cache no banco ---------- */
+  /** { tipo: 'filme'|'serie', titulo, ano } → dados do TMDB, ou null (sem servidor/sem dados: a tela segue sem eles). */
+  ServicoAuthFirebase.prototype.tmdbTitulo = function (tipo, titulo, ano) {
+    var self = this;
+    if (!this.sessao()) return Promise.resolve(null);
+    return this._token().then(function (t) {
+      if (!t) return null;
+      var q = new URLSearchParams({ tipo: tipo, titulo: titulo }); if (ano) q.set('ano', String(ano));
+      return self.fetch(self.apiBase + '/api/titulo?' + q, { headers: { Authorization: 'Bearer ' + t } }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { return j && j.dados ? j.dados : null; });
+    }).catch(function () { return null; });
+  };
+
   /* ---------- Indicações da Semana (issue #126): documento catalogo/indicacoes (todos leem, só o administrador grava) ---------- */
   ServicoAuthFirebase.prototype.indicacoesLer = function () {
     var self = this;

@@ -1165,3 +1165,13 @@ Os botões embaixo do título trazem "${lista}"
 O filtro "${rotulo}" mostra "${trecho}"
     ${atual}=    App.Combo Do Filtro    ${rotulo}
     Should Contain    ${atual}    ${trecho}
+
+# ---------- Créditos TMDB e streaming (issues #167/#168) ----------
+O TMDB diz que "${titulo}" está na "${streaming}"
+    App.Simular Tmdb    ${titulo}    ${streaming}
+
+O símbolo da "${nome}" aparece bem pequeno abaixo da prévia
+    App.Streaming Abaixo Da Previa    ${nome}
+
+O crédito ao TMDB aparece abaixo da prévia
+    App.Credito Tmdb Abaixo Da Previa

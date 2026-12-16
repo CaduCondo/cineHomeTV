@@ -396,3 +396,9 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - **Eventos do Dia** = canais das categorias "Jogos do Dia" do provedor; sem canais, a tela diz que hoje não há eventos.
 - **Conteúdos em Alta** = os 10 canais mais abertos por todos os usuários nas últimas 3 horas (função `api/em-alta`, coleção `em_alta` só do servidor; cada abertura soma 1 por canal e hora). Canal adulto nunca é contado nem mostrado. Sem servidor, a tela avisa em vez de ficar vazia.
 - **Indicações da Semana** = canais escolhidos pelo administrador no painel (aba "Indicações da Semana": um nome por linha, até 30); gravado em `catalogo/indicacoes` (todos leem, só o administrador grava).
+
+## Créditos TMDB, streaming e progresso (issues #167, #168, #169; pedido do Cadu 16/dez)
+- Toda tela de filme/série mostra, bem pequeno abaixo da prévia, o crédito "TMDB" com o aviso exigido; também em Versão do sistema. O crédito aparece mesmo sem dados do TMDB.
+- O símbolo do streaming (ex.: Netflix) vem do TMDB (Brasil, assinatura) e aparece bem pequeno (18 px) abaixo da prévia, no máximo 4. Sem dados, nada aparece.
+- Progresso: filme e episódio gravam a posição a cada 5 s tocando, ao pausar e ao sair da página (player e prévia); a tela do título oferece "Continuar de MM:SS" (série: com o episódio) e termina em "Assistir" a partir de 95%.
+- O logo oficial do TMDB pode substituir a marca de texto quando o arquivo oficial for adicionado ao projeto.

@@ -273,6 +273,30 @@ class AppLib:
         """Abre um endereço fora de app/ (raiz do site ou endereço antigo, de antes da pasta app/)."""
         self.page.goto(self.raiz + caminho)
 
+    def simular_tmdb(self, titulo, streaming):
+        """Põe uma resposta pronta do TMDB (só no modo de teste): o título está nesse streaming, com um símbolo desenhado."""
+        import json
+        svg = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='92' height='92'><rect width='92' height='92' fill='%23e50914'/></svg>"
+        dados = {titulo: {'plataformas': [streaming], 'plataformasLogos': [{'nome': streaming, 'logo': svg}]}}
+        self.page.evaluate("(d) => localStorage.setItem('cl.mock.tmdb', JSON.stringify(d))", dados)
+
+    def streaming_abaixo_da_previa(self, nome):
+        """O símbolo do streaming aparece bem pequeno (até 24 px) e ABAIXO da prévia."""
+        img = self.page.locator(f'.creditos__logo[alt="{nome}"]')
+        img.wait_for(timeout=15000)
+        a, b = img.bounding_box(), self.page.locator('.previa-titulo__tela').bounding_box()
+        if a['y'] < b['y'] + b['height'] or a['width'] > 24:
+            raise AssertionError(f'O símbolo não está pequeno e abaixo da prévia: símbolo={a} prévia={b}')
+        self.evidencias.marcar(self.page.locator('.creditos'))
+
+    def credito_tmdb_abaixo_da_previa(self):
+        c = self.page.locator('.creditos__tmdb')
+        c.wait_for(timeout=15000)
+        a, b = c.bounding_box(), self.page.locator('.previa-titulo__tela').bounding_box()
+        if a['y'] < b['y'] + b['height']:
+            raise AssertionError(f'O crédito do TMDB não está abaixo da prévia: crédito={a} prévia={b}')
+        self.evidencias.marcar(self.page.locator('.creditos'))
+
     def abrir_pagina(self, caminho):
         self.page.goto(self.app + caminho)
 
