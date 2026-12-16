@@ -18,14 +18,6 @@ h1, h2, h3 { margin: 0; }
 .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
 /* Seta Voltar do topo esquerdo (colocada pelo app.js em todas as telas menos Home/Entrar/player).
    Fica no canto da .page (mesmo recuo) e a primeira linha da tela anda para a direita para não ficar embaixo dela. */
-.cl-voltar { position: absolute; top: 30px; left: 32px; z-index: 5; }
-html[data-layout="tv"] .cl-voltar { zoom: var(--z, 1); }
-html[data-layout="tablet"] .cl-voltar { top: 22px; left: 24px; }
-html[data-layout="phone"] .cl-voltar { top: 14px; left: 16px; }
-html[data-layout="phone"] .cl-voltar .cl-back { width: 44px; height: 44px; }
-.cl-com-voltar .topbar, .cl-com-voltar .brand-mark, .cl-com-voltar .detail-top, .cl-com-voltar #root > div > .msg:first-child { margin-left: 64px; }
-html[data-layout="phone"] .cl-com-voltar .topbar, html[data-layout="phone"] .cl-com-voltar .brand-mark { margin-left: 56px; min-height: 44px; }
-html[data-layout="phone"] .cl-com-voltar .detail-top { margin-left: 0; margin-top: 56px; }
 .badge-demo { display: inline-block; padding: 3px 10px; border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); font: 700 12px/16px var(--font-sans); }
 
 /* login / perfis: mosaico de pôsteres ao fundo */
@@ -574,16 +566,7 @@ html[data-layout="phone"] .topbar__busca input { min-height: 44px; }
 .opcoes__explica { max-width: 720px; margin-top: 16px; font: 500 16px/24px var(--font-sans); }
 
 /* ---------- botão Início no topo direito de todas as telas (pedido do Cadu, 14/dez/2026) ---------- */
-.cl-inicio { position: absolute; top: 30px; right: 32px; z-index: 5; }
-html[data-layout="tv"] .cl-inicio { zoom: var(--z, 1); }
-html[data-layout="tablet"] .cl-inicio { top: 22px; right: 24px; }
-html[data-layout="phone"] .cl-inicio { top: 14px; right: 16px; }
-html[data-layout="phone"] .cl-inicio .cl-back { width: 44px; height: 44px; }
-.cl-com-inicio .topbar, .cl-com-inicio .brand-mark, .cl-com-inicio .detail-top, .cl-com-inicio .tvc__topo { margin-right: 64px; }
-html[data-layout="phone"] .cl-com-inicio .topbar, html[data-layout="phone"] .cl-com-inicio .brand-mark { margin-right: 56px; }
-html[data-layout="phone"] .cl-com-inicio .detail-top { margin-right: 0; }
 /* TV ao Vivo tinha Voltar e Início na própria barra de ícones: agora são os do topo (um só de cada) */
-.cl-com-inicio .tvc__icone[aria-label="Início"], .cl-com-voltar .tvc__icone[aria-label="Voltar"] { display: none; }
 
 /* ---------- Tela do filme/série refeita (pedido do Cadu, 14/dez/2026) ---------- */
 /* pôster | informações | prévia à direita (a mesma "telinha" da TV ao Vivo) */
@@ -615,3 +598,32 @@ html[data-layout="phone"] .previa-titulo { max-width: none; }
 .creditos__tmdb { color: inherit; text-decoration: none; }
 .creditos__tmdb b { display: inline-block; padding: 0 5px; margin-right: 4px; border-radius: 3px; background: linear-gradient(90deg, #90cea1, #01b4e4); color: #032541; font-weight: 800; letter-spacing: .5px; }
 .creditos__tmdb:focus { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+
+/* ---------- barra padrão do topo (#171, #172): Voltar, Início, TV, Filmes, Séries | título | hora, data, Perfil ---------- */
+.cl-barra { display: block; margin: 0 0 16px; }
+html[data-layout="tv"] .cl-barra { zoom: var(--z, 1); }
+.cl-barra__miolo { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 18px 32px 0; min-height: 56px; }
+.cl-barra__esq, .cl-barra__dir { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cl-barra__dir { justify-content: flex-end; }
+.cl-barra__titulo { font: 700 18px/24px var(--font-display); text-align: center; letter-spacing: .02em; text-transform: uppercase; }
+.cl-barra .cl-back { width: 36px; height: 36px; }
+.cl-barra .cl-back svg { width: 20px; height: 20px; }
+.cl-barra__secao { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 18px; border: 2px solid var(--line-strong); background: var(--surface-200); color: var(--ink); font: 600 14px/1 var(--font-sans); cursor: pointer; }
+.cl-barra__secao:hover { background: var(--surface-300); }
+.cl-barra__secao:focus-visible { outline: 4px solid var(--focus); outline-offset: 2px; }
+.cl-barra__hora { display: inline-flex; flex-direction: column; align-items: flex-end; font: 700 16px/18px var(--font-display); }
+.cl-barra__hora small { font: 400 12px/14px var(--font-sans); color: var(--ink-muted); }
+.cl-perfil { position: relative; }
+.cl-perfil__menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 180px; display: flex; flex-direction: column; padding: 6px; border-radius: 12px; border: 2px solid var(--line-strong); background: var(--surface-200); box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+.cl-perfil__item { text-align: left; min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: 600 15px/1 var(--font-sans); cursor: pointer; }
+.cl-perfil__item:hover, .cl-perfil__item:focus-visible { background: var(--surface-300); outline: 3px solid var(--focus); outline-offset: -3px; }
+/* O título da tela já está no centro da barra: o da própria tela fica só para leitor de tela e testes */
+.cl-com-barra .topbar > .h-title:first-child, .cl-com-barra .tvc__h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html[data-layout="tablet"] .cl-barra__miolo { padding: 14px 24px 0; }
+html[data-layout="phone"] .cl-barra__miolo { grid-template-columns: 1fr auto; padding: 10px 16px 0; }
+html[data-layout="phone"] .cl-barra__titulo { display: none; }
+html[data-layout="phone"] .cl-barra__esq { flex-wrap: nowrap; overflow: hidden; }
+html[data-layout="phone"] .cl-barra .cl-back, html[data-layout="phone"] .cl-barra__secao { min-width: 44px; min-height: 44px; }
+html[data-layout="phone"] .cl-barra__secao span { display: none; }
+html[data-layout="phone"] .cl-barra__hora small { display: none; }

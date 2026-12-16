@@ -197,11 +197,6 @@
   /* ------------------------------------------------------------------ */
   /* Barra de ícones do topo (#100): Voltar, Início, Ordenar, Config., Sair */
   /* ------------------------------------------------------------------ */
-  function Relogio() {
-    var s = React.useState(Date.now()), t = s[0], set = s[1];
-    React.useEffect(function () { var i = setInterval(function () { set(Date.now()); }, 15000); return function () { clearInterval(i); }; }, []);
-    return h('span', { className: 'tvc__relogio', 'aria-label': 'Hora' }, T.hora(t), h('small', null, new Date(t).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })));
-  }
   function Icone(props) {
     return h('button', { type: 'button', className: 'tvc__icone' + (props.ativo ? ' is-on' : ''), onClick: props.onClick, 'aria-label': props.rotulo, 'aria-expanded': props.expandido },
       h(C.Icon, { name: props.icone, size: 24 }), h('span', null, props.rotulo));
@@ -210,17 +205,13 @@
     var o = React.useState(false), aberto = o[0], setAberto = o[1];
     return h('div', { className: 'tvc__topo' },
       h('div', { className: 'tvc__icones', role: 'toolbar', 'aria-label': 'Ações' },
-        h(Icone, { icone: 'back', rotulo: 'Voltar', onClick: props.aoVoltar }),
-        h(Icone, { icone: 'home', rotulo: 'Início', onClick: function () { location.href = 'home.html'; } }),
         h('div', { className: 'tvc__ordenar' },
           h(Icone, { icone: 'sort', rotulo: 'Ordenar', expandido: aberto, ativo: aberto, onClick: function () { setAberto(!aberto); } }),
           aberto && h('div', { className: 'tvc__menu', role: 'menu' }, ORDENS.map(function (op) {
             return h('button', { key: op.value, type: 'button', role: 'menuitemradio', 'aria-checked': props.ordem === op.value, className: 'tvc__opcao' + (props.ordem === op.value ? ' is-on' : ''), onClick: function () { props.aoOrdenar(op.value); setAberto(false); } }, op.label);
-          }))),
-        h(Icone, { icone: 'settings', rotulo: 'Configurações', onClick: function () { location.href = 'configuracoes.html'; } }),
-        h(Icone, { icone: 'logout', rotulo: 'Sair', onClick: function () { CL.logout(); } })),
-      h('h1', { className: 'tvc__h1' }, 'TV AO VIVO'),
-      h(Relogio));
+          })))),
+      // Voltar, Início, Configurações, Sair, hora e título agora vêm da barra padrão do topo (#171/#172)
+      h('h1', { className: 'tvc__h1' }, 'TV AO VIVO'));
   }
 
   /* ------------------------------------------------------------------ */

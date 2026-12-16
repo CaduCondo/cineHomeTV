@@ -628,32 +628,61 @@
     return true;
   };
   function ehTelaDePlayer() { return document.body && document.body.classList.contains('player'); }
-  function colocarSetaVoltar() {
-    if (ehTelaDePlayer() || document.querySelector('.cl-voltar') || !CL.destinoDoVoltar()) return;
-    var caixa = document.createElement('div');
-    caixa.className = 'cl-voltar';
-    document.body.insertBefore(caixa, document.body.firstChild);
-    document.body.classList.add('cl-com-voltar');
-    ReactDOM.createRoot(caixa).render(React.createElement(window.CinemaLivre.BackButton, { onClick: CL.voltar }));
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', colocarSetaVoltar); else colocarSetaVoltar();
-
-  /* ---------- botão Início no topo direito ----------
-   * Pedido do Cadu (14/dez/2026): o Início fica SEMPRE no topo à direita, em todas as telas (par da seta Voltar).
-   * Colocado aqui pelo app, como a seta: tela nova já nasce com ele. Quem decide se aparece é CLRules.mostraInicio.
+  /* ---------- barra padrão do topo (issues #171 e #172, pedido do Cadu em 16/dez/2026) ----------
+   * Em todas as telas de dentro do app: à esquerda Voltar, Início, TV ao Vivo, Filmes e Séries (sem repetir o que
+   * leva ao mesmo lugar do Voltar nem à tela atual: CLRules.botoesDaBarra decide); no centro o título da tela;
+   * à direita a hora, a data e o botão Perfil, que abre o menu Perfil / Configurações / Sair.
+   * Colocada aqui pelo app (não em cada tela): tela nova já nasce com ela.
    */
-  function colocarInicio() {
-    if (ehTelaDePlayer() || document.querySelector('.cl-inicio')) return;
-    if (!window.CLRules.mostraInicio(CL.paginaAtual(), { temPerfil: !!CL.profile() })) return;
-    var caixa = document.createElement('div');
-    caixa.className = 'cl-inicio';
-    // depois da seta Voltar: no controle remoto o primeiro ↓ da tela continua indo para a seta (ordem de leitura)
-    var seta = document.querySelector('.cl-voltar');
-    document.body.insertBefore(caixa, seta ? seta.nextSibling : document.body.firstChild);
-    document.body.classList.add('cl-com-inicio');
-    ReactDOM.createRoot(caixa).render(React.createElement(window.CinemaLivre.HomeButton, { onClick: function () { location.href = 'home.html'; } }));
+  function BarraPadrao() {
+    var R = window.CLRules, C = window.CinemaLivre, h = React.createElement, pagina = CL.paginaAtual();
+    var q = new URLSearchParams(location.search);
+    var ctx = { temPerfil: !!CL.profile(), temLista: CL.hasList(), anterior: R.paginaDoEndereco(document.referrer, location.origin), tipo: q.get('t') };
+    var ag = React.useState(Date.now()), agora = ag[0], setAgora = ag[1];
+    var mn = React.useState(false), menuAberto = mn[0], setMenu = mn[1];
+    React.useEffect(function () { var i = setInterval(function () { setAgora(Date.now()); }, 15000); return function () { clearInterval(i); }; }, []);
+    React.useEffect(function () {
+      if (!menuAberto) return undefined;
+      function fora(e) { if (!e.target.closest || !e.target.closest('.cl-perfil')) setMenu(false); }
+      function esc(e) { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); setMenu(false); var b = document.querySelector('.cl-perfil__botao'); if (b) b.focus(); } }
+      document.addEventListener('click', fora); document.addEventListener('keydown', esc, true);
+      return function () { document.removeEventListener('click', fora); document.removeEventListener('keydown', esc, true); };
+    }, [menuAberto]);
+    var botoes = R.botoesDaBarra(pagina, ctx);
+    var titulo = R.TITULO_DA_TELA[pagina] || '';
+    var data = new Date(agora);
+    var hora = ('0' + data.getHours()).slice(-2) + ':' + ('0' + data.getMinutes()).slice(-2);
+    var dataTxt = data.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+    function botao(b) {
+      if (b.id === 'voltar') return h('span', { key: b.id, className: 'cl-voltar' }, h(C.BackButton, { onClick: CL.voltar }));
+      if (b.id === 'inicio') return h('span', { key: b.id, className: 'cl-inicio' }, h(C.HomeButton, { onClick: function () { location.href = b.url; } }));
+      return h('button', { key: b.id, type: 'button', className: 'cl-barra__secao', 'aria-label': b.rotulo, onClick: function () { location.href = b.url; } },
+        h(C.Icon, { name: b.icone, size: 18 }), h('span', null, b.rotulo));
+    }
+    var itens = R.itensDoMenuPerfil(pagina);
+    return h('div', { className: 'cl-barra__miolo' },
+      h('div', { className: 'cl-barra__esq' }, botoes.map(botao)),
+      h('div', { className: 'cl-barra__titulo', 'aria-hidden': 'true' }, titulo),
+      h('div', { className: 'cl-barra__dir' }, !ctx.temPerfil ? null : [
+        h('span', { key: 'hora', className: 'cl-barra__hora', 'aria-label': 'Hora' }, hora, h('small', null, dataTxt)),
+        h('div', { key: 'perfil', className: 'cl-perfil' },
+          h('button', { type: 'button', className: 'cl-barra__secao cl-perfil__botao', 'aria-label': 'Perfil', 'aria-haspopup': 'menu', 'aria-expanded': menuAberto, onClick: function () { setMenu(!menuAberto); } },
+            h(C.Icon, { name: 'user', size: 18 }), h('span', null, 'Perfil')),
+          menuAberto && h('div', { className: 'cl-perfil__menu', role: 'menu' }, itens.map(function (i) {
+            return h('button', { key: i.id, type: 'button', role: 'menuitem', className: 'cl-perfil__item', autoFocus: i === itens[0],
+              onClick: function () { setMenu(false); if (i.id === 'sair') CL.logout(); else location.href = i.url; } }, i.rotulo);
+          })))]));
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', colocarInicio); else colocarInicio();
+  function colocarBarra() {
+    if (ehTelaDePlayer() || document.querySelector('.cl-barra') || !window.React || !window.ReactDOM) return;
+    if (!window.CLRules.mostraBarra(CL.paginaAtual(), { temPerfil: !!CL.profile(), temLista: CL.hasList(), anterior: '' })) return;
+    var caixa = document.createElement('header');
+    caixa.className = 'cl-barra';
+    document.body.insertBefore(caixa, document.body.firstChild);
+    document.body.classList.add('cl-com-barra');
+    ReactDOM.createRoot(caixa).render(React.createElement(BarraPadrao));
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', colocarBarra); else colocarBarra();
   // Tecla Voltar do controle (Esc no teclado; BrowserBack/GoBack/Backspace; 10009 Samsung, 461 LG).
   // Registrada aqui, antes do CL.initNav das telas, e para o evento: assim o initNav não faz um segundo "voltar".
   // Teclado na tela e menus que tratam o Esc param o evento antes (stopPropagation) e não chegam aqui.
