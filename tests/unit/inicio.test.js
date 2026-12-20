@@ -29,14 +29,22 @@ test('ator aberto direto (link salvo): a seta Voltar leva para a Home', () => {
 // ---- Barra padrão do topo (#171, #172): quais botões aparecem, sem repetir destino ----
 const ids = (p, ctx) => R.botoesDaBarra(p, Object.assign({ temPerfil: true, temLista: true }, ctx)).map((b) => b.id);
 
-test('barra: Filmes tem Voltar, TV ao Vivo e Séries (sem Início, que é para onde o Voltar leva, e sem o próprio Filmes)', () => {
-  assert.deepEqual(ids('filmes.html'), ['voltar', 'tv', 'series']);
+test('barra: Filmes tem Voltar, TV ao Vivo, Filmes (destacado) e Séries, sem Início (é para onde o Voltar leva)', () => {
+  assert.deepEqual(ids('filmes.html'), ['voltar', 'tv', 'filmes', 'series']);
+});
+
+test('barra: só o botão da página atual vem com o destaque (TV ao Vivo, Filmes, Séries) — #182', () => {
+  const atuais = (p) => R.botoesDaBarra(p, { temPerfil: true, temLista: true }).filter((b) => b.atual).map((b) => b.id);
+  assert.deepEqual(atuais('tv.html'), ['tv']);
+  assert.deepEqual(atuais('filmes.html'), ['filmes']);
+  assert.deepEqual(atuais('series.html'), ['series']);
+  assert.deepEqual(atuais('configuracoes.html'), []);
 });
 
 test('barra: tela mãe é a Home, então o Início só aparece quando o Voltar leva para outro lugar', () => {
   assert.deepEqual(ids('configuracoes.html'), ['voltar', 'inicio', 'tv', 'filmes', 'series']);
   // voltou pelo histórico: o destino do Voltar não é conhecido, o Início fica
-  assert.deepEqual(ids('filmes.html', { anterior: 'tv.html' }), ['voltar', 'inicio', 'tv', 'series']);
+  assert.deepEqual(ids('filmes.html', { anterior: 'tv.html' }), ['voltar', 'inicio', 'tv', 'filmes', 'series']);
 });
 
 test('barra: o Voltar do detalhe que leva a Filmes dispensa o botão Filmes', () => {
@@ -44,8 +52,17 @@ test('barra: o Voltar do detalhe que leva a Filmes dispensa o botão Filmes', ()
   assert.deepEqual(ids('detalhe.html', { tipo: 'series' }), ['voltar', 'inicio', 'tv', 'filmes']);
 });
 
-test('barra: na Home não há Voltar nem Início; sem lista não há atalhos de TV/Filmes/Séries', () => {
-  assert.deepEqual(ids('home.html'), ['tv', 'filmes', 'series']);
+test('barra: na Home não há Voltar; o Início é grande, fica no lugar do Voltar e já é a página atual — #183', () => {
+  assert.deepEqual(ids('home.html'), ['inicio', 'tv', 'filmes', 'series']);
+  const inicio = R.botoesDaBarra('home.html', { temPerfil: true, temLista: true })[0];
+  assert.equal(inicio.grande, true);
+  assert.equal(inicio.atual, true);
+  // nas outras telas o Início é normal e sem destaque
+  const outro = R.botoesDaBarra('configuracoes.html', { temPerfil: true, temLista: true }).filter((b) => b.id === 'inicio')[0];
+  assert.ok(!outro.grande && !outro.atual);
+});
+
+test('barra: sem lista não há atalhos de TV/Filmes/Séries', () => {
   assert.deepEqual(ids('perfil.html', { temLista: false }), ['voltar']);
 });
 
@@ -59,4 +76,9 @@ test('menu do Perfil: Perfil, Configurações e Sair, sem repetir a tela atual',
   assert.deepEqual(R.itensDoMenuPerfil('home.html').map((i) => i.id), ['perfil', 'configuracoes', 'sair']);
   assert.deepEqual(R.itensDoMenuPerfil('perfil.html').map((i) => i.id), ['configuracoes', 'sair']);
   assert.deepEqual(R.itensDoMenuPerfil('configuracoes.html').map((i) => i.id), ['perfil', 'sair']);
+});
+
+test('menu do Perfil: cada item tem o seu ícone — pessoa, engrenagem e porta com seta (#179)', () => {
+  const icones = Object.fromEntries(R.itensDoMenuPerfil('home.html').map((i) => [i.id, i.icone]));
+  assert.deepEqual(icones, { perfil: 'user', configuracoes: 'settings', sair: 'logout' });
 });

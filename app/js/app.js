@@ -474,6 +474,13 @@
 
   /* favoritos e histórico são do perfil ativo */
   function pk(s) { var p = CL.profile(); return 'p.' + (p ? p.id : 'x') + '.' + s; }
+  /* Mostrar a nota (★ 7,20) nas capas de Filmes, Séries e carrosséis da Home: opção do perfil, ligada de início (#191).
+     Desligada, o <html> ganha data-nota="off" e o CSS esconde a nota de todas as capas de uma vez (nada a mudar em cada tela). */
+  CL.notaNasCapas = function () { return CL.get(pk('notaCapas'), true) !== false; };
+  CL.setNotaNasCapas = function (v) { CL.set(pk('notaCapas'), !!v); CL.aplicarNotaNasCapas(); };
+  CL.aplicarNotaNasCapas = function () {
+    if (CL.notaNasCapas()) document.documentElement.removeAttribute('data-nota'); else document.documentElement.setAttribute('data-nota', 'off');
+  };
   CL.favs = function () { return CL.get(pk('fav'), []); };
   CL.setFavs = function (f) { CL.set(pk('fav'), f); };
   CL.isFav = function (t, id) { return CL.favs().indexOf(t + ':' + id) >= 0; };
@@ -652,11 +659,15 @@
     var titulo = R.TITULO_DA_TELA[pagina] || '';
     var data = new Date(agora);
     var hora = ('0' + data.getHours()).slice(-2) + ':' + ('0' + data.getMinutes()).slice(-2);
-    var dataTxt = data.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+    var dataTxt = data.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+    var prof = CL.profile(), demo = CL.meta().kind === 'demo';
+    // Botão da página atual: sempre o mesmo destaque (#182) e avisa o leitor de tela com aria-current
     function botao(b) {
       if (b.id === 'voltar') return h('span', { key: b.id, className: 'cl-voltar' }, h(C.BackButton, { onClick: CL.voltar }));
-      if (b.id === 'inicio') return h('span', { key: b.id, className: 'cl-inicio' }, h(C.HomeButton, { onClick: function () { location.href = b.url; } }));
-      return h('button', { key: b.id, type: 'button', className: 'cl-barra__secao', 'aria-label': b.rotulo, onClick: function () { location.href = b.url; } },
+      if (b.id === 'inicio') return h('span', { key: b.id, className: 'cl-inicio' + (b.grande ? ' cl-inicio--grande' : '') },
+        h(C.HomeButton, { className: (b.grande ? 'cl-home--grande ' : '') + (b.atual ? 'is-atual' : ''), atual: b.atual, onClick: function () { location.href = b.url; } }));
+      return h('button', { key: b.id, type: 'button', className: 'cl-barra__secao' + (b.atual ? ' is-atual' : ''), 'aria-label': b.rotulo, 'aria-current': b.atual ? 'page' : undefined,
+        onClick: function () { if (!b.atual) location.href = b.url; } },
         h(C.Icon, { name: b.icone, size: 18 }), h('span', null, b.rotulo));
     }
     var itens = R.itensDoMenuPerfil(pagina);
@@ -664,25 +675,31 @@
       h('div', { className: 'cl-barra__esq' }, botoes.map(botao)),
       h('div', { className: 'cl-barra__titulo', 'aria-hidden': 'true' }, titulo),
       h('div', { className: 'cl-barra__dir' }, !ctx.temPerfil ? null : [
-        h('span', { key: 'hora', className: 'cl-barra__hora', 'aria-label': 'Hora' }, hora, h('small', null, dataTxt)),
+        // Nome do site e saudação num só lugar, em todas as telas (#180): o bloco antigo da Home foi extinto
+        h('div', { key: 'marca', className: 'cl-barra__marca', 'aria-label': 'CineHomeTV' },
+          h('span', { className: 'brand-mark' }, 'CineHome', h('b', null, 'TV')),
+          h('small', { className: 'cl-barra__saudacao' }, CL.greeting() + ', ' + (prof ? prof.name : '') + ' · ' + dataTxt + ' · ' + hora)),
+        demo && h('span', { key: 'demo', className: 'badge-demo' }, 'Demonstração'),
         h('div', { key: 'perfil', className: 'cl-perfil' },
           h('button', { type: 'button', className: 'cl-barra__secao cl-perfil__botao', 'aria-label': 'Perfil', 'aria-haspopup': 'menu', 'aria-expanded': menuAberto, onClick: function () { setMenu(!menuAberto); } },
             h(C.Icon, { name: 'user', size: 18 }), h('span', null, 'Perfil')),
           menuAberto && h('div', { className: 'cl-perfil__menu', role: 'menu' }, itens.map(function (i) {
             return h('button', { key: i.id, type: 'button', role: 'menuitem', className: 'cl-perfil__item', autoFocus: i === itens[0],
-              onClick: function () { setMenu(false); if (i.id === 'sair') CL.logout(); else location.href = i.url; } }, i.rotulo);
+              onClick: function () { setMenu(false); if (i.id === 'sair') CL.logout(); else location.href = i.url; } },
+              h(C.Icon, { name: i.icone, size: 20 }), h('span', null, i.rotulo)); // ícone ao lado do texto (#179)
           })))]));
   }
   function colocarBarra() {
     if (ehTelaDePlayer() || document.querySelector('.cl-barra') || !window.React || !window.ReactDOM) return;
     if (!window.CLRules.mostraBarra(CL.paginaAtual(), { temPerfil: !!CL.profile(), temLista: CL.hasList(), anterior: '' })) return;
     var caixa = document.createElement('header');
-    caixa.className = 'cl-barra';
+    caixa.className = 'cl-barra' + (CL.paginaAtual() === 'home.html' ? ' cl-barra--home' : '');
     document.body.insertBefore(caixa, document.body.firstChild);
     document.body.classList.add('cl-com-barra');
     ReactDOM.createRoot(caixa).render(React.createElement(BarraPadrao));
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', colocarBarra); else colocarBarra();
+  CL.aplicarNotaNasCapas(); // perfil que desligou a nota nas capas (#191)
   // Tecla Voltar do controle (Esc no teclado; BrowserBack/GoBack/Backspace; 10009 Samsung, 461 LG).
   // Registrada aqui, antes do CL.initNav das telas, e para o evento: assim o initNav não faz um segundo "voltar".
   // Teclado na tela e menus que tratam o Esc param o evento antes (stopPropagation) e não chegam aqui.
