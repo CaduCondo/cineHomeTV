@@ -26,6 +26,12 @@ var TELAS = {
       'celular, tablet e computador usam o teclado do próprio aparelho. Se a sua TV não for reconhecida, escolha "Sempre".'
   }
 };
+// Nota nas capas (#191): por perfil. Opções Ligada / Desligada.
+TELAS.nota = {
+  titulo: 'Nota nas capas', opcoes: [{ id: 'on', rotulo: 'Ligada: mostrar a nota nas capas' }, { id: 'off', rotulo: 'Desligada: esconder a nota das capas' }],
+  ler: function () { return CL.notaNasCapas() ? 'on' : 'off'; }, gravar: function (v) { CL.setNotaNasCapas(v === 'on'); },
+  explica: 'Vale para as capas de Filmes, Séries e dos carrosséis do Início. Cada perfil tem a sua escolha. A nota continua aparecendo na tela de cada filme, sempre no formato 7,20.'
+};
 var TELA = TELAS[CL.q('o')] || TELAS.qualidade;
 document.title = TELA.titulo + ' · CineHomeTV';
 

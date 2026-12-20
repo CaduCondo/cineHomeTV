@@ -263,7 +263,11 @@
       };
     }, [dados, favs, nomesEmAlta, indicados]);
     // Menu em árvore do Cadu (#118): Todos › ⚡/⚽, 24 Horas › ⏰, Plataforma de streaming, Outros Países › ▶, Adultos › ⛔
-    var menuTodo = React.useMemo(function () { return ctx ? L.montarMenuAoVivo(ctx) : []; }, [ctx]);
+    // "Mostrar Adultos em TV ao Vivo" desligado em Configurações: o botão Adultos e os canais dele somem do menu (#189)
+    var menuTodo = React.useMemo(function () {
+      var mostrarAdulto = window.CLBloqueio.mostraAdulto(CL.bloqueio.estado(), 'live');
+      return ctx ? L.montarMenuAoVivo(ctx).filter(function (m) { return mostrarAdulto || !m.adulto; }) : [];
+    }, [ctx]);
     // Senha de Bloqueio (#118): categoria bloqueada mostra a senha no lugar dos canais
     var lb = React.useState(CL.bloqueio.liberado('live')), liberado = lb[0], setLiberado = lb[1];
     var pe = React.useState({ erro: '', n: 0 }), pinErro = pe[0], setPinErro = pe[1];
