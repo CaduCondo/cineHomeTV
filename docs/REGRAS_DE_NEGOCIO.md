@@ -417,3 +417,31 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - **Elenco:** com os mesmos nomes do provedor, o TMDB acrescenta foto e personagem; sem elenco do provedor, usa o do TMDB.
 - **País** (ex.: "País: Brasil, Portugal") só vem do TMDB e aparece abaixo dos botões de data/nota/gênero. Sem dados do TMDB a tela abre igual a antes.
 - Regra pura em `CLSerie.completarComTmdb` (`app/js/regras-serie.js`).
+
+## Rodada de telas de 20/dez/2026 (issues #179 a #195, pedido do Cadu)
+
+**Barra e Home**
+- Menu do Perfil: cada item tem ícone (pessoa, engrenagem, porta de saída) (#179).
+- A Home tem **um só cabeçalho**: nome do site, saudação ("Bom dia, Nome · data · hora") e selo de demonstração ficam dentro da barra; blocos da Home juntinhos, cada um num painel com borda e título com faixa de cor (#180, #181).
+- O botão da **página atual** (TV ao Vivo, Filmes ou Séries) fica sempre visível e destacado, igual em toda tela; o Início só some quando o Voltar já leva à Home (#182).
+- Na Home não há Voltar: o **Início grande** e destacado ocupa o lugar dele (#183). Regra pura em `CLRules.botoesDaBarra`.
+
+**Filmes e Séries (menu à esquerda)**
+- "Buscar por categoria" (coluna da esquerda) e "Buscar por título" + Ordenar (bloco da direita); busca só vale com 3 letras ou mais, sem ligar para acento (#184).
+- Botões fixos nesta ordem: Continuar assistindo (começou e não passou de 95%), Minha Lista, Adicionados recentemente (no máximo 100), botões de ano, Todos, Gênero, Streaming, Adultos (#185).
+- **Botões de ano:** o ano atual; de janeiro a março também o ano anterior (abril volta só ao atual). O ano usado na regra vem do relógio do aparelho (#186).
+- Gênero e Streaming expandem com ▼/▲; os filhos vêm recuados com ↳ e só aparecem os que têm filmes (n maior que 0). Substitui a decisão antiga de mostrar gêneros com (0) (#187).
+- Combos de "Todos": só **Ano de lançamento, Nota e País**. País fica desligado com o aviso "Ainda sem país: depende dos dados do TMDB" até haver dado (#192). Outros filtros possíveis ficam para o Cadu escolher (comentário na #192).
+
+**Adultos e nota**
+- Adultos continua atrás da senha de 4 números (padrão 0000) e fora de Todos, buscas, recentes e Home (#188).
+- Em Senha de Bloqueio (já protegida pela senha) há "Mostrar Adultos em TV ao Vivo / Filmes / Séries": desligado, a categoria some do menu. Padrão: ligado (#189).
+- Configurações › Nota nas capas: liga/desliga a nota nas capas, por perfil. Padrão: ligada, sempre "X,XX" (#191).
+
+**TV ao Vivo (#190)**
+- O nome do canal é limpo: letrinhas ᴴᴰ/ˢᴰ/⁴ᴷ viram letras normais, etiquetas de codec (H.265, HEVC, x265, 50fps) saem e separadores repetidos se juntam. Canais do mesmo nome viram um só, com as qualidades FHD/HD/SD dentro.
+
+**Tela do filme e da série (#193, #194, #195)**
+- Filme: duas colunas (texto e vídeo), sem foto lateral; a foto promocional do TMDB (ou a do provedor) vira o fundo da tela, com degradê e painel translúcido para o texto continuar legível. Sem foto, o fundo escuro padrão.
+- Série: três colunas imagem, texto e vídeo (empilham no celular); temporadas e episódios abaixo.
+- Prévia: o 1º toque toca no próprio lugar; o 2º toque (ou duplo toque) abre em tela cheia (player) retomando de onde estava. Regra pura em `CLDetalhe.acaoDoCliqueNaPrevia`.

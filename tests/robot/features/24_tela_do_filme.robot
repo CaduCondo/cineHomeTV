@@ -24,7 +24,7 @@ Cenário: A prévia fica à direita e toca na própria tela com um clique
     Quando toco na prévia
     Então a prévia está tocando na própria tela do filme
     Quando toco na prévia
-    Então a prévia está pausada
+    Então estou na página "player.html"
 
 Cenário: Todas as telas têm a seta Voltar no topo esquerdo e a barra do topo
     [Tags]    sanity
@@ -32,7 +32,6 @@ Cenário: Todas as telas têm a seta Voltar no topo esquerdo e a barra do topo
     Quando abro a seção "Filmes"
     E toco no botão Início
     Então estou na página "home.html"
-    E não vejo o botão Início
     E percorro as telas conferindo a seta Voltar e o Início: /filmes.html, /series.html, /tv.html, /detalhe.html?t=movie&id=1000, /ator.html?nome=Ana%20Souza, /favoritos.html, /perfil.html, /configuracoes.html, /versao.html, /minhas-informacoes.html, /plano.html, /contas.html, /senha-bloqueio.html, /preferencia.html?o=qualidade
 
 Cenário: Add Lista vira Remover da Lista e não existem os botões Relacionadas, Ouvir e Favorito

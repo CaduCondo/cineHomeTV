@@ -38,8 +38,13 @@
   var ANTES = '(^|[\\s\\[\\(|_:\\-])', DEPOIS = '(?=$|[\\s\\]\\)|_:\\-²³¹*+])';
 
   /** Separa o nome do canal da qualidade: "Esporte Max | FHD" → { base:'Esporte Max', qualidade:'FHD', nivel:3 }. */
+  /** Letrinhas em cima que alguns provedores usam ("ᴴᴰ", "ᶠᴴᴰ", "ˢᴰ", "⁴ᴷ") viram letras normais antes de procurar a qualidade (#190). */
+  var LETRAS_PEQUENAS = { 'ᴴ': 'H', 'ᴰ': 'D', 'ᶠ': 'F', 'ˢ': 'S', '⁴': '4', 'ᴷ': 'K', 'ᵁ': 'U' };
+  /** Etiqueta de codec/taxa de quadros: não é outro canal, só outro jeito de o provedor escrever o nome (#190). */
+  var CODEC = /(^|[\s\[\(|_:\-])(h\.?26[45]|hevc|x26[45]|50fps|60fps)(?=$|[\s\]\)|_:\-])/ig;
+
   function qualidadeDoNome(nome) {
-    var texto = String(nome || '');
+    var texto = String(nome || '').replace(/[ᴴᴰᶠˢ⁴ᴷᵁ]/g, function (c) { return LETRAS_PEQUENAS[c]; }).replace(CODEC, '$1');
     for (var i = 0; i < QUALIDADES.length; i++) {
       var q = QUALIDADES[i], re = new RegExp(ANTES + '(' + q.re + ')' + DEPOIS, 'i');
       var m = re.exec(texto);
@@ -48,10 +53,11 @@
         .replace(/[²³¹*+]/g, '')
         .replace(/[\[\(]\s*[\]\)]/g, '')            // colchetes que ficaram vazios: "[1080p]" → "[]"
         .replace(/\s+/g, ' ')
+        .replace(/([|_:\-])\s*(?:[|_:\-]\s*)+/g, '$1 ')    // separadores repetidos que sobraram no meio: "Canal | | BR" → "Canal | BR"
         .replace(/^[\s|_:\-]+|[\s|_:\-]+$/g, '');   // separadores soltos nas pontas: "Esporte Max |"
       return { base: base, qualidade: q.qualidade, nivel: q.nivel };
     }
-    return { base: texto.trim(), qualidade: '', nivel: 0 };
+    return { base: texto.replace(/\s+/g, ' ').trim(), qualidade: '', nivel: 0 };
   }
 
   /**

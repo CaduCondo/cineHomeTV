@@ -624,7 +624,7 @@
   function HomeButton(props) {
     return h(
       'button',
-      { type: 'button', className: 'cl-back cl-home', 'aria-label': 'Início', title: 'Início', onClick: props.onClick },
+      { type: 'button', className: cx('cl-back cl-home', props.className), 'aria-label': 'Início', title: 'Início', 'aria-current': props.atual ? 'page' : undefined, onClick: props.onClick },
       h(Icon, { name: 'home', size: 26 })
     );
   }

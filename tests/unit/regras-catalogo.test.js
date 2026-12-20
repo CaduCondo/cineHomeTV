@@ -22,9 +22,10 @@ function base(tipo) {
 }
 
 test('menu de Filmes na ordem da árvore do Cadu (issue #118), com contagem em cada botão', () => {
-  const m = K.montarMenu(base());
-  assert.deepEqual(m.slice(0, 5).map((x) => x.rotulo), ['Continuar assistindo', 'Minha Lista de Filmes', 'Adicionados recentemente', 'Todos', 'Gênero']);
-  assert.deepEqual(m.slice(0, 5).map((x) => x.id), ['cont', 'lista', 'new', 'all', 'gen']);
+  // #186: depois de Adicionados recentemente vem o botão do ano atual (hoje fixo em 2026 nestes testes)
+  const m = K.montarMenu(Object.assign(base(), { hoje: new Date(2026, 11, 20) }));
+  assert.deepEqual(m.slice(0, 6).map((x) => x.rotulo), ['Continuar assistindo', 'Minha Lista de Filmes', 'Adicionados recentemente', '2026', 'Todos', 'Gênero']);
+  assert.deepEqual(m.slice(0, 6).map((x) => x.id), ['cont', 'lista', 'new', 'ano:2026', 'all', 'gen']);
   const n = (id) => m.find((x) => x.id === id).n;
   assert.equal(n('all'), 5);
   assert.equal(n('lista'), 2);
@@ -46,15 +47,15 @@ test('menu de Séries: "Minha Lista de Séries" e Continuar assistindo com os 10
 test('Gênero: a lista fixa do Cadu, na ordem dele, dentro de "Gênero"; título com 2 gêneros aparece nos 2', () => {
   const m = K.montarMenu(base());
   const generos = m.filter((x) => x.pai === 'gen' && x.id !== 'g:outros');
-  assert.deepEqual(generos.map((x) => x.rotulo), ['Ação', 'Animação | Infantil', 'Aventura', 'Clássicos', 'Comédia', 'Documentários',
-    'Drama/Romance', 'Fantasia', 'Faroeste', 'Ficção', 'Guerra', 'Nacional', 'Terror/Suspense', 'Religiosos']);
+  // #187: só aparecem os gêneros que têm pelo menos 1 título, na ordem da lista fixa do Cadu
+  assert.deepEqual(generos.map((x) => x.rotulo), ['Ação', 'Aventura', 'Comédia', 'Drama/Romance', 'Ficção']);
   assert.ok(generos.every((x) => x.nivel === 1));
   const n = (r) => generos.find((x) => x.rotulo === r).n;
   assert.equal(n('Drama/Romance'), 2); // "Cartas" (categoria) + "Ilha" (gênero que veio com o título)
   assert.equal(n('Aventura'), 1);
   assert.equal(n('Ficção'), 1);
-  assert.equal(n('Terror/Suspense'), 0); // gênero do Cadu sem título na lista: aparece com (0)
-  assert.ok(!m.some((x) => /Netflix/.test(x.rotulo)), 'streaming é filtro, não gênero');
+  assert.ok(!m.some((x) => x.rotulo === 'Terror/Suspense'), 'gênero sem nenhum título não vira botão (#187)');
+  assert.ok(!m.filter((x) => x.pai === 'gen').some((x) => /Netflix/.test(x.rotulo)), 'streaming não é gênero: tem o próprio botão (#187)');
 });
 
 test('Gênero › Outros: categorias do provedor que não são gênero (Marvel, Legendados, KIDS Desenhos); Lançamentos e 4K não entram', () => {
@@ -82,7 +83,7 @@ test('Minha lista mostra a ordem em que a pessoa adicionou (o último primeiro)'
 test('categoria guardada pela versão antiga do menu continua abrindo o lugar certo', () => {
   assert.equal(K.idDoMenu('fav'), 'lista');
   assert.equal(K.idDoMenu('cont'), 'cont');
-  assert.equal(K.idDoMenu('ano:2025'), 'all');
+  assert.equal(K.idDoMenu('ano:2025'), 'ano:2025'); // #186: o botão de ano existe; se o ano não estiver no menu, a tela cai em Todos
   assert.equal(K.idDoMenu('c:drama'), 'g:drama');
   assert.equal(K.idDoMenu('g:adulto'), 'adulto');
   assert.equal(K.idDoMenu('new'), 'new');
@@ -137,4 +138,89 @@ test('Filmes › Adultos: as subcategorias do Cadu com o nome do provedor, por �
   assert.equal(m.find((x) => x.id === 'g:acao').n, 2);
   const op = K.opcoesDosFiltros(r.itens, {}, r.categorias);
   assert.deepEqual(op.genero.map((o) => o.valor), ['acao']);
+});
+
+
+// ---------------------------------------------------------------------------------------------
+// Rodada de 20/dez/2026 (issues #185, #186, #187, #192)
+// ---------------------------------------------------------------------------------------------
+
+test('#186 botões de ano: só o ano atual; de janeiro a março também o ano anterior', () => {
+  assert.deepEqual(K.anosDoMenu(new Date(2026, 11, 20)), [2026]);
+  assert.deepEqual(K.anosDoMenu(new Date(2027, 1, 10)), [2027, 2026]);
+  assert.deepEqual(K.anosDoMenu(new Date(2027, 0, 1)), [2027, 2026]);
+  assert.deepEqual(K.anosDoMenu(new Date(2027, 2, 31)), [2027, 2026]);
+  assert.deepEqual(K.anosDoMenu(new Date(2027, 3, 1)), [2027]);   // 1º de abril: só o ano atual
+});
+
+test('#186 o menu mostra "2027 (n)" e "2026 (n)" em fevereiro e conta os títulos de cada ano', () => {
+  const b = base(); b.hoje = new Date(2027, 1, 10);
+  b.itens = [it(1, 'A', { y: 2027 }), it(2, 'B', { y: 2026 }), it(3, 'C', { y: 2026 }), it(4, 'D', { y: 2020 })];
+  const m = K.montarMenu(b);
+  assert.deepEqual(m.filter((x) => x.id.indexOf('ano:') === 0).map((x) => [x.id, x.n]), [['ano:2027', 1], ['ano:2026', 2]]);
+  assert.deepEqual(K.itensDoMenu('ano:2026', b).map((x) => x.id), ['2', '3']);
+});
+
+test('#186 em abril só aparece o ano atual', () => {
+  const b = base(); b.hoje = new Date(2027, 3, 1);
+  assert.deepEqual(K.montarMenu(b).filter((x) => x.id.indexOf('ano:') === 0).map((x) => x.id), ['ano:2027']);
+});
+
+test('#186 o ano guardado de uma visita antiga não some do menu à toa: "ano:2019" continua sendo um id válido', () => {
+  assert.equal(K.idDoMenu('ano:2019'), 'ano:2019');
+});
+
+test('#187 Streaming: botão-mãe com os streamings que têm filmes; filhas só com n > 0', () => {
+  const b = base();
+  b.categorias = b.categorias.concat([{ id: 'dn', name: 'Disney+' }, { id: 'gp', name: 'Globoplay' }]);
+  b.itens = b.itens.concat([it(6, 'Mickey', { c: 'dn' })]);
+  const m = K.montarMenu(b);
+  const mae = m.find((x) => x.id === 'str');
+  assert.ok(mae && mae.temFilhas && mae.rotulo === 'Streaming');
+  assert.equal(mae.n, 2);                       // Ilha (Netflix) + Mickey (Disney+)
+  const filhas = m.filter((x) => x.pai === 'str');
+  assert.deepEqual(filhas.map((x) => x.rotulo).sort(), ['Disney+', 'Netflix']);   // Globoplay não tem filme: sem botão
+  assert.ok(filhas.every((x) => x.n >= 1 && x.nivel === 1));
+  assert.deepEqual(K.itensDoMenu('str', b).map((x) => x.id).sort(), ['3', '6']);
+  const disney = filhas.find((x) => x.rotulo === 'Disney+');
+  assert.deepEqual(K.itensDoMenu(disney.id, b).map((x) => x.id), ['6']);
+});
+
+test('#187 sem nenhum streaming na lista o botão Streaming não existe', () => {
+  const b = base(); b.categorias = b.categorias.filter((c) => c.id !== 'nf');
+  assert.ok(!K.montarMenu(b).some((x) => x.id === 'str'));
+});
+
+test('#187 Gênero mostra os filmes que têm algum gênero (título sem nenhum fica de fora)', () => {
+  const b = base(); b.itens = b.itens.concat([it(7, 'Sem gênero', { c: 'zzz' })]);
+  const ids = K.itensDoMenu('gen', b).map((x) => x.id);
+  assert.ok(ids.indexOf('7') < 0 && ids.indexOf('1') >= 0);
+});
+
+test('#187 a ordem do menu: fixos, ano, Todos, Gênero (com filhas), Streaming (com filhas), Adultos', () => {
+  const b = base(); b.hoje = new Date(2026, 11, 20);
+  b.categorias = b.categorias.concat([{ id: 'ad', name: 'Adultos', adulto: true, pai: null }, { id: 'ad1', name: 'Hot', adulto: true, pai: 'ad' }]);
+  b.itens = b.itens.concat([it(9, 'Proibido', { c: 'ad1', adulto: true })]);
+  const ids = K.montarMenu(b).filter((x) => !x.nivel).map((x) => x.id);
+  assert.deepEqual(ids, ['cont', 'lista', 'new', 'ano:2026', 'all', 'gen', 'str', 'adulto']);
+});
+
+test('#189 "Mostrar Adultos" desligado: o botão Adultos e as filhas somem do menu', () => {
+  const b = base();
+  b.categorias = b.categorias.concat([{ id: 'ad', name: 'Adultos', adulto: true, pai: null }, { id: 'ad1', name: 'Hot', adulto: true, pai: 'ad' }]);
+  b.itens = b.itens.concat([it(9, 'Proibido', { c: 'ad1', adulto: true })]);
+  assert.ok(K.montarMenu(b).some((x) => x.id === 'adulto'));
+  b.mostrarAdulto = false;
+  const m = K.montarMenu(b);
+  assert.ok(!m.some((x) => x.id === 'adulto' || x.adulto));
+});
+
+test('#192 o endereço do detalhe com ?genero= abre o botão do gênero (o combo de Gênero saiu)', () => {
+  assert.deepEqual(K.pedidoDoEndereco('?c=all&genero=drama'), { cat: 'g:drama', filtros: {} });
+  assert.deepEqual(K.pedidoDoEndereco('?c=all&streaming=netflix'), { cat: 'all', filtros: {} });
+  assert.deepEqual(K.pedidoDoEndereco('?c=all&ano=2007&nota=8'), { cat: 'all', filtros: { ano: '2007', nota: '8' } });
+});
+
+test('#192 os combos da lista são só Ano de lançamento, Nota e País', () => {
+  assert.deepEqual(K.CAMPOS_DOS_COMBOS, ['ano', 'nota', 'pais']);
 });

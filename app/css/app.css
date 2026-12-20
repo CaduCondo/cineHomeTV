@@ -142,7 +142,11 @@ body.player { background: #000; }
 .hub3 .cl-hub, .hub3 .cl-hub--big { min-height: 112px; padding: 14px 18px; }
 .hub3 .cl-hub__title { font-size: 22px; line-height: 28px; }
 .hub3 .cl-hub__sub { font-size: 16px; }
-.bloco { margin-top: 26px; }
+/* Home (#181): blocos juntinhos e cada um num painel próprio (fundo levemente diferente, borda e título com faixa de cor),
+   assim dá para ver onde começa e termina cada bloco; os atalhos ficam logo abaixo da barra, sem faixa vazia. */
+.bloco { margin-top: 14px; padding: 12px 16px 6px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface-100); }
+.bloco .cl-carousel__title, .bloco .sec-label { border-left: 4px solid var(--brand); padding-left: 10px; }
+.cl-com-barra .hub3 { margin-top: 0; }
 .bloco .cl-carousel__title { font-size: 14px; }
 .plano { display: grid; grid-template-columns: 420px 1fr; gap: 32px; align-items: start; }
 
@@ -612,11 +616,21 @@ html[data-layout="tv"] .cl-barra { zoom: var(--z, 1); }
 .cl-barra__secao { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 18px; border: 2px solid var(--line-strong); background: var(--surface-200); color: var(--ink); font: 600 14px/1 var(--font-sans); cursor: pointer; }
 .cl-barra__secao:hover { background: var(--surface-300); }
 .cl-barra__secao:focus-visible { outline: 4px solid var(--focus); outline-offset: 2px; }
-.cl-barra__hora { display: inline-flex; flex-direction: column; align-items: flex-end; font: 700 16px/18px var(--font-display); }
-.cl-barra__hora small { font: 400 12px/14px var(--font-sans); color: var(--ink-muted); }
+/* nome do site + saudação/data/hora: um só bloco, em todas as telas (#180) */
+.cl-barra__marca { display: inline-flex; flex-direction: column; align-items: flex-end; margin-right: 8px; }
+.cl-barra__marca .brand-mark { font-size: 22px; line-height: 26px; }
+.cl-barra__saudacao { font: 500 13px/16px var(--font-sans); color: var(--ink-muted); white-space: nowrap; }
+/* ESTADO "PÁGINA ATUAL" (#182): o mesmo em Início, TV ao Vivo, Filmes e Séries — preenchido com o azul do app
+   (contraste do texto escuro sobre o azul, como o botão de categoria escolhido) e uma barrinha âmbar embaixo. */
+.cl-barra__secao.is-atual, .cl-barra .cl-home.is-atual { background: var(--brand); border-color: var(--brand); color: var(--on-brand); cursor: default; position: relative; }
+.cl-barra__secao.is-atual::after, .cl-barra .cl-home.is-atual::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: -7px; height: 3px; border-radius: 2px; background: var(--accent); }
+.cl-barra__secao.is-atual:hover, .cl-barra .cl-home.is-atual:hover { background: var(--brand); }
+/* Início GRANDE da Home (#183): ocupa o lugar do Voltar */
+.cl-barra .cl-home.cl-home--grande { width: 68px; height: 44px; border-radius: 22px; }
+.cl-barra .cl-home.cl-home--grande svg { width: 28px; height: 28px; }
 .cl-perfil { position: relative; }
 .cl-perfil__menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 180px; display: flex; flex-direction: column; padding: 6px; border-radius: 12px; border: 2px solid var(--line-strong); background: var(--surface-200); box-shadow: 0 8px 24px rgba(0,0,0,.45); }
-.cl-perfil__item { text-align: left; min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: 600 15px/1 var(--font-sans); cursor: pointer; }
+.cl-perfil__item { display: flex; align-items: center; gap: 10px; text-align: left; min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: 600 15px/1 var(--font-sans); cursor: pointer; }
 .cl-perfil__item:hover, .cl-perfil__item:focus-visible { background: var(--surface-300); outline: 3px solid var(--focus); outline-offset: -3px; }
 /* O título da tela já está no centro da barra: o da própria tela fica só para leitor de tela e testes */
 .cl-com-barra .topbar > .h-title:first-child, .cl-com-barra .tvc__h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -626,7 +640,16 @@ html[data-layout="phone"] .cl-barra__titulo { display: none; }
 html[data-layout="phone"] .cl-barra__esq { flex-wrap: nowrap; overflow: hidden; }
 html[data-layout="phone"] .cl-barra .cl-back, html[data-layout="phone"] .cl-barra__secao { min-width: 44px; min-height: 44px; }
 html[data-layout="phone"] .cl-barra__secao span { display: none; }
-html[data-layout="phone"] .cl-barra__hora small { display: none; }
+/* celular: nome do site e saudação só na Home, numa segunda linha da barra; o resto some para os botões caberem */
+html[data-layout="phone"] .cl-barra__marca { display: none; }
+html[data-layout="phone"] .cl-barra--home .cl-barra__dir { display: contents; }
+html[data-layout="phone"] .cl-barra--home .cl-perfil { grid-column: 2; grid-row: 1; }
+html[data-layout="phone"] .cl-barra--home .cl-barra__marca { display: inline-flex; grid-column: 1; grid-row: 2; align-items: flex-start; margin: 0; }
+html[data-layout="phone"] .cl-barra--home .badge-demo { grid-column: 2; grid-row: 2; justify-self: end; }
+html[data-layout="phone"] .cl-barra .cl-home.cl-home--grande { width: 56px; height: 44px; }
+html[data-layout="phone"] .cl-barra__saudacao { white-space: normal; }
+html[data-layout="phone"] .cl-barra .badge-demo { display: none; }
+html[data-layout="phone"] .cl-barra--home .badge-demo { display: inline-block; }
 
 /* abas de data da programação (#173) */
 .tvc__dias { display: flex; gap: 6px; overflow: hidden; margin: 6px 0; flex-wrap: wrap; }
@@ -634,3 +657,42 @@ html[data-layout="phone"] .cl-barra__hora small { display: none; }
 .tvc__dia.is-on { background: var(--brand); color: var(--on-accent, #fff); border-color: var(--brand); }
 .tvc__dia:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .pais { margin: 8px 0 0; font: 500 16px/22px var(--font-sans); color: var(--ink-muted); }
+
+/* celular: o título do bloco e os botões do carrossel não podem estourar a largura do painel (#181) */
+html[data-layout="phone"] .bloco { padding: 10px 12px 4px; }
+html[data-layout="phone"] .bloco .cl-carousel__head { flex-wrap: wrap; gap: 8px; }
+
+/* Filmes e Séries: busca de categoria na coluna da esquerda (#184) e aviso do combo País sem dados (#192) */
+.list__buscacat { margin-bottom: 4px; }
+.list__buscacat .cl-field { width: 100%; }
+html[data-layout="phone"] .list__buscacat input { min-height: 44px; }
+.filtros__item { display: flex; flex-direction: column; gap: 4px; }
+.filtros__aviso { color: var(--ink-muted); font: 500 12px/16px var(--font-sans); max-width: 180px; }
+.list__conteudo > .topbar { margin-bottom: 12px; }
+.list__conteudo > .topbar .topbar__tools { width: 100%; justify-content: space-between; }
+.list__conteudo > .topbar .topbar__busca { flex: 0 1 420px; }
+
+/* Configurações › Nota nas capas desligada (#191): some a nota das capas (PosterCard); a nota da tela do filme continua */
+html[data-nota="off"] .cl-poster .cl-rating { display: none; }
+
+/* ---------- tela do filme/série: foto promocional de fundo e colunas (#193, #194) ----------
+   Legibilidade: a foto fica atrás de um degradê escuro (forte onde está o texto, à esquerda, e na parte de baixo, onde
+   ficam elenco e episódios) E o bloco de texto ganha um painel translúcido; assim o texto lê bem em qualquer foto, clara ou escura. */
+body { position: relative; }
+.detalhe-fundo { position: absolute; top: 0; left: 0; right: 0; height: min(86vh, 760px); z-index: 0; background-size: cover; background-position: center 20%; pointer-events: none; }
+.detalhe-fundo::after { content: ''; position: absolute; inset: 0;
+  background: linear-gradient(0deg, var(--surface-100) 0%, rgba(10, 12, 16, 0) 38%),            /* embaixo some no fundo da tela: elenco e episódios ficam em fundo liso */
+              linear-gradient(180deg, rgba(10, 12, 16, .7) 0%, rgba(10, 12, 16, 0) 22%),          /* em cima escurece um pouco: a barra do topo lê bem em foto clara */
+              linear-gradient(90deg, rgba(10, 12, 16, .94) 0%, rgba(10, 12, 16, .82) 42%, rgba(10, 12, 16, .35) 100%); }
+body:has(.detalhe-fundo) .page { position: relative; z-index: 1; }
+body:has(.detalhe-fundo) .cl-barra { position: relative; z-index: 2; }
+.detail-top--com-fundo .detail-info { padding: 20px 24px; border-radius: 18px; background: rgba(10, 12, 16, .6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.detail-top--com-fundo .h-xl { text-shadow: 0 2px 10px rgba(0, 0, 0, .7); }
+.detail-top--com-fundo .previa-titulo__tela { box-shadow: 0 12px 32px rgba(0, 0, 0, .6); }
+/* filme: sem foto lateral, só texto + vídeo; série: imagem + texto + vídeo */
+.detail-top--filme { grid-template-columns: minmax(0, 1fr) minmax(280px, 420px); }
+.detail-top--serie { grid-template-columns: 190px minmax(0, 1fr) minmax(280px, 400px); }
+html[data-layout="tablet"] .detail-top--filme { grid-template-columns: minmax(0, 1fr); }
+html[data-layout="tablet"] .detail-top--serie { grid-template-columns: 170px minmax(0, 1fr); }
+html[data-layout="phone"] .detail-top--filme, html[data-layout="phone"] .detail-top--serie { grid-template-columns: minmax(0, 1fr); }
+html[data-layout="phone"] .detail-top--com-fundo .detail-info { padding: 14px 16px; }

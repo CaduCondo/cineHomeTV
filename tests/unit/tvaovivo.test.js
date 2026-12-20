@@ -227,3 +227,30 @@ test('linha do canal: "12:00 às 13:00 - Nome do programa"', () => {
   const i = new Date(2026, 11, 12, 12, 0).getTime();
   assert.equal(T.linhaDoPrograma({ inicio: i, fim: i + 3600000, titulo: 'Jornal' }), '12:00 às 13:00 - Jornal');
 });
+
+// ---- #190 conferência com nomes reais de provedor: variações que ainda separavam o mesmo canal ----
+test('#190 letras pequenas em cima (ᴴᴰ, ᶠᴴᴰ, ˢᴰ) também são qualidade, e o canal agrupa', () => {
+  assert.deepEqual(T.qualidadeDoNome('Canal ᴴᴰ'), { base: 'Canal', qualidade: 'HD', nivel: 2 });
+  assert.deepEqual(T.qualidadeDoNome('Canal ᶠᴴᴰ'), { base: 'Canal', qualidade: 'FHD', nivel: 3 });
+  assert.deepEqual(T.qualidadeDoNome('Canal ˢᴰ'), { base: 'Canal', qualidade: 'SD', nivel: 1 });
+});
+
+test('#190 etiqueta de codec (H.265, HEVC) não cria um canal à parte', () => {
+  const g = T.agruparCanais([
+    { id: '1', n: 'Canal Esporte HD', c: 'a' }, { id: '2', n: 'Canal Esporte FHD H265', c: 'a' }, { id: '3', n: 'Canal Esporte HEVC SD', c: 'a' }
+  ]);
+  assert.equal(g.canais.length, 1);
+  assert.equal(g.canais[0].n, 'Canal Esporte');
+  assert.deepEqual(g.canais[0].variantes.map((v) => v.qualidade), ['FHD', 'HD', 'SD']);
+});
+
+test('#190 separador solto no meio não sobra no nome: "Canal | HD | BR" → "Canal | BR"', () => {
+  assert.equal(T.qualidadeDoNome('Canal | HD | BR').base, 'Canal | BR');
+});
+
+test('#190 Canal HD, Canal FHD [BR] e Canal [BR] SD: o prefixo e o sufixo do país ficam iguais e viram um canal só com 2 versões', () => {
+  const g = T.agruparCanais([{ id: '1', n: 'Canal HD [BR]' }, { id: '2', n: 'Canal FHD [BR]' }, { id: '3', n: 'Outro Canal HD' }]);
+  assert.equal(g.canais.length, 2);
+  assert.equal(g.canais[0].variantes.length, 2);
+  assert.equal(g.canais[0].n, 'Canal [BR]');
+});

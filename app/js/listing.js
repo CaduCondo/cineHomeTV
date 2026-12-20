@@ -27,12 +27,45 @@
   var CHAVE = 'cl.lista.' + KIND;
   var atual = { cat: 'all', q: '', ordem: '', limit: 40, filtros: {} }; // atualizado a cada desenho da tela
 
-  /* Combos de filtro que aparecem em "Todos", na ordem da árvore do Cadu (issues #110 e #118). País ainda não vem
-     na lista do provedor: o combo aparece, mas desligado e explicando o motivo, até existir uma fonte de fora. */
+  /* Combos de filtro que aparecem em "Todos": só Ano de lançamento, Nota e País (#192; Gênero e Streaming viraram
+     botões do menu, #187). País ainda não vem na lista do provedor: o combo aparece desligado e com aviso do motivo
+     até o TMDB (#160) preencher o país dos títulos. */
   var FILTROS = [
-    { campo: 'ano', rotulo: 'Ano de lançamento' }, { campo: 'genero', rotulo: 'Gênero' }, { campo: 'nota', rotulo: 'Nota' },
-    { campo: 'pais', rotulo: 'País' }, { campo: 'streaming', rotulo: 'Plataforma de streaming' }
+    { campo: 'ano', rotulo: 'Ano de lançamento' }, { campo: 'nota', rotulo: 'Nota' }, { campo: 'pais', rotulo: 'País' }
   ];
+  var A = window.CLAssistir;
+
+  /**
+   * Campo de busca com teclado na tela só na TV (#64, #119): o foco no campo abre o teclado FLUTUANTE, que aparece por cima
+   * da página e não empurra nada. Celular, tablet e computador usam o teclado do aparelho. Usado na busca de título e na de categoria (#184).
+   */
+  function CampoBusca(props) {
+    var tk = React.useState(false), teclado = tk[0], setTeclado = tk[1];
+    var ref = React.useRef(null), semReabrir = React.useRef(false);
+    return h('div', {
+      ref: ref, className: props.className,
+      // ↓ no campo com o teclado aberto vai para a 1ª tecla ("a"), não para a tecla que estiver mais perto do meio
+      onKeyDown: function (ev) {
+        if (!teclado || ev.key !== 'ArrowDown' || ev.target.tagName !== 'INPUT') return;
+        var k = ref.current.querySelector('.cl-kb__key');
+        if (k) { ev.preventDefault(); ev.stopPropagation(); k.focus(); }
+      },
+      onFocus: function (ev) {
+        if (ev.target.tagName !== 'INPUT' || !CL.aparelhoEhTv()) return;
+        if (semReabrir.current) { semReabrir.current = false; return; } // acabou de fechar: não reabre
+        setTeclado(true);
+      }
+    },
+      h(C.Field, { label: props.label, value: props.value, placeholder: 'Digite 3 letras ou mais…', onChange: props.onChange, hint: props.hint }),
+      teclado && h('div', { className: 'teclado-flutuante' }, h(C.TextKeyboard, {
+        value: props.value, onChange: props.onChange,
+        onClose: function () { setTeclado(false); semReabrir.current = true; var i = ref.current.querySelector('input'); if (i) i.focus(); },
+        onDone: function () {
+          setTeclado(false);
+          setTimeout(function () { var p = document.querySelector(props.irPara); if (p) p.focus(); else { semReabrir.current = true; ref.current.querySelector('input').focus(); } }, 0);
+        }
+      })));
+  }
   var B = window.CLBloqueio;
   function lerSalvo() { try { return JSON.parse(sessionStorage.getItem(CHAVE) || 'null'); } catch (e) { return null; } }
   function guardar(pendente, foco) {
@@ -61,6 +94,8 @@
       cat: K.idDoMenu(DO_LINK ? DO_LINK.cat : RESTAURAR ? RESTAURAR.cat : (CL.q('c') || CL.get('cat.' + KIND, 'all'))),
       filtros: DO_LINK ? DO_LINK.filtros : (RESTAURAR && RESTAURAR.filtros) || {},
       q: RESTAURAR ? RESTAURAR.q : '', ordem: RESTAURAR ? RESTAURAR.ordem : '',
+      qCat: '',          // busca de categoria na coluna da esquerda (#184)
+      recolhidos: {},    // botões-mãe (Gênero, Streaming...) que a pessoa recolheu clicando de novo (#187)
       limit: RESTAURAR ? Math.max(PAGE, RESTAURAR.limit) : PAGE
     });
     var st = s[0];
@@ -68,8 +103,6 @@
     var sentinel = React.useRef(null);
     var regime = C.useRegime();
     var menuAberto = React.useState(false), aberto = menuAberto[0], setAberto = menuAberto[1];
-    var tk = React.useState(false), teclado = tk[0], setTeclado = tk[1];
-    var buscaRef = React.useRef(null), semReabrir = React.useRef(false);
 
     React.useEffect(function () {
       Promise.all([CL.loadKind(KIND), CL.loadCats()]).then(function (r) {
@@ -88,12 +121,13 @@
     var pe = React.useState({ erro: '', n: 0 }), pinErro = pe[0], setPinErro = pe[1];
     var ctx = React.useMemo(function () {
       if (!st.items) return null;
-      var vistos = {};
       return {
-        tipo: KIND, itens: st.items, categorias: st.cats,
+        tipo: KIND, itens: st.items, categorias: st.cats, hoje: new Date(),
         minhaLista: CL.favs().filter(function (k) { return k.indexOf(KIND + ':') === 0; }).map(function (k) { return k.slice(KIND.length + 1); }),
-        // Continuar assistindo: títulos do histórico do perfil, o mais recente primeiro, sem repetir (série = vários episódios)
-        historico: CL.history().filter(function (e) { return e.t === KIND && !vistos[e.id] && (vistos[e.id] = true); }).map(function (e) { return String(e.id); })
+        // Continuar assistindo (#185): só o que foi começado e NÃO terminou, o mais recente primeiro (série = vários episódios, conta um)
+        historico: A.idsParaContinuar(CL.history(), KIND),
+        // Configurações › Senha de Bloqueio › "Mostrar Adultos" desligado: o botão Adultos some do menu (#189)
+        mostrarAdulto: B.mostraAdulto(CL.bloqueio.estado(), KIND)
       };
     }, [st.items, st.cats, versaoLista]);
     var menuTodo = React.useMemo(function () { return ctx ? K.montarMenu(ctx) : []; }, [ctx]);
@@ -146,10 +180,10 @@
           var semDados = ops.length === 0 && !st.filtros[f.campo];
           var lista = [{ value: '', label: semDados ? (f.campo === 'pais' ? 'Sem dados' : 'Nenhum') : 'Todos' }]
             .concat(ops.map(function (o) { return { value: o.valor, label: o.rotulo + ' (' + CL.num(o.n) + ')' }; }));
-          return h(C.Select, {
-            key: f.campo, className: 'filtros__combo', label: f.rotulo, value: st.filtros[f.campo] || '', options: lista, disabled: semDados,
+          return h('div', { key: f.campo, className: 'filtros__item' }, h(C.Select, {
+            className: 'filtros__combo', label: f.rotulo, value: st.filtros[f.campo] || '', options: lista, disabled: semDados,
             onChange: function (v) { var nf = Object.assign({}, st.filtros); nf[f.campo] = v; set({ filtros: nf, limit: PAGE }); }
-          });
+          }), semDados && f.campo === 'pais' && h('small', { className: 'filtros__aviso', 'data-testid': 'aviso-pais' }, 'Ainda sem país: depende dos dados do TMDB.'));
         }),
         algumFiltro && h(C.ActionButton, { icon: 'refresh', onClick: function () { set({ filtros: {}, limit: PAGE }); } }, 'Limpar filtros'));
     }
@@ -193,48 +227,46 @@
     var curto = busca.ativo ? 'Busca' : rotuloAtivo;
     var tocouPouco = st.q.trim().length > 0 && !busca.ativo;
     var visiveis = L.visiveisNoMenu(menu, catEf); // menu em árvore (#118): filhas só com a mãe aberta
+    // Recolher clicando de novo na mãe (#187): tira as filhas dos botões que a pessoa recolheu
+    var recolhidos = st.recolhidos || {};
+    visiveis = visiveis.filter(function (m) { for (var p = m.pai, g = 0; p && g < 10; p = (menu.filter(function (x) { return x.id === p; })[0] || {}).pai, g++) if (recolhidos[p]) return false; return true; });
+    // Busca de categoria (#184): com 3 letras ou mais, só os botões que combinam, sem árvore
+    var buscandoCat = (st.qCat || '').trim().length >= 3;
+    var itensMenu = buscandoCat
+      ? L.filtrarMenuPorTexto(menu, st.qCat).map(function (m) { return Object.assign({}, m, { nivel: 0, temFilhas: false, pai: undefined }); })
+      : visiveis;
+
+    function escolherCategoria(id) {
+      var m = menu.filter(function (x) { return x.id === id; })[0] || {};
+      // clicar de novo no botão-mãe já escolhido recolhe os subbotões; clicar de novo abre (#187)
+      if (!buscandoCat && id === catEf && m.temFilhas) { var r = Object.assign({}, recolhidos); r[id] = !r[id]; return set({ recolhidos: r }); }
+      CL.set('cat.' + KIND, id); set({ cat: id, q: '', ordem: '', filtros: {}, limit: PAGE, recolhidos: {} }); setAberto(false); window.scrollTo(0, 0);
+    }
+
+    var campoCategoria = h(CampoBusca, { className: 'list__buscacat', label: 'Buscar por categoria', value: st.qCat || '', onChange: function (v) { set({ qCat: v }); }, irPara: '.cl-cat' });
 
     return h('div', null,
-      h('div', { className: 'topbar' },
-        h('h1', { className: 'h-title' }, TITLE),
-        h('div', { className: 'topbar__tools' },
-          // Busca no topo, junto do Ordenar (issue #119). Na TV o foco no campo abre o teclado na tela (#64),
-          // FLUTUANTE: aparece por cima da página e não empurra nada. Celular, tablet e computador usam o teclado do aparelho.
-          h('div', {
-            ref: buscaRef, className: 'topbar__busca',
-            // ↓ no campo com o teclado aberto vai para a 1ª tecla ("a"), não para a tecla que estiver mais perto do meio
-            onKeyDown: function (ev) {
-              if (!teclado || ev.key !== 'ArrowDown' || ev.target.tagName !== 'INPUT') return;
-              var k = buscaRef.current.querySelector('.cl-kb__key');
-              if (k) { ev.preventDefault(); ev.stopPropagation(); k.focus(); }
-            },
-            onFocus: function (ev) {
-              if (ev.target.tagName !== 'INPUT' || !CL.aparelhoEhTv()) return;
-              if (semReabrir.current) { semReabrir.current = false; return; } // acabou de fechar: não reabre
-              setTeclado(true);
-            }
-          },
-            h(C.Field, { label: 'Buscar', value: st.q, placeholder: 'Digite 3 letras ou mais…', onChange: function (v) { set({ q: v, limit: PAGE }); }, hint: tocouPouco ? 'Digite pelo menos 3 letras para filtrar.' : undefined }),
-            teclado && h('div', { className: 'teclado-flutuante' }, h(C.TextKeyboard, {
-              value: st.q,
-              onChange: function (v) { set({ q: v, limit: PAGE }); },
-              onClose: function () { setTeclado(false); semReabrir.current = true; var i = buscaRef.current.querySelector('input'); if (i) i.focus(); },
-              onDone: function () { setTeclado(false); setTimeout(function () { var p = document.querySelector('.grid5 .cl-poster'); if (p) p.focus(); else { semReabrir.current = true; buscaRef.current.querySelector('input').focus(); } }, 0); }
-            }))),
-          h(C.Select, { label: 'Ordenar', value: ordemEf === 'historico' ? '' : ordemEf, options: ORDENS, onChange: function (v) { set({ ordem: v, limit: PAGE }); } }))),
       h('div', { className: 'list' },
         h('div', { className: 'list__side' },
           regime !== 'tv' && h(C.ActionButton, { icon: 'film', onClick: function () { setAberto(!aberto); } }, 'Categorias · ' + curto),
+          regime === 'tv' || aberto ? campoCategoria : null,
           regime === 'tv' || aberto
             ? h(C.CategoryMenu, {
               // menu em árvore (#118): as filhas só aparecem com a mãe aberta
-              items: visiveis.map(function (m) {
-                return { id: m.id, label: m.rotulo, n: m.n, nivel: m.nivel, temFilhas: m.temFilhas, bloqueada: m.bloqueada, aberto: visiveis.some(function (f) { return f.pai === m.id; }) };
+              items: itensMenu.map(function (m) {
+                return { id: m.id, label: m.rotulo, n: m.n, nivel: m.nivel, temFilhas: m.temFilhas, bloqueada: m.bloqueada, aberto: !recolhidos[m.id] && visiveis.some(function (f) { return f.pai === m.id; }) };
               }), active: busca.ativo ? '' : catEf,
-              onSelect: function (id) { CL.set('cat.' + KIND, id); set({ cat: id, q: '', ordem: '', filtros: {}, limit: PAGE }); setAberto(false); window.scrollTo(0, 0); }
+              onSelect: escolherCategoria
             })
-            : null),
+            : null,
+          (regime === 'tv' || aberto) && buscandoCat && itensMenu.length === 0 && h('div', { className: 'msg' }, 'Nenhuma categoria com esse nome.')),
         h('div', { className: 'list__conteudo' },
+          // Busca por título e Ordenar no topo do bloco dos filmes (#184)
+          h('div', { className: 'topbar' },
+            h('h1', { className: 'h-title' }, TITLE),
+            h('div', { className: 'topbar__tools' },
+              h(CampoBusca, { className: 'topbar__busca', label: 'Buscar por título', value: st.q, onChange: function (v) { set({ q: v, limit: PAGE }); }, hint: tocouPouco ? 'Digite pelo menos 3 letras para filtrar.' : undefined, irPara: '.grid5 .cl-poster' }),
+              h(C.Select, { label: 'Ordenar', value: ordemEf === 'historico' ? '' : ordemEf, options: ORDENS, onChange: function (v) { set({ ordem: v, limit: PAGE }); } }))),
           h('div', { className: 'sec-label', style: { marginTop: 0 } }, rotuloAtivo + (pedeSenha ? '' : ' · ' + CL.num(list.length) + ' ' + UNIT)),
           comFiltros && h(BarraDeFiltros),
           pedeSenha
