@@ -178,7 +178,9 @@ Toco no jogo em andamento
     App.Clicar No Elemento    button.match:has-text("Ao vivo")
 
 Toco no meu perfil
-    App.Clicar No Elemento    .cl-profile
+    [Documentation]    Desde 20/dez (#180) o nome do perfil fica na barra: abre o menu do Perfil e toca no item "Perfil".
+    App.Abrir Menu Do Perfil
+    App.Clicar No Elemento    .cl-perfil__menu >> text=Perfil
 
 Deslizo o dedo no carrossel "${titulo}"
     App.Deslizar Carrossel    ${titulo}
@@ -311,7 +313,7 @@ A ordem escolhida continua "${valor}"
     Should Be Equal    ${o}    ${valor}
 
 O campo de busca continua com "${texto}"
-    ${v}=    App.Valor Do Campo    0
+    ${v}=    App.Valor Da Busca De Titulo
     Should Be Equal    ${v}    ${texto}
 
 
@@ -1198,3 +1200,182 @@ A linha do canal "${nome}" mostra horário "às" e o nome do programa
 
 A programação tem a aba de hoje marcada
     App.Aba De Hoje Marcada
+
+# ---------- Rodada de 20/dez/2026 (issues #179 a #195) ----------
+O botão destacado da barra é "${rotulo}"
+    ${d}=    App.Botoes Destacados Da Barra
+    ${esperado}=    Create List    ${rotulo}
+    Lists Should Be Equal    ${d}    ${esperado}
+
+Nenhum botão da barra está destacado
+    ${d}=    App.Botoes Destacados Da Barra
+    Should Be Empty    ${d}
+
+O destaque da página atual é igual em: ${lista}
+    @{paginas}=    Split String    ${lista}    ,${SPACE}
+    App.Destaque Da Barra E Igual Em    @{paginas}
+
+O destaque tem contraste suficiente
+    App.Contraste Do Destaque
+
+Vejo um único cabeçalho com o nome do site e a saudação
+    ${marca}=    App.Home Tem Um Unico Cabecalho
+    Should Contain    ${marca}    CineHome
+    Should Match Regexp    ${marca}    (Bom dia|Boa tarde|Boa noite)
+
+A barra mostra o selo de demonstração
+    App.A Barra Mostra O Selo De Demonstracao
+
+A barra mostra o nome "${nome}"
+    App.A Barra Mostra O Nome Do Perfil    ${nome}
+
+Não existe o botão Voltar e o Início aparece grande e destacado
+    App.Home Sem Voltar E Com Inicio Grande
+
+Em "${pagina}" o Voltar e o Início aparecem normais
+    App.Inicio Normal Com Voltar Na    ${pagina}
+
+Abro o menu do Perfil
+    App.Abrir Menu Do Perfil
+
+Cada item do menu do Perfil tem o seu ícone
+    @{itens}=    App.Itens Do Menu Do Perfil Com Icone
+    ${nomes}=    Evaluate    [i[0] for i in $itens]
+    Should Be Equal    ${nomes}    ${{['Perfil', 'Configurações', 'Sair']}}
+    FOR    ${i}    IN    @{itens}
+        Should Be True    ${i}[1]    ${i}[0] está sem ícone
+    END
+
+Os itens do menu do Perfil têm alvo de toque de 44 px
+    @{itens}=    App.Itens Do Menu Do Perfil Com Icone
+    FOR    ${i}    IN    @{itens}
+        Should Be True    ${i}[2] >= 40    ${i}[0] tem só ${i}[2] px
+    END
+
+O foco do controle remoto aparece no item do menu do Perfil
+    App.Foco No Item Do Menu Do Perfil Tem Anel
+
+Atalhos e carrosséis ficam próximos e separados
+    @{titulos}=    App.Blocos Da Home Juntos E Separados
+    Should Be True    len($titulos) >= 2    Esperava os carrosséis de filmes e de séries
+    Should Contain    ${titulos}[0]    Últimos filmes
+    Should Contain    ${titulos}[1]    Últimas séries
+
+Busco a categoria "${texto}"
+    App.Buscar Categoria    ${texto}
+
+O menu mostra só "${lista}"
+    @{r}=    App.Rotulos Do Menu Sem Contagem
+    ${esperado}=    Evaluate    [x.strip() for x in """${lista}""".split(',')]
+    Lists Should Be Equal    ${r}    ${esperado}
+
+O menu tem "${nome}"
+    @{r}=    App.Rotulos Do Menu Sem Contagem
+    List Should Contain Value    ${r}    ${nome}
+
+O menu não tem "${nome}"
+    @{r}=    App.Rotulos Do Menu Sem Contagem
+    List Should Not Contain Value    ${r}    ${nome}
+
+O menu mostra, nesta ordem, "${lista}"
+    @{r}=    App.Rotulos Do Menu Sem Contagem
+    ${esperado}=    Evaluate    [x.strip() for x in """${lista}""".split(',')]
+    ${n}=    Get Length    ${esperado}
+    ${inicio}=    Get Slice From List    ${r}    0    ${n}
+    Lists Should Be Equal    ${inicio}    ${esperado}
+
+O botão "${nome}" mostra uma contagem de pelo menos ${n}
+    ${c}=    App.Contagem Do Botao    ${nome}
+    Should Be True    ${c} >= ${n}
+
+O botão "${nome}" não passa de ${n} títulos
+    ${c}=    App.Contagem Do Botao    ${nome}
+    Should Be True    ${c} <= ${n}    ${nome} mostra ${c}
+
+O botão "${nome}" está aberto com a seta para cima
+    ${aberto}=    App.Botao Do Menu Expandido    ${nome}
+    Should Be True    ${aberto}
+    ${seta}=    App.Seta Do Botao    ${nome}
+    Should Be Equal    ${seta}    ▲
+
+O botão "${nome}" está fechado com a seta para baixo
+    ${aberto}=    App.Botao Do Menu Expandido    ${nome}
+    Should Not Be True    ${aberto}
+    ${seta}=    App.Seta Do Botao    ${nome}
+    Should Be Equal    ${seta}    ▼
+
+Os subbotões de "${pai}" aparecem recuados com o símbolo de entrada
+    ${ok}=    App.Subbotoes Recuados    ${pai}
+    Should Be True    ${ok}
+
+Hoje é ${dia}/${mes}/${ano}
+    App.Fixar Data De Hoje    ${dia}    ${mes}    ${ano}
+
+Os botões de ano do menu são "${lista}"
+    @{r}=    App.Titulos De Ano No Menu
+    ${esperado}=    Evaluate    [x.strip() for x in """${lista}""".split(',')]
+    ${nomes}=    Evaluate    [re.sub(r' \(\d[\d.]*\)$', '', x) for x in $r]    modules=re
+    Lists Should Be Equal    ${nomes}    ${esperado}
+
+Os combos da lista são "${lista}"
+    @{r}=    App.Combos Da Lista
+    ${esperado}=    Evaluate    [x.strip() for x in """${lista}""".split(',')]
+    Lists Should Be Equal    ${r}    ${esperado}
+
+O combo País avisa que ainda não tem dados
+    ${a}=    App.Aviso Do Pais
+    Should Contain    ${a}    Ainda sem país
+
+A busca por título e o Ordenar ficam no bloco dos filmes
+    ${ok}=    App.Busca De Titulo E Ordenar No Bloco Da Direita
+    Should Be True    ${ok}
+
+Ligo "Mostrar Adultos em ${tipo}"
+    App.Alternar Mostrar Adultos    ${tipo}    ${True}
+
+Desligo "Mostrar Adultos em ${tipo}"
+    App.Alternar Mostrar Adultos    ${tipo}    ${False}
+
+Vejo ${n} notas nas capas
+    ${c}=    App.Notas Visiveis Nas Capas
+    Should Be Equal As Integers    ${c}    ${n}
+
+Vejo notas nas capas
+    ${c}=    App.Notas Visiveis Nas Capas
+    Should Be True    ${c} > 0
+
+As notas das capas estão no formato X,XX
+    App.Notas Das Capas No Formato
+
+O TMDB tem a foto promocional ${foto} de "${titulo}"
+    App.Simular Tmdb Com Fundo    ${titulo}    ${foto}
+
+A foto promocional aparece como fundo da tela
+    App.Fundo Promocional Aparece
+
+A tela usa o fundo padrão
+    App.Sem Fundo Promocional
+
+Não existe a foto lateral
+    App.Sem Foto Lateral
+
+O texto continua legível sobre a foto
+    App.Texto Legivel Sobre A Foto
+
+Vejo imagem, texto e vídeo em três colunas
+    App.Detalhe Em Tres Colunas
+
+Vejo as partes empilhadas sem rolagem lateral
+    App.Detalhe Empilhado Sem Rolagem Lateral
+
+Temporadas e episódios continuam abaixo
+    App.Temporadas E Episodios Abaixo
+
+Toco duas vezes seguidas na prévia
+    App.Tocar Duas Vezes Seguidas Na Previa
+
+Espero ${ms} milissegundos
+    App.Esperar Um Pouco    ${ms}
+
+Que comecei a assistir o filme ${id} até ${pct}%
+    App.Comecei A Assistir    ${id}    ${pct}

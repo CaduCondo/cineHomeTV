@@ -325,7 +325,8 @@ class AppLib:
     def buscar(self, texto):
         """Escreve na busca de Filmes/Séries. Na TV o teclado na tela abre por cima da página (flutuante, issue #119):
         fecha pelo "‹ Voltar" dele, como a pessoa faria com o controle antes de ir para os títulos."""
-        self.preencher_campo(0, texto)
+        # a busca de TÍTULO fica no bloco da direita; a de categoria (coluna da esquerda, #184) é outro campo
+        self.page.locator('.topbar__busca .cl-field__input').fill(texto)
         voltar = self.page.locator('.teclado-flutuante .cl-kb__key[aria-label="Voltar"]')
         if voltar.count():
             voltar.click()
@@ -639,6 +640,8 @@ class AppLib:
         if not all(re.search(r'\(\d[\d.]*\)$', x) for x in r):
             raise AssertionError(f'Todo botão deve ter a contagem (N): {r}')
         nomes = [re.sub(r'\s*\(\d[\d.]*\)$', '', x) for x in r]
+        # os botões de ano (#186) ficam entre "Adicionados recentemente" e "Todos": o teste olha os fixos sem eles
+        nomes = [n for n in nomes if not re.match(r'^(19|20)\d\d$', n)]
         if nomes[:len(fixos)] != fixos:
             raise AssertionError(f'Fixos fora da ordem pedida: esperava {fixos} e achei {nomes[:len(fixos)]}')
         if any(re.search(r'netflix|disney|apple tv|amc|hbo|prime|globoplay|paramount|top semanal|oscar', n, re.I) for n in nomes):
@@ -652,8 +655,10 @@ class AppLib:
                     'Fantasia', 'Faroeste', 'Ficção', 'Guerra', 'Nacional', 'Terror/Suspense', 'Religiosos']
         loc = self.page.locator('.cl-cat--n1')
         loc.first.wait_for()
-        nomes = [re.sub(r'\s*\(\d[\d.]*\)$', '', t.strip()) for t in loc.all_inner_texts()]
-        if nomes[:len(esperado)] != esperado:
+        nomes = [re.sub(r'\s*\(\d[\d.]*\)$', '', t.replace('↳', '').strip()) for t in loc.all_inner_texts()]
+        # #187: só aparecem os gêneros que têm título; os que aparecem seguem a ordem da lista do Cadu
+        gen = [n for n in nomes if n in esperado]
+        if not gen or gen != [n for n in esperado if n in gen]:
             raise AssertionError(f'Gêneros fora da lista do Cadu: {nomes}')
         self.evidencias.marcar(loc.first)
         self.evidencias.provar('Prova: Gênero › ' + ' · '.join(nomes[:6]) + ' ...')
@@ -1305,6 +1310,9 @@ class AppLib:
     def valor_do_campo(self, indice=0):
         return self.page.locator('.cl-field__input').nth(int(indice)).input_value()
 
+    def valor_da_busca_de_titulo(self):
+        return self.page.locator('.topbar__busca .cl-field__input').input_value()
+
     def ordem_atual(self):
         return self.page.locator('select.cl-select__input[aria-label="Ordenar"]').input_value()
 
@@ -1749,3 +1757,332 @@ class AppLib:
         self.evidencias.marcar(car)
         self.evidencias.provar('Prova: touchpad (dois dedos) passou o carrossel da página %d para a %d' % (antes + 1, depois + 1))
         return [antes, depois]
+
+    # =====================================================================================================
+    # Rodada de 20/dez/2026 (issues #179 a #195): barra do topo, Home, menu de Filmes, Adultos, nota, fundo, prévia
+    # =====================================================================================================
+
+    # ---------- barra do topo: destaque da página atual, Home e menu do Perfil (#179 a #183) ----------
+    def botoes_destacados_da_barra(self):
+        """Rótulos dos botões da barra com o destaque de "página atual" (aria-current=page)."""
+        self.page.locator('.cl-barra').wait_for(state='visible')
+        alvo = self.page.locator('.cl-barra [aria-current="page"]')
+        self.page.wait_for_timeout(200)
+        self.evidencias.marcar(alvo)
+        return [(e.get_attribute('aria-label') or '').strip() for e in alvo.all()]
+
+    def destaque_da_barra_e_igual_em(self, *paginas):
+        """O botão da página atual usa SEMPRE o mesmo visual (cor de fundo e barrinha), em todas as telas pedidas."""
+        estilos = []
+        for p in paginas:
+            self.page.goto(self.app + p)
+            alvo = self.page.locator('.cl-barra [aria-current="page"]')
+            alvo.wait_for(state='visible')
+            estilos.append(alvo.evaluate("el => { const c = getComputedStyle(el), a = getComputedStyle(el, '::after'); return [c.backgroundColor, c.color, a.backgroundColor, a.height].join('|'); }"))
+            self.evidencias.foto_extra(self.page, 'Destaque da página atual em ' + p)
+        if len(set(estilos)) != 1:
+            raise AssertionError(f'O destaque não é igual em todas as telas: {estilos}')
+        self.evidencias.provar('Prova: mesmo destaque (fundo|texto|barrinha) em ' + ', '.join(paginas) + ' = ' + estilos[0])
+
+    def contraste_do_destaque(self):
+        """O destaque tem contraste de texto suficiente (WCAG 4,5:1 ou mais) entre a cor do texto e a do fundo."""
+        c = self.page.locator('.cl-barra [aria-current="page"]').first.evaluate("el => { const s = getComputedStyle(el); return [s.color, s.backgroundColor]; }")
+
+        def lum(cor):
+            v = [int(x) for x in re.findall(r'\d+', cor)[:3]]
+            f = [(x / 255 / 12.92) if x / 255 <= 0.03928 else (((x / 255) + 0.055) / 1.055) ** 2.4 for x in v]
+            return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]
+        a, b = sorted([lum(c[0]), lum(c[1])], reverse=True)
+        razao = (a + 0.05) / (b + 0.05)
+        self.evidencias.provar(f'Prova: contraste do destaque = {razao:.1f}:1 (mínimo 4,5:1)')
+        if razao < 4.5:
+            raise AssertionError(f'Contraste baixo no destaque: {razao:.1f}:1 {c}')
+
+    def home_tem_um_unico_cabecalho(self):
+        """Só existe a barra do topo: com nome do site e saudação dentro dela, e sem o bloco antigo da página."""
+        self.page.locator('.cl-barra .cl-barra__marca').wait_for(state='visible')
+        barras = self.page.locator('.cl-barra').count()
+        antigos = self.page.locator('.page .topbar .brand-mark, .page .topbar .badge-demo').count()
+        marca = self.page.locator('.cl-barra .cl-barra__marca').inner_text()
+        self.evidencias.marcar(self.page.locator('.cl-barra'))
+        self.evidencias.provar(f'Prova: {barras} barra(s) do topo; bloco antigo com {antigos} item(ns); a barra diz "{marca.strip()}"')
+        if barras != 1 or antigos != 0:
+            raise AssertionError(f'Cabeçalho duplicado na Home: barras={barras}, blocos antigos={antigos}')
+        return marca
+
+    def a_barra_mostra_o_selo_de_demonstracao(self):
+        self.page.locator('.cl-barra .badge-demo').wait_for(state='visible')
+        self.evidencias.marcar(self.page.locator('.cl-barra .badge-demo'))
+
+    def a_barra_mostra_o_nome_do_perfil(self, nome):
+        marca = self.page.locator('.cl-barra .cl-barra__marca').inner_text()
+        if nome not in marca:
+            raise AssertionError(f'A saudação da barra não traz o nome "{nome}": {marca}')
+        self.evidencias.provar(f'Prova: a barra diz "{marca.strip()}"')
+
+    def home_sem_voltar_e_com_inicio_grande(self):
+        """Na Home: nenhuma seta Voltar; o Início é maior que o botão normal, está no lugar do Voltar (canto esquerdo) e destacado."""
+        self.page.locator('.cl-inicio--grande .cl-home').wait_for(state='visible')
+        voltar = self.page.locator('.cl-barra .cl-voltar').count()
+        b = self.page.locator('.cl-inicio--grande .cl-home')
+        caixa = b.bounding_box()
+        atual = b.get_attribute('aria-current')
+        largura = self.page.viewport_size['width']
+        self.evidencias.marcar(b)
+        self.evidencias.provar(f'Prova: {voltar} seta(s) Voltar; Início {caixa["width"]:.0f}x{caixa["height"]:.0f} px em x={caixa["x"]:.0f}; aria-current={atual}')
+        if voltar:
+            raise AssertionError('A Home não deveria ter o botão Voltar')
+        if caixa['width'] < 52 or caixa['x'] > largura * 0.12 or atual != 'page':
+            raise AssertionError(f'O Início da Home não está grande, à esquerda e destacado: {caixa} {atual}')
+
+    def inicio_normal_com_voltar_na(self, pagina):
+        self.page.goto(self.app + '/home.html')
+        self.page.wait_for_selector('.page')
+        # chegando de Filmes o Voltar leva a Filmes (e não à Home), então o Início aparece ao lado dele
+        self.page.goto(self.app + pagina, referer=self.app + '/filmes.html')
+        self.page.locator('.cl-barra .cl-voltar').wait_for(state='visible')
+        self.page.locator('.cl-barra .cl-inicio .cl-home').wait_for(state='visible')
+        grande = self.page.locator('.cl-inicio--grande').count()
+        self.evidencias.marcar(self.page.locator('.cl-barra'))
+        self.evidencias.provar(f'Prova: {pagina} tem Voltar e Início normal ({grande} Início grande)')
+        if grande:
+            raise AssertionError('O Início grande só existe na Home')
+
+    def abrir_menu_do_perfil(self):
+        self.page.locator('.cl-barra .cl-perfil__botao').click()
+        self.page.locator('.cl-perfil__menu').wait_for(state='visible')
+
+    def itens_do_menu_do_perfil_com_icone(self):
+        """[(texto, tem_icone, altura_px)] de cada item do menu do Perfil."""
+        itens = self.page.locator('.cl-perfil__item')
+        self.evidencias.marcar(self.page.locator('.cl-perfil__menu'))
+        return [(i.inner_text().strip(), i.locator('svg').count() > 0, i.bounding_box()['height']) for i in itens.all()]
+
+    def foco_no_item_do_menu_do_perfil_tem_anel(self):
+        item = self.page.locator('.cl-perfil__item').first
+        self.page.keyboard.press('Shift')  # modo teclado/controle: sem isso o :focus-visible não vale depois de um clique
+        item.focus()
+        anel = item.evaluate("el => getComputedStyle(el).outlineStyle + '|' + getComputedStyle(el).outlineWidth")
+        self.evidencias.provar('Prova: item do menu em foco com contorno ' + anel)
+        if anel.startswith('none'):
+            raise AssertionError('Sem anel de foco no item do menu do Perfil')
+
+    def blocos_da_home_juntos_e_separados(self):
+        """Atalhos, carrossel de filmes e de séries ficam próximos (vão pequeno) e cada bloco tem borda e fundo próprios."""
+        self.page.locator('.bloco').first.wait_for(state='visible')
+        r = self.page.evaluate("""() => {
+          const hub = document.querySelector('.hub3').getBoundingClientRect(), bl = [...document.querySelectorAll('.bloco')];
+          const f = bl.map(b => { const r = b.getBoundingClientRect(), c = getComputedStyle(b); return { top: r.top, bottom: r.bottom, borda: parseFloat(c.borderTopWidth), fundo: c.backgroundColor, titulo: (b.querySelector('.cl-carousel__title') || {}).textContent || '' }; });
+          return { vaoHub: f[0].top - hub.bottom, vaos: f.slice(1).map((x, i) => x.top - f[i].bottom), blocos: f };
+        }""")
+        self.evidencias.marcar(self.page.locator('.bloco'))
+        self.evidencias.provar(f'Prova: vão atalhos→filmes {r["vaoHub"]:.0f}px; vãos entre blocos {[round(v) for v in r["vaos"]]}; bordas {[b["borda"] for b in r["blocos"]]}')
+        if r['vaoHub'] > 32 or any(v > 32 for v in r['vaos']):
+            raise AssertionError(f'Espaços grandes demais entre os blocos: {r}')
+        if any(b['borda'] < 1 for b in r['blocos']):
+            raise AssertionError(f'Todo bloco precisa de uma separação visível: {r}')
+        return [b['titulo'].strip() for b in r['blocos']]
+
+    # ---------- Filmes: busca de categoria, botões fixos, ano, Gênero/Streaming (#184 a #187, #192) ----------
+    def buscar_categoria(self, texto):
+        self.page.locator('.list__buscacat .cl-field__input').fill(texto)
+        self.page.wait_for_timeout(200)
+
+    def rotulos_do_menu_sem_contagem(self):
+        self.page.wait_for_selector('.cl-cat')
+        self.page.wait_for_timeout(200)
+        self.evidencias.marcar(self.page.locator('.cl-cats'))
+        return [re.sub(r'\s*\(\d[\d.]*\)\s*$', '', t.replace('↳', '').strip()) for t in self.page.locator('.cl-cat').all_inner_texts()]
+
+    def contagem_do_botao(self, nome):
+        """Número (N) do botão do menu cujo nome começa com `nome`."""
+        self.page.wait_for_selector('.cl-cat')
+        self.page.wait_for_timeout(300)
+        for t in self.page.locator('.cl-cat').all_inner_texts():
+            limpo = t.replace('↳', '').strip()
+            if limpo.startswith(nome):
+                m = re.search(r'\((\d[\d.]*)\)\s*$', limpo)
+                return int(m.group(1).replace('.', '')) if m else None
+        raise AssertionError(f'Não achei o botão "{nome}" no menu')
+
+    def botao_do_menu_expandido(self, nome):
+        """True se o botão-mãe está com a seta para cima (aria-expanded=true)."""
+        b = self.page.locator('.cl-cat', has_text=nome).first
+        b.wait_for()
+        self.evidencias.marcar(b)
+        return b.get_attribute('aria-expanded') == 'true'
+
+    def seta_do_botao(self, nome):
+        """O símbolo que o botão mostra no canto: ▼ (fechado) ou ▲ (aberto)."""
+        b = self.page.locator('.cl-cat', has_text=nome).first
+        return b.evaluate("el => getComputedStyle(el, '::after').content").strip('"')
+
+    def subbotoes_recuados(self, nome_do_pai):
+        """Os botões-filha do pai estão recuados (maior margem à esquerda que o pai) e têm o símbolo ↳."""
+        pai = self.page.locator('.cl-cat', has_text=nome_do_pai).first.bounding_box()
+        filhas = self.page.locator('.cl-cat--n1')
+        filhas.first.wait_for()
+        pos = [f.bounding_box()['x'] for f in filhas.all()]
+        seta = filhas.first.evaluate("el => getComputedStyle(el, '::before').content").strip('"')
+        self.evidencias.marcar(filhas)
+        self.evidencias.provar(f'Prova: pai em x={pai["x"]:.0f}, filhas em x={pos[0]:.0f}; símbolo "{seta}"')
+        return all(x > pai['x'] + 10 for x in pos) and seta == '↳'
+
+    def fixar_data_de_hoje(self, dia, mes, ano):
+        """Congela o relógio do navegador no dia dado (meio-dia) e recarrega a tela. Só para testar regra de datas."""
+        import datetime
+        self.page.clock.set_fixed_time(datetime.datetime(int(ano), int(mes), int(dia), 12, 0, 0))
+        self.page.reload()
+
+    def titulos_de_ano_no_menu(self):
+        """Botões do menu que são um ano (^20\\d\\d \\(\\d+\\)$)."""
+        self.page.wait_for_selector('.cl-cat')
+        textos = [t.strip() for t in self.page.locator('.cl-cat').all_inner_texts()]
+        self.evidencias.marcar(self.page.locator('.cl-cat', has_text=re.compile(r'^\s*(19|20)\d\d \(')))
+        return [re.sub(r'\s*\(\d[\d.]*\)$', '', t) for t in textos if re.match(r'^(19|20)\d\d \(\d', t)]
+
+    def combos_da_lista(self):
+        return self.filtros_visiveis()
+
+    def aviso_do_pais(self):
+        a = self.page.locator('[data-testid="aviso-pais"]')
+        a.wait_for(state='visible')
+        self.evidencias.marcar(a)
+        return a.inner_text()
+
+    def busca_de_titulo_e_ordenar_no_bloco_da_direita(self):
+        """'Buscar por título' e 'Ordenar' ficam no bloco dos filmes (direita da coluna de categorias), na mesma linha."""
+        self.page.wait_for_selector('.list__side')
+        self.page.wait_for_selector('.topbar__busca')
+        r = self.page.evaluate("""() => {
+          const col = document.querySelector('.list__side').getBoundingClientRect();
+          const b = document.querySelector('.topbar__busca').getBoundingClientRect();
+          const o = document.querySelector('select[aria-label="Ordenar"]').getBoundingClientRect();
+          const rot = document.querySelector('.topbar__busca label, .topbar__busca .cl-field__label');
+          return { colRight: col.right, buscaX: b.left, ordX: o.left, buscaY: b.top + b.height / 2, ordY: o.top + o.height / 2, rotulo: rot ? rot.textContent : '' };
+        }""")
+        self.evidencias.marcar(self.page.locator('.topbar__busca'))
+        self.evidencias.provar(f'Prova: rótulo "{r["rotulo"].strip()}"; busca em x={r["buscaX"]:.0f}, coluna de categorias termina em x={r["colRight"]:.0f}')
+        return r['buscaX'] >= r['colRight'] - 1 and abs(r['buscaY'] - r['ordY']) < 60 and 'título' in r['rotulo'].lower()
+
+    # ---------- Senha de Bloqueio: mostrar Adultos e nota nas capas (#189, #191) ----------
+    def alternar_mostrar_adultos(self, tipo, ligar):
+        """Em Senha de Bloqueio, toca na opção "Mostrar Adultos em <tipo>" até ficar Ligado/Desligado."""
+        b = self.page.locator(f'[data-testid="mostrar-adultos"] button', has_text=f'Mostrar Adultos em {tipo}:')
+        b.wait_for()
+        atual = b.get_attribute('aria-pressed') == 'true'
+        if atual != bool(ligar):
+            b.click()
+        self.page.wait_for_timeout(200)
+        self.evidencias.marcar(b)
+        return b.inner_text()
+
+    def notas_visiveis_nas_capas(self):
+        self.page.wait_for_selector('.cl-poster')
+        self.page.wait_for_timeout(300)
+        n = self.page.locator('.cl-poster .cl-rating:visible').count()
+        self.evidencias.marcar(self.page.locator('.cl-poster').first)
+        self.evidencias.provar(f'Prova: {n} nota(s) visível(is) nas capas desta tela')
+        return n
+
+    def notas_das_capas_no_formato(self):
+        textos = [t.strip() for t in self.page.locator('.cl-poster .cl-rating:visible').all_inner_texts()]
+        ruins = [t for t in textos if not re.match(r'^\d{1,2},\d{2}$', t)]
+        if not textos or ruins:
+            raise AssertionError(f'Notas fora do formato X,XX: {ruins or "nenhuma nota"}')
+        self.evidencias.provar('Prova: notas das capas = ' + ', '.join(textos[:5]))
+
+    # ---------- tela do filme/série: fundo promocional, colunas e cliques na prévia (#193 a #195) ----------
+    def simular_tmdb_com_fundo(self, titulo, foto):
+        """TMDB de teste com foto promocional (`claro` = pior caso para letra branca; `escuro`). A foto vem do provedor falso."""
+        import json
+        dados = {titulo: {'fundo': f'{self.provedor}/img/fundo-{foto}.jpg', 'plataformas': [], 'plataformasLogos': []}}
+        self.page.evaluate("(d) => localStorage.setItem('cl.mock.tmdb', JSON.stringify(d))", dados)
+
+    def fundo_promocional_aparece(self):
+        f = self.page.locator('[data-testid="fundo-promocional"]')
+        f.wait_for(state='attached', timeout=15000)
+        self.page.wait_for_function("() => { const f = document.querySelector('[data-testid=\"fundo-promocional\"]'); return f && getComputedStyle(f).backgroundImage.includes('fundo-'); }")
+        self.evidencias.marcar(self.page.locator('.detail-info'))
+        self.evidencias.provar('Prova: foto promocional como fundo: ' + f.evaluate("el => getComputedStyle(el).backgroundImage")[:90])
+
+    def sem_fundo_promocional(self):
+        self.page.wait_for_selector('.detail-info')
+        self.page.wait_for_timeout(600)
+        n = self.page.locator('[data-testid="fundo-promocional"]').count()
+        self.evidencias.marcar(self.page.locator('.detail-info'))
+        self.evidencias.provar(f'Prova: {n} fundo promocional (a tela usa o fundo escuro padrão)')
+        if n:
+            raise AssertionError('Sem foto promocional a tela deveria usar o fundo padrão')
+
+    def sem_foto_lateral(self):
+        self.page.wait_for_selector('.detail-info')
+        n = self.page.locator('.detail-poster').count()
+        self.evidencias.marcar(self.page.locator('.detail-info'))
+        self.evidencias.provar(f'Prova: {n} foto lateral na tela do filme')
+        if n:
+            raise AssertionError('A tela do filme não deve ter a foto lateral')
+
+    def texto_legivel_sobre_a_foto(self):
+        """Contraste de verdade: fotografa o bloco de texto (título, sinopse, botões) e mede a luminância do fundo dele.
+        Letra branca precisa de fundo com luminância relativa até 0,18 para dar contraste mínimo de 4,5:1."""
+        import io
+        from PIL import Image
+        self.page.wait_for_timeout(600)
+        png = self.page.locator('.detail-info').screenshot()
+        im = Image.open(io.BytesIO(png)).convert('RGB')
+        px = list(im.getdata())
+
+        def lum(c):
+            f = [(v / 255 / 12.92) if v / 255 <= 0.03928 else (((v / 255) + 0.055) / 1.055) ** 2.4 for v in c]
+            return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]
+        escuros = sorted(lum(p) for p in px)
+        mediana = escuros[len(escuros) // 2]
+        razao = 1.05 / (mediana + 0.05)
+        self.evidencias.marcar(self.page.locator('.detail-info'))
+        self.evidencias.provar(f'Prova: contraste da letra branca com o fundo do texto = {razao:.1f}:1 (mínimo 4,5:1)')
+        if razao < 4.5:
+            raise AssertionError(f'Texto ilegível sobre a foto: contraste {razao:.1f}:1')
+
+    def colunas_do_detalhe(self):
+        """Ordem das colunas (esquerda → direita): imagem, texto, vídeo. No celular, de cima para baixo."""
+        self.page.wait_for_selector('.detail-info')
+        r = self.page.evaluate("""() => {
+          const el = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
+          return { imagem: el('.detail-poster'), texto: el('.detail-info'), previa: el('.previa-titulo') };
+        }""")
+        self.evidencias.marcar(self.page.locator('.detail-top'))
+        return r
+
+    def detalhe_em_tres_colunas(self):
+        r = self.colunas_do_detalhe()
+        self.evidencias.provar(f'Prova: imagem x={r["imagem"]["x"]:.0f} · texto x={r["texto"]["x"]:.0f} · vídeo x={r["previa"]["x"]:.0f}')
+        if not (r['imagem']['x'] < r['texto']['x'] < r['previa']['x']):
+            raise AssertionError(f'As colunas não estão imagem → texto → vídeo: {r}')
+
+    def detalhe_empilhado_sem_rolagem_lateral(self):
+        r = self.colunas_do_detalhe()
+        largura = self.page.evaluate('() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]')
+        self.evidencias.provar(f'Prova: partes empilhadas (y imagem={r["imagem"]["y"]:.0f}, texto={r["texto"]["y"]:.0f}, vídeo={r["previa"]["y"]:.0f}); largura {largura[0]}/{largura[1]}')
+        if not (r['imagem']['y'] < r['texto']['y'] < r['previa']['y']) or largura[0] > largura[1] + 1:
+            raise AssertionError(f'Não empilhou sem rolagem lateral: {r} {largura}')
+
+    def temporadas_e_episodios_abaixo(self):
+        self.page.wait_for_selector('.ep-grid')
+        topo = self.page.locator('.detail-top').bounding_box()
+        eps = self.page.locator('.ep-grid').bounding_box()
+        self.evidencias.marcar(self.page.locator('.ep-grid'))
+        if eps['y'] < topo['y'] + topo['height']:
+            raise AssertionError('Os episódios deveriam ficar abaixo da parte de cima')
+
+    def tocar_duas_vezes_seguidas_na_previa(self):
+        self.page.locator('.previa-titulo__tela').dblclick()
+
+    def esperar_um_pouco(self, ms):
+        self.page.wait_for_timeout(int(ms))
+
+    def comecei_a_assistir(self, filme_id, pct, tipo='movie'):
+        """Grava no perfil ativo que o título foi assistido até `pct`% (como o player faz). Só prepara o cenário."""
+        self.page.evaluate(
+            "([id, pct, tipo]) => CL.saveProgress({ key: tipo + ':' + id, t: tipo, id: String(id), title: 'Título ' + id, p: '', u: '', pos: pct * 60, dur: 6000 })",
+            [str(filme_id), int(pct), tipo])

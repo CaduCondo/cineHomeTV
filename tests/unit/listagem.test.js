@@ -310,3 +310,17 @@ test('TV ao Vivo (#126): Indicações da Semana = canais que o administrador esc
   assert.deepEqual(f.indica, ['a']);
   assert.equal(L.fontesDaTV(canais, [], null, null).indica, undefined);
 });
+
+// ---- #184: busca de categoria na coluna da esquerda ----
+test('#184 buscar por categoria: só filtra a partir de 3 letras e ignora acento e maiúscula', () => {
+  const menu = [
+    { id: 'cont', rotulo: 'Continuar assistindo', n: 0 }, { id: 'gen', rotulo: 'Gênero', n: 9, temFilhas: true },
+    { id: 'g:acao', rotulo: 'Ação', pai: 'gen', nivel: 1 }, { id: 'g:comedia', rotulo: 'Comédia', pai: 'gen', nivel: 1 },
+    { id: 'o:marvel', rotulo: 'Marvel', pai: 'g:outros', nivel: 2 }
+  ];
+  assert.equal(L.filtrarMenuPorTexto(menu, 'ac').length, menu.length);          // menos de 3 letras: menu inteiro
+  assert.deepEqual(L.filtrarMenuPorTexto(menu, 'ACA').map((m) => m.id), ['g:acao']);   // sem acento e em maiúscula acha "Ação"
+  assert.deepEqual(L.filtrarMenuPorTexto(menu, 'açã').map((m) => m.id), ['g:acao']);
+  assert.deepEqual(L.filtrarMenuPorTexto(menu, 'com').map((m) => m.id), ['g:comedia']);
+  assert.deepEqual(L.filtrarMenuPorTexto(menu, 'zzz'), []);
+});

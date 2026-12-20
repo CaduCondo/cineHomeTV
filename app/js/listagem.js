@@ -337,6 +337,16 @@
   }
 
   /**
+   * Busca de categoria na coluna da esquerda (#184): a partir de 3 letras, só ficam os botões cujo nome combina
+   * (sem acento e sem diferença de maiúscula), em qualquer nível da árvore e sem as "mães" fechadas. Menos de 3 letras: menu inteiro.
+   */
+  function filtrarMenuPorTexto(menu, termo) {
+    var t = normalizarTexto(termo || '');
+    if (t.length < 3) return menu;
+    return menu.filter(function (m) { return normalizarTexto(m.rotulo).indexOf(t) >= 0; });
+  }
+
+  /**
    * Voltar para a lista no mesmo lugar: devolve o estado guardado (categoria, busca, ordem,
    * quantos itens, altura da rolagem) SÓ quando a pessoa está voltando (botão voltar) de um título
    * aberto a partir da lista e foi há pouco tempo. Caso contrário (entrou pelo Início), null.
@@ -361,7 +371,7 @@
     limparNomeCategoria: limparNomeCategoria, ehStreaming: ehStreaming, ordenarCategorias: ordenarCategorias,
     ordenarComFilhas: ordenarComFilhas, semAdulto: semAdulto,
     itensDoMenu: itensDoMenu, montarMenu: montarMenu,
-    montarMenuAoVivo: montarMenuAoVivo, grupoDaTV: grupoDaTV, visiveisNoMenu: visiveisNoMenu, SEM_FONTE_TV: SEM_FONTE_TV
+    montarMenuAoVivo: montarMenuAoVivo, grupoDaTV: grupoDaTV, visiveisNoMenu: visiveisNoMenu, filtrarMenuPorTexto: filtrarMenuPorTexto, SEM_FONTE_TV: SEM_FONTE_TV
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLListagem = API;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -45,7 +45,7 @@
 
   /** Estado de quem nunca mexeu: senha "0000" e Adultos bloqueada em TV, Filmes e Séries. */
   function estadoPadrao() {
-    return { hash: null, bloqueadas: { live: [CHAVE_ADULTO], movie: [CHAVE_ADULTO], series: [CHAVE_ADULTO] } };
+    return { hash: null, bloqueadas: { live: [CHAVE_ADULTO], movie: [CHAVE_ADULTO], series: [CHAVE_ADULTO] }, mostrarAdulto: { live: true, movie: true, series: true } };
   }
 
   /** Completa um estado guardado (versão antiga, pedaço faltando) com o padrão. Nunca devolve undefined. */
@@ -54,7 +54,21 @@
     var b = e.bloqueadas && typeof e.bloqueadas === 'object' ? e.bloqueadas : {};
     var out = { hash: typeof e.hash === 'string' ? e.hash : null, bloqueadas: {} };
     TIPOS.forEach(function (t) { out.bloqueadas[t] = Array.isArray(b[t]) ? b[t].slice() : p.bloqueadas[t]; });
+    // "Mostrar Adultos" (#189): só um `false` de verdade esconde; estado antigo ou lixo = continua mostrando
+    var m = e.mostrarAdulto && typeof e.mostrarAdulto === 'object' ? e.mostrarAdulto : {};
+    out.mostrarAdulto = {};
+    TIPOS.forEach(function (t) { out.mostrarAdulto[t] = m[t] !== false; });
     return out;
+  }
+
+  /** O botão Adultos aparece no menu deste tipo (live | movie | series)? Configurações › Senha de Bloqueio (#189). */
+  function mostraAdulto(estado, tipo) { return normalizar(estado).mostrarAdulto[tipo] !== false; }
+
+  /** Liga ou desliga "Mostrar Adultos" de um tipo. Devolve um estado novo. */
+  function definirMostrarAdulto(estado, tipo, mostrar) {
+    var e = normalizar(estado);
+    e.mostrarAdulto[tipo] = !!mostrar;
+    return e;
   }
 
   /** A senha digitada é a certa? */
@@ -159,7 +173,7 @@
 
   var API = {
     SENHA_PADRAO: SENHA_PADRAO, CHAVE_ADULTO: CHAVE_ADULTO, MAX_ERROS: MAX_ERROS, ESPERA_MS: ESPERA_MS, LIBERADO_MS: LIBERADO_MS, TIPOS: TIPOS,
-    senhaValida: senhaValida, hashSenha: hashSenha, estadoPadrao: estadoPadrao, normalizar: normalizar, conferir: conferir,
+    mostraAdulto: mostraAdulto, definirMostrarAdulto: definirMostrarAdulto, senhaValida: senhaValida, hashSenha: hashSenha, estadoPadrao: estadoPadrao, normalizar: normalizar, conferir: conferir,
     trocarSenha: trocarSenha, ehPadrao: ehPadrao, chaveDoMenu: chaveDoMenu, estaBloqueada: estaBloqueada, alternar: alternar,
     cadeiaDoMenu: cadeiaDoMenu, opcoesDeBloqueio: opcoesDeBloqueio, NAO_BLOQUEAVEIS: NAO_BLOQUEAVEIS, idsBloqueados: idsBloqueados, esperaRestante: esperaRestante, registrarErro: registrarErro,
     liberacaoValida: liberacaoValida

@@ -101,3 +101,25 @@ test('Configurações oferece só categorias (não "Todos", Favoritos, Minha lis
   assert.deepEqual(o.map((x) => x.bloqueada), [false, true, true]);
   assert.deepEqual(o.map((x) => x.herdada), [false, false, true]);
 });
+
+// ---- #189: Mostrar ou não os botões Adultos (Filmes, Séries e TV ao Vivo) ----
+test('#189 por padrão os botões Adultos aparecem (com a senha de 4 dígitos para abrir)', () => {
+  const e = B.estadoPadrao();
+  for (const t of ['live', 'movie', 'series']) assert.equal(B.mostraAdulto(e, t), true, t);
+});
+
+test('#189 desligar "Mostrar Adultos em Filmes" só afeta Filmes e sobrevive à normalização', () => {
+  let e = B.definirMostrarAdulto(B.estadoPadrao(), 'movie', false);
+  assert.equal(B.mostraAdulto(e, 'movie'), false);
+  assert.equal(B.mostraAdulto(e, 'live'), true);
+  e = B.normalizar(JSON.parse(JSON.stringify(e)));
+  assert.equal(B.mostraAdulto(e, 'movie'), false);
+  e = B.definirMostrarAdulto(e, 'movie', true);
+  assert.equal(B.mostraAdulto(e, 'movie'), true);
+});
+
+test('#189 estado antigo (sem o campo) continua mostrando; lixo no campo também', () => {
+  assert.equal(B.mostraAdulto({ hash: null, bloqueadas: {} }, 'live'), true);
+  assert.equal(B.mostraAdulto(B.normalizar({ mostrarAdulto: 'talvez' }), 'live'), true);
+  assert.equal(B.mostraAdulto(null, 'movie'), true);
+});
