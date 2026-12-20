@@ -133,6 +133,29 @@
     return p > 0 ? { pct: p, pos: e.pos, dur: e.dur, key: e.key, ep: e.ep || null } : null;
   }
 
+  /** Já passou deste ponto do vídeo, o título conta como terminado (créditos). */
+  var TERMINADO_PCT = 95;
+
+  /** A entrada do histórico é um título COMEÇADO e NÃO terminado? (#185) Sem duração conhecida, começado basta. */
+  function emAndamento(e) {
+    if (!e || !(e.pos > 0)) return false;
+    return e.dur > 0 ? (e.pos / e.dur) * 100 < TERMINADO_PCT : true;
+  }
+
+  /**
+   * Ids para o botão "Continuar assistindo" (#185): o episódio/filme MAIS RECENTE de cada título (o histórico vem do mais
+   * recente para o mais antigo) e só se ainda estiver em andamento; série não se repete. Canal ao vivo nunca entra.
+   */
+  function idsParaContinuar(historico, tipo) {
+    var vistos = {}, out = [];
+    (historico || []).forEach(function (e) {
+      if (e.t !== tipo || tipo === 'live' || vistos[e.id]) return;
+      vistos[e.id] = true;
+      if (emAndamento(e)) out.push(String(e.id));
+    });
+    return out;
+  }
+
   /** { id: % } de todos os títulos de um tipo, para desenhar a barrinha de muitas capas de uma vez. */
   function mapaDeProgresso(historico, tipo) {
     var m = {};
@@ -157,7 +180,7 @@
     PADRAO_TV: PADRAO_TV, ehTv: ehTv, OPCOES_TECLADO: OPCOES_TECLADO,
     OPCOES_QUALIDADE: OPCOES_QUALIDADE, escolherVersao: escolherVersao, desceSozinha: desceSozinha, versoesDoFilme: versoesDoFilme,
     categoriaInicialTv: categoriaInicialTv, voltouParaLista: voltouParaLista, temporadaInicial: temporadaInicial,
-    progressoDoTitulo: progressoDoTitulo, mapaDeProgresso: mapaDeProgresso, textoContinuar: textoContinuar
+    progressoDoTitulo: progressoDoTitulo, emAndamento: emAndamento, idsParaContinuar: idsParaContinuar, mapaDeProgresso: mapaDeProgresso, textoContinuar: textoContinuar
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLAssistir = API;
 })(typeof window !== 'undefined' ? window : globalThis);

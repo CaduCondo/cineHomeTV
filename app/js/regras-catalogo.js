@@ -69,13 +69,12 @@
   /**
    * Converte a categoria guardada no aparelho (versões antigas do menu) para a nova:
    * Favoritos → Minha lista; categoria do provedor "c:ID" → gênero "g:ID"; "g:adulto" → Adultos.
-   * O que não existir mais (Top Semanal, Oscar, anos) cai em Todos na tela.
+   * O que não existir mais (Top Semanal, Oscar) cai em Todos na tela. Os botões de ano ("ano:2026", #186) são válidos.
    */
   function idDoMenu(id) {
     id = String(id || 'all');
     if (id === 'fav') return 'lista';
     if (id === 'g:adulto' || id === 'g:adultos') return ID_ADULTO;
-    if (id.indexOf('ano:') === 0) return 'all';
     if (id.indexOf('c:') === 0) return 'g:' + id.slice(2);
     return id;
   }
@@ -148,6 +147,22 @@
     return (x.pais || []).map(function (p) { return { chave: norm(p), nome: p }; });
   }
 
+  /**
+   * Anos que viram botão no menu (#186): o ano atual e, de janeiro a março, também o anterior
+   * (em fev/2027: 2027 e 2026). O relógio vem de fora (`hoje`), assim o teste não depende do dia em que roda.
+   */
+  function anosDoMenu(hoje) {
+    var d = hoje instanceof Date ? hoje : new Date(), ano = d.getFullYear();
+    return d.getMonth() <= 2 ? [ano, ano - 1] : [ano];
+  }
+
+  /** Streamings que existem na lista: [{ chave, nome }] com pelo menos 1 título, em ordem A–Z. */
+  function streamingsDaLista(itens, cats) {
+    var por = {};
+    L.semAdulto(itens).forEach(function (x) { streamingDoItem(x, cats).forEach(function (s) { if (!por[s.chave]) por[s.chave] = s; }); });
+    return Object.keys(por).map(function (k) { return por[k]; }).sort(function (a, b) { return a.chave.localeCompare(b.chave, 'pt-BR'); });
+  }
+
   /* ---------- itens de cada botão ---------- */
 
   /** Títulos de uma lista de ids, na ordem dos ids, sem repetir e sem os que sumiram da lista do provedor. */
@@ -160,7 +175,7 @@
 
   /**
    * Itens de um botão do menu.
-   * ids: cont | lista | new | all | gen | g:CHAVE | g:outros | o:CHAVE | adulto | a:IDCATEGORIA
+   * ids: cont | lista | new | ano:AAAA | all | gen | g:CHAVE | g:outros | o:CHAVE | str | s:CHAVE | adulto | a:IDCATEGORIA
    * ctx: { tipo, itens, categorias, minhaLista[ids na ordem em que foram adicionados], historico[ids, mais recente primeiro] }
    */
   function itensDoMenu(id, ctx) {
@@ -168,7 +183,14 @@
     var cats = mapaCategorias(ctx.categorias);
     // conteúdo adulto só na própria categoria (e na Minha lista, se a pessoa pôs lá) — issue #116
     var normais = L.semAdulto(ctx.itens);
-    if (id === 'all' || id === 'gen') return normais;
+    if (id === 'all') return normais;
+    // Gênero: os títulos que têm algum gênero (do provedor ou do TMDB) — #187
+    if (id === 'gen') return normais.filter(function (x) { return generosDoItem(x, cats).length > 0 || outrosDoItem(x, cats).length > 0; });
+    // Streaming: os que estão em alguma plataforma; "s:CHAVE" = só aquela plataforma — #187
+    if (id === 'str') return normais.filter(function (x) { return streamingDoItem(x, cats).length > 0; });
+    if (id.indexOf('s:') === 0) { var sc = id.slice(2); return normais.filter(function (x) { return streamingDoItem(x, cats).some(function (s) { return s.chave === sc; }); }); }
+    // Ano: os títulos lançados naquele ano — #186
+    if (id.indexOf('ano:') === 0) { var ano = id.slice(4); return normais.filter(function (x) { return String(x.y) === ano; }); }
     if (id === 'lista') return porIds(ctx.itens, (ctx.minhaLista || []).slice().reverse()); // o último adicionado primeiro
     if (id === 'cont') return porIds(ctx.itens, ctx.historico).slice(0, LIMITE_CONTINUAR[ctx.tipo] || 20);
     if (id === 'new') return L.itensDoMenu('new', ctx);
@@ -206,18 +228,32 @@
   function montarMenu(ctx) {
     var cats = mapaCategorias(ctx.categorias);
     var conta = function (id) { return itensDoMenu(id, ctx).length; };
-    var menu = fixos(ctx.tipo).map(function (f) { return { id: f.id, rotulo: f.rotulo, n: conta(f.id), nivel: 0 }; });
+    var menu = [];
+    fixos(ctx.tipo).forEach(function (f) {
+      // os botões de ano ficam entre "Adicionados recentemente" e "Todos" (#186)
+      if (f.id === 'all') anosDoMenu(ctx.hoje).forEach(function (a) { menu.push({ id: 'ano:' + a, rotulo: String(a), n: conta('ano:' + a), nivel: 0 }); });
+      menu.push({ id: f.id, rotulo: f.rotulo, n: conta(f.id), nivel: 0 });
+    });
 
     menu.push({ id: 'gen', rotulo: 'Gênero', n: conta('gen'), nivel: 0, temFilhas: true });
-    GENEROS.forEach(function (g) { menu.push({ id: 'g:' + g.chave, rotulo: g.nome, n: conta('g:' + g.chave), nivel: 1, pai: 'gen' }); });
+    // só gênero que tem pelo menos 1 título vira botão (#187)
+    GENEROS.forEach(function (g) { var n = conta('g:' + g.chave); if (n > 0) menu.push({ id: 'g:' + g.chave, rotulo: g.nome, n: n, nivel: 1, pai: 'gen' }); });
     var outros = {};
     L.semAdulto(ctx.itens).forEach(function (x) { outrosDoItem(x, cats).forEach(function (o) { if (!outros[o.chave]) outros[o.chave] = o.nome; }); });
     var filhasOutros = Object.keys(outros).map(function (k) { return { id: 'o:' + k, rotulo: outros[k], n: conta('o:' + k), nivel: 2, pai: 'g:outros' }; }).sort(porNome);
     if (filhasOutros.length) menu.push({ id: 'g:outros', rotulo: 'Outros', n: conta('g:outros'), nivel: 1, pai: 'gen', temFilhas: true });
     menu = menu.concat(filhasOutros);
 
+    // Streaming (#187): mesma ideia do Gênero, só com as plataformas que têm título
+    var streamings = streamingsDaLista(ctx.itens, cats);
+    if (streamings.length) {
+      menu.push({ id: 'str', rotulo: 'Streaming', n: conta('str'), nivel: 0, temFilhas: true });
+      streamings.forEach(function (s) { menu.push({ id: 's:' + s.chave, rotulo: s.nome, n: conta('s:' + s.chave), nivel: 1, pai: 'str' }); });
+    }
+
+    // Adultos some quando a pessoa desligou "Mostrar Adultos" em Configurações (#189)
     var adultos = (ctx.categorias || []).filter(function (c) { return c.adulto && c.pai; });
-    var nAdulto = conta(ID_ADULTO);
+    var nAdulto = ctx.mostrarAdulto === false ? 0 : conta(ID_ADULTO);
     if (nAdulto > 0) {
       menu.push({ id: ID_ADULTO, rotulo: G ? G.ROTULO_ADULTO : 'Adultos', n: nAdulto, nivel: 0, temFilhas: adultos.length > 0, adulto: true, chave: 'adulto' });
       adultos.forEach(function (c) {
@@ -232,6 +268,9 @@
 
   // Ordem da árvore do Cadu: Ano de lançamento, Gênero, Nota, País, Plataforma de streaming
   var CAMPOS = ['ano', 'genero', 'nota', 'pais', 'streaming'];
+  // Combos que aparecem na tela (#192): Gênero e Streaming viraram botões do menu; os dois continuam existindo aqui
+  // só porque o endereço dos links antigos e os testes ainda os entendem.
+  var CAMPOS_DOS_COMBOS = ['ano', 'nota', 'pais'];
 
   /** Valores de um título para cada filtro (sempre lista de { chave, nome }). */
   function valores(campo, x, cats) {
@@ -326,9 +365,13 @@
    */
   function pedidoDoEndereco(busca) {
     var q = new URLSearchParams(busca || ''), filtros = {}, algum = false;
+    var cat = idDoMenu(q.get('c') || 'all');
     CAMPOS.forEach(function (c) { if (q.get(c)) { filtros[c] = q.get(c); algum = true; } });
+    // Gênero não é mais combo (#192): o link do gênero abre o botão dele no menu
+    if (filtros.genero) { cat = 'g:' + filtros.genero; delete filtros.genero; }
+    delete filtros.streaming;
     if (!q.get('c') && !algum) return null;
-    return { cat: idDoMenu(q.get('c') || 'all'), filtros: filtros };
+    return { cat: cat, filtros: filtros };
   }
 
   /** Mensagem da lista vazia, por categoria (nunca vazia sem explicar o motivo). */
@@ -341,7 +384,7 @@
   }
 
   var API = {
-    CAMPOS: CAMPOS, GENEROS: GENEROS, ID_ADULTO: ID_ADULTO, LIMITE_CONTINUAR: LIMITE_CONTINUAR,
+    CAMPOS: CAMPOS, CAMPOS_DOS_COMBOS: CAMPOS_DOS_COMBOS, anosDoMenu: anosDoMenu, GENEROS: GENEROS, ID_ADULTO: ID_ADULTO, LIMITE_CONTINUAR: LIMITE_CONTINUAR,
     idDoMenu: idDoMenu, montarMenu: montarMenu, itensDoMenu: itensDoMenu, ordemPadrao: ordemPadrao,
     aplicarFiltros: aplicarFiltros, opcoesDosFiltros: opcoesDosFiltros, mensagemVazia: mensagemVazia,
     generosDoItem: generosDoItem, outrosDoItem: outrosDoItem, rotuloLista: rotuloLista,

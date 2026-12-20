@@ -60,30 +60,26 @@ Cenário: Gênero abre a lista fixa de gêneros do Cadu
     E escolho a categoria "Gênero"
     Então o menu mostra os gêneros do Cadu dentro de Gênero
 
-Cenário: Em Todos aparecem os filtros Ano de lançamento, Gênero, Nota, País e Plataforma de streaming
+Cenário: Em Todos aparecem os filtros Ano de lançamento, Nota e País (Gênero e Streaming viraram botões, #192)
     Dado que entrei pela demonstração com o perfil "CaDu"
     Quando abro a seção "Filmes"
     E escolho a categoria "Todos"
-    Então vejo os filtros "Ano de lançamento, Gênero, Nota, País, Plataforma de streaming"
+    Então vejo os filtros "Ano de lançamento, Nota, País"
     E o filtro "País" está desligado por falta de dados
 
-Cenário: Cada filtro escolhido restringe mais a lista
+Cenário: O botão Gênero mostra os filmes do gênero escolhido (o combo de Gênero saiu, #192)
     Dado que entrei pela demonstração com o perfil "CaDu"
     Quando abro a seção "Filmes"
-    E escolho a categoria "Todos"
-    E escolho no filtro "Gênero" a opção "Drama/Romance"
+    E escolho a categoria "Gênero"
+    E escolho a categoria "Drama/Romance"
     Então vejo o texto "A Margem do Rio"
     E vejo o texto "Silêncio de Inverno"
-    Quando escolho no filtro "Nota" a opção "8,00 ou mais"
-    Então vejo o texto "Silêncio de Inverno"
-    E não vejo o texto "A Margem do Rio"
-    E não vejo o texto "A Origem"
 
-Cenário: O filtro Plataforma de streaming mostra só os títulos daquele streaming
+Cenário: O botão Streaming › Netflix mostra só os títulos daquele streaming (#187)
     Dado que entrei pela demonstração com o perfil "CaDu"
     Quando abro a seção "Filmes"
-    E escolho a categoria "Todos"
-    E escolho no filtro "Plataforma de streaming" a opção "Netflix"
+    E escolho a categoria "Streaming"
+    E escolho a categoria "Netflix"
     Então vejo 3 pôsteres
     E vejo o texto "Noites de Vidro"
 
