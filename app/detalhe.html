@@ -41,9 +41,15 @@ function PreviaDoTitulo(props) {
     window.addEventListener('pagehide', guardarOnde);
     return function () { if (v) v.removeEventListener('timeupdate', aoAndar); window.removeEventListener('pagehide', guardarOnde); guardarOnde(); if (fonte.current) fonte.current.parar(); };
   }, [alvo && alvo.url]);
+  var ultimoClique = React.useRef(0);
   function clicar() {
     if (!alvo) return setSt({ estado: 'pronto', erro: props.semVideo });
-    var v = video.current;
+    var v = video.current, agora = Date.now();
+    // 1º clique toca aqui mesmo; o 2º (ou dois cliques rápidos) abre o player em tela cheia, de onde a prévia estava (#195).
+    // O OK do controle remoto é o mesmo clique, então vale a mesma regra. Esc/Voltar no player volta para esta tela.
+    var acao = window.CLDetalhe.acaoDoCliqueNaPrevia({ tocando: st.estado === 'tocando', agora: agora, ultimoCliqueEm: ultimoClique.current });
+    ultimoClique.current = agora;
+    if (acao === 'telaCheia') { guardarOnde(); return props.aoAbrirTelaCheia(); }
     if (!fonte.current) {
       fonte.current = new FonteDeVideo(v, function (info) {
         var cod = window.CLRules.classificarErroDeMidia(info);
@@ -57,20 +63,20 @@ function PreviaDoTitulo(props) {
       fonte.current.carregar(alvo.url);
       return setSt({ estado: 'tocando', erro: '' });
     }
-    if (v.paused) { v.play().catch(function () {}); setSt({ estado: 'tocando', erro: '' }); } else { v.pause(); setSt({ estado: 'pausado', erro: '' }); }
+    v.play().catch(function () {}); setSt({ estado: 'tocando', erro: '' }); // prévia já carregada (ex.: voltou do erro): toca de novo
   }
   var capa = (props.info && props.info.backdrop) || props.item.p || '';
   return h('div', { className: 'previa-titulo' },
     h('button', {
       type: 'button', className: 'previa-titulo__tela is-' + st.estado, onClick: clicar,
-      'aria-label': st.estado === 'tocando' ? 'Pausar a prévia' : 'Tocar a prévia de ' + props.item.n
+      'aria-label': st.estado === 'tocando' ? 'Abrir a prévia de ' + props.item.n + ' em tela cheia' : 'Tocar a prévia de ' + props.item.n
     },
       h('video', { ref: video, className: 'previa__video', playsInline: true, preload: 'none', poster: capa || undefined, 'aria-hidden': 'true' }),
       st.estado !== 'tocando' && h('span', { className: 'previa-titulo__play', 'aria-hidden': 'true' }, h(C.Icon, { name: 'play', size: 40, fill: true })),
       st.erro && h('span', { className: 'previa__erro', role: 'alert' }, st.erro)),
     h('div', { className: 'previa__info' },
       h('b', { className: 'previa__nome' }, props.rotulo),
-      h('span', { className: 'previa__dica' }, st.estado === 'tocando' ? 'Toque na prévia para pausar · "Assistir" abre em tela cheia' : 'Toque na prévia para assistir aqui')),
+      h('span', { className: 'previa__dica' }, st.estado === 'tocando' ? 'Toque de novo na prévia para abrir em tela cheia' : 'Toque na prévia para assistir aqui · dois toques abrem em tela cheia')),
     props.creditos);
 }
 
@@ -174,9 +180,13 @@ function App() {
   function irPara(url) { if (url) location.href = url; }
   function salvarNota(n) { CL.darNota(T, item.id, n); set({ nota: n, dandoNota: false }); }
 
+  var fundo = D.fundoPromocional(info, st.tmdb); // foto promocional: fundo da tela (#193); sem foto, o fundo escuro de sempre
+  var colunas = D.colunasDoDetalhe(T);            // filme: texto + vídeo; série: imagem + texto + vídeo (#194)
+
   return h('div', null,
-    h('div', { className: 'detail-top detail-top--previa' },
-      h('div', { className: 'detail-poster' },
+    fundo && ReactDOM.createPortal(h('div', { className: 'detalhe-fundo', 'data-testid': 'fundo-promocional', style: { backgroundImage: 'url("' + fundo.replace(/["\\]/g, '') + '")' }, 'aria-hidden': 'true' }), document.body),
+    h('div', { className: 'detail-top detail-top--previa detail-top--' + (T === 'series' ? 'serie' : 'filme') + (fundo ? ' detail-top--com-fundo' : '') },
+      colunas.indexOf('imagem') >= 0 && h('div', { className: 'detail-poster' },
         item.p ? h('img', { className: 'cl-art', src: item.p, alt: 'Pôster de ' + item.n, onError: function (e) { e.target.style.display = 'none'; } }) : h('div', { className: 'cl-art cl-ph cl-ph-0' }, item.n)),
       h('div', { className: 'detail-info' },
         h('h1', { className: 'h-xl', style: { marginBottom: 12 } }, item.n),
@@ -198,7 +208,7 @@ function App() {
           h(C.ActionButton, { icon: st.fav ? 'check' : 'plus', onClick: function () { set({ fav: CL.toggleFav(T, item.id) }); } }, st.fav ? 'Remover da Lista' : 'Add Lista'),
           // Dar nota → janelinha com 10 estrelas; depois vira "Minha nota"
           h(C.ActionButton, { icon: 'star', onClick: function () { set({ dandoNota: true }); } }, st.nota ? 'Minha nota: ' + Number(st.nota).toFixed(2).replace('.', ',') : 'Dar nota'))),
-      h(PreviaDoTitulo, { creditos: h(Creditos, { tmdb: st.tmdb }), item: item, info: info, alvo: alvoPrevia, semVideo: SEM_VIDEO, rotulo: alvoPrevia ? alvoPrevia.titulo : item.n })),
+      h(PreviaDoTitulo, { aoAbrirTelaCheia: playMain, creditos: h(Creditos, { tmdb: st.tmdb }), item: item, info: info, alvo: alvoPrevia, semVideo: SEM_VIDEO, rotulo: alvoPrevia ? alvoPrevia.titulo : item.n })),
 
     st.dandoNota && h(C.StarRating, { value: st.nota, onSave: salvarNota, onRemove: function () { salvarNota(0); }, onClose: function () { set({ dandoNota: false }); } }),
 

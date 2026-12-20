@@ -117,3 +117,44 @@ test('nome do ator no elenco vale sem acento e sem diferença de maiúsculas', (
   assert.equal(D.temNoElenco('Fulano, José Wilker Filho', 'José Wilker'), false);
   assert.equal(D.temNoElenco('', 'José'), false);
 });
+
+// ---------------------------------------------------------------------------------------------
+// Rodada de 20/dez/2026 (#193 fundo promocional, #194 colunas da série, #195 cliques na prévia)
+// ---------------------------------------------------------------------------------------------
+const D2 = require('../../app/js/regras-detalhe.js');
+
+test('#193 fundo promocional: a foto do TMDB vem primeiro; depois a do provedor; sem nenhuma, vazio (fundo padrão)', () => {
+  assert.equal(D2.fundoPromocional({ backdrop: 'https://p.exemplo/fundo.jpg' }, { fundo: 'https://image.tmdb.org/t/p/w1280/abc.jpg' }), 'https://image.tmdb.org/t/p/w1280/abc.jpg');
+  assert.equal(D2.fundoPromocional({ backdrop: 'https://p.exemplo/fundo.jpg' }, null), 'https://p.exemplo/fundo.jpg');
+  assert.equal(D2.fundoPromocional({}, {}), '');
+  assert.equal(D2.fundoPromocional(null, null), '');
+});
+
+test('#193 fundo promocional: só aceita endereço http(s) (nada de javascript: nem data:)', () => {
+  assert.equal(D2.fundoPromocional({ backdrop: 'javascript:alert(1)' }, null), '');
+  assert.equal(D2.fundoPromocional({ backdrop: 'data:text/html,x' }, { fundo: '' }), '');
+  assert.equal(D2.fundoPromocional({ backdrop: 'http://p.exemplo/a.jpg' }, null), 'http://p.exemplo/a.jpg');
+});
+
+test('#193/#194 colunas: filme = texto + vídeo (sem foto lateral); série = imagem + texto + vídeo', () => {
+  assert.deepEqual(D2.colunasDoDetalhe('movie'), ['texto', 'previa']);
+  assert.deepEqual(D2.colunasDoDetalhe('series'), ['imagem', 'texto', 'previa']);
+});
+
+test('#195 clique na prévia: parada → toca; tocando → tela cheia', () => {
+  assert.equal(D2.acaoDoCliqueNaPrevia({ tocando: false, agora: 10000, ultimoCliqueEm: 0 }), 'tocar');
+  assert.equal(D2.acaoDoCliqueNaPrevia({ tocando: true, agora: 20000, ultimoCliqueEm: 10000 }), 'telaCheia');
+});
+
+test('#195 dois cliques rápidos seguidos vão direto para a tela cheia, mesmo com a prévia parada', () => {
+  assert.equal(D2.acaoDoCliqueNaPrevia({ tocando: false, agora: 10300, ultimoCliqueEm: 10000 }), 'telaCheia');
+  assert.equal(D2.acaoDoCliqueNaPrevia({ tocando: false, agora: 10000 + D2.DUPLO_CLIQUE_MS, ultimoCliqueEm: 10000 }), 'telaCheia');
+  assert.equal(D2.acaoDoCliqueNaPrevia({ tocando: false, agora: 10000 + D2.DUPLO_CLIQUE_MS + 1, ultimoCliqueEm: 10000 }), 'tocar');
+});
+
+test('#195 OK do controle remoto segue a mesma regra: OK toca, OK de novo abre em tela cheia', () => {
+  let ultimo = 0, tocando = false;
+  const ok = (agora) => { const a = D2.acaoDoCliqueNaPrevia({ tocando, agora, ultimoCliqueEm: ultimo }); ultimo = agora; if (a === 'tocar') tocando = true; return a; };
+  assert.equal(ok(5000), 'tocar');
+  assert.equal(ok(15000), 'telaCheia');
+});
