@@ -660,7 +660,7 @@
     var data = new Date(agora);
     var hora = ('0' + data.getHours()).slice(-2) + ':' + ('0' + data.getMinutes()).slice(-2);
     var dataTxt = data.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-    var prof = CL.profile(), demo = CL.meta().kind === 'demo';
+    var prof = CL.profile(), demo = !!CL.meta() && CL.meta().kind === 'demo';
     // Botão da página atual: sempre o mesmo destaque (#182) e avisa o leitor de tela com aria-current
     function botao(b) {
       if (b.id === 'voltar') return h('span', { key: b.id, className: 'cl-voltar' }, h(C.BackButton, { onClick: CL.voltar }));
