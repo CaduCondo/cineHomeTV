@@ -174,8 +174,10 @@
 .cl-cat { display: flex; align-items: center; gap: 8px; }
 .cl-cat--n1 { margin-left: 18px; width: calc(100% - 18px); font-size: 16px; padding: 9px 14px; }
 .cl-cat--n2 { margin-left: 36px; width: calc(100% - 36px); font-size: 15px; padding: 8px 12px; }
-.cl-cat--mae::after { content: '▸'; margin-left: auto; opacity: .7; }
-.cl-cat--mae.is-aberta::after { content: '▾'; }
+/* Botão que expande (#187): seta ▼ fechado, ▲ aberto; os subbotões vêm recuados com ↳ */
+.cl-cat--mae::after { content: '▼'; margin-left: auto; opacity: .8; font-size: .75em; }
+.cl-cat--mae.is-aberta::after { content: '▲'; }
+.cl-cat--n1::before, .cl-cat--n2::before { content: '↳'; opacity: .75; margin-right: 2px; }
 .cl-cat__lock { flex: none; opacity: .85; }
 .cl-pin { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 360px; width: 100%; margin: 8px auto; padding: 16px 20px; border-radius: var(--radius-lg); background: var(--surface-100, var(--surface-200)); border: 2px solid var(--line-strong); text-align: center; }
 .cl-pin__icone { color: var(--brand); }

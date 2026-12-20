@@ -136,9 +136,9 @@ Cenário: Barra de ícones no topo da TV ao Vivo
     Quando abro a TV ao Vivo
     Então os ícones do topo são "Ordenar"
     E vejo a seta Voltar no topo esquerdo
-    # o Voltar da TV já leva ao Início: a barra não repete o botão (#171)
+    # o Voltar da TV já leva ao Início, então a barra não repete o Início; a página atual (TV ao Vivo) fica destacada (#171, #182)
     E não vejo o botão Início
-    E a barra do topo tem os botões "Voltar, Filmes, Séries, Perfil" e não tem "TV ao Vivo"
+    E a barra do topo tem os botões "Voltar, TV ao Vivo, Filmes, Séries, Perfil" e não tem "Início"
     Quando abro o menu Perfil
     Então o menu Perfil tem "Perfil, Configurações, Sair"
 

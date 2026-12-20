@@ -100,7 +100,36 @@
     });
   }
 
+  /* ---------------- fundo promocional, colunas e cliques na prévia (rodada de 20/dez/2026) ---------------- */
+
+  /**
+   * Foto promocional (backdrop) para o fundo da tela do filme/série (#193): a do TMDB primeiro, depois a que o provedor mandou.
+   * Só endereço http(s) vale (o endereço vai para o CSS: nada de javascript: ou data:). Sem foto → '' e a tela usa o fundo escuro padrão.
+   */
+  function fundoPromocional(info, tmdb) {
+    var candidatos = [tmdb && tmdb.fundo, info && info.backdrop];
+    for (var i = 0; i < candidatos.length; i++) { if (/^https?:\/\//i.test(String(candidatos[i] || ''))) return String(candidatos[i]); }
+    return '';
+  }
+
+  /** Colunas da parte de cima, da esquerda para a direita: filme sem foto lateral (#193); série com imagem à esquerda (#194). */
+  function colunasDoDetalhe(tipo) { return tipo === 'series' ? ['imagem', 'texto', 'previa'] : ['texto', 'previa']; }
+
+  var DUPLO_CLIQUE_MS = 400; // dois cliques com até 0,4 s entre eles contam como "clique duplo"
+
+  /**
+   * O que um clique (ou OK do controle) na prévia faz (#195):
+   *  - prévia parada → 'tocar' (1º clique);
+   *  - prévia tocando → 'telaCheia' (2º clique);
+   *  - dois cliques rápidos seguidos → 'telaCheia' direto, mesmo parada (já começa tocando lá).
+   */
+  function acaoDoCliqueNaPrevia(o) {
+    var rapido = !!o.ultimoCliqueEm && o.agora - o.ultimoCliqueEm <= DUPLO_CLIQUE_MS;
+    return o.tocando || rapido ? 'telaCheia' : 'tocar';
+  }
+
   var API = {
+    fundoPromocional: fundoPromocional, colunasDoDetalhe: colunasDoDetalhe, acaoDoCliqueNaPrevia: acaoDoCliqueNaPrevia, DUPLO_CLIQUE_MS: DUPLO_CLIQUE_MS,
     dataBR: dataBR, anoDe: anoDe, linkDoAno: linkDoAno, linkDaNota: linkDaNota, linkDoGenero: linkDoGenero,
     escolherPessoa: escolherPessoa, urlDaFoto: urlDaFoto, temNoElenco: temNoElenco, tituloLimpo: tituloLimpo, filmesDoAtor: filmesDoAtor
   };

@@ -6,7 +6,8 @@
  * Configurações › Senha de Bloqueio (issue #118, pedido do Cadu de 14/dez/2026).
  * 1) Para entrar pede a senha atual (senão qualquer pessoa da casa desligaria o bloqueio).
  * 2) Trocar a senha: nova + repetir (4 números). A senha padrão é 0000.
- * 3) Escolher quais categorias de TV ao Vivo, Filmes e Séries ficam bloqueadas (Adultos vem bloqueada).
+ * 3) Mostrar ou esconder o botão Adultos de TV ao Vivo, Filmes e Séries (#189). Como a tela só abre com a senha, mudar isso já pede a senha.
+ * 4) Escolher quais categorias de TV ao Vivo, Filmes e Séries ficam bloqueadas (Adultos vem bloqueada).
  * As regras estão em js/bloqueio.js; os menus são os mesmos das telas (js/listagem.js e js/regras-catalogo.js).
  */
 if (!CL.guard(true)) throw new Error('redirect');
@@ -91,6 +92,17 @@ function App() {
         h('h2', null, 'Senha'),
         h('p', { className: 'muted', style: { margin: 0 } }, B.ehPadrao(estado) ? 'Sua senha ainda é a padrão (0000). Troque para proteger de verdade.' : 'Senha de 4 números já personalizada.'),
         h('div', { style: { marginTop: 12 } }, h(C.ActionButton, { icon: 'lock', onClick: function () { setAviso(''); setTroca({ passo: 'nova' }); } }, 'Trocar senha'))),
+      // Mostrar os botões Adultos (#189): desligado, o botão some do menu; ligado, ele aparece e pede a senha de 4 números
+      h('section', { className: 'bloq__card', 'aria-label': 'Mostrar Adultos', 'data-testid': 'mostrar-adultos' },
+        h('h2', null, 'Mostrar o botão Adultos'),
+        h('p', { className: 'muted', style: { margin: 0 } }, 'Desligado, o botão Adultos some do menu. Ligado, ele aparece e, ao tocar nele, pede a senha de 4 números.'),
+        h('div', { className: 'bloq__fichas' }, TIPOS.map(function (t) {
+          var on = B.mostraAdulto(estado, t.tipo);
+          return h('button', {
+            key: t.tipo, type: 'button', className: 'bloq__ficha' + (on ? ' is-on' : ''), 'aria-pressed': String(on), 'data-id': 'mostrar-adulto-' + t.tipo,
+            onClick: function () { salvar(B.definirMostrarAdulto(estado, t.tipo, !on), 'Adultos em ' + t.titulo + ': ' + (!on ? 'o botão aparece no menu.' : 'o botão some do menu.')); }
+          }, 'Mostrar Adultos em ' + t.titulo + ': ' + (on ? 'Ligado' : 'Desligado'));
+        }))),
       aviso && h('div', { className: 'msg ok', role: 'status' }, aviso),
       TIPOS.map(function (t) { return h(Secao, { key: t.tipo, tipo: t.tipo, titulo: t.titulo }); })));
 }

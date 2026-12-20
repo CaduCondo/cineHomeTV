@@ -793,7 +793,8 @@
 
   /**
    * Quais botões a barra do topo mostra nesta tela, em ordem (Voltar, Início, TV ao Vivo, Filmes, Séries).
-   * Regra do Cadu: nunca repetir botão que leva ao mesmo lugar que o Voltar nem à tela em que o usuário já está.
+   * Regra do Cadu: nunca repetir botão que leva ao mesmo lugar que o Voltar. A tela em que o usuário está (Home, TV, Filmes, Séries)
+   * continua na barra com `atual: true` (destaque padrão, #182); na Home o Início é `grande` e ocupa o lugar do Voltar (#183).
    * `ctx`: { temPerfil, temLista, anterior, tipo } (os mesmos de destinoDoVoltar).
    * Devolve [{ id, rotulo, url? }]; o Voltar não tem url (quem decide é CL.voltar).
    */
@@ -801,14 +802,17 @@
     ctx = ctx || {};
     var lista = [], volta = destinoDoVoltar(pagina, ctx);
     var vaiParaInicio = !!volta && volta.acao === 'ir' && volta.url === 'home.html';
+    var temAtalhos = !!ctx.temPerfil && !!ctx.temLista;
     if (volta) lista.push({ id: 'voltar', rotulo: 'Voltar' });
-    // Início: some na própria Home e quando o Voltar já leva para ele
-    if (mostraInicio(pagina, ctx) && !vaiParaInicio) lista.push({ id: 'inicio', rotulo: 'Início', url: 'home.html' });
-    if (ctx.temPerfil && ctx.temLista) {
+    // Home (#183): não há Voltar; o Início fica GRANDE no lugar dele, já com o destaque de "página atual" (#182)
+    if (pagina === 'home.html' && ctx.temPerfil) lista.push({ id: 'inicio', rotulo: 'Início', url: 'home.html', atual: true, grande: true });
+    // Nas outras telas o Início some quando o Voltar já leva para ele
+    else if (mostraInicio(pagina, ctx) && !vaiParaInicio) lista.push({ id: 'inicio', rotulo: 'Início', url: 'home.html' });
+    if (temAtalhos) {
       SECOES_DA_BARRA.forEach(function (sec) {
-        if (sec.url === pagina) return;                                   // já está nela
-        if (volta && volta.acao === 'ir' && volta.url === sec.url) return; // o Voltar já leva para ela
-        lista.push({ id: sec.id, rotulo: sec.rotulo, url: sec.url, icone: sec.icone });
+        if (sec.url !== pagina && volta && volta.acao === 'ir' && volta.url === sec.url) return; // o Voltar já leva para ela
+        // A seção em que o usuário está continua na barra, só que destacada (#182): sempre o mesmo "estado atual"
+        lista.push({ id: sec.id, rotulo: sec.rotulo, url: sec.url, icone: sec.icone, atual: sec.url === pagina });
       });
     }
     return lista;
@@ -822,9 +826,9 @@
   /** Itens do menu do Perfil (Perfil, Configurações, Sair), sem o que leva à tela em que já está. */
   function itensDoMenuPerfil(pagina) {
     return [
-      { id: 'perfil', rotulo: 'Perfil', url: 'perfil.html' },
-      { id: 'configuracoes', rotulo: 'Configurações', url: 'configuracoes.html' },
-      { id: 'sair', rotulo: 'Sair' }
+      { id: 'perfil', rotulo: 'Perfil', url: 'perfil.html', icone: 'user' },                       // pessoa (#179)
+      { id: 'configuracoes', rotulo: 'Configurações', url: 'configuracoes.html', icone: 'settings' }, // engrenagem
+      { id: 'sair', rotulo: 'Sair', icone: 'logout' }                                              // porta com seta saindo
     ].filter(function (i) { return !i.url || i.url !== pagina; });
   }
 

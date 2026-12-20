@@ -133,3 +133,25 @@ test('série: abre na temporada do último episódio assistido', () => {
   assert.equal(A.temporadaInicial(['1', '2', '3'], null), 0);
   assert.equal(A.temporadaInicial(['1', '2'], { ep: { s: '9' } }), 0);
 });
+
+/* ---------- Continuar assistindo: só o começado e não terminado (#185) ---------- */
+test('#185 emAndamento: começou e ainda não terminou (95% ou mais conta como terminado)', () => {
+  assert.equal(A.emAndamento({ pos: 600, dur: 6000 }), true);
+  assert.equal(A.emAndamento({ pos: 0, dur: 6000 }), false);      // nem começou
+  assert.equal(A.emAndamento({ pos: 5800, dur: 6000 }), false);   // 96,6%: terminou
+  assert.equal(A.emAndamento({ pos: 5600, dur: 6000 }), true);    // 93,3%: ainda falta
+  assert.equal(A.emAndamento({ pos: 120 }), true);                // sem duração conhecida: conta como começado
+  assert.equal(A.emAndamento(null), false);
+});
+
+test('#185 idsParaContinuar: o mais recente de cada título, sem os terminados e sem repetir série', () => {
+  const hist = [
+    { t: 'series', id: 's1', key: 's1:e2', pos: 100, dur: 1000 },   // série: episódio mais recente em andamento
+    { t: 'movie', id: 'm1', key: 'm1', pos: 5900, dur: 6000 },      // filme terminado: sai
+    { t: 'movie', id: 'm2', key: 'm2', pos: 900, dur: 6000 },
+    { t: 'series', id: 's1', key: 's1:e1', pos: 990, dur: 1000 },   // episódio antigo da mesma série: ignorado
+    { t: 'live', id: 'c1', key: 'live:c1', pos: 5, dur: 0 }
+  ];
+  assert.deepEqual(A.idsParaContinuar(hist, 'series'), ['s1']);
+  assert.deepEqual(A.idsParaContinuar(hist, 'movie'), ['m2']);
+});

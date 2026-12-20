@@ -68,8 +68,9 @@ LIVE[0]["tv_archive"] = 1  # "Canal 1 HD" guarda gravações (assistir o que já
 LIVE[0]["tv_archive_duration"] = 3
 # O mesmo canal em 4 qualidades (issue #101): a lista mostra um só "Esporte Max".
 # A versão 4K está fora do ar (404) para o cenário da qualidade que desce sozinha.
-for _i, _q in enumerate(["SD", "HD", "FHD", "4K"]):
-    LIVE.append({"stream_id": 9020 + _i, "name": f"Esporte Max {_q}", "stream_icon": "", "category_id": "41", "added": "1700000000"})
+# Escritas do jeito bagunçado de lista real (issue #190): letrinhas "ˢᴰ", etiqueta de codec "H.265" e colchetes. O app tem de juntar tudo em "Esporte Max".
+for _i, _q in enumerate(["Esporte Max ˢᴰ H265", "Esporte Max HD", "Esporte Max FHD [H.265]", "Esporte Max 4K"]):
+    LIVE.append({"stream_id": 9020 + _i, "name": _q, "stream_icon": "", "category_id": "41", "added": "1700000000"})
 FORA_DO_AR = {"9001.m3u8", "9023.m3u8"}
 # "Sujeira" de lista real (issue #116): categoria que não é conteúdo, categorias com o mesmo começo
 # e categorias adultas "XXX". O app esconde, agrupa e junta em "Canais Adulto"; a contagem de "Todos"
@@ -87,6 +88,11 @@ VOD.append({"stream_id": 1999, "name": "Filme Adulto Teste (2020)", "stream_icon
 # provedor ("Filmes I Adultos LGBTQ+") e categorias com o símbolo na frente (⏰ 24 Horas, ▶ Outros Países, ✨ especial).
 vcats.append({"category_id": "61", "category_name": "Filmes I Adultos LGBTQ+"})
 VOD.append({"stream_id": 1998, "name": "Filme LGBTQ Teste (2021)", "stream_icon": "", "rating": "6", "rating_5based": 3, "added": "1800000001", "category_id": "61", "container_extension": "mp4"})
+# Streaming e ano atual (issues #186 e #187, 20/dez/2026): categorias "Netflix" e "Disney+" com filmes, dois deles de 2026
+# (o ano do botão do menu). Trocamos só a categoria e o ano de filmes que já existem: a contagem de "Todos" não muda.
+vcats += [{"category_id": "62", "category_name": "Netflix"}, {"category_id": "63", "category_name": "Disney+"}]
+for _i, (_cat, _ano) in enumerate([("62", 2026), ("63", 2026), ("62", 2025)], 10):
+    VOD[_i]["name"], VOD[_i]["category_id"] = f"Filme Streaming {_i} ({_ano})", _cat
 lcats += [{"category_id": "55", "category_name": "⏰ Desenhos"}, {"category_id": "56", "category_name": "▶ Portugal"}, {"category_id": "57", "category_name": "✨ BBB"}]
 for _sid, _nome, _cat in [(9035, "Desenho Sem Parar", "55"), (9036, "Canal Portugal", "56"), (9037, "BBB Câmera 1", "57")]:
     LIVE.append({"stream_id": _sid, "name": _nome, "stream_icon": "", "category_id": _cat, "added": "1700000000"})
@@ -166,6 +172,8 @@ class H(http.server.BaseHTTPRequestHandler):
         q = urllib.parse.parse_qs(p.query)
         if p.path.startswith("/img/"):
             f = IMG + os.path.basename(p.path)
+            if not os.path.exists(f):
+                f = MEDIA + os.path.basename(p.path)  # fotos promocionais de teste (fundo-claro.jpg, fundo-escuro.jpg), #193
             if os.path.exists(f):
                 return self._send(open(f, "rb").read(), "image/jpeg")
         if p.path == "/player_api.php":
