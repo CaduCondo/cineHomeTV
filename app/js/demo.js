@@ -1,4 +1,5 @@
-/* Catálogo de demonstração: filmes abertos da Blender com vídeo de verdade + vitrine com pôsteres reais + títulos de exemplo. */
+/* Catálogo de demonstração: filmes abertos da Blender com vídeo de verdade + vitrine com pôsteres fictícios + títulos de exemplo.
+   Nenhum pôster de filme comercial nem foto de ator fica no repositório (ver tools/gerar_imagens_demo.py). */
 CL.demoCatalog = function () {
   var A = 'assets/Demo/', G = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/', P = 'assets/Pessoas/';
   var CATS = [['free', 'Cinema livre (com vídeo)'], ['lanc', 'Lançamentos'], ['acao', 'Ação'], ['comedia', 'Comédia'], ['drama', 'Drama'], ['ficcao', 'Ficção científica'], ['terror', 'Terror'], ['doc', 'Documentários'], ['nf', 'Netflix'], ['ds', 'Disney+'], ['ap', 'Apple TV+']];
@@ -18,13 +19,13 @@ CL.demoCatalog = function () {
     { id: 'd2', n: 'Sintel', y: 2010, r: 7.5, p: A + 'sintel.jpg', c: 'free', a: 98, u: G + 'Sintel.mp4', info: { plot: 'Uma jovem guerreira parte em busca de um dragão que ela criou e perdeu. Curta aberto da Blender Foundation.', genre: 'Animação, Fantasia', cast: [] } },
     { id: 'd3', n: 'Tears of Steel', y: 2012, r: 6.5, p: A + 'tears-of-steel.png', c: 'free', a: 97, u: G + 'TearsOfSteel.mp4', info: { plot: 'Um grupo de guerreiros e cientistas tenta salvar o mundo de robôs na Amsterdã do futuro. Curta aberto da Blender Foundation.', genre: 'Ficção científica', cast: [] } },
     { id: 'd4', n: "Elephant's Dream", y: 2006, r: 6.2, p: A + 'elephants-dream.jpg', c: 'free', a: 96, u: G + 'ElephantsDream.mp4', info: { plot: 'Dois personagens exploram uma máquina gigantesca e misteriosa. Primeiro curta aberto da Blender Foundation.', genre: 'Animação', cast: [] } },
-    real('v1', 'A Origem', 2010, 8.8, 'inception.jpg', 'ficcao', 95),
-    real('v2', 'Batman: O Cavaleiro das Trevas Ressurge', 2012, 8.4, 'batman-cavaleiro-das-trevas-ressurge.jpg', 'acao', 94),
-    real('v3', 'Mad Max: Estrada da Fúria', 2015, 8.1, 'mad-max-estrada-da-furia.jpg', 'acao', 93),
-    real('v4', 'O Regresso', 2015, 8.0, 'o-regresso.jpg', 'drama', 92),
-    real('v5', 'Dunkirk', 2017, 7.8, 'dunkirk.jpg', 'drama', 91),
-    real('v6', 'Venom', 2018, 6.6, 'venom.png', 'acao', 90),
-    real('v7', 'Homem-Aranha: Sem Volta para Casa', 2021, 8.2, 'homem-aranha-sem-volta-para-casa.jpg', 'acao', 89)
+    real('v1', 'Horizonte Partido', 2010, 8.8, 'horizonte-partido.jpg', 'ficcao', 95),
+    real('v2', 'Guardião da Meia-Noite', 2012, 8.4, 'guardiao-da-meia-noite.jpg', 'acao', 94),
+    real('v3', 'Estrada de Poeira', 2015, 8.1, 'estrada-de-poeira.jpg', 'acao', 93),
+    real('v4', 'Gelo e Silêncio', 2015, 8.0, 'gelo-e-silencio.jpg', 'drama', 92),
+    real('v5', 'Maré Baixa', 2017, 7.8, 'mare-baixa.jpg', 'drama', 91),
+    real('v6', 'Simbionte', 2018, 6.6, 'simbionte.jpg', 'acao', 90),
+    real('v7', 'Teia Partida', 2021, 8.2, 'teia-partida.jpg', 'acao', 89)
   ];
   [
     ['A Casa do Lago Seco', 2025, 7.1, 'lanc'], ['Rota 66 Norte', 2025, 6.4, 'lanc'], ['O Último Trem', 2024, 7.9, 'lanc'], ['Nuvens de Agosto', 2025, 6.8, 'lanc'],
@@ -48,17 +49,17 @@ CL.demoCatalog = function () {
   var mafia = {
     id: 'sd1', n: 'Terra da Máfia', y: 2025, r: 8.0, p: A + 'terra-da-mafia.jpg', c: 'drama', a: 99, eps: episodes([10, 9], 'mf'),
     info: {
-      plot: 'O poder está em disputa quando duas famílias do crime se chocam numa batalha que ameaça derrubar impérios e arruinar vidas. No meio está Harry Da Souza, um "resolvedor de problemas" que sabe bem onde a lealdade está quando as forças opostas colidem.', genre: 'Crime, Drama',
+      plot: 'Série fictícia de exemplo. Duas famílias disputam o controle de uma cidade do interior, e Henrique Duarte, o homem que resolve os problemas de uma delas, precisa decidir de que lado fica.', genre: 'Crime, Drama',
       cast: [
-        { name: 'Tom Hardy', character: 'Harry Da Souza', img: P + 'tom-hardy.jpg' }, { name: 'Pierce Brosnan', character: 'Conrad Harrigan', img: P + 'pierce-brosnan.jpg' },
-        { name: 'Helen Mirren', character: 'Maeve Harrigan', img: P + 'helen-mirren.jpg' }, { name: 'Paddy Considine', character: 'Kevin Harrigan', img: P + 'paddy-considine.jpg' },
-        { name: 'Joanne Froggatt', character: 'Jan Da Souza', img: P + 'joanne-froggatt.jpg' }, { name: 'Lara Pulver', character: '', img: P + 'lara-pulver.jpg' },
-        { name: 'Anson Boon', character: '', img: P + 'anson-boon.jpg' }, { name: 'Jasmine Jobson', character: '', img: P + 'jasmine-jobson.jpg' }
+        { name: 'Marcos Albuquerque', character: 'Henrique Duarte', img: P + 'marcos-albuquerque.jpg' }, { name: 'Paulo Bastos', character: 'Conrado Leme', img: P + 'paulo-bastos.jpg' },
+        { name: 'Helena Martins', character: 'Mariana Leme', img: P + 'helena-martins.jpg' }, { name: 'Ricardo Teles', character: 'Caio Leme', img: P + 'ricardo-teles.jpg' },
+        { name: 'Joana Freitas', character: 'Joana Duarte', img: P + 'joana-freitas.jpg' }, { name: 'Laura Pires', character: '', img: P + 'laura-pires.jpg' },
+        { name: 'André Bonfim', character: '', img: P + 'andre-bonfim.jpg' }, { name: 'Jéssica Moura', character: '', img: P + 'jessica-moura.jpg' }
       ]
     }
   };
-  /* os episódios da Terra da Máfia usam os títulos do print do Cadu na temporada 2 */
-  ['Retorno', 'Novas regras', 'O preço', 'Fronteira', 'Birdland', 'A Different Corner', 'Ace of Spades', "We Don't Talk Anymore", 'Nervous Breakdown'].forEach(function (t, i) { mafia.eps['2'][i].title = t; });
+  /* títulos de exemplo para os episódios da temporada 2 */
+  ['Retorno', 'Novas regras', 'O preço', 'Fronteira', 'Sem volta', 'Outro lado', 'Carta na manga', 'Conversa adiada', 'Ponto final'].forEach(function (t, i) { mafia.eps['2'][i].title = t; });
   var series = [mafia];
   [
     ['Farol do Sul', 2021, 7.8, 'drama', [8, 8]], ['Noite no Mercado', 2019, 8.2, 'drama', [10, 10, 8]], ['Rio Acima', 2023, 6.9, 'drama', [6]],
@@ -98,6 +99,6 @@ CL.seedDemoHistory = function () {
   var A = 'assets/Demo/', G = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/';
   CL.saveProgress({ key: 'series:sd1:mfs2e8', t: 'series', id: 'sd1', title: 'Terra da Máfia · T2 E8', p: A + 'terra-da-mafia.jpg', u: '', pos: 20, dur: 100, ep: { s: '2', n: 8, eid: 'mfs2e8' } });
   CL.saveProgress({ key: 'movie:d2', t: 'movie', id: 'd2', title: 'Sintel', p: A + 'sintel.jpg', u: G + 'Sintel.mp4', pos: 300, dur: 888 });
-  CL.saveProgress({ key: 'movie:v1', t: 'movie', id: 'v1', title: 'A Origem', p: A + 'inception.jpg', u: '', pos: 45, dur: 148 });
+  CL.saveProgress({ key: 'movie:v1', t: 'movie', id: 'v1', title: 'Horizonte Partido', p: A + 'horizonte-partido.jpg', u: '', pos: 45, dur: 148 });
   CL.saveProgress({ key: 'movie:d1', t: 'movie', id: 'd1', title: 'Big Buck Bunny', p: A + 'big-buck-bunny.jpg', u: G + 'BigBuckBunny.mp4', pos: 120, dur: 596 });
 };

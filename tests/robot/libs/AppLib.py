@@ -1701,7 +1701,7 @@ class AppLib:
         """Responde no lugar do Wikidata/Wikipédia: a pessoa `ator` (Q1) com foto, nascimento, resumo e filmografia.
         filmes: "Título:ano, Título:ano" (o que o Wikidata diria que ela fez)."""
         import json
-        foto = open(os.path.join(RAIZ, 'app', 'assets', 'Pessoas', 'helen-mirren.jpg'), 'rb').read()
+        foto = open(os.path.join(RAIZ, 'app', 'assets', 'Pessoas', 'helena-martins.jpg'), 'rb').read()
         obras = [{'nome': {'value': f.split(':')[0].strip()}, 'ano': {'value': f.split(':')[1].strip()}} for f in filmes.split(',') if ':' in f]
 
         def resposta(route):
