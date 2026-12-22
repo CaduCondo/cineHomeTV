@@ -145,7 +145,9 @@ def dados_de_exemplo(falhar=True):
     r = ResultadoDaRodada([Etapa('Smoke/Sanity', 11, [smoke, sanity])], etapas)
     reg = registro(3, '2026-12-07T01:00:00Z', 200, {smoke.chave: 2.0, sanity.chave: 9.0}, aprovados=1)
     reg.numero, reg.branch = '245', 'develop'
+    reg.etapas = {'Regressão (BDD)': 400.0, 'Smoke + Sanity': 60.0}
     antes = registro(2, '2026-12-06T10:00:00Z', 100, {smoke.chave: 2.0, sanity.chave: 6.0})
+    antes.etapas = {'Regressão (BDD)': 300.0, 'Smoke + Sanity': 59.0}
     links = {'repo': 'https://github.com/x/y', 'rodada': 'https://run', 'issues_ci': 'https://issues', 'kanban': 'https://kanban'}
     issues = [(sanity, 42, 'https://issue/42', True)] if falhar else []
     return DadosDoRelatorio('DEV', r, reg, Comparacao(reg, [antes]), [antes, reg], issues,
@@ -192,6 +194,37 @@ class RelatorioNoLayoutDoModelo(unittest.TestCase):
         self.assertIn('quebrou / feio', md)  # a barra "|" quebraria a tabela
         self.assertIn('Corrige o player', md)
         self.assertIn('9,00;6,00', c.csv_de_tempos())
+
+
+class TesteDePerformanceDasEtapas(unittest.TestCase):
+    """Pedido do Cadu (22/dez/2026): comparar o tempo de cada etapa com as rodadas anteriores (mais rápido/lento)."""
+
+    def test_dado_etapa_33_por_cento_mais_lenta_que_a_media_entao_alerta_de_performance(self):
+        d = dados_de_exemplo()
+        self.assertEqual([e[0] for e in d.etapas_lentas()], ['Regressão (BDD)'])  # +100s (+33%); Smoke +1s é ruído
+        self.assertEqual(d.etapas_vs_media()[0][2], (100.0, 300.0))
+
+    def test_dado_etapas_entao_pagina_e_relatorio_completo_mostram_agora_x_media(self):
+        d = dados_de_exemplo()
+        h = PaginaDoRelatorio(d).html()
+        for trecho in ('Tempo de cada etapa do CI', 'vs. média', 'Regressão (BDD)', 'Performance: 1 etapa(s)'):
+            self.assertIn(trecho, h)
+        self.assertNotIn('{_e(', h)  # cabeçalho da tabela montado de verdade (já saiu literal uma vez)
+        self.assertIn('<td>Etapa</td>', h)
+        self.assertIn('Tempo de cada etapa (hoje × média', RelatorioCompleto(d).markdown())
+
+    def test_dado_rodada_antiga_sem_etapas_entao_o_relatorio_sai_sem_a_tabela(self):
+        d = dados_de_exemplo()
+        d.registro.etapas = {}
+        self.assertNotIn('Tempo de cada etapa', PaginaDoRelatorio(d).html())
+
+    def test_dado_historico_antigo_sem_etapas_entao_ainda_carrega(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            r = registro(1, '2026-12-01T10:00:00Z', 60, {})
+            del r.__dict__['etapas']  # simula o JSON gravado antes desta mudança
+            h = Historico(pasta, 'DEV')
+            h.guardar(r)
+            self.assertEqual(h.anteriores()[0].etapas, {})
 
 
 class EvidenciaNoPassoDeValidacao(unittest.TestCase):

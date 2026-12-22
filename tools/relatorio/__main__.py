@@ -54,6 +54,26 @@ def _duracao_total(gh, run_id, padrao):
     return padrao
 
 
+def _tempo_das_etapas(gh, run_id):
+    """Segundos de cada job já terminado da rodada (o do próprio relatório fica de fora: ainda está rodando).
+    Sem acesso à API devolve vazio: o relatório sai sem a tabela de etapas, mas sai (e o motivo aparece no log)."""
+    if not (gh and run_id):
+        return {}
+    try:
+        jobs = gh.jobs(run_id)
+    except Exception as e:
+        print(f'Aviso: não consegui ler os jobs da rodada ({e}); o relatório sai sem o tempo de cada etapa.')
+        return {}
+    saida = {}
+    for j in jobs:
+        if not (j.get('started_at') and j.get('completed_at')) or j.get('conclusion') in ('skipped', 'cancelled'):
+            continue
+        ini = datetime.fromisoformat(j['started_at'].replace('Z', '+00:00'))
+        fim = datetime.fromisoformat(j['completed_at'].replace('Z', '+00:00'))
+        saida[j['name']] = round((fim - ini).total_seconds(), 1)
+    return saida
+
+
 def _copiar_evidencias(resultados, destino):
     """Copia print e vídeo dos cenários que falharam para a pasta de evidências (linkada nas issues)."""
     os.makedirs(destino, exist_ok=True)
@@ -105,7 +125,8 @@ def relatorio(a):
     branch = a.branch or os.environ.get('GITHUB_HEAD_REF') or os.environ.get('GITHUB_REF_NAME', '')
     registro = RegistroDaRodada.de_resultado(resultado, a.ambiente, rodada, data, sha,
                                              _duracao_total(gh, run_id, resultado.duracao_dos_testes),
-                                             os.environ.get('GITHUB_RUN_NUMBER', ''), branch)
+                                             os.environ.get('GITHUB_RUN_NUMBER', ''), branch,
+                                             _tempo_das_etapas(gh, run_id))
     rodadas = (historico.anteriores() + [registro])[-Historico.MAX:]
     comparacao = Comparacao(registro, historico.anteriores())
     links = {
