@@ -119,6 +119,12 @@ class RelatorioCompleto:
         rodadas = _tabela(['Rodada', 'Resultado', 'Tempo'], [
             [x.nome, f'{x.aprovados}/{x.total} passaram' if x.rodou else x.motivo, formato.tempo(x.duracao) if x.rodou else '—']
             for x in d.rodadas()])
+        etapas = ''
+        if d.registro.etapas:
+            etapas = '## Tempo de cada etapa (hoje × média das rodadas guardadas)\n' + _tabela(
+                ['Etapa', 'Hoje', 'Média', 'Diferença'],
+                [[_limpo(n, 60), formato.tempo(t), formato.tempo(dif[1]) if dif else '—', d.texto_da_diferenca(dif)]
+                 for n, t, dif in d.etapas_vs_media()]) + '\n\n'
         falhas = ''
         if r.falhas:
             por = {c.chave: (n, url) for c, n, url, _ in d.issues}
@@ -127,7 +133,7 @@ class RelatorioCompleto:
                  f'[#{por[c.chave][0]}]({por[c.chave][1]})' if c.chave in por else '—'] for c in r.falhas]) + '\n\n'
         commits = '\n'.join(f"- [`{c['sha'][:7]}`]({d.links['repo']}/commit/{c['sha']}) {_limpo(c['assunto'], 140)}"
                             for c in d.commits) or 'Nenhum commit novo desde a rodada anterior.'
-        return (f'{cab}\n\n{resumo}\n\n## Rodadas\n{rodadas}\n\n{falhas}## Cenários\n'
+        return (f'{cab}\n\n{resumo}\n\n## Rodadas\n{rodadas}\n\n{etapas}{falhas}## Cenários\n'
                 'Clique no cenário para ver os passos (BDD). Clique no passo de conferência 📷 para ver a evidência '
                 'daquele momento: o item conferido fica com contorno verde e a faixa embaixo diz o que foi provado.\n\n'
                 f'{self._cenarios()}\n\n## Commits do pacote\n{commits}\n')

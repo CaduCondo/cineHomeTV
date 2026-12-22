@@ -24,14 +24,15 @@ class RegistroDaRodada:
     cenarios: dict = field(default_factory=dict)  # chave do cenário -> {"status": "PASS", "tempo": 1.23}
     numero: str = ''   # número da rodada no Actions (#245), o que aparece no relatório
     branch: str = ''
+    etapas: dict = field(default_factory=dict)  # nome da etapa do CI -> segundos (rodadas antigas não têm)
 
     @classmethod
-    def de_resultado(cls, resultado, ambiente, rodada, data, sha, duracao_total, numero='', branch=''):
+    def de_resultado(cls, resultado, ambiente, rodada, data, sha, duracao_total, numero='', branch='', etapas=None):
         return cls(ambiente=ambiente, rodada=str(rodada), data=data, sha=sha, passou=resultado.passou,
                    duracao_total=round(duracao_total, 2), duracao_dos_testes=round(resultado.duracao_dos_testes, 2),
                    total=resultado.total, aprovados=resultado.aprovados,
                    cenarios={c.chave: {'status': c.status, 'tempo': round(c.duracao, 2)} for c in resultado.cenarios},
-                   numero=str(numero), branch=branch)
+                   numero=str(numero), branch=branch, etapas=dict(etapas or {}))
 
 
 class Historico:
@@ -114,6 +115,11 @@ class Comparacao:
 
     def media_do_cenario(self, chave):
         tempos = [r.cenarios[chave]['tempo'] for r in self.anteriores if chave in r.cenarios]
+        return sum(tempos) / len(tempos) if tempos else None
+
+    def media_da_etapa(self, nome):
+        """Média do tempo de uma etapa do CI nas rodadas guardadas (None se nunca foi medida)."""
+        tempos = [r.etapas[nome] for r in self.anteriores if nome in r.etapas]
         return sum(tempos) / len(tempos) if tempos else None
 
     def variacoes(self):
