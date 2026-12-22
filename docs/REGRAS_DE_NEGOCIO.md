@@ -195,11 +195,11 @@ Regras em `app/js/regras-player.js` (testadas em `tests/unit/regras-player.test.
 
 ## 16. TV ao Vivo em colunas — pronto (issues #98, #99, #100, #101, #102; pedido do Cadu em 09/dez/2026)
 
-**Tela (entrando pela home):** barra de ícones no topo, da esquerda para a direita, **Voltar, Início, Ordenar, Configurações, Sair**, com o título e o **relógio**. Embaixo, três colunas: **Categorias | Canais | Prévia + Programação**.
+**Tela (entrando pela home):** barra de ícones no topo, da esquerda para a direita, **Voltar, Início, Configurações, Sair** (sem Ordenar), com o título e o **relógio**. Embaixo, três colunas: **Categorias | Canais | Prévia + Programação**.
 - **Busca em cada coluna**, a partir da 1ª letra, sem ligar para acento ou maiúscula: a de categorias procura **só nomes de categoria**; a de canais procura **só dentro da categoria escolhida**.
 - **Categorias**, nesta ordem: Canais vistos recentemente · Favoritos · Adicionados recentemente · Todos · categorias da lista (gêneros A–Z e streamings A–Z), cada uma com a contagem.
 - **Linha do canal:** símbolo, nome e, embaixo, o **programa que está passando agora**; coração quando é favorito; etiqueta da melhor qualidade quando o canal tem várias.
-- **Ordenar** (ícone do topo): Ordem da lista (padrão, a numeração do provedor), De A até Z, De Z até A, Adicionados recentemente. Fica lembrado.
+- **Sem botão Ordenar** (decisão do Cadu, 22/dez/2026: quebrava o layout): os canais seguem sempre a ordem da lista do provedor.
 - **Favoritar segurando:** segurar **OK** no controle (ou o dedo / o botão do mouse) por **0,7 s** põe o **coração** e o canal entra em **Favoritos**; segurar de novo tira. Toque rápido continua abrindo o canal.
 - Celular: as categorias ficam recolhidas num botão; a prévia e a programação aparecem acima dos canais depois de escolher um. Tablet: categorias e canais lado a lado, prévia e programação embaixo.
 
