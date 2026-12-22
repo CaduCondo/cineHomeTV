@@ -15,7 +15,7 @@ Combinado com o Cadu em 07/dez/2026: **nada vai para produção sem passar pelo 
         │                      4. push na develop:
         │                         CI de DEV de novo + relatório DEV (1 e-mail)
         │                         Vercel publica a prévia da develop
-        │                         (cinehometv-git-develop-d-uvo-enterprise.vercel.app)
+        │                         (https://cinehometv-dev.vercel.app)
         │                         Cadu confere
         │                            │ ok do Cadu
         │                            ├──── PR develop → main ──► 5. CI de DEV no PR
@@ -25,6 +25,16 @@ Combinado com o Cadu em 07/dez/2026: **nada vai para produção sem passar pelo 
         │                            │                             (https://cinehometv.vercel.app)
         │                            │                             Testes (PROD) + relatório PROD (1 e-mail)
 ```
+
+## Os 3 endereços fixos
+
+| Ambiente | Endereço | De onde vem |
+|---|---|---|
+| **Localhost** (seu computador) | http://localhost:8080 | `iniciar.bat` (precisa do Python; deixe a janela preta aberta) |
+| **DEV** | https://cinehometv-dev.vercel.app | sempre a última versão da branch `develop` (domínio fixo da branch, configurado na Vercel em 22/dez/2026) |
+| **PROD** | https://cinehometv.vercel.app | sempre a branch `main` |
+
+Se o DEV pedir login da Vercel, é a proteção do projeto (Vercel → projeto cinehometv → Settings → Deployment Protection).
 
 ## Regras
 
