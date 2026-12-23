@@ -888,6 +888,16 @@ class AppLib:
     def escolher_programa(self, quando):
         """quando: passado | agora | futuro — escolhe o primeiro programa assim na coluna Programação."""
         alvo = self.page.locator(f'.tvc__programa.is-{quando}').first
+        # Perto da meia-noite a aba de hoje pode não ter programa passado (logo depois das 00:00) nem
+        # futuro (logo antes das 24:00): eles caem na aba do dia vizinho (issue #214). Espera a lista
+        # carregar e, se não houver, procura nas outras abas de data em vez de falhar por causa da hora.
+        self.page.locator('.tvc__programa').first.wait_for(timeout=15000)
+        if alvo.count() == 0:
+            abas = self.page.locator('.tvc__dia')
+            for i in range(abas.count()):
+                abas.nth(i).click()
+                if self.page.locator(f'.tvc__programa.is-{quando}').count() > 0:
+                    break
         alvo.wait_for(timeout=15000)
         alvo.click()
 
