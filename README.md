@@ -1,8 +1,28 @@
 # CineHomeTV
 
-App para assistir **filmes, séries e TV ao vivo** a partir de uma lista que você importa (usuário e senha do provedor, link M3U ou arquivo `.m3u`). Pensado para TV (controle remoto) e funciona no navegador.
+**Player de mídia para TV**: filmes, séries e TV ao vivo a partir de uma lista M3U ou de um servidor Xtream do próprio usuário. Feito para o controle remoto e funciona no navegador.
 
-> Os pôsteres e fotos da pasta `app/assets/` são só de demonstração. Nenhuma lista, usuário ou senha de provedor deve ser colocado neste repositório.
+O app é um player genérico, como VLC ou Kodi: não vem com nenhum conteúdo. O repositório não guarda listas, links, usuários ou senhas de provedores. Na demonstração, os pôsteres e o elenco são fictícios, e os únicos vídeos que tocam são os curtas abertos da Blender Foundation.
+
+> 🔗 **[Abrir a demonstração](https://caducondo.github.io/cineHomeTV/)**: sem instalar nada.
+
+<p align="center"><img src="docs/img/tela-entrar.jpg" width="760" alt="Tela de entrar do CineHomeTV, com teclado numérico para controle remoto"></p>
+
+## Qualidade
+
+- Cenários **BDD em Robot Framework** com Playwright e Page Objects, rodando contra o app e um provedor falso (mock do Xtream).
+- **Testes unitários** das regras de leitura de listas, séries e planos.
+- **Regras de segurança do Firestore** e da API testadas nos emuladores do Firebase.
+- **CI no GitHub Actions** em todo push e Pull Request. A produção (Vercel) só recebe o que passou.
+
+```mermaid
+flowchart LR
+  TV[TV ou navegador<br>controle remoto] --> APP[App<br>HTML + React sem build]
+  APP --> FB[Firebase<br>login e regras]
+  APP --> API[Funções na Vercel]
+  APP --> L[Lista do usuário<br>M3U ou Xtream]
+  T[Testes BDD] -. provedor falso .-> APP
+```
 
 ## Demonstração online (sem instalar nada)
 
