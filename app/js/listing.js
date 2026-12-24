@@ -31,8 +31,14 @@
      botões do menu, #187). País ainda não vem na lista do provedor: o combo aparece desligado e com aviso do motivo
      até o TMDB (#160) preencher o país dos títulos. */
   var FILTROS = [
-    { campo: 'ano', rotulo: 'Ano de lançamento' }, { campo: 'nota', rotulo: 'Nota' }, { campo: 'pais', rotulo: 'País' }
+    { campo: 'ano', rotulo: 'Ano de lançamento' }, { campo: 'nota', rotulo: 'Nota' }, { campo: 'pais', rotulo: 'País' },
+    { campo: 'classificacao', rotulo: 'Classificação' }, { campo: 'duracao', rotulo: 'Duração' }, { campo: 'idioma', rotulo: 'Idioma original' }
   ];
+  /* #208: País, Classificação, Duração e Idioma vêm do TMDB. Guardamos no aparelho um resumo por título (id → dados) e,
+     com a lista de "Todos" na tela, buscamos em segundo plano os dados dos títulos que ainda não temos (poucos de cada vez,
+     o servidor já guarda em cache). Filtro sem nenhum dado continua escondido (#209). */
+  var CHAVE_TMDB = 'tmdbIdx.' + KIND;
+  var LOTE_TMDB = 6;
   var A = window.CLAssistir;
 
   /**
@@ -104,12 +110,13 @@
     var regime = C.useRegime();
     var menuAberto = React.useState(false), aberto = menuAberto[0], setAberto = menuAberto[1];
 
+    var tentados = React.useRef({}); // títulos já pedidos nesta visita (sem dados ou sem rede: não insiste)
     React.useEffect(function () {
       Promise.all([CL.loadKind(KIND), CL.loadCats()]).then(function (r) {
         // categorias limpas e conteúdo adulto separado (issue #116); a lista guardada continua como veio
         // Filmes/Séries: a subcategoria adulta fica com o nome do provedor ("Club Do Desejo - Adultos"), issue #118
         var o = CL.organizarCategorias(r[1][KIND] || [], r[0], window.CLCategorias && CLCategorias.ROTULO_ADULTO, true);
-        set({ items: o.itens, cats: o.categorias });
+        set({ items: K.mesclarTmdb(o.itens, CL.get(CHAVE_TMDB, {})), cats: o.categorias });
       });
     }, []);
 
@@ -157,6 +164,25 @@
       if (catEf === 'all') itens = K.aplicarFiltros(itens, st.filtros, st.cats); // cada filtro restringe mais
       return L.ordenar(itens, ordemEf);
     }, [ctx, catEf, st.q, ordemEf, st.filtros, pedeSenha, liberado]);
+
+    // Busca em segundo plano os dados do TMDB dos títulos que estão na tela em "Todos" (#208)
+    React.useEffect(function () {
+      if (!ctx || catEf !== 'all' || !CL.auth || !CL.auth.tmdbTitulo) return;
+      var faltam = list.slice(0, st.limit).filter(function (x) { return !x.cls && !x.dur && !x.idioma && !(x.pais && x.pais.length) && !tentados.current[x.id]; }).slice(0, LOTE_TMDB);
+      if (!faltam.length) return;
+      var vivo = true;
+      Promise.all(faltam.map(function (x) {
+        tentados.current[x.id] = true;
+        var nome = x.n.replace(/\s*\((\d{4})\)\s*$/, '');
+        return CL.auth.tmdbTitulo(KIND === 'series' ? 'serie' : 'filme', nome, x.y).then(function (d) { return [x.id, K.resumoTmdb(d)]; }).catch(function () { return [x.id, null]; });
+      })).then(function (pares) {
+        var idx = CL.get(CHAVE_TMDB, {}), mudou = false;
+        pares.forEach(function (p) { if (p[1]) { idx[p[0]] = p[1]; mudou = true; } });
+        if (mudou && vivo) { CL.set(CHAVE_TMDB, idx); s[1](function (o) { return Object.assign({}, o, { items: K.mesclarTmdb(o.items, idx) }); }); }
+        else if (vivo) set({}); // nada novo: força a próxima rodada (os já tentados saem da fila)
+      });
+      return function () { vivo = false; };
+    }, [list, st.limit]);
 
     /** Tira os títulos que estão em categoria bloqueada (ex.: filme adulto posto na Minha lista). */
     function semBloqueados(itens) {

@@ -60,3 +60,14 @@ test('Dado o repositório, então nenhum token do TMDB (JWT) nem chave aparece e
   const achados = lista(raiz).filter((f) => /\.(js|json|md|html|py|robot|resource|yml|rules|bat)$/.test(f) && !/hls\.min|react.*\.min|package-lock/.test(f) && re.test(fs.readFileSync(f, 'utf8')));
   assert.deepEqual(achados, []);
 });
+
+test('#208 classificação do Brasil e idioma original vêm normalizados do TMDB', () => {
+  const filme = T.normalizar('filme', Object.assign({}, DET, { original_language: 'en', release_dates: { results: [{ iso_3166_1: 'US', release_dates: [{ certification: 'R' }] }, { iso_3166_1: 'BR', release_dates: [{ certification: '' }, { certification: '14' }] }] } }));
+  assert.equal(filme.classificacao, '14');
+  assert.equal(filme.idioma, 'Inglês');
+  const serie = T.normalizar('serie', { id: 1, name: 'S', original_language: 'ko', content_ratings: { results: [{ iso_3166_1: 'BR', rating: 'L' }] } });
+  assert.equal(serie.classificacao, 'L');
+  assert.equal(serie.idioma, 'Coreano');
+  assert.equal(T.normalizar('filme', DET).classificacao, '');
+  assert.equal(T.nomeDoIdioma(''), '');
+});

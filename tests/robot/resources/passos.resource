@@ -1193,6 +1193,15 @@ O TMDB diz que "${titulo}" está na "${streaming}"
 O TMDB diz que "${titulo}" é de "${pais}" e que "${ator}" faz "${papel}"
     App.Simular Tmdb Ficha    ${titulo}    ${pais}    ${ator}    ${papel}
 
+O TMDB diz que todos os títulos têm classificação "${cls}", duração ${dur} min, idioma "${idioma}" e país "${pais}"
+    App.Simular Tmdb Para Todos    ${cls}    ${dur}    ${idioma}    ${pais}
+
+Os combos da lista são "${lista}" depois de o TMDB responder
+    App.Combos Da Lista Depois Do Tmdb    ${lista}
+
+O resumo do TMDB de ${tipo} fica guardado com ${campo} "${valor}"
+    App.Indice Tmdb Guardado    ${tipo}    ${campo}    ${valor}
+
 A ficha mostra "${texto}"
     App.Ver Texto Na Ficha    ${texto}
 

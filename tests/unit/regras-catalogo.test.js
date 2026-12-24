@@ -232,6 +232,48 @@ test('#192 o endereço do detalhe com ?genero= abre o botão do gênero (o combo
   assert.deepEqual(K.pedidoDoEndereco('?c=all&ano=2007&nota=8'), { cat: 'all', filtros: { ano: '2007', nota: '8' } });
 });
 
-test('#192 os combos da lista são só Ano de lançamento, Nota e País', () => {
-  assert.deepEqual(K.CAMPOS_DOS_COMBOS, ['ano', 'nota', 'pais']);
+test('#192/#208 os combos da lista: Ano, Nota, País, Classificação, Duração e Idioma', () => {
+  assert.deepEqual(K.CAMPOS_DOS_COMBOS, ['ano', 'nota', 'pais', 'classificacao', 'duracao', 'idioma']);
+});
+
+test('#208 classificação indicativa: opções em ordem de idade e filtro funciona', () => {
+  const itens = [it(1, 'A', { cls: '16' }), it(2, 'B', { cls: 'L' }), it(3, 'C', { cls: '16' }), it(4, 'D', { cls: '+12' }), it(5, 'E')];
+  const o = K.opcoesDosFiltros(itens, {}, []).classificacao;
+  assert.deepEqual(o.map((x) => x.rotulo), ['Livre', '12 anos', '16 anos']);
+  assert.deepEqual(o.map((x) => x.n), [1, 1, 2]);
+  assert.deepEqual(K.aplicarFiltros(itens, { classificacao: '16' }, []).map((x) => x.id), ['1', '3']);
+});
+
+test('#208 duração: três faixas em minutos, na ordem do menor para o maior', () => {
+  const itens = [it(1, 'A', { dur: 85 }), it(2, 'B', { dur: 90 }), it(3, 'C', { dur: 120 }), it(4, 'D', { dur: 121 }), it(5, 'E', { dur: 0 }), it(6, 'F')];
+  const o = K.opcoesDosFiltros(itens, {}, []).duracao;
+  assert.deepEqual(o.map((x) => x.rotulo), ['Até 90 min', 'De 90 a 120 min', 'Mais de 120 min']);
+  assert.deepEqual(o.map((x) => x.n), [1, 2, 1]);
+  assert.deepEqual(K.aplicarFiltros(itens, { duracao: '90a120' }, []).map((x) => x.id), ['2', '3']);
+});
+
+test('#208 idioma original: opções A–Z e filtro; sem dado o filtro não tem opções', () => {
+  const itens = [it(1, 'A', { idioma: 'Inglês' }), it(2, 'B', { idioma: 'Coreano' }), it(3, 'C', { idioma: 'Inglês' }), it(4, 'D')];
+  const o = K.opcoesDosFiltros(itens, {}, []).idioma;
+  assert.deepEqual(o.map((x) => x.rotulo), ['Coreano', 'Inglês']);
+  assert.deepEqual(K.aplicarFiltros(itens, { idioma: 'ingles' }, []).map((x) => x.id), ['1', '3']);
+  const K0 = K.opcoesDosFiltros([it(1, 'X')], {}, []);
+  assert.equal(K0.classificacao.length + K0.duracao.length + K0.idioma.length, 0);
+});
+
+test('#208 filtros combinados restringem mais e o endereço do link entende os novos', () => {
+  const itens = [it(1, 'A', { cls: '16', idioma: 'Inglês', dur: 100 }), it(2, 'B', { cls: '16', idioma: 'Coreano', dur: 100 })];
+  assert.deepEqual(K.aplicarFiltros(itens, { classificacao: '16', idioma: 'coreano' }, []).map((x) => x.id), ['2']);
+  assert.deepEqual(K.pedidoDoEndereco('?c=all&idioma=coreano').filtros, { idioma: 'coreano' });
+});
+
+test('#208 dados do TMDB viram campos do título e entram nos filtros; sem dados nada muda', () => {
+  const r = K.resumoTmdb({ pais: ['Brasil'], classificacao: '12', duracao: 100, idioma: 'Português', sinopse: 'x' });
+  assert.deepEqual(r, { pais: ['Brasil'], cls: '12', dur: 100, idioma: 'Português' });
+  assert.equal(K.resumoTmdb({ semDados: true }), null);
+  assert.equal(K.resumoTmdb({ sinopse: 'só texto' }), null);
+  const itens = [it(1, 'A'), it(2, 'B')];
+  const m = K.mesclarTmdb(itens, { 1: r });
+  assert.equal(m[0].cls, '12'); assert.equal(m[1], itens[1]);
+  assert.deepEqual(K.opcoesDosFiltros(m, {}, []).pais.map((x) => x.rotulo), ['Brasil']);
 });

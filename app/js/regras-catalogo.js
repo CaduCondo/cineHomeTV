@@ -148,6 +148,46 @@
     return (x.pais || []).map(function (p) { return { chave: norm(p), nome: p }; });
   }
 
+  /** Classificação indicativa (TMDB, Brasil): L, 10, 12, 14, 16, 18. Campo `cls` do título. */
+  var ORDEM_CLASSIFICACAO = ['l', '10', '12', '14', '16', '18'];
+  function classificacaoDoItem(x) {
+    var bruto = String(x.cls == null ? '' : x.cls).trim();
+    var c = /^l/i.test(bruto) ? 'l' : (bruto.match(/\d+/) || [''])[0]; // "L", "12", "+16" → l, 12, 16
+    return c ? [{ chave: c, nome: c === 'l' ? 'Livre' : c + ' anos' }] : [];
+  }
+
+  /** Faixas de duração em minutos (campo `dur`): até 90 · de 90 a 120 · mais de 120. */
+  var FAIXAS_DURACAO = [
+    { chave: 'ate90', nome: 'Até 90 min', ok: function (m) { return m < 90; } },
+    { chave: '90a120', nome: 'De 90 a 120 min', ok: function (m) { return m >= 90 && m <= 120; } },
+    { chave: 'mais120', nome: 'Mais de 120 min', ok: function (m) { return m > 120; } }
+  ];
+  function duracaoDoItem(x) {
+    var m = Number(x.dur);
+    if (!m || m < 0) return [];
+    var f = FAIXAS_DURACAO.filter(function (z) { return z.ok(m); })[0];
+    return f ? [{ chave: f.chave, nome: f.nome }] : [];
+  }
+
+  /** Idioma original (campo `idioma`, nome já em português: "Inglês"). */
+  function idiomaDoItem(x) { return x.idioma ? [{ chave: norm(x.idioma), nome: x.idioma }] : []; }
+
+  /**
+   * Do que o TMDB respondeu, só o que os filtros usam (#208): { pais, cls, dur, idioma }.
+   * Devolve null quando o TMDB não trouxe nada útil (aí o título simplesmente não entra nesses filtros).
+   */
+  function resumoTmdb(d) {
+    if (!d || d.semDados) return null;
+    var r = { pais: (d.pais || []).slice(), cls: d.classificacao || '', dur: Number(d.duracao) || 0, idioma: d.idioma || '' };
+    return r.pais.length || r.cls || r.dur || r.idioma ? r : null;
+  }
+
+  /** Junta no título os dados guardados do TMDB (indice: id → resumo). Quem não tem entrada fica como estava. */
+  function mesclarTmdb(itens, indice) {
+    indice = indice || {};
+    return (itens || []).map(function (x) { return indice[x.id] ? Object.assign({}, x, indice[x.id]) : x; });
+  }
+
   /**
    * Anos que viram botão no menu (#186): o ano atual e, de janeiro a março, também o anterior
    * (em fev/2027: 2027 e 2026). O relógio vem de fora (`hoje`), assim o teste não depende do dia em que roda.
@@ -269,15 +309,18 @@
   /* ---------- filtros de "Todos" ---------- */
 
   // Ordem da árvore do Cadu: Ano de lançamento, Gênero, Nota, País, Plataforma de streaming
-  var CAMPOS = ['ano', 'genero', 'nota', 'pais', 'streaming'];
+  var CAMPOS = ['ano', 'genero', 'nota', 'pais', 'classificacao', 'duracao', 'idioma', 'streaming'];
   // Combos que aparecem na tela (#192): Gênero e Streaming viraram botões do menu; os dois continuam existindo aqui
   // só porque o endereço dos links antigos e os testes ainda os entendem.
-  var CAMPOS_DOS_COMBOS = ['ano', 'nota', 'pais'];
+  var CAMPOS_DOS_COMBOS = ['ano', 'nota', 'pais', 'classificacao', 'duracao', 'idioma'];
 
   /** Valores de um título para cada filtro (sempre lista de { chave, nome }). */
   function valores(campo, x, cats) {
     if (campo === 'ano') return x.y ? [{ chave: String(x.y), nome: String(x.y) }] : [];
     if (campo === 'pais') return paisDoItem(x);
+    if (campo === 'classificacao') return classificacaoDoItem(x);
+    if (campo === 'duracao') return duracaoDoItem(x);
+    if (campo === 'idioma') return idiomaDoItem(x);
     if (campo === 'streaming') return streamingDoItem(x, cats);
     if (campo === 'genero') return generosDoItem(x, cats);
     return [];
@@ -296,7 +339,7 @@
     });
   }
 
-  /** Aplica todos os filtros escolhidos de uma vez: cada um restringe mais. filtros: { ano, genero, nota, pais, streaming } */
+  /** Aplica todos os filtros escolhidos de uma vez: cada um restringe mais. filtros: { ano, genero, nota, pais, classificacao, duracao, idioma, streaming } */
   function aplicarFiltros(itens, filtros, categorias) { return filtrar(itens, filtros, mapaCategorias(categorias)); }
 
   /** "8" → "8,00 ou mais" (nota sempre com duas casas e vírgula, regra do Cadu). */
@@ -330,6 +373,8 @@
       var lista = Object.keys(por).map(function (k) { return por[k]; });
       if (campo === 'ano') lista.sort(function (a, b) { return Number(b.valor) - Number(a.valor); });
       else if (campo === 'genero') lista.sort(function (a, b) { return ordemGenero.indexOf(a.valor) - ordemGenero.indexOf(b.valor); });
+      else if (campo === 'classificacao') lista.sort(function (a, b) { return ORDEM_CLASSIFICACAO.indexOf(a.valor) - ORDEM_CLASSIFICACAO.indexOf(b.valor); });
+      else if (campo === 'duracao') lista.sort(function (a, b) { return FAIXAS_DURACAO.map(function (f) { return f.chave; }).indexOf(a.valor) - FAIXAS_DURACAO.map(function (f) { return f.chave; }).indexOf(b.valor); });
       else lista.sort(function (a, b) { return a.valor.localeCompare(b.valor, 'pt-BR'); });
       out[campo] = lista;
     });
@@ -387,6 +432,7 @@
   }
 
   var API = {
+    resumoTmdb: resumoTmdb, mesclarTmdb: mesclarTmdb,
     CAMPOS: CAMPOS, CAMPOS_DOS_COMBOS: CAMPOS_DOS_COMBOS, anosDoMenu: anosDoMenu, GENEROS: GENEROS, ID_ADULTO: ID_ADULTO, LIMITE_CONTINUAR: LIMITE_CONTINUAR,
     idDoMenu: idDoMenu, montarMenu: montarMenu, itensDoMenu: itensDoMenu, ordemPadrao: ordemPadrao,
     aplicarFiltros: aplicarFiltros, opcoesDosFiltros: opcoesDosFiltros, mensagemVazia: mensagemVazia,

@@ -165,3 +165,21 @@ Cenário: Ano e Nota combinados mostram só o que atende aos dois (#192)
     E escolho no filtro "Nota" a opção "9,00 ou mais"
     Então vejo o texto "Todos ·"
     E as notas das capas estão no formato X,XX
+
+Cenário: Com dados do TMDB aparecem os filtros País, Classificação, Duração e Idioma e filtram a lista (#208)
+    [Tags]    sanity
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    E o TMDB diz que todos os títulos têm classificação "16", duração 100 min, idioma "Inglês" e país "Brasil"
+    Quando abro a seção "Filmes"
+    E escolho a categoria "Todos"
+    Então os combos da lista são "Ano de lançamento, Nota, País, Classificação, Duração, Idioma original" depois de o TMDB responder
+    Quando escolho no filtro "Idioma original" a opção "Inglês"
+    E escolho no filtro "Duração" a opção "De 90 a 120 min"
+    E escolho no filtro "Classificação" a opção "16 anos"
+    Então vejo o texto "Todos ·"
+
+Cenário: Ao abrir a ficha o resumo do TMDB fica guardado para os filtros da lista (#208)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    E o TMDB diz que todos os títulos têm classificação "12", duração 150 min, idioma "Coreano" e país "Coreia do Sul"
+    Quando abro o filme "Título Único"
+    Então o resumo do TMDB de movie fica guardado com idioma "Coreano"

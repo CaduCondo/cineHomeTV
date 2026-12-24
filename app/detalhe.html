@@ -107,7 +107,13 @@ function App() {
         document.title = item.n + ' · CineHomeTV';
         // TMDB (#160/#168): streaming e créditos; sem servidor/sem dados a tela segue igual (erro não é engolido: fica no console)
         var nomeLimpo = item.n.replace(/\s*\((\d{4})\)\s*$/, ''), anoDoNome = (/\((\d{4})\)\s*$/.exec(item.n) || [])[1] || item.y;
-        if (CL.auth && CL.auth.tmdbTitulo) CL.auth.tmdbTitulo(T === 'series' ? 'serie' : 'filme', nomeLimpo, anoDoNome).then(function (d) { if (d) set({ tmdb: d }); })
+        if (CL.auth && CL.auth.tmdbTitulo) CL.auth.tmdbTitulo(T === 'series' ? 'serie' : 'filme', nomeLimpo, anoDoNome).then(function (d) {
+          if (!d) return;
+          set({ tmdb: d });
+          // #208: guarda o resumo para os filtros País/Classificação/Duração/Idioma da lista (mesma chave da listagem)
+          var r = window.CLCatalogo && CLCatalogo.resumoTmdb(d);
+          if (r) { var chave = 'tmdbIdx.' + T, idx = CL.get(chave, {}); idx[item.id] = r; CL.set(chave, idx); }
+        })
           .catch(function (e) { console.warn('TMDB: ' + e.message); });
         if (item.info) set({ info: item.info });
         else CL.fetchInfo(T, item).then(function (info) { if (info) set({ info: info }); }).catch(function () {});

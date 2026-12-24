@@ -286,6 +286,29 @@ class AppLib:
         dados = {titulo: {'pais': pais.split(' e '), 'elenco': [{'nome': ator, 'papel': papel, 'foto': ''}], 'plataformas': [], 'plataformasLogos': []}}
         self.page.evaluate("(d) => localStorage.setItem('cl.mock.tmdb', JSON.stringify(d))", dados)
 
+    def simular_tmdb_para_todos(self, classificacao, duracao, idioma, pais):
+        """Resposta pronta do TMDB valendo para QUALQUER título ('*'): classificação, duração (min), idioma original e país (#208)."""
+        dados = {'*': {'classificacao': classificacao, 'duracao': int(duracao), 'idioma': idioma, 'pais': [pais], 'plataformas': [], 'plataformasLogos': []}}
+        self.page.evaluate("(d) => localStorage.setItem('cl.mock.tmdb', JSON.stringify(d))", dados)
+
+    def combos_da_lista_depois_do_tmdb(self, esperados):
+        """Espera (até 20 s) os dados do TMDB chegarem em segundo plano e confere os combos da lista, na ordem."""
+        lista = [x.strip() for x in esperados.split(',')]
+        self.page.wait_for_function("(n) => document.querySelectorAll('.filtros .cl-select__label').length >= n", arg=len(lista), timeout=20000)
+        achados = self.filtros_visiveis()
+        if achados != lista:
+            raise AssertionError(f'Combos esperados {lista}, achados {achados}')
+        self.evidencias.provar('Prova: combos da lista = ' + ', '.join(achados))
+
+    def indice_tmdb_guardado(self, tipo, campo, valor):
+        """Depois de abrir a ficha, o resumo do TMDB fica guardado no aparelho para os filtros da lista."""
+        self.page.wait_for_function("(k) => { const v = localStorage.getItem(k); return v && v.length > 5; }", arg='cl.tmdbIdx.' + tipo, timeout=15000)
+        idx = self.page.evaluate("(k) => JSON.parse(localStorage.getItem(k))", 'cl.tmdbIdx.' + tipo)
+        achados = [v.get(campo) for v in idx.values()]
+        if str(valor) not in [str(a) for a in achados]:
+            raise AssertionError(f'{campo}={valor} não está no resumo guardado: {achados}')
+        self.evidencias.provar(f'Prova: resumo guardado com {campo} = {valor}')
+
     def ver_texto_na_ficha(self, texto):
         self.page.get_by_text(texto, exact=False).first.wait_for(state='visible', timeout=15000)
         self.evidencias.provar('Prova: a ficha mostra "' + texto + '"')

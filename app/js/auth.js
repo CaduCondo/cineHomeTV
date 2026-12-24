@@ -343,7 +343,8 @@
 
   /* ---------- dados do TMDB, modo de teste: o teste põe respostas prontas em cl.mock.tmdb (nome → dados) ---------- */
   ServicoAuth.prototype.tmdbTitulo = function (tipo, titulo) {
-    var d = this.sessao() ? (this._ler('cl.mock.tmdb', {}) || {})[titulo] : null;
+    var mock = this._ler('cl.mock.tmdb', {}) || {};
+    var d = this.sessao() ? (mock[titulo] || mock['*']) : null; // '*' = resposta para qualquer título (teste dos filtros, #208)
     return Promise.resolve(d || null);
   };
 

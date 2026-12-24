@@ -431,7 +431,8 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - Botões fixos nesta ordem: Continuar assistindo (começou e não passou de 95%), Minha Lista, Adicionados recentemente (no máximo 100), botões de ano, Todos, Gênero, Streaming, Adultos (#185).
 - **Botões de ano:** o ano atual; de janeiro a março também o ano anterior (abril volta só ao atual). O ano usado na regra vem do relógio do aparelho (#186).
 - Gênero e Streaming expandem com ▼/▲; os filhos vêm recuados com ↳ e só aparecem os que têm filmes (n maior que 0). Substitui a decisão antiga de mostrar gêneros com (0) (#187).
-- Combos de "Todos": só **Ano de lançamento, Nota e País**. Filtro sem dados **não aparece** (sem combo cinza e sem aviso): País só surge quando algum título tem país vindo do TMDB (#192, #209). Outros filtros possíveis ficam para o Cadu escolher (comentário na #192).
+- Combos de "Todos": **Ano de lançamento, Nota, País, Classificação, Duração e Idioma original** (#208). Filtro sem dados **não aparece** (sem combo cinza e sem aviso): País só surge quando algum título tem país vindo do TMDB (#192, #209). 
+- **Filtros do TMDB (#208):** País, Classificação (Livre, 10, 12, 14, 16, 18 anos, do Brasil), Duração (até 90 min · de 90 a 120 · mais de 120) e Idioma original (nome em português). A lista do provedor não traz esses dados: a tela guarda no aparelho um resumo por título e, em "Todos", busca em segundo plano (6 por vez) os dos títulos que estão na tela; ao abrir a ficha, o resumo também é guardado. Título sem dados não entra nesses filtros e filtro sem nenhum dado não aparece. Limite honesto: os filtros ficam mais completos conforme a lista é navegada.
 
 **Adultos e nota**
 - Adultos continua atrás da senha de 4 números (padrão 0000) e fora de Todos, buscas, recentes e Home (#188).
