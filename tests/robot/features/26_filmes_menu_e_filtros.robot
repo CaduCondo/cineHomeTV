@@ -150,13 +150,13 @@ Cenário: Streaming expande só com as plataformas que têm filmes e mostra os f
     Quando escolho a categoria "Disney+"
     Então vejo o texto "Disney+ · 1 títulos"
 
-Cenário: Em Todos os combos são só Ano de lançamento, Nota e País (#192)
+Cenário: Em Todos os combos são só Ano de lançamento e Nota; País sem dados não aparece, sem aviso (#192, #209)
     [Tags]    sanity
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Filmes"
-    Então os combos da lista são "Ano de lançamento, Nota, País"
-    E o filtro "País" está desligado por falta de dados
-    E o combo País avisa que ainda não tem dados
+    Então os combos da lista são "Ano de lançamento, Nota"
+    E não vejo o texto "Ainda sem país"
+    E não vejo o texto "Sem dados"
 
 Cenário: Ano e Nota combinados mostram só o que atende aos dois (#192)
     Dado que entrei com a lista de teste e o perfil "CaDu"

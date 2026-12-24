@@ -179,13 +179,14 @@
       return h('div', { className: 'filtros', role: 'group', 'aria-label': 'Filtros' },
         FILTROS.map(function (f) {
           var ops = opcoes[f.campo] || [];
-          var semDados = ops.length === 0 && !st.filtros[f.campo];
-          var lista = [{ value: '', label: semDados ? (f.campo === 'pais' ? 'Sem dados' : 'Nenhum') : 'Todos' }]
+          // #209: filtro cujos dados não existem simplesmente não é mostrado (sem combo cinza e sem aviso)
+          if (ops.length === 0 && !st.filtros[f.campo]) return null;
+          var lista = [{ value: '', label: 'Todos' }]
             .concat(ops.map(function (o) { return { value: o.valor, label: o.rotulo + ' (' + CL.num(o.n) + ')' }; }));
           return h('div', { key: f.campo, className: 'filtros__item' }, h(C.Select, {
-            className: 'filtros__combo', label: f.rotulo, value: st.filtros[f.campo] || '', options: lista, disabled: semDados,
+            className: 'filtros__combo', label: f.rotulo, value: st.filtros[f.campo] || '', options: lista,
             onChange: function (v) { var nf = Object.assign({}, st.filtros); nf[f.campo] = v; set({ filtros: nf, limit: PAGE }); }
-          }), semDados && f.campo === 'pais' && h('small', { className: 'filtros__aviso', 'data-testid': 'aviso-pais' }, 'Ainda sem país: depende dos dados do TMDB.'));
+          }));
         }),
         algumFiltro && h(C.ActionButton, { icon: 'refresh', onClick: function () { set({ filtros: {}, limit: PAGE }); } }, 'Limpar filtros'));
     }

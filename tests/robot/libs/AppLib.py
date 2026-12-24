@@ -1999,12 +1999,6 @@ class AppLib:
     def combos_da_lista(self):
         return self.filtros_visiveis()
 
-    def aviso_do_pais(self):
-        a = self.page.locator('[data-testid="aviso-pais"]')
-        a.wait_for(state='visible')
-        self.evidencias.marcar(a)
-        return a.inner_text()
-
     def busca_de_titulo_e_ordenar_no_bloco_da_direita(self):
         """'Buscar por título' e 'Ordenar' ficam no bloco dos filmes (direita da coluna de categorias), na mesma linha."""
         self.page.wait_for_selector('.list__side')
