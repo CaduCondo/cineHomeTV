@@ -653,11 +653,11 @@ class AppLib:
         return [t.strip() for t in self.page.locator('.cl-cat').all_inner_texts()]
 
     def conferir_ordem_do_menu(self, tipo='Filmes'):
-        """Menu de Filmes/Séries em árvore (issue #118): Continuar assistindo, Minha Lista de Filmes/Séries,
+        """Menu de Filmes/Séries em árvore (issue #118): Minhas notas (#207), Continuar assistindo, Minha Lista de Filmes/Séries,
         Adicionados recentemente, Todos e Gênero (fechado); sem streaming no menu (é filtro). Todo botão tem (N)."""
         r = self.rotulos_do_menu()
         lista = 'Minha Lista de Séries' if tipo == 'Séries' else 'Minha Lista de Filmes'
-        fixos = ['Continuar assistindo', lista, 'Adicionados recentemente', 'Todos', 'Gênero']
+        fixos = ['Minhas notas', 'Continuar assistindo', lista, 'Adicionados recentemente', 'Todos', 'Gênero']
         if not all(re.search(r'\(\d[\d.]*\)$', x) for x in r):
             raise AssertionError(f'Todo botão deve ter a contagem (N): {r}')
         nomes = [re.sub(r'\s*\(\d[\d.]*\)$', '', x) for x in r]

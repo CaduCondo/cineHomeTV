@@ -61,7 +61,8 @@
   /** Botões fixos (antes de Gênero), na ordem do Cadu. */
   function fixos(tipo) {
     return [
-      { id: 'cont', rotulo: 'Continuar assistindo' }, { id: 'lista', rotulo: rotuloLista(tipo) },
+      // "Minhas notas" (#207) vem acima de todas: os títulos que o perfil já avaliou com as estrelas
+      { id: 'notas', rotulo: 'Minhas notas' }, { id: 'cont', rotulo: 'Continuar assistindo' }, { id: 'lista', rotulo: rotuloLista(tipo) },
       { id: 'new', rotulo: 'Adicionados recentemente' }, { id: 'all', rotulo: 'Todos' }
     ];
   }
@@ -176,7 +177,7 @@
   /**
    * Itens de um botão do menu.
    * ids: cont | lista | new | ano:AAAA | all | gen | g:CHAVE | g:outros | o:CHAVE | str | s:CHAVE | adulto | a:IDCATEGORIA
-   * ctx: { tipo, itens, categorias, minhaLista[ids na ordem em que foram adicionados], historico[ids, mais recente primeiro] }
+   * ctx: { tipo, itens, categorias, minhaLista[ids na ordem em que foram adicionados], minhasNotas[ids dos títulos avaliados], historico[ids, mais recente primeiro] }
    */
   function itensDoMenu(id, ctx) {
     id = idDoMenu(id);
@@ -191,6 +192,7 @@
     if (id.indexOf('s:') === 0) { var sc = id.slice(2); return normais.filter(function (x) { return streamingDoItem(x, cats).some(function (s) { return s.chave === sc; }); }); }
     // Ano: os títulos lançados naquele ano — #186
     if (id.indexOf('ano:') === 0) { var ano = id.slice(4); return normais.filter(function (x) { return String(x.y) === ano; }); }
+    if (id === 'notas') return porIds(ctx.itens, ctx.minhasNotas || []); // só os títulos que o perfil avaliou (#207)
     if (id === 'lista') return porIds(ctx.itens, (ctx.minhaLista || []).slice().reverse()); // o último adicionado primeiro
     if (id === 'cont') return porIds(ctx.itens, ctx.historico).slice(0, LIMITE_CONTINUAR[ctx.tipo] || 20);
     if (id === 'new') return L.itensDoMenu('new', ctx);
@@ -379,6 +381,7 @@
     id = idDoMenu(id);
     if (id === 'lista') return 'Sua lista está vazia. Abra um título e toque em "Add Lista".';
     if (id === 'cont') return 'Você ainda não começou a assistir nenhum título.';
+    if (id === 'notas') return 'Você ainda não deu nota a nenhum título. Abra um título e toque em "Dar nota".';
     if (id.indexOf('g:') === 0) return 'A sua lista não tem títulos deste gênero.';
     return 'Nada encontrado.';
   }

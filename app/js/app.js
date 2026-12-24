@@ -491,6 +491,10 @@
   };
   /* Minha nota (botão "Dar nota" do detalhe, 1 a 10 estrelas): de cada perfil, chave "movie:ID" / "series:ID" */
   CL.minhaNota = function (t, id) { return CL.get(pk('notas'), {})[t + ':' + id] || 0; };
+  /** Ids dos títulos de um tipo ('movie' | 'series') a que o perfil deu nota — alimenta "Minhas notas" (#207). */
+  CL.idsComNota = function (t) {
+    return Object.keys(CL.get(pk('notas'), {})).filter(function (k) { return k.indexOf(t + ':') === 0; }).map(function (k) { return k.slice(t.length + 1); });
+  };
   CL.darNota = function (t, id, n) {
     var m = CL.get(pk('notas'), {});
     if (n) m[t + ':' + id] = n; else delete m[t + ':' + id];

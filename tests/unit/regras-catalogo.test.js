@@ -24,8 +24,9 @@ function base(tipo) {
 test('menu de Filmes na ordem da árvore do Cadu (issue #118), com contagem em cada botão', () => {
   // #186: depois de Adicionados recentemente vem o botão do ano atual (hoje fixo em 2026 nestes testes)
   const m = K.montarMenu(Object.assign(base(), { hoje: new Date(2026, 11, 20) }));
-  assert.deepEqual(m.slice(0, 6).map((x) => x.rotulo), ['Continuar assistindo', 'Minha Lista de Filmes', 'Adicionados recentemente', '2026', 'Todos', 'Gênero']);
-  assert.deepEqual(m.slice(0, 6).map((x) => x.id), ['cont', 'lista', 'new', 'ano:2026', 'all', 'gen']);
+  // #207: "Minhas notas" vem acima de todas, antes de Continuar assistindo
+  assert.deepEqual(m.slice(0, 7).map((x) => x.rotulo), ['Minhas notas', 'Continuar assistindo', 'Minha Lista de Filmes', 'Adicionados recentemente', '2026', 'Todos', 'Gênero']);
+  assert.deepEqual(m.slice(0, 7).map((x) => x.id), ['notas', 'cont', 'lista', 'new', 'ano:2026', 'all', 'gen']);
   const n = (id) => m.find((x) => x.id === id).n;
   assert.equal(n('all'), 5);
   assert.equal(n('lista'), 2);
@@ -34,12 +35,22 @@ test('menu de Filmes na ordem da árvore do Cadu (issue #118), com contagem em c
   assert.ok(!m.some((x) => /Top|Oscar|Cinemas|Emmy/.test(x.rotulo)), 'Top/Oscar/Nos Cinemas saíram do menu');
 });
 
+test('#207 Minhas notas lista só os títulos que o perfil avaliou, com a contagem', () => {
+  const b = base(); b.minhasNotas = ['2', '4'];
+  const m = K.montarMenu(b);
+  assert.equal(m[0].id, 'notas');
+  assert.equal(m[0].n, 2);
+  assert.deepEqual(K.itensDoMenu('notas', b).map((x) => x.id).sort(), ['2', '4']);
+  assert.equal(K.montarMenu(base()).find((x) => x.id === 'notas').n, 0); // sem nota: botão aparece com (0) e a mensagem explica
+  assert.match(K.mensagemVazia('notas', base()), /Dar nota/);
+});
+
 test('menu de Séries: "Minha Lista de Séries" e Continuar assistindo com os 10 últimos', () => {
   const b = base('series');
   b.itens = Array.from({ length: 12 }, (_, i) => it(i + 1, 'S' + (i + 1)));
   b.historico = b.itens.map((x) => x.id);
   const m = K.montarMenu(b);
-  assert.equal(m[1].rotulo, 'Minha Lista de Séries');
+  assert.equal(m[2].rotulo, 'Minha Lista de Séries');
   assert.equal(m.find((x) => x.id === 'cont').n, 10);
   assert.deepEqual(K.itensDoMenu('cont', b).slice(0, 2).map((x) => x.id), ['1', '2']); // mais recente primeiro
 });
@@ -202,7 +213,7 @@ test('#187 a ordem do menu: fixos, ano, Todos, Gênero (com filhas), Streaming (
   b.categorias = b.categorias.concat([{ id: 'ad', name: 'Adultos', adulto: true, pai: null }, { id: 'ad1', name: 'Hot', adulto: true, pai: 'ad' }]);
   b.itens = b.itens.concat([it(9, 'Proibido', { c: 'ad1', adulto: true })]);
   const ids = K.montarMenu(b).filter((x) => !x.nivel).map((x) => x.id);
-  assert.deepEqual(ids, ['cont', 'lista', 'new', 'ano:2026', 'all', 'gen', 'str', 'adulto']);
+  assert.deepEqual(ids, ['notas', 'cont', 'lista', 'new', 'ano:2026', 'all', 'gen', 'str', 'adulto']);
 });
 
 test('#189 "Mostrar Adultos" desligado: o botão Adultos e as filhas somem do menu', () => {
