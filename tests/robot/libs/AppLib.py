@@ -2093,6 +2093,58 @@ class AppLib:
         if razao < 4.5:
             raise AssertionError(f'Texto ilegível sobre a foto: contraste {razao:.1f}:1')
 
+    def todo_texto_do_topo_e_da_ficha_tem_contraste(self, minimo=4.5):
+        """#199: mede o contraste de CADA texto do topo (nome do site, saudação, botões) e da ficha (título, sinopse...).
+        Esconde as letras (cor transparente), fotografa o que está atrás de cada uma e compara com a cor real da letra.
+        Usa o pior caso da região (percentil 10 ou 90), não a média: uma mancha clara atrás da letra já derruba."""
+        import io
+        from PIL import Image
+        self.page.wait_for_selector('.detail-info')
+        self.page.wait_for_timeout(800)
+        itens = self.page.evaluate("""() => {
+          const out = [];
+          const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          let n;
+          while ((n = w.nextNode())) {
+            const t = n.textContent.trim(); if (!t) continue;
+            const e = n.parentElement; if (!e || !e.closest('.cl-barra, .detail-info')) continue;
+            const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none') continue;
+            const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect();
+            if (b.width < 2 || b.height < 2 || b.bottom < 0 || b.top > innerHeight || b.right < 0 || b.left > innerWidth) continue;
+            out.push({ t: t.slice(0, 40), x: b.left, y: b.top, w: b.width, h: b.height, cor: cs.color });
+          }
+          return out;
+        }""")
+        self.page.evaluate("window.scrollTo(0, 0)")
+        css = self.page.add_style_tag(content='*, *::before, *::after { color: transparent !important; text-shadow: none !important; caret-color: transparent !important; } svg { visibility: hidden !important; }')
+        self.page.wait_for_timeout(300)
+        im = Image.open(io.BytesIO(self.page.screenshot())).convert('RGB')
+        self.page.evaluate("(el) => el && el.remove()", css)
+
+        def lum(c):
+            f = [(v / 255 / 12.92) if v / 255 <= 0.03928 else (((v / 255) + 0.055) / 1.055) ** 2.4 for v in c[:3]]
+            return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]
+        ruins, piores = [], 1000.0
+        for it in itens:
+            m = re.match(r'rgba?\((\d+), (\d+), (\d+)', it['cor'])
+            if not m:
+                continue
+            lt = lum([int(m.group(i)) for i in (1, 2, 3)])
+            x0, y0 = max(0, int(it['x'])), max(0, int(it['y']))
+            x1, y1 = min(im.width, int(it['x'] + it['w'])), min(im.height, int(it['y'] + it['h']))
+            if x1 - x0 < 2 or y1 - y0 < 2:
+                continue
+            ls = sorted(lum(p) for p in im.crop((x0, y0, x1, y1)).getdata())
+            alvos = (ls[int(len(ls) * 0.10)], ls[int(len(ls) * 0.90)])
+            razao = min((max(lt, lb) + 0.05) / (min(lt, lb) + 0.05) for lb in alvos)
+            piores = min(piores, razao)
+            if razao < minimo:
+                ruins.append(f"{it['t']!r} {razao:.1f}:1")
+        self.evidencias.marcar(self.page.locator('.cl-barra').first)
+        self.evidencias.provar(f'Prova: {len(itens)} textos medidos, pior contraste = {piores:.1f}:1 (mínimo {minimo}:1)')
+        if ruins:
+            raise AssertionError('Texto sem contraste mínimo: ' + '; '.join(ruins[:8]))
+
     def colunas_do_detalhe(self):
         """Ordem das colunas (esquerda → direita): imagem, texto, vídeo. No celular, de cima para baixo."""
         self.page.wait_for_selector('.detail-info')
