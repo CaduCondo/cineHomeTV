@@ -589,6 +589,15 @@ class AppLib:
               .filter(e => { const r = e.getBoundingClientRect(); return r.left >= vp.left - 8 && r.right <= vp.right + 8; }).length;
         }""", titulo)
 
+    def capas_por_vez_no_bloco(self, seletor):
+        """Quantas capas cabem por vez no carrossel do bloco (a variável --per que o app usa para a largura da capa)."""
+        sec = self.page.locator(seletor + ' .cl-carousel').first
+        sec.wait_for(timeout=15000)
+        n = int(sec.evaluate("el => Number(el.style.getPropertyValue('--per'))"))
+        self.evidencias.marcar(sec)
+        self.evidencias.provar(f'Prova: o carrossel {seletor} mostra {n} capas por vez')
+        return n
+
     def deslizar_carrossel(self, titulo, dx=-200):
         """Desliza o dedo sobre o carrossel (toque de verdade, sem usar a seta)."""
         self.page.evaluate("""([t, dx]) => {

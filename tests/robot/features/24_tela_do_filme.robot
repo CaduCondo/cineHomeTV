@@ -121,6 +121,11 @@ Cenário: Página do ator sem internet para o Wikidata continua com os filmes da
     Então vejo o texto "Não foi possível buscar a foto e as informações agora"
     E o bloco "Filmes que Bruno Lima participou:" traz "Título Único"
 
+Cenário: "Você também pode gostar:" tem capas menores e mostra mais títulos por vez (#203)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro o filme "Título Único"
+    Então o carrossel do bloco ".dicas" mostra mais de 6 capas por vez
+
 Cenário: "Você também pode gostar:" sempre aberto e passa com dois dedos no touchpad
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro o filme "Título Único"

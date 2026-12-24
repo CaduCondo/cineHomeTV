@@ -387,6 +387,10 @@ A grade mostra ${n} colunas
     ${c}=    App.Colunas Da Grade
     Should Be Equal As Integers    ${c}    ${n}
 
+O carrossel do bloco "${seletor}" mostra mais de ${antes} capas por vez
+    ${n}=    App.Capas Por Vez No Bloco    ${seletor}
+    Should Be True    ${n} > ${antes}    Esperava mais de ${antes} capas por vez, veio ${n}
+
 O carrossel "${titulo}" mostra ${n} itens por vez
     ${c}=    App.Itens Visiveis No Carrossel    ${titulo}
     Should Be Equal As Integers    ${c}    ${n}
