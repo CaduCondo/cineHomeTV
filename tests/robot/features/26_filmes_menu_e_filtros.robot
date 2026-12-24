@@ -158,6 +158,18 @@ Cenário: Em Todos os combos são só Ano de lançamento e Nota; País sem dados
     E não vejo o texto "Ainda sem país"
     E não vejo o texto "Sem dados"
 
+Cenário: Depois que o TMDB conta os dados de um filme, aparecem os filtros País, Classificação, Duração e Idioma (#208)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    E o TMDB diz que "Título Único" é do país "Brasil", classificação "16", com 100 minutos e idioma "pt"
+    E abro o filme "Título Único"
+    Quando abro a página "/filmes.html"
+    E escolho a categoria "Todos"
+    Então os combos da lista são "Ano de lançamento, Nota, País, Classificação, Duração, Idioma original"
+    E escolho no filtro "Classificação" a opção "16 anos"
+    E vejo o texto "Todos · 1 títulos"
+    E escolho no filtro "Idioma original" a opção "Português"
+    E vejo o texto "Todos · 1 títulos"
+
 Cenário: Ano e Nota combinados mostram só o que atende aos dois (#192)
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Filmes"

@@ -286,6 +286,12 @@ class AppLib:
         dados = {titulo: {'pais': pais.split(' e '), 'elenco': [{'nome': ator, 'papel': papel, 'foto': ''}], 'plataformas': [], 'plataformasLogos': []}}
         self.page.evaluate("(d) => localStorage.setItem('cl.mock.tmdb', JSON.stringify(d))", dados)
 
+    def simular_tmdb_filtros(self, titulo, pais, classificacao, duracao, idioma):
+        """Resposta pronta do TMDB com os dados dos filtros extras (#208): país, classificação, minutos e idioma original."""
+        dados = {titulo: {'pais': [pais], 'classificacao': classificacao, 'duracao': int(duracao), 'idioma': idioma,
+                          'elenco': [], 'plataformas': [], 'plataformasLogos': []}}
+        self.page.evaluate("(d) => localStorage.setItem('cl.mock.tmdb', JSON.stringify(d))", dados)
+
     def ver_texto_na_ficha(self, texto):
         self.page.get_by_text(texto, exact=False).first.wait_for(state='visible', timeout=15000)
         self.evidencias.provar('Prova: a ficha mostra "' + texto + '"')

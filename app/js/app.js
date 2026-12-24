@@ -495,6 +495,20 @@
   CL.idsComNota = function (t) {
     return Object.keys(CL.get(pk('notas'), {})).filter(function (k) { return k.indexOf(t + ':') === 0; }).map(function (k) { return k.slice(t.length + 1); });
   };
+  /* Fichas do TMDB guardadas neste aparelho (#208): quando o detalhe de um título recebe os dados do TMDB, país,
+     classificação, duração e idioma ficam aqui e alimentam os filtros da listagem. Vale para todos os perfis (é dado do título, não da pessoa). */
+  CL.guardarFichaTmdb = function (t, id, d) {
+    if (!d || d.semDados) return;
+    var m = CL.get('tmdbfichas', {});
+    m[t + ':' + id] = { pais: d.pais || [], classificacao: d.classificacao || '', duracao: d.duracao || 0, idioma: d.idioma || '' };
+    CL.set('tmdbfichas', m);
+  };
+  /** Fichas de um tipo ('movie' | 'series') como { id: ficha }. */
+  CL.fichasTmdb = function (t) {
+    var m = CL.get('tmdbfichas', {}), out = {};
+    Object.keys(m).forEach(function (k) { if (k.indexOf(t + ':') === 0) out[k.slice(t.length + 1)] = m[k]; });
+    return out;
+  };
   CL.darNota = function (t, id, n) {
     var m = CL.get(pk('notas'), {});
     if (n) m[t + ':' + id] = n; else delete m[t + ':' + id];

@@ -451,3 +451,10 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - Tela do filme/série (#205): a barra do topo continua e marca **Filmes** (filme) ou **Séries** (série) como a seção atual, igual às listagens (#182).
 - Filmes e Séries: o botão **Minhas notas (N)** é o primeiro do menu, acima de Continuar assistindo; lista os títulos a que o perfil deu nota (as estrelas de "Dar nota"). Sem nenhuma nota: "(0)" e o aviso "Você ainda não deu nota a nenhum título" (#207).
 - Tela do filme/série com foto promocional (#199): todo texto do topo (nome do site, saudação, botões) e da ficha tem contraste mínimo **4,5:1** com foto clara, escura ou colorida. O nome do site e a saudação ficam sobre um painel escuro próprio. O teste mede letra por letra (esconde o texto, fotografa o fundo e compara).
+
+## Filtros extras de "Todos": País, Classificação, Duração e Idioma original (#208; decisão do CaDu, 24/dez/2026)
+- Além de Ano e Nota, "Todos" ganha quatro combos que vêm do **TMDB**: **País**, **Classificação** indicativa do Brasil (Livre, 10, 12, 14, 16, 18 anos), **Duração** (Até 30 min, 30 a 60, 60 a 120, Mais de 120; em série vale o tempo de um episódio) e **Idioma original** (nome em português, ex.: Inglês, Japonês).
+- O provedor da lista não manda esses dados. Quando a ficha de um título abre e o TMDB responde, o app **guarda país, classificação, duração e idioma neste aparelho** (`cl.tmdbfichas`, vale para todos os perfis) e a listagem usa isso. Por isso os filtros começam vazios e **vão aparecendo conforme se abrem títulos**; só contam os títulos já abertos.
+- **Combo sem nenhum título com o dado não aparece** (sem combo cinza e sem aviso, regra do #209). Título sem o dado não entra em nenhuma opção do combo e some quando o filtro é escolhido.
+- Classificação e Duração aparecem na ordem natural (da mais livre à mais pesada; da mais curta à mais longa); País e Idioma em ordem A–Z. Nada é inventado: classificação que não seja do Brasil (ex.: "TV-MA") é ignorada.
+- Regra pura em `app/js/regras-catalogo.js` (`comFichasDoTmdb`, `CAMPOS`); dados em `lib/tmdb.js` (`classificacaoBR`, `idioma`).
