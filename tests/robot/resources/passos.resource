@@ -1116,6 +1116,12 @@ Os botões embaixo do título são "${lista}"
 Toco no botão "${texto}" embaixo do título
     App.Tocar No Chip    ${texto}
 
+Toco no botão da nota embaixo do título
+    App.Tocar Na Nota Do Titulo
+
+O botão da nota embaixo do título mostra só o número X,XX
+    App.Nota Do Titulo So O Numero
+
 O filtro "${rotulo}" está em "${valor}"
     # a opção mostra a contagem junto: "1996 (3)"
     ${atual}=    App.Combo Do Filtro    ${rotulo}

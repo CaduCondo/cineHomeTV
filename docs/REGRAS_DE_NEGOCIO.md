@@ -337,7 +337,7 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - **Dar nota:** janelinha com **10 estrelas apagadas**; tocar na 5ª acende da 1ª à 5ª; "Salvar nota". Depois o botão vira **"Minha nota: 5,00"** (nota com duas casas e vírgula). Dá para trocar ou tirar a nota. É de cada perfil, guardada no aparelho.
 - **Data, nota e gêneros são botões** que abrem a listagem já filtrada:
   - **Data** no formato **DD/MM/AAAA** (sem data completa do provedor, mostra o ano) → Todos com o filtro **Ano de lançamento** daquele ano.
-  - **Nota** → Todos com o filtro **Nota** "a partir de" a parte inteira (6,50 → "6,00 ou mais", que inclui o próprio título).
+  - **Nota** → Todos com o filtro **Nota** "a partir de" a parte inteira (6,50 → "6,00 ou mais", que inclui o próprio título). Na tela do filme/série o botão da nota mostra **só o número X,XX** (sem a palavra "Nota", #200).
   - **Gênero** → a listagem com a **categoria do gênero escolhida no menu** (ex.: Drama → Drama/Romance). Mistério, suspense, thriller, crime e policial caem em Terror/Suspense. Gênero que não existe no menu do Cadu aparece sem link.
   - Voltando da listagem para o filme e de novo para a listagem pelo Voltar, a lista volta como estava; o endereço só manda quando se chega por um desses botões.
 - **Elenco:** **nome do ator acima da foto** e **papel (personagem) abaixo**. O provedor manda só os nomes: a **foto vem do Wikidata/Wikimedia** (aberto, sem chave). Só vai para lá o nome do ator. Se o Wikidata não tiver uma pessoa do cinema/TV com esse nome exato, fica a inicial (melhor sem foto que foto de um homônimo). O papel só aparece quando a lista manda (o Xtream não manda).
