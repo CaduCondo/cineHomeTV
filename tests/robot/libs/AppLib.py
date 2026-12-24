@@ -1280,15 +1280,15 @@ class AppLib:
         return e['y'] + e['height'] <= t['y'] + 1
 
     def personagem_abaixo_da_foto(self, personagem):
-        """O nome do personagem aparece logo abaixo da foto do ator."""
-        card = self.page.locator('.cl-cast', has_text=personagem).first
+        """O nome do personagem aparece logo ACIMA da foto do ator (#202; o nome real fica abaixo)."""
+        card = self.page.locator('.cl-cast', has=self.page.locator('.cl-cast__role', has_text=personagem)).first
         card.wait_for(state='visible')
         foto = card.locator('.cl-cast__photo').bounding_box()
         papel = card.locator('.cl-cast__role').bounding_box()
         self.evidencias.marcar(card)
         if card.locator('.cl-cast__role').inner_text().strip() != personagem:
-            raise AssertionError(f'Abaixo da foto aparece "{card.locator(".cl-cast__role").inner_text()}", esperado "{personagem}"')
-        return papel['y'] >= foto['y'] + foto['height'] - 1
+            raise AssertionError(f'Acima da foto aparece "{card.locator(".cl-cast__role").inner_text()}", esperado "{personagem}"')
+        return papel['y'] + papel['height'] <= foto['y'] + 1
 
     def bloco_fica_abaixo(self, de_baixo, de_cima):
         """O bloco `de_baixo` (ex.: '.dicas') começa depois que o bloco `de_cima` termina."""
@@ -1716,19 +1716,20 @@ class AppLib:
         self.page.wait_for_selector('.cl-stars', state='detached')
 
     def elenco_nome_acima_e_papel_abaixo(self, ator):
-        """No cartão do ator, o nome fica acima da foto e o papel (se houver) abaixo."""
+        """No cartão do ator, o personagem (se houver) fica ACIMA da foto e o nome real do ator ABAIXO (#202)."""
         cartao = self.page.locator('.elenco .cl-cast', has=self.page.locator('.cl-cast__name', has_text=ator)).first
         cartao.wait_for()
         nome, foto = cartao.locator('.cl-cast__name').bounding_box(), cartao.locator('.cl-cast__photo').bounding_box()
-        if nome['y'] + nome['height'] > foto['y'] + 1:
-            raise AssertionError('O nome do ator não está acima da foto')
+        if nome['y'] < foto['y'] + foto['height'] - 1:
+            raise AssertionError('O nome real do ator não está abaixo da foto')
         papel = cartao.locator('.cl-cast__role')
-        if papel.count():
+        texto = papel.inner_text().strip()
+        if texto:
             p = papel.bounding_box()
-            if p['y'] < foto['y'] + foto['height'] - 1:
-                raise AssertionError('O papel não está abaixo da foto')
+            if p['y'] + p['height'] > foto['y'] + 1:
+                raise AssertionError('O personagem não está acima da foto')
         self.evidencias.marcar(cartao)
-        self.evidencias.provar('Prova: "%s" acima da foto%s' % (ator, ' e o papel abaixo' if papel.count() else ''))
+        self.evidencias.provar('Prova: "%s" abaixo da foto%s' % (ator, ' e o personagem "%s" acima' % texto if texto else ' (sem personagem na lista)'))
 
     def foto_do_ator_aparece(self, ator):
         img = self.page.locator('.cl-cast', has=self.page.locator('.cl-cast__name', has_text=ator)).first.locator('img')

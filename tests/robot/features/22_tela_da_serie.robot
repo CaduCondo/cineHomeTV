@@ -4,7 +4,7 @@ Language: pt-BR
 Documentation     Funcionalidade: tela da série (issue #106).
 ...               Temporadas em abas "Temporada N" que quebram de linha; no celular "Temporadas:" e abas só com o número.
 ...               Cada episódio mostra o código TXXEXX, o nome, a descrição e a nota no canto superior direito da imagem.
-...               O elenco fica acima das temporadas, com o personagem abaixo da foto.
+...               O elenco fica acima das temporadas, com o personagem acima da foto.
 ...               Provedor falso: a 1ª série tem T1 com 6 episódios (notas 7.1 a 7.6) e T2 com 3 (sem nota);
 ...               a "Série Longa" tem 12 temporadas. A "Terra da Máfia" (demonstração) tem foto e personagem no elenco.
 Resource          ../resources/passos.resource
@@ -73,13 +73,13 @@ Cenário: No celular aparece "Temporadas:" e as abas mostram só o número
     E a nota do episódio 1 é "7,10" no canto superior direito da imagem
     E percorro a tela e nada passa da largura
 
-Cenário: O elenco fica acima das temporadas com o personagem abaixo da foto
+Cenário: O elenco fica acima das temporadas com o personagem acima da foto
     Dado que entrei pela demonstração com o perfil "CaDu"
     Quando abro a seção "Séries"
     E busco por "Terra da Máfia"
     E abro o primeiro título
     Então o elenco aparece acima das temporadas
-    E o personagem "Harry Da Souza" aparece abaixo da foto
+    E o personagem "Harry Da Souza" aparece acima da foto
 
 Cenário: No fim da série aparece "Você também pode gostar:" com séries do mesmo gênero, abaixo do último episódio
     Dado que entrei com a lista de teste e o perfil "CaDu"

@@ -264,14 +264,15 @@
         'aria-label': props.name + (props.character ? ' como ' + props.character : ''),
         onKeyDown: function (e) { if (e.key === 'Enter' && props.onClick) props.onClick(e); }
       },
-      // pedido do Cadu (14/dez/2026): nome do ator ACIMA da foto e o papel (personagem) ABAIXO
-      h('div', { className: 'cl-cast__name' }, props.name),
+      // pedido do Cadu (21/dez/2026, #202): o PERSONAGEM em cima da foto e o nome real do ator/atriz embaixo.
+      // Sem personagem (o Xtream só manda nomes) a faixa de cima fica vazia, para as fotos continuarem alinhadas.
+      h('div', { className: 'cl-cast__role' }, props.character || null),
       h(
         'div',
         { className: 'cl-cast__photo' },
         h(Art, { src: props.src, label: props.name, mark: initials(props.name), alt: 'Foto de ' + props.name })
       ),
-      props.character ? h('div', { className: 'cl-cast__role' }, props.character) : null
+      h('div', { className: 'cl-cast__name' }, props.name)
     );
   }
 
