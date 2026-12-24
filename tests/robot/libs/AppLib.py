@@ -1655,6 +1655,20 @@ class AppLib:
         self.evidencias.marcar(self.page.locator('.detail-info .cl-meta'))
         return [x.strip() for x in self.page.locator('.detail-info .cl-chip--link').all_inner_texts()]
 
+    def nota_do_titulo_so_o_numero(self):
+        """Botão da nota embaixo do título: só X,XX, sem a palavra Nota nem a fonte (#200)."""
+        chip = self.page.locator('.detail-info .cl-chip--rating').first
+        chip.wait_for(timeout=15000)
+        txt = chip.inner_text().strip()
+        if not re.match(r'^\d{1,2},\d{2}$', txt):
+            raise AssertionError(f'Botão da nota deveria ter só X,XX, mas tem: {txt!r}')
+        self.evidencias.marcar(chip)
+        self.evidencias.provar('Prova: botão da nota = ' + txt + ' (sem a palavra Nota)')
+
+    def tocar_na_nota_do_titulo(self):
+        self.page.locator('.detail-info .cl-chip--rating').first.click()
+        self.page.wait_for_selector('.list')
+
     def tocar_no_chip(self, texto):
         self.page.locator('.detail-info .cl-chip--link', has_text=texto).first.click()
         self.page.wait_for_selector('.list')

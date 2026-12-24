@@ -243,7 +243,8 @@
           chipProps(props.onRating, 'cl-chip cl-chip--rating', 'Nota ' + (props.source || 'IMDb') + ' ' + formatarNota(props.rating)),
           h(Icon, { name: 'star', size: 16, fill: true }),
           formatarNota(props.rating),
-          h('span', { className: 'cl-chip__src' }, props.source || 'IMDb')
+          // semFonte (#200): na tela do filme/série o chip mostra só o número X,XX, sem a palavra da fonte
+          !props.semFonte && h('span', { className: 'cl-chip__src' }, props.source || 'IMDb')
         ),
       props.age != null &&
         h('span', { className: 'cl-chip cl-chip--age', 'aria-label': 'Classificação indicativa ' + props.age }, props.age),

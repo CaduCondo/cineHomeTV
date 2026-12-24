@@ -64,10 +64,16 @@ Cenário: Tocar num gênero abre a listagem com aquele gênero escolhido no menu
     Então estou na página "filmes.html"
     E a categoria escolhida no menu é "Drama/Romance"
 
+Cenário: O botão da nota mostra só o número X,XX, sem a palavra Nota (#200)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro o filme "Título Único"
+    Então o botão da nota embaixo do título mostra só o número X,XX
+    E não vejo o texto "Nota IMDb"
+
 Cenário: Tocar na nota abre Todos filtrado pela nota
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro o filme "Título Único"
-    E toco no botão "Nota" embaixo do título
+    E toco no botão da nota embaixo do título
     Então estou na página "filmes.html"
     E o filtro "Nota" mostra ",00 ou mais"
 
