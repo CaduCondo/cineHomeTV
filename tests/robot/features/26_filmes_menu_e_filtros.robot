@@ -45,7 +45,7 @@ Cenário: O combo Ordenar reorganiza a lista exibida (#184)
     E escolho a ordem "De Z até A"
     Então os títulos estão em ordem za
 
-Cenário: O menu de Filmes tem Continuar assistindo, Minha Lista, Adicionados recentemente e Todos, nesta ordem (#185)
+Cenário: O menu de Filmes tem Minhas notas, Continuar assistindo, Minha Lista, Adicionados recentemente e Todos, nesta ordem (#185)
     [Tags]    sanity
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Filmes"
@@ -56,6 +56,23 @@ Cenário: Adicionados recentemente nunca passa de 100 filmes (#185)
     Quando abro a seção "Filmes"
     Então o botão "Adicionados recentemente" não passa de 100 títulos
     E o botão "Todos" mostra uma contagem de pelo menos 200
+
+Cenário: Minhas notas fica no topo do menu e lista os filmes que o perfil avaliou (#207)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro o filme "Título Único"
+    E dou nota 5 estrelas
+    E salvo a nota
+    E abro a página "/filmes.html"
+    E escolho a categoria "Minhas notas"
+    Então vejo o texto "Minhas notas (1)"
+    E vejo 1 pôsteres
+
+Cenário: Minhas notas sem nenhuma avaliação mostra o aviso (#207)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a seção "Filmes"
+    E escolho a categoria "Minhas notas"
+    Então vejo o texto "Minhas notas (0)"
+    E vejo o texto "Você ainda não deu nota a nenhum título"
 
 Cenário: Continuar assistindo só traz o que foi começado e ainda não terminou (#185)
     Dado que entrei com a lista de teste e o perfil "CaDu"
@@ -71,7 +88,7 @@ Cenário: Hoje é 20/12/2026 e o menu tem só o botão 2026 (#186)
     Quando hoje é 20/12/2026
     E abro a seção "Filmes"
     Então os botões de ano do menu são "2026"
-    E o menu mostra, nesta ordem, "Continuar assistindo, Minha Lista de Filmes, Adicionados recentemente, 2026, Todos, Gênero"
+    E o menu mostra, nesta ordem, "Minhas notas, Continuar assistindo, Minha Lista de Filmes, Adicionados recentemente, 2026, Todos, Gênero"
 
 Cenário: Em fevereiro de 2027 o menu tem 2027 e o ano anterior, 2026 (#186)
     Dado que entrei com a lista de teste e o perfil "CaDu"
@@ -133,13 +150,25 @@ Cenário: Streaming expande só com as plataformas que têm filmes e mostra os f
     Quando escolho a categoria "Disney+"
     Então vejo o texto "Disney+ · 1 títulos"
 
-Cenário: Em Todos os combos são só Ano de lançamento, Nota e País (#192)
+Cenário: Em Todos os combos são só Ano de lançamento e Nota; País sem dados não aparece, sem aviso (#192, #209)
     [Tags]    sanity
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Filmes"
-    Então os combos da lista são "Ano de lançamento, Nota, País"
-    E o filtro "País" está desligado por falta de dados
-    E o combo País avisa que ainda não tem dados
+    Então os combos da lista são "Ano de lançamento, Nota"
+    E não vejo o texto "Ainda sem país"
+    E não vejo o texto "Sem dados"
+
+Cenário: Depois que o TMDB conta os dados de um filme, aparecem os filtros País, Classificação, Duração e Idioma (#208)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    E o TMDB diz que "Título Único" é do país "Brasil", classificação "16", com 100 minutos e idioma "pt"
+    E abro o filme "Título Único"
+    Quando abro a página "/filmes.html"
+    E escolho a categoria "Todos"
+    Então os combos da lista são "Ano de lançamento, Nota, País, Classificação, Duração, Idioma original"
+    E escolho no filtro "Classificação" a opção "16 anos"
+    E vejo o texto "Todos · 1 títulos"
+    E escolho no filtro "Idioma original" a opção "Português"
+    E vejo o texto "Todos · 1 títulos"
 
 Cenário: Ano e Nota combinados mostram só o que atende aos dois (#192)
     Dado que entrei com a lista de teste e o perfil "CaDu"

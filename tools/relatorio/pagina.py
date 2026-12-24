@@ -97,7 +97,7 @@ class PaginaDoRelatorio:
                     f'<table class="grade">{"".join(taxa)}</table>')
         return self._cartao(f'📈 Últimas {len(ultimas)} rodadas ({self.d.ambiente})', conteudo)
 
-    def _tabela_de_tempos(self, itens, cor_da_barra=AZUL):
+    def _tabela_de_tempos(self, itens, cor_da_barra=AZUL, titulo='Cenário', contra='vs. rodada anterior'):
         """itens: (nome, tempo de hoje, diferença) — barra proporcional ao tempo de hoje."""
         if not itens:
             return '<div class="mudo">Nada para mostrar nesta rodada.</div>'
@@ -108,8 +108,19 @@ class PaginaDoRelatorio:
             cor = VERMELHO if texto.startswith('▲') else (VERDE if texto.startswith('▼') else CINZA)
             linhas.append(f'<tr><td class="nome">{_e(nome)}</td><td class="col-barra">{self._barra(t / maior, cor_da_barra)}</td>'
                           f'<td class="valor">{formato.tempo(t)}</td><td class="dif" style="color:{cor}">{_e(texto)}</td></tr>')
-        return ('<table class="grade"><tr class="cab"><td>Cenário</td><td></td><td class="valor">Hoje</td>'
-                f'<td class="dif">vs. rodada anterior</td></tr>{"".join(linhas)}</table>')
+        return (f'<table class="grade"><tr class="cab"><td>{_e(titulo)}</td><td></td><td class="valor">Hoje</td>'
+                f'<td class="dif">{_e(contra)}</td></tr>{"".join(linhas)}</table>')
+
+    def _etapas(self):
+        d = self.d
+        if not d.registro.etapas:
+            return ''
+        lentas = d.etapas_lentas()
+        aviso = (f'<div style="color:{VERMELHO};margin-bottom:6px">⚠️ Performance: {len(lentas)} etapa(s) bem mais lenta(s) que a média: '
+                 + _e(', '.join(e[0] for e in lentas)) + '.</div>') if lentas else ''
+        return self._cartao('⏱ Tempo de cada etapa do CI', aviso + self._tabela_de_tempos(
+            d.etapas_vs_media(), titulo='Etapa', contra='vs. média'),
+            'Hoje contra a média das rodadas guardadas (▲ vermelho = mais lenta; alerta acima de +20% e +5s).')
 
     def _lentos(self):
         itens = [(c.nome_curto, t, dif) for c, t, dif in self.d.mais_lentos()]
@@ -161,12 +172,12 @@ class PaginaDoRelatorio:
     .trilho{background:#eceef1;border-radius:4px;height:8px;overflow:hidden} .barra{height:8px;border-radius:4px}
     table.grade{width:100%;border-collapse:collapse} table.grade td{padding:4px 4px;vertical-align:middle;font-size:12px}
     td.rotulo{width:200px;white-space:nowrap} td.col-barra{width:180px} td.valor{text-align:right;white-space:nowrap;width:70px}
-    td.nome{width:270px} td.dif{text-align:right;white-space:nowrap;width:110px;font-size:11px} tr.cab td{color:#888;font-size:11px}
+    td.nome{width:270px;word-break:break-word} td.dif{text-align:right;white-space:nowrap;width:110px;font-size:11px} tr.cab td{color:#888;font-size:11px}
     .commit{margin:3px 0;font-size:12px} .commit u{color:#1a5fd6;margin-right:6px}
     '''
 
     def html(self):
-        partes = [self._faixa(), self._kpis(), self._rodadas(), self._ultimas(), self._falhas(), self._lentos(),
+        partes = [self._faixa(), self._kpis(), self._rodadas(), self._ultimas(), self._etapas(), self._falhas(), self._lentos(),
                   self._piores(), self._melhores(), self._commits(), self._evidencias(),
                   f'<div class="mudo" style="font-size:11px;text-align:center">Relatório automático do CI ({_e(self.d.ambiente)}). '
                   'Um e-mail por rodada; ficam só as 5 últimas.</div>']

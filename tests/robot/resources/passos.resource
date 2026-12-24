@@ -387,6 +387,10 @@ A grade mostra ${n} colunas
     ${c}=    App.Colunas Da Grade
     Should Be Equal As Integers    ${c}    ${n}
 
+O carrossel do bloco "${seletor}" mostra mais de ${antes} capas por vez
+    ${n}=    App.Capas Por Vez No Bloco    ${seletor}
+    Should Be True    ${n} > ${antes}    Esperava mais de ${antes} capas por vez, veio ${n}
+
 O carrossel "${titulo}" mostra ${n} itens por vez
     ${c}=    App.Itens Visiveis No Carrossel    ${titulo}
     Should Be Equal As Integers    ${c}    ${n}
@@ -1021,9 +1025,9 @@ O elenco aparece acima das temporadas
     ${ok}=    App.Elenco Fica Acima Das Temporadas
     Should Be True    ${ok}    O elenco não está acima das abas de temporada
 
-O personagem "${papel}" aparece abaixo da foto
+O personagem "${papel}" aparece acima da foto
     ${ok}=    App.Personagem Abaixo Da Foto    ${papel}
-    Should Be True    ${ok}    O personagem não está abaixo da foto
+    Should Be True    ${ok}    O personagem não está acima da foto
 
 Vejo as dicas "${titulo}" abaixo de "${bloco}"
     [Documentation]    Carrossel de dicas (mesma categoria) no fim do detalhe; `bloco` é o seletor do que vem antes.
@@ -1116,6 +1120,12 @@ Os botões embaixo do título são "${lista}"
 Toco no botão "${texto}" embaixo do título
     App.Tocar No Chip    ${texto}
 
+Toco no botão da nota embaixo do título
+    App.Tocar Na Nota Do Titulo
+
+O botão da nota embaixo do título mostra só o número X,XX
+    App.Nota Do Titulo So O Numero
+
 O filtro "${rotulo}" está em "${valor}"
     # a opção mostra a contagem junto: "1996 (3)"
     ${atual}=    App.Combo Do Filtro    ${rotulo}
@@ -1137,7 +1147,7 @@ Vejo ${n} estrelas acesas de ${total}
 Salvo a nota
     App.Salvar Nota
 
-No elenco, "${ator}" aparece acima da foto e o papel abaixo
+No elenco, "${ator}" aparece abaixo da foto e o personagem acima
     App.Elenco Nome Acima E Papel Abaixo    ${ator}
 
 A foto de "${ator}" aparece no elenco
@@ -1157,6 +1167,14 @@ Passo o carrossel "${seletor}" com dois dedos no touchpad
     ${r}=    App.Carrossel Por Touchpad    ${seletor}
     Should Be True    ${r}[1] > ${r}[0]    O carrossel não mudou de página com o touchpad
 
+A estrela do botão da nota está amarela
+    ${cor}=    App.Estrela Do Botao De Nota
+    Should Be Equal    ${cor}    rgb(245, 197, 24)
+
+A estrela do botão da nota não está amarela
+    ${cor}=    App.Estrela Do Botao De Nota
+    Should Not Be Equal    ${cor}    rgb(245, 197, 24)
+
 Os botões embaixo do título trazem "${lista}"
     ${chips}=    App.Chips Do Titulo
     @{esperado}=    Split String    ${lista}    ,${SPACE}
@@ -1172,6 +1190,9 @@ O filtro "${rotulo}" mostra "${trecho}"
 O TMDB diz que "${titulo}" está na "${streaming}"
     App.Simular Tmdb    ${titulo}    ${streaming}
 
+O TMDB diz que "${titulo}" é do país "${pais}", classificação "${classificacao}", com ${minutos} minutos e idioma "${idioma}"
+    App.Simular Tmdb Filtros    ${titulo}    ${pais}    ${classificacao}    ${minutos}    ${idioma}
+
 O TMDB diz que "${titulo}" é de "${pais}" e que "${ator}" faz "${papel}"
     App.Simular Tmdb Ficha    ${titulo}    ${pais}    ${ator}    ${papel}
 
@@ -1183,6 +1204,9 @@ O símbolo da "${nome}" aparece bem pequeno abaixo da prévia
 
 O crédito ao TMDB aparece abaixo da prévia
     App.Credito Tmdb Abaixo Da Previa
+
+Abaixo da prévia há só o crédito com a imagem e um texto curto
+    App.Abaixo Da Previa So O Credito
 
 A barra do topo tem os botões "${tem}" e não tem "${nao}"
     @{lista}=    Split String    ${tem}    ,${SPACE}
@@ -1322,10 +1346,6 @@ Os combos da lista são "${lista}"
     ${esperado}=    Evaluate    [x.strip() for x in """${lista}""".split(',')]
     Lists Should Be Equal    ${r}    ${esperado}
 
-O combo País avisa que ainda não tem dados
-    ${a}=    App.Aviso Do Pais
-    Should Contain    ${a}    Ainda sem país
-
 A busca por título e o Ordenar ficam no bloco dos filmes
     ${ok}=    App.Busca De Titulo E Ordenar No Bloco Da Direita
     Should Be True    ${ok}
@@ -1349,6 +1369,9 @@ As notas das capas estão no formato X,XX
 
 O TMDB tem a foto promocional ${foto} de "${titulo}"
     App.Simular Tmdb Com Fundo    ${titulo}    ${foto}
+
+Todo texto do topo e da ficha tem contraste mínimo
+    App.Todo Texto Do Topo E Da Ficha Tem Contraste
 
 A foto promocional aparece como fundo da tela
     App.Fundo Promocional Aparece

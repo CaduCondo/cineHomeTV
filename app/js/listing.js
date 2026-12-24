@@ -27,11 +27,12 @@
   var CHAVE = 'cl.lista.' + KIND;
   var atual = { cat: 'all', q: '', ordem: '', limit: 40, filtros: {} }; // atualizado a cada desenho da tela
 
-  /* Combos de filtro que aparecem em "Todos": só Ano de lançamento, Nota e País (#192; Gênero e Streaming viraram
-     botões do menu, #187). País ainda não vem na lista do provedor: o combo aparece desligado e com aviso do motivo
-     até o TMDB (#160) preencher o país dos títulos. */
+  /* Combos de filtro que aparecem em "Todos": Ano de lançamento e Nota (da lista do provedor) e País, Classificação,
+     Duração e Idioma original (#208, vindos do TMDB). Gênero e Streaming viraram botões do menu (#187). Combo sem
+     nenhum título com o dado simplesmente não aparece (#209). */
   var FILTROS = [
-    { campo: 'ano', rotulo: 'Ano de lançamento' }, { campo: 'nota', rotulo: 'Nota' }, { campo: 'pais', rotulo: 'País' }
+    { campo: 'ano', rotulo: 'Ano de lançamento' }, { campo: 'nota', rotulo: 'Nota' }, { campo: 'pais', rotulo: 'País' },
+    { campo: 'classificacao', rotulo: 'Classificação' }, { campo: 'duracao', rotulo: 'Duração' }, { campo: 'idioma', rotulo: 'Idioma original' }
   ];
   var A = window.CLAssistir;
 
@@ -122,8 +123,10 @@
     var ctx = React.useMemo(function () {
       if (!st.items) return null;
       return {
-        tipo: KIND, itens: st.items, categorias: st.cats, hoje: new Date(),
+        tipo: KIND, itens: K.comFichasDoTmdb(st.items, CL.fichasTmdb(KIND)), categorias: st.cats, hoje: new Date(),
         minhaLista: CL.favs().filter(function (k) { return k.indexOf(KIND + ':') === 0; }).map(function (k) { return k.slice(KIND.length + 1); }),
+        // Minhas notas (#207): ids dos títulos (deste tipo) a que o perfil deu nota
+        minhasNotas: CL.idsComNota(KIND),
         // Continuar assistindo (#185): só o que foi começado e NÃO terminou, o mais recente primeiro (série = vários episódios, conta um)
         historico: A.idsParaContinuar(CL.history(), KIND),
         // Configurações › Senha de Bloqueio › "Mostrar Adultos" desligado: o botão Adultos some do menu (#189)
@@ -169,7 +172,7 @@
       CL.bloqueio.liberar(KIND); setLiberado(true); setPinErro({ erro: '', n: 0 });
       setTimeout(function () { var p = document.querySelector('.grid5 .cl-poster'); if (p) p.focus(); }, 0);
     }
-    var opcoes = React.useMemo(function () { return ctx && comFiltros ? K.opcoesDosFiltros(st.items, st.filtros, st.cats) : null; }, [ctx, comFiltros, st.filtros]); // ctx nulo = lista ainda carregando
+    var opcoes = React.useMemo(function () { return ctx && comFiltros ? K.opcoesDosFiltros(ctx.itens, st.filtros, st.cats) : null; }, [ctx, comFiltros, st.filtros]); // ctx nulo = lista ainda carregando
     var algumFiltro = Object.keys(st.filtros).some(function (k) { return st.filtros[k]; });
 
     /** Linha de combos de "Todos". Cada combo mostra só o que ainda tem título com os outros filtros. */
@@ -177,13 +180,14 @@
       return h('div', { className: 'filtros', role: 'group', 'aria-label': 'Filtros' },
         FILTROS.map(function (f) {
           var ops = opcoes[f.campo] || [];
-          var semDados = ops.length === 0 && !st.filtros[f.campo];
-          var lista = [{ value: '', label: semDados ? (f.campo === 'pais' ? 'Sem dados' : 'Nenhum') : 'Todos' }]
+          // #209: filtro cujos dados não existem simplesmente não é mostrado (sem combo cinza e sem aviso)
+          if (ops.length === 0 && !st.filtros[f.campo]) return null;
+          var lista = [{ value: '', label: 'Todos' }]
             .concat(ops.map(function (o) { return { value: o.valor, label: o.rotulo + ' (' + CL.num(o.n) + ')' }; }));
           return h('div', { key: f.campo, className: 'filtros__item' }, h(C.Select, {
-            className: 'filtros__combo', label: f.rotulo, value: st.filtros[f.campo] || '', options: lista, disabled: semDados,
+            className: 'filtros__combo', label: f.rotulo, value: st.filtros[f.campo] || '', options: lista,
             onChange: function (v) { var nf = Object.assign({}, st.filtros); nf[f.campo] = v; set({ filtros: nf, limit: PAGE }); }
-          }), semDados && f.campo === 'pais' && h('small', { className: 'filtros__aviso', 'data-testid': 'aviso-pais' }, 'Ainda sem país: depende dos dados do TMDB.'));
+          }));
         }),
         algumFiltro && h(C.ActionButton, { icon: 'refresh', onClick: function () { set({ filtros: {}, limit: PAGE }); } }, 'Limpar filtros'));
     }

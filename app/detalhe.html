@@ -74,9 +74,7 @@ function PreviaDoTitulo(props) {
       h('video', { ref: video, className: 'previa__video', playsInline: true, preload: 'none', poster: capa || undefined, 'aria-hidden': 'true' }),
       st.estado !== 'tocando' && h('span', { className: 'previa-titulo__play', 'aria-hidden': 'true' }, h(C.Icon, { name: 'play', size: 40, fill: true })),
       st.erro && h('span', { className: 'previa__erro', role: 'alert' }, st.erro)),
-    h('div', { className: 'previa__info' },
-      h('b', { className: 'previa__nome' }, props.rotulo),
-      h('span', { className: 'previa__dica' }, st.estado === 'tocando' ? 'Toque de novo na prévia para abrir em tela cheia' : 'Toque na prévia para assistir aqui · dois toques abrem em tela cheia')),
+    // #201: abaixo da prévia só o crédito (sem o título repetido nem a dica de toque; a dica fica no aria-label do botão)
     props.creditos);
 }
 
@@ -90,7 +88,7 @@ function Creditos(props) {
     logos.length > 0 && h('div', { className: 'creditos__streaming', 'aria-label': 'Disponível em' },
       logos.slice(0, 4).map(function (l) { return h('img', { key: l.nome, className: 'creditos__logo', src: l.logo, alt: l.nome, title: l.nome }); })),
     h('a', { className: 'creditos__tmdb', href: 'https://www.themoviedb.org', target: '_blank', rel: 'noopener noreferrer' },
-      h('b', null, 'TMDB'), ' Dados e imagens: TMDB. Este produto usa a API do TMDB, mas não é endossado nem certificado por ele.'));
+      h('b', null, 'TMDB'), ' Dados e imagens: TMDB'));
 }
 
 function App() {
@@ -109,7 +107,7 @@ function App() {
         document.title = item.n + ' · CineHomeTV';
         // TMDB (#160/#168): streaming e créditos; sem servidor/sem dados a tela segue igual (erro não é engolido: fica no console)
         var nomeLimpo = item.n.replace(/\s*\((\d{4})\)\s*$/, ''), anoDoNome = (/\((\d{4})\)\s*$/.exec(item.n) || [])[1] || item.y;
-        if (CL.auth && CL.auth.tmdbTitulo) CL.auth.tmdbTitulo(T === 'series' ? 'serie' : 'filme', nomeLimpo, anoDoNome).then(function (d) { if (d) set({ tmdb: d }); })
+        if (CL.auth && CL.auth.tmdbTitulo) CL.auth.tmdbTitulo(T === 'series' ? 'serie' : 'filme', nomeLimpo, anoDoNome).then(function (d) { if (d) { CL.guardarFichaTmdb(T, ID, d); set({ tmdb: d }); } })
           .catch(function (e) { console.warn('TMDB: ' + e.message); });
         if (item.info) set({ info: item.info });
         else CL.fetchInfo(T, item).then(function (info) { if (info) set({ info: info }); }).catch(function () {});
@@ -192,7 +190,7 @@ function App() {
         h('h1', { className: 'h-xl', style: { marginBottom: 12 } }, item.n),
         // data (DD/MM/AAAA, ou o ano), nota e gêneros: cada um abre a listagem já filtrada
         h(C.MetaChips, {
-          year: ano || undefined, date: data || undefined, rating: rating || undefined, source: 'Nota', genres: genres,
+          year: ano || undefined, date: data || undefined, rating: rating || undefined, source: 'Nota', semFonte: true, /* #200: só o número X,XX */ genres: genres,
           onYear: ano ? function () { irPara(D.linkDoAno(T, ano)); } : undefined,
           onRating: rating ? function () { irPara(D.linkDaNota(T, rating)); } : undefined,
           onGenre: function (g) { irPara(D.linkDoGenero(T, g)); }, genreOk: function (g) { return !!D.linkDoGenero(T, g); }
@@ -207,12 +205,12 @@ function App() {
           // Minha lista (#110): Add Lista / Remover da Lista (pedido do Cadu, 14/dez/2026). Mesmo armazenamento dos favoritos.
           h(C.ActionButton, { icon: st.fav ? 'check' : 'plus', onClick: function () { set({ fav: CL.toggleFav(T, item.id) }); } }, st.fav ? 'Remover da Lista' : 'Add Lista'),
           // Dar nota → janelinha com 10 estrelas; depois vira "Minha nota"
-          h(C.ActionButton, { icon: 'star', onClick: function () { set({ dandoNota: true }); } }, st.nota ? 'Minha nota: ' + Number(st.nota).toFixed(2).replace('.', ',') : 'Dar nota'))),
+          h(C.ActionButton, { icon: 'star', iconeAmarelo: !!st.nota, onClick: function () { set({ dandoNota: true }); } }, st.nota ? 'Minha nota: ' + Number(st.nota).toFixed(2).replace('.', ',') : 'Dar nota'))),
       h(PreviaDoTitulo, { aoAbrirTelaCheia: playMain, creditos: h(Creditos, { tmdb: st.tmdb }), item: item, info: info, alvo: alvoPrevia, semVideo: SEM_VIDEO, rotulo: alvoPrevia ? alvoPrevia.titulo : item.n })),
 
     st.dandoNota && h(C.StarRating, { value: st.nota, onSave: salvarNota, onRemove: function () { salvarNota(0); }, onClose: function () { set({ dandoNota: false }); } }),
 
-    /* Elenco: nome do ator ACIMA da foto, papel ABAIXO; cada ator abre a página dele */
+    /* Elenco: personagem ACIMA da foto, nome real do ator ABAIXO (#202); cada ator abre a página dele */
     cast.length > 0 && h('div', { className: 'elenco' }, h('h2', { className: 'h-sec' }, 'Elenco'),
       h(C.Carousel, { perPage: { tv: 8, tablet: 5, phone: 3 } }, cast.map(function (c, i) {
         return h(C.CastAvatar, { key: i, name: c.name, character: c.character, src: c.img || st.fotos[c.name] || undefined,
@@ -230,7 +228,8 @@ function App() {
 
     /* "Você também pode gostar:" sempre aberto, no fim da tela: mesmo tipo (filme ou série) e mesmo gênero */
     st.related.length > 0 && h('div', { className: 'dicas' }, h('h2', { className: 'h-sec' }, 'Você também pode gostar:'),
-      h(C.Carousel, { perPage: 6 }, st.related.map(function (x) {
+      // #203: capas menores = mais títulos por vez (antes 6 na TV, 4 no tablet, 2 no celular)
+      h(C.Carousel, { perPage: { tv: 9, tablet: 6, phone: 3 } }, st.related.map(function (x) {
         return h(C.PosterCard, { key: x.id, title: x.n, year: x.y || undefined, rating: x.r || undefined, src: x.p, progress: (CL.progressoDoTitulo(T, x.id) || {}).pct, onClick: function () { location.href = 'detalhe.html?t=' + T + '&id=' + encodeURIComponent(x.id); } });
       })))
   );

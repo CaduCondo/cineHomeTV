@@ -95,7 +95,7 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 - **Menu, nesta ordem, com "(N)":** Todos · Minha lista (o último adicionado primeiro) · Últimos Incluídos (os 100 mais novos) · Top Semanal · Top Mensal · Nos Cinemas (**só filmes**) · Oscar 2026 (séries: **Emmy Awards**) · **gêneros A–Z** (Ação, Aventura, Comédia, Drama, Ficção científica...). Gênero sem título não aparece; um título com dois gêneros aparece nos dois.
 - Saíram do menu: **Continuar assistindo** (fica na home), os **anos** (viraram o filtro Ano) e os **streamings** (viraram o filtro Streaming). A categoria antiga guardada no aparelho é convertida (Favoritos → Minha lista).
 - **Filtros em Todos:** combos **Ano, País, Streaming, Gênero, Nota**. Cada escolha restringe mais a lista; cada combo só oferece o que ainda tem título com os outros filtros, com a contagem. Nota = "X,XX ou mais". **Limpar filtros** volta tudo.
-- **Dados que a lista do provedor não traz:** País, Top Semanal, Top Mensal, Nos Cinemas e Oscar/Emmy. Nada é inventado: o combo País fica desligado ("Sem dados") e essas categorias mostram (0) com o aviso do motivo, até ligarmos uma fonte de fora (catálogo de filmes e séries, ex.: TMDB).
+- **Dados que a lista do provedor não traz:** País, Top Semanal, Top Mensal, Nos Cinemas e Oscar/Emmy. Nada é inventado: o combo País não aparece (#209) e essas categorias mostram (0) com o aviso do motivo, até ligarmos uma fonte de fora (catálogo de filmes e séries, ex.: TMDB).
 
 ### TV ao Vivo: prévia e Canais vistos recentemente (issue #61) — pronto
 - Continua valendo na TV ao Vivo em colunas (seção 16): a prévia toca **sem som** quando o foco **para** num canal (0,7 s), OK abre a tela cheia, canal fora do ar avisa dentro da janelinha e **Canais vistos recentemente** guarda no máximo 20 canais, do mais recente para o mais antigo.
@@ -337,10 +337,10 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - **Dar nota:** janelinha com **10 estrelas apagadas**; tocar na 5ª acende da 1ª à 5ª; "Salvar nota". Depois o botão vira **"Minha nota: 5,00"** (nota com duas casas e vírgula). Dá para trocar ou tirar a nota. É de cada perfil, guardada no aparelho.
 - **Data, nota e gêneros são botões** que abrem a listagem já filtrada:
   - **Data** no formato **DD/MM/AAAA** (sem data completa do provedor, mostra o ano) → Todos com o filtro **Ano de lançamento** daquele ano.
-  - **Nota** → Todos com o filtro **Nota** "a partir de" a parte inteira (6,50 → "6,00 ou mais", que inclui o próprio título).
+  - **Nota** → Todos com o filtro **Nota** "a partir de" a parte inteira (6,50 → "6,00 ou mais", que inclui o próprio título). Na tela do filme/série o botão da nota mostra **só o número X,XX** (sem a palavra "Nota", #200).
   - **Gênero** → a listagem com a **categoria do gênero escolhida no menu** (ex.: Drama → Drama/Romance). Mistério, suspense, thriller, crime e policial caem em Terror/Suspense. Gênero que não existe no menu do Cadu aparece sem link.
   - Voltando da listagem para o filme e de novo para a listagem pelo Voltar, a lista volta como estava; o endereço só manda quando se chega por um desses botões.
-- **Elenco:** **nome do ator acima da foto** e **papel (personagem) abaixo**. O provedor manda só os nomes: a **foto vem do Wikidata/Wikimedia** (aberto, sem chave). Só vai para lá o nome do ator. Se o Wikidata não tiver uma pessoa do cinema/TV com esse nome exato, fica a inicial (melhor sem foto que foto de um homônimo). O papel só aparece quando a lista manda (o Xtream não manda).
+- **Elenco:** **personagem acima da foto** e **nome real do ator/atriz abaixo** (#202). O provedor manda só os nomes: a **foto vem do Wikidata/Wikimedia** (aberto, sem chave). Só vai para lá o nome do ator. Se o Wikidata não tiver uma pessoa do cinema/TV com esse nome exato, fica a inicial (melhor sem foto que foto de um homônimo). O papel só aparece quando a lista manda (o Xtream não manda).
 - **Página do ator** (`ator.html`): foto, quem é, nascimento (DD/MM/AAAA), resumo da Wikipédia e link "Ler mais". Bloco **"Filmes que <nome> participou:"** (e "Séries que <nome> participou:") com os títulos **desta lista**: pelo elenco que o provedor mandou (títulos já abertos ficam guardados) e pela filmografia do Wikidata, casando nome e ano. Sem internet para o Wikidata, avisa e mostra só o que achou pelo elenco. Conteúdo adulto não entra.
 - **"Você também pode gostar:"** sempre aberto no fim da tela: títulos do **mesmo tipo** (filme só com filme, série só com série) e **mesmo gênero**, os que dividem mais gêneros primeiro, depois os com capa e nota maior; sem o próprio título e sem adulto. Título sem gênero conhecido: os da mesma categoria. Até 20.
 - **Carrossel:** além das setas e do arrastar no toque, passa de página com **dois dedos para o lado no touchpad** (ou Shift + roda do mouse). Um gesto = uma página.
@@ -431,7 +431,7 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - Botões fixos nesta ordem: Continuar assistindo (começou e não passou de 95%), Minha Lista, Adicionados recentemente (no máximo 100), botões de ano, Todos, Gênero, Streaming, Adultos (#185).
 - **Botões de ano:** o ano atual; de janeiro a março também o ano anterior (abril volta só ao atual). O ano usado na regra vem do relógio do aparelho (#186).
 - Gênero e Streaming expandem com ▼/▲; os filhos vêm recuados com ↳ e só aparecem os que têm filmes (n maior que 0). Substitui a decisão antiga de mostrar gêneros com (0) (#187).
-- Combos de "Todos": só **Ano de lançamento, Nota e País**. País fica desligado com o aviso "Ainda sem país: depende dos dados do TMDB" até haver dado (#192). Outros filtros possíveis ficam para o Cadu escolher (comentário na #192).
+- Combos de "Todos": só **Ano de lançamento, Nota e País**. Filtro sem dados **não aparece** (sem combo cinza e sem aviso): País só surge quando algum título tem país vindo do TMDB (#192, #209). Outros filtros possíveis ficam para o Cadu escolher (comentário na #192).
 
 **Adultos e nota**
 - Adultos continua atrás da senha de 4 números (padrão 0000) e fora de Todos, buscas, recentes e Home (#188).
@@ -445,3 +445,16 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - Filme: duas colunas (texto e vídeo), sem foto lateral; a foto promocional do TMDB (ou a do provedor) vira o fundo da tela, com degradê e painel translúcido para o texto continuar legível. Sem foto, o fundo escuro padrão.
 - Série: três colunas imagem, texto e vídeo (empilham no celular); temporadas e episódios abaixo.
 - Prévia: o 1º toque toca no próprio lugar; o 2º toque (ou duplo toque) abre em tela cheia (player) retomando de onde estava. Regra pura em `CLDetalhe.acaoDoCliqueNaPrevia`.
+- Tela do filme/série: abaixo da prévia só o crédito (imagem TMDB + "Dados e imagens: TMDB"), sem título repetido nem dica de toque (#201). O aviso completo do TMDB fica em Versão do sistema.
+- "Você também pode gostar:" mostra capas menores: 9 por vez na TV, 6 no tablet e 3 no celular (#203).
+- Botão da nota na tela do filme/série: a estrela fica **amarela e preenchida** depois que o perfil dá nota ("Minha nota: X,XX"); antes disso fica na cor normal (#204).
+- Tela do filme/série (#205): a barra do topo continua e marca **Filmes** (filme) ou **Séries** (série) como a seção atual, igual às listagens (#182).
+- Filmes e Séries: o botão **Minhas notas (N)** é o primeiro do menu, acima de Continuar assistindo; lista os títulos a que o perfil deu nota (as estrelas de "Dar nota"). Sem nenhuma nota: "(0)" e o aviso "Você ainda não deu nota a nenhum título" (#207).
+- Tela do filme/série com foto promocional (#199): todo texto do topo (nome do site, saudação, botões) e da ficha tem contraste mínimo **4,5:1** com foto clara, escura ou colorida. O nome do site e a saudação ficam sobre um painel escuro próprio. O teste mede letra por letra (esconde o texto, fotografa o fundo e compara).
+
+## Filtros extras de "Todos": País, Classificação, Duração e Idioma original (#208; decisão do CaDu, 24/dez/2026)
+- Além de Ano e Nota, "Todos" ganha quatro combos que vêm do **TMDB**: **País**, **Classificação** indicativa do Brasil (Livre, 10, 12, 14, 16, 18 anos), **Duração** (Até 30 min, 30 a 60, 60 a 120, Mais de 120; em série vale o tempo de um episódio) e **Idioma original** (nome em português, ex.: Inglês, Japonês).
+- O provedor da lista não manda esses dados. Quando a ficha de um título abre e o TMDB responde, o app **guarda país, classificação, duração e idioma neste aparelho** (`cl.tmdbfichas`, vale para todos os perfis) e a listagem usa isso. Por isso os filtros começam vazios e **vão aparecendo conforme se abrem títulos**; só contam os títulos já abertos.
+- **Combo sem nenhum título com o dado não aparece** (sem combo cinza e sem aviso, regra do #209). Título sem o dado não entra em nenhuma opção do combo e some quando o filtro é escolhido.
+- Classificação e Duração aparecem na ordem natural (da mais livre à mais pesada; da mais curta à mais longa); País e Idioma em ordem A–Z. Nada é inventado: classificação que não seja do Brasil (ex.: "TV-MA") é ignorada.
+- Regra pura em `app/js/regras-catalogo.js` (`comFichasDoTmdb`, `CAMPOS`); dados em `lib/tmdb.js` (`classificacaoBR`, `idioma`).

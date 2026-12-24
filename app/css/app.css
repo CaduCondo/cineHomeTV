@@ -667,7 +667,6 @@ html[data-layout="phone"] .bloco .cl-carousel__head { flex-wrap: wrap; gap: 8px;
 .list__buscacat .cl-field { width: 100%; }
 html[data-layout="phone"] .list__buscacat input { min-height: 44px; }
 .filtros__item { display: flex; flex-direction: column; gap: 4px; }
-.filtros__aviso { color: var(--ink-muted); font: 500 12px/16px var(--font-sans); max-width: 180px; }
 .list__conteudo > .topbar { margin-bottom: 12px; }
 .list__conteudo > .topbar .topbar__tools { width: 100%; justify-content: space-between; }
 .list__conteudo > .topbar .topbar__busca { flex: 0 1 420px; }
@@ -686,6 +685,9 @@ body { position: relative; }
               linear-gradient(90deg, rgba(10, 12, 16, .94) 0%, rgba(10, 12, 16, .82) 42%, rgba(10, 12, 16, .35) 100%); }
 body:has(.detalhe-fundo) .page { position: relative; z-index: 1; }
 body:has(.detalhe-fundo) .cl-barra { position: relative; z-index: 2; }
+/* #199: o nome do site e a saudação ficam sobre um painel próprio escuro (qualquer foto: clara, escura ou colorida) e a saudação usa a cor de texto cheia */
+body:has(.detalhe-fundo) .cl-barra__marca { padding: 6px 12px; border-radius: 12px; background: rgba(10, 12, 16, .78); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+body:has(.detalhe-fundo) .cl-barra__saudacao { color: var(--ink); }
 .detail-top--com-fundo .detail-info { padding: 20px 24px; border-radius: 18px; background: rgba(10, 12, 16, .6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .detail-top--com-fundo .h-xl { text-shadow: 0 2px 10px rgba(0, 0, 0, .7); }
 .detail-top--com-fundo .previa-titulo__tela { box-shadow: 0 12px 32px rgba(0, 0, 0, .6); }

@@ -808,11 +808,13 @@
     if (pagina === 'home.html' && ctx.temPerfil) lista.push({ id: 'inicio', rotulo: 'Início', url: 'home.html', atual: true, grande: true });
     // Nas outras telas o Início some quando o Voltar já leva para ele
     else if (mostraInicio(pagina, ctx) && !vaiParaInicio) lista.push({ id: 'inicio', rotulo: 'Início', url: 'home.html' });
+    // Tela do filme/série (#205): a barra continua e marca Filmes ou Séries como a seção atual, mesmo que o Voltar leve para ela
+    var secaoAtual = pagina === 'detalhe.html' ? (ctx.tipo === 'series' ? 'series.html' : 'filmes.html') : pagina;
     if (temAtalhos) {
       SECOES_DA_BARRA.forEach(function (sec) {
-        if (sec.url !== pagina && volta && volta.acao === 'ir' && volta.url === sec.url) return; // o Voltar já leva para ela
+        if (sec.url !== secaoAtual && volta && volta.acao === 'ir' && volta.url === sec.url) return; // o Voltar já leva para ela
         // A seção em que o usuário está continua na barra, só que destacada (#182): sempre o mesmo "estado atual"
-        lista.push({ id: sec.id, rotulo: sec.rotulo, url: sec.url, icone: sec.icone, atual: sec.url === pagina });
+        lista.push({ id: sec.id, rotulo: sec.rotulo, url: sec.url, icone: sec.icone, atual: sec.url === secaoAtual });
       });
     }
     return lista;

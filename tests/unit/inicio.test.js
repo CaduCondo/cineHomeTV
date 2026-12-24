@@ -47,9 +47,12 @@ test('barra: tela mãe é a Home, então o Início só aparece quando o Voltar l
   assert.deepEqual(ids('filmes.html', { anterior: 'tv.html' }), ['voltar', 'inicio', 'tv', 'filmes', 'series']);
 });
 
-test('barra: o Voltar do detalhe que leva a Filmes dispensa o botão Filmes', () => {
-  assert.deepEqual(ids('detalhe.html', { tipo: 'movie' }), ['voltar', 'inicio', 'tv', 'series']);
-  assert.deepEqual(ids('detalhe.html', { tipo: 'series' }), ['voltar', 'inicio', 'tv', 'filmes']);
+test('barra: a tela do filme/série mantém a barra e marca Filmes ou Séries como seção atual — #205', () => {
+  const atuais = (ctx) => R.botoesDaBarra('detalhe.html', Object.assign({ temPerfil: true, temLista: true }, ctx)).filter((b) => b.atual).map((b) => b.id);
+  assert.deepEqual(ids('detalhe.html', { tipo: 'movie' }), ['voltar', 'inicio', 'tv', 'filmes', 'series']);
+  assert.deepEqual(ids('detalhe.html', { tipo: 'series' }), ['voltar', 'inicio', 'tv', 'filmes', 'series']);
+  assert.deepEqual(atuais({ tipo: 'movie' }), ['filmes']);
+  assert.deepEqual(atuais({ tipo: 'series' }), ['series']);
 });
 
 test('barra: na Home não há Voltar; o Início é grande, fica no lugar do Voltar e já é a página atual — #183', () => {

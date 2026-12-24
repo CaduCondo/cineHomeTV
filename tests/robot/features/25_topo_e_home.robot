@@ -71,6 +71,16 @@ Cenário: Em TV ao Vivo e em Séries só o botão da própria página fica desta
     Quando abro a página "/series.html"
     Então o botão destacado da barra é "Séries"
 
+Cenário: A tela do filme mantém o topo com Filmes marcado (#205)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro o filme "Título Único"
+    Então o botão destacado da barra é "Filmes"
+
+Cenário: A tela da série mantém o topo com Séries marcado (#205)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a primeira série
+    Então o botão destacado da barra é "Séries"
+
 Cenário: Telas que não são TV, Filmes nem Séries não destacam nenhum botão (#182)
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a página "/configuracoes.html"
