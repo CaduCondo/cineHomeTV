@@ -192,7 +192,7 @@ function App() {
         h('h1', { className: 'h-xl', style: { marginBottom: 12 } }, item.n),
         // data (DD/MM/AAAA, ou o ano), nota e gêneros: cada um abre a listagem já filtrada
         h(C.MetaChips, {
-          year: ano || undefined, date: data || undefined, rating: rating || undefined, source: 'Nota', semFonte: true, // #200: só o número X,XX genres: genres,
+          year: ano || undefined, date: data || undefined, rating: rating || undefined, source: 'Nota', semFonte: true, /* #200: só o número X,XX */ genres: genres,
           onYear: ano ? function () { irPara(D.linkDoAno(T, ano)); } : undefined,
           onRating: rating ? function () { irPara(D.linkDaNota(T, rating)); } : undefined,
           onGenre: function (g) { irPara(D.linkDoGenero(T, g)); }, genreOk: function (g) { return !!D.linkDoGenero(T, g); }
