@@ -95,7 +95,7 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 - **Menu, nesta ordem, com "(N)":** Todos · Minha lista (o último adicionado primeiro) · Últimos Incluídos (os 100 mais novos) · Top Semanal · Top Mensal · Nos Cinemas (**só filmes**) · Oscar 2026 (séries: **Emmy Awards**) · **gêneros A–Z** (Ação, Aventura, Comédia, Drama, Ficção científica...). Gênero sem título não aparece; um título com dois gêneros aparece nos dois.
 - Saíram do menu: **Continuar assistindo** (fica na home), os **anos** (viraram o filtro Ano) e os **streamings** (viraram o filtro Streaming). A categoria antiga guardada no aparelho é convertida (Favoritos → Minha lista).
 - **Filtros em Todos:** combos **Ano, País, Streaming, Gênero, Nota**. Cada escolha restringe mais a lista; cada combo só oferece o que ainda tem título com os outros filtros, com a contagem. Nota = "X,XX ou mais". **Limpar filtros** volta tudo.
-- **Dados que a lista do provedor não traz:** País, Top Semanal, Top Mensal, Nos Cinemas e Oscar/Emmy. Nada é inventado: o combo País fica desligado ("Sem dados") e essas categorias mostram (0) com o aviso do motivo, até ligarmos uma fonte de fora (catálogo de filmes e séries, ex.: TMDB).
+- **Dados que a lista do provedor não traz:** País, Top Semanal, Top Mensal, Nos Cinemas e Oscar/Emmy. Nada é inventado: o combo País não aparece (#209) e essas categorias mostram (0) com o aviso do motivo, até ligarmos uma fonte de fora (catálogo de filmes e séries, ex.: TMDB).
 
 ### TV ao Vivo: prévia e Canais vistos recentemente (issue #61) — pronto
 - Continua valendo na TV ao Vivo em colunas (seção 16): a prévia toca **sem som** quando o foco **para** num canal (0,7 s), OK abre a tela cheia, canal fora do ar avisa dentro da janelinha e **Canais vistos recentemente** guarda no máximo 20 canais, do mais recente para o mais antigo.
@@ -431,7 +431,7 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - Botões fixos nesta ordem: Continuar assistindo (começou e não passou de 95%), Minha Lista, Adicionados recentemente (no máximo 100), botões de ano, Todos, Gênero, Streaming, Adultos (#185).
 - **Botões de ano:** o ano atual; de janeiro a março também o ano anterior (abril volta só ao atual). O ano usado na regra vem do relógio do aparelho (#186).
 - Gênero e Streaming expandem com ▼/▲; os filhos vêm recuados com ↳ e só aparecem os que têm filmes (n maior que 0). Substitui a decisão antiga de mostrar gêneros com (0) (#187).
-- Combos de "Todos": só **Ano de lançamento, Nota e País**. País fica desligado com o aviso "Ainda sem país: depende dos dados do TMDB" até haver dado (#192). Outros filtros possíveis ficam para o Cadu escolher (comentário na #192).
+- Combos de "Todos": só **Ano de lançamento, Nota e País**. Filtro sem dados **não aparece** (sem combo cinza e sem aviso): País só surge quando algum título tem país vindo do TMDB (#192, #209). Outros filtros possíveis ficam para o Cadu escolher (comentário na #192).
 
 **Adultos e nota**
 - Adultos continua atrás da senha de 4 números (padrão 0000) e fora de Todos, buscas, recentes e Home (#188).

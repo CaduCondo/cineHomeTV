@@ -1343,10 +1343,6 @@ Os combos da lista são "${lista}"
     ${esperado}=    Evaluate    [x.strip() for x in """${lista}""".split(',')]
     Lists Should Be Equal    ${r}    ${esperado}
 
-O combo País avisa que ainda não tem dados
-    ${a}=    App.Aviso Do Pais
-    Should Contain    ${a}    Ainda sem país
-
 A busca por título e o Ordenar ficam no bloco dos filmes
     ${ok}=    App.Busca De Titulo E Ordenar No Bloco Da Direita
     Should Be True    ${ok}
