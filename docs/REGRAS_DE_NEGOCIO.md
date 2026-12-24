@@ -446,3 +446,4 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - Série: três colunas imagem, texto e vídeo (empilham no celular); temporadas e episódios abaixo.
 - Prévia: o 1º toque toca no próprio lugar; o 2º toque (ou duplo toque) abre em tela cheia (player) retomando de onde estava. Regra pura em `CLDetalhe.acaoDoCliqueNaPrevia`.
 - Tela do filme/série: abaixo da prévia só o crédito (imagem TMDB + "Dados e imagens: TMDB"), sem título repetido nem dica de toque (#201). O aviso completo do TMDB fica em Versão do sistema.
+- "Você também pode gostar:" mostra capas menores: 9 por vez na TV, 6 no tablet e 3 no celular (#203).
