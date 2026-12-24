@@ -1021,9 +1021,9 @@ O elenco aparece acima das temporadas
     ${ok}=    App.Elenco Fica Acima Das Temporadas
     Should Be True    ${ok}    O elenco não está acima das abas de temporada
 
-O personagem "${papel}" aparece abaixo da foto
+O personagem "${papel}" aparece acima da foto
     ${ok}=    App.Personagem Abaixo Da Foto    ${papel}
-    Should Be True    ${ok}    O personagem não está abaixo da foto
+    Should Be True    ${ok}    O personagem não está acima da foto
 
 Vejo as dicas "${titulo}" abaixo de "${bloco}"
     [Documentation]    Carrossel de dicas (mesma categoria) no fim do detalhe; `bloco` é o seletor do que vem antes.
@@ -1143,7 +1143,7 @@ Vejo ${n} estrelas acesas de ${total}
 Salvo a nota
     App.Salvar Nota
 
-No elenco, "${ator}" aparece acima da foto e o papel abaixo
+No elenco, "${ator}" aparece abaixo da foto e o personagem acima
     App.Elenco Nome Acima E Papel Abaixo    ${ator}
 
 A foto de "${ator}" aparece no elenco

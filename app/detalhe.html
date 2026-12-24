@@ -210,7 +210,7 @@ function App() {
 
     st.dandoNota && h(C.StarRating, { value: st.nota, onSave: salvarNota, onRemove: function () { salvarNota(0); }, onClose: function () { set({ dandoNota: false }); } }),
 
-    /* Elenco: nome do ator ACIMA da foto, papel ABAIXO; cada ator abre a página dele */
+    /* Elenco: personagem ACIMA da foto, nome real do ator ABAIXO (#202); cada ator abre a página dele */
     cast.length > 0 && h('div', { className: 'elenco' }, h('h2', { className: 'h-sec' }, 'Elenco'),
       h(C.Carousel, { perPage: { tv: 8, tablet: 5, phone: 3 } }, cast.map(function (c, i) {
         return h(C.CastAvatar, { key: i, name: c.name, character: c.character, src: c.img || st.fotos[c.name] || undefined,
