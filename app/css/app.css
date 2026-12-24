@@ -685,6 +685,9 @@ body { position: relative; }
               linear-gradient(90deg, rgba(10, 12, 16, .94) 0%, rgba(10, 12, 16, .82) 42%, rgba(10, 12, 16, .35) 100%); }
 body:has(.detalhe-fundo) .page { position: relative; z-index: 1; }
 body:has(.detalhe-fundo) .cl-barra { position: relative; z-index: 2; }
+/* #199: o nome do site e a saudação ficam sobre um painel próprio escuro (qualquer foto: clara, escura ou colorida) e a saudação usa a cor de texto cheia */
+body:has(.detalhe-fundo) .cl-barra__marca { padding: 6px 12px; border-radius: 12px; background: rgba(10, 12, 16, .78); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+body:has(.detalhe-fundo) .cl-barra__saudacao { color: var(--ink); }
 .detail-top--com-fundo .detail-info { padding: 20px 24px; border-radius: 18px; background: rgba(10, 12, 16, .6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .detail-top--com-fundo .h-xl { text-shadow: 0 2px 10px rgba(0, 0, 0, .7); }
 .detail-top--com-fundo .previa-titulo__tela { box-shadow: 0 12px 32px rgba(0, 0, 0, .6); }

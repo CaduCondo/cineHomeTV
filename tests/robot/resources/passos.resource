@@ -1367,6 +1367,9 @@ As notas das capas estão no formato X,XX
 O TMDB tem a foto promocional ${foto} de "${titulo}"
     App.Simular Tmdb Com Fundo    ${titulo}    ${foto}
 
+Todo texto do topo e da ficha tem contraste mínimo
+    App.Todo Texto Do Topo E Da Ficha Tem Contraste
+
 A foto promocional aparece como fundo da tela
     App.Fundo Promocional Aparece
 
