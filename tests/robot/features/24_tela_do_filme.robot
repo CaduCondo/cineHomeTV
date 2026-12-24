@@ -161,6 +161,19 @@ Cenário: Abaixo da prévia só o crédito, sem título repetido nem dica de toq
     Quando abro o filme "Título Único"
     Então abaixo da prévia há só o crédito com a imagem e um texto curto
 
+Cenário: Nenhuma tela tem o botão Ouvir (#158)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro o filme "Título Único"
+    Então não há botão Ouvir na tela
+    Quando abro a página "/filmes.html"
+    Então não há botão Ouvir na tela
+    Quando abro a página "/series.html"
+    Então não há botão Ouvir na tela
+    Quando abro a página "/tv.html"
+    Então não há botão Ouvir na tela
+    Quando abro a página "/home.html"
+    Então não há botão Ouvir na tela
+
 Cenário: O TMDB completa a ficha com o país e o personagem do elenco (#160)
     Dado que entrei com a lista de teste e o perfil "CaDu"
     E o TMDB diz que "Título Único" é de "Brasil e Portugal" e que "Ana Souza" faz "Dona Ana"

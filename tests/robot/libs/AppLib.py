@@ -1420,6 +1420,16 @@ class AppLib:
             raise AssertionError(f'O texto "{texto}" não deveria aparecer')
         self.evidencias.provar(f'Prova: o texto "{texto}" não aparece nesta tela')
 
+    def nenhum_botao_ouvir(self):
+        """#158: nenhum botão ou link da tela se chama "Ouvir" (nem tem ícone/aria com esse nome)."""
+        self.page.wait_for_timeout(500)
+        achados = self.page.evaluate("""() => Array.from(document.querySelectorAll('button, a, [role=button]'))
+          .filter((e) => /\\bouvir\\b/i.test((e.innerText || '') + ' ' + (e.getAttribute('aria-label') || '') + ' ' + (e.title || '')))
+          .map((e) => e.outerHTML.slice(0, 80))""")
+        if achados:
+            raise AssertionError(f'Há botão Ouvir na tela {self.page.url}: {achados}')
+        self.evidencias.provar('Prova: nenhum botão "Ouvir" na tela ' + self.page.url.split('/')[-1].split('?')[0])
+
     def esperar_elementos(self, seletor):
         self.page.wait_for_selector(seletor)
         self.evidencias.marcar(self.page.locator(seletor))

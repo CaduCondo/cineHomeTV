@@ -485,6 +485,9 @@ O indicador "${chave}" mostra ${valor}
 A função do servidor recebeu o token do administrador
     App.A Api Recebeu O Token Do Administrador
 
+Não há botão Ouvir na tela
+    App.Nenhum Botao Ouvir
+
 Não vejo o texto "${texto}"
     App.Nao Ver Texto    ${texto}
 

@@ -458,3 +458,6 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - **Combo sem nenhum título com o dado não aparece** (sem combo cinza e sem aviso, regra do #209). Título sem o dado não entra em nenhuma opção do combo e some quando o filtro é escolhido.
 - Classificação e Duração aparecem na ordem natural (da mais livre à mais pesada; da mais curta à mais longa); País e Idioma em ordem A–Z. Nada é inventado: classificação que não seja do Brasil (ex.: "TV-MA") é ignorada.
 - Regra pura em `app/js/regras-catalogo.js` (`comFichasDoTmdb`, `CAMPOS`); dados em `lib/tmdb.js` (`classificacaoBR`, `idioma`).
+
+## Sem botão Ouvir (#158)
+- O botão **Ouvir** não existe em nenhuma tela (filme, série, canal, player, Home). O cenário "Nenhuma tela tem o botão Ouvir" (`24_tela_do_filme.robot`) confere filme, Filmes, Séries, TV ao Vivo e Home, para o botão não voltar.
