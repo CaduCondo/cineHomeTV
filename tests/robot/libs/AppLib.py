@@ -307,6 +307,18 @@ class AppLib:
             raise AssertionError(f'O crédito do TMDB não está abaixo da prévia: crédito={a} prévia={b}')
         self.evidencias.marcar(self.page.locator('.creditos'))
 
+    def abaixo_da_previa_so_o_credito(self):
+        """Abaixo da prévia só o crédito (imagem da fonte + texto curto): sem título repetido nem dica de toque (#201)."""
+        c = self.page.locator('.creditos')
+        c.wait_for(timeout=15000)
+        if self.page.locator('.previa-titulo .previa__nome, .previa-titulo .previa__dica').count():
+            raise AssertionError('Abaixo da prévia ainda há título repetido ou dica de toque')
+        txt = ' '.join(self.page.locator('.creditos__tmdb').inner_text().split())
+        if txt != 'TMDB Dados e imagens: TMDB':
+            raise AssertionError(f'Crédito deveria ser curto, mas é: {txt!r}')
+        self.evidencias.marcar(self.page.locator('.previa-titulo'))
+        self.evidencias.provar('Prova: abaixo da prévia só o crédito: ' + txt)
+
     def abrir_pagina(self, caminho):
         self.page.goto(self.app + caminho)
 
