@@ -45,7 +45,7 @@ Cenário: O combo Ordenar reorganiza a lista exibida (#184)
     E escolho a ordem "De Z até A"
     Então os títulos estão em ordem za
 
-Cenário: O menu de Filmes tem Continuar assistindo, Minha Lista, Adicionados recentemente e Todos, nesta ordem (#185)
+Cenário: O menu de Filmes tem Minhas notas, Continuar assistindo, Minha Lista, Adicionados recentemente e Todos, nesta ordem (#185)
     [Tags]    sanity
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Filmes"
@@ -56,6 +56,23 @@ Cenário: Adicionados recentemente nunca passa de 100 filmes (#185)
     Quando abro a seção "Filmes"
     Então o botão "Adicionados recentemente" não passa de 100 títulos
     E o botão "Todos" mostra uma contagem de pelo menos 200
+
+Cenário: Minhas notas fica no topo do menu e lista os filmes que o perfil avaliou (#207)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro o filme "Título Único"
+    E dou nota 5 estrelas
+    E salvo a nota
+    E abro a página "/filmes.html"
+    E escolho a categoria "Minhas notas"
+    Então vejo o texto "Minhas notas (1)"
+    E vejo 1 pôsteres
+
+Cenário: Minhas notas sem nenhuma avaliação mostra o aviso (#207)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a seção "Filmes"
+    E escolho a categoria "Minhas notas"
+    Então vejo o texto "Minhas notas (0)"
+    E vejo o texto "Você ainda não deu nota a nenhum título"
 
 Cenário: Continuar assistindo só traz o que foi começado e ainda não terminou (#185)
     Dado que entrei com a lista de teste e o perfil "CaDu"
@@ -71,7 +88,7 @@ Cenário: Hoje é 20/12/2026 e o menu tem só o botão 2026 (#186)
     Quando hoje é 20/12/2026
     E abro a seção "Filmes"
     Então os botões de ano do menu são "2026"
-    E o menu mostra, nesta ordem, "Continuar assistindo, Minha Lista de Filmes, Adicionados recentemente, 2026, Todos, Gênero"
+    E o menu mostra, nesta ordem, "Minhas notas, Continuar assistindo, Minha Lista de Filmes, Adicionados recentemente, 2026, Todos, Gênero"
 
 Cenário: Em fevereiro de 2027 o menu tem 2027 e o ano anterior, 2026 (#186)
     Dado que entrei com a lista de teste e o perfil "CaDu"

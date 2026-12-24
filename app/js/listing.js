@@ -124,6 +124,8 @@
       return {
         tipo: KIND, itens: st.items, categorias: st.cats, hoje: new Date(),
         minhaLista: CL.favs().filter(function (k) { return k.indexOf(KIND + ':') === 0; }).map(function (k) { return k.slice(KIND.length + 1); }),
+        // Minhas notas (#207): ids dos títulos (deste tipo) a que o perfil deu nota
+        minhasNotas: CL.idsComNota(KIND),
         // Continuar assistindo (#185): só o que foi começado e NÃO terminou, o mais recente primeiro (série = vários episódios, conta um)
         historico: A.idsParaContinuar(CL.history(), KIND),
         // Configurações › Senha de Bloqueio › "Mostrar Adultos" desligado: o botão Adultos some do menu (#189)
