@@ -233,5 +233,28 @@ test('#192 o endereço do detalhe com ?genero= abre o botão do gênero (o combo
 });
 
 test('#192 os combos da lista são só Ano de lançamento, Nota e País', () => {
-  assert.deepEqual(K.CAMPOS_DOS_COMBOS, ['ano', 'nota', 'pais']);
+  assert.deepEqual(K.CAMPOS_DOS_COMBOS, ['ano', 'nota', 'pais', 'classificacao', 'duracao', 'idioma']);
+});
+
+test('#208 Dado fichas do TMDB, quando junto à lista, então só os títulos com ficha ganham país, classificação, duração e idioma', () => {
+  const itens = [it(1, 'A'), it(2, 'B'), it(3, 'C')];
+  const r = K.comFichasDoTmdb(itens, { 1: { pais: ['Brasil'], classificacao: '14', duracao: 95, idioma: 'pt' }, 2: { pais: [], classificacao: '', duracao: 0, idioma: '' } });
+  assert.deepEqual([r[0].cla, r[0].dur, r[0].idi, r[0].pais], ['14', 95, 'pt', ['Brasil']]);
+  assert.equal(r[2], itens[2]); // sem ficha: o mesmo objeto, nada muda
+  assert.equal(K.comFichasDoTmdb(itens, null), itens);
+});
+
+test('#208 Dado títulos com ficha, quando filtro por classificação, duração e idioma, então cada filtro restringe e as opções vêm em ordem útil', () => {
+  const itens = K.comFichasDoTmdb([it(1, 'A'), it(2, 'B'), it(3, 'C'), it(4, 'D')], {
+    1: { classificacao: '16', duracao: 100, idioma: 'en' }, 2: { classificacao: 'L', duracao: 25, idioma: 'pt' }, 3: { classificacao: '16', duracao: 150, idioma: 'ja' } });
+  const o = K.opcoesDosFiltros(itens, {}, []);
+  assert.deepEqual(o.classificacao.map((x) => x.rotulo), ['Livre', '16 anos']);
+  assert.deepEqual(o.duracao.map((x) => x.rotulo), ['Até 30 min', '60 a 120 min', 'Mais de 120 min']);
+  assert.deepEqual(o.idioma.map((x) => x.rotulo), ['Inglês', 'Japonês', 'Português']);
+  assert.deepEqual(K.aplicarFiltros(itens, { classificacao: '16' }, []).map((x) => x.id), ['1', '3']);
+  assert.deepEqual(K.aplicarFiltros(itens, { classificacao: '16', duracao: 'mais120' }, []).map((x) => x.id), ['3']);
+  assert.deepEqual(K.aplicarFiltros(itens, { idioma: 'pt' }, []).map((x) => x.id), ['2']);
+  // sem nenhuma ficha, nenhuma opção (o combo some, #209)
+  const vazio = K.opcoesDosFiltros([it(1, 'A')], {}, []);
+  assert.equal(vazio.classificacao.length + vazio.duracao.length + vazio.idioma.length, 0);
 });

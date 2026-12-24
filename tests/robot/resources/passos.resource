@@ -1190,6 +1190,9 @@ O filtro "${rotulo}" mostra "${trecho}"
 O TMDB diz que "${titulo}" está na "${streaming}"
     App.Simular Tmdb    ${titulo}    ${streaming}
 
+O TMDB diz que "${titulo}" é do país "${pais}", classificação "${classificacao}", com ${minutos} minutos e idioma "${idioma}"
+    App.Simular Tmdb Filtros    ${titulo}    ${pais}    ${classificacao}    ${minutos}    ${idioma}
+
 O TMDB diz que "${titulo}" é de "${pais}" e que "${ator}" faz "${papel}"
     App.Simular Tmdb Ficha    ${titulo}    ${pais}    ${ator}    ${papel}
 

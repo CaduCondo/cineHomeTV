@@ -60,3 +60,12 @@ test('Dado o repositório, então nenhum token do TMDB (JWT) nem chave aparece e
   const achados = lista(raiz).filter((f) => /\.(js|json|md|html|py|robot|resource|yml|rules|bat)$/.test(f) && !/hls\.min|react.*\.min|package-lock/.test(f) && re.test(fs.readFileSync(f, 'utf8')));
   assert.deepEqual(achados, []);
 });
+
+test('#208 Dado filme com classificação do Brasil, série com rating do Brasil e título sem nada, então vem 14, 16 e vazio (nada inventado)', () => {
+  const filme = T.normalizar('filme', Object.assign({}, DET, { original_language: 'en', release_dates: { results: [{ iso_3166_1: 'US', release_dates: [{ certification: 'R' }] }, { iso_3166_1: 'BR', release_dates: [{ certification: '' }, { certification: '14' }] }] } }));
+  assert.equal(filme.classificacao, '14'); assert.equal(filme.idioma, 'en'); assert.equal(filme.duracao, 100);
+  const serie = T.normalizar('serie', { id: 1, name: 'S', content_ratings: { results: [{ iso_3166_1: 'BR', rating: '16' }] } });
+  assert.equal(serie.classificacao, '16');
+  assert.equal(T.normalizar('filme', DET).classificacao, ''); assert.equal(T.normalizar('filme', DET).idioma, '');
+  assert.equal(T.classificacaoBR({ content_ratings: { results: [{ iso_3166_1: 'BR', rating: 'TV-MA' }] } }), '');
+});

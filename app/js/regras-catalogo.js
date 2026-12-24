@@ -143,7 +143,7 @@
     return out;
   }
 
-  /** País (ainda não vem na lista do provedor; fica pronto para quando houver fonte: campo `pais`). */
+  /** País (não vem do provedor: vem da ficha do TMDB já guardada neste aparelho, campo `pais`). */
   function paisDoItem(x) {
     return (x.pais || []).map(function (p) { return { chave: norm(p), nome: p }; });
   }
@@ -265,19 +265,67 @@
     }
     return menu;
   }
+  /* ---- Filtros extras do TMDB (#208): classificação, duração e idioma. Só valem para títulos que têm o dado. ---- */
+
+  /** Classificação indicativa na ordem de gravidade (a ordem do combo não é A–Z). */
+  var CLASSIFICACOES = [
+    { chave: 'L', nome: 'Livre' }, { chave: '10', nome: '10 anos' }, { chave: '12', nome: '12 anos' },
+    { chave: '14', nome: '14 anos' }, { chave: '16', nome: '16 anos' }, { chave: '18', nome: '18 anos' }
+  ];
+  function classificacaoDoItem(x) {
+    var c = CLASSIFICACOES.filter(function (k) { return k.chave === String(x.cla || ''); })[0];
+    return c ? [c] : [];
+  }
+
+  /** Duração em faixas (filme = tempo do filme; série = tempo de um episódio). Sem minutos, sem faixa. */
+  var DURACOES = [
+    { chave: 'ate30', nome: 'Até 30 min', ate: 30 }, { chave: '30a60', nome: '30 a 60 min', ate: 60 },
+    { chave: '60a120', nome: '60 a 120 min', ate: 120 }, { chave: 'mais120', nome: 'Mais de 120 min', ate: Infinity }
+  ];
+  function duracaoDoItem(x) {
+    var m = Number(x.dur);
+    if (!(m > 0)) return [];
+    var f = DURACOES.filter(function (d) { return m <= d.ate; })[0];
+    return [{ chave: f.chave, nome: f.nome }];
+  }
+
+  /** Nome em português dos idiomas mais comuns; código desconhecido aparece em maiúsculas (ex.: "SV"). */
+  var IDIOMAS = { en: 'Inglês', pt: 'Português', es: 'Espanhol', fr: 'Francês', it: 'Italiano', de: 'Alemão', ja: 'Japonês',
+    ko: 'Coreano', zh: 'Chinês', cn: 'Chinês', ru: 'Russo', hi: 'Hindi', tr: 'Turco', sv: 'Sueco', da: 'Dinamarquês',
+    nl: 'Holandês', pl: 'Polonês', ar: 'Árabe', th: 'Tailandês', no: 'Norueguês', fi: 'Finlandês' };
+  function idiomaDoItem(x) {
+    var c = String(x.idi || '').toLowerCase();
+    return c ? [{ chave: c, nome: IDIOMAS[c] || c.toUpperCase() }] : [];
+  }
+
+  /**
+   * Põe nos títulos da lista o que a ficha do TMDB já contou neste aparelho (fichas: { id: { pais, classificacao, duracao, idioma } }).
+   * Título sem ficha segue igual. Não muda a lista guardada: devolve cópias só dos que ganham dado.
+   */
+  function comFichasDoTmdb(itens, fichas) {
+    if (!fichas) return itens;
+    return itens.map(function (x) {
+      var f = fichas[x.id];
+      if (!f) return x;
+      return Object.assign({}, x, { pais: f.pais && f.pais.length ? f.pais : x.pais, cla: f.classificacao || '', dur: f.duracao || 0, idi: f.idioma || '' });
+    });
+  }
 
   /* ---------- filtros de "Todos" ---------- */
 
   // Ordem da árvore do Cadu: Ano de lançamento, Gênero, Nota, País, Plataforma de streaming
-  var CAMPOS = ['ano', 'genero', 'nota', 'pais', 'streaming'];
+  var CAMPOS = ['ano', 'genero', 'nota', 'pais', 'classificacao', 'duracao', 'idioma', 'streaming'];
   // Combos que aparecem na tela (#192): Gênero e Streaming viraram botões do menu; os dois continuam existindo aqui
   // só porque o endereço dos links antigos e os testes ainda os entendem.
-  var CAMPOS_DOS_COMBOS = ['ano', 'nota', 'pais'];
+  var CAMPOS_DOS_COMBOS = ['ano', 'nota', 'pais', 'classificacao', 'duracao', 'idioma'];
 
   /** Valores de um título para cada filtro (sempre lista de { chave, nome }). */
   function valores(campo, x, cats) {
     if (campo === 'ano') return x.y ? [{ chave: String(x.y), nome: String(x.y) }] : [];
     if (campo === 'pais') return paisDoItem(x);
+    if (campo === 'classificacao') return classificacaoDoItem(x);
+    if (campo === 'duracao') return duracaoDoItem(x);
+    if (campo === 'idioma') return idiomaDoItem(x);
     if (campo === 'streaming') return streamingDoItem(x, cats);
     if (campo === 'genero') return generosDoItem(x, cats);
     return [];
@@ -296,7 +344,7 @@
     });
   }
 
-  /** Aplica todos os filtros escolhidos de uma vez: cada um restringe mais. filtros: { ano, genero, nota, pais, streaming } */
+  /** Aplica todos os filtros escolhidos de uma vez: cada um restringe mais. filtros: { ano, genero, nota, pais, classificacao, duracao, idioma, streaming } */
   function aplicarFiltros(itens, filtros, categorias) { return filtrar(itens, filtros, mapaCategorias(categorias)); }
 
   /** "8" → "8,00 ou mais" (nota sempre com duas casas e vírgula, regra do Cadu). */
@@ -330,6 +378,8 @@
       var lista = Object.keys(por).map(function (k) { return por[k]; });
       if (campo === 'ano') lista.sort(function (a, b) { return Number(b.valor) - Number(a.valor); });
       else if (campo === 'genero') lista.sort(function (a, b) { return ordemGenero.indexOf(a.valor) - ordemGenero.indexOf(b.valor); });
+      else if (campo === 'classificacao') lista.sort(function (a, b) { return CLASSIFICACOES.map(function (k) { return k.chave; }).indexOf(a.valor) - CLASSIFICACOES.map(function (k) { return k.chave; }).indexOf(b.valor); });
+      else if (campo === 'duracao') lista.sort(function (a, b) { return DURACOES.map(function (k) { return k.chave; }).indexOf(a.valor) - DURACOES.map(function (k) { return k.chave; }).indexOf(b.valor); });
       else lista.sort(function (a, b) { return a.valor.localeCompare(b.valor, 'pt-BR'); });
       out[campo] = lista;
     });
@@ -387,7 +437,7 @@
   }
 
   var API = {
-    CAMPOS: CAMPOS, CAMPOS_DOS_COMBOS: CAMPOS_DOS_COMBOS, anosDoMenu: anosDoMenu, GENEROS: GENEROS, ID_ADULTO: ID_ADULTO, LIMITE_CONTINUAR: LIMITE_CONTINUAR,
+    CAMPOS: CAMPOS, CAMPOS_DOS_COMBOS: CAMPOS_DOS_COMBOS, comFichasDoTmdb: comFichasDoTmdb, anosDoMenu: anosDoMenu, GENEROS: GENEROS, ID_ADULTO: ID_ADULTO, LIMITE_CONTINUAR: LIMITE_CONTINUAR,
     idDoMenu: idDoMenu, montarMenu: montarMenu, itensDoMenu: itensDoMenu, ordemPadrao: ordemPadrao,
     aplicarFiltros: aplicarFiltros, opcoesDosFiltros: opcoesDosFiltros, mensagemVazia: mensagemVazia,
     generosDoItem: generosDoItem, outrosDoItem: outrosDoItem, rotuloLista: rotuloLista,
