@@ -1167,6 +1167,14 @@ Passo o carrossel "${seletor}" com dois dedos no touchpad
     ${r}=    App.Carrossel Por Touchpad    ${seletor}
     Should Be True    ${r}[1] > ${r}[0]    O carrossel não mudou de página com o touchpad
 
+A estrela do botão da nota está amarela
+    ${cor}=    App.Estrela Do Botao De Nota
+    Should Be Equal    ${cor}    rgb(245, 197, 24)
+
+A estrela do botão da nota não está amarela
+    ${cor}=    App.Estrela Do Botao De Nota
+    Should Not Be Equal    ${cor}    rgb(245, 197, 24)
+
 Os botões embaixo do título trazem "${lista}"
     ${chips}=    App.Chips Do Titulo
     @{esperado}=    Split String    ${lista}    ,${SPACE}

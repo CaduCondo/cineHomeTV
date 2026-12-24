@@ -1711,6 +1711,15 @@ class AppLib:
         self.page.locator('.detail-info .cl-btn', has_text=re.compile('Dar nota|Minha nota')).click()
         self.page.locator('.cl-stars__star[data-n="%s"]' % n).click()
 
+    def estrela_do_botao_de_nota(self):
+        """Cor da estrela do botão Dar nota / Minha nota (#204): amarela (#f5c518) só depois de dar nota."""
+        icone = self.page.locator('.detail-info .cl-btn', has_text=re.compile('Dar nota|Minha nota')).first.locator('svg').first
+        icone.wait_for(timeout=15000)
+        cor = icone.evaluate('el => getComputedStyle(el).color')
+        self.evidencias.marcar(icone.locator('xpath=ancestor::button'))
+        self.evidencias.provar('Prova: cor da estrela do botão = ' + cor)
+        return cor
+
     def estrelas_acesas(self):
         acesas = self.page.locator('.cl-stars__star.is-on').count()
         self.evidencias.marcar(self.page.locator('.cl-stars__linha'))

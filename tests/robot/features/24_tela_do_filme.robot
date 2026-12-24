@@ -86,6 +86,13 @@ Cenário: Dar nota com 10 estrelas e o botão vira Minha nota
     Quando salvo a nota
     Então vejo o texto "Minha nota: 5,00"
     E não vejo o texto "Dar nota"
+    E a estrela do botão da nota está amarela
+
+Cenário: Antes de dar nota a estrela do botão não é amarela (#204)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro o filme "Título Único"
+    Então vejo o texto "Dar nota"
+    E a estrela do botão da nota não está amarela
 
 Cenário: Elenco com o personagem acima da foto, o nome real do ator abaixo (#202) e a página do ator
     Dado que entrei com a lista de teste e o perfil "CaDu"

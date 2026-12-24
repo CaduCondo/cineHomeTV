@@ -348,10 +348,11 @@
       'button',
       {
         type: 'button',
-        className: cx('cl-btn', props.variant === 'primary' && 'cl-btn--primary', props.focused && 'is-focused'),
+        className: cx('cl-btn', props.variant === 'primary' && 'cl-btn--primary', props.iconeAmarelo && 'cl-btn--estrela', props.focused && 'is-focused'),
         onClick: props.onClick, disabled: props.disabled || undefined
       },
-      props.icon && h(Icon, { name: props.icon, size: 20 }),
+      // iconeAmarelo (#204): ícone preenchido e amarelo, ex.: a estrela do botão "Minha nota" depois de dar nota
+      props.icon && h(Icon, { name: props.icon, size: 20, fill: props.iconeAmarelo || undefined }),
       props.children
     );
   }

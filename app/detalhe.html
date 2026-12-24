@@ -205,7 +205,7 @@ function App() {
           // Minha lista (#110): Add Lista / Remover da Lista (pedido do Cadu, 14/dez/2026). Mesmo armazenamento dos favoritos.
           h(C.ActionButton, { icon: st.fav ? 'check' : 'plus', onClick: function () { set({ fav: CL.toggleFav(T, item.id) }); } }, st.fav ? 'Remover da Lista' : 'Add Lista'),
           // Dar nota → janelinha com 10 estrelas; depois vira "Minha nota"
-          h(C.ActionButton, { icon: 'star', onClick: function () { set({ dandoNota: true }); } }, st.nota ? 'Minha nota: ' + Number(st.nota).toFixed(2).replace('.', ',') : 'Dar nota'))),
+          h(C.ActionButton, { icon: 'star', iconeAmarelo: !!st.nota, onClick: function () { set({ dandoNota: true }); } }, st.nota ? 'Minha nota: ' + Number(st.nota).toFixed(2).replace('.', ',') : 'Dar nota'))),
       h(PreviaDoTitulo, { aoAbrirTelaCheia: playMain, creditos: h(Creditos, { tmdb: st.tmdb }), item: item, info: info, alvo: alvoPrevia, semVideo: SEM_VIDEO, rotulo: alvoPrevia ? alvoPrevia.titulo : item.n })),
 
     st.dandoNota && h(C.StarRating, { value: st.nota, onSave: salvarNota, onRemove: function () { salvarNota(0); }, onClose: function () { set({ dandoNota: false }); } }),
