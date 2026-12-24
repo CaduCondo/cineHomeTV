@@ -1190,6 +1190,9 @@ O símbolo da "${nome}" aparece bem pequeno abaixo da prévia
 O crédito ao TMDB aparece abaixo da prévia
     App.Credito Tmdb Abaixo Da Previa
 
+Abaixo da prévia há só o crédito com a imagem e um texto curto
+    App.Abaixo Da Previa So O Credito
+
 A barra do topo tem os botões "${tem}" e não tem "${nao}"
     @{lista}=    Split String    ${tem}    ,${SPACE}
     App.Barra Do Topo Tem    ${nao}    @{lista}
