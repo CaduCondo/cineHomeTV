@@ -448,3 +448,4 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - Tela do filme/série: abaixo da prévia só o crédito (imagem TMDB + "Dados e imagens: TMDB"), sem título repetido nem dica de toque (#201). O aviso completo do TMDB fica em Versão do sistema.
 - "Você também pode gostar:" mostra capas menores: 9 por vez na TV, 6 no tablet e 3 no celular (#203).
 - Botão da nota na tela do filme/série: a estrela fica **amarela e preenchida** depois que o perfil dá nota ("Minha nota: X,XX"); antes disso fica na cor normal (#204).
+- Tela do filme/série (#205): a barra do topo continua e marca **Filmes** (filme) ou **Séries** (série) como a seção atual, igual às listagens (#182).
