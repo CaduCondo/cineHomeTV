@@ -202,8 +202,8 @@
 .cl-chip--link:focus-visible, .cl-chip--link.is-focused { outline: 4px solid var(--focus); outline-offset: 2px; }
 /* elenco: nome do ator ACIMA da foto, papel ABAIXO */
 .cl-cast { gap: 6px; }
-.cl-cast__name { font: 600 14px/18px var(--font-sans); color: var(--ink); min-height: 36px; display: flex; align-items: flex-end; justify-content: center; overflow-wrap: anywhere; }
-.cl-cast__role { margin-top: 0; font: 500 13px/16px var(--font-sans); color: var(--ink-muted); overflow-wrap: anywhere; }
+.cl-cast__role { margin-top: 0; font: 600 14px/18px var(--font-sans); color: var(--ink); min-height: 36px; display: flex; align-items: flex-end; justify-content: center; overflow-wrap: anywhere; }
+.cl-cast__name { font: 500 13px/16px var(--font-sans); color: var(--ink-muted); overflow-wrap: anywhere; }
 /* carrossel: gesto de dois dedos no touchpad não vira "voltar página" do navegador */
 .cl-carousel__viewport { overscroll-behavior-x: contain; }
 /* botão Início do topo direito (mesmo desenho da seta Voltar) */

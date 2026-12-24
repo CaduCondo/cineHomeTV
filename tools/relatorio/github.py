@@ -40,6 +40,10 @@ class GitHub:
     def rodada(self, run_id):
         return self._pedir('GET', f'actions/runs/{run_id}')
 
+    def jobs(self, run_id):
+        """Jobs da rodada (nome, início e fim): de onde vem o tempo de cada etapa do CI."""
+        return self._pedir('GET', f'actions/runs/{run_id}/jobs?per_page=100')['jobs']
+
     # ---------- Issue de relatórios (o GitHub avisa por e-mail cada comentário novo, sem segredo) ----------
     def issues_com_etiqueta(self, etiqueta, estado='all'):
         q = urllib.parse.urlencode({'state': estado, 'labels': etiqueta, 'per_page': 100})

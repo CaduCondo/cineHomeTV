@@ -199,21 +199,15 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Barra de ícones do topo (#100): Voltar, Início, Ordenar, Config., Sair */
+  /* Topo da TV ao Vivo: só o título (Ordenar saiu em 22/dez/2026; o resto vem da barra padrão) */
   /* ------------------------------------------------------------------ */
   function Icone(props) {
     return h('button', { type: 'button', className: 'tvc__icone' + (props.ativo ? ' is-on' : ''), onClick: props.onClick, 'aria-label': props.rotulo, 'aria-expanded': props.expandido },
       h(C.Icon, { name: props.icone, size: 24 }), h('span', null, props.rotulo));
   }
   function BarraTopo(props) {
-    var o = React.useState(false), aberto = o[0], setAberto = o[1];
+    // Sem botão Ordenar (22/dez/2026): quebrava o layout. A TV ao Vivo segue a ordem da lista do provedor.
     return h('div', { className: 'tvc__topo' },
-      h('div', { className: 'tvc__icones', role: 'toolbar', 'aria-label': 'Ações' },
-        h('div', { className: 'tvc__ordenar' },
-          h(Icone, { icone: 'sort', rotulo: 'Ordenar', expandido: aberto, ativo: aberto, onClick: function () { setAberto(!aberto); } }),
-          aberto && h('div', { className: 'tvc__menu', role: 'menu' }, ORDENS.map(function (op) {
-            return h('button', { key: op.value, type: 'button', role: 'menuitemradio', 'aria-checked': props.ordem === op.value, className: 'tvc__opcao' + (props.ordem === op.value ? ' is-on' : ''), onClick: function () { props.aoOrdenar(op.value); setAberto(false); } }, op.label);
-          })))),
       // Voltar, Início, Configurações, Sair, hora e título agora vêm da barra padrão do topo (#171/#172)
       h('h1', { className: 'tvc__h1' }, 'TV AO VIVO'));
   }
@@ -228,7 +222,6 @@
     var cs = React.useState(null), cat = cs[0], setCat = cs[1];
     var b1 = React.useState(''), buscaCat = b1[0], setBuscaCat = b1[1];
     var b2 = React.useState(''), buscaCanal = b2[0], setBuscaCanal = b2[1];
-    var od = React.useState(CL.get('ordem.live', 'lista')), ordem = od[0], setOrdem = od[1];
     var fv = React.useState(CL.favs()), favs = fv[0], setFavs = fv[1];
     var sl = React.useState(null), sel = sl[0], setSel = sl[1];          // canal em foco (prévia + programação no modo lista)
     var pg = React.useState(props.programacaoDe || null), prog = pg[0], setProg = pg[1]; // coluna Programação no player
@@ -287,7 +280,7 @@
         contem: function (id) { return !atualObj || L.itensDoMenu(id, ctx).indexOf(atualObj) >= 0; }
       });
     }
-    var ordemEf = catEf === 'cont' ? 'historico' : ordem;
+    var ordemEf = catEf === 'cont' ? 'historico' : 'lista'; // sem botão Ordenar: sempre a ordem do provedor
     var pedeSenha = bloqueados.indexOf(catEf) >= 0 && !liberado;
     var canais = React.useMemo(function () {
       if (!ctx || pedeSenha) return [];
@@ -419,7 +412,7 @@
       return h('div', { className: 'tvc tvc--player tvc--so-prog', ref: raiz }, direita);
     }
     return h('div', { className: 'tvc tvc--' + modo, ref: raiz },
-      !noPlayer && h(BarraTopo, { ordem: ordem, aoOrdenar: function (v) { CL.set('ordem.live', v); setOrdem(v); }, aoVoltar: function () { history.length > 1 ? history.back() : (location.href = 'home.html'); } }),
+      !noPlayer && h(BarraTopo, { aoVoltar: function () { history.length > 1 ? history.back() : (location.href = 'home.html'); } }),
       h('div', { className: 'tvc__colunas' + (direita ? ' tem-direita' : '') }, colCats, colCanais, direita));
   }
 

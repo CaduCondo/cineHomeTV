@@ -74,9 +74,7 @@ function PreviaDoTitulo(props) {
       h('video', { ref: video, className: 'previa__video', playsInline: true, preload: 'none', poster: capa || undefined, 'aria-hidden': 'true' }),
       st.estado !== 'tocando' && h('span', { className: 'previa-titulo__play', 'aria-hidden': 'true' }, h(C.Icon, { name: 'play', size: 40, fill: true })),
       st.erro && h('span', { className: 'previa__erro', role: 'alert' }, st.erro)),
-    h('div', { className: 'previa__info' },
-      h('b', { className: 'previa__nome' }, props.rotulo),
-      h('span', { className: 'previa__dica' }, st.estado === 'tocando' ? 'Toque de novo na prévia para abrir em tela cheia' : 'Toque na prévia para assistir aqui · dois toques abrem em tela cheia')),
+    // #201: abaixo da prévia só o crédito (sem o título repetido nem a dica de toque; a dica fica no aria-label do botão)
     props.creditos);
 }
 
@@ -90,7 +88,7 @@ function Creditos(props) {
     logos.length > 0 && h('div', { className: 'creditos__streaming', 'aria-label': 'Disponível em' },
       logos.slice(0, 4).map(function (l) { return h('img', { key: l.nome, className: 'creditos__logo', src: l.logo, alt: l.nome, title: l.nome }); })),
     h('a', { className: 'creditos__tmdb', href: 'https://www.themoviedb.org', target: '_blank', rel: 'noopener noreferrer' },
-      h('b', null, 'TMDB'), ' Dados e imagens: TMDB. Este produto usa a API do TMDB, mas não é endossado nem certificado por ele.'));
+      h('b', null, 'TMDB'), ' Dados e imagens: TMDB'));
 }
 
 function App() {
@@ -192,7 +190,7 @@ function App() {
         h('h1', { className: 'h-xl', style: { marginBottom: 12 } }, item.n),
         // data (DD/MM/AAAA, ou o ano), nota e gêneros: cada um abre a listagem já filtrada
         h(C.MetaChips, {
-          year: ano || undefined, date: data || undefined, rating: rating || undefined, source: 'Nota', genres: genres,
+          year: ano || undefined, date: data || undefined, rating: rating || undefined, source: 'Nota', semFonte: true, /* #200: só o número X,XX */ genres: genres,
           onYear: ano ? function () { irPara(D.linkDoAno(T, ano)); } : undefined,
           onRating: rating ? function () { irPara(D.linkDaNota(T, rating)); } : undefined,
           onGenre: function (g) { irPara(D.linkDoGenero(T, g)); }, genreOk: function (g) { return !!D.linkDoGenero(T, g); }
@@ -212,7 +210,7 @@ function App() {
 
     st.dandoNota && h(C.StarRating, { value: st.nota, onSave: salvarNota, onRemove: function () { salvarNota(0); }, onClose: function () { set({ dandoNota: false }); } }),
 
-    /* Elenco: nome do ator ACIMA da foto, papel ABAIXO; cada ator abre a página dele */
+    /* Elenco: personagem ACIMA da foto, nome real do ator ABAIXO (#202); cada ator abre a página dele */
     cast.length > 0 && h('div', { className: 'elenco' }, h('h2', { className: 'h-sec' }, 'Elenco'),
       h(C.Carousel, { perPage: { tv: 8, tablet: 5, phone: 3 } }, cast.map(function (c, i) {
         return h(C.CastAvatar, { key: i, name: c.name, character: c.character, src: c.img || st.fotos[c.name] || undefined,

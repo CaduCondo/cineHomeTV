@@ -119,6 +119,22 @@ class DadosDoRelatorio:
     def ficaram_rapidos(self):
         return [(self._nome(k), agora, (d, antes)) for k, agora, antes, d in self.comparacao.mais_rapidos_que_antes()]
 
+    # Teste de performance: etapa que passa deste limite sobre a média das rodadas guardadas é marcada como lenta.
+    LIMITE_PCT, LIMITE_SEG = 20, 5
+
+    def etapas_vs_media(self):
+        """[(etapa, tempo de hoje, (diferença, média) ou None)] na ordem em que rodaram no CI."""
+        saida = []
+        for nome, seg in self.registro.etapas.items():
+            media = self.comparacao.media_da_etapa(nome)
+            saida.append((nome, seg, None if media is None else (seg - media, media)))
+        return saida
+
+    def etapas_lentas(self):
+        """Etapas que ficaram bem mais lentas que a média (>20% e >5s): alerta de performance."""
+        return [e for e in self.etapas_vs_media()
+                if e[2] and e[2][0] > self.LIMITE_SEG and e[2][0] / e[2][1] * 100 > self.LIMITE_PCT]
+
     @staticmethod
     def texto_da_diferenca(dif):
         """'▲ +2,8s (+10%)' (ficou mais lento), '▼ -1,7s (-12%)' ou '= igual'."""

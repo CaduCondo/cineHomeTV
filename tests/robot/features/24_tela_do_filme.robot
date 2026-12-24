@@ -64,10 +64,16 @@ Cenário: Tocar num gênero abre a listagem com aquele gênero escolhido no menu
     Então estou na página "filmes.html"
     E a categoria escolhida no menu é "Drama/Romance"
 
+Cenário: O botão da nota mostra só o número X,XX, sem a palavra Nota (#200)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro o filme "Título Único"
+    Então o botão da nota embaixo do título mostra só o número X,XX
+    E não vejo o texto "Nota IMDb"
+
 Cenário: Tocar na nota abre Todos filtrado pela nota
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro o filme "Título Único"
-    E toco no botão "Nota" embaixo do título
+    E toco no botão da nota embaixo do título
     Então estou na página "filmes.html"
     E o filtro "Nota" mostra ",00 ou mais"
 
@@ -81,11 +87,11 @@ Cenário: Dar nota com 10 estrelas e o botão vira Minha nota
     Então vejo o texto "Minha nota: 5,00"
     E não vejo o texto "Dar nota"
 
-Cenário: Elenco com o nome do ator acima da foto e a página do ator
+Cenário: Elenco com o personagem acima da foto, o nome real do ator abaixo (#202) e a página do ator
     Dado que entrei com a lista de teste e o perfil "CaDu"
     E o Wikidata conhece a atriz "Ana Souza"
     Quando abro o filme "Título Único"
-    Então no elenco, "Ana Souza" aparece acima da foto e o papel abaixo
+    Então no elenco, "Ana Souza" aparece abaixo da foto e o personagem acima
     E a foto de "Ana Souza" aparece no elenco
     Quando toco no ator "Ana Souza"
     Então estou na página "ator.html"
@@ -137,6 +143,11 @@ Cenário: O crédito ao TMDB e o símbolo do streaming aparecem bem pequenos aba
     Quando abro o filme "Título Único"
     Então o símbolo da "Netflix" aparece bem pequeno abaixo da prévia
     E o crédito ao TMDB aparece abaixo da prévia
+
+Cenário: Abaixo da prévia só o crédito, sem título repetido nem dica de toque (#201)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro o filme "Título Único"
+    Então abaixo da prévia há só o crédito com a imagem e um texto curto
 
 Cenário: O TMDB completa a ficha com o país e o personagem do elenco (#160)
     Dado que entrei com a lista de teste e o perfil "CaDu"

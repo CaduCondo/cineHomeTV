@@ -307,6 +307,18 @@ class AppLib:
             raise AssertionError(f'O crédito do TMDB não está abaixo da prévia: crédito={a} prévia={b}')
         self.evidencias.marcar(self.page.locator('.creditos'))
 
+    def abaixo_da_previa_so_o_credito(self):
+        """Abaixo da prévia só o crédito (imagem da fonte + texto curto): sem título repetido nem dica de toque (#201)."""
+        c = self.page.locator('.creditos')
+        c.wait_for(timeout=15000)
+        if self.page.locator('.previa-titulo .previa__nome, .previa-titulo .previa__dica').count():
+            raise AssertionError('Abaixo da prévia ainda há título repetido ou dica de toque')
+        txt = ' '.join(self.page.locator('.creditos__tmdb').inner_text().split())
+        if txt != 'TMDB Dados e imagens: TMDB':
+            raise AssertionError(f'Crédito deveria ser curto, mas é: {txt!r}')
+        self.evidencias.marcar(self.page.locator('.previa-titulo'))
+        self.evidencias.provar('Prova: abaixo da prévia só o crédito: ' + txt)
+
     def abrir_pagina(self, caminho):
         self.page.goto(self.app + caminho)
 
@@ -888,6 +900,16 @@ class AppLib:
     def escolher_programa(self, quando):
         """quando: passado | agora | futuro — escolhe o primeiro programa assim na coluna Programação."""
         alvo = self.page.locator(f'.tvc__programa.is-{quando}').first
+        # Perto da meia-noite a aba de hoje pode não ter programa passado (logo depois das 00:00) nem
+        # futuro (logo antes das 24:00): eles caem na aba do dia vizinho (issue #214). Espera a lista
+        # carregar e, se não houver, procura nas outras abas de data em vez de falhar por causa da hora.
+        self.page.locator('.tvc__programa').first.wait_for(timeout=15000)
+        if alvo.count() == 0:
+            abas = self.page.locator('.tvc__dia')
+            for i in range(abas.count()):
+                abas.nth(i).click()
+                if self.page.locator(f'.tvc__programa.is-{quando}').count() > 0:
+                    break
         alvo.wait_for(timeout=15000)
         alvo.click()
 
@@ -1258,15 +1280,15 @@ class AppLib:
         return e['y'] + e['height'] <= t['y'] + 1
 
     def personagem_abaixo_da_foto(self, personagem):
-        """O nome do personagem aparece logo abaixo da foto do ator."""
-        card = self.page.locator('.cl-cast', has_text=personagem).first
+        """O nome do personagem aparece logo ACIMA da foto do ator (#202; o nome real fica abaixo)."""
+        card = self.page.locator('.cl-cast', has=self.page.locator('.cl-cast__role', has_text=personagem)).first
         card.wait_for(state='visible')
         foto = card.locator('.cl-cast__photo').bounding_box()
         papel = card.locator('.cl-cast__role').bounding_box()
         self.evidencias.marcar(card)
         if card.locator('.cl-cast__role').inner_text().strip() != personagem:
-            raise AssertionError(f'Abaixo da foto aparece "{card.locator(".cl-cast__role").inner_text()}", esperado "{personagem}"')
-        return papel['y'] >= foto['y'] + foto['height'] - 1
+            raise AssertionError(f'Acima da foto aparece "{card.locator(".cl-cast__role").inner_text()}", esperado "{personagem}"')
+        return papel['y'] + papel['height'] <= foto['y'] + 1
 
     def bloco_fica_abaixo(self, de_baixo, de_cima):
         """O bloco `de_baixo` (ex.: '.dicas') começa depois que o bloco `de_cima` termina."""
@@ -1645,6 +1667,20 @@ class AppLib:
         self.evidencias.marcar(self.page.locator('.detail-info .cl-meta'))
         return [x.strip() for x in self.page.locator('.detail-info .cl-chip--link').all_inner_texts()]
 
+    def nota_do_titulo_so_o_numero(self):
+        """Botão da nota embaixo do título: só X,XX, sem a palavra Nota nem a fonte (#200)."""
+        chip = self.page.locator('.detail-info .cl-chip--rating').first
+        chip.wait_for(timeout=15000)
+        txt = chip.inner_text().strip()
+        if not re.match(r'^\d{1,2},\d{2}$', txt):
+            raise AssertionError(f'Botão da nota deveria ter só X,XX, mas tem: {txt!r}')
+        self.evidencias.marcar(chip)
+        self.evidencias.provar('Prova: botão da nota = ' + txt + ' (sem a palavra Nota)')
+
+    def tocar_na_nota_do_titulo(self):
+        self.page.locator('.detail-info .cl-chip--rating').first.click()
+        self.page.wait_for_selector('.list')
+
     def tocar_no_chip(self, texto):
         self.page.locator('.detail-info .cl-chip--link', has_text=texto).first.click()
         self.page.wait_for_selector('.list')
@@ -1680,19 +1716,20 @@ class AppLib:
         self.page.wait_for_selector('.cl-stars', state='detached')
 
     def elenco_nome_acima_e_papel_abaixo(self, ator):
-        """No cartão do ator, o nome fica acima da foto e o papel (se houver) abaixo."""
+        """No cartão do ator, o personagem (se houver) fica ACIMA da foto e o nome real do ator ABAIXO (#202)."""
         cartao = self.page.locator('.elenco .cl-cast', has=self.page.locator('.cl-cast__name', has_text=ator)).first
         cartao.wait_for()
         nome, foto = cartao.locator('.cl-cast__name').bounding_box(), cartao.locator('.cl-cast__photo').bounding_box()
-        if nome['y'] + nome['height'] > foto['y'] + 1:
-            raise AssertionError('O nome do ator não está acima da foto')
+        if nome['y'] < foto['y'] + foto['height'] - 1:
+            raise AssertionError('O nome real do ator não está abaixo da foto')
         papel = cartao.locator('.cl-cast__role')
-        if papel.count():
+        texto = papel.inner_text().strip()
+        if texto:
             p = papel.bounding_box()
-            if p['y'] < foto['y'] + foto['height'] - 1:
-                raise AssertionError('O papel não está abaixo da foto')
+            if p['y'] + p['height'] > foto['y'] + 1:
+                raise AssertionError('O personagem não está acima da foto')
         self.evidencias.marcar(cartao)
-        self.evidencias.provar('Prova: "%s" acima da foto%s' % (ator, ' e o papel abaixo' if papel.count() else ''))
+        self.evidencias.provar('Prova: "%s" abaixo da foto%s' % (ator, ' e o personagem "%s" acima' % texto if texto else ' (sem personagem na lista)'))
 
     def foto_do_ator_aparece(self, ator):
         img = self.page.locator('.cl-cast', has=self.page.locator('.cl-cast__name', has_text=ator)).first.locator('img')

@@ -195,11 +195,11 @@ Regras em `app/js/regras-player.js` (testadas em `tests/unit/regras-player.test.
 
 ## 16. TV ao Vivo em colunas — pronto (issues #98, #99, #100, #101, #102; pedido do Cadu em 09/dez/2026)
 
-**Tela (entrando pela home):** barra de ícones no topo, da esquerda para a direita, **Voltar, Início, Ordenar, Configurações, Sair**, com o título e o **relógio**. Embaixo, três colunas: **Categorias | Canais | Prévia + Programação**.
+**Tela (entrando pela home):** barra de ícones no topo, da esquerda para a direita, **Voltar, Início, Configurações, Sair** (sem Ordenar), com o título e o **relógio**. Embaixo, três colunas: **Categorias | Canais | Prévia + Programação**.
 - **Busca em cada coluna**, a partir da 1ª letra, sem ligar para acento ou maiúscula: a de categorias procura **só nomes de categoria**; a de canais procura **só dentro da categoria escolhida**.
 - **Categorias**, nesta ordem: Canais vistos recentemente · Favoritos · Adicionados recentemente · Todos · categorias da lista (gêneros A–Z e streamings A–Z), cada uma com a contagem.
 - **Linha do canal:** símbolo, nome e, embaixo, o **programa que está passando agora**; coração quando é favorito; etiqueta da melhor qualidade quando o canal tem várias.
-- **Ordenar** (ícone do topo): Ordem da lista (padrão, a numeração do provedor), De A até Z, De Z até A, Adicionados recentemente. Fica lembrado.
+- **Sem botão Ordenar** (decisão do Cadu, 22/dez/2026: quebrava o layout): os canais seguem sempre a ordem da lista do provedor.
 - **Favoritar segurando:** segurar **OK** no controle (ou o dedo / o botão do mouse) por **0,7 s** põe o **coração** e o canal entra em **Favoritos**; segurar de novo tira. Toque rápido continua abrindo o canal.
 - Celular: as categorias ficam recolhidas num botão; a prévia e a programação aparecem acima dos canais depois de escolher um. Tablet: categorias e canais lado a lado, prévia e programação embaixo.
 
@@ -337,10 +337,10 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - **Dar nota:** janelinha com **10 estrelas apagadas**; tocar na 5ª acende da 1ª à 5ª; "Salvar nota". Depois o botão vira **"Minha nota: 5,00"** (nota com duas casas e vírgula). Dá para trocar ou tirar a nota. É de cada perfil, guardada no aparelho.
 - **Data, nota e gêneros são botões** que abrem a listagem já filtrada:
   - **Data** no formato **DD/MM/AAAA** (sem data completa do provedor, mostra o ano) → Todos com o filtro **Ano de lançamento** daquele ano.
-  - **Nota** → Todos com o filtro **Nota** "a partir de" a parte inteira (6,50 → "6,00 ou mais", que inclui o próprio título).
+  - **Nota** → Todos com o filtro **Nota** "a partir de" a parte inteira (6,50 → "6,00 ou mais", que inclui o próprio título). Na tela do filme/série o botão da nota mostra **só o número X,XX** (sem a palavra "Nota", #200).
   - **Gênero** → a listagem com a **categoria do gênero escolhida no menu** (ex.: Drama → Drama/Romance). Mistério, suspense, thriller, crime e policial caem em Terror/Suspense. Gênero que não existe no menu do Cadu aparece sem link.
   - Voltando da listagem para o filme e de novo para a listagem pelo Voltar, a lista volta como estava; o endereço só manda quando se chega por um desses botões.
-- **Elenco:** **nome do ator acima da foto** e **papel (personagem) abaixo**. O provedor manda só os nomes: a **foto vem do Wikidata/Wikimedia** (aberto, sem chave). Só vai para lá o nome do ator. Se o Wikidata não tiver uma pessoa do cinema/TV com esse nome exato, fica a inicial (melhor sem foto que foto de um homônimo). O papel só aparece quando a lista manda (o Xtream não manda).
+- **Elenco:** **personagem acima da foto** e **nome real do ator/atriz abaixo** (#202). O provedor manda só os nomes: a **foto vem do Wikidata/Wikimedia** (aberto, sem chave). Só vai para lá o nome do ator. Se o Wikidata não tiver uma pessoa do cinema/TV com esse nome exato, fica a inicial (melhor sem foto que foto de um homônimo). O papel só aparece quando a lista manda (o Xtream não manda).
 - **Página do ator** (`ator.html`): foto, quem é, nascimento (DD/MM/AAAA), resumo da Wikipédia e link "Ler mais". Bloco **"Filmes que <nome> participou:"** (e "Séries que <nome> participou:") com os títulos **desta lista**: pelo elenco que o provedor mandou (títulos já abertos ficam guardados) e pela filmografia do Wikidata, casando nome e ano. Sem internet para o Wikidata, avisa e mostra só o que achou pelo elenco. Conteúdo adulto não entra.
 - **"Você também pode gostar:"** sempre aberto no fim da tela: títulos do **mesmo tipo** (filme só com filme, série só com série) e **mesmo gênero**, os que dividem mais gêneros primeiro, depois os com capa e nota maior; sem o próprio título e sem adulto. Título sem gênero conhecido: os da mesma categoria. Até 20.
 - **Carrossel:** além das setas e do arrastar no toque, passa de página com **dois dedos para o lado no touchpad** (ou Shift + roda do mouse). Um gesto = uma página.
@@ -445,3 +445,4 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - Filme: duas colunas (texto e vídeo), sem foto lateral; a foto promocional do TMDB (ou a do provedor) vira o fundo da tela, com degradê e painel translúcido para o texto continuar legível. Sem foto, o fundo escuro padrão.
 - Série: três colunas imagem, texto e vídeo (empilham no celular); temporadas e episódios abaixo.
 - Prévia: o 1º toque toca no próprio lugar; o 2º toque (ou duplo toque) abre em tela cheia (player) retomando de onde estava. Regra pura em `CLDetalhe.acaoDoCliqueNaPrevia`.
+- Tela do filme/série: abaixo da prévia só o crédito (imagem TMDB + "Dados e imagens: TMDB"), sem título repetido nem dica de toque (#201). O aviso completo do TMDB fica em Versão do sistema.

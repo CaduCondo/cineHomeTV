@@ -243,7 +243,8 @@
           chipProps(props.onRating, 'cl-chip cl-chip--rating', 'Nota ' + (props.source || 'IMDb') + ' ' + formatarNota(props.rating)),
           h(Icon, { name: 'star', size: 16, fill: true }),
           formatarNota(props.rating),
-          h('span', { className: 'cl-chip__src' }, props.source || 'IMDb')
+          // semFonte (#200): na tela do filme/série o chip mostra só o número X,XX, sem a palavra da fonte
+          !props.semFonte && h('span', { className: 'cl-chip__src' }, props.source || 'IMDb')
         ),
       props.age != null &&
         h('span', { className: 'cl-chip cl-chip--age', 'aria-label': 'Classificação indicativa ' + props.age }, props.age),
@@ -263,14 +264,15 @@
         'aria-label': props.name + (props.character ? ' como ' + props.character : ''),
         onKeyDown: function (e) { if (e.key === 'Enter' && props.onClick) props.onClick(e); }
       },
-      // pedido do Cadu (14/dez/2026): nome do ator ACIMA da foto e o papel (personagem) ABAIXO
-      h('div', { className: 'cl-cast__name' }, props.name),
+      // pedido do Cadu (21/dez/2026, #202): o PERSONAGEM em cima da foto e o nome real do ator/atriz embaixo.
+      // Sem personagem (o Xtream só manda nomes) a faixa de cima fica vazia, para as fotos continuarem alinhadas.
+      h('div', { className: 'cl-cast__role' }, props.character || null),
       h(
         'div',
         { className: 'cl-cast__photo' },
         h(Art, { src: props.src, label: props.name, mark: initials(props.name), alt: 'Foto de ' + props.name })
       ),
-      props.character ? h('div', { className: 'cl-cast__role' }, props.character) : null
+      h('div', { className: 'cl-cast__name' }, props.name)
     );
   }
 
