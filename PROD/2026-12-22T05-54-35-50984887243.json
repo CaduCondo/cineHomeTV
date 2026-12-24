@@ -1,0 +1,35 @@
+{
+ "ambiente": "PROD",
+ "rodada": "50984887243",
+ "data": "2026-12-22T05:54:35Z",
+ "sha": "2c911c2b96cd129ed24f920908e38bf3bacc438d",
+ "passou": true,
+ "duracao_total": 132.0,
+ "duracao_dos_testes": 3.85,
+ "total": 5,
+ "aprovados": 5,
+ "cenarios": {
+  "19_producao.robot :: Cenário: O endereço do site abre a tela de entrar": {
+   "status": "PASS",
+   "tempo": 1.01
+  },
+  "19_producao.robot :: Cenário: Tela interna sem login manda para a tela de entrar": {
+   "status": "PASS",
+   "tempo": 0.47
+  },
+  "19_producao.robot :: Cenário: Conta que não existe mostra a mensagem única": {
+   "status": "PASS",
+   "tempo": 1.15
+  },
+  "19_producao.robot :: Cenário: Esqueci minha senha abre sem erro": {
+   "status": "PASS",
+   "tempo": 0.41
+  },
+  "19_producao.robot :: Cenário: A função de criar usuário recusa quem não entrou": {
+   "status": "PASS",
+   "tempo": 0.19
+  }
+ },
+ "numero": "324",
+ "branch": "main"
+}

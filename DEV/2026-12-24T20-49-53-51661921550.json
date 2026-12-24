@@ -1,0 +1,1253 @@
+{
+ "ambiente": "DEV",
+ "rodada": "51661921550",
+ "data": "2026-12-24T20:49:53Z",
+ "sha": "f08b762f678e36c24c9e0cd1dfea53acbc899fba",
+ "passou": true,
+ "duracao_total": 1171.34,
+ "duracao_dos_testes": 996.74,
+ "total": 308,
+ "aprovados": 308,
+ "cenarios": {
+  "01_importar_lista.robot :: Cenário: Quem ainda não entrou cai na tela de entrar": {
+   "status": "PASS",
+   "tempo": 0.64
+  },
+  "01_importar_lista.robot :: Cenário: Importar com usuário e senha do provedor leva à criação do perfil": {
+   "status": "PASS",
+   "tempo": 1.48
+  },
+  "01_importar_lista.robot :: Cenário: Importar a lista por link M3U": {
+   "status": "PASS",
+   "tempo": 1.37
+  },
+  "01_importar_lista.robot :: Cenário: Colar a mensagem do provedor preenche tudo sozinho": {
+   "status": "PASS",
+   "tempo": 1.6
+  },
+  "02_perfis_home.robot :: Cenário: Criar o primeiro perfil abre a home com saudação": {
+   "status": "PASS",
+   "tempo": 1.97
+  },
+  "02_perfis_home.robot :: Cenário: A home mostra as seções com a contagem da lista": {
+   "status": "PASS",
+   "tempo": 1.83
+  },
+  "02_perfis_home.robot :: Cenário: Tela de perfis centralizada, com Novo perfil à direita dos perfis": {
+   "status": "PASS",
+   "tempo": 1.84
+  },
+  "03_catalogo.robot :: Cenário: Filmes lista os pôsteres e a categoria muda a lista": {
+   "status": "PASS",
+   "tempo": 2.23
+  },
+  "03_catalogo.robot :: Cenário: Add Lista vira Remover da Lista e o filme aparece na Minha lista de Filmes": {
+   "status": "PASS",
+   "tempo": 2.67
+  },
+  "03_catalogo.robot :: Cenário: A série mostra temporadas e episódios": {
+   "status": "PASS",
+   "tempo": 3.05
+  },
+  "04_demonstracao.robot :: Cenário: A home da demonstração mostra continuar assistindo e jogos de exemplo": {
+   "status": "PASS",
+   "tempo": 1.72
+  },
+  "05_login_app.robot :: Cenário: Entrar com usuário e senha certos leva à escolha de perfil": {
+   "status": "PASS",
+   "tempo": 1.3
+  },
+  "05_login_app.robot :: Cenário: A raiz do site leva às telas que ficam na pasta app": {
+   "status": "PASS",
+   "tempo": 0.4
+  },
+  "05_login_app.robot :: Cenário: Tab do usuário para a senha leva os números para a senha": {
+   "status": "PASS",
+   "tempo": 1.14
+  },
+  "05_login_app.robot :: Cenário: Digitar a senha certa não entra sozinho; só entra com Enter": {
+   "status": "PASS",
+   "tempo": 2.31
+  },
+  "05_login_app.robot :: Cenário: Senha errada mostra a mensagem única": {
+   "status": "PASS",
+   "tempo": 1.32
+  },
+  "05_login_app.robot :: Cenário: Cinco erros seguidos bloqueiam por alguns minutos": {
+   "status": "PASS",
+   "tempo": 2.56
+  },
+  "05_login_app.robot :: Cenário: Plano de 1 tela: quem estava logado vê o aviso quando outro aparelho entra": {
+   "status": "PASS",
+   "tempo": 1.44
+  },
+  "06_criar_usuario.robot :: Cenário: O usuário criado consegue entrar": {
+   "status": "PASS",
+   "tempo": 2.58
+  },
+  "07_home_perfil_plano.robot :: Cenário: A home destaca TV ao Vivo, Filmes e Séries": {
+   "status": "PASS",
+   "tempo": 1.54
+  },
+  "07_home_perfil_plano.robot :: Cenário: Contratar com plano ativo empilha para depois do atual": {
+   "status": "PASS",
+   "tempo": 1.57
+  },
+  "08_player.robot :: Cenário: O filme toca e o tempo avança": {
+   "status": "PASS",
+   "tempo": 3.51
+  },
+  "08_player.robot :: Cenário: Canal ao vivo (HLS) toca": {
+   "status": "PASS",
+   "tempo": 3.39
+  },
+  "08_player.robot :: Cenário: Voltar ao filme retoma de onde parou": {
+   "status": "PASS",
+   "tempo": 6.09
+  },
+  "09_responsivo.robot :: Cenário: Celular em pé (390x844) — nada passa da largura": {
+   "status": "PASS",
+   "tempo": 13.74
+  },
+  "10_listagem.robot :: Cenário: O combo ordena de A até Z e de Z até A": {
+   "status": "PASS",
+   "tempo": 2.17
+  },
+  "10_listagem.robot :: Cenário: O menu de Filmes tem a ordem pedida e a contagem em cada botão": {
+   "status": "PASS",
+   "tempo": 1.51
+  },
+  "11_voltar_para_lista.robot :: Cenário: Voltar do título devolve a lista na mesma altura, com a mesma ordem e categoria": {
+   "status": "PASS",
+   "tempo": 2.85
+  },
+  "12_configuracoes.robot :: Cenário: Perfil leva à tela Configurações com os cinco botões": {
+   "status": "PASS",
+   "tempo": 1.92
+  },
+  "13_login_firebase.robot :: Cenário: Entrar pelo Firebase leva à escolha de perfil": {
+   "status": "PASS",
+   "tempo": 1.3
+  },
+  "13_login_firebase.robot :: Cenário: Administrador cria usuário chamando a função do servidor com o seu token": {
+   "status": "PASS",
+   "tempo": 1.6
+  },
+  "14_tv_ao_vivo.robot :: Cenário: Apertar OK com a prévia tocando abre o canal em tela cheia": {
+   "status": "PASS",
+   "tempo": 4.37
+  },
+  "15_proximo_episodio.robot :: Cenário: Próximo episódio começa o episódio seguinte": {
+   "status": "PASS",
+   "tempo": 3.49
+  },
+  "16_episodios_recarregar.robot :: Cenário: Escolher outro episódio no painel começa sem voltar para o detalhe": {
+   "status": "PASS",
+   "tempo": 3.42
+  },
+  "17_trailer.robot :: Cenário: Título com trailer mostra o botão e o trailer abre em tela cheia": {
+   "status": "PASS",
+   "tempo": 2.95
+  },
+  "18_teclado_na_tela.robot :: Cenário: Digitar \"ação\" com acento e cedilha": {
+   "status": "PASS",
+   "tempo": 1.74
+  },
+  "18_teclado_na_tela.robot :: Cenário: No computador, mesmo com a janela grande, o campo usa o teclado de verdade": {
+   "status": "PASS",
+   "tempo": 2.0
+  },
+  "19_producao.robot :: Cenário: O endereço do site abre a tela de entrar": {
+   "status": "PASS",
+   "tempo": 0.61
+  },
+  "20_painel_admin.robot :: Cenário: O administrador abre o painel pelo endereço próprio e vê os usuários": {
+   "status": "PASS",
+   "tempo": 1.46
+  },
+  "20_painel_admin.robot :: Cenário: O administrador publica a lista e o cliente já entra com ela": {
+   "status": "PASS",
+   "tempo": 2.91
+  },
+  "20_tv_colunas.robot :: Cenário: A busca da coluna de canais só procura dentro da categoria escolhida": {
+   "status": "PASS",
+   "tempo": 3.12
+  },
+  "20_tv_colunas.robot :: Cenário: Segurar OK no canal favorita e segurar de novo desfavorita": {
+   "status": "PASS",
+   "tempo": 5.79
+  },
+  "20_tv_colunas.robot :: Cenário: Voltar dentro do canal abre a lista no canal e na categoria em que eu estava": {
+   "status": "PASS",
+   "tempo": 4.95
+  },
+  "20_tv_colunas.robot :: Cenário: A qualidade que não abre desce sozinha para a próxima": {
+   "status": "PASS",
+   "tempo": 3.69
+  },
+  "21_categorias_limpas.robot :: Cenário: Categoria que não é conteúdo some da TV ao Vivo": {
+   "status": "PASS",
+   "tempo": 1.96
+  },
+  "21_player_novo.robot :: Cenário: Série mostra o código do episódio e todos os botões": {
+   "status": "PASS",
+   "tempo": 5.59
+  },
+  "21_player_novo.robot :: Cenário: Reportar um problema de legenda manda categoria, opção, título e momento": {
+   "status": "PASS",
+   "tempo": 3.81
+  },
+  "22_busca_qualidade_continuar.robot :: Cenário: A busca fica no topo, junto do Ordenar": {
+   "status": "PASS",
+   "tempo": 1.86
+  },
+  "22_busca_qualidade_continuar.robot :: Cenário: A lista de canais volta no grupo de onde o canal foi assistido": {
+   "status": "PASS",
+   "tempo": 6.01
+  },
+  "22_busca_qualidade_continuar.robot :: Cenário: Filme assistido: volta no título, mostra a barrinha e continua de onde parou": {
+   "status": "PASS",
+   "tempo": 6.04
+  },
+  "22_senha_bloqueio.robot :: Cenário: A categoria Adultos de Filmes pede a senha antes de mostrar os títulos": {
+   "status": "PASS",
+   "tempo": 1.94
+  },
+  "22_tela_da_serie.robot :: Cenário: As temporadas aparecem em abas \"Temporada N\" e trocam os episódios": {
+   "status": "PASS",
+   "tempo": 3.1
+  },
+  "23_botao_voltar.robot :: Cenário: Todas as telas têm a seta Voltar no topo esquerdo": {
+   "status": "PASS",
+   "tempo": 6.52
+  },
+  "23_botao_voltar.robot :: Cenário: A seta volta tela por tela pelo caminho que o usuário fez": {
+   "status": "PASS",
+   "tempo": 2.04
+  },
+  "24_tela_do_filme.robot :: Cenário: A prévia fica à direita e toca na própria tela com um clique": {
+   "status": "PASS",
+   "tempo": 2.9
+  },
+  "24_tela_do_filme.robot :: Cenário: Todas as telas têm a seta Voltar no topo esquerdo e a barra do topo": {
+   "status": "PASS",
+   "tempo": 6.44
+  },
+  "24_tela_do_filme.robot :: Cenário: Dar nota com 10 estrelas e o botão vira Minha nota": {
+   "status": "PASS",
+   "tempo": 2.49
+  },
+  "24_tela_do_filme.robot :: Cenário: O crédito ao TMDB e o símbolo do streaming aparecem bem pequenos abaixo da prévia (#167, #168)": {
+   "status": "PASS",
+   "tempo": 2.26
+  },
+  "25_topo_e_home.robot :: Cenário: O menu do Perfil tem um ícone em Perfil, Configurações e Sair (#179)": {
+   "status": "PASS",
+   "tempo": 2.02
+  },
+  "25_topo_e_home.robot :: Cenário: A Home tem um único cabeçalho, com o nome do site e a saudação dentro da barra (#180)": {
+   "status": "PASS",
+   "tempo": 1.8
+  },
+  "25_topo_e_home.robot :: Cenário: Atalhos, carrossel de filmes e carrossel de séries ficam próximos e separados (#181)": {
+   "status": "PASS",
+   "tempo": 1.78
+  },
+  "25_topo_e_home.robot :: Cenário: O botão da página atual tem sempre o mesmo destaque em TV ao Vivo, Filmes e Séries (#182)": {
+   "status": "PASS",
+   "tempo": 2.56
+  },
+  "25_topo_e_home.robot :: Cenário: Na Home não há Voltar e o Início aparece grande e destacado no lugar dele (#183)": {
+   "status": "PASS",
+   "tempo": 1.97
+  },
+  "26_filmes_menu_e_filtros.robot :: Cenário: A coluna da esquerda tem busca de categoria e o bloco da direita tem busca por título e Ordenar (#184)": {
+   "status": "PASS",
+   "tempo": 2.06
+  },
+  "26_filmes_menu_e_filtros.robot :: Cenário: O menu de Filmes tem Minhas notas, Continuar assistindo, Minha Lista, Adicionados recentemente e Todos, nesta ordem (#185)": {
+   "status": "PASS",
+   "tempo": 1.77
+  },
+  "26_filmes_menu_e_filtros.robot :: Cenário: Gênero abre os subbotões com a seta para cima e só mostra gêneros que têm filme (#187)": {
+   "status": "PASS",
+   "tempo": 2.36
+  },
+  "26_filmes_menu_e_filtros.robot :: Cenário: Streaming expande só com as plataformas que têm filmes e mostra os filmes delas (#187)": {
+   "status": "PASS",
+   "tempo": 2.95
+  },
+  "26_filmes_menu_e_filtros.robot :: Cenário: Em Todos os combos são só Ano de lançamento e Nota; País sem dados não aparece, sem aviso (#192, #209)": {
+   "status": "PASS",
+   "tempo": 1.89
+  },
+  "27_adultos_e_nota.robot :: Cenário: Com \"Mostrar Adultos em Filmes\" desligado a categoria Adultos some do menu (#189)": {
+   "status": "PASS",
+   "tempo": 2.54
+  },
+  "27_adultos_e_nota.robot :: Cenário: Nota nas capas pode ser desligada em Configurações (#191)": {
+   "status": "PASS",
+   "tempo": 2.83
+  },
+  "28_fundo_e_previa.robot :: Cenário: A foto promocional do TMDB vira o fundo da tela do filme (#193)": {
+   "status": "PASS",
+   "tempo": 3.15
+  },
+  "28_fundo_e_previa.robot :: Cenário: Com foto muito clara todo texto do topo e da ficha tem contraste mínimo de 4,5:1 (#199)": {
+   "status": "PASS",
+   "tempo": 3.57
+  },
+  "28_fundo_e_previa.robot :: Cenário: A série tem imagem, texto e vídeo em três colunas, com as temporadas abaixo (#194)": {
+   "status": "PASS",
+   "tempo": 2.11
+  },
+  "28_fundo_e_previa.robot :: Cenário: Primeiro toque toca, segundo toque abre em tela cheia (#195)": {
+   "status": "PASS",
+   "tempo": 2.74
+  },
+  "28_fundo_e_previa.robot :: Cenário: Nome de canal bagunçado vira um canal só, com as qualidades FHD, HD e SD (#190)": {
+   "status": "PASS",
+   "tempo": 2.23
+  },
+  "01_importar_lista.robot :: Cenário: Importar a demonstração leva à criação do perfil": {
+   "status": "PASS",
+   "tempo": 1.91
+  },
+  "01_importar_lista.robot :: Cenário: Senha errada do provedor mostra a mensagem e não importa": {
+   "status": "PASS",
+   "tempo": 1.74
+  },
+  "01_importar_lista.robot :: Cenário: Servidor principal fora do ar usa o link alternativo": {
+   "status": "PASS",
+   "tempo": 1.65
+  },
+  "01_importar_lista.robot :: Cenário: Falha do provedor numa parte do catálogo aparece como aviso": {
+   "status": "PASS",
+   "tempo": 1.86
+  },
+  "01_importar_lista.robot :: Cenário: Testar a conexão confere os dados sem importar": {
+   "status": "PASS",
+   "tempo": 1.69
+  },
+  "01_importar_lista.robot :: Cenário: Testar a conexão com a senha errada avisa": {
+   "status": "PASS",
+   "tempo": 1.56
+  },
+  "01_importar_lista.robot :: Cenário: Mensagem sem dados não importa": {
+   "status": "PASS",
+   "tempo": 1.49
+  },
+  "01_importar_lista.robot :: Cenário: Lista perto de vencer avisa o administrador na Home": {
+   "status": "PASS",
+   "tempo": 2.03
+  },
+  "01_importar_lista.robot :: Cenário: Cliente não consegue abrir a importação de lista": {
+   "status": "PASS",
+   "tempo": 1.72
+  },
+  "02_perfis_home.robot :: Cenário: Sem escolher perfil a home volta para a escolha de perfil": {
+   "status": "PASS",
+   "tempo": 2.32
+  },
+  "02_perfis_home.robot :: Cenário: O lápis abaixo do perfil abre a edição só de nome e cor": {
+   "status": "PASS",
+   "tempo": 2.45
+  },
+  "02_perfis_home.robot :: Cenário: Não deixa dois perfis com o mesmo nome": {
+   "status": "PASS",
+   "tempo": 2.24
+  },
+  "02_perfis_home.robot :: Cenário: Editar um perfil para o nome de outro também é recusado": {
+   "status": "PASS",
+   "tempo": 2.48
+  },
+  "02_perfis_home.robot :: Cenário: No celular os perfis também ficam centralizados e sem rolagem lateral": {
+   "status": "PASS",
+   "tempo": 2.16
+  },
+  "03_catalogo.robot :: Cenário: A busca encontra o título pelo nome": {
+   "status": "PASS",
+   "tempo": 2.9
+  },
+  "03_catalogo.robot :: Cenário: Remover da Lista tira o filme da Minha lista": {
+   "status": "PASS",
+   "tempo": 3.15
+  },
+  "03_catalogo.robot :: Cenário: O filme da Minha lista não aparece na Minha lista de Séries": {
+   "status": "PASS",
+   "tempo": 2.95
+  },
+  "03_catalogo.robot :: Cenário: TV ao Vivo lista os canais": {
+   "status": "PASS",
+   "tempo": 2.28
+  },
+  "04_demonstracao.robot :: Cenário: Filmes da demonstração têm várias categorias com vários títulos": {
+   "status": "PASS",
+   "tempo": 2.24
+  },
+  "04_demonstracao.robot :: Cenário: A série da demonstração tem temporadas e episódios": {
+   "status": "PASS",
+   "tempo": 3.27
+  },
+  "04_demonstracao.robot :: Cenário: Título de exemplo sem vídeo avisa em vez de quebrar": {
+   "status": "PASS",
+   "tempo": 2.2
+  },
+  "05_login_app.robot :: Cenário: Endereço antigo de uma tela continua funcionando": {
+   "status": "PASS",
+   "tempo": 0.5
+  },
+  "05_login_app.robot :: Cenário: Digitar pelo teclado da tela, como no controle remoto": {
+   "status": "PASS",
+   "tempo": 2.33
+  },
+  "05_login_app.robot :: Cenário: Shift+Tab volta para o usuário e os números voltam a ir para ele": {
+   "status": "PASS",
+   "tempo": 1.11
+  },
+  "05_login_app.robot :: Cenário: Na TV, o controle desce do Usuário para a Senha e os números vão para a senha": {
+   "status": "PASS",
+   "tempo": 2.87
+  },
+  "05_login_app.robot :: Cenário: O botão Próximo do teclado da tela leva o foco junto para a Senha": {
+   "status": "PASS",
+   "tempo": 0.9
+  },
+  "05_login_app.robot :: Cenário: Usuário que não existe mostra a MESMA mensagem": {
+   "status": "PASS",
+   "tempo": 1.26
+  },
+  "05_login_app.robot :: Cenário: Plano vencido avisa depois de acertar a senha": {
+   "status": "PASS",
+   "tempo": 1.22
+  },
+  "05_login_app.robot :: Cenário: Tela do plano já em uso por outro aparelho: o novo entra": {
+   "status": "PASS",
+   "tempo": 1.4
+  },
+  "05_login_app.robot :: Cenário: Esqueci minha senha responde igual para usuário que existe e que não existe": {
+   "status": "PASS",
+   "tempo": 1.01
+  },
+  "05_login_app.robot :: Cenário: Cliente sai da conta e volta para entrar": {
+   "status": "PASS",
+   "tempo": 1.86
+  },
+  "05_login_app.robot :: Cenário: O aviso de deslogado leva ao login": {
+   "status": "PASS",
+   "tempo": 1.8
+  },
+  "05_login_app.robot :: Cenário: Plano de 2 telas: o segundo aparelho não derruba o primeiro": {
+   "status": "PASS",
+   "tempo": 2.21
+  },
+  "06_criar_usuario.robot :: Cenário: Criar usuário automático com plano e telas": {
+   "status": "PASS",
+   "tempo": 1.71
+  },
+  "06_criar_usuario.robot :: Cenário: Degustação não pede a quantidade de telas": {
+   "status": "PASS",
+   "tempo": 1.48
+  },
+  "06_criar_usuario.robot :: Cenário: Usuário manual com menos de 11 números é recusado": {
+   "status": "PASS",
+   "tempo": 1.53
+  },
+  "06_criar_usuario.robot :: Cenário: Usuário manual com 11 números segue e é criado": {
+   "status": "PASS",
+   "tempo": 1.85
+  },
+  "06_criar_usuario.robot :: Cenário: Telefone colado com máscara e +55 vira usuário de 11 números": {
+   "status": "PASS",
+   "tempo": 1.42
+  },
+  "06_criar_usuario.robot :: Cenário: Cliente não vê o botão Criar usuário e não abre a tela": {
+   "status": "PASS",
+   "tempo": 1.73
+  },
+  "06_criar_usuario.robot :: Cenário: A home não tem o botão Criar usuário; o administrador o encontra no Perfil": {
+   "status": "PASS",
+   "tempo": 1.67
+  },
+  "07_home_perfil_plano.robot :: Cenário: A home não tem barra de rolagem lateral": {
+   "status": "PASS",
+   "tempo": 1.64
+  },
+  "07_home_perfil_plano.robot :: Cenário: Últimos filmes e séries mostram a etiqueta e a nota X,XX": {
+   "status": "PASS",
+   "tempo": 1.67
+  },
+  "07_home_perfil_plano.robot :: Cenário: O carrossel avança de página": {
+   "status": "PASS",
+   "tempo": 1.58
+  },
+  "07_home_perfil_plano.robot :: Cenário: Jogo que ainda não começou mostra o horário": {
+   "status": "PASS",
+   "tempo": 1.57
+  },
+  "07_home_perfil_plano.robot :: Cenário: Jogo em andamento abre o canal": {
+   "status": "PASS",
+   "tempo": 1.65
+  },
+  "07_home_perfil_plano.robot :: Cenário: O botão Perfil leva às opções do usuário": {
+   "status": "PASS",
+   "tempo": 1.93
+  },
+  "07_home_perfil_plano.robot :: Cenário: Cliente vê o plano atual e só os planos para contratar": {
+   "status": "PASS",
+   "tempo": 1.76
+  },
+  "07_home_perfil_plano.robot :: Cenário: Administrador também vê Grátis e Degustação": {
+   "status": "PASS",
+   "tempo": 1.67
+  },
+  "07_home_perfil_plano.robot :: Cenário: Detalhe e demais telas também não têm barra de rolagem lateral": {
+   "status": "PASS",
+   "tempo": 2.19
+  },
+  "07_home_perfil_plano.robot :: Cenário: Pagante de 4 telas vê o plano atual e o próximo de 2 telas na fila": {
+   "status": "PASS",
+   "tempo": 1.79
+  },
+  "08_player.robot :: Cenário: Formato que o navegador não toca avisa e oferece tentar de novo": {
+   "status": "PASS",
+   "tempo": 3.15
+  },
+  "08_player.robot :: Cenário: Filme 4K que o aparelho não toca oferece a versão comum": {
+   "status": "PASS",
+   "tempo": 4.25
+  },
+  "08_player.robot :: Cenário: Provedor que recusa o vídeo mostra o motivo certo": {
+   "status": "PASS",
+   "tempo": 2.96
+  },
+  "08_player.robot :: Cenário: Canal que virou o aviso de \"serviço expirado\" explica que a lista venceu": {
+   "status": "PASS",
+   "tempo": 2.91
+  },
+  "08_player.robot :: Cenário: Filme recusado porque a lista venceu diz o motivo certo": {
+   "status": "PASS",
+   "tempo": 2.85
+  },
+  "08_player.robot :: Cenário: Canal fora do ar avisa em vez de ficar parado": {
+   "status": "PASS",
+   "tempo": 3.15
+  },
+  "08_player.robot :: Cenário: Lista renovada no provedor toca mesmo com a data antiga guardada no app": {
+   "status": "PASS",
+   "tempo": 3.54
+  },
+  "08_player.robot :: Cenário: Trocar de canal com as setas para o lado": {
+   "status": "PASS",
+   "tempo": 5.23
+  },
+  "09_responsivo.robot :: Cenário: Celular pequeno em pé (360x740) — nada passa da largura": {
+   "status": "PASS",
+   "tempo": 14.98
+  },
+  "09_responsivo.robot :: Cenário: Celular deitado (844x390) — nada passa da largura": {
+   "status": "PASS",
+   "tempo": 14.93
+  },
+  "09_responsivo.robot :: Cenário: Tablet em pé (768x1024) — nada passa da largura": {
+   "status": "PASS",
+   "tempo": 15.54
+  },
+  "09_responsivo.robot :: Cenário: TV 720p (1280x720) — nada passa da largura": {
+   "status": "PASS",
+   "tempo": 15.42
+  },
+  "09_responsivo.robot :: Cenário: TV Full HD (1920x1080) — nada passa da largura": {
+   "status": "PASS",
+   "tempo": 15.98
+  },
+  "09_responsivo.robot :: Cenário: TV 4K (3840x2160) — nada passa da largura": {
+   "status": "PASS",
+   "tempo": 19.7
+  },
+  "09_responsivo.robot :: Cenário: No celular o texto fica legível": {
+   "status": "PASS",
+   "tempo": 1.95
+  },
+  "09_responsivo.robot :: Cenário: No celular as categorias viram um botão e a grade tem 2 colunas": {
+   "status": "PASS",
+   "tempo": 2.17
+  },
+  "09_responsivo.robot :: Cenário: Na TV Full HD as categorias ficam ao lado e a grade tem 5 colunas": {
+   "status": "PASS",
+   "tempo": 2.32
+  },
+  "09_responsivo.robot :: Cenário: No celular o carrossel mostra poucos itens e desliza com o dedo": {
+   "status": "PASS",
+   "tempo": 1.98
+  },
+  "09_responsivo.robot :: Cenário: Na TV 4K o conteúdo ocupa a tela toda": {
+   "status": "PASS",
+   "tempo": 2.29
+  },
+  "10_listagem.robot :: Cenário: A tela mostra o título em maiúsculas e o combo de ordenação": {
+   "status": "PASS",
+   "tempo": 1.89
+  },
+  "10_listagem.robot :: Cenário: A busca só filtra a partir da terceira letra": {
+   "status": "PASS",
+   "tempo": 2.58
+  },
+  "10_listagem.robot :: Cenário: A busca procura a palavra em qualquer parte do nome": {
+   "status": "PASS",
+   "tempo": 2.3
+  },
+  "10_listagem.robot :: Cenário: O menu de Séries tem Minha Lista de Séries e Gênero": {
+   "status": "PASS",
+   "tempo": 1.84
+  },
+  "10_listagem.robot :: Cenário: Gênero abre a lista fixa de gêneros do Cadu": {
+   "status": "PASS",
+   "tempo": 1.71
+  },
+  "10_listagem.robot :: Cenário: Em Todos aparecem os filtros Ano de lançamento e Nota; País só quando há dados (#192, #209)": {
+   "status": "PASS",
+   "tempo": 1.72
+  },
+  "10_listagem.robot :: Cenário: O botão Gênero mostra os filmes do gênero escolhido (o combo de Gênero saiu, #192)": {
+   "status": "PASS",
+   "tempo": 1.87
+  },
+  "10_listagem.robot :: Cenário: O botão Streaming › Netflix mostra só os títulos daquele streaming (#187)": {
+   "status": "PASS",
+   "tempo": 2.12
+  },
+  "10_listagem.robot :: Cenário: Fora de Todos os filtros não aparecem": {
+   "status": "PASS",
+   "tempo": 1.7
+  },
+  "10_listagem.robot :: Cenário: O menu não tem barra de rolagem própria": {
+   "status": "PASS",
+   "tempo": 1.71
+  },
+  "10_listagem.robot :: Cenário: O título do carrossel de filmes da home leva aos adicionados recentemente": {
+   "status": "PASS",
+   "tempo": 1.73
+  },
+  "10_listagem.robot :: Cenário: O título do carrossel de séries da home leva aos adicionados recentemente": {
+   "status": "PASS",
+   "tempo": 1.69
+  },
+  "10_listagem.robot :: Cenário: Segurar a capa põe o filme na Minha Lista de Filmes e mostra o coração": {
+   "status": "PASS",
+   "tempo": 5.13
+  },
+  "11_voltar_para_lista.robot :: Cenário: Voltar do título mantém a busca digitada": {
+   "status": "PASS",
+   "tempo": 2.6
+  },
+  "11_voltar_para_lista.robot :: Cenário: Entrar na lista pelo Início começa do topo, sem filtro guardado": {
+   "status": "PASS",
+   "tempo": 2.44
+  },
+  "12_configuracoes.robot :: Cenário: Minhas informações mostra ativação, expiração e plano do cliente": {
+   "status": "PASS",
+   "tempo": 1.8
+  },
+  "12_configuracoes.robot :: Cenário: Minhas informações do administrador não tem vencimento": {
+   "status": "PASS",
+   "tempo": 1.66
+  },
+  "12_configuracoes.robot :: Cenário: Minhas informações do pagante de 4 telas mostra o próximo plano": {
+   "status": "PASS",
+   "tempo": 1.66
+  },
+  "12_configuracoes.robot :: Cenário: Versão do sistema mostra a versão e confirma que está atualizada": {
+   "status": "PASS",
+   "tempo": 1.76
+  },
+  "12_configuracoes.robot :: Cenário: Havendo versão mais nova aparece o botão Atualizar": {
+   "status": "PASS",
+   "tempo": 1.73
+  },
+  "12_configuracoes.robot :: Cenário: A caixa Atualizar automaticamente guarda a escolha": {
+   "status": "PASS",
+   "tempo": 1.87
+  },
+  "13_login_firebase.robot :: Cenário: No login de verdade a tela não mostra as contas de exemplo": {
+   "status": "PASS",
+   "tempo": 0.52
+  },
+  "13_login_firebase.robot :: Cenário: Senha errada no Firebase mostra a mensagem única": {
+   "status": "PASS",
+   "tempo": 1.3
+  },
+  "14_tv_ao_vivo.robot :: Cenário: Parar o foco num canal toca a prévia sem som": {
+   "status": "PASS",
+   "tempo": 3.51
+  },
+  "14_tv_ao_vivo.robot :: Cenário: Canal fora do ar avisa dentro da prévia": {
+   "status": "PASS",
+   "tempo": 3.17
+  },
+  "14_tv_ao_vivo.robot :: Cenário: Assistidos recentemente mostra os 3 últimos, do mais recente para o mais antigo": {
+   "status": "PASS",
+   "tempo": 9.35
+  },
+  "14_tv_ao_vivo.robot :: Cenário: No celular a prévia se encaixa sem barra de rolagem lateral": {
+   "status": "PASS",
+   "tempo": 4.41
+  },
+  "15_proximo_episodio.robot :: Cenário: No último episódio da temporada, Próximo episódio passa para a temporada seguinte": {
+   "status": "PASS",
+   "tempo": 2.99
+  },
+  "15_proximo_episodio.robot :: Cenário: Perto do fim aparece a contagem e o próximo começa sozinho": {
+   "status": "PASS",
+   "tempo": 8.84
+  },
+  "15_proximo_episodio.robot :: Cenário: Nos créditos aparece o cartão com a cena do próximo episódio e o botão começa ele na hora": {
+   "status": "PASS",
+   "tempo": 3.93
+  },
+  "15_proximo_episodio.robot :: Cenário: Cancelar a contagem deixa o episódio terminar sem pular": {
+   "status": "PASS",
+   "tempo": 10.25
+  },
+  "15_proximo_episodio.robot :: Cenário: No último episódio da série não há próximo nem contagem": {
+   "status": "PASS",
+   "tempo": 12.29
+  },
+  "15_proximo_episodio.robot :: Cenário: Filme não tem botão Próximo episódio": {
+   "status": "PASS",
+   "tempo": 5.93
+  },
+  "16_episodios_recarregar.robot :: Cenário: Episódios mostra a lista da temporada com o episódio atual destacado": {
+   "status": "PASS",
+   "tempo": 2.88
+  },
+  "16_episodios_recarregar.robot :: Cenário: Recarregar (em Reportar > Travando ou carregando) volta o vídeo do mesmo ponto": {
+   "status": "PASS",
+   "tempo": 4.53
+  },
+  "16_episodios_recarregar.robot :: Cenário: Recarregar um canal ao vivo reabre o canal": {
+   "status": "PASS",
+   "tempo": 4.35
+  },
+  "16_episodios_recarregar.robot :: Cenário: No celular a barra do player e a lista de episódios cabem na tela": {
+   "status": "PASS",
+   "tempo": 3.15
+  },
+  "17_trailer.robot :: Cenário: Voltar do trailer retorna ao detalhe": {
+   "status": "PASS",
+   "tempo": 3.86
+  },
+  "17_trailer.robot :: Cenário: Título sem trailer não mostra o botão": {
+   "status": "PASS",
+   "tempo": 6.67
+  },
+  "18_teclado_na_tela.robot :: Cenário: Na TV o foco na busca abre o teclado e as setas andam pelas teclas": {
+   "status": "PASS",
+   "tempo": 2.14
+  },
+  "18_teclado_na_tela.robot :: Cenário: Apagar tira a última letra e Limpar esvazia o campo": {
+   "status": "PASS",
+   "tempo": 2.03
+  },
+  "18_teclado_na_tela.robot :: Cenário: Esc fecha o teclado e o texto fica": {
+   "status": "PASS",
+   "tempo": 2.2
+  },
+  "18_teclado_na_tela.robot :: Cenário: No celular o campo usa o teclado do próprio aparelho": {
+   "status": "PASS",
+   "tempo": 2.09
+  },
+  "19_producao.robot :: Cenário: Tela interna sem login manda para a tela de entrar": {
+   "status": "PASS",
+   "tempo": 0.58
+  },
+  "19_producao.robot :: Cenário: Conta que não existe mostra a mensagem única": {
+   "status": "PASS",
+   "tempo": 1.26
+  },
+  "19_producao.robot :: Cenário: Esqueci minha senha abre sem erro": {
+   "status": "PASS",
+   "tempo": 0.61
+  },
+  "20_painel_admin.robot :: Cenário: Cliente não entra no painel": {
+   "status": "PASS",
+   "tempo": 1.61
+  },
+  "20_painel_admin.robot :: Cenário: Bloquear um cliente pede confirmação e ele não entra mais": {
+   "status": "PASS",
+   "tempo": 2.62
+  },
+  "20_painel_admin.robot :: Cenário: Liberar um cliente bloqueado": {
+   "status": "PASS",
+   "tempo": 1.56
+  },
+  "20_painel_admin.robot :: Cenário: Relatórios mostram os totais dos usuários": {
+   "status": "PASS",
+   "tempo": 1.62
+  },
+  "20_painel_admin.robot :: Cenário: Buscar e filtrar usuários": {
+   "status": "PASS",
+   "tempo": 1.46
+  },
+  "20_painel_admin.robot :: Cenário: Sem lista publicada o cliente entra na demonstração": {
+   "status": "PASS",
+   "tempo": 1.27
+  },
+  "20_painel_admin.robot :: Cenário: O administrador escolhe as Indicações da Semana e elas aparecem na TV ao Vivo (#126)": {
+   "status": "PASS",
+   "tempo": 2.96
+  },
+  "20_tv_colunas.robot :: Cenário: A busca da coluna de categorias só procura categorias": {
+   "status": "PASS",
+   "tempo": 2.62
+  },
+  "20_tv_colunas.robot :: Cenário: Canais repetidos em SD, HD, FHD e 4K aparecem uma vez só": {
+   "status": "PASS",
+   "tempo": 2.82
+  },
+  "20_tv_colunas.robot :: Cenário: A linha do canal mostra o programa que está passando agora": {
+   "status": "PASS",
+   "tempo": 2.31
+  },
+  "20_tv_colunas.robot :: Cenário: A linha do canal mostra a barrinha colorida de quanto do programa de agora já passou (#127)": {
+   "status": "PASS",
+   "tempo": 2.31
+  },
+  "20_tv_colunas.robot :: Cenário: Os prefixos \"24 Horas -\" e \"Canais -\" não aparecem: ficam só \"Animes\" e \"Argentina\" nos grupos (#125)": {
+   "status": "PASS",
+   "tempo": 2.83
+  },
+  "20_tv_colunas.robot :: Cenário: Eventos do Dia mostra os canais de \"Jogos do Dia\" do provedor (#126)": {
+   "status": "PASS",
+   "tempo": 2.62
+  },
+  "20_tv_colunas.robot :: Cenário: Indicações da Semana sem escolha do administrador avisa em vez de ficar vazia (#126)": {
+   "status": "PASS",
+   "tempo": 2.47
+  },
+  "20_tv_colunas.robot :: Cenário: No celular, segurar o dedo no canal favorita sem abrir o canal": {
+   "status": "PASS",
+   "tempo": 3.36
+  },
+  "20_tv_colunas.robot :: Cenário: Programa que vai começar vira lembrete e avisa na hora com Acessar canal e Fechar": {
+   "status": "PASS",
+   "tempo": 4.54
+  },
+  "20_tv_colunas.robot :: Cenário: Programa que já passou abre a gravação": {
+   "status": "PASS",
+   "tempo": 3.47
+  },
+  "20_tv_colunas.robot :: Cenário: Canal que não guarda gravação avisa em vez de abrir": {
+   "status": "PASS",
+   "tempo": 3.03
+  },
+  "20_tv_colunas.robot :: Cenário: Barra de ícones no topo da TV ao Vivo": {
+   "status": "PASS",
+   "tempo": 2.89
+  },
+  "20_tv_colunas.robot :: Cenário: Barra de ícones do canal e o botão Programação": {
+   "status": "PASS",
+   "tempo": 3.62
+  },
+  "20_tv_colunas.robot :: Cenário: OK no canal mostra as informações e as opções em vez de pausar": {
+   "status": "PASS",
+   "tempo": 3.7
+  },
+  "20_tv_colunas.robot :: Cenário: Escolher a qualidade na mão": {
+   "status": "PASS",
+   "tempo": 5.3
+  },
+  "20_tv_colunas.robot :: Cenário: 1º clique no canal abre a prévia e o 2º clique no mesmo canal abre em tela cheia": {
+   "status": "PASS",
+   "tempo": 3.68
+  },
+  "20_tv_colunas.robot :: Cenário: A programação tem abas de data e o canal mostra horário e programa (#173)": {
+   "status": "PASS",
+   "tempo": 3.05
+  },
+  "21_categorias_limpas.robot :: Cenário: Categorias com o mesmo começo ficam juntas, com subcategorias": {
+   "status": "PASS",
+   "tempo": 3.13
+  },
+  "21_categorias_limpas.robot :: Cenário: Conteúdo adulto fica só em Adultos, com as subcategorias do XXX (depois da senha)": {
+   "status": "PASS",
+   "tempo": 3.84
+  },
+  "21_categorias_limpas.robot :: Cenário: Filme adulto não aparece em Todos nem na Home, só na categoria Adultos (depois da senha)": {
+   "status": "PASS",
+   "tempo": 3.02
+  },
+  "21_categorias_limpas.robot :: Cenário: O administrador esconde uma categoria e ela some da TV ao Vivo": {
+   "status": "PASS",
+   "tempo": 2.93
+  },
+  "21_player_novo.robot :: Cenário: Filme não tem Episódios nem Próximo episódio": {
+   "status": "PASS",
+   "tempo": 7.41
+  },
+  "21_player_novo.robot :: Cenário: Reiniciar volta o vídeo ao começo": {
+   "status": "PASS",
+   "tempo": 4.4
+  },
+  "21_player_novo.robot :: Cenário: Trocar a proporção da tela e ela continua no próximo vídeo": {
+   "status": "PASS",
+   "tempo": 4.9
+  },
+  "21_player_novo.robot :: Cenário: Mudar a velocidade para 1,5x": {
+   "status": "PASS",
+   "tempo": 4.26
+  },
+  "21_player_novo.robot :: Cenário: Seta para a direita mostra a prévia da cena e adianta 10 segundos": {
+   "status": "PASS",
+   "tempo": 4.93
+  },
+  "21_player_novo.robot :: Cenário: Apertar a seta várias vezes soma no tempo e a prévia mostra a cena de lá": {
+   "status": "PASS",
+   "tempo": 4.88
+  },
+  "21_player_novo.robot :: Cenário: Enviar o report sem marcar nada avisa o que falta": {
+   "status": "PASS",
+   "tempo": 3.18
+  },
+  "21_player_novo.robot :: Cenário: Denúncia de direitos autorais pede quem é o dono": {
+   "status": "PASS",
+   "tempo": 3.18
+  },
+  "21_player_novo.robot :: Cenário: Configurações mostram as faixas e o estilo da legenda": {
+   "status": "PASS",
+   "tempo": 4.31
+  },
+  "21_player_novo.robot :: Cenário: No celular o player, o Reportar e as Configurações cabem na tela": {
+   "status": "PASS",
+   "tempo": 4.45
+  },
+  "22_busca_qualidade_continuar.robot :: Cenário: Na TV o teclado flutua por cima e não mexe na página": {
+   "status": "PASS",
+   "tempo": 2.47
+  },
+  "22_busca_qualidade_continuar.robot :: Cenário: No computador a busca usa o teclado do próprio aparelho": {
+   "status": "PASS",
+   "tempo": 2.67
+  },
+  "22_busca_qualidade_continuar.robot :: Cenário: A qualidade escolhida em Configurações vale para o canal": {
+   "status": "PASS",
+   "tempo": 4.55
+  },
+  "22_busca_qualidade_continuar.robot :: Cenário: Filme em duas versões: a que não abre passa sozinha para a outra": {
+   "status": "PASS",
+   "tempo": 3.39
+  },
+  "22_senha_bloqueio.robot :: Cenário: Com a senha padrão 0000 aparecem os títulos e as subcategorias de Adultos": {
+   "status": "PASS",
+   "tempo": 2.88
+  },
+  "22_senha_bloqueio.robot :: Cenário: Senha errada não libera a categoria": {
+   "status": "PASS",
+   "tempo": 2.75
+  },
+  "22_senha_bloqueio.robot :: Cenário: A categoria Adultos da TV ao Vivo também pede a senha": {
+   "status": "PASS",
+   "tempo": 3.22
+  },
+  "22_senha_bloqueio.robot :: Cenário: Trocar a senha em Configurações: a 0000 deixa de abrir e a nova passa a abrir": {
+   "status": "PASS",
+   "tempo": 4.67
+  },
+  "22_senha_bloqueio.robot :: Cenário: Liberar Adultos da TV ao Vivo em Configurações faz a categoria abrir sem senha": {
+   "status": "PASS",
+   "tempo": 3.99
+  },
+  "22_senha_bloqueio.robot :: Cenário: Bloquear outra categoria da TV ao Vivo passa a pedir a senha nela": {
+   "status": "PASS",
+   "tempo": 3.29
+  },
+  "22_senha_bloqueio.robot :: Cenário: Esportes reúne os \"⚽ Canais - X\" sem repetir \"Canais -\", e o canal ⛔ vai para Adultos": {
+   "status": "PASS",
+   "tempo": 3.68
+  },
+  "22_senha_bloqueio.robot :: Cenário: Canal Adulto assistido não entra em Assistidos recentemente": {
+   "status": "PASS",
+   "tempo": 5.06
+  },
+  "22_senha_bloqueio.robot :: Cenário: Bloquear uma categoria de Filmes em Configurações passa a pedir a senha nela": {
+   "status": "PASS",
+   "tempo": 3.28
+  },
+  "22_tela_da_serie.robot :: Cenário: Cada episódio mostra o código TXXEXX, o nome e a descrição": {
+   "status": "PASS",
+   "tempo": 2.8
+  },
+  "22_tela_da_serie.robot :: Cenário: A nota do episódio fica no canto superior direito da imagem": {
+   "status": "PASS",
+   "tempo": 2.56
+  },
+  "22_tela_da_serie.robot :: Cenário: Episódio sem nota no provedor não mostra selo de nota": {
+   "status": "PASS",
+   "tempo": 2.74
+  },
+  "22_tela_da_serie.robot :: Cenário: Muitas temporadas quebram para a linha de baixo, sem barra lateral": {
+   "status": "PASS",
+   "tempo": 3.63
+  },
+  "22_tela_da_serie.robot :: Cenário: Na TV as abas não têm o rótulo \"Temporadas:\"": {
+   "status": "PASS",
+   "tempo": 5.48
+  },
+  "22_tela_da_serie.robot :: Cenário: No celular aparece \"Temporadas:\" e as abas mostram só o número": {
+   "status": "PASS",
+   "tempo": 3.14
+  },
+  "22_tela_da_serie.robot :: Cenário: O elenco fica acima das temporadas com o personagem acima da foto": {
+   "status": "PASS",
+   "tempo": 2.44
+  },
+  "22_tela_da_serie.robot :: Cenário: No fim da série aparece \"Você também pode gostar:\" com séries do mesmo gênero, abaixo do último episódio": {
+   "status": "PASS",
+   "tempo": 2.61
+  },
+  "22_tela_da_serie.robot :: Cenário: O filme tem a mesma tela, sem temporadas, com \"Você também pode gostar:\" logo abaixo do elenco": {
+   "status": "PASS",
+   "tempo": 4.49
+  },
+  "22_tela_da_serie.robot :: Cenário: Série assistida: ao voltar à tela, o botão continua de onde parou, com o episódio (#169)": {
+   "status": "PASS",
+   "tempo": 5.97
+  },
+  "23_botao_voltar.robot :: Cenário: Home e Entrar não têm seta Voltar": {
+   "status": "PASS",
+   "tempo": 3.13
+  },
+  "23_botao_voltar.robot :: Cenário: A tecla Voltar do controle faz o mesmo que a seta e não sai da Home": {
+   "status": "PASS",
+   "tempo": 3.26
+  },
+  "23_botao_voltar.robot :: Cenário: No controle remoto a seta recebe o foco e o OK volta": {
+   "status": "PASS",
+   "tempo": 2.18
+  },
+  "23_botao_voltar.robot :: Cenário: Tela aberta direto (sem tela anterior) volta para a tela mãe": {
+   "status": "PASS",
+   "tempo": 1.92
+  },
+  "23_botao_voltar.robot :: Cenário: No celular a seta tem tamanho de toque e nada passa da largura": {
+   "status": "PASS",
+   "tempo": 2.27
+  },
+  "24_tela_do_filme.robot :: Cenário: Add Lista vira Remover da Lista e não existem os botões Relacionadas, Ouvir e Favorito": {
+   "status": "PASS",
+   "tempo": 3.05
+  },
+  "24_tela_do_filme.robot :: Cenário: Data no formato DD/MM/AAAA e gêneros viram botões": {
+   "status": "PASS",
+   "tempo": 2.72
+  },
+  "24_tela_do_filme.robot :: Cenário: Tocar na data abre Todos filtrado pelo ano": {
+   "status": "PASS",
+   "tempo": 3.09
+  },
+  "24_tela_do_filme.robot :: Cenário: Tocar num gênero abre a listagem com aquele gênero escolhido no menu": {
+   "status": "PASS",
+   "tempo": 3.06
+  },
+  "24_tela_do_filme.robot :: Cenário: O botão da nota mostra só o número X,XX, sem a palavra Nota (#200)": {
+   "status": "PASS",
+   "tempo": 2.78
+  },
+  "24_tela_do_filme.robot :: Cenário: Tocar na nota abre Todos filtrado pela nota": {
+   "status": "PASS",
+   "tempo": 3.06
+  },
+  "24_tela_do_filme.robot :: Cenário: Antes de dar nota a estrela do botão não é amarela (#204)": {
+   "status": "PASS",
+   "tempo": 2.83
+  },
+  "24_tela_do_filme.robot :: Cenário: Elenco com o personagem acima da foto, o nome real do ator abaixo (#202) e a página do ator": {
+   "status": "PASS",
+   "tempo": 3.32
+  },
+  "24_tela_do_filme.robot :: Cenário: Filmes › Gênero › Ação → título → ator → voltar duas vezes devolve a lista em Ação (#144)": {
+   "status": "PASS",
+   "tempo": 3.23
+  },
+  "24_tela_do_filme.robot :: Cenário: Página do ator sem internet para o Wikidata continua com os filmes da lista": {
+   "status": "PASS",
+   "tempo": 2.98
+  },
+  "24_tela_do_filme.robot :: Cenário: \"Você também pode gostar:\" tem capas menores e mostra mais títulos por vez (#203)": {
+   "status": "PASS",
+   "tempo": 2.97
+  },
+  "24_tela_do_filme.robot :: Cenário: \"Você também pode gostar:\" sempre aberto e passa com dois dedos no touchpad": {
+   "status": "PASS",
+   "tempo": 3.49
+  },
+  "24_tela_do_filme.robot :: Cenário: No celular a prévia desce para baixo e nada passa da largura": {
+   "status": "PASS",
+   "tempo": 3.18
+  },
+  "24_tela_do_filme.robot :: Cenário: Abaixo da prévia só o crédito, sem título repetido nem dica de toque (#201)": {
+   "status": "PASS",
+   "tempo": 2.75
+  },
+  "24_tela_do_filme.robot :: Cenário: Nenhuma tela tem o botão Ouvir (#158)": {
+   "status": "PASS",
+   "tempo": 5.87
+  },
+  "24_tela_do_filme.robot :: Cenário: O TMDB completa a ficha com o país e o personagem do elenco (#160)": {
+   "status": "PASS",
+   "tempo": 2.73
+  },
+  "24_tela_do_filme.robot :: Cenário: Sem dados do TMDB o crédito continua e nada quebra (#167)": {
+   "status": "PASS",
+   "tempo": 2.7
+  },
+  "24_tela_do_filme.robot :: Cenário: Em Versão do sistema aparece o aviso do TMDB (#167)": {
+   "status": "PASS",
+   "tempo": 2.13
+  },
+  "25_topo_e_home.robot :: Cenário: No celular os itens do menu do Perfil também têm ícone e alvo de toque (#179)": {
+   "status": "PASS",
+   "tempo": 1.79
+  },
+  "25_topo_e_home.robot :: Cenário: Na demonstração o selo Demonstração fica dentro da barra (#180)": {
+   "status": "PASS",
+   "tempo": 1.76
+  },
+  "25_topo_e_home.robot :: Cenário: No celular a Home também tem um único cabeçalho e não passa da largura (#180)": {
+   "status": "PASS",
+   "tempo": 1.64
+  },
+  "25_topo_e_home.robot :: Cenário: Em TV ao Vivo e em Séries só o botão da própria página fica destacado (#182)": {
+   "status": "PASS",
+   "tempo": 2.9
+  },
+  "25_topo_e_home.robot :: Cenário: A tela do filme mantém o topo com Filmes marcado (#205)": {
+   "status": "PASS",
+   "tempo": 2.94
+  },
+  "25_topo_e_home.robot :: Cenário: A tela da série mantém o topo com Séries marcado (#205)": {
+   "status": "PASS",
+   "tempo": 2.65
+  },
+  "25_topo_e_home.robot :: Cenário: Telas que não são TV, Filmes nem Séries não destacam nenhum botão (#182)": {
+   "status": "PASS",
+   "tempo": 3.89
+  },
+  "25_topo_e_home.robot :: Cenário: Nas outras telas o Voltar e o Início continuam aparecendo normais (#183)": {
+   "status": "PASS",
+   "tempo": 2.74
+  },
+  "26_filmes_menu_e_filtros.robot :: Cenário: Digitar 3 letras no campo de categoria deixa só as categorias que combinam (#184)": {
+   "status": "PASS",
+   "tempo": 3.47
+  },
+  "26_filmes_menu_e_filtros.robot :: Cenário: Digitar 3 letras no campo de título deixa só os filmes com aquele título (#184)": {
+   "status": "PASS",
+   "tempo": 2.9
+  },
+  "26_filmes_menu_e_filtros.robot :: Cenário: O combo Ordenar reorganiza a lista exibida (#184)": {
+   "status": "PASS",
+   "tempo": 2.56
+  },
+  "26_filmes_menu_e_filtros.robot :: Cenário: Adicionados recentemente nunca passa de 100 filmes (#185)": {
+   "status": "PASS",
+   "tempo": 2.9
+  },
+  "26_filmes_menu_e_filtros.robot :: Cenário: Minhas notas fica no topo do menu e lista os filmes que o perfil avaliou (#207)": {
+   "status": "PASS",
+   "tempo": 3.63
+  },
+  "26_filmes_menu_e_filtros.robot :: Cenário: Minhas notas sem nenhuma avaliação mostra o aviso (#207)": {
+   "status": "PASS",
+   "tempo": 2.4
+  },
+  "26_filmes_menu_e_filtros.robot :: Cenário: Continuar assistindo só traz o que foi começado e ainda não terminou (#185)": {
+   "status": "PASS",
+   "tempo": 2.64
+  },
+  "26_filmes_menu_e_filtros.robot :: Cenário: Hoje é 20/12/2026 e o menu tem só o botão 2026 (#186)": {
+   "status": "PASS",
+   "tempo": 2.85
+  },
+  "26_filmes_menu_e_filtros.robot :: Cenário: Em fevereiro de 2027 o menu tem 2027 e o ano anterior, 2026 (#186)": {
+   "status": "PASS",
+   "tempo": 2.47
+  },
+  "26_filmes_menu_e_filtros.robot :: Cenário: Em 1º de abril de 2027 o menu volta a ter só o ano atual (#186)": {
+   "status": "PASS",
+   "tempo": 2.46
+  },
+  "26_filmes_menu_e_filtros.robot :: Cenário: O botão do ano mostra só os filmes daquele ano (#186)": {
+   "status": "PASS",
+   "tempo": 2.54
+  },
+  "26_filmes_menu_e_filtros.robot :: Cenário: Clicar de novo no botão-mãe recolhe os subbotões (#187)": {
+   "status": "PASS",
+   "tempo": 2.6
+  },
+  "26_filmes_menu_e_filtros.robot :: Cenário: Clicar em um gênero mostra só os filmes dele (#187)": {
+   "status": "PASS",
+   "tempo": 2.37
+  },
+  "26_filmes_menu_e_filtros.robot :: Cenário: Depois que o TMDB conta os dados de um filme, aparecem os filtros País, Classificação, Duração e Idioma (#208)": {
+   "status": "PASS",
+   "tempo": 3.83
+  },
+  "26_filmes_menu_e_filtros.robot :: Cenário: Ano e Nota combinados mostram só o que atende aos dois (#192)": {
+   "status": "PASS",
+   "tempo": 2.6
+  },
+  "27_adultos_e_nota.robot :: Cenário: Religar \"Mostrar Adultos em Filmes\" traz a categoria de volta, ainda com a senha (#188)": {
+   "status": "PASS",
+   "tempo": 3.38
+  },
+  "27_adultos_e_nota.robot :: Cenário: Com \"Mostrar Adultos em TV ao Vivo\" desligado os canais adultos não aparecem (#189)": {
+   "status": "PASS",
+   "tempo": 3.08
+  },
+  "27_adultos_e_nota.robot :: Cenário: A tela de Mostrar Adultos só abre com a senha (#189)": {
+   "status": "PASS",
+   "tempo": 2.15
+  },
+  "27_adultos_e_nota.robot :: Cenário: Nota nas capas religada volta a aparecer (#191)": {
+   "status": "PASS",
+   "tempo": 3.24
+  },
+  "28_fundo_e_previa.robot :: Cenário: Mesmo com foto muito clara o texto continua legível (#193)": {
+   "status": "PASS",
+   "tempo": 3.81
+  },
+  "28_fundo_e_previa.robot :: Cenário: Foto colorida e viva também mantém o contraste mínimo do texto (#199)": {
+   "status": "PASS",
+   "tempo": 4.19
+  },
+  "28_fundo_e_previa.robot :: Cenário: Foto escura também mantém o contraste mínimo do texto (#199)": {
+   "status": "PASS",
+   "tempo": 4.01
+  },
+  "28_fundo_e_previa.robot :: Cenário: Sem foto promocional a tela usa o fundo padrão (#193)": {
+   "status": "PASS",
+   "tempo": 3.35
+  },
+  "28_fundo_e_previa.robot :: Cenário: O filme não tem a foto lateral (#193)": {
+   "status": "PASS",
+   "tempo": 2.78
+  },
+  "28_fundo_e_previa.robot :: Cenário: No celular a série empilha imagem, texto e vídeo sem rolagem lateral (#194)": {
+   "status": "PASS",
+   "tempo": 1.98
+  },
+  "28_fundo_e_previa.robot :: Cenário: Dois toques seguidos abrem direto em tela cheia (#195)": {
+   "status": "PASS",
+   "tempo": 2.82
+  }
+ },
+ "numero": "211",
+ "branch": "develop",
+ "etapas": {
+  "Testes de lógica (unit)": 19.0,
+  "Regras de segurança do banco (emulador)": 50.0,
+  "Smoke + Sanity (primeiro portão, até 5 min)": 269.0,
+  "Regressão (BDD, todo o resto)": 806.0
+ }
+}

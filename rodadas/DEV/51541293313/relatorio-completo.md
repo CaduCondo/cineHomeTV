@@ -1,0 +1,3434 @@
+# ✅ Projeto CineHomeTV - DEV - PASSOU
+
+Pacote aprovado: os caminhos principais e as regras do app continuam funcionando.
+
+24/12/2026 05:20 (Brasília) · commit [`8d15d80`](https://github.com/CaduCondo/cineHomeTV/commit/8d15d808706243cd737a2230ce967a82366444ff) · [rodada no Actions](https://github.com/CaduCondo/cineHomeTV/actions/runs/51541293313)
+
+| Cenários | Passaram | Falharam | Instáveis | Sucesso | Tempo do CI |
+|---|---|---|---|---|---|
+| 303 | 303 | 0 | 0 | 100,0% | 19min 20s |
+
+## Rodadas
+| Rodada | Resultado | Tempo |
+|---|---|---|
+| 1ª rodada - Smoke | 13/13 passaram | 27,9s |
+| 2ª rodada - Sanity (telas mexidas) | 61/61 passaram | 3min 24s |
+| 3ª rodada - Sistema completo | 229/229 passaram | 12min 16s |
+| Produção (pós-publicação) | só roda depois que a main é publicada na Vercel | — |
+
+## Tempo de cada etapa (hoje × média das rodadas guardadas)
+| Etapa | Hoje | Média | Diferença |
+|---|---|---|---|
+| Regras de segurança do banco (emulador) | 45,0s | 55,2s | ▼ -10,2s (-18%) |
+| Testes de lógica (unit) | 8,0s | 11,6s | ▼ -3,6s (-31%) |
+| Smoke + Sanity (primeiro portão, até 5 min) | 4min 55s | 4min 39s | ▲ +16,0s (+6%) |
+| Regressão (BDD, todo o resto) | 13min 01s | 12min 30s | ▲ +30,6s (+4%) |
+
+## Cenários
+Clique no cenário para ver os passos (BDD). Clique no passo de conferência 📷 para ver a evidência daquele momento: o item conferido fica com contorno verde e a faixa embaixo diz o que foi provado.
+
+### ✅ O administrador importa a lista do provedor — 13/13
+
+<details><summary>✅ Cliente não consegue abrir a importação de lista <sub>· 1,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei como cliente com o perfil &quot;Ana&quot;</li>
+<li>Quando abro a página &quot;/lista.html&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;home.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Cliente_n%C3%A3o_consegue_abrir_a_importa%C3%A7%C3%A3o_de_lista/passo-03.jpg" width="640" alt="evidência: Então estou na página &quot;home.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Colar a mensagem do provedor preenche tudo sozinho <sub>· 1,8s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de importar a lista</li>
+<li>Quando colo a mensagem que o provedor mandou com usuário &quot;test&quot; e senha &quot;123&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Encontrei: usuário&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Colar_a_mensagem_do_provedor_preenche_tudo_sozinho/passo-03.jpg" width="640" alt="evidência: Então vejo o texto &quot;Encontrei: usuário&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;vence em 31/12/2099&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Colar_a_mensagem_do_provedor_preenche_tudo_sozinho/passo-04.jpg" width="640" alt="evidência: E vejo o texto &quot;vence em 31/12/2099&quot;"></details></li>
+<li><details><summary>📷 <b>E toco em &quot;Importar&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Colar_a_mensagem_do_provedor_preenche_tudo_sozinho/passo-05.jpg" width="640" alt="evidência: E toco em &quot;Importar&quot;"></details></li>
+<li><details><summary>📷 <b>E estou na página &quot;perfis.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Colar_a_mensagem_do_provedor_preenche_tudo_sozinho/passo-06.jpg" width="640" alt="evidência: E estou na página &quot;perfis.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Falha do provedor numa parte do catálogo aparece como aviso <sub>· 1,9s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de importar a lista</li>
+<li>Quando preencho servidor, usuário &quot;serie-quebra&quot; e senha &quot;123&quot;</li>
+<li>E toco em &quot;Importar&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Não consegui baixar as séries&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Falha_do_provedor_numa_parte_do_cat%C3%A1logo_aparece_como_aviso/passo-04.jpg" width="640" alt="evidência: Então vejo o texto &quot;Não consegui baixar as séries&quot;"></details></li>
+<li>✔️ <b>E toco em &quot;Continuar&quot;</b></li>
+<li><details><summary>📷 <b>E estou na página &quot;perfis.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Falha_do_provedor_numa_parte_do_cat%C3%A1logo_aparece_como_aviso/passo-06.jpg" width="640" alt="evidência: E estou na página &quot;perfis.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Importar a demonstração leva à criação do perfil <sub>· 1,9s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de importar a lista</li>
+<li>Quando toco em &quot;Usar demonstração&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;perfis.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Importar_a_demonstra%C3%A7%C3%A3o_leva_%C3%A0_cria%C3%A7%C3%A3o_do_perfil/passo-03.jpg" width="640" alt="evidência: Então estou na página &quot;perfis.html&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Novo perfil&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Importar_a_demonstra%C3%A7%C3%A3o_leva_%C3%A0_cria%C3%A7%C3%A3o_do_perfil/passo-04.jpg" width="640" alt="evidência: E vejo o texto &quot;Novo perfil&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Importar a lista por link M3U <sub>· 1,5s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de importar a lista</li>
+<li>Quando escolho a aba &quot;Link M3U&quot;</li>
+<li>E colo o link da lista M3U</li>
+<li>E toco em &quot;Importar&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;perfis.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Importar_a_lista_por_link_M3U/passo-05.jpg" width="640" alt="evidência: Então estou na página &quot;perfis.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Importar com usuário e senha do provedor leva à criação do perfil <sub>· 1,7s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de importar a lista</li>
+<li>Quando preencho servidor, usuário &quot;test&quot; e senha &quot;123&quot;</li>
+<li>E toco em &quot;Importar&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;perfis.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Importar_com_usu%C3%A1rio_e_senha_do_provedor_leva_%C3%A0_cria%C3%A7%C3%A3o_do_perfil/passo-04.jpg" width="640" alt="evidência: Então estou na página &quot;perfis.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Lista perto de vencer avisa o administrador na Home <sub>· 2,0s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista &quot;vence-logo&quot; e o perfil &quot;Admin&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;A lista do provedor vence em&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Lista_perto_de_vencer_avisa_o_administrador_na_Home/passo-02.jpg" width="640" alt="evidência: Então vejo o texto &quot;A lista do provedor vence em&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Atualizar lista&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Lista_perto_de_vencer_avisa_o_administrador_na_Home/passo-03.jpg" width="640" alt="evidência: E vejo o texto &quot;Atualizar lista&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Mensagem sem dados não importa <sub>· 1,5s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de importar a lista</li>
+<li>Quando preencho a mensagem com &quot;oi, tudo bem?&quot;</li>
+<li>E toco em &quot;Importar&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Não achei usuário, senha e servidor&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Mensagem_sem_dados_n%C3%A3o_importa/passo-04.jpg" width="640" alt="evidência: Então vejo o texto &quot;Não achei usuário, senha e servidor&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Quem ainda não entrou cai na tela de entrar <sub>· 0,8s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que abri o app</li>
+<li><details><summary>📷 <b>Então estou na página &quot;entrar.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Quem_ainda_n%C3%A3o_entrou_cai_na_tela_de_entrar/passo-02.jpg" width="640" alt="evidência: Então estou na página &quot;entrar.html&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Esqueci minha senha&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Quem_ainda_n%C3%A3o_entrou_cai_na_tela_de_entrar/passo-03.jpg" width="640" alt="evidência: E vejo o texto &quot;Esqueci minha senha&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Senha errada do provedor mostra a mensagem e não importa <sub>· 1,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de importar a lista</li>
+<li>Quando preencho servidor, usuário &quot;test&quot; e senha &quot;errada&quot;</li>
+<li>E toco em &quot;Importar&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Usuário ou senha incorretos&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Senha_errada_do_provedor_mostra_a_mensagem_e_n%C3%A3o_importa/passo-04.jpg" width="640" alt="evidência: Então vejo o texto &quot;Usuário ou senha incorretos&quot;"></details></li>
+<li><details><summary>📷 <b>E estou na página &quot;lista.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Senha_errada_do_provedor_mostra_a_mensagem_e_n%C3%A3o_importa/passo-05.jpg" width="640" alt="evidência: E estou na página &quot;lista.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Servidor principal fora do ar usa o link alternativo <sub>· 1,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de importar a lista</li>
+<li>Quando escolho a aba &quot;Link M3U&quot;</li>
+<li>E colo o link de um servidor fora do ar e depois o link alternativo do provedor</li>
+<li>E toco em &quot;Importar&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;perfis.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Servidor_principal_fora_do_ar_usa_o_link_alternativo/passo-05.jpg" width="640" alt="evidência: Então estou na página &quot;perfis.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Testar a conexão com a senha errada avisa <sub>· 1,5s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de importar a lista</li>
+<li>Quando colo a mensagem que o provedor mandou com usuário &quot;test&quot; e senha &quot;errada&quot;</li>
+<li>E toco em &quot;Testar conexão&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Usuário ou senha incorretos&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Testar_a_conex%C3%A3o_com_a_senha_errada_avisa/passo-04.jpg" width="640" alt="evidência: Então vejo o texto &quot;Usuário ou senha incorretos&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Testar a conexão confere os dados sem importar <sub>· 1,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de importar a lista</li>
+<li>Quando colo a mensagem que o provedor mandou com usuário &quot;test&quot; e senha &quot;123&quot;</li>
+<li>E toco em &quot;Testar conexão&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Conexão OK&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Testar_a_conex%C3%A3o_confere_os_dados_sem_importar/passo-04.jpg" width="640" alt="evidência: Então vejo o texto &quot;Conexão OK&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;situação: Ativa&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Testar_a_conex%C3%A3o_confere_os_dados_sem_importar/passo-05.jpg" width="640" alt="evidência: E vejo o texto &quot;situação: Ativa&quot;"></details></li>
+<li><details><summary>📷 <b>E estou na página &quot;lista.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Testar_a_conex%C3%A3o_confere_os_dados_sem_importar/passo-06.jpg" width="640" alt="evidência: E estou na página &quot;lista.html&quot;"></details></li>
+</ul>
+</details>
+
+### ✅ Perfis e a tela inicial — 8/8
+
+<details><summary>✅ A home mostra as seções com a contagem da lista <sub>· 2,1s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;300 títulos&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_home_mostra_as_se%C3%A7%C3%B5es_com_a_contagem_da_lista/passo-02.jpg" width="640" alt="evidência: Então vejo o texto &quot;300 títulos&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;40 séries&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_home_mostra_as_se%C3%A7%C3%B5es_com_a_contagem_da_lista/passo-03.jpg" width="640" alt="evidência: E vejo o texto &quot;40 séries&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;30 canais&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_home_mostra_as_se%C3%A7%C3%B5es_com_a_contagem_da_lista/passo-04.jpg" width="640" alt="evidência: E vejo o texto &quot;30 canais&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Criar o primeiro perfil abre a home com saudação <sub>· 2,2s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;TV ao Vivo&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Criar_o_primeiro_perfil_abre_a_home_com_sauda%C3%A7%C3%A3o/passo-02.jpg" width="640" alt="evidência: Então vejo o texto &quot;TV ao Vivo&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Últimos filmes adicionados&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Criar_o_primeiro_perfil_abre_a_home_com_sauda%C3%A7%C3%A3o/passo-03.jpg" width="640" alt="evidência: E vejo o texto &quot;Últimos filmes adicionados&quot;"></details></li>
+<li><details><summary>📷 <b>E a página não tem erros de script</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Criar_o_primeiro_perfil_abre_a_home_com_sauda%C3%A7%C3%A3o/passo-04.jpg" width="640" alt="evidência: E a página não tem erros de script"></details></li>
+</ul>
+</details>
+<details><summary>✅ Editar um perfil para o nome de outro também é recusado <sub>· 2,4s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a página &quot;/perfis.html&quot;</li>
+<li>E toco no botão Novo perfil</li>
+<li>E preencho o nome do perfil com &quot;Ana&quot;</li>
+<li>E toco exatamente em &quot;Salvar&quot;</li>
+<li>E abro a página &quot;/perfis.html&quot;</li>
+<li>E toco no lápis do perfil &quot;Ana&quot;</li>
+<li>E preencho o nome do perfil com &quot;CaDu&quot;</li>
+<li>E toco exatamente em &quot;Salvar&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Já existe um perfil com esse nome&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Editar_um_perfil_para_o_nome_de_outro_tamb%C3%A9m_%C3%A9_recusado/passo-10.jpg" width="640" alt="evidência: Então vejo o texto &quot;Já existe um perfil com esse nome&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ No celular os perfis também ficam centralizados e sem rolagem lateral <sub>· 2,1s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou num celular de 390x844</li>
+<li>E que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a página &quot;/perfis.html&quot;</li>
+<li><details><summary>📷 <b>Então os perfis estão centralizados na tela</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_os_perfis_tamb%C3%A9m_ficam_centralizados_e_sem_rolagem_lateral/passo-04.jpg" width="640" alt="evidência: Então os perfis estão centralizados na tela"></details></li>
+<li><details><summary>📷 <b>E nenhum bloco tem barra de rolagem lateral</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_os_perfis_tamb%C3%A9m_ficam_centralizados_e_sem_rolagem_lateral/passo-05.jpg" width="640" alt="evidência: E nenhum bloco tem barra de rolagem lateral"></details></li>
+</ul>
+</details>
+<details><summary>✅ Não deixa dois perfis com o mesmo nome <sub>· 2,1s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a página &quot;/perfis.html&quot;</li>
+<li>E toco no botão Novo perfil</li>
+<li>E preencho o nome do perfil com &quot;cadu&quot;</li>
+<li>E toco exatamente em &quot;Salvar&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Já existe um perfil com esse nome&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__N%C3%A3o_deixa_dois_perfis_com_o_mesmo_nome/passo-06.jpg" width="640" alt="evidência: Então vejo o texto &quot;Já existe um perfil com esse nome&quot;"></details></li>
+<li><details><summary>📷 <b>E estou na página &quot;perfis.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__N%C3%A3o_deixa_dois_perfis_com_o_mesmo_nome/passo-07.jpg" width="640" alt="evidência: E estou na página &quot;perfis.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ O lápis abaixo do perfil abre a edição só de nome e cor <sub>· 2,4s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a página &quot;/perfis.html&quot;</li>
+<li>E toco no lápis do perfil &quot;CaDu&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Editar perfil&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_l%C3%A1pis_abaixo_do_perfil_abre_a_edi%C3%A7%C3%A3o_s%C3%B3_de_nome_e_cor/passo-04.jpg" width="640" alt="evidência: Então vejo o texto &quot;Editar perfil&quot;"></details></li>
+<li><details><summary>📷 <b>E o campo do nome mostra &quot;CaDu&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_l%C3%A1pis_abaixo_do_perfil_abre_a_edi%C3%A7%C3%A3o_s%C3%B3_de_nome_e_cor/passo-05.jpg" width="640" alt="evidência: E o campo do nome mostra &quot;CaDu&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo a escolha de cor</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_l%C3%A1pis_abaixo_do_perfil_abre_a_edi%C3%A7%C3%A3o_s%C3%B3_de_nome_e_cor/passo-06.jpg" width="640" alt="evidência: E vejo a escolha de cor"></details></li>
+<li>Quando troco o nome para &quot;Cadu Pai&quot; e a cor para &quot;accent&quot;</li>
+<li>E toco exatamente em &quot;Salvar&quot;</li>
+<li><details><summary>📷 <b>Então vejo o perfil &quot;Cadu Pai&quot; com a cor &quot;accent&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_l%C3%A1pis_abaixo_do_perfil_abre_a_edi%C3%A7%C3%A3o_s%C3%B3_de_nome_e_cor/passo-09.jpg" width="640" alt="evidência: Então vejo o perfil &quot;Cadu Pai&quot; com a cor &quot;accent&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Sem escolher perfil a home volta para a escolha de perfil <sub>· 2,2s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a página &quot;/perfis.html&quot;</li>
+<li>E abro a página &quot;/home.html&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;home.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Sem_escolher_perfil_a_home_volta_para_a_escolha_de_perfil/passo-04.jpg" width="640" alt="evidência: Então estou na página &quot;home.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Tela de perfis centralizada, com Novo perfil à direita dos perfis <sub>· 2,0s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a página &quot;/perfis.html&quot;</li>
+<li><details><summary>📷 <b>Então os perfis estão centralizados na tela</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tela_de_perfis_centralizada__com_Novo_perfil_%C3%A0_direita_dos_perfis/passo-03.jpg" width="640" alt="evidência: Então os perfis estão centralizados na tela"></details></li>
+<li><details><summary>📷 <b>E o botão &quot;Novo perfil&quot; fica à direita dos perfis</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tela_de_perfis_centralizada__com_Novo_perfil_%C3%A0_direita_dos_perfis/passo-04.jpg" width="640" alt="evidência: E o botão &quot;Novo perfil&quot; fica à direita dos perfis"></details></li>
+</ul>
+</details>
+
+### ✅ Filmes, séries, busca e Minha lista — 7/7
+
+<details><summary>✅ A busca encontra o título pelo nome <sub>· 2,8s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Título Único&quot;</li>
+<li><details><summary>📷 <b>Então vejo 1 pôsteres</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_busca_encontra_o_t%C3%ADtulo_pelo_nome/passo-04.jpg" width="640" alt="evidência: Então vejo 1 pôsteres"></details></li>
+</ul>
+</details>
+<details><summary>✅ A série mostra temporadas e episódios <sub>· 3,4s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Séries&quot;</li>
+<li>E abro o primeiro título</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Temporada 1&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_s%C3%A9rie_mostra_temporadas_e_epis%C3%B3dios/passo-04.jpg" width="640" alt="evidência: Então vejo o texto &quot;Temporada 1&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo 6 episódios</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_s%C3%A9rie_mostra_temporadas_e_epis%C3%B3dios/passo-05.jpg" width="640" alt="evidência: E vejo 6 episódios"></details></li>
+<li>Quando escolho a temporada &quot;Temporada 2&quot;</li>
+<li><details><summary>📷 <b>Então vejo 3 episódios</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_s%C3%A9rie_mostra_temporadas_e_epis%C3%B3dios/passo-07.jpg" width="640" alt="evidência: Então vejo 3 episódios"></details></li>
+</ul>
+</details>
+<details><summary>✅ Add Lista vira Remover da Lista e o filme aparece na Minha lista de Filmes <sub>· 3,0s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Título Único&quot;</li>
+<li>E abro o primeiro título</li>
+<li>E toco em &quot;Add Lista&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Remover da Lista&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Add_Lista_vira_Remover_da_Lista_e_o_filme_aparece_na_Minha_lista_de_Fil/passo-06.jpg" width="640" alt="evidência: Então vejo o texto &quot;Remover da Lista&quot;"></details></li>
+<li>Quando abro a página &quot;/filmes.html&quot;</li>
+<li>E escolho a categoria &quot;Minha Lista de Filmes&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Título Único&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Add_Lista_vira_Remover_da_Lista_e_o_filme_aparece_na_Minha_lista_de_Fil/passo-09.jpg" width="640" alt="evidência: Então vejo o texto &quot;Título Único&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Minha Lista de Filmes (1)&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Add_Lista_vira_Remover_da_Lista_e_o_filme_aparece_na_Minha_lista_de_Fil/passo-10.jpg" width="640" alt="evidência: E vejo o texto &quot;Minha Lista de Filmes (1)&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Filmes lista os pôsteres e a categoria muda a lista <sub>· 2,4s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Todos · 300 títulos&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Filmes_lista_os_p%C3%B4steres_e_a_categoria_muda_a_lista/passo-03.jpg" width="640" alt="evidência: Então vejo o texto &quot;Todos · 300 títulos&quot;"></details></li>
+<li>Quando escolho a categoria &quot;Gênero&quot;</li>
+<li>E escolho a categoria &quot;Drama/Romance&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Drama/Romance ·&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Filmes_lista_os_p%C3%B4steres_e_a_categoria_muda_a_lista/passo-06.jpg" width="640" alt="evidência: Então vejo o texto &quot;Drama/Romance ·&quot;"></details></li>
+<li><details><summary>📷 <b>E a página não tem erros de script</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Filmes_lista_os_p%C3%B4steres_e_a_categoria_muda_a_lista/passo-07.jpg" width="640" alt="evidência: E a página não tem erros de script"></details></li>
+</ul>
+</details>
+<details><summary>✅ O filme da Minha lista não aparece na Minha lista de Séries <sub>· 2,9s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Título Único&quot;</li>
+<li>E abro o primeiro título</li>
+<li>E toco em &quot;Add Lista&quot;</li>
+<li>Quando abro a página &quot;/series.html&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Minha Lista de Séries (0)&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_filme_da_Minha_lista_n%C3%A3o_aparece_na_Minha_lista_de_S%C3%A9ries/passo-07.jpg" width="640" alt="evidência: Então vejo o texto &quot;Minha Lista de Séries (0)&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Remover da Lista tira o filme da Minha lista <sub>· 3,1s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Título Único&quot;</li>
+<li>E abro o primeiro título</li>
+<li>E toco em &quot;Add Lista&quot;</li>
+<li>E toco em &quot;Remover da Lista&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Add Lista&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Remover_da_Lista_tira_o_filme_da_Minha_lista/passo-07.jpg" width="640" alt="evidência: Então vejo o texto &quot;Add Lista&quot;"></details></li>
+<li>Quando abro a página &quot;/filmes.html&quot;</li>
+<li>E escolho a categoria &quot;Minha Lista de Filmes&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Sua lista está vazia&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Remover_da_Lista_tira_o_filme_da_Minha_lista/passo-10.jpg" width="640" alt="evidência: Então vejo o texto &quot;Sua lista está vazia&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ TV ao Vivo lista os canais <sub>· 2,3s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;TV ao Vivo&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Todos · 30 canais&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_ao_Vivo_lista_os_canais/passo-03.jpg" width="640" alt="evidência: Então vejo o texto &quot;Todos · 30 canais&quot;"></details></li>
+</ul>
+</details>
+
+### ✅ A demonstração — 4/4
+
+<details><summary>✅ A home da demonstração mostra continuar assistindo e jogos de exemplo <sub>· 1,9s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Continuar assistindo&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_home_da_demonstra%C3%A7%C3%A3o_mostra_continuar_assistindo_e_jogos_de_exemplo/passo-02.jpg" width="640" alt="evidência: Então vejo o texto &quot;Continuar assistindo&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Últimos filmes adicionados&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_home_da_demonstra%C3%A7%C3%A3o_mostra_continuar_assistindo_e_jogos_de_exemplo/passo-03.jpg" width="640" alt="evidência: E vejo o texto &quot;Últimos filmes adicionados&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Últimas séries adicionadas&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_home_da_demonstra%C3%A7%C3%A3o_mostra_continuar_assistindo_e_jogos_de_exemplo/passo-04.jpg" width="640" alt="evidência: E vejo o texto &quot;Últimas séries adicionadas&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Jogos do dia&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_home_da_demonstra%C3%A7%C3%A3o_mostra_continuar_assistindo_e_jogos_de_exemplo/passo-05.jpg" width="640" alt="evidência: E vejo o texto &quot;Jogos do dia&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Atlético Norte&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_home_da_demonstra%C3%A7%C3%A3o_mostra_continuar_assistindo_e_jogos_de_exemplo/passo-06.jpg" width="640" alt="evidência: E vejo o texto &quot;Atlético Norte&quot;"></details></li>
+<li><details><summary>📷 <b>E a página não tem erros de script</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_home_da_demonstra%C3%A7%C3%A3o_mostra_continuar_assistindo_e_jogos_de_exemplo/passo-07.jpg" width="640" alt="evidência: E a página não tem erros de script"></details></li>
+</ul>
+</details>
+<details><summary>✅ A série da demonstração tem temporadas e episódios <sub>· 3,2s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Séries&quot;</li>
+<li>E busco por &quot;Terra da Máfia&quot;</li>
+<li>E abro o primeiro título</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Temporada 2&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_s%C3%A9rie_da_demonstra%C3%A7%C3%A3o_tem_temporadas_e_epis%C3%B3dios/passo-05.jpg" width="640" alt="evidência: Então vejo o texto &quot;Temporada 2&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo 9 episódios</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_s%C3%A9rie_da_demonstra%C3%A7%C3%A3o_tem_temporadas_e_epis%C3%B3dios/passo-06.jpg" width="640" alt="evidência: E vejo 9 episódios"></details></li>
+<li>Quando escolho a temporada &quot;Temporada 1&quot;</li>
+<li><details><summary>📷 <b>Então vejo 10 episódios</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_s%C3%A9rie_da_demonstra%C3%A7%C3%A3o_tem_temporadas_e_epis%C3%B3dios/passo-08.jpg" width="640" alt="evidência: Então vejo 10 episódios"></details></li>
+</ul>
+</details>
+<details><summary>✅ Filmes da demonstração têm várias categorias com vários títulos <sub>· 2,2s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E escolho a categoria &quot;Gênero&quot;</li>
+<li>E escolho a categoria &quot;Ação&quot;</li>
+<li><details><summary>📷 <b>Então vejo pelo menos 5 pôsteres</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Filmes_da_demonstra%C3%A7%C3%A3o_t%C3%AAm_v%C3%A1rias_categorias_com_v%C3%A1rios_t%C3%ADtulos/passo-05.jpg" width="640" alt="evidência: Então vejo pelo menos 5 pôsteres"></details></li>
+</ul>
+</details>
+<details><summary>✅ Título de exemplo sem vídeo avisa em vez de quebrar <sub>· 2,1s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;A Casa do Lago Seco&quot;</li>
+<li>E abro o primeiro título</li>
+<li>E toco em &quot;Assistir&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;só uma vitrine de demonstração&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__T%C3%ADtulo_de_exemplo_sem_v%C3%ADdeo_avisa_em_vez_de_quebrar/passo-06.jpg" width="640" alt="evidência: Então vejo o texto &quot;só uma vitrine de demonstração&quot;"></details></li>
+</ul>
+</details>
+
+### ✅ Login do app — 19/19
+
+<details><summary>✅ A raiz do site leva às telas que ficam na pasta app <sub>· 0,6s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que abri o endereço da raiz do site &quot;/&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;app/entrar.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_raiz_do_site_leva_%C3%A0s_telas_que_ficam_na_pasta_app/passo-02.jpg" width="640" alt="evidência: Então estou na página &quot;app/entrar.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Cinco erros seguidos bloqueiam por alguns minutos <sub>· 2,7s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de entrar</li>
+<li>Quando entro com o usuário &quot;111111&quot; e a senha &quot;000000&quot;</li>
+<li>E digito a senha &quot;000001&quot; e aperto Enter</li>
+<li>E digito a senha &quot;000002&quot; e aperto Enter</li>
+<li>E digito a senha &quot;000003&quot; e aperto Enter</li>
+<li>E digito a senha &quot;000004&quot; e aperto Enter</li>
+<li>E digito a senha &quot;222222&quot; e aperto Enter</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Muitas tentativas&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Cinco_erros_seguidos_bloqueiam_por_alguns_minutos/passo-08.jpg" width="640" alt="evidência: Então vejo o texto &quot;Muitas tentativas&quot;"></details></li>
+<li><details><summary>📷 <b>E estou na página &quot;entrar.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Cinco_erros_seguidos_bloqueiam_por_alguns_minutos/passo-09.jpg" width="640" alt="evidência: E estou na página &quot;entrar.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Cliente sai da conta e volta para entrar <sub>· 1,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei como cliente com o perfil &quot;Ana&quot;</li>
+<li>Quando abro a página &quot;/contas.html&quot;</li>
+<li>E toco em &quot;Sair da conta&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;entrar.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Cliente_sai_da_conta_e_volta_para_entrar/passo-04.jpg" width="640" alt="evidência: Então estou na página &quot;entrar.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Digitar a senha certa não entra sozinho; só entra com Enter <sub>· 2,4s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de entrar</li>
+<li>Quando digito o usuário &quot;111111&quot;</li>
+<li>E aperto a tecla &quot;Tab&quot;</li>
+<li>E digito a senha &quot;222222&quot;</li>
+<li><details><summary>📷 <b>Então continuo na página &quot;entrar.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Digitar_a_senha_certa_n%C3%A3o_entra_sozinho__s%C3%B3_entra_com_Enter/passo-05.jpg" width="640" alt="evidência: Então continuo na página &quot;entrar.html&quot;"></details></li>
+<li>Quando aperto a tecla &quot;Enter&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;perfis.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Digitar_a_senha_certa_n%C3%A3o_entra_sozinho__s%C3%B3_entra_com_Enter/passo-07.jpg" width="640" alt="evidência: Então estou na página &quot;perfis.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Digitar pelo teclado da tela, como no controle remoto <sub>· 2,3s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de entrar</li>
+<li>Quando toco nas teclas &quot;111111&quot;</li>
+<li>E toco no botão do teclado &quot;Próximo&quot;</li>
+<li>E toco nas teclas &quot;222222&quot;</li>
+<li><details><summary>📷 <b>Então continuo na página &quot;entrar.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Digitar_pelo_teclado_da_tela__como_no_controle_remoto/passo-05.jpg" width="640" alt="evidência: Então continuo na página &quot;entrar.html&quot;"></details></li>
+<li>Quando toco no botão do teclado &quot;Entrar&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;perfis.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Digitar_pelo_teclado_da_tela__como_no_controle_remoto/passo-07.jpg" width="640" alt="evidência: Então estou na página &quot;perfis.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Endereço antigo de uma tela continua funcionando <sub>· 0,5s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que abri o endereço da raiz do site &quot;/entrar.html&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;app/entrar.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Endere%C3%A7o_antigo_de_uma_tela_continua_funcionando/passo-02.jpg" width="640" alt="evidência: Então estou na página &quot;app/entrar.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Entrar com usuário e senha certos leva à escolha de perfil <sub>· 1,5s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de entrar</li>
+<li>Quando entro com o usuário &quot;111111&quot; e a senha &quot;222222&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;perfis.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Entrar_com_usu%C3%A1rio_e_senha_certos_leva_%C3%A0_escolha_de_perfil/passo-03.jpg" width="640" alt="evidência: Então estou na página &quot;perfis.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Esqueci minha senha responde igual para usuário que existe e que não existe <sub>· 1,0s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de entrar</li>
+<li>Quando toco em &quot;Esqueci minha senha&quot;</li>
+<li>E peço a recuperação para o usuário &quot;999999&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Se houver um cadastro, enviamos um código&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Esqueci_minha_senha_responde_igual_para_usu%C3%A1rio_que_existe_e_que_n%C3%A3o_ex/passo-04.jpg" width="640" alt="evidência: Então vejo o texto &quot;Se houver um cadastro, enviamos um código&quot;"></details></li>
+<li>Quando peço a recuperação para o usuário &quot;111111&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Se houver um cadastro, enviamos um código&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Esqueci_minha_senha_responde_igual_para_usu%C3%A1rio_que_existe_e_que_n%C3%A3o_ex/passo-06.jpg" width="640" alt="evidência: Então vejo o texto &quot;Se houver um cadastro, enviamos um código&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Na TV, o controle desce do Usuário para a Senha e os números vão para a senha <sub>· 2,9s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de entrar</li>
+<li>E o foco do controle está no campo &quot;Usuário&quot;</li>
+<li>Quando digito o usuário &quot;111111&quot;</li>
+<li>E pressiono a seta &quot;ArrowDown&quot;</li>
+<li>E digito a senha &quot;222222&quot;</li>
+<li><details><summary>📷 <b>Então o campo &quot;Usuário&quot; mostra &quot;111111&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Na_TV__o_controle_desce_do_Usu%C3%A1rio_para_a_Senha_e_os_n%C3%BAmeros_v%C3%A3o_para_a/passo-06.jpg" width="640" alt="evidência: Então o campo &quot;Usuário&quot; mostra &quot;111111&quot;"></details></li>
+<li><details><summary>📷 <b>E o campo &quot;Senha&quot; mostra &quot;222222&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Na_TV__o_controle_desce_do_Usu%C3%A1rio_para_a_Senha_e_os_n%C3%BAmeros_v%C3%A3o_para_a/passo-07.jpg" width="640" alt="evidência: E o campo &quot;Senha&quot; mostra &quot;222222&quot;"></details></li>
+<li><details><summary>📷 <b>E os números entram no campo &quot;Senha&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Na_TV__o_controle_desce_do_Usu%C3%A1rio_para_a_Senha_e_os_n%C3%BAmeros_v%C3%A3o_para_a/passo-08.jpg" width="640" alt="evidência: E os números entram no campo &quot;Senha&quot;"></details></li>
+<li><details><summary>📷 <b>E continuo na página &quot;entrar.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Na_TV__o_controle_desce_do_Usu%C3%A1rio_para_a_Senha_e_os_n%C3%BAmeros_v%C3%A3o_para_a/passo-09.jpg" width="640" alt="evidência: E continuo na página &quot;entrar.html&quot;"></details></li>
+<li>Quando aperto a tecla &quot;Enter&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;perfis.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Na_TV__o_controle_desce_do_Usu%C3%A1rio_para_a_Senha_e_os_n%C3%BAmeros_v%C3%A3o_para_a/passo-11.jpg" width="640" alt="evidência: Então estou na página &quot;perfis.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ O aviso de deslogado leva ao login <sub>· 1,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com o usuário &quot;555555&quot; e a senha &quot;666666&quot; conferindo a cada 0,3 segundo</li>
+<li>Quando outro aparelho entra com o usuário &quot;555555&quot; e a senha &quot;666666&quot;</li>
+<li>E toco no botão &quot;Login&quot; do aviso</li>
+<li><details><summary>📷 <b>Então estou na página &quot;entrar.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_aviso_de_deslogado_leva_ao_login/passo-04.jpg" width="640" alt="evidência: Então estou na página &quot;entrar.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ O botão Próximo do teclado da tela leva o foco junto para a Senha <sub>· 0,9s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de entrar</li>
+<li>E o foco do controle está no campo &quot;Usuário&quot;</li>
+<li>Quando digito o usuário &quot;111111&quot;</li>
+<li>E aperto a tecla &quot;Enter&quot;</li>
+<li><details><summary>📷 <b>Então os números entram no campo &quot;Senha&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_bot%C3%A3o_Pr%C3%B3ximo_do_teclado_da_tela_leva_o_foco_junto_para_a_Senha/passo-05.jpg" width="640" alt="evidência: Então os números entram no campo &quot;Senha&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Plano de 1 tela: quem estava logado vê o aviso quando outro aparelho entra <sub>· 1,6s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com o usuário &quot;555555&quot; e a senha &quot;666666&quot; conferindo a cada 0,3 segundo</li>
+<li>Quando outro aparelho entra com o usuário &quot;555555&quot; e a senha &quot;666666&quot;</li>
+<li><details><summary>📷 <b>Então vejo o aviso de que fui deslogado</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Plano_de_1_tela__quem_estava_logado_v%C3%AA_o_aviso_quando_outro_aparelho_en/passo-03.jpg" width="640" alt="evidência: Então vejo o aviso de que fui deslogado"></details></li>
+<li><details><summary>📷 <b>E o aviso tem os botões &quot;Login&quot; e &quot;Fechar&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Plano_de_1_tela__quem_estava_logado_v%C3%AA_o_aviso_quando_outro_aparelho_en/passo-04.jpg" width="640" alt="evidência: E o aviso tem os botões &quot;Login&quot; e &quot;Fechar&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Plano de 2 telas: o segundo aparelho não derruba o primeiro <sub>· 2,2s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com o usuário &quot;111111&quot; e a senha &quot;222222&quot; conferindo a cada 0,3 segundo</li>
+<li>Quando outro aparelho entra com o usuário &quot;111111&quot; e a senha &quot;222222&quot;</li>
+<li>E espero 1 segundo</li>
+<li><details><summary>📷 <b>Então não vejo o aviso de que fui deslogado</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Plano_de_2_telas__o_segundo_aparelho_n%C3%A3o_derruba_o_primeiro/passo-04.jpg" width="640" alt="evidência: Então não vejo o aviso de que fui deslogado"></details></li>
+</ul>
+</details>
+<details><summary>✅ Plano vencido avisa depois de acertar a senha <sub>· 1,2s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de entrar</li>
+<li>Quando entro com o usuário &quot;333333&quot; e a senha &quot;444444&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Seu plano venceu&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Plano_vencido_avisa_depois_de_acertar_a_senha/passo-03.jpg" width="640" alt="evidência: Então vejo o texto &quot;Seu plano venceu&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Senha errada mostra a mensagem única <sub>· 1,3s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de entrar</li>
+<li>Quando entro com o usuário &quot;111111&quot; e a senha &quot;000000&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Usuário ou senha incorretos.&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Senha_errada_mostra_a_mensagem_%C3%BAnica/passo-03.jpg" width="640" alt="evidência: Então vejo o texto &quot;Usuário ou senha incorretos.&quot;"></details></li>
+<li><details><summary>📷 <b>E estou na página &quot;entrar.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Senha_errada_mostra_a_mensagem_%C3%BAnica/passo-04.jpg" width="640" alt="evidência: E estou na página &quot;entrar.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Shift+Tab volta para o usuário e os números voltam a ir para ele <sub>· 1,1s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de entrar</li>
+<li>Quando digito o usuário &quot;11111&quot;</li>
+<li>E aperto a tecla &quot;Tab&quot;</li>
+<li>E aperto a tecla &quot;Shift+Tab&quot;</li>
+<li>E digito o usuário &quot;1&quot;</li>
+<li><details><summary>📷 <b>Então o campo &quot;Usuário&quot; mostra &quot;111111&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Shift_Tab_volta_para_o_usu%C3%A1rio_e_os_n%C3%BAmeros_voltam_a_ir_para_ele/passo-06.jpg" width="640" alt="evidência: Então o campo &quot;Usuário&quot; mostra &quot;111111&quot;"></details></li>
+<li><details><summary>📷 <b>E o campo &quot;Senha&quot; mostra &quot;&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Shift_Tab_volta_para_o_usu%C3%A1rio_e_os_n%C3%BAmeros_voltam_a_ir_para_ele/passo-07.jpg" width="640" alt="evidência: E o campo &quot;Senha&quot; mostra &quot;&quot;"></details></li>
+<li><details><summary>📷 <b>E os números entram no campo &quot;Usuário&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Shift_Tab_volta_para_o_usu%C3%A1rio_e_os_n%C3%BAmeros_voltam_a_ir_para_ele/passo-08.jpg" width="640" alt="evidência: E os números entram no campo &quot;Usuário&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Tab do usuário para a senha leva os números para a senha <sub>· 1,3s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de entrar</li>
+<li>Quando digito o usuário &quot;111111&quot;</li>
+<li>E aperto a tecla &quot;Tab&quot;</li>
+<li>E digito a senha &quot;222222&quot;</li>
+<li><details><summary>📷 <b>Então o campo &quot;Usuário&quot; mostra &quot;111111&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tab_do_usu%C3%A1rio_para_a_senha_leva_os_n%C3%BAmeros_para_a_senha/passo-05.jpg" width="640" alt="evidência: Então o campo &quot;Usuário&quot; mostra &quot;111111&quot;"></details></li>
+<li><details><summary>📷 <b>E o campo &quot;Senha&quot; mostra &quot;222222&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tab_do_usu%C3%A1rio_para_a_senha_leva_os_n%C3%BAmeros_para_a_senha/passo-06.jpg" width="640" alt="evidência: E o campo &quot;Senha&quot; mostra &quot;222222&quot;"></details></li>
+<li><details><summary>📷 <b>E os números entram no campo &quot;Senha&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tab_do_usu%C3%A1rio_para_a_senha_leva_os_n%C3%BAmeros_para_a_senha/passo-07.jpg" width="640" alt="evidência: E os números entram no campo &quot;Senha&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Tela do plano já em uso por outro aparelho: o novo entra <sub>· 1,3s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de entrar</li>
+<li>Quando entro com o usuário &quot;555555&quot; e a senha &quot;666666&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;perfis.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tela_do_plano_j%C3%A1_em_uso_por_outro_aparelho__o_novo_entra/passo-03.jpg" width="640" alt="evidência: Então estou na página &quot;perfis.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Usuário que não existe mostra a MESMA mensagem <sub>· 1,2s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de entrar</li>
+<li>Quando entro com o usuário &quot;999999&quot; e a senha &quot;000000&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Usuário ou senha incorretos.&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Usu%C3%A1rio_que_n%C3%A3o_existe_mostra_a_MESMA_mensagem/passo-03.jpg" width="640" alt="evidência: Então vejo o texto &quot;Usuário ou senha incorretos.&quot;"></details></li>
+<li><details><summary>📷 <b>E não vejo o texto &quot;não existe&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Usu%C3%A1rio_que_n%C3%A3o_existe_mostra_a_MESMA_mensagem/passo-04.jpg" width="640" alt="evidência: E não vejo o texto &quot;não existe&quot;"></details></li>
+</ul>
+</details>
+
+### ✅ O administrador cria usuários com plano e telas — 8/8
+
+<details><summary>✅ A home não tem o botão Criar usuário; o administrador o encontra no Perfil <sub>· 1,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;Admin&quot;</li>
+<li><details><summary>📷 <b>Então não vejo o texto &quot;Criar usuário&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_home_n%C3%A3o_tem_o_bot%C3%A3o_Criar_usu%C3%A1rio__o_administrador_o_encontra_no_Per/passo-02.jpg" width="640" alt="evidência: Então não vejo o texto &quot;Criar usuário&quot;"></details></li>
+<li>Quando toco no meu perfil</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Criar usuário&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_home_n%C3%A3o_tem_o_bot%C3%A3o_Criar_usu%C3%A1rio__o_administrador_o_encontra_no_Per/passo-04.jpg" width="640" alt="evidência: Então vejo o texto &quot;Criar usuário&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Cliente não vê o botão Criar usuário e não abre a tela <sub>· 1,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei como cliente com o perfil &quot;Ana&quot;</li>
+<li><details><summary>📷 <b>Então não vejo o texto &quot;Criar usuário&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Cliente_n%C3%A3o_v%C3%AA_o_bot%C3%A3o_Criar_usu%C3%A1rio_e_n%C3%A3o_abre_a_tela/passo-02.jpg" width="640" alt="evidência: Então não vejo o texto &quot;Criar usuário&quot;"></details></li>
+<li>Quando abro a página &quot;/criar-usuario.html&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;home.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Cliente_n%C3%A3o_v%C3%AA_o_bot%C3%A3o_Criar_usu%C3%A1rio_e_n%C3%A3o_abre_a_tela/passo-04.jpg" width="640" alt="evidência: Então estou na página &quot;home.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Criar usuário automático com plano e telas <sub>· 1,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de criar usuário</li>
+<li>Quando escolho &quot;Criar usuário automaticamente&quot;</li>
+<li>E escolho &quot;Mensal&quot;</li>
+<li>E escolho &quot;2 Telas&quot;</li>
+<li>E toco exatamente em &quot;Criar usuário&quot;</li>
+<li><details><summary>📷 <b>Então o usuário criado tem 6 números</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Criar_usu%C3%A1rio_autom%C3%A1tico_com_plano_e_telas/passo-06.jpg" width="640" alt="evidência: Então o usuário criado tem 6 números"></details></li>
+<li><details><summary>📷 <b>E a senha criada tem 6 números</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Criar_usu%C3%A1rio_autom%C3%A1tico_com_plano_e_telas/passo-07.jpg" width="640" alt="evidência: E a senha criada tem 6 números"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Compartilhar por WhatsApp&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Criar_usu%C3%A1rio_autom%C3%A1tico_com_plano_e_telas/passo-08.jpg" width="640" alt="evidência: E vejo o texto &quot;Compartilhar por WhatsApp&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Degustação não pede a quantidade de telas <sub>· 1,5s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de criar usuário</li>
+<li>Quando escolho &quot;Criar usuário automaticamente&quot;</li>
+<li>E escolho &quot;Degustação&quot;</li>
+<li><details><summary>📷 <b>Então não vejo o texto &quot;Quantas telas ao mesmo tempo&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Degusta%C3%A7%C3%A3o_n%C3%A3o_pede_a_quantidade_de_telas/passo-04.jpg" width="640" alt="evidência: Então não vejo o texto &quot;Quantas telas ao mesmo tempo&quot;"></details></li>
+<li>Quando toco exatamente em &quot;Criar usuário&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;1 tela(s)&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Degusta%C3%A7%C3%A3o_n%C3%A3o_pede_a_quantidade_de_telas/passo-06.jpg" width="640" alt="evidência: Então vejo o texto &quot;1 tela(s)&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ O usuário criado consegue entrar <sub>· 2,8s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de criar usuário</li>
+<li>Quando escolho &quot;Criar usuário automaticamente&quot;</li>
+<li>E escolho &quot;Anual&quot;</li>
+<li>E escolho &quot;1 Tela&quot;</li>
+<li>E toco exatamente em &quot;Criar usuário&quot;</li>
+<li><details><summary>📷 <b>Então o usuário criado tem 6 números</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_usu%C3%A1rio_criado_consegue_entrar/passo-06.jpg" width="640" alt="evidência: Então o usuário criado tem 6 números"></details></li>
+<li><details><summary>📷 <b>E a senha criada tem 6 números</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_usu%C3%A1rio_criado_consegue_entrar/passo-07.jpg" width="640" alt="evidência: E a senha criada tem 6 números"></details></li>
+<li><details><summary>📷 <b>E o usuário criado consegue entrar</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_usu%C3%A1rio_criado_consegue_entrar/passo-08.jpg" width="640" alt="evidência: E o usuário criado consegue entrar"></details></li>
+</ul>
+</details>
+<details><summary>✅ Telefone colado com máscara e +55 vira usuário de 11 números <sub>· 1,4s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de criar usuário</li>
+<li>Quando escolho &quot;Criar usuário manualmente&quot;</li>
+<li>E colo o telefone &quot;+55 (11) 99999-8888&quot; no campo manual</li>
+<li>E toco no botão do teclado &quot;Continuar&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Quanto tempo de acesso&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Telefone_colado_com_m%C3%A1scara_e__55_vira_usu%C3%A1rio_de_11_n%C3%BAmeros/passo-05.jpg" width="640" alt="evidência: Então vejo o texto &quot;Quanto tempo de acesso&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Usuário manual com 11 números segue e é criado <sub>· 1,8s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de criar usuário</li>
+<li>Quando escolho &quot;Criar usuário manualmente&quot;</li>
+<li>E digito o usuário &quot;11999998888&quot; no campo manual</li>
+<li>E toco no botão do teclado &quot;Continuar&quot;</li>
+<li>E escolho &quot;Semestral&quot;</li>
+<li>E escolho &quot;3 Telas&quot;</li>
+<li>E toco exatamente em &quot;Criar usuário&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;11999998888&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Usu%C3%A1rio_manual_com_11_n%C3%BAmeros_segue_e_%C3%A9_criado/passo-08.jpg" width="640" alt="evidência: Então vejo o texto &quot;11999998888&quot;"></details></li>
+<li><details><summary>📷 <b>E a senha criada tem 6 números</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Usu%C3%A1rio_manual_com_11_n%C3%BAmeros_segue_e_%C3%A9_criado/passo-09.jpg" width="640" alt="evidência: E a senha criada tem 6 números"></details></li>
+</ul>
+</details>
+<details><summary>✅ Usuário manual com menos de 11 números é recusado <sub>· 1,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de criar usuário</li>
+<li>Quando escolho &quot;Criar usuário manualmente&quot;</li>
+<li>E digito o usuário &quot;123&quot; no campo manual</li>
+<li>E toco no botão do teclado &quot;Continuar&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;11 números&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Usu%C3%A1rio_manual_com_menos_de_11_n%C3%BAmeros_%C3%A9_recusado/passo-05.jpg" width="640" alt="evidência: Então vejo o texto &quot;11 números&quot;"></details></li>
+<li><details><summary>📷 <b>E não vejo o texto &quot;Quanto tempo de acesso&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Usu%C3%A1rio_manual_com_menos_de_11_n%C3%BAmeros_%C3%A9_recusado/passo-06.jpg" width="640" alt="evidência: E não vejo o texto &quot;Quanto tempo de acesso&quot;"></details></li>
+</ul>
+</details>
+
+### ✅ Home nova — 12/12
+
+<details><summary>✅ A home destaca TV ao Vivo, Filmes e Séries <sub>· 1,7s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei como cliente com o perfil &quot;Ana&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;TV ao Vivo&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_home_destaca_TV_ao_Vivo__Filmes_e_S%C3%A9ries/passo-02.jpg" width="640" alt="evidência: Então vejo o texto &quot;TV ao Vivo&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Filmes&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_home_destaca_TV_ao_Vivo__Filmes_e_S%C3%A9ries/passo-03.jpg" width="640" alt="evidência: E vejo o texto &quot;Filmes&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Séries&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_home_destaca_TV_ao_Vivo__Filmes_e_S%C3%A9ries/passo-04.jpg" width="640" alt="evidência: E vejo o texto &quot;Séries&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ A home não tem barra de rolagem lateral <sub>· 1,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei como cliente com o perfil &quot;Ana&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Últimos filmes adicionados&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_home_n%C3%A3o_tem_barra_de_rolagem_lateral/passo-02.jpg" width="640" alt="evidência: Então vejo o texto &quot;Últimos filmes adicionados&quot;"></details></li>
+<li><details><summary>📷 <b>E nenhum bloco tem barra de rolagem lateral</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_home_n%C3%A3o_tem_barra_de_rolagem_lateral/passo-03.jpg" width="640" alt="evidência: E nenhum bloco tem barra de rolagem lateral"></details></li>
+</ul>
+</details>
+<details><summary>✅ Administrador também vê Grátis e Degustação <sub>· 1,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;Admin&quot;</li>
+<li>Quando abro a página &quot;/plano.html&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Degustação&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Administrador_tamb%C3%A9m_v%C3%AA_Gr%C3%A1tis_e_Degusta%C3%A7%C3%A3o/passo-03.jpg" width="640" alt="evidência: Então vejo o texto &quot;Degustação&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Grátis&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Administrador_tamb%C3%A9m_v%C3%AA_Gr%C3%A1tis_e_Degusta%C3%A7%C3%A3o/passo-04.jpg" width="640" alt="evidência: E vejo o texto &quot;Grátis&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Cliente vê o plano atual e só os planos para contratar <sub>· 1,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei como cliente com o perfil &quot;Ana&quot;</li>
+<li>Quando abro a página &quot;/plano.html&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Plano da conta&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Cliente_v%C3%AA_o_plano_atual_e_s%C3%B3_os_planos_para_contratar/passo-03.jpg" width="640" alt="evidência: Então vejo o texto &quot;Plano da conta&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Planos disponíveis&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Cliente_v%C3%AA_o_plano_atual_e_s%C3%B3_os_planos_para_contratar/passo-04.jpg" width="640" alt="evidência: E vejo o texto &quot;Planos disponíveis&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Trimestral&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Cliente_v%C3%AA_o_plano_atual_e_s%C3%B3_os_planos_para_contratar/passo-05.jpg" width="640" alt="evidência: E vejo o texto &quot;Trimestral&quot;"></details></li>
+<li><details><summary>📷 <b>E não vejo o texto &quot;Degustação&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Cliente_v%C3%AA_o_plano_atual_e_s%C3%B3_os_planos_para_contratar/passo-06.jpg" width="640" alt="evidência: E não vejo o texto &quot;Degustação&quot;"></details></li>
+<li><details><summary>📷 <b>E não vejo o texto &quot;Grátis&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Cliente_v%C3%AA_o_plano_atual_e_s%C3%B3_os_planos_para_contratar/passo-07.jpg" width="640" alt="evidência: E não vejo o texto &quot;Grátis&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Contratar com plano ativo empilha para depois do atual <sub>· 1,6s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei como cliente com o perfil &quot;Ana&quot;</li>
+<li>Quando abro a página &quot;/plano.html&quot;</li>
+<li>E escolho &quot;Anual&quot;</li>
+<li>E escolho &quot;1 Tela&quot;</li>
+<li>E toco em &quot;Contratar&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Próximos planos&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Contratar_com_plano_ativo_empilha_para_depois_do_atual/passo-06.jpg" width="640" alt="evidência: Então vejo o texto &quot;Próximos planos&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Detalhe e demais telas também não têm barra de rolagem lateral <sub>· 2,1s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;Admin&quot;</li>
+<li>Quando abro a seção &quot;Séries&quot;</li>
+<li>E busco por &quot;Terra da Máfia&quot;</li>
+<li>E abro o primeiro título</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Temporada 2&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Detalhe_e_demais_telas_tamb%C3%A9m_n%C3%A3o_t%C3%AAm_barra_de_rolagem_lateral/passo-05.jpg" width="640" alt="evidência: Então vejo o texto &quot;Temporada 2&quot;"></details></li>
+<li><details><summary>📷 <b>E nenhum bloco tem barra de rolagem lateral</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Detalhe_e_demais_telas_tamb%C3%A9m_n%C3%A3o_t%C3%AAm_barra_de_rolagem_lateral/passo-06.jpg" width="640" alt="evidência: E nenhum bloco tem barra de rolagem lateral"></details></li>
+</ul>
+</details>
+<details><summary>✅ Jogo em andamento abre o canal <sub>· 1,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei como cliente com o perfil &quot;Ana&quot;</li>
+<li>Quando toco no jogo em andamento</li>
+<li><details><summary>📷 <b>Então estou na página &quot;player.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Jogo_em_andamento_abre_o_canal/passo-03.jpg" width="640" alt="evidência: Então estou na página &quot;player.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Jogo que ainda não começou mostra o horário <sub>· 1,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei como cliente com o perfil &quot;Ana&quot;</li>
+<li>Quando toco no jogo que ainda não começou</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;começa às&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Jogo_que_ainda_n%C3%A3o_come%C3%A7ou_mostra_o_hor%C3%A1rio/passo-03.jpg" width="640" alt="evidência: Então vejo o texto &quot;começa às&quot;"></details></li>
+<li><details><summary>📷 <b>E estou na página &quot;home.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Jogo_que_ainda_n%C3%A3o_come%C3%A7ou_mostra_o_hor%C3%A1rio/passo-04.jpg" width="640" alt="evidência: E estou na página &quot;home.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ O botão Perfil leva às opções do usuário <sub>· 1,8s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei como cliente com o perfil &quot;Ana&quot;</li>
+<li>Quando toco no meu perfil</li>
+<li><details><summary>📷 <b>Então estou na página &quot;perfil.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_bot%C3%A3o_Perfil_leva_%C3%A0s_op%C3%A7%C3%B5es_do_usu%C3%A1rio/passo-03.jpg" width="640" alt="evidência: Então estou na página &quot;perfil.html&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Trocar perfil&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_bot%C3%A3o_Perfil_leva_%C3%A0s_op%C3%A7%C3%B5es_do_usu%C3%A1rio/passo-04.jpg" width="640" alt="evidência: E vejo o texto &quot;Trocar perfil&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Configurações&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_bot%C3%A3o_Perfil_leva_%C3%A0s_op%C3%A7%C3%B5es_do_usu%C3%A1rio/passo-05.jpg" width="640" alt="evidência: E vejo o texto &quot;Configurações&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Ajustes&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_bot%C3%A3o_Perfil_leva_%C3%A0s_op%C3%A7%C3%B5es_do_usu%C3%A1rio/passo-06.jpg" width="640" alt="evidência: E vejo o texto &quot;Ajustes&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Plano&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_bot%C3%A3o_Perfil_leva_%C3%A0s_op%C3%A7%C3%B5es_do_usu%C3%A1rio/passo-07.jpg" width="640" alt="evidência: E vejo o texto &quot;Plano&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ O carrossel avança de página <sub>· 1,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei como cliente com o perfil &quot;Ana&quot;</li>
+<li><details><summary>📷 <b>Então o carrossel &quot;Últimos filmes adicionados&quot; está na página 1</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_carrossel_avan%C3%A7a_de_p%C3%A1gina/passo-02.jpg" width="640" alt="evidência: Então o carrossel &quot;Últimos filmes adicionados&quot; está na página 1"></details></li>
+<li>Quando toco em Próximos no carrossel &quot;Últimos filmes adicionados&quot;</li>
+<li><details><summary>📷 <b>Então o carrossel &quot;Últimos filmes adicionados&quot; está na página 2</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_carrossel_avan%C3%A7a_de_p%C3%A1gina/passo-04.jpg" width="640" alt="evidência: Então o carrossel &quot;Últimos filmes adicionados&quot; está na página 2"></details></li>
+</ul>
+</details>
+<details><summary>✅ Pagante de 4 telas vê o plano atual e o próximo de 2 telas na fila <sub>· 1,8s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei como pagante de 4 telas com o perfil &quot;Pagante&quot;</li>
+<li>Quando abro a página &quot;/plano.html&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Trimestral&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Pagante_de_4_telas_v%C3%AA_o_plano_atual_e_o_pr%C3%B3ximo_de_2_telas_na_fila/passo-03.jpg" width="640" alt="evidência: Então vejo o texto &quot;Trimestral&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;4 tela(s) ao mesmo tempo&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Pagante_de_4_telas_v%C3%AA_o_plano_atual_e_o_pr%C3%B3ximo_de_2_telas_na_fila/passo-04.jpg" width="640" alt="evidência: E vejo o texto &quot;4 tela(s) ao mesmo tempo&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Próximos planos&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Pagante_de_4_telas_v%C3%AA_o_plano_atual_e_o_pr%C3%B3ximo_de_2_telas_na_fila/passo-05.jpg" width="640" alt="evidência: E vejo o texto &quot;Próximos planos&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;2 tela(s)&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Pagante_de_4_telas_v%C3%AA_o_plano_atual_e_o_pr%C3%B3ximo_de_2_telas_na_fila/passo-06.jpg" width="640" alt="evidência: E vejo o texto &quot;2 tela(s)&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Últimos filmes e séries mostram a etiqueta e a nota X,XX <sub>· 1,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei como cliente com o perfil &quot;Ana&quot;</li>
+<li><details><summary>📷 <b>Então vejo a etiqueta &quot;Filme&quot; em &quot;Últimos filmes adicionados&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__%C3%9Altimos_filmes_e_s%C3%A9ries_mostram_a_etiqueta_e_a_nota_X_XX/passo-02.jpg" width="640" alt="evidência: Então vejo a etiqueta &quot;Filme&quot; em &quot;Últimos filmes adicionados&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo a etiqueta &quot;Série&quot; em &quot;Últimas séries adicionadas&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__%C3%9Altimos_filmes_e_s%C3%A9ries_mostram_a_etiqueta_e_a_nota_X_XX/passo-03.jpg" width="640" alt="evidência: E vejo a etiqueta &quot;Série&quot; em &quot;Últimas séries adicionadas&quot;"></details></li>
+<li><details><summary>📷 <b>E as notas de &quot;Últimos filmes adicionados&quot; estão no formato X,XX</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__%C3%9Altimos_filmes_e_s%C3%A9ries_mostram_a_etiqueta_e_a_nota_X_XX/passo-04.jpg" width="640" alt="evidência: E as notas de &quot;Últimos filmes adicionados&quot; estão no formato X,XX"></details></li>
+</ul>
+</details>
+
+### ✅ O player toca filmes e canais ao vivo, avisa quando não dá e retoma de onde parou — 11/11
+
+<details><summary>✅ Canal ao vivo (HLS) toca <sub>· 3,7s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;TV ao Vivo&quot;</li>
+<li>E busco o canal &quot;Canal 1 HD&quot;</li>
+<li>E abro o primeiro canal</li>
+<li><details><summary>📷 <b>Então estou na página &quot;player.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Canal_ao_vivo__HLS__toca/passo-05.jpg" width="640" alt="evidência: Então estou na página &quot;player.html&quot;"></details></li>
+<li><details><summary>📷 <b>E o vídeo está tocando há 1 segundos</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Canal_ao_vivo__HLS__toca/passo-06.jpg" width="640" alt="evidência: E o vídeo está tocando há 1 segundos"></details></li>
+</ul>
+</details>
+<details><summary>✅ Canal fora do ar avisa em vez de ficar parado <sub>· 3,1s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;TV ao Vivo&quot;</li>
+<li>E busco o canal &quot;Canal Fora do Ar&quot;</li>
+<li>E abro o primeiro canal</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;fora do ar&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Canal_fora_do_ar_avisa_em_vez_de_ficar_parado/passo-05.jpg" width="640" alt="evidência: Então vejo o texto &quot;fora do ar&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o botão &quot;Tentar de novo&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Canal_fora_do_ar_avisa_em_vez_de_ficar_parado/passo-06.jpg" width="640" alt="evidência: E vejo o botão &quot;Tentar de novo&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Canal que virou o aviso de &quot;serviço expirado&quot; explica que a lista venceu <sub>· 2,8s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista &quot;vence-agora&quot; e o perfil &quot;Admin&quot;</li>
+<li>Quando abro a seção &quot;TV ao Vivo&quot;</li>
+<li>E abro o canal &quot;Canal 1 HD&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;A assinatura da lista do provedor venceu&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Canal_que_virou_o_aviso_de__servi%C3%A7o_expirado__explica_que_a_lista_vence/passo-04.jpg" width="640" alt="evidência: Então vejo o texto &quot;A assinatura da lista do provedor venceu&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o botão &quot;Atualizar lista&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Canal_que_virou_o_aviso_de__servi%C3%A7o_expirado__explica_que_a_lista_vence/passo-05.jpg" width="640" alt="evidência: E vejo o botão &quot;Atualizar lista&quot;"></details></li>
+<li>Quando toco em &quot;Atualizar lista&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;lista.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Canal_que_virou_o_aviso_de__servi%C3%A7o_expirado__explica_que_a_lista_vence/passo-07.jpg" width="640" alt="evidência: Então estou na página &quot;lista.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Filme 4K que o aparelho não toca oferece a versão comum <sub>· 4,1s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Morro Teste 4K&quot;</li>
+<li>E abro o primeiro título</li>
+<li>E toco em &quot;Assistir&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Este vídeo é 4K/HDR&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Filme_4K_que_o_aparelho_n%C3%A3o_toca_oferece_a_vers%C3%A3o_comum/passo-06.jpg" width="640" alt="evidência: Então vejo o texto &quot;Este vídeo é 4K/HDR&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o botão &quot;Assistir outra versão: Morro Teste&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Filme_4K_que_o_aparelho_n%C3%A3o_toca_oferece_a_vers%C3%A3o_comum/passo-07.jpg" width="640" alt="evidência: E vejo o botão &quot;Assistir outra versão: Morro Teste&quot;"></details></li>
+<li>Quando toco em &quot;Assistir outra versão: Morro Teste&quot;</li>
+<li><details><summary>📷 <b>Então o vídeo está tocando há 1 segundos</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Filme_4K_que_o_aparelho_n%C3%A3o_toca_oferece_a_vers%C3%A3o_comum/passo-09.jpg" width="640" alt="evidência: Então o vídeo está tocando há 1 segundos"></details></li>
+</ul>
+</details>
+<details><summary>✅ Filme recusado porque a lista venceu diz o motivo certo <sub>· 2,8s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista &quot;vence-agora&quot; e o perfil &quot;Admin&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Título Único&quot;</li>
+<li>E abro o primeiro título</li>
+<li>E toco em &quot;Assistir&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;A assinatura da lista do provedor venceu&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Filme_recusado_porque_a_lista_venceu_diz_o_motivo_certo/passo-06.jpg" width="640" alt="evidência: Então vejo o texto &quot;A assinatura da lista do provedor venceu&quot;"></details></li>
+<li><details><summary>📷 <b>E não vejo o texto &quot;formato que o aparelho não toca&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Filme_recusado_porque_a_lista_venceu_diz_o_motivo_certo/passo-07.jpg" width="640" alt="evidência: E não vejo o texto &quot;formato que o aparelho não toca&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Formato que o navegador não toca avisa e oferece tentar de novo <sub>· 3,0s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Formato Estranho&quot;</li>
+<li>E abro o primeiro título</li>
+<li>E toco em &quot;Assistir&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;formato que o aparelho não toca&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Formato_que_o_navegador_n%C3%A3o_toca_avisa_e_oferece_tentar_de_novo/passo-06.jpg" width="640" alt="evidência: Então vejo o texto &quot;formato que o aparelho não toca&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o botão &quot;Tentar de novo&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Formato_que_o_navegador_n%C3%A3o_toca_avisa_e_oferece_tentar_de_novo/passo-07.jpg" width="640" alt="evidência: E vejo o botão &quot;Tentar de novo&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Lista renovada no provedor toca mesmo com a data antiga guardada no app <sub>· 3,5s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>E a assinatura da lista venceu no provedor</li>
+<li>Quando abro a seção &quot;TV ao Vivo&quot;</li>
+<li>E abro o canal &quot;Canal 1 HD&quot;</li>
+<li><details><summary>📷 <b>Então o vídeo está tocando há 1 segundos</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Lista_renovada_no_provedor_toca_mesmo_com_a_data_antiga_guardada_no_app/passo-05.jpg" width="640" alt="evidência: Então o vídeo está tocando há 1 segundos"></details></li>
+<li><details><summary>📷 <b>E não vejo o texto &quot;A assinatura da lista do provedor venceu&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Lista_renovada_no_provedor_toca_mesmo_com_a_data_antiga_guardada_no_app/passo-06.jpg" width="640" alt="evidência: E não vejo o texto &quot;A assinatura da lista do provedor venceu&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ O filme toca e o tempo avança <sub>· 3,8s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Título Único&quot;</li>
+<li>E abro o primeiro título</li>
+<li>E toco em &quot;Assistir&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;player.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_filme_toca_e_o_tempo_avan%C3%A7a/passo-06.jpg" width="640" alt="evidência: Então estou na página &quot;player.html&quot;"></details></li>
+<li><details><summary>📷 <b>E o vídeo está tocando há 1 segundos</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_filme_toca_e_o_tempo_avan%C3%A7a/passo-07.jpg" width="640" alt="evidência: E o vídeo está tocando há 1 segundos"></details></li>
+</ul>
+</details>
+<details><summary>✅ Provedor que recusa o vídeo mostra o motivo certo <sub>· 2,8s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Filme Recusado&quot;</li>
+<li>E abro o primeiro título</li>
+<li>E toco em &quot;Assistir&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;O provedor da lista recusou este vídeo&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Provedor_que_recusa_o_v%C3%ADdeo_mostra_o_motivo_certo/passo-06.jpg" width="640" alt="evidência: Então vejo o texto &quot;O provedor da lista recusou este vídeo&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o botão &quot;Tentar de novo&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Provedor_que_recusa_o_v%C3%ADdeo_mostra_o_motivo_certo/passo-07.jpg" width="640" alt="evidência: E vejo o botão &quot;Tentar de novo&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Trocar de canal com as setas para o lado <sub>· 5,2s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;TV ao Vivo&quot;</li>
+<li>E escolho a categoria de canais &quot;Abertos&quot;</li>
+<li>E abro o canal &quot;Canal 1 HD&quot;</li>
+<li><details><summary>📷 <b>Então o vídeo está tocando há 1 segundos</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Trocar_de_canal_com_as_setas_para_o_lado/passo-05.jpg" width="640" alt="evidência: Então o vídeo está tocando há 1 segundos"></details></li>
+<li>Quando pressiono a seta &quot;ArrowRight&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;fora do ar&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Trocar_de_canal_com_as_setas_para_o_lado/passo-07.jpg" width="640" alt="evidência: Então vejo o texto &quot;fora do ar&quot;"></details></li>
+<li>Quando pressiono a seta &quot;ArrowRight&quot;</li>
+<li><details><summary>📷 <b>Então o vídeo está tocando há 1 segundos</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Trocar_de_canal_com_as_setas_para_o_lado/passo-09.jpg" width="640" alt="evidência: Então o vídeo está tocando há 1 segundos"></details></li>
+</ul>
+</details>
+<details><summary>✅ Voltar ao filme retoma de onde parou <sub>· 6,3s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Título Único&quot;</li>
+<li>E abro o primeiro título</li>
+<li>E toco em &quot;Assistir&quot;</li>
+<li><details><summary>📷 <b>Então o vídeo está tocando há 3 segundos</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Voltar_ao_filme_retoma_de_onde_parou/passo-06.jpg" width="640" alt="evidência: Então o vídeo está tocando há 3 segundos"></details></li>
+<li>Quando toco em Voltar no player</li>
+<li><details><summary>📷 <b>Então vejo o botão &quot;Continuar&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Voltar_ao_filme_retoma_de_onde_parou/passo-08.jpg" width="640" alt="evidência: Então vejo o botão &quot;Continuar&quot;"></details></li>
+<li>Quando toco em &quot;Continuar&quot;</li>
+<li><details><summary>📷 <b>Então o vídeo retomou em 2.5 segundos</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Voltar_ao_filme_retoma_de_onde_parou/passo-10.jpg" width="640" alt="evidência: Então o vídeo retomou em 2.5 segundos"></details></li>
+</ul>
+</details>
+
+### ✅ O app se encaixa em qualquer tamanho de tela — 12/12
+
+<details><summary>✅ Celular deitado (844x390) — nada passa da largura <sub>· 14,8s (▲ +0,7s (+5%)) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou num celular de 844x390</li>
+<li><details><summary>📷 <b>Então percorro todas as telas e nada passa da largura</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_deitado__844x390____nada_passa_da_largura/passo-02-01.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_deitado__844x390____nada_passa_da_largura/passo-02-02.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_deitado__844x390____nada_passa_da_largura/passo-02-03.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_deitado__844x390____nada_passa_da_largura/passo-02-04.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_deitado__844x390____nada_passa_da_largura/passo-02-05.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_deitado__844x390____nada_passa_da_largura/passo-02-06.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_deitado__844x390____nada_passa_da_largura/passo-02-07.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_deitado__844x390____nada_passa_da_largura/passo-02-08.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_deitado__844x390____nada_passa_da_largura/passo-02-09.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_deitado__844x390____nada_passa_da_largura/passo-02-10.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_deitado__844x390____nada_passa_da_largura/passo-02-11.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_deitado__844x390____nada_passa_da_largura/passo-02-12.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_deitado__844x390____nada_passa_da_largura/passo-02-13.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_deitado__844x390____nada_passa_da_largura/passo-02-14.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_deitado__844x390____nada_passa_da_largura/passo-02-15.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_deitado__844x390____nada_passa_da_largura/passo-02-16.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_deitado__844x390____nada_passa_da_largura/passo-02-17.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_deitado__844x390____nada_passa_da_largura/passo-02-18.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_deitado__844x390____nada_passa_da_largura/passo-02-19.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_deitado__844x390____nada_passa_da_largura/passo-02-20.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_deitado__844x390____nada_passa_da_largura/passo-02-21.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_deitado__844x390____nada_passa_da_largura/passo-02-22.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_deitado__844x390____nada_passa_da_largura/passo-02.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"></details></li>
+</ul>
+</details>
+<details><summary>✅ Celular em pé (390x844) — nada passa da largura <sub>· 14,6s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que estou num celular de 390x844</li>
+<li><details><summary>📷 <b>Então percorro todas as telas e nada passa da largura</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_em_p%C3%A9__390x844____nada_passa_da_largura/passo-02-01.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_em_p%C3%A9__390x844____nada_passa_da_largura/passo-02-02.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_em_p%C3%A9__390x844____nada_passa_da_largura/passo-02-03.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_em_p%C3%A9__390x844____nada_passa_da_largura/passo-02-04.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_em_p%C3%A9__390x844____nada_passa_da_largura/passo-02-05.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_em_p%C3%A9__390x844____nada_passa_da_largura/passo-02-06.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_em_p%C3%A9__390x844____nada_passa_da_largura/passo-02-07.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_em_p%C3%A9__390x844____nada_passa_da_largura/passo-02-08.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_em_p%C3%A9__390x844____nada_passa_da_largura/passo-02-09.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_em_p%C3%A9__390x844____nada_passa_da_largura/passo-02-10.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_em_p%C3%A9__390x844____nada_passa_da_largura/passo-02-11.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_em_p%C3%A9__390x844____nada_passa_da_largura/passo-02-12.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_em_p%C3%A9__390x844____nada_passa_da_largura/passo-02-13.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_em_p%C3%A9__390x844____nada_passa_da_largura/passo-02-14.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_em_p%C3%A9__390x844____nada_passa_da_largura/passo-02-15.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_em_p%C3%A9__390x844____nada_passa_da_largura/passo-02-16.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_em_p%C3%A9__390x844____nada_passa_da_largura/passo-02-17.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_em_p%C3%A9__390x844____nada_passa_da_largura/passo-02-18.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_em_p%C3%A9__390x844____nada_passa_da_largura/passo-02-19.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_em_p%C3%A9__390x844____nada_passa_da_largura/passo-02-20.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_em_p%C3%A9__390x844____nada_passa_da_largura/passo-02-21.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_em_p%C3%A9__390x844____nada_passa_da_largura/passo-02-22.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_em_p%C3%A9__390x844____nada_passa_da_largura/passo-02.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"></details></li>
+</ul>
+</details>
+<details><summary>✅ Celular pequeno em pé (360x740) — nada passa da largura <sub>· 14,9s (▲ +0,7s (+5%)) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou num celular de 360x740</li>
+<li><details><summary>📷 <b>Então percorro todas as telas e nada passa da largura</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_pequeno_em_p%C3%A9__360x740____nada_passa_da_largura/passo-02-01.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_pequeno_em_p%C3%A9__360x740____nada_passa_da_largura/passo-02-02.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_pequeno_em_p%C3%A9__360x740____nada_passa_da_largura/passo-02-03.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_pequeno_em_p%C3%A9__360x740____nada_passa_da_largura/passo-02-04.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_pequeno_em_p%C3%A9__360x740____nada_passa_da_largura/passo-02-05.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_pequeno_em_p%C3%A9__360x740____nada_passa_da_largura/passo-02-06.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_pequeno_em_p%C3%A9__360x740____nada_passa_da_largura/passo-02-07.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_pequeno_em_p%C3%A9__360x740____nada_passa_da_largura/passo-02-08.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_pequeno_em_p%C3%A9__360x740____nada_passa_da_largura/passo-02-09.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_pequeno_em_p%C3%A9__360x740____nada_passa_da_largura/passo-02-10.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_pequeno_em_p%C3%A9__360x740____nada_passa_da_largura/passo-02-11.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_pequeno_em_p%C3%A9__360x740____nada_passa_da_largura/passo-02-12.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_pequeno_em_p%C3%A9__360x740____nada_passa_da_largura/passo-02-13.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_pequeno_em_p%C3%A9__360x740____nada_passa_da_largura/passo-02-14.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_pequeno_em_p%C3%A9__360x740____nada_passa_da_largura/passo-02-15.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_pequeno_em_p%C3%A9__360x740____nada_passa_da_largura/passo-02-16.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_pequeno_em_p%C3%A9__360x740____nada_passa_da_largura/passo-02-17.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_pequeno_em_p%C3%A9__360x740____nada_passa_da_largura/passo-02-18.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_pequeno_em_p%C3%A9__360x740____nada_passa_da_largura/passo-02-19.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_pequeno_em_p%C3%A9__360x740____nada_passa_da_largura/passo-02-20.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_pequeno_em_p%C3%A9__360x740____nada_passa_da_largura/passo-02-21.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_pequeno_em_p%C3%A9__360x740____nada_passa_da_largura/passo-02-22.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Celular_pequeno_em_p%C3%A9__360x740____nada_passa_da_largura/passo-02.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"></details></li>
+</ul>
+</details>
+<details><summary>✅ Na TV 4K o conteúdo ocupa a tela toda <sub>· 2,1s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou num aparelho de 3840x2160</li>
+<li>E que entrei como cliente com o perfil &quot;Ana&quot;</li>
+<li><details><summary>📷 <b>Então o conteúdo ocupa a largura toda da tela</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Na_TV_4K_o_conte%C3%BAdo_ocupa_a_tela_toda/passo-03.jpg" width="640" alt="evidência: Então o conteúdo ocupa a largura toda da tela"></details></li>
+</ul>
+</details>
+<details><summary>✅ Na TV Full HD as categorias ficam ao lado e a grade tem 5 colunas <sub>· 2,1s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou num aparelho de 1920x1080</li>
+<li>E que entrei como cliente com o perfil &quot;Ana&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>✔️ <b>Então não vejo o texto &quot;Categorias ·&quot;</b></li>
+<li><details><summary>📷 <b>E a grade mostra 5 colunas</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Na_TV_Full_HD_as_categorias_ficam_ao_lado_e_a_grade_tem_5_colunas/passo-05.jpg" width="640" alt="evidência: E a grade mostra 5 colunas"></details></li>
+</ul>
+</details>
+<details><summary>✅ No celular as categorias viram um botão e a grade tem 2 colunas <sub>· 2,1s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou num celular de 390x844</li>
+<li>E que entrei como cliente com o perfil &quot;Ana&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li><details><summary>📷 <b>Então vejo o botão &quot;Categorias&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_as_categorias_viram_um_bot%C3%A3o_e_a_grade_tem_2_colunas/passo-04.jpg" width="640" alt="evidência: Então vejo o botão &quot;Categorias&quot;"></details></li>
+<li><details><summary>📷 <b>E a grade mostra 2 colunas</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_as_categorias_viram_um_bot%C3%A3o_e_a_grade_tem_2_colunas/passo-05.jpg" width="640" alt="evidência: E a grade mostra 2 colunas"></details></li>
+</ul>
+</details>
+<details><summary>✅ No celular o carrossel mostra poucos itens e desliza com o dedo <sub>· 2,0s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou num celular de 390x844</li>
+<li>E que entrei como cliente com o perfil &quot;Ana&quot;</li>
+<li><details><summary>📷 <b>Então o carrossel &quot;Últimos filmes adicionados&quot; mostra 2 itens por vez</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_o_carrossel_mostra_poucos_itens_e_desliza_com_o_dedo/passo-03.jpg" width="640" alt="evidência: Então o carrossel &quot;Últimos filmes adicionados&quot; mostra 2 itens por vez"></details></li>
+<li><details><summary>📷 <b>E o carrossel &quot;Últimos filmes adicionados&quot; está na página 1</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_o_carrossel_mostra_poucos_itens_e_desliza_com_o_dedo/passo-04.jpg" width="640" alt="evidência: E o carrossel &quot;Últimos filmes adicionados&quot; está na página 1"></details></li>
+<li>Quando deslizo o dedo no carrossel &quot;Últimos filmes adicionados&quot;</li>
+<li><details><summary>📷 <b>Então o carrossel &quot;Últimos filmes adicionados&quot; está na página 2</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_o_carrossel_mostra_poucos_itens_e_desliza_com_o_dedo/passo-06.jpg" width="640" alt="evidência: Então o carrossel &quot;Últimos filmes adicionados&quot; está na página 2"></details></li>
+</ul>
+</details>
+<details><summary>✅ No celular o texto fica legível <sub>· 1,9s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou num celular de 390x844</li>
+<li>Quando entro com o usuário &quot;111111&quot; e a senha &quot;222222&quot;</li>
+<li>E crio o perfil &quot;Ana&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;home.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_o_texto_fica_leg%C3%ADvel/passo-04.jpg" width="640" alt="evidência: Então estou na página &quot;home.html&quot;"></details></li>
+<li><details><summary>📷 <b>E o texto não é menor que 12 pixels</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_o_texto_fica_leg%C3%ADvel/passo-05.jpg" width="640" alt="evidência: E o texto não é menor que 12 pixels"></details></li>
+</ul>
+</details>
+<details><summary>✅ TV 4K (3840x2160) — nada passa da largura <sub>· 18,8s (▲ +1,4s (+8%)) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou num aparelho de 3840x2160</li>
+<li><details><summary>📷 <b>Então percorro todas as telas e nada passa da largura</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_4K__3840x2160____nada_passa_da_largura/passo-02-01.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_4K__3840x2160____nada_passa_da_largura/passo-02-02.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_4K__3840x2160____nada_passa_da_largura/passo-02-03.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_4K__3840x2160____nada_passa_da_largura/passo-02-04.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_4K__3840x2160____nada_passa_da_largura/passo-02-05.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_4K__3840x2160____nada_passa_da_largura/passo-02-06.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_4K__3840x2160____nada_passa_da_largura/passo-02-07.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_4K__3840x2160____nada_passa_da_largura/passo-02-08.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_4K__3840x2160____nada_passa_da_largura/passo-02-09.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_4K__3840x2160____nada_passa_da_largura/passo-02-10.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_4K__3840x2160____nada_passa_da_largura/passo-02-11.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_4K__3840x2160____nada_passa_da_largura/passo-02-12.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_4K__3840x2160____nada_passa_da_largura/passo-02-13.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_4K__3840x2160____nada_passa_da_largura/passo-02-14.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_4K__3840x2160____nada_passa_da_largura/passo-02-15.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_4K__3840x2160____nada_passa_da_largura/passo-02-16.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_4K__3840x2160____nada_passa_da_largura/passo-02-17.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_4K__3840x2160____nada_passa_da_largura/passo-02-18.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_4K__3840x2160____nada_passa_da_largura/passo-02-19.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_4K__3840x2160____nada_passa_da_largura/passo-02-20.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_4K__3840x2160____nada_passa_da_largura/passo-02-21.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_4K__3840x2160____nada_passa_da_largura/passo-02-22.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_4K__3840x2160____nada_passa_da_largura/passo-02.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"></details></li>
+</ul>
+</details>
+<details><summary>✅ TV 720p (1280x720) — nada passa da largura <sub>· 15,0s (▲ +0,5s (+4%)) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou num aparelho de 1280x720</li>
+<li><details><summary>📷 <b>Então percorro todas as telas e nada passa da largura</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_720p__1280x720____nada_passa_da_largura/passo-02-01.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_720p__1280x720____nada_passa_da_largura/passo-02-02.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_720p__1280x720____nada_passa_da_largura/passo-02-03.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_720p__1280x720____nada_passa_da_largura/passo-02-04.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_720p__1280x720____nada_passa_da_largura/passo-02-05.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_720p__1280x720____nada_passa_da_largura/passo-02-06.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_720p__1280x720____nada_passa_da_largura/passo-02-07.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_720p__1280x720____nada_passa_da_largura/passo-02-08.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_720p__1280x720____nada_passa_da_largura/passo-02-09.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_720p__1280x720____nada_passa_da_largura/passo-02-10.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_720p__1280x720____nada_passa_da_largura/passo-02-11.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_720p__1280x720____nada_passa_da_largura/passo-02-12.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_720p__1280x720____nada_passa_da_largura/passo-02-13.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_720p__1280x720____nada_passa_da_largura/passo-02-14.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_720p__1280x720____nada_passa_da_largura/passo-02-15.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_720p__1280x720____nada_passa_da_largura/passo-02-16.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_720p__1280x720____nada_passa_da_largura/passo-02-17.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_720p__1280x720____nada_passa_da_largura/passo-02-18.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_720p__1280x720____nada_passa_da_largura/passo-02-19.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_720p__1280x720____nada_passa_da_largura/passo-02-20.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_720p__1280x720____nada_passa_da_largura/passo-02-21.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_720p__1280x720____nada_passa_da_largura/passo-02-22.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_720p__1280x720____nada_passa_da_largura/passo-02.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"></details></li>
+</ul>
+</details>
+<details><summary>✅ TV Full HD (1920x1080) — nada passa da largura <sub>· 15,9s (▲ +0,7s (+5%)) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou num aparelho de 1920x1080</li>
+<li><details><summary>📷 <b>Então percorro todas as telas e nada passa da largura</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_Full_HD__1920x1080____nada_passa_da_largura/passo-02-01.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_Full_HD__1920x1080____nada_passa_da_largura/passo-02-02.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_Full_HD__1920x1080____nada_passa_da_largura/passo-02-03.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_Full_HD__1920x1080____nada_passa_da_largura/passo-02-04.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_Full_HD__1920x1080____nada_passa_da_largura/passo-02-05.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_Full_HD__1920x1080____nada_passa_da_largura/passo-02-06.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_Full_HD__1920x1080____nada_passa_da_largura/passo-02-07.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_Full_HD__1920x1080____nada_passa_da_largura/passo-02-08.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_Full_HD__1920x1080____nada_passa_da_largura/passo-02-09.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_Full_HD__1920x1080____nada_passa_da_largura/passo-02-10.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_Full_HD__1920x1080____nada_passa_da_largura/passo-02-11.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_Full_HD__1920x1080____nada_passa_da_largura/passo-02-12.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_Full_HD__1920x1080____nada_passa_da_largura/passo-02-13.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_Full_HD__1920x1080____nada_passa_da_largura/passo-02-14.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_Full_HD__1920x1080____nada_passa_da_largura/passo-02-15.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_Full_HD__1920x1080____nada_passa_da_largura/passo-02-16.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_Full_HD__1920x1080____nada_passa_da_largura/passo-02-17.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_Full_HD__1920x1080____nada_passa_da_largura/passo-02-18.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_Full_HD__1920x1080____nada_passa_da_largura/passo-02-19.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_Full_HD__1920x1080____nada_passa_da_largura/passo-02-20.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_Full_HD__1920x1080____nada_passa_da_largura/passo-02-21.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_Full_HD__1920x1080____nada_passa_da_largura/passo-02-22.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__TV_Full_HD__1920x1080____nada_passa_da_largura/passo-02.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"></details></li>
+</ul>
+</details>
+<details><summary>✅ Tablet em pé (768x1024) — nada passa da largura <sub>· 15,2s (▲ +0,7s (+5%)) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou num aparelho de 768x1024</li>
+<li><details><summary>📷 <b>Então percorro todas as telas e nada passa da largura</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tablet_em_p%C3%A9__768x1024____nada_passa_da_largura/passo-02-01.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tablet_em_p%C3%A9__768x1024____nada_passa_da_largura/passo-02-02.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tablet_em_p%C3%A9__768x1024____nada_passa_da_largura/passo-02-03.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tablet_em_p%C3%A9__768x1024____nada_passa_da_largura/passo-02-04.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tablet_em_p%C3%A9__768x1024____nada_passa_da_largura/passo-02-05.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tablet_em_p%C3%A9__768x1024____nada_passa_da_largura/passo-02-06.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tablet_em_p%C3%A9__768x1024____nada_passa_da_largura/passo-02-07.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tablet_em_p%C3%A9__768x1024____nada_passa_da_largura/passo-02-08.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tablet_em_p%C3%A9__768x1024____nada_passa_da_largura/passo-02-09.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tablet_em_p%C3%A9__768x1024____nada_passa_da_largura/passo-02-10.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tablet_em_p%C3%A9__768x1024____nada_passa_da_largura/passo-02-11.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tablet_em_p%C3%A9__768x1024____nada_passa_da_largura/passo-02-12.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tablet_em_p%C3%A9__768x1024____nada_passa_da_largura/passo-02-13.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tablet_em_p%C3%A9__768x1024____nada_passa_da_largura/passo-02-14.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tablet_em_p%C3%A9__768x1024____nada_passa_da_largura/passo-02-15.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tablet_em_p%C3%A9__768x1024____nada_passa_da_largura/passo-02-16.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tablet_em_p%C3%A9__768x1024____nada_passa_da_largura/passo-02-17.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tablet_em_p%C3%A9__768x1024____nada_passa_da_largura/passo-02-18.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tablet_em_p%C3%A9__768x1024____nada_passa_da_largura/passo-02-19.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tablet_em_p%C3%A9__768x1024____nada_passa_da_largura/passo-02-20.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tablet_em_p%C3%A9__768x1024____nada_passa_da_largura/passo-02-21.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tablet_em_p%C3%A9__768x1024____nada_passa_da_largura/passo-02-22.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tablet_em_p%C3%A9__768x1024____nada_passa_da_largura/passo-02.jpg" width="640" alt="evidência: Então percorro todas as telas e nada passa da largura"></details></li>
+</ul>
+</details>
+
+### ✅ Listagens de Filmes/Séries — 15/15
+
+<details><summary>✅ A busca procura a palavra em qualquer parte do nome <sub>· 2,5s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;asam&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Casamento por Engano&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_busca_procura_a_palavra_em_qualquer_parte_do_nome/passo-04.jpg" width="640" alt="evidência: Então vejo o texto &quot;Casamento por Engano&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo 1 pôsteres</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_busca_procura_a_palavra_em_qualquer_parte_do_nome/passo-05.jpg" width="640" alt="evidência: E vejo 1 pôsteres"></details></li>
+</ul>
+</details>
+<details><summary>✅ A busca só filtra a partir da terceira letra <sub>· 2,8s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Ca&quot;</li>
+<li><details><summary>📷 <b>Então vejo pelo menos 10 pôsteres</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_busca_s%C3%B3_filtra_a_partir_da_terceira_letra/passo-04.jpg" width="640" alt="evidência: Então vejo pelo menos 10 pôsteres"></details></li>
+<li>Quando busco por &quot;Cas&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Casamento por Engano&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_busca_s%C3%B3_filtra_a_partir_da_terceira_letra/passo-06.jpg" width="640" alt="evidência: Então vejo o texto &quot;Casamento por Engano&quot;"></details></li>
+<li><details><summary>📷 <b>E não vejo o texto &quot;Dunkirk&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_busca_s%C3%B3_filtra_a_partir_da_terceira_letra/passo-07.jpg" width="640" alt="evidência: E não vejo o texto &quot;Dunkirk&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ A tela mostra o título em maiúsculas e o combo de ordenação <sub>· 2,0s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;FILMES&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_tela_mostra_o_t%C3%ADtulo_em_mai%C3%BAsculas_e_o_combo_de_ordena%C3%A7%C3%A3o/passo-03.jpg" width="640" alt="evidência: Então vejo o texto &quot;FILMES&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Ordenar&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_tela_mostra_o_t%C3%ADtulo_em_mai%C3%BAsculas_e_o_combo_de_ordena%C3%A7%C3%A3o/passo-04.jpg" width="640" alt="evidência: E vejo o texto &quot;Ordenar&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Em Todos aparecem os filtros Ano de lançamento e Nota; País só quando há dados (#192, #209) <sub>· 1,8s (novo) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E escolho a categoria &quot;Todos&quot;</li>
+<li><details><summary>📷 <b>Então vejo os filtros &quot;Ano de lançamento, Nota&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Em_Todos_aparecem_os_filtros_Ano_de_lan%C3%A7amento_e_Nota__Pa%C3%ADs_s%C3%B3_quando_h/passo-04.jpg" width="640" alt="evidência: Então vejo os filtros &quot;Ano de lançamento, Nota&quot;"></details></li>
+<li><details><summary>📷 <b>E não vejo o texto &quot;Ainda sem país&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Em_Todos_aparecem_os_filtros_Ano_de_lan%C3%A7amento_e_Nota__Pa%C3%ADs_s%C3%B3_quando_h/passo-05.jpg" width="640" alt="evidência: E não vejo o texto &quot;Ainda sem país&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Fora de Todos os filtros não aparecem <sub>· 1,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E escolho a categoria &quot;Adicionados recentemente&quot;</li>
+<li><details><summary>📷 <b>Então não vejo os filtros</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Fora_de_Todos_os_filtros_n%C3%A3o_aparecem/passo-04.jpg" width="640" alt="evidência: Então não vejo os filtros"></details></li>
+</ul>
+</details>
+<details><summary>✅ Gênero abre a lista fixa de gêneros do Cadu <sub>· 1,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E escolho a categoria &quot;Gênero&quot;</li>
+<li><details><summary>📷 <b>Então o menu mostra os gêneros do Cadu dentro de Gênero</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__G%C3%AAnero_abre_a_lista_fixa_de_g%C3%AAneros_do_Cadu/passo-04.jpg" width="640" alt="evidência: Então o menu mostra os gêneros do Cadu dentro de Gênero"></details></li>
+</ul>
+</details>
+<details><summary>✅ O botão Gênero mostra os filmes do gênero escolhido (o combo de Gênero saiu, #192) <sub>· 1,8s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E escolho a categoria &quot;Gênero&quot;</li>
+<li>E escolho a categoria &quot;Drama/Romance&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;A Margem do Rio&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_bot%C3%A3o_G%C3%AAnero_mostra_os_filmes_do_g%C3%AAnero_escolhido__o_combo_de_G%C3%AAnero_/passo-05.jpg" width="640" alt="evidência: Então vejo o texto &quot;A Margem do Rio&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Silêncio de Inverno&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_bot%C3%A3o_G%C3%AAnero_mostra_os_filmes_do_g%C3%AAnero_escolhido__o_combo_de_G%C3%AAnero_/passo-06.jpg" width="640" alt="evidência: E vejo o texto &quot;Silêncio de Inverno&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ O botão Streaming › Netflix mostra só os títulos daquele streaming (#187) <sub>· 2,1s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E escolho a categoria &quot;Streaming&quot;</li>
+<li>E escolho a categoria &quot;Netflix&quot;</li>
+<li><details><summary>📷 <b>Então vejo 3 pôsteres</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_bot%C3%A3o_Streaming___Netflix_mostra_s%C3%B3_os_t%C3%ADtulos_daquele_streaming___18/passo-05.jpg" width="640" alt="evidência: Então vejo 3 pôsteres"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Noites de Vidro&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_bot%C3%A3o_Streaming___Netflix_mostra_s%C3%B3_os_t%C3%ADtulos_daquele_streaming___18/passo-06.jpg" width="640" alt="evidência: E vejo o texto &quot;Noites de Vidro&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ O combo ordena de A até Z e de Z até A <sub>· 2,4s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E escolho a ordem &quot;De Z até A&quot;</li>
+<li><details><summary>📷 <b>Então os títulos estão em ordem za</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_combo_ordena_de_A_at%C3%A9_Z_e_de_Z_at%C3%A9_A/passo-04.jpg" width="640" alt="evidência: Então os títulos estão em ordem za"></details></li>
+<li>Quando escolho a ordem &quot;De A até Z&quot;</li>
+<li><details><summary>📷 <b>Então os títulos estão em ordem az</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_combo_ordena_de_A_at%C3%A9_Z_e_de_Z_at%C3%A9_A/passo-06.jpg" width="640" alt="evidência: Então os títulos estão em ordem az"></details></li>
+</ul>
+</details>
+<details><summary>✅ O menu de Filmes tem a ordem pedida e a contagem em cada botão <sub>· 1,7s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li><details><summary>📷 <b>Então o menu de Filmes segue a ordem pedida</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_menu_de_Filmes_tem_a_ordem_pedida_e_a_contagem_em_cada_bot%C3%A3o/passo-03.jpg" width="640" alt="evidência: Então o menu de Filmes segue a ordem pedida"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Todos (&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_menu_de_Filmes_tem_a_ordem_pedida_e_a_contagem_em_cada_bot%C3%A3o/passo-04.jpg" width="640" alt="evidência: E vejo o texto &quot;Todos (&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ O menu de Séries tem Minha Lista de Séries e Gênero <sub>· 1,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Séries&quot;</li>
+<li><details><summary>📷 <b>Então o menu de Séries segue a ordem pedida</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_menu_de_S%C3%A9ries_tem_Minha_Lista_de_S%C3%A9ries_e_G%C3%AAnero/passo-03.jpg" width="640" alt="evidência: Então o menu de Séries segue a ordem pedida"></details></li>
+<li><details><summary>📷 <b>E não vejo o texto &quot;Nos Cinemas&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_menu_de_S%C3%A9ries_tem_Minha_Lista_de_S%C3%A9ries_e_G%C3%AAnero/passo-04.jpg" width="640" alt="evidência: E não vejo o texto &quot;Nos Cinemas&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ O menu não tem barra de rolagem própria <sub>· 1,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Séries&quot;</li>
+<li><details><summary>📷 <b>Então o menu não tem barra de rolagem própria</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_menu_n%C3%A3o_tem_barra_de_rolagem_pr%C3%B3pria/passo-03.jpg" width="640" alt="evidência: Então o menu não tem barra de rolagem própria"></details></li>
+</ul>
+</details>
+<details><summary>✅ O título do carrossel de filmes da home leva aos adicionados recentemente <sub>· 1,8s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>Quando toco no título &quot;Últimos filmes adicionados&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;filmes.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_t%C3%ADtulo_do_carrossel_de_filmes_da_home_leva_aos_adicionados_recentemen/passo-03.jpg" width="640" alt="evidência: Então estou na página &quot;filmes.html&quot;"></details></li>
+<li><details><summary>📷 <b>E o botão selecionado do menu é &quot;Adicionados recentemente&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_t%C3%ADtulo_do_carrossel_de_filmes_da_home_leva_aos_adicionados_recentemen/passo-04.jpg" width="640" alt="evidência: E o botão selecionado do menu é &quot;Adicionados recentemente&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ O título do carrossel de séries da home leva aos adicionados recentemente <sub>· 1,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>Quando toco no título &quot;Últimas séries adicionadas&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;series.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_t%C3%ADtulo_do_carrossel_de_s%C3%A9ries_da_home_leva_aos_adicionados_recentemen/passo-03.jpg" width="640" alt="evidência: Então estou na página &quot;series.html&quot;"></details></li>
+<li><details><summary>📷 <b>E o botão selecionado do menu é &quot;Adicionados recentemente&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_t%C3%ADtulo_do_carrossel_de_s%C3%A9ries_da_home_leva_aos_adicionados_recentemen/passo-04.jpg" width="640" alt="evidência: E o botão selecionado do menu é &quot;Adicionados recentemente&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Segurar a capa põe o filme na Minha Lista de Filmes e mostra o coração <sub>· 5,0s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Título Único&quot;</li>
+<li>E seguro a capa &quot;Título Único&quot;</li>
+<li><details><summary>📷 <b>Então a capa &quot;Título Único&quot; mostra o coração</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Segurar_a_capa_p%C3%B5e_o_filme_na_Minha_Lista_de_Filmes_e_mostra_o_cora%C3%A7%C3%A3o/passo-05.jpg" width="640" alt="evidência: Então a capa &quot;Título Único&quot; mostra o coração"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Minha Lista de Filmes (1)&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Segurar_a_capa_p%C3%B5e_o_filme_na_Minha_Lista_de_Filmes_e_mostra_o_cora%C3%A7%C3%A3o/passo-06.jpg" width="640" alt="evidência: E vejo o texto &quot;Minha Lista de Filmes (1)&quot;"></details></li>
+<li>Quando seguro a capa &quot;Título Único&quot;</li>
+<li><details><summary>📷 <b>Então a capa &quot;Título Único&quot; não mostra o coração</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Segurar_a_capa_p%C3%B5e_o_filme_na_Minha_Lista_de_Filmes_e_mostra_o_cora%C3%A7%C3%A3o/passo-08.jpg" width="640" alt="evidência: Então a capa &quot;Título Único&quot; não mostra o coração"></details></li>
+</ul>
+</details>
+
+### ✅ Ao voltar de um título, a lista reaparece com o mesmo filtro, busca, ordem e altura da rolagem — 3/3
+
+<details><summary>✅ Entrar na lista pelo Início começa do topo, sem filtro guardado <sub>· 2,4s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E escolho a ordem &quot;De Z até A&quot;</li>
+<li>E abro a página &quot;/home.html&quot;</li>
+<li>E abro a seção &quot;Filmes&quot;</li>
+<li><details><summary>📷 <b>Então a ordem escolhida continua &quot;az&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Entrar_na_lista_pelo_In%C3%ADcio_come%C3%A7a_do_topo__sem_filtro_guardado/passo-06.jpg" width="640" alt="evidência: Então a ordem escolhida continua &quot;az&quot;"></details></li>
+<li><details><summary>📷 <b>E a lista está na mesma altura de 0 pixels</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Entrar_na_lista_pelo_In%C3%ADcio_come%C3%A7a_do_topo__sem_filtro_guardado/passo-07.jpg" width="640" alt="evidência: E a lista está na mesma altura de 0 pixels"></details></li>
+</ul>
+</details>
+<details><summary>✅ Voltar do título devolve a lista na mesma altura, com a mesma ordem e categoria <sub>· 3,2s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E escolho a ordem &quot;De Z até A&quot;</li>
+<li>E rolo a lista até 700 pixels</li>
+<li>E abro o pôster que estiver visível na tela</li>
+<li><details><summary>📷 <b>Então estou na página &quot;detalhe.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Voltar_do_t%C3%ADtulo_devolve_a_lista_na_mesma_altura__com_a_mesma_ordem_e_c/passo-06.jpg" width="640" alt="evidência: Então estou na página &quot;detalhe.html&quot;"></details></li>
+<li>Quando volto da tela do título para a lista</li>
+<li><details><summary>📷 <b>Então estou na página &quot;filmes.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Voltar_do_t%C3%ADtulo_devolve_a_lista_na_mesma_altura__com_a_mesma_ordem_e_c/passo-08.jpg" width="640" alt="evidência: Então estou na página &quot;filmes.html&quot;"></details></li>
+<li><details><summary>📷 <b>E a lista está na mesma altura de 700 pixels</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Voltar_do_t%C3%ADtulo_devolve_a_lista_na_mesma_altura__com_a_mesma_ordem_e_c/passo-09.jpg" width="640" alt="evidência: E a lista está na mesma altura de 700 pixels"></details></li>
+<li><details><summary>📷 <b>E a ordem escolhida continua &quot;za&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Voltar_do_t%C3%ADtulo_devolve_a_lista_na_mesma_altura__com_a_mesma_ordem_e_c/passo-10.jpg" width="640" alt="evidência: E a ordem escolhida continua &quot;za&quot;"></details></li>
+<li><details><summary>📷 <b>E o botão selecionado do menu é &quot;Todos&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Voltar_do_t%C3%ADtulo_devolve_a_lista_na_mesma_altura__com_a_mesma_ordem_e_c/passo-11.jpg" width="640" alt="evidência: E o botão selecionado do menu é &quot;Todos&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Voltar do título mantém a busca digitada <sub>· 2,5s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Cas&quot;</li>
+<li>E abro o primeiro título</li>
+<li>E volto da tela do título para a lista</li>
+<li><details><summary>📷 <b>Então o campo de busca continua com &quot;Cas&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Voltar_do_t%C3%ADtulo_mant%C3%A9m_a_busca_digitada/passo-06.jpg" width="640" alt="evidência: Então o campo de busca continua com &quot;Cas&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Casamento por Engano&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Voltar_do_t%C3%ADtulo_mant%C3%A9m_a_busca_digitada/passo-07.jpg" width="640" alt="evidência: E vejo o texto &quot;Casamento por Engano&quot;"></details></li>
+</ul>
+</details>
+
+### ✅ Tela Configurações — 7/7
+
+<details><summary>✅ A caixa Atualizar automaticamente guarda a escolha <sub>· 1,8s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei como cliente com o perfil &quot;Ana&quot;</li>
+<li>Quando abro a página &quot;/versao.html&quot;</li>
+<li>E marco a caixa &quot;#auto&quot;</li>
+<li>E abro a página &quot;/configuracoes.html&quot;</li>
+<li>E abro a página &quot;/versao.html&quot;</li>
+<li><details><summary>📷 <b>Então a caixa &quot;#auto&quot; está marcada</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_caixa_Atualizar_automaticamente_guarda_a_escolha/passo-06.jpg" width="640" alt="evidência: Então a caixa &quot;#auto&quot; está marcada"></details></li>
+</ul>
+</details>
+<details><summary>✅ Havendo versão mais nova aparece o botão Atualizar <sub>· 1,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei como cliente com o perfil &quot;Ana&quot;</li>
+<li>Quando abro a página &quot;/versao.html?versaoRemota=9.9.9&quot;</li>
+<li>E toco em &quot;Verificar versão&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Nova versão disponível: 9.9.9&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Havendo_vers%C3%A3o_mais_nova_aparece_o_bot%C3%A3o_Atualizar/passo-04.jpg" width="640" alt="evidência: Então vejo o texto &quot;Nova versão disponível: 9.9.9&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o botão &quot;Atualizar&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Havendo_vers%C3%A3o_mais_nova_aparece_o_bot%C3%A3o_Atualizar/passo-05.jpg" width="640" alt="evidência: E vejo o botão &quot;Atualizar&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Minhas informações do administrador não tem vencimento <sub>· 1,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;Admin&quot;</li>
+<li>Quando abro a página &quot;/minhas-informacoes.html&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Sem vencimento&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Minhas_informa%C3%A7%C3%B5es_do_administrador_n%C3%A3o_tem_vencimento/passo-03.jpg" width="640" alt="evidência: Então vejo o texto &quot;Sem vencimento&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Administrador&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Minhas_informa%C3%A7%C3%B5es_do_administrador_n%C3%A3o_tem_vencimento/passo-04.jpg" width="640" alt="evidência: E vejo o texto &quot;Administrador&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Minhas informações do pagante de 4 telas mostra o próximo plano <sub>· 1,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei como pagante de 4 telas com o perfil &quot;Pagante&quot;</li>
+<li>Quando abro a página &quot;/minhas-informacoes.html&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Trimestral&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Minhas_informa%C3%A7%C3%B5es_do_pagante_de_4_telas_mostra_o_pr%C3%B3ximo_plano/passo-03.jpg" width="640" alt="evidência: Então vejo o texto &quot;Trimestral&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Próximos planos&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Minhas_informa%C3%A7%C3%B5es_do_pagante_de_4_telas_mostra_o_pr%C3%B3ximo_plano/passo-04.jpg" width="640" alt="evidência: E vejo o texto &quot;Próximos planos&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Minhas informações mostra ativação, expiração e plano do cliente <sub>· 1,8s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei como cliente com o perfil &quot;Ana&quot;</li>
+<li>Quando abro a página &quot;/minhas-informacoes.html&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Mensal&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Minhas_informa%C3%A7%C3%B5es_mostra_ativa%C3%A7%C3%A3o__expira%C3%A7%C3%A3o_e_plano_do_cliente/passo-03.jpg" width="640" alt="evidência: Então vejo o texto &quot;Mensal&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Data de ativação&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Minhas_informa%C3%A7%C3%B5es_mostra_ativa%C3%A7%C3%A3o__expira%C3%A7%C3%A3o_e_plano_do_cliente/passo-04.jpg" width="640" alt="evidência: E vejo o texto &quot;Data de ativação&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Data de expiração&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Minhas_informa%C3%A7%C3%B5es_mostra_ativa%C3%A7%C3%A3o__expira%C3%A7%C3%A3o_e_plano_do_cliente/passo-05.jpg" width="640" alt="evidência: E vejo o texto &quot;Data de expiração&quot;"></details></li>
+<li><details><summary>📷 <b>E não vejo o texto &quot;Sem vencimento&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Minhas_informa%C3%A7%C3%B5es_mostra_ativa%C3%A7%C3%A3o__expira%C3%A7%C3%A3o_e_plano_do_cliente/passo-06.jpg" width="640" alt="evidência: E não vejo o texto &quot;Sem vencimento&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Perfil leva à tela Configurações com os cinco botões <sub>· 2,1s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei como cliente com o perfil &quot;Ana&quot;</li>
+<li>Quando toco no meu perfil</li>
+<li>E toco em &quot;Configurações&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;configuracoes.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Perfil_leva_%C3%A0_tela_Configura%C3%A7%C3%B5es_com_os_cinco_bot%C3%B5es/passo-04.jpg" width="640" alt="evidência: Então estou na página &quot;configuracoes.html&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Linguagem do sistema&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Perfil_leva_%C3%A0_tela_Configura%C3%A7%C3%B5es_com_os_cinco_bot%C3%B5es/passo-05.jpg" width="640" alt="evidência: E vejo o texto &quot;Linguagem do sistema&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Mensagens&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Perfil_leva_%C3%A0_tela_Configura%C3%A7%C3%B5es_com_os_cinco_bot%C3%B5es/passo-06.jpg" width="640" alt="evidência: E vejo o texto &quot;Mensagens&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Versão do sistema&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Perfil_leva_%C3%A0_tela_Configura%C3%A7%C3%B5es_com_os_cinco_bot%C3%B5es/passo-07.jpg" width="640" alt="evidência: E vejo o texto &quot;Versão do sistema&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Minhas informações&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Perfil_leva_%C3%A0_tela_Configura%C3%A7%C3%B5es_com_os_cinco_bot%C3%B5es/passo-08.jpg" width="640" alt="evidência: E vejo o texto &quot;Minhas informações&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Planos&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Perfil_leva_%C3%A0_tela_Configura%C3%A7%C3%B5es_com_os_cinco_bot%C3%B5es/passo-09.jpg" width="640" alt="evidência: E vejo o texto &quot;Planos&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Versão do sistema mostra a versão e confirma que está atualizada <sub>· 1,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei como cliente com o perfil &quot;Ana&quot;</li>
+<li>Quando abro a página &quot;/versao.html&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;VERSÃO INSTALADA&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Vers%C3%A3o_do_sistema_mostra_a_vers%C3%A3o_e_confirma_que_est%C3%A1_atualizada/passo-03.jpg" width="640" alt="evidência: Então vejo o texto &quot;VERSÃO INSTALADA&quot;"></details></li>
+<li>Quando toco em &quot;Verificar versão&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;versão mais recente&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Vers%C3%A3o_do_sistema_mostra_a_vers%C3%A3o_e_confirma_que_est%C3%A1_atualizada/passo-05.jpg" width="640" alt="evidência: Então vejo o texto &quot;versão mais recente&quot;"></details></li>
+<li><details><summary>📷 <b>E não vejo o texto &quot;Nova versão disponível&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Vers%C3%A3o_do_sistema_mostra_a_vers%C3%A3o_e_confirma_que_est%C3%A1_atualizada/passo-06.jpg" width="640" alt="evidência: E não vejo o texto &quot;Nova versão disponível&quot;"></details></li>
+</ul>
+</details>
+
+### ✅ Login de verdade pelo Firebase e criar usuário pela função do servidor — 4/4
+
+<details><summary>✅ Administrador cria usuário chamando a função do servidor com o seu token <sub>· 1,8s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de entrar</li>
+<li>Quando entro com o usuário &quot;010101&quot; e a senha &quot;123456&quot;</li>
+<li>E estou na página &quot;perfis.html&quot;</li>
+<li>E abro a página &quot;/criar-usuario.html&quot;</li>
+<li>E escolho &quot;Criar usuário automaticamente&quot;</li>
+<li>E escolho &quot;Mensal&quot;</li>
+<li>E escolho &quot;2 Telas&quot;</li>
+<li>E toco exatamente em &quot;Criar usuário&quot;</li>
+<li><details><summary>📷 <b>Então o usuário criado tem 6 números</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Administrador_cria_usu%C3%A1rio_chamando_a_fun%C3%A7%C3%A3o_do_servidor_com_o_seu_toke/passo-09.jpg" width="640" alt="evidência: Então o usuário criado tem 6 números"></details></li>
+<li><details><summary>📷 <b>E a senha criada tem 6 números</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Administrador_cria_usu%C3%A1rio_chamando_a_fun%C3%A7%C3%A3o_do_servidor_com_o_seu_toke/passo-10.jpg" width="640" alt="evidência: E a senha criada tem 6 números"></details></li>
+<li><details><summary>📷 <b>E a função do servidor recebeu o token do administrador</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Administrador_cria_usu%C3%A1rio_chamando_a_fun%C3%A7%C3%A3o_do_servidor_com_o_seu_toke/passo-11.jpg" width="640" alt="evidência: E a função do servidor recebeu o token do administrador"></details></li>
+</ul>
+</details>
+<details><summary>✅ Entrar pelo Firebase leva à escolha de perfil <sub>· 1,5s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de entrar</li>
+<li>Quando entro com o usuário &quot;111111&quot; e a senha &quot;222222&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;perfis.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Entrar_pelo_Firebase_leva_%C3%A0_escolha_de_perfil/passo-03.jpg" width="640" alt="evidência: Então estou na página &quot;perfis.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ No login de verdade a tela não mostra as contas de exemplo <sub>· 0,5s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de entrar</li>
+<li><details><summary>📷 <b>Então não vejo o texto &quot;Modo de teste&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_login_de_verdade_a_tela_n%C3%A3o_mostra_as_contas_de_exemplo/passo-02.jpg" width="640" alt="evidência: Então não vejo o texto &quot;Modo de teste&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Senha errada no Firebase mostra a mensagem única <sub>· 1,3s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de entrar</li>
+<li>Quando entro com o usuário &quot;111111&quot; e a senha &quot;000000&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Usuário ou senha incorretos.&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Senha_errada_no_Firebase_mostra_a_mensagem_%C3%BAnica/passo-03.jpg" width="640" alt="evidência: Então vejo o texto &quot;Usuário ou senha incorretos.&quot;"></details></li>
+<li><details><summary>📷 <b>E estou na página &quot;entrar.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Senha_errada_no_Firebase_mostra_a_mensagem_%C3%BAnica/passo-04.jpg" width="640" alt="evidência: E estou na página &quot;entrar.html&quot;"></details></li>
+</ul>
+</details>
+
+### ✅ TV ao Vivo com prévia do canal em foco e &quot;Canais vistos recentemente&quot; — 5/5
+
+<details><summary>✅ Apertar OK com a prévia tocando abre o canal em tela cheia <sub>· 4,7s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;TV ao Vivo&quot;</li>
+<li>E paro o foco no canal &quot;Canal 1 HD&quot;</li>
+<li><details><summary>📷 <b>Então a prévia está tocando &quot;Canal 1 HD&quot; sem som</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Apertar_OK_com_a_pr%C3%A9via_tocando_abre_o_canal_em_tela_cheia/passo-04.jpg" width="640" alt="evidência: Então a prévia está tocando &quot;Canal 1 HD&quot; sem som"></details></li>
+<li>Quando pressiono a seta &quot;Enter&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;player.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Apertar_OK_com_a_pr%C3%A9via_tocando_abre_o_canal_em_tela_cheia/passo-06.jpg" width="640" alt="evidência: Então estou na página &quot;player.html&quot;"></details></li>
+<li><details><summary>📷 <b>E o vídeo está tocando há 1 segundos</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Apertar_OK_com_a_pr%C3%A9via_tocando_abre_o_canal_em_tela_cheia/passo-07.jpg" width="640" alt="evidência: E o vídeo está tocando há 1 segundos"></details></li>
+</ul>
+</details>
+<details><summary>✅ Assistidos recentemente mostra os 3 últimos, do mais recente para o mais antigo <sub>· 9,2s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>E assisti aos canais &quot;Canal 1 HD&quot;, &quot;Canal 3 HD&quot; e &quot;Canal 4 HD&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E escolho a categoria &quot;Assistidos recentemente&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Assistidos recentemente · 3 canais&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Assistidos_recentemente_mostra_os_3_%C3%BAltimos__do_mais_recente_para_o_mai/passo-05.jpg" width="640" alt="evidência: Então vejo o texto &quot;Assistidos recentemente · 3 canais&quot;"></details></li>
+<li><details><summary>📷 <b>E os canais aparecem nesta ordem: &quot;Canal 4 HD&quot;, &quot;Canal 3 HD&quot; e &quot;Canal 1 HD&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Assistidos_recentemente_mostra_os_3_%C3%BAltimos__do_mais_recente_para_o_mai/passo-06.jpg" width="640" alt="evidência: E os canais aparecem nesta ordem: &quot;Canal 4 HD&quot;, &quot;Canal 3 HD&quot; e &quot;Canal 1 HD&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Canal fora do ar avisa dentro da prévia <sub>· 3,2s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;TV ao Vivo&quot;</li>
+<li>E busco o canal &quot;Fora do Ar&quot;</li>
+<li>E paro o foco no canal &quot;Canal Fora do Ar&quot;</li>
+<li><details><summary>📷 <b>Então a prévia avisa &quot;fora do ar&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Canal_fora_do_ar_avisa_dentro_da_pr%C3%A9via/passo-05.jpg" width="640" alt="evidência: Então a prévia avisa &quot;fora do ar&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ No celular a prévia se encaixa sem barra de rolagem lateral <sub>· 4,4s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou num celular de 390x844</li>
+<li>E que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E paro o foco no canal &quot;Canal 1 HD&quot;</li>
+<li><details><summary>📷 <b>Então a prévia está tocando &quot;Canal 1 HD&quot; sem som</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_a_pr%C3%A9via_se_encaixa_sem_barra_de_rolagem_lateral/passo-05.jpg" width="640" alt="evidência: Então a prévia está tocando &quot;Canal 1 HD&quot; sem som"></details></li>
+<li><details><summary>📷 <b>E percorro a tela e nada passa da largura</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_a_pr%C3%A9via_se_encaixa_sem_barra_de_rolagem_lateral/passo-06-01.jpg" width="640" alt="evidência: E percorro a tela e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_a_pr%C3%A9via_se_encaixa_sem_barra_de_rolagem_lateral/passo-06.jpg" width="640" alt="evidência: E percorro a tela e nada passa da largura"></details></li>
+</ul>
+</details>
+<details><summary>✅ Parar o foco num canal toca a prévia sem som <sub>· 3,5s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;TV ao Vivo&quot;</li>
+<li>E paro o foco no canal &quot;Canal 1 HD&quot;</li>
+<li><details><summary>📷 <b>Então a prévia está tocando &quot;Canal 1 HD&quot; sem som</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Parar_o_foco_num_canal_toca_a_pr%C3%A9via_sem_som/passo-04.jpg" width="640" alt="evidência: Então a prévia está tocando &quot;Canal 1 HD&quot; sem som"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;de novo no canal para tela cheia&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Parar_o_foco_num_canal_toca_a_pr%C3%A9via_sem_som/passo-05.jpg" width="640" alt="evidência: E vejo o texto &quot;de novo no canal para tela cheia&quot;"></details></li>
+</ul>
+</details>
+
+### ✅ No player da série, botão Próximo episódio e contagem automática no fim — 7/7
+
+<details><summary>✅ Cancelar a contagem deixa o episódio terminar sem pular <sub>· 10,1s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>E abro a primeira série</li>
+<li>E abro o episódio 1 da temporada 1</li>
+<li>Quando pulo o vídeo para faltar 6 segundos</li>
+<li>E toco em &quot;Cancelar&quot;</li>
+<li><details><summary>📷 <b>Então não há contagem do próximo episódio</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Cancelar_a_contagem_deixa_o_epis%C3%B3dio_terminar_sem_pular/passo-06.jpg" width="640" alt="evidência: Então não há contagem do próximo episódio"></details></li>
+<li>Quando o vídeo termina</li>
+<li><details><summary>📷 <b>Então o player mostra &quot;S01E01&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Cancelar_a_contagem_deixa_o_epis%C3%B3dio_terminar_sem_pular/passo-08.jpg" width="640" alt="evidência: Então o player mostra &quot;S01E01&quot;"></details></li>
+<li><details><summary>📷 <b>E não há contagem do próximo episódio</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Cancelar_a_contagem_deixa_o_epis%C3%B3dio_terminar_sem_pular/passo-09.jpg" width="640" alt="evidência: E não há contagem do próximo episódio"></details></li>
+</ul>
+</details>
+<details><summary>✅ Filme não tem botão Próximo episódio <sub>· 5,8s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Título Único&quot;</li>
+<li>E abro o primeiro título</li>
+<li>E toco em &quot;Assistir&quot;</li>
+<li><details><summary>📷 <b>Então o vídeo está tocando há 1 segundos</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Filme_n%C3%A3o_tem_bot%C3%A3o_Pr%C3%B3ximo_epis%C3%B3dio/passo-06.jpg" width="640" alt="evidência: Então o vídeo está tocando há 1 segundos"></details></li>
+<li><details><summary>📷 <b>E não há botão Próximo episódio</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Filme_n%C3%A3o_tem_bot%C3%A3o_Pr%C3%B3ximo_epis%C3%B3dio/passo-07.jpg" width="640" alt="evidência: E não há botão Próximo episódio"></details></li>
+</ul>
+</details>
+<details><summary>✅ No último episódio da série não há próximo nem contagem <sub>· 12,1s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>E abro a primeira série</li>
+<li>E abro o episódio 3 da temporada 2</li>
+<li><details><summary>📷 <b>Então não há botão Próximo episódio</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_%C3%BAltimo_epis%C3%B3dio_da_s%C3%A9rie_n%C3%A3o_h%C3%A1_pr%C3%B3ximo_nem_contagem/passo-04.jpg" width="640" alt="evidência: Então não há botão Próximo episódio"></details></li>
+<li>Quando pulo o vídeo para faltar 6 segundos</li>
+<li>E o vídeo termina</li>
+<li><details><summary>📷 <b>Então o player mostra &quot;S02E03&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_%C3%BAltimo_epis%C3%B3dio_da_s%C3%A9rie_n%C3%A3o_h%C3%A1_pr%C3%B3ximo_nem_contagem/passo-07.jpg" width="640" alt="evidência: Então o player mostra &quot;S02E03&quot;"></details></li>
+<li><details><summary>📷 <b>E não há contagem do próximo episódio</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_%C3%BAltimo_epis%C3%B3dio_da_s%C3%A9rie_n%C3%A3o_h%C3%A1_pr%C3%B3ximo_nem_contagem/passo-08.jpg" width="640" alt="evidência: E não há contagem do próximo episódio"></details></li>
+</ul>
+</details>
+<details><summary>✅ No último episódio da temporada, Próximo episódio passa para a temporada seguinte <sub>· 2,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>E abro a primeira série</li>
+<li>E abro o episódio 6 da temporada 1</li>
+<li>Quando toco em Próximo episódio</li>
+<li><details><summary>📷 <b>Então o player mostra &quot;S02E01&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_%C3%BAltimo_epis%C3%B3dio_da_temporada__Pr%C3%B3ximo_epis%C3%B3dio_passa_para_a_temporad/passo-05.jpg" width="640" alt="evidência: Então o player mostra &quot;S02E01&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Nos créditos aparece o cartão com a cena do próximo episódio e o botão começa ele na hora <sub>· 3,8s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>E abro a primeira série</li>
+<li>E abro o episódio 1 da temporada 1</li>
+<li>Quando pulo o vídeo para faltar 8 segundos</li>
+<li><details><summary>📷 <b>Então aparece no canto o cartão do próximo episódio &quot;S01E02&quot; com a cena dele</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Nos_cr%C3%A9ditos_aparece_o_cart%C3%A3o_com_a_cena_do_pr%C3%B3ximo_epis%C3%B3dio_e_o_bot%C3%A3o_/passo-05.jpg" width="640" alt="evidência: Então aparece no canto o cartão do próximo episódio &quot;S01E02&quot; com a cena dele"></details></li>
+<li>Quando toco em Próximo episódio no cartão</li>
+<li><details><summary>📷 <b>Então o player mostra &quot;S01E02&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Nos_cr%C3%A9ditos_aparece_o_cart%C3%A3o_com_a_cena_do_pr%C3%B3ximo_epis%C3%B3dio_e_o_bot%C3%A3o_/passo-07.jpg" width="640" alt="evidência: Então o player mostra &quot;S01E02&quot;"></details></li>
+<li><details><summary>📷 <b>E o vídeo está tocando há 1 segundos</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Nos_cr%C3%A9ditos_aparece_o_cart%C3%A3o_com_a_cena_do_pr%C3%B3ximo_epis%C3%B3dio_e_o_bot%C3%A3o_/passo-08.jpg" width="640" alt="evidência: E o vídeo está tocando há 1 segundos"></details></li>
+</ul>
+</details>
+<details><summary>✅ Perto do fim aparece a contagem e o próximo começa sozinho <sub>· 8,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>E abro a primeira série</li>
+<li>E abro o episódio 1 da temporada 1</li>
+<li>Quando pulo o vídeo para faltar 6 segundos</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Próximo episódio em&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Perto_do_fim_aparece_a_contagem_e_o_pr%C3%B3ximo_come%C3%A7a_sozinho/passo-05.jpg" width="640" alt="evidência: Então vejo o texto &quot;Próximo episódio em&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o botão &quot;Cancelar&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Perto_do_fim_aparece_a_contagem_e_o_pr%C3%B3ximo_come%C3%A7a_sozinho/passo-06.jpg" width="640" alt="evidência: E vejo o botão &quot;Cancelar&quot;"></details></li>
+<li><details><summary>📷 <b>E o player mostra &quot;S01E02&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Perto_do_fim_aparece_a_contagem_e_o_pr%C3%B3ximo_come%C3%A7a_sozinho/passo-07.jpg" width="640" alt="evidência: E o player mostra &quot;S01E02&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Próximo episódio começa o episódio seguinte <sub>· 3,8s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>E abro a primeira série</li>
+<li>E abro o episódio 1 da temporada 1</li>
+<li>Quando toco em Próximo episódio</li>
+<li><details><summary>📷 <b>Então o player mostra &quot;S01E02&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Pr%C3%B3ximo_epis%C3%B3dio_come%C3%A7a_o_epis%C3%B3dio_seguinte/passo-05.jpg" width="640" alt="evidência: Então o player mostra &quot;S01E02&quot;"></details></li>
+<li><details><summary>📷 <b>E o vídeo está tocando há 1 segundos</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Pr%C3%B3ximo_epis%C3%B3dio_come%C3%A7a_o_epis%C3%B3dio_seguinte/passo-06.jpg" width="640" alt="evidência: E o vídeo está tocando há 1 segundos"></details></li>
+</ul>
+</details>
+
+### ✅ Atalho Episódios no rodapé do player — 5/5
+
+<details><summary>✅ Episódios mostra a lista da temporada com o episódio atual destacado <sub>· 2,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>E abro a primeira série</li>
+<li>E abro o episódio 2 da temporada 1</li>
+<li>Quando toco em Episódios na barra do player</li>
+<li><details><summary>📷 <b>Então vejo 6 episódios no painel</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Epis%C3%B3dios_mostra_a_lista_da_temporada_com_o_epis%C3%B3dio_atual_destacado/passo-05.jpg" width="640" alt="evidência: Então vejo 6 episódios no painel"></details></li>
+<li><details><summary>📷 <b>E o episódio destacado é &quot;E2&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Epis%C3%B3dios_mostra_a_lista_da_temporada_com_o_epis%C3%B3dio_atual_destacado/passo-06.jpg" width="640" alt="evidência: E o episódio destacado é &quot;E2&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Escolher outro episódio no painel começa sem voltar para o detalhe <sub>· 3,9s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>E abro a primeira série</li>
+<li>E abro o episódio 2 da temporada 1</li>
+<li>Quando toco em Episódios na barra do player</li>
+<li>E escolho o episódio &quot;E4&quot; no painel</li>
+<li><details><summary>📷 <b>Então estou na página &quot;player.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Escolher_outro_epis%C3%B3dio_no_painel_come%C3%A7a_sem_voltar_para_o_detalhe/passo-06.jpg" width="640" alt="evidência: Então estou na página &quot;player.html&quot;"></details></li>
+<li><details><summary>📷 <b>E o player mostra &quot;S01E04&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Escolher_outro_epis%C3%B3dio_no_painel_come%C3%A7a_sem_voltar_para_o_detalhe/passo-07.jpg" width="640" alt="evidência: E o player mostra &quot;S01E04&quot;"></details></li>
+<li><details><summary>📷 <b>E o vídeo está tocando há 1 segundos</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Escolher_outro_epis%C3%B3dio_no_painel_come%C3%A7a_sem_voltar_para_o_detalhe/passo-08.jpg" width="640" alt="evidência: E o vídeo está tocando há 1 segundos"></details></li>
+</ul>
+</details>
+<details><summary>✅ No celular a barra do player e a lista de episódios cabem na tela <sub>· 3,0s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou num celular de 390x844</li>
+<li>E que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>E abro a primeira série</li>
+<li>E abro o episódio 2 da temporada 1</li>
+<li>Quando toco em Episódios na barra do player</li>
+<li><details><summary>📷 <b>Então vejo 6 episódios no painel</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_a_barra_do_player_e_a_lista_de_epis%C3%B3dios_cabem_na_tela/passo-06.jpg" width="640" alt="evidência: Então vejo 6 episódios no painel"></details></li>
+<li><details><summary>📷 <b>E percorro a tela e nada passa da largura</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_a_barra_do_player_e_a_lista_de_epis%C3%B3dios_cabem_na_tela/passo-07-01.jpg" width="640" alt="evidência: E percorro a tela e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_a_barra_do_player_e_a_lista_de_epis%C3%B3dios_cabem_na_tela/passo-07.jpg" width="640" alt="evidência: E percorro a tela e nada passa da largura"></details></li>
+</ul>
+</details>
+<details><summary>✅ Recarregar (em Reportar &gt; Travando ou carregando) volta o vídeo do mesmo ponto <sub>· 4,4s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Título Único&quot;</li>
+<li>E abro o primeiro título</li>
+<li>E toco em &quot;Assistir&quot;</li>
+<li>E o vídeo está tocando há 1 segundos</li>
+<li>E o vídeo está em 15 segundos</li>
+<li>E toco em Recarregar no Reportar</li>
+<li><details><summary>📷 <b>Então o vídeo recarrega e volta a tocar de 15 segundos</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Recarregar__em_Reportar___Travando_ou_carregando__volta_o_v%C3%ADdeo_do_mesm/passo-09.jpg" width="640" alt="evidência: Então o vídeo recarrega e volta a tocar de 15 segundos"></details></li>
+</ul>
+</details>
+<details><summary>✅ Recarregar um canal ao vivo reabre o canal <sub>· 4,2s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;TV ao Vivo&quot;</li>
+<li>E busco o canal &quot;Canal 1 HD&quot;</li>
+<li>E abro o primeiro canal</li>
+<li>E o vídeo está tocando há 1 segundos</li>
+<li>E o vídeo está em 0 segundos</li>
+<li>E toco em Recarregar na barra do player</li>
+<li><details><summary>📷 <b>Então o vídeo recarrega e volta a tocar</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Recarregar_um_canal_ao_vivo_reabre_o_canal/passo-08.jpg" width="640" alt="evidência: Então o vídeo recarrega e volta a tocar"></details></li>
+</ul>
+</details>
+
+### ✅ Botão Assistir trailer no detalhe — 3/3
+
+<details><summary>✅ Título com trailer mostra o botão e o trailer abre em tela cheia <sub>· 3,5s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Título Único&quot;</li>
+<li>E abro o primeiro título</li>
+<li><details><summary>📷 <b>Então vejo o botão &quot;Assistir trailer&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__T%C3%ADtulo_com_trailer_mostra_o_bot%C3%A3o_e_o_trailer_abre_em_tela_cheia/passo-05.jpg" width="640" alt="evidência: Então vejo o botão &quot;Assistir trailer&quot;"></details></li>
+<li>Quando toco em &quot;Assistir trailer&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;trailer.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__T%C3%ADtulo_com_trailer_mostra_o_bot%C3%A3o_e_o_trailer_abre_em_tela_cheia/passo-07.jpg" width="640" alt="evidência: Então estou na página &quot;trailer.html&quot;"></details></li>
+<li><details><summary>📷 <b>E o trailer do YouTube &quot;aqz-KE-bpKQ&quot; está em tela cheia</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__T%C3%ADtulo_com_trailer_mostra_o_bot%C3%A3o_e_o_trailer_abre_em_tela_cheia/passo-08.jpg" width="640" alt="evidência: E o trailer do YouTube &quot;aqz-KE-bpKQ&quot; está em tela cheia"></details></li>
+</ul>
+</details>
+<details><summary>✅ Título sem trailer não mostra o botão <sub>· 6,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Formato Estranho&quot;</li>
+<li>E abro o primeiro título</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Sinopse do filme vinda do provedor&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__T%C3%ADtulo_sem_trailer_n%C3%A3o_mostra_o_bot%C3%A3o/passo-05.jpg" width="640" alt="evidência: Então vejo o texto &quot;Sinopse do filme vinda do provedor&quot;"></details></li>
+<li><details><summary>📷 <b>E não vejo o botão &quot;Assistir trailer&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__T%C3%ADtulo_sem_trailer_n%C3%A3o_mostra_o_bot%C3%A3o/passo-06.jpg" width="640" alt="evidência: E não vejo o botão &quot;Assistir trailer&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Voltar do trailer retorna ao detalhe <sub>· 3,8s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Título Único&quot;</li>
+<li>E abro o primeiro título</li>
+<li>E toco em &quot;Assistir trailer&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;trailer.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Voltar_do_trailer_retorna_ao_detalhe/passo-06.jpg" width="640" alt="evidência: Então estou na página &quot;trailer.html&quot;"></details></li>
+<li>Quando pressiono a seta &quot;Escape&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;detalhe.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Voltar_do_trailer_retorna_ao_detalhe/passo-08.jpg" width="640" alt="evidência: Então estou na página &quot;detalhe.html&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o botão &quot;Assistir trailer&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Voltar_do_trailer_retorna_ao_detalhe/passo-09.jpg" width="640" alt="evidência: E vejo o botão &quot;Assistir trailer&quot;"></details></li>
+</ul>
+</details>
+
+### ✅ Teclado na tela para buscar com o controle remoto — 6/6
+
+<details><summary>✅ Apagar tira a última letra e Limpar esvazia o campo <sub>· 2,1s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>E abro a seção &quot;Filmes&quot;</li>
+<li>Quando o foco entra no campo de busca</li>
+<li>E digito no teclado da tela as teclas c, a, s, a</li>
+<li>E toco na tecla &quot;Apagar&quot;</li>
+<li><details><summary>📷 <b>Então o campo de busca mostra &quot;cas&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Apagar_tira_a_%C3%BAltima_letra_e_Limpar_esvazia_o_campo/passo-06.jpg" width="640" alt="evidência: Então o campo de busca mostra &quot;cas&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Casamento por Engano&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Apagar_tira_a_%C3%BAltima_letra_e_Limpar_esvazia_o_campo/passo-07.jpg" width="640" alt="evidência: E vejo o texto &quot;Casamento por Engano&quot;"></details></li>
+<li>Quando toco na tecla &quot;Limpar&quot;</li>
+<li><details><summary>📷 <b>Então o campo de busca está vazio</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Apagar_tira_a_%C3%BAltima_letra_e_Limpar_esvazia_o_campo/passo-09.jpg" width="640" alt="evidência: Então o campo de busca está vazio"></details></li>
+</ul>
+</details>
+<details><summary>✅ Digitar &quot;ação&quot; com acento e cedilha <sub>· 1,9s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>E abro a seção &quot;Filmes&quot;</li>
+<li>Quando o foco entra no campo de busca</li>
+<li>E digito no teclado da tela as teclas a, ç, Acentos, ã, Letras, o</li>
+<li><details><summary>📷 <b>Então o campo de busca mostra &quot;ação&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Digitar__a%C3%A7%C3%A3o__com_acento_e_cedilha/passo-05.jpg" width="640" alt="evidência: Então o campo de busca mostra &quot;ação&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Esc fecha o teclado e o texto fica <sub>· 2,2s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>E abro a seção &quot;Filmes&quot;</li>
+<li>Quando o foco entra no campo de busca</li>
+<li>E digito no teclado da tela as teclas c, a, s</li>
+<li>E pressiono a seta &quot;Escape&quot;</li>
+<li><details><summary>📷 <b>Então o teclado na tela está fechado</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Esc_fecha_o_teclado_e_o_texto_fica/passo-06.jpg" width="640" alt="evidência: Então o teclado na tela está fechado"></details></li>
+<li><details><summary>📷 <b>E o campo de busca mostra &quot;cas&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Esc_fecha_o_teclado_e_o_texto_fica/passo-07.jpg" width="640" alt="evidência: E o campo de busca mostra &quot;cas&quot;"></details></li>
+<li><details><summary>📷 <b>E estou na página &quot;filmes.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Esc_fecha_o_teclado_e_o_texto_fica/passo-08.jpg" width="640" alt="evidência: E estou na página &quot;filmes.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Na TV o foco na busca abre o teclado e as setas andam pelas teclas <sub>· 2,1s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>E abro a seção &quot;Filmes&quot;</li>
+<li>Quando o foco entra no campo de busca</li>
+<li><details><summary>📷 <b>Então o teclado na tela está aberto</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Na_TV_o_foco_na_busca_abre_o_teclado_e_as_setas_andam_pelas_teclas/passo-04.jpg" width="640" alt="evidência: Então o teclado na tela está aberto"></details></li>
+<li>Quando pressiono a seta &quot;ArrowDown&quot;</li>
+<li><details><summary>📷 <b>Então a tecla em foco é &quot;a&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Na_TV_o_foco_na_busca_abre_o_teclado_e_as_setas_andam_pelas_teclas/passo-06.jpg" width="640" alt="evidência: Então a tecla em foco é &quot;a&quot;"></details></li>
+<li>Quando pressiono a seta &quot;ArrowRight&quot;</li>
+<li><details><summary>📷 <b>Então a tecla em foco é &quot;b&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Na_TV_o_foco_na_busca_abre_o_teclado_e_as_setas_andam_pelas_teclas/passo-08.jpg" width="640" alt="evidência: Então a tecla em foco é &quot;b&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ No celular o campo usa o teclado do próprio aparelho <sub>· 2,1s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou num celular de 390x844</li>
+<li>E que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a página &quot;/filmes.html&quot;</li>
+<li>E toco no campo de busca</li>
+<li><details><summary>📷 <b>Então o teclado na tela está fechado</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_o_campo_usa_o_teclado_do_pr%C3%B3prio_aparelho/passo-05.jpg" width="640" alt="evidência: Então o teclado na tela está fechado"></details></li>
+</ul>
+</details>
+<details><summary>✅ No computador, mesmo com a janela grande, o campo usa o teclado de verdade <sub>· 2,2s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que estou num computador de 1920x1080</li>
+<li>E que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>E abro a seção &quot;Filmes&quot;</li>
+<li>Quando o foco entra no campo de busca</li>
+<li><details><summary>📷 <b>Então o teclado na tela está fechado</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_computador__mesmo_com_a_janela_grande__o_campo_usa_o_teclado_de_verd/passo-05.jpg" width="640" alt="evidência: Então o teclado na tela está fechado"></details></li>
+</ul>
+</details>
+
+### ✅ O site publicado está no ar e protegido — 4/4
+
+<details><summary>✅ Conta que não existe mostra a mensagem única <sub>· 1,3s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de entrar</li>
+<li>Quando entro com o usuário &quot;000001&quot; e a senha &quot;000000&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Usuário ou senha incorretos.&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Conta_que_n%C3%A3o_existe_mostra_a_mensagem_%C3%BAnica/passo-03.jpg" width="640" alt="evidência: Então vejo o texto &quot;Usuário ou senha incorretos.&quot;"></details></li>
+<li><details><summary>📷 <b>E estou na página &quot;entrar.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Conta_que_n%C3%A3o_existe_mostra_a_mensagem_%C3%BAnica/passo-04.jpg" width="640" alt="evidência: E estou na página &quot;entrar.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Esqueci minha senha abre sem erro <sub>· 0,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de entrar</li>
+<li>Quando abro a página &quot;/recuperar.html&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;senha&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Esqueci_minha_senha_abre_sem_erro/passo-03.jpg" width="640" alt="evidência: Então vejo o texto &quot;senha&quot;"></details></li>
+<li><details><summary>📷 <b>E a página não tem erros de script</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Esqueci_minha_senha_abre_sem_erro/passo-04.jpg" width="640" alt="evidência: E a página não tem erros de script"></details></li>
+</ul>
+</details>
+<details><summary>✅ O endereço do site abre a tela de entrar <sub>· 0,8s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que abri o endereço da raiz do site &quot;/&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;entrar.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_endere%C3%A7o_do_site_abre_a_tela_de_entrar/passo-02.jpg" width="640" alt="evidência: Então estou na página &quot;entrar.html&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Esqueci minha senha&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_endere%C3%A7o_do_site_abre_a_tela_de_entrar/passo-03.jpg" width="640" alt="evidência: E vejo o texto &quot;Esqueci minha senha&quot;"></details></li>
+<li><details><summary>📷 <b>E a página não tem erros de script</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_endere%C3%A7o_do_site_abre_a_tela_de_entrar/passo-04.jpg" width="640" alt="evidência: E a página não tem erros de script"></details></li>
+</ul>
+</details>
+<details><summary>✅ Tela interna sem login manda para a tela de entrar <sub>· 0,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que abri o endereço da raiz do site &quot;/app/home.html&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;entrar.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tela_interna_sem_login_manda_para_a_tela_de_entrar/passo-02.jpg" width="640" alt="evidência: Então estou na página &quot;entrar.html&quot;"></details></li>
+</ul>
+</details>
+
+### ✅ Painel do administrador em endereço próprio — 9/9
+
+<details><summary>✅ Bloquear um cliente pede confirmação e ele não entra mais <sub>· 2,5s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou no painel do administrador</li>
+<li>Quando toco em &quot;Bloquear&quot; no usuário &quot;111111&quot;</li>
+<li>E toco em &quot;Confirmar bloqueio&quot; no usuário &quot;111111&quot;</li>
+<li><details><summary>📷 <b>Então o usuário &quot;111111&quot; aparece como &quot;Bloqueado&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Bloquear_um_cliente_pede_confirma%C3%A7%C3%A3o_e_ele_n%C3%A3o_entra_mais/passo-04.jpg" width="640" alt="evidência: Então o usuário &quot;111111&quot; aparece como &quot;Bloqueado&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Usuário 111111 bloqueado.&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Bloquear_um_cliente_pede_confirma%C3%A7%C3%A3o_e_ele_n%C3%A3o_entra_mais/passo-05.jpg" width="640" alt="evidência: E vejo o texto &quot;Usuário 111111 bloqueado.&quot;"></details></li>
+<li>Quando abro a página &quot;/contas.html&quot;</li>
+<li>E toco exatamente em &quot;Sair da conta&quot;</li>
+<li>E entro com o usuário &quot;111111&quot; e a senha &quot;222222&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Usuário ou senha incorretos.&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Bloquear_um_cliente_pede_confirma%C3%A7%C3%A3o_e_ele_n%C3%A3o_entra_mais/passo-09.jpg" width="640" alt="evidência: Então vejo o texto &quot;Usuário ou senha incorretos.&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Buscar e filtrar usuários <sub>· 1,4s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou no painel do administrador</li>
+<li>Quando escolho &quot;Vencidos&quot;</li>
+<li><details><summary>📷 <b>Então o usuário &quot;333333&quot; aparece como &quot;Vencido&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Buscar_e_filtrar_usu%C3%A1rios/passo-03.jpg" width="640" alt="evidência: Então o usuário &quot;333333&quot; aparece como &quot;Vencido&quot;"></details></li>
+<li><details><summary>📷 <b>E não vejo o texto &quot;111111&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Buscar_e_filtrar_usu%C3%A1rios/passo-04.jpg" width="640" alt="evidência: E não vejo o texto &quot;111111&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Cliente não entra no painel <sub>· 1,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei como cliente</li>
+<li>Quando abro a página &quot;/admin.html&quot;</li>
+<li><details><summary>📷 <b>Então sou mandado embora da página &quot;admin.html&quot; sem ver dados de usuários</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Cliente_n%C3%A3o_entra_no_painel/passo-03.jpg" width="640" alt="evidência: Então sou mandado embora da página &quot;admin.html&quot; sem ver dados de usuários"></details></li>
+</ul>
+</details>
+<details><summary>✅ Liberar um cliente bloqueado <sub>· 1,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou no painel do administrador</li>
+<li>Quando toco em &quot;Bloquear&quot; no usuário &quot;111111&quot;</li>
+<li>E toco em &quot;Confirmar bloqueio&quot; no usuário &quot;111111&quot;</li>
+<li>E toco em &quot;Liberar&quot; no usuário &quot;111111&quot;</li>
+<li><details><summary>📷 <b>Então o usuário &quot;111111&quot; aparece como &quot;Ativo&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Liberar_um_cliente_bloqueado/passo-05.jpg" width="640" alt="evidência: Então o usuário &quot;111111&quot; aparece como &quot;Ativo&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Usuário 111111 liberado.&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Liberar_um_cliente_bloqueado/passo-06.jpg" width="640" alt="evidência: E vejo o texto &quot;Usuário 111111 liberado.&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ O administrador abre o painel pelo endereço próprio e vê os usuários <sub>· 1,6s (▼ -0,7s (-31%)) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que estou no painel do administrador</li>
+<li><details><summary>📷 <b>Então o usuário &quot;111111&quot; aparece como &quot;Ativo&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_administrador_abre_o_painel_pelo_endere%C3%A7o_pr%C3%B3prio_e_v%C3%AA_os_usu%C3%A1rios/passo-02.jpg" width="640" alt="evidência: Então o usuário &quot;111111&quot; aparece como &quot;Ativo&quot;"></details></li>
+<li><details><summary>📷 <b>E o usuário &quot;333333&quot; aparece como &quot;Vencido&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_administrador_abre_o_painel_pelo_endere%C3%A7o_pr%C3%B3prio_e_v%C3%AA_os_usu%C3%A1rios/passo-03.jpg" width="640" alt="evidência: E o usuário &quot;333333&quot; aparece como &quot;Vencido&quot;"></details></li>
+<li><details><summary>📷 <b>E o usuário &quot;010101&quot; aparece como &quot;Administrador&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_administrador_abre_o_painel_pelo_endere%C3%A7o_pr%C3%B3prio_e_v%C3%AA_os_usu%C3%A1rios/passo-04.jpg" width="640" alt="evidência: E o usuário &quot;010101&quot; aparece como &quot;Administrador&quot;"></details></li>
+<li><details><summary>📷 <b>E o usuário &quot;010101&quot; não tem o botão &quot;Bloquear&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_administrador_abre_o_painel_pelo_endere%C3%A7o_pr%C3%B3prio_e_v%C3%AA_os_usu%C3%A1rios/passo-05.jpg" width="640" alt="evidência: E o usuário &quot;010101&quot; não tem o botão &quot;Bloquear&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ O administrador escolhe as Indicações da Semana e elas aparecem na TV ao Vivo (#126) <sub>· 2,9s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;Admin&quot;</li>
+<li>Quando abro a página &quot;/admin.html&quot;</li>
+<li>E escolho &quot;Indicações da Semana&quot;</li>
+<li>E escrevo as indicações &quot;Canal 1 HD&quot;</li>
+<li>E toco em &quot;Salvar indicações&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Indicações salvas: 1 canal(is).&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_administrador_escolhe_as_Indica%C3%A7%C3%B5es_da_Semana_e_elas_aparecem_na_TV_a/passo-06.jpg" width="640" alt="evidência: Então vejo o texto &quot;Indicações salvas: 1 canal(is).&quot;"></details></li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E escolho a categoria de canais &quot;Indicações da Semana&quot;</li>
+<li><details><summary>📷 <b>Então a coluna de canais mostra só &quot;Canal 1 HD&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_administrador_escolhe_as_Indica%C3%A7%C3%B5es_da_Semana_e_elas_aparecem_na_TV_a/passo-09.jpg" width="640" alt="evidência: Então a coluna de canais mostra só &quot;Canal 1 HD&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ O administrador publica a lista e o cliente já entra com ela <sub>· 3,2s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que o administrador publicou a lista de teste para todos</li>
+<li>E vejo o texto &quot;300 filmes&quot;</li>
+<li>Quando abro outro aparelho sem lista</li>
+<li>E entro com o usuário &quot;111111&quot; e a senha &quot;222222&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;perfis.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_administrador_publica_a_lista_e_o_cliente_j%C3%A1_entra_com_ela/passo-05.jpg" width="640" alt="evidência: Então estou na página &quot;perfis.html&quot;"></details></li>
+<li><details><summary>📷 <b>E a lista deste aparelho tem 300 filmes</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_administrador_publica_a_lista_e_o_cliente_j%C3%A1_entra_com_ela/passo-06.jpg" width="640" alt="evidência: E a lista deste aparelho tem 300 filmes"></details></li>
+</ul>
+</details>
+<details><summary>✅ Relatórios mostram os totais dos usuários <sub>· 1,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou no painel do administrador</li>
+<li>Quando escolho &quot;Relatórios&quot;</li>
+<li><details><summary>📷 <b>Então o indicador &quot;total&quot; mostra 5</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Relat%C3%B3rios_mostram_os_totais_dos_usu%C3%A1rios/passo-03.jpg" width="640" alt="evidência: Então o indicador &quot;total&quot; mostra 5"></details></li>
+<li><details><summary>📷 <b>E o indicador &quot;ativos&quot; mostra 3</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Relat%C3%B3rios_mostram_os_totais_dos_usu%C3%A1rios/passo-04.jpg" width="640" alt="evidência: E o indicador &quot;ativos&quot; mostra 3"></details></li>
+<li><details><summary>📷 <b>E o indicador &quot;vencidos&quot; mostra 1</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Relat%C3%B3rios_mostram_os_totais_dos_usu%C3%A1rios/passo-05.jpg" width="640" alt="evidência: E o indicador &quot;vencidos&quot; mostra 1"></details></li>
+<li><details><summary>📷 <b>E o indicador &quot;bloqueados&quot; mostra 0</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Relat%C3%B3rios_mostram_os_totais_dos_usu%C3%A1rios/passo-06.jpg" width="640" alt="evidência: E o indicador &quot;bloqueados&quot; mostra 0"></details></li>
+</ul>
+</details>
+<details><summary>✅ Sem lista publicada o cliente entra na demonstração <sub>· 1,3s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei como cliente</li>
+<li><details><summary>📷 <b>Então estou na página &quot;perfis.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Sem_lista_publicada_o_cliente_entra_na_demonstra%C3%A7%C3%A3o/passo-02.jpg" width="640" alt="evidência: Então estou na página &quot;perfis.html&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Novo perfil&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Sem_lista_publicada_o_cliente_entra_na_demonstra%C3%A7%C3%A3o/passo-03.jpg" width="640" alt="evidência: E vejo o texto &quot;Novo perfil&quot;"></details></li>
+</ul>
+</details>
+
+### ✅ TV ao Vivo em colunas — 21/21
+
+<details><summary>✅ 1º clique no canal abre a prévia e o 2º clique no mesmo canal abre em tela cheia <sub>· 3,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E clico uma vez no canal &quot;Canal 3 HD&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;tv.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__1%C2%BA_clique_no_canal_abre_a_pr%C3%A9via_e_o_2%C2%BA_clique_no_mesmo_canal_abre_em_t/passo-04.jpg" width="640" alt="evidência: Então estou na página &quot;tv.html&quot;"></details></li>
+<li><details><summary>📷 <b>E a prévia está tocando &quot;Canal 3 HD&quot; sem som</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__1%C2%BA_clique_no_canal_abre_a_pr%C3%A9via_e_o_2%C2%BA_clique_no_mesmo_canal_abre_em_t/passo-05.jpg" width="640" alt="evidência: E a prévia está tocando &quot;Canal 3 HD&quot; sem som"></details></li>
+<li>Quando clico uma vez no canal &quot;Canal 3 HD&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;player.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__1%C2%BA_clique_no_canal_abre_a_pr%C3%A9via_e_o_2%C2%BA_clique_no_mesmo_canal_abre_em_t/passo-07.jpg" width="640" alt="evidência: Então estou na página &quot;player.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ A busca da coluna de canais só procura dentro da categoria escolhida <sub>· 3,5s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E escolho a categoria de canais &quot;Esportes&quot;</li>
+<li>E busco &quot;esporte&quot; na coluna de canais</li>
+<li><details><summary>📷 <b>Então a coluna de canais mostra só &quot;Esporte Max&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_busca_da_coluna_de_canais_s%C3%B3_procura_dentro_da_categoria_escolhida/passo-05.jpg" width="640" alt="evidência: Então a coluna de canais mostra só &quot;Esporte Max&quot;"></details></li>
+<li>Quando busco &quot;fora do ar&quot; na coluna de canais</li>
+<li><details><summary>📷 <b>Então a coluna de canais está vazia com o aviso &quot;Nenhum canal com esse nome nesta categoria.&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_busca_da_coluna_de_canais_s%C3%B3_procura_dentro_da_categoria_escolhida/passo-07.jpg" width="640" alt="evidência: Então a coluna de canais está vazia com o aviso &quot;Nenhum canal com esse nome nesta categoria.&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ A busca da coluna de categorias só procura categorias <sub>· 2,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E busco &quot;espor&quot; na coluna de categorias</li>
+<li><details><summary>📷 <b>Então a coluna de categorias mostra só &quot;Esportes&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_busca_da_coluna_de_categorias_s%C3%B3_procura_categorias/passo-04.jpg" width="640" alt="evidência: Então a coluna de categorias mostra só &quot;Esportes&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ A linha do canal mostra a barrinha colorida de quanto do programa de agora já passou (#127) <sub>· 2,1s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li><details><summary>📷 <b>Então a linha do canal &quot;Canal 1 HD&quot; tem a barrinha colorida de progresso</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_linha_do_canal_mostra_a_barrinha_colorida_de_quanto_do_programa_de_ag/passo-03.jpg" width="640" alt="evidência: Então a linha do canal &quot;Canal 1 HD&quot; tem a barrinha colorida de progresso"></details></li>
+</ul>
+</details>
+<details><summary>✅ A linha do canal mostra o programa que está passando agora <sub>· 2,2s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li><details><summary>📷 <b>Então a linha do canal &quot;Canal 1 HD&quot; mostra o programa de agora &quot;Programa de agora&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_linha_do_canal_mostra_o_programa_que_est%C3%A1_passando_agora/passo-03.jpg" width="640" alt="evidência: Então a linha do canal &quot;Canal 1 HD&quot; mostra o programa de agora &quot;Programa de agora&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ A programação tem abas de data e o canal mostra horário e programa (#173) <sub>· 3,0s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E paro o foco no canal &quot;Canal 3 HD&quot;</li>
+<li><details><summary>📷 <b>Então a linha do canal &quot;Canal 3 HD&quot; mostra horário &quot;às&quot; e o nome do programa</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_programa%C3%A7%C3%A3o_tem_abas_de_data_e_o_canal_mostra_hor%C3%A1rio_e_programa___17/passo-04.jpg" width="640" alt="evidência: Então a linha do canal &quot;Canal 3 HD&quot; mostra horário &quot;às&quot; e o nome do programa"></details></li>
+<li><details><summary>📷 <b>E a programação tem a aba de hoje marcada</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_programa%C3%A7%C3%A3o_tem_abas_de_data_e_o_canal_mostra_hor%C3%A1rio_e_programa___17/passo-05.jpg" width="640" alt="evidência: E a programação tem a aba de hoje marcada"></details></li>
+</ul>
+</details>
+<details><summary>✅ A qualidade que não abre desce sozinha para a próxima <sub>· 4,1s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E busco &quot;max&quot; na coluna de canais</li>
+<li>E abro o canal &quot;Esporte Max&quot;</li>
+<li><details><summary>📷 <b>Então o vídeo está tocando há 1 segundos</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_qualidade_que_n%C3%A3o_abre_desce_sozinha_para_a_pr%C3%B3xima/passo-05.jpg" width="640" alt="evidência: Então o vídeo está tocando há 1 segundos"></details></li>
+<li><details><summary>📷 <b>E o botão Qualidade mostra &quot;Automática · FHD&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_qualidade_que_n%C3%A3o_abre_desce_sozinha_para_a_pr%C3%B3xima/passo-06.jpg" width="640" alt="evidência: E o botão Qualidade mostra &quot;Automática · FHD&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Barra de ícones do canal e o botão Programação <sub>· 3,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E abro o canal &quot;Canal 1 HD&quot;</li>
+<li>E o vídeo está tocando há 1 segundos</li>
+<li>E pressiono a seta &quot;ArrowDown&quot;</li>
+<li><details><summary>📷 <b>Então os ícones da barra do player são &quot;Programação, Favorito, Filmes, Séries, Buscar, Faixa de legenda, Faixa de áudio&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Barra_de_%C3%ADcones_do_canal_e_o_bot%C3%A3o_Programa%C3%A7%C3%A3o/passo-06.jpg" width="640" alt="evidência: Então os ícones da barra do player são &quot;Programação, Favorito, Filmes, Séries, Buscar, Faixa de legenda, Faixa de áudio&quot;"></details></li>
+<li>Quando toco no ícone &quot;Programação&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Programação · Canal 1 HD&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Barra_de_%C3%ADcones_do_canal_e_o_bot%C3%A3o_Programa%C3%A7%C3%A3o/passo-08.jpg" width="640" alt="evidência: Então vejo o texto &quot;Programação · Canal 1 HD&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Barra de ícones no topo da TV ao Vivo <sub>· 2,9s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li><details><summary>📷 <b>Então não vejo o texto &quot;Ordenar&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Barra_de_%C3%ADcones_no_topo_da_TV_ao_Vivo/passo-03.jpg" width="640" alt="evidência: Então não vejo o texto &quot;Ordenar&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo a seta Voltar no topo esquerdo</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Barra_de_%C3%ADcones_no_topo_da_TV_ao_Vivo/passo-04.jpg" width="640" alt="evidência: E vejo a seta Voltar no topo esquerdo"></details></li>
+<li><details><summary>📷 <b>E não vejo o botão Início</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Barra_de_%C3%ADcones_no_topo_da_TV_ao_Vivo/passo-05.jpg" width="640" alt="evidência: E não vejo o botão Início"></details></li>
+<li><details><summary>📷 <b>E a barra do topo tem os botões &quot;Voltar, TV ao Vivo, Filmes, Séries, Perfil&quot; e não tem &quot;Início&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Barra_de_%C3%ADcones_no_topo_da_TV_ao_Vivo/passo-06.jpg" width="640" alt="evidência: E a barra do topo tem os botões &quot;Voltar, TV ao Vivo, Filmes, Séries, Perfil&quot; e não tem &quot;Início&quot;"></details></li>
+<li>Quando abro o menu Perfil</li>
+<li><details><summary>📷 <b>Então o menu Perfil tem &quot;Perfil, Configurações, Sair&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Barra_de_%C3%ADcones_no_topo_da_TV_ao_Vivo/passo-08.jpg" width="640" alt="evidência: Então o menu Perfil tem &quot;Perfil, Configurações, Sair&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Canais repetidos em SD, HD, FHD e 4K aparecem uma vez só <sub>· 2,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E busco &quot;max&quot; na coluna de canais</li>
+<li><details><summary>📷 <b>Então a coluna de canais mostra só &quot;Esporte Max&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Canais_repetidos_em_SD__HD__FHD_e_4K_aparecem_uma_vez_s%C3%B3/passo-04.jpg" width="640" alt="evidência: Então a coluna de canais mostra só &quot;Esporte Max&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Canal que não guarda gravação avisa em vez de abrir <sub>· 3,0s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E paro o foco no canal &quot;Canal 3 HD&quot;</li>
+<li>E escolho um programa que já passou</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Programa indisponível&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Canal_que_n%C3%A3o_guarda_grava%C3%A7%C3%A3o_avisa_em_vez_de_abrir/passo-05.jpg" width="640" alt="evidência: Então vejo o texto &quot;Programa indisponível&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Escolher a qualidade na mão <sub>· 5,2s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E busco &quot;max&quot; na coluna de canais</li>
+<li>E abro o canal &quot;Esporte Max&quot;</li>
+<li>E o vídeo está tocando há 1 segundos</li>
+<li>E pressiono a seta &quot;ArrowDown&quot;</li>
+<li>E toco no ícone &quot;Automática&quot;</li>
+<li>E escolho &quot;HD&quot; no menu do player</li>
+<li><details><summary>📷 <b>Então o botão Qualidade mostra &quot;HD&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Escolher_a_qualidade_na_m%C3%A3o/passo-09.jpg" width="640" alt="evidência: Então o botão Qualidade mostra &quot;HD&quot;"></details></li>
+<li><details><summary>📷 <b>E o vídeo está tocando há 1 segundos</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Escolher_a_qualidade_na_m%C3%A3o/passo-10.jpg" width="640" alt="evidência: E o vídeo está tocando há 1 segundos"></details></li>
+</ul>
+</details>
+<details><summary>✅ Eventos do Dia mostra os canais de &quot;Jogos do Dia&quot; do provedor (#126) <sub>· 2,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E escolho a categoria de canais &quot;Eventos do Dia&quot;</li>
+<li><details><summary>📷 <b>Então a coluna de canais mostra só &quot;Jogo Da Rodada&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Eventos_do_Dia_mostra_os_canais_de__Jogos_do_Dia__do_provedor___126_/passo-04.jpg" width="640" alt="evidência: Então a coluna de canais mostra só &quot;Jogo Da Rodada&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Indicações da Semana sem escolha do administrador avisa em vez de ficar vazia (#126) <sub>· 2,4s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E escolho a categoria de canais &quot;Indicações da Semana&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;O administrador ainda não escolheu as indicações da semana.&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Indica%C3%A7%C3%B5es_da_Semana_sem_escolha_do_administrador_avisa_em_vez_de_ficar/passo-04.jpg" width="640" alt="evidência: Então vejo o texto &quot;O administrador ainda não escolheu as indicações da semana.&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ No celular, segurar o dedo no canal favorita sem abrir o canal <sub>· 3,5s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou num celular de 390x844</li>
+<li>E que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E seguro o canal &quot;Canal 4 HD&quot; com o dedo</li>
+<li><details><summary>📷 <b>Então o canal &quot;Canal 4 HD&quot; mostra o coração</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular__segurar_o_dedo_no_canal_favorita_sem_abrir_o_canal/passo-05.jpg" width="640" alt="evidência: Então o canal &quot;Canal 4 HD&quot; mostra o coração"></details></li>
+<li><details><summary>📷 <b>E estou na página &quot;tv.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular__segurar_o_dedo_no_canal_favorita_sem_abrir_o_canal/passo-06.jpg" width="640" alt="evidência: E estou na página &quot;tv.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ OK no canal mostra as informações e as opções em vez de pausar <sub>· 3,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E abro o canal &quot;Canal 1 HD&quot;</li>
+<li>E o vídeo está tocando há 1 segundos</li>
+<li>E pressiono a seta &quot;Enter&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Programa de agora&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__OK_no_canal_mostra_as_informa%C3%A7%C3%B5es_e_as_op%C3%A7%C3%B5es_em_vez_de_pausar/passo-06.jpg" width="640" alt="evidência: Então vejo o texto &quot;Programa de agora&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Faixa de legenda&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__OK_no_canal_mostra_as_informa%C3%A7%C3%B5es_e_as_op%C3%A7%C3%B5es_em_vez_de_pausar/passo-07.jpg" width="640" alt="evidência: E vejo o texto &quot;Faixa de legenda&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Faixa de áudio&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__OK_no_canal_mostra_as_informa%C3%A7%C3%B5es_e_as_op%C3%A7%C3%B5es_em_vez_de_pausar/passo-08.jpg" width="640" alt="evidência: E vejo o texto &quot;Faixa de áudio&quot;"></details></li>
+<li><details><summary>📷 <b>E o vídeo está tocando há 1 segundos</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__OK_no_canal_mostra_as_informa%C3%A7%C3%B5es_e_as_op%C3%A7%C3%B5es_em_vez_de_pausar/passo-09.jpg" width="640" alt="evidência: E o vídeo está tocando há 1 segundos"></details></li>
+</ul>
+</details>
+<details><summary>✅ Os prefixos &quot;24 Horas -&quot; e &quot;Canais -&quot; não aparecem: ficam só &quot;Animes&quot; e &quot;Argentina&quot; nos grupos (#125) <sub>· 2,8s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E escolho a categoria de canais &quot;24 Horas&quot;</li>
+<li><details><summary>📷 <b>Então a coluna de categorias tem &quot;⏰ Animes&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Os_prefixos__24_Horas____e__Canais____n%C3%A3o_aparecem__ficam_s%C3%B3__Animes__e/passo-04.jpg" width="640" alt="evidência: Então a coluna de categorias tem &quot;⏰ Animes&quot;"></details></li>
+<li>Quando escolho a categoria de canais &quot;Outros Países&quot;</li>
+<li><details><summary>📷 <b>Então a coluna de categorias tem &quot;▶ Argentina&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Os_prefixos__24_Horas____e__Canais____n%C3%A3o_aparecem__ficam_s%C3%B3__Animes__e/passo-06.jpg" width="640" alt="evidência: Então a coluna de categorias tem &quot;▶ Argentina&quot;"></details></li>
+<li><details><summary>📷 <b>E não vejo o texto &quot;24 Horas - Animes&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Os_prefixos__24_Horas____e__Canais____n%C3%A3o_aparecem__ficam_s%C3%B3__Animes__e/passo-07.jpg" width="640" alt="evidência: E não vejo o texto &quot;24 Horas - Animes&quot;"></details></li>
+<li><details><summary>📷 <b>E não vejo o texto &quot;Canais - Argentina&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Os_prefixos__24_Horas____e__Canais____n%C3%A3o_aparecem__ficam_s%C3%B3__Animes__e/passo-08.jpg" width="640" alt="evidência: E não vejo o texto &quot;Canais - Argentina&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Programa que já passou abre a gravação <sub>· 3,4s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E paro o foco no canal &quot;Canal 1 HD&quot;</li>
+<li>E escolho um programa que já passou</li>
+<li><details><summary>📷 <b>Então o player está tocando uma gravação</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Programa_que_j%C3%A1_passou_abre_a_grava%C3%A7%C3%A3o/passo-05.jpg" width="640" alt="evidência: Então o player está tocando uma gravação"></details></li>
+</ul>
+</details>
+<details><summary>✅ Programa que vai começar vira lembrete e avisa na hora com Acessar canal e Fechar <sub>· 4,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E paro o foco no canal &quot;Canal 3 HD&quot;</li>
+<li>E escolho um programa que ainda vai começar</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Lembrete marcado&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Programa_que_vai_come%C3%A7ar_vira_lembrete_e_avisa_na_hora_com_Acessar_cana/passo-05.jpg" width="640" alt="evidência: Então vejo o texto &quot;Lembrete marcado&quot;"></details></li>
+<li>Quando chega o horário do programa</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Chegou a hora!&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Programa_que_vai_come%C3%A7ar_vira_lembrete_e_avisa_na_hora_com_Acessar_cana/passo-07.jpg" width="640" alt="evidência: Então vejo o texto &quot;Chegou a hora!&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o botão &quot;Acessar canal&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Programa_que_vai_come%C3%A7ar_vira_lembrete_e_avisa_na_hora_com_Acessar_cana/passo-08.jpg" width="640" alt="evidência: E vejo o botão &quot;Acessar canal&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o botão &quot;Fechar&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Programa_que_vai_come%C3%A7ar_vira_lembrete_e_avisa_na_hora_com_Acessar_cana/passo-09.jpg" width="640" alt="evidência: E vejo o botão &quot;Fechar&quot;"></details></li>
+<li>Quando toco em &quot;Acessar canal&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;player.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Programa_que_vai_come%C3%A7ar_vira_lembrete_e_avisa_na_hora_com_Acessar_cana/passo-11.jpg" width="640" alt="evidência: Então estou na página &quot;player.html&quot;"></details></li>
+<li><details><summary>📷 <b>E o vídeo está tocando há 1 segundos</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Programa_que_vai_come%C3%A7ar_vira_lembrete_e_avisa_na_hora_com_Acessar_cana/passo-12.jpg" width="640" alt="evidência: E o vídeo está tocando há 1 segundos"></details></li>
+</ul>
+</details>
+<details><summary>✅ Segurar OK no canal favorita e segurar de novo desfavorita <sub>· 6,1s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E seguro o canal &quot;Canal 3 HD&quot;</li>
+<li><details><summary>📷 <b>Então o canal &quot;Canal 3 HD&quot; mostra o coração</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Segurar_OK_no_canal_favorita_e_segurar_de_novo_desfavorita/passo-04.jpg" width="640" alt="evidência: Então o canal &quot;Canal 3 HD&quot; mostra o coração"></details></li>
+<li>Quando escolho a categoria de canais &quot;Favoritos&quot;</li>
+<li><details><summary>📷 <b>Então a coluna de canais mostra só &quot;Canal 3 HD&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Segurar_OK_no_canal_favorita_e_segurar_de_novo_desfavorita/passo-06.jpg" width="640" alt="evidência: Então a coluna de canais mostra só &quot;Canal 3 HD&quot;"></details></li>
+<li>Quando seguro o canal &quot;Canal 3 HD&quot;</li>
+<li><details><summary>📷 <b>Então a coluna de canais está vazia com o aviso &quot;Nenhum favorito ainda&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Segurar_OK_no_canal_favorita_e_segurar_de_novo_desfavorita/passo-08.jpg" width="640" alt="evidência: Então a coluna de canais está vazia com o aviso &quot;Nenhum favorito ainda&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Voltar dentro do canal abre a lista no canal e na categoria em que eu estava <sub>· 5,2s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E escolho a categoria de canais &quot;Abertos&quot;</li>
+<li>E abro o canal &quot;Canal 3 HD&quot;</li>
+<li>E o vídeo está tocando há 1 segundos</li>
+<li>E aperto Voltar no controle</li>
+<li><details><summary>📷 <b>Então as colunas abrem por cima do vídeo com &quot;Abertos&quot; e &quot;Canal 3 HD&quot; selecionados</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Voltar_dentro_do_canal_abre_a_lista_no_canal_e_na_categoria_em_que_eu_e/passo-07.jpg" width="640" alt="evidência: Então as colunas abrem por cima do vídeo com &quot;Abertos&quot; e &quot;Canal 3 HD&quot; selecionados"></details></li>
+<li>Quando abro o canal &quot;Canal 1 HD&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Programação · Canal 1 HD&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Voltar_dentro_do_canal_abre_a_lista_no_canal_e_na_categoria_em_que_eu_e/passo-09.jpg" width="640" alt="evidência: Então vejo o texto &quot;Programação · Canal 1 HD&quot;"></details></li>
+<li><details><summary>📷 <b>E o vídeo está tocando há 1 segundos</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Voltar_dentro_do_canal_abre_a_lista_no_canal_e_na_categoria_em_que_eu_e/passo-10.jpg" width="640" alt="evidência: E o vídeo está tocando há 1 segundos"></details></li>
+</ul>
+</details>
+
+### ✅ Categorias limpas e &quot;Adultos&quot; — 5/5
+
+<details><summary>✅ Categoria que não é conteúdo some da TV ao Vivo <sub>· 2,6s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li><details><summary>📷 <b>Então a coluna de categorias não tem &quot;AREA DO CLIENTE&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Categoria_que_n%C3%A3o_%C3%A9_conte%C3%BAdo_some_da_TV_ao_Vivo/passo-03.jpg" width="640" alt="evidência: Então a coluna de categorias não tem &quot;AREA DO CLIENTE&quot;"></details></li>
+<li><details><summary>📷 <b>E a coluna de categorias tem &quot;Adultos&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Categoria_que_n%C3%A3o_%C3%A9_conte%C3%BAdo_some_da_TV_ao_Vivo/passo-04.jpg" width="640" alt="evidência: E a coluna de categorias tem &quot;Adultos&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Categorias com o mesmo começo ficam juntas, com subcategorias <sub>· 3,1s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li><details><summary>📷 <b>Então a coluna de categorias tem &quot;Regionais&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Categorias_com_o_mesmo_come%C3%A7o_ficam_juntas__com_subcategorias/passo-03.jpg" width="640" alt="evidência: Então a coluna de categorias tem &quot;Regionais&quot;"></details></li>
+<li><details><summary>📷 <b>E a coluna de categorias não tem &quot;Capitais&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Categorias_com_o_mesmo_come%C3%A7o_ficam_juntas__com_subcategorias/passo-04.jpg" width="640" alt="evidência: E a coluna de categorias não tem &quot;Capitais&quot;"></details></li>
+<li>Quando escolho a categoria de canais &quot;Regionais&quot;</li>
+<li><details><summary>📷 <b>Então a coluna de categorias tem &quot;Capitais&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Categorias_com_o_mesmo_come%C3%A7o_ficam_juntas__com_subcategorias/passo-06.jpg" width="640" alt="evidência: Então a coluna de categorias tem &quot;Capitais&quot;"></details></li>
+<li><details><summary>📷 <b>E a coluna de categorias tem &quot;Sudeste&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Categorias_com_o_mesmo_come%C3%A7o_ficam_juntas__com_subcategorias/passo-07.jpg" width="640" alt="evidência: E a coluna de categorias tem &quot;Sudeste&quot;"></details></li>
+<li><details><summary>📷 <b>E a coluna de canais tem &quot;Regional Capital&quot; e &quot;Regional Sudeste&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Categorias_com_o_mesmo_come%C3%A7o_ficam_juntas__com_subcategorias/passo-08.jpg" width="640" alt="evidência: E a coluna de canais tem &quot;Regional Capital&quot; e &quot;Regional Sudeste&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Conteúdo adulto fica só em Adultos, com as subcategorias do XXX (depois da senha) <sub>· 3,8s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E escolho a categoria de canais &quot;Todos&quot;</li>
+<li><details><summary>📷 <b>Então a coluna de canais não tem &quot;Noite A Um&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Conte%C3%BAdo_adulto_fica_s%C3%B3_em_Adultos__com_as_subcategorias_do_XXX__depois/passo-04.jpg" width="640" alt="evidência: Então a coluna de canais não tem &quot;Noite A Um&quot;"></details></li>
+<li>Quando escolho a categoria de canais &quot;Adultos&quot;</li>
+<li>E digito a senha de bloqueio &quot;0000&quot;</li>
+<li><details><summary>📷 <b>Então a coluna de categorias tem &quot;⛔ Noite A&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Conte%C3%BAdo_adulto_fica_s%C3%B3_em_Adultos__com_as_subcategorias_do_XXX__depois/passo-07.jpg" width="640" alt="evidência: Então a coluna de categorias tem &quot;⛔ Noite A&quot;"></details></li>
+<li><details><summary>📷 <b>E a coluna de categorias tem &quot;⛔ Noite B&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Conte%C3%BAdo_adulto_fica_s%C3%B3_em_Adultos__com_as_subcategorias_do_XXX__depois/passo-08.jpg" width="640" alt="evidência: E a coluna de categorias tem &quot;⛔ Noite B&quot;"></details></li>
+<li><details><summary>📷 <b>E a coluna de canais tem &quot;Noite A Um&quot; e &quot;Noite B Um&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Conte%C3%BAdo_adulto_fica_s%C3%B3_em_Adultos__com_as_subcategorias_do_XXX__depois/passo-09.jpg" width="640" alt="evidência: E a coluna de canais tem &quot;Noite A Um&quot; e &quot;Noite B Um&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Filme adulto não aparece em Todos nem na Home, só na categoria Adultos (depois da senha) <sub>· 2,8s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li><details><summary>📷 <b>Então não vejo o texto &quot;Filme Adulto Teste&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Filme_adulto_n%C3%A3o_aparece_em_Todos_nem_na_Home__s%C3%B3_na_categoria_Adultos_/passo-02.jpg" width="640" alt="evidência: Então não vejo o texto &quot;Filme Adulto Teste&quot;"></details></li>
+<li>Quando abro a página &quot;/filmes.html&quot;</li>
+<li>E escolho a categoria &quot;Todos&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Todos · 300 títulos&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Filme_adulto_n%C3%A3o_aparece_em_Todos_nem_na_Home__s%C3%B3_na_categoria_Adultos_/passo-05.jpg" width="640" alt="evidência: Então vejo o texto &quot;Todos · 300 títulos&quot;"></details></li>
+<li>Quando escolho a categoria &quot;Adultos&quot;</li>
+<li>E digito a senha de bloqueio &quot;0000&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Filme Adulto Teste&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Filme_adulto_n%C3%A3o_aparece_em_Todos_nem_na_Home__s%C3%B3_na_categoria_Adultos_/passo-08.jpg" width="640" alt="evidência: Então vejo o texto &quot;Filme Adulto Teste&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ O administrador esconde uma categoria e ela some da TV ao Vivo <sub>· 2,9s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando marco a categoria &quot;Notícias&quot; como &quot;Esconder&quot; em Categorias da lista</li>
+<li>E abro a TV ao Vivo</li>
+<li><details><summary>📷 <b>Então a coluna de categorias não tem &quot;Notícias&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_administrador_esconde_uma_categoria_e_ela_some_da_TV_ao_Vivo/passo-04.jpg" width="640" alt="evidência: Então a coluna de categorias não tem &quot;Notícias&quot;"></details></li>
+<li>Quando marco a categoria &quot;Notícias&quot; como &quot;Automático&quot; em Categorias da lista</li>
+<li>E abro a TV ao Vivo</li>
+<li><details><summary>📷 <b>Então a coluna de categorias tem &quot;Notícias&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_administrador_esconde_uma_categoria_e_ela_some_da_TV_ao_Vivo/passo-07.jpg" width="640" alt="evidência: Então a coluna de categorias tem &quot;Notícias&quot;"></details></li>
+</ul>
+</details>
+
+### ✅ Player de filmes e séries igual ao de referência do Cadu — 12/12
+
+<details><summary>✅ Apertar a seta várias vezes soma no tempo e a prévia mostra a cena de lá <sub>· 4,9s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Título Único&quot;</li>
+<li>E abro o primeiro título</li>
+<li>E toco em &quot;Assistir&quot;</li>
+<li>E o vídeo está tocando há 1 segundos</li>
+<li>E o vídeo está em 1 segundos</li>
+<li>E pressiono a seta &quot;ArrowRight&quot;</li>
+<li>E pressiono a seta &quot;ArrowRight&quot;</li>
+<li><details><summary>📷 <b>Então a prévia da cena aparece em &quot;00:21&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Apertar_a_seta_v%C3%A1rias_vezes_soma_no_tempo_e_a_pr%C3%A9via_mostra_a_cena_de_l/passo-10.jpg" width="640" alt="evidência: Então a prévia da cena aparece em &quot;00:21&quot;"></details></li>
+<li><details><summary>📷 <b>E o vídeo andou para depois de 20 segundos</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Apertar_a_seta_v%C3%A1rias_vezes_soma_no_tempo_e_a_pr%C3%A9via_mostra_a_cena_de_l/passo-11.jpg" width="640" alt="evidência: E o vídeo andou para depois de 20 segundos"></details></li>
+</ul>
+</details>
+<details><summary>✅ Configurações mostram as faixas e o estilo da legenda <sub>· 4,2s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Título Único&quot;</li>
+<li>E abro o primeiro título</li>
+<li>E toco em &quot;Assistir&quot;</li>
+<li>E o vídeo está tocando há 1 segundos</li>
+<li>E aperto &quot;Configurações&quot; no player</li>
+<li><details><summary>📷 <b>Então as configurações têm as seções &quot;Faixas de vídeo,Faixas de áudio,Faixas de legendas,Configurações de legendas&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Configura%C3%A7%C3%B5es_mostram_as_faixas_e_o_estilo_da_legenda/passo-08.jpg" width="640" alt="evidência: Então as configurações têm as seções &quot;Faixas de vídeo,Faixas de áudio,Faixas de legendas,Configurações de legendas&quot;"></details></li>
+<li><details><summary>📷 <b>E a seção &quot;Faixas de legendas&quot; tem a opção &quot;Desativar&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Configura%C3%A7%C3%B5es_mostram_as_faixas_e_o_estilo_da_legenda/passo-09.jpg" width="640" alt="evidência: E a seção &quot;Faixas de legendas&quot; tem a opção &quot;Desativar&quot;"></details></li>
+<li><details><summary>📷 <b>E a seção &quot;Faixas de áudio&quot; tem a opção &quot;Desativar&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Configura%C3%A7%C3%B5es_mostram_as_faixas_e_o_estilo_da_legenda/passo-10.jpg" width="640" alt="evidência: E a seção &quot;Faixas de áudio&quot; tem a opção &quot;Desativar&quot;"></details></li>
+<li>Quando escolho &quot;Grande&quot; nas configurações</li>
+<li><details><summary>📷 <b>Então a legenda fica com &quot;font-size: 130%&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Configura%C3%A7%C3%B5es_mostram_as_faixas_e_o_estilo_da_legenda/passo-12.jpg" width="640" alt="evidência: Então a legenda fica com &quot;font-size: 130%&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Denúncia de direitos autorais pede quem é o dono <sub>· 3,1s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Título Único&quot;</li>
+<li>E abro o primeiro título</li>
+<li>E toco em &quot;Assistir&quot;</li>
+<li>E aperto &quot;Reportar&quot; no player</li>
+<li>E escolho a categoria &quot;Direitos autorais&quot; no report</li>
+<li>E toco em &quot;Denunciar direitos autorais&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Conte quem é o dono dos direitos e como falar com ele.&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Den%C3%BAncia_de_direitos_autorais_pede_quem_%C3%A9_o_dono/passo-09.jpg" width="640" alt="evidência: Então vejo o texto &quot;Conte quem é o dono dos direitos e como falar com ele.&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Enviar o report sem marcar nada avisa o que falta <sub>· 3,1s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Título Único&quot;</li>
+<li>E abro o primeiro título</li>
+<li>E toco em &quot;Assistir&quot;</li>
+<li>E aperto &quot;Reportar&quot; no player</li>
+<li>E escolho a categoria &quot;Áudio e vídeo&quot; no report</li>
+<li>E toco em &quot;Enviar&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Marque pelo menos uma opção ou escreva o que aconteceu.&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Enviar_o_report_sem_marcar_nada_avisa_o_que_falta/passo-09.jpg" width="640" alt="evidência: Então vejo o texto &quot;Marque pelo menos uma opção ou escreva o que aconteceu.&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Filme não tem Episódios nem Próximo episódio <sub>· 7,4s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Título Único&quot;</li>
+<li>E abro o primeiro título</li>
+<li>E toco em &quot;Assistir&quot;</li>
+<li><details><summary>📷 <b>Então o vídeo está tocando há 1 segundos</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Filme_n%C3%A3o_tem_Epis%C3%B3dios_nem_Pr%C3%B3ximo_epis%C3%B3dio/passo-06.jpg" width="640" alt="evidência: Então o vídeo está tocando há 1 segundos"></details></li>
+<li><details><summary>📷 <b>E os botões do topo do player são &quot;reportar,reiniciar,configuracoes&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Filme_n%C3%A3o_tem_Epis%C3%B3dios_nem_Pr%C3%B3ximo_epis%C3%B3dio/passo-07.jpg" width="640" alt="evidência: E os botões do topo do player são &quot;reportar,reiniciar,configuracoes&quot;"></details></li>
+<li><details><summary>📷 <b>E os botões do rodape do player são &quot;proporcao,velocidade&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Filme_n%C3%A3o_tem_Epis%C3%B3dios_nem_Pr%C3%B3ximo_epis%C3%B3dio/passo-08.jpg" width="640" alt="evidência: E os botões do rodape do player são &quot;proporcao,velocidade&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Mudar a velocidade para 1,5x <sub>· 4,2s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Título Único&quot;</li>
+<li>E abro o primeiro título</li>
+<li>E toco em &quot;Assistir&quot;</li>
+<li>E o vídeo está tocando há 1 segundos</li>
+<li>E aperto &quot;Velocidade&quot; no player</li>
+<li>E escolho &quot;1,5x&quot; no menu</li>
+<li><details><summary>📷 <b>Então o vídeo está na velocidade 1.5</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Mudar_a_velocidade_para_1_5x/passo-09.jpg" width="640" alt="evidência: Então o vídeo está na velocidade 1.5"></details></li>
+<li><details><summary>📷 <b>E o botão &quot;velocidade&quot; do player mostra &quot;Velocidade: 1,5x&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Mudar_a_velocidade_para_1_5x/passo-10.jpg" width="640" alt="evidência: E o botão &quot;velocidade&quot; do player mostra &quot;Velocidade: 1,5x&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ No celular o player, o Reportar e as Configurações cabem na tela <sub>· 4,3s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou num celular de 390x844</li>
+<li>E que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>E abro a primeira série</li>
+<li>E abro o episódio 2 da temporada 1</li>
+<li><details><summary>📷 <b>Então percorro a tela e nada passa da largura</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_o_player__o_Reportar_e_as_Configura%C3%A7%C3%B5es_cabem_na_tela/passo-05-01.jpg" width="640" alt="evidência: Então percorro a tela e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_o_player__o_Reportar_e_as_Configura%C3%A7%C3%B5es_cabem_na_tela/passo-05.jpg" width="640" alt="evidência: Então percorro a tela e nada passa da largura"></details></li>
+<li>Quando aperto &quot;Reportar&quot; no player</li>
+<li><details><summary>📷 <b>Então percorro a tela e nada passa da largura</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_o_player__o_Reportar_e_as_Configura%C3%A7%C3%B5es_cabem_na_tela/passo-07-01.jpg" width="640" alt="evidência: Então percorro a tela e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_o_player__o_Reportar_e_as_Configura%C3%A7%C3%B5es_cabem_na_tela/passo-07.jpg" width="640" alt="evidência: Então percorro a tela e nada passa da largura"></details></li>
+<li>Quando pressiono a seta &quot;Escape&quot;</li>
+<li>E aperto &quot;Configurações&quot; no player</li>
+<li><details><summary>📷 <b>Então percorro a tela e nada passa da largura</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_o_player__o_Reportar_e_as_Configura%C3%A7%C3%B5es_cabem_na_tela/passo-10-01.jpg" width="640" alt="evidência: Então percorro a tela e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_o_player__o_Reportar_e_as_Configura%C3%A7%C3%B5es_cabem_na_tela/passo-10.jpg" width="640" alt="evidência: Então percorro a tela e nada passa da largura"></details></li>
+</ul>
+</details>
+<details><summary>✅ Reiniciar volta o vídeo ao começo <sub>· 4,4s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Título Único&quot;</li>
+<li>E abro o primeiro título</li>
+<li>E toco em &quot;Assistir&quot;</li>
+<li>E o vídeo está tocando há 1 segundos</li>
+<li>E o vídeo está em 15 segundos</li>
+<li>E aperto &quot;Reiniciar&quot; no player</li>
+<li><details><summary>📷 <b>Então o vídeo volta para o começo</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Reiniciar_volta_o_v%C3%ADdeo_ao_come%C3%A7o/passo-09.jpg" width="640" alt="evidência: Então o vídeo volta para o começo"></details></li>
+</ul>
+</details>
+<details><summary>✅ Reportar um problema de legenda manda categoria, opção, título e momento <sub>· 4,4s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>E abro a primeira série</li>
+<li>E abro o episódio 2 da temporada 1</li>
+<li>E o vídeo está tocando há 1 segundos</li>
+<li>E o envio do report está sendo observado</li>
+<li>Quando aperto &quot;Reportar&quot; no player</li>
+<li>E escolho a categoria &quot;Legendas&quot; no report</li>
+<li>E marco &quot;A legenda não acompanha o áudio&quot; no report</li>
+<li>E escrevo &quot;Atrasa uns 2 segundos&quot; nos detalhes do report</li>
+<li>E toco em &quot;Enviar&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Obrigado! Seu report foi enviado&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Reportar_um_problema_de_legenda_manda_categoria__op%C3%A7%C3%A3o__t%C3%ADtulo_e_moment/passo-11.jpg" width="640" alt="evidência: Então vejo o texto &quot;Obrigado! Seu report foi enviado&quot;"></details></li>
+<li><details><summary>📷 <b>E o report enviado contém &quot;[Report do player] Legendas&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Reportar_um_problema_de_legenda_manda_categoria__op%C3%A7%C3%A3o__t%C3%ADtulo_e_moment/passo-12.jpg" width="640" alt="evidência: E o report enviado contém &quot;[Report do player] Legendas&quot;"></details></li>
+<li><details><summary>📷 <b>E o report enviado contém &quot;- A legenda não acompanha o áudio&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Reportar_um_problema_de_legenda_manda_categoria__op%C3%A7%C3%A3o__t%C3%ADtulo_e_moment/passo-13.jpg" width="640" alt="evidência: E o report enviado contém &quot;- A legenda não acompanha o áudio&quot;"></details></li>
+<li><details><summary>📷 <b>E o report enviado contém &quot;S01E02&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Reportar_um_problema_de_legenda_manda_categoria__op%C3%A7%C3%A3o__t%C3%ADtulo_e_moment/passo-14.jpg" width="640" alt="evidência: E o report enviado contém &quot;S01E02&quot;"></details></li>
+<li><details><summary>📷 <b>E o report enviado contém &quot;Momento do vídeo:&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Reportar_um_problema_de_legenda_manda_categoria__op%C3%A7%C3%A3o__t%C3%ADtulo_e_moment/passo-15.jpg" width="640" alt="evidência: E o report enviado contém &quot;Momento do vídeo:&quot;"></details></li>
+<li><details><summary>📷 <b>E o report enviado contém &quot;Detalhes: Atrasa uns 2 segundos&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Reportar_um_problema_de_legenda_manda_categoria__op%C3%A7%C3%A3o__t%C3%ADtulo_e_moment/passo-16.jpg" width="640" alt="evidência: E o report enviado contém &quot;Detalhes: Atrasa uns 2 segundos&quot;"></details></li>
+<li><details><summary>📷 <b>E o report enviado não contém &quot;http&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Reportar_um_problema_de_legenda_manda_categoria__op%C3%A7%C3%A3o__t%C3%ADtulo_e_moment/passo-17.jpg" width="640" alt="evidência: E o report enviado não contém &quot;http&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Seta para a direita mostra a prévia da cena e adianta 10 segundos <sub>· 4,9s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Título Único&quot;</li>
+<li>E abro o primeiro título</li>
+<li>E toco em &quot;Assistir&quot;</li>
+<li>E o vídeo está tocando há 1 segundos</li>
+<li>E o vídeo está em 1 segundos</li>
+<li>E pressiono a seta &quot;ArrowRight&quot;</li>
+<li><details><summary>📷 <b>Então a prévia da cena aparece em &quot;00:11&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Seta_para_a_direita_mostra_a_pr%C3%A9via_da_cena_e_adianta_10_segundos/passo-09.jpg" width="640" alt="evidência: Então a prévia da cena aparece em &quot;00:11&quot;"></details></li>
+<li><details><summary>📷 <b>E o vídeo andou para depois de 10 segundos</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Seta_para_a_direita_mostra_a_pr%C3%A9via_da_cena_e_adianta_10_segundos/passo-10.jpg" width="640" alt="evidência: E o vídeo andou para depois de 10 segundos"></details></li>
+</ul>
+</details>
+<details><summary>✅ Série mostra o código do episódio e todos os botões <sub>· 6,2s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>E abro a primeira série</li>
+<li>E abro o episódio 2 da temporada 1</li>
+<li><details><summary>📷 <b>Então o player mostra &quot;S01E02&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__S%C3%A9rie_mostra_o_c%C3%B3digo_do_epis%C3%B3dio_e_todos_os_bot%C3%B5es/passo-04.jpg" width="640" alt="evidência: Então o player mostra &quot;S01E02&quot;"></details></li>
+<li><details><summary>📷 <b>E os botões do topo do player são &quot;reportar,reiniciar,configuracoes&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__S%C3%A9rie_mostra_o_c%C3%B3digo_do_epis%C3%B3dio_e_todos_os_bot%C3%B5es/passo-05.jpg" width="640" alt="evidência: E os botões do topo do player são &quot;reportar,reiniciar,configuracoes&quot;"></details></li>
+<li><details><summary>📷 <b>E os botões do rodape do player são &quot;episodios,proporcao,velocidade,proximo&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__S%C3%A9rie_mostra_o_c%C3%B3digo_do_epis%C3%B3dio_e_todos_os_bot%C3%B5es/passo-06.jpg" width="640" alt="evidência: E os botões do rodape do player são &quot;episodios,proporcao,velocidade,proximo&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Trocar a proporção da tela e ela continua no próximo vídeo <sub>· 4,8s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Título Único&quot;</li>
+<li>E abro o primeiro título</li>
+<li>E toco em &quot;Assistir&quot;</li>
+<li>E o vídeo está tocando há 1 segundos</li>
+<li>E aperto &quot;Proporção da tela&quot; no player</li>
+<li>E escolho &quot;4:3&quot; no menu</li>
+<li><details><summary>📷 <b>Então a área do vídeo tem a proporção 4:3</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Trocar_a_propor%C3%A7%C3%A3o_da_tela_e_ela_continua_no_pr%C3%B3ximo_v%C3%ADdeo/passo-09.jpg" width="640" alt="evidência: Então a área do vídeo tem a proporção 4:3"></details></li>
+<li><details><summary>📷 <b>E o botão &quot;proporcao&quot; do player mostra &quot;Proporção: 4:3&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Trocar_a_propor%C3%A7%C3%A3o_da_tela_e_ela_continua_no_pr%C3%B3ximo_v%C3%ADdeo/passo-10.jpg" width="640" alt="evidência: E o botão &quot;proporcao&quot; do player mostra &quot;Proporção: 4:3&quot;"></details></li>
+<li>Quando abro o mesmo vídeo de novo</li>
+<li><details><summary>📷 <b>Então a área do vídeo tem a proporção 4:3</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Trocar_a_propor%C3%A7%C3%A3o_da_tela_e_ela_continua_no_pr%C3%B3ximo_v%C3%ADdeo/passo-12.jpg" width="640" alt="evidência: Então a área do vídeo tem a proporção 4:3"></details></li>
+</ul>
+</details>
+
+### ✅ Busca no topo, qualidade da imagem e continuar assistindo — 7/7
+
+<details><summary>✅ A busca fica no topo, junto do Ordenar <sub>· 2,2s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li><details><summary>📷 <b>Então a busca fica na barra do topo, ao lado do Ordenar</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_busca_fica_no_topo__junto_do_Ordenar/passo-03.jpg" width="640" alt="evidência: Então a busca fica na barra do topo, ao lado do Ordenar"></details></li>
+</ul>
+</details>
+<details><summary>✅ A lista de canais volta no grupo de onde o canal foi assistido <sub>· 6,4s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E seguro o canal &quot;Canal 3 HD&quot;</li>
+<li>E escolho a categoria de canais &quot;Favoritos&quot;</li>
+<li>E abro o canal &quot;Canal 3 HD&quot;</li>
+<li>E o vídeo está tocando há 1 segundos</li>
+<li>E aperto Voltar no controle</li>
+<li>E escolho a categoria de canais &quot;Todos&quot;</li>
+<li>E escolho a categoria de canais &quot;Abertos&quot;</li>
+<li>E abro o canal &quot;Canal 3 HD&quot;</li>
+<li>E aperto Voltar no controle</li>
+<li><details><summary>📷 <b>Então as colunas abrem por cima do vídeo com &quot;Favoritos&quot; e &quot;Canal 3 HD&quot; selecionados</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_lista_de_canais_volta_no_grupo_de_onde_o_canal_foi_assistido/passo-12.jpg" width="640" alt="evidência: Então as colunas abrem por cima do vídeo com &quot;Favoritos&quot; e &quot;Canal 3 HD&quot; selecionados"></details></li>
+</ul>
+</details>
+<details><summary>✅ A qualidade escolhida em Configurações vale para o canal <sub>· 4,5s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>E escolho &quot;HD&quot; em Configurações › Qualidade da imagem</li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E busco &quot;max&quot; na coluna de canais</li>
+<li>E abro o canal &quot;Esporte Max&quot;</li>
+<li><details><summary>📷 <b>Então o vídeo está tocando há 1 segundos</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_qualidade_escolhida_em_Configura%C3%A7%C3%B5es_vale_para_o_canal/passo-06.jpg" width="640" alt="evidência: Então o vídeo está tocando há 1 segundos"></details></li>
+<li><details><summary>📷 <b>E o botão Qualidade mostra &quot;HD&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_qualidade_escolhida_em_Configura%C3%A7%C3%B5es_vale_para_o_canal/passo-07.jpg" width="640" alt="evidência: E o botão Qualidade mostra &quot;HD&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Filme assistido: volta no título, mostra a barrinha e continua de onde parou <sub>· 6,5s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Título Único&quot;</li>
+<li>E abro o primeiro título</li>
+<li>E toco em &quot;Assistir&quot;</li>
+<li><details><summary>📷 <b>Então o vídeo está tocando há 3 segundos</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Filme_assistido__volta_no_t%C3%ADtulo__mostra_a_barrinha_e_continua_de_onde_/passo-06.jpg" width="640" alt="evidência: Então o vídeo está tocando há 3 segundos"></details></li>
+<li>Quando toco em Voltar no player</li>
+<li><details><summary>📷 <b>Então vejo o botão &quot;Continuar de 0:0&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Filme_assistido__volta_no_t%C3%ADtulo__mostra_a_barrinha_e_continua_de_onde_/passo-08.jpg" width="640" alt="evidência: Então vejo o botão &quot;Continuar de 0:0&quot;"></details></li>
+<li>Quando toco na seta Voltar</li>
+<li><details><summary>📷 <b>Então o título em foco é &quot;Título Único&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Filme_assistido__volta_no_t%C3%ADtulo__mostra_a_barrinha_e_continua_de_onde_/passo-10.jpg" width="640" alt="evidência: Então o título em foco é &quot;Título Único&quot;"></details></li>
+<li><details><summary>📷 <b>E a capa de &quot;Título Único&quot; tem a barrinha de quanto foi assistido</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Filme_assistido__volta_no_t%C3%ADtulo__mostra_a_barrinha_e_continua_de_onde_/passo-11.jpg" width="640" alt="evidência: E a capa de &quot;Título Único&quot; tem a barrinha de quanto foi assistido"></details></li>
+</ul>
+</details>
+<details><summary>✅ Filme em duas versões: a que não abre passa sozinha para a outra <sub>· 3,4s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Duas Versões&quot;</li>
+<li>E abro o título &quot;Duas Versões&quot;</li>
+<li>E toco em &quot;Assistir&quot;</li>
+<li><details><summary>📷 <b>Então o player está tocando o arquivo &quot;1003.mp4&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Filme_em_duas_vers%C3%B5es__a_que_n%C3%A3o_abre_passa_sozinha_para_a_outra/passo-06.jpg" width="640" alt="evidência: Então o player está tocando o arquivo &quot;1003.mp4&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Na TV o teclado flutua por cima e não mexe na página <sub>· 2,3s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>E abro a seção &quot;Filmes&quot;</li>
+<li>E guardo a posição do menu de categorias</li>
+<li>Quando o foco entra no campo de busca</li>
+<li><details><summary>📷 <b>Então o teclado aparece flutuando por cima da tela</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Na_TV_o_teclado_flutua_por_cima_e_n%C3%A3o_mexe_na_p%C3%A1gina/passo-05.jpg" width="640" alt="evidência: Então o teclado aparece flutuando por cima da tela"></details></li>
+<li><details><summary>📷 <b>E o menu de categorias continua no mesmo lugar</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Na_TV_o_teclado_flutua_por_cima_e_n%C3%A3o_mexe_na_p%C3%A1gina/passo-06.jpg" width="640" alt="evidência: E o menu de categorias continua no mesmo lugar"></details></li>
+</ul>
+</details>
+<details><summary>✅ No computador a busca usa o teclado do próprio aparelho <sub>· 2,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou num computador</li>
+<li>E que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E o foco entra no campo de busca</li>
+<li><details><summary>📷 <b>Então o teclado na tela está fechado</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_computador_a_busca_usa_o_teclado_do_pr%C3%B3prio_aparelho/passo-05.jpg" width="640" alt="evidência: Então o teclado na tela está fechado"></details></li>
+</ul>
+</details>
+
+### ✅ Senha de Bloqueio — 10/10
+
+<details><summary>✅ A categoria Adultos da TV ao Vivo também pede a senha <sub>· 3,2s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E escolho a categoria de canais &quot;Adultos&quot;</li>
+<li><details><summary>📷 <b>Então aparece a tela pedindo a senha de bloqueio</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_categoria_Adultos_da_TV_ao_Vivo_tamb%C3%A9m_pede_a_senha/passo-04.jpg" width="640" alt="evidência: Então aparece a tela pedindo a senha de bloqueio"></details></li>
+<li>Quando digito a senha de bloqueio &quot;0000&quot;</li>
+<li><details><summary>📷 <b>Então a coluna de canais tem &quot;Noite A Um&quot; e &quot;Noite B Um&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_categoria_Adultos_da_TV_ao_Vivo_tamb%C3%A9m_pede_a_senha/passo-06.jpg" width="640" alt="evidência: Então a coluna de canais tem &quot;Noite A Um&quot; e &quot;Noite B Um&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ A categoria Adultos de Filmes pede a senha antes de mostrar os títulos <sub>· 2,3s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a página &quot;/filmes.html&quot;</li>
+<li>E escolho a categoria &quot;Adultos&quot;</li>
+<li><details><summary>📷 <b>Então aparece a tela pedindo a senha de bloqueio</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_categoria_Adultos_de_Filmes_pede_a_senha_antes_de_mostrar_os_t%C3%ADtulos/passo-04.jpg" width="640" alt="evidência: Então aparece a tela pedindo a senha de bloqueio"></details></li>
+<li><details><summary>📷 <b>E não vejo o texto &quot;Filme Adulto Teste&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_categoria_Adultos_de_Filmes_pede_a_senha_antes_de_mostrar_os_t%C3%ADtulos/passo-05.jpg" width="640" alt="evidência: E não vejo o texto &quot;Filme Adulto Teste&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Bloquear outra categoria da TV ao Vivo passa a pedir a senha nela <sub>· 3,3s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando entrei em Senha de Bloqueio com a senha &quot;0000&quot;</li>
+<li>E toco na categoria &quot;Notícias&quot; de &quot;TV ao Vivo&quot; em Senha de Bloqueio</li>
+<li>E abro a TV ao Vivo</li>
+<li>E escolho a categoria de canais &quot;Notícias&quot;</li>
+<li><details><summary>📷 <b>Então aparece a tela pedindo a senha de bloqueio</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Bloquear_outra_categoria_da_TV_ao_Vivo_passa_a_pedir_a_senha_nela/passo-06.jpg" width="640" alt="evidência: Então aparece a tela pedindo a senha de bloqueio"></details></li>
+</ul>
+</details>
+<details><summary>✅ Bloquear uma categoria de Filmes em Configurações passa a pedir a senha nela <sub>· 3,3s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando entrei em Senha de Bloqueio com a senha &quot;0000&quot;</li>
+<li><details><summary>📷 <b>Então a categoria &quot;Comédia&quot; de &quot;Filmes&quot; está liberada em Senha de Bloqueio</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Bloquear_uma_categoria_de_Filmes_em_Configura%C3%A7%C3%B5es_passa_a_pedir_a_senha/passo-03.jpg" width="640" alt="evidência: Então a categoria &quot;Comédia&quot; de &quot;Filmes&quot; está liberada em Senha de Bloqueio"></details></li>
+<li>Quando toco na categoria &quot;Comédia&quot; de &quot;Filmes&quot; em Senha de Bloqueio</li>
+<li><details><summary>📷 <b>Então a categoria &quot;Comédia&quot; de &quot;Filmes&quot; está bloqueada em Senha de Bloqueio</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Bloquear_uma_categoria_de_Filmes_em_Configura%C3%A7%C3%B5es_passa_a_pedir_a_senha/passo-05.jpg" width="640" alt="evidência: Então a categoria &quot;Comédia&quot; de &quot;Filmes&quot; está bloqueada em Senha de Bloqueio"></details></li>
+<li>Quando abro a página &quot;/filmes.html&quot;</li>
+<li>E escolho a categoria &quot;Gênero&quot;</li>
+<li>E escolho a categoria &quot;Comédia&quot;</li>
+<li><details><summary>📷 <b>Então aparece a tela pedindo a senha de bloqueio</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Bloquear_uma_categoria_de_Filmes_em_Configura%C3%A7%C3%B5es_passa_a_pedir_a_senha/passo-09.jpg" width="640" alt="evidência: Então aparece a tela pedindo a senha de bloqueio"></details></li>
+</ul>
+</details>
+<details><summary>✅ Canal Adulto assistido não entra em Assistidos recentemente <sub>· 5,0s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E escolho a categoria de canais &quot;Adultos&quot;</li>
+<li>E digito a senha de bloqueio &quot;0000&quot;</li>
+<li>E abro o canal &quot;Noite A Um&quot;</li>
+<li>E o vídeo está tocando há 1 segundos</li>
+<li>E aperto Voltar no controle</li>
+<li>E escolho a categoria de canais &quot;Assistidos recentemente&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Você ainda não assistiu nenhum canal.&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Canal_Adulto_assistido_n%C3%A3o_entra_em_Assistidos_recentemente/passo-09.jpg" width="640" alt="evidência: Então vejo o texto &quot;Você ainda não assistiu nenhum canal.&quot;"></details></li>
+<li><details><summary>📷 <b>E a coluna de canais não tem &quot;Noite A Um&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Canal_Adulto_assistido_n%C3%A3o_entra_em_Assistidos_recentemente/passo-10.jpg" width="640" alt="evidência: E a coluna de canais não tem &quot;Noite A Um&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Com a senha padrão 0000 aparecem os títulos e as subcategorias de Adultos <sub>· 2,8s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a página &quot;/filmes.html&quot;</li>
+<li>E escolho a categoria &quot;Adultos&quot;</li>
+<li>E digito a senha de bloqueio &quot;0000&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Filme Adulto Teste&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Com_a_senha_padr%C3%A3o_0000_aparecem_os_t%C3%ADtulos_e_as_subcategorias_de_Adult/passo-05.jpg" width="640" alt="evidência: Então vejo o texto &quot;Filme Adulto Teste&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Filme LGBTQ Teste&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Com_a_senha_padr%C3%A3o_0000_aparecem_os_t%C3%ADtulos_e_as_subcategorias_de_Adult/passo-06.jpg" width="640" alt="evidência: E vejo o texto &quot;Filme LGBTQ Teste&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Adultos LGBTQ+ (1)&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Com_a_senha_padr%C3%A3o_0000_aparecem_os_t%C3%ADtulos_e_as_subcategorias_de_Adult/passo-07.jpg" width="640" alt="evidência: E vejo o texto &quot;Adultos LGBTQ+ (1)&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Esportes reúne os &quot;⚽ Canais - X&quot; sem repetir &quot;Canais -&quot;, e o canal ⛔ vai para Adultos <sub>· 3,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E escolho a categoria de canais &quot;Esportes&quot;</li>
+<li><details><summary>📷 <b>Então a coluna de canais tem &quot;ESPN Brasil&quot; e &quot;ESPN Brasil&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Esportes_re%C3%BAne_os____Canais___X__sem_repetir__Canais_____e_o_canal___va/passo-04.jpg" width="640" alt="evidência: Então a coluna de canais tem &quot;ESPN Brasil&quot; e &quot;ESPN Brasil&quot;"></details></li>
+<li><details><summary>📷 <b>E não vejo o texto &quot;Canais - ESPN&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Esportes_re%C3%BAne_os____Canais___X__sem_repetir__Canais_____e_o_canal___va/passo-05.jpg" width="640" alt="evidência: E não vejo o texto &quot;Canais - ESPN&quot;"></details></li>
+<li>Quando escolho a categoria de canais &quot;Adultos&quot;</li>
+<li>E digito a senha de bloqueio &quot;0000&quot;</li>
+<li><details><summary>📷 <b>Então a coluna de canais tem &quot;Noite C Um&quot; e &quot;Noite A Um&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Esportes_re%C3%BAne_os____Canais___X__sem_repetir__Canais_____e_o_canal___va/passo-08.jpg" width="640" alt="evidência: Então a coluna de canais tem &quot;Noite C Um&quot; e &quot;Noite A Um&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Liberar Adultos da TV ao Vivo em Configurações faz a categoria abrir sem senha <sub>· 4,0s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando entrei em Senha de Bloqueio com a senha &quot;0000&quot;</li>
+<li><details><summary>📷 <b>Então a categoria &quot;Adultos&quot; de &quot;TV ao Vivo&quot; está bloqueada em Senha de Bloqueio</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Liberar_Adultos_da_TV_ao_Vivo_em_Configura%C3%A7%C3%B5es_faz_a_categoria_abrir_se/passo-03.jpg" width="640" alt="evidência: Então a categoria &quot;Adultos&quot; de &quot;TV ao Vivo&quot; está bloqueada em Senha de Bloqueio"></details></li>
+<li><details><summary>📷 <b>E a categoria &quot;Adultos&quot; de &quot;Filmes&quot; está bloqueada em Senha de Bloqueio</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Liberar_Adultos_da_TV_ao_Vivo_em_Configura%C3%A7%C3%B5es_faz_a_categoria_abrir_se/passo-04.jpg" width="640" alt="evidência: E a categoria &quot;Adultos&quot; de &quot;Filmes&quot; está bloqueada em Senha de Bloqueio"></details></li>
+<li>Quando toco na categoria &quot;Adultos&quot; de &quot;TV ao Vivo&quot; em Senha de Bloqueio</li>
+<li><details><summary>📷 <b>Então a categoria &quot;Adultos&quot; de &quot;TV ao Vivo&quot; está liberada em Senha de Bloqueio</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Liberar_Adultos_da_TV_ao_Vivo_em_Configura%C3%A7%C3%B5es_faz_a_categoria_abrir_se/passo-06.jpg" width="640" alt="evidência: Então a categoria &quot;Adultos&quot; de &quot;TV ao Vivo&quot; está liberada em Senha de Bloqueio"></details></li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E escolho a categoria de canais &quot;Adultos&quot;</li>
+<li><details><summary>📷 <b>Então a tela de senha de bloqueio não aparece</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Liberar_Adultos_da_TV_ao_Vivo_em_Configura%C3%A7%C3%B5es_faz_a_categoria_abrir_se/passo-09.jpg" width="640" alt="evidência: Então a tela de senha de bloqueio não aparece"></details></li>
+<li><details><summary>📷 <b>E a coluna de canais tem &quot;Noite A Um&quot; e &quot;Noite B Um&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Liberar_Adultos_da_TV_ao_Vivo_em_Configura%C3%A7%C3%B5es_faz_a_categoria_abrir_se/passo-10.jpg" width="640" alt="evidência: E a coluna de canais tem &quot;Noite A Um&quot; e &quot;Noite B Um&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Senha errada não libera a categoria <sub>· 2,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a página &quot;/filmes.html&quot;</li>
+<li>E escolho a categoria &quot;Adultos&quot;</li>
+<li>E digito a senha de bloqueio &quot;1234&quot;</li>
+<li><details><summary>📷 <b>Então vejo a mensagem da senha &quot;Senha incorreta&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Senha_errada_n%C3%A3o_libera_a_categoria/passo-05.jpg" width="640" alt="evidência: Então vejo a mensagem da senha &quot;Senha incorreta&quot;"></details></li>
+<li><details><summary>📷 <b>E aparece a tela pedindo a senha de bloqueio</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Senha_errada_n%C3%A3o_libera_a_categoria/passo-06.jpg" width="640" alt="evidência: E aparece a tela pedindo a senha de bloqueio"></details></li>
+</ul>
+</details>
+<details><summary>✅ Trocar a senha em Configurações: a 0000 deixa de abrir e a nova passa a abrir <sub>· 4,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando entrei em Senha de Bloqueio com a senha &quot;0000&quot;</li>
+<li>E troco a senha de bloqueio para &quot;4321&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Senha trocada&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Trocar_a_senha_em_Configura%C3%A7%C3%B5es__a_0000_deixa_de_abrir_e_a_nova_passa_a/passo-04.jpg" width="640" alt="evidência: Então vejo o texto &quot;Senha trocada&quot;"></details></li>
+<li>Quando abro a página &quot;/filmes.html&quot;</li>
+<li>E escolho a categoria &quot;Adultos&quot;</li>
+<li>E digito a senha de bloqueio &quot;0000&quot;</li>
+<li><details><summary>📷 <b>Então vejo a mensagem da senha &quot;Senha incorreta&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Trocar_a_senha_em_Configura%C3%A7%C3%B5es__a_0000_deixa_de_abrir_e_a_nova_passa_a/passo-08.jpg" width="640" alt="evidência: Então vejo a mensagem da senha &quot;Senha incorreta&quot;"></details></li>
+<li>Quando digito a senha de bloqueio &quot;4321&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Filme Adulto Teste&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Trocar_a_senha_em_Configura%C3%A7%C3%B5es__a_0000_deixa_de_abrir_e_a_nova_passa_a/passo-10.jpg" width="640" alt="evidência: Então vejo o texto &quot;Filme Adulto Teste&quot;"></details></li>
+</ul>
+</details>
+
+### ✅ Tela da série — 11/11
+
+<details><summary>✅ A nota do episódio fica no canto superior direito da imagem <sub>· 2,4s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a primeira série</li>
+<li><details><summary>📷 <b>Então a nota do episódio 1 é &quot;7,10&quot; no canto superior direito da imagem</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_nota_do_epis%C3%B3dio_fica_no_canto_superior_direito_da_imagem/passo-03.jpg" width="640" alt="evidência: Então a nota do episódio 1 é &quot;7,10&quot; no canto superior direito da imagem"></details></li>
+<li><details><summary>📷 <b>E a nota do episódio 6 é &quot;7,60&quot; no canto superior direito da imagem</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_nota_do_epis%C3%B3dio_fica_no_canto_superior_direito_da_imagem/passo-04.jpg" width="640" alt="evidência: E a nota do episódio 6 é &quot;7,60&quot; no canto superior direito da imagem"></details></li>
+</ul>
+</details>
+<details><summary>✅ As temporadas aparecem em abas &quot;Temporada N&quot; e trocam os episódios <sub>· 3,6s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a primeira série</li>
+<li><details><summary>📷 <b>Então vejo as abas &quot;Temporada 1, Temporada 2&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__As_temporadas_aparecem_em_abas__Temporada_N__e_trocam_os_epis%C3%B3dios/passo-03.jpg" width="640" alt="evidência: Então vejo as abas &quot;Temporada 1, Temporada 2&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo 6 episódios</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__As_temporadas_aparecem_em_abas__Temporada_N__e_trocam_os_epis%C3%B3dios/passo-04.jpg" width="640" alt="evidência: E vejo 6 episódios"></details></li>
+<li>Quando escolho a temporada &quot;Temporada 2&quot;</li>
+<li><details><summary>📷 <b>Então vejo 3 episódios</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__As_temporadas_aparecem_em_abas__Temporada_N__e_trocam_os_epis%C3%B3dios/passo-06.jpg" width="640" alt="evidência: Então vejo 3 episódios"></details></li>
+<li><details><summary>📷 <b>E o episódio 1 mostra &quot;T02E01&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__As_temporadas_aparecem_em_abas__Temporada_N__e_trocam_os_epis%C3%B3dios/passo-07.jpg" width="640" alt="evidência: E o episódio 1 mostra &quot;T02E01&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Cada episódio mostra o código TXXEXX, o nome e a descrição <sub>· 2,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a primeira série</li>
+<li><details><summary>📷 <b>Então o episódio 1 mostra &quot;T01E01&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Cada_epis%C3%B3dio_mostra_o_c%C3%B3digo_TXXEXX__o_nome_e_a_descri%C3%A7%C3%A3o/passo-03.jpg" width="640" alt="evidência: Então o episódio 1 mostra &quot;T01E01&quot;"></details></li>
+<li><details><summary>📷 <b>E o episódio 1 mostra &quot;Episódio 1&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Cada_epis%C3%B3dio_mostra_o_c%C3%B3digo_TXXEXX__o_nome_e_a_descri%C3%A7%C3%A3o/passo-04.jpg" width="640" alt="evidência: E o episódio 1 mostra &quot;Episódio 1&quot;"></details></li>
+<li><details><summary>📷 <b>E o episódio 1 mostra &quot;Resumo do episódio.&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Cada_epis%C3%B3dio_mostra_o_c%C3%B3digo_TXXEXX__o_nome_e_a_descri%C3%A7%C3%A3o/passo-05.jpg" width="640" alt="evidência: E o episódio 1 mostra &quot;Resumo do episódio.&quot;"></details></li>
+<li><details><summary>📷 <b>E o episódio 6 mostra &quot;T01E06&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Cada_epis%C3%B3dio_mostra_o_c%C3%B3digo_TXXEXX__o_nome_e_a_descri%C3%A7%C3%A3o/passo-06.jpg" width="640" alt="evidência: E o episódio 6 mostra &quot;T01E06&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Episódio sem nota no provedor não mostra selo de nota <sub>· 2,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a primeira série</li>
+<li>E escolho a temporada &quot;Temporada 2&quot;</li>
+<li><details><summary>📷 <b>Então nenhum episódio mostra nota</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Epis%C3%B3dio_sem_nota_no_provedor_n%C3%A3o_mostra_selo_de_nota/passo-04.jpg" width="640" alt="evidência: Então nenhum episódio mostra nota"></details></li>
+</ul>
+</details>
+<details><summary>✅ Muitas temporadas quebram para a linha de baixo, sem barra lateral <sub>· 3,5s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Séries&quot;</li>
+<li>E busco por &quot;Série Longa&quot;</li>
+<li>E abro o primeiro título</li>
+<li><details><summary>📷 <b>Então vejo 12 abas de temporada</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Muitas_temporadas_quebram_para_a_linha_de_baixo__sem_barra_lateral/passo-05.jpg" width="640" alt="evidência: Então vejo 12 abas de temporada"></details></li>
+<li><details><summary>📷 <b>E as abas ocupam mais de uma linha</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Muitas_temporadas_quebram_para_a_linha_de_baixo__sem_barra_lateral/passo-06.jpg" width="640" alt="evidência: E as abas ocupam mais de uma linha"></details></li>
+<li><details><summary>📷 <b>E nenhum bloco tem barra de rolagem lateral</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Muitas_temporadas_quebram_para_a_linha_de_baixo__sem_barra_lateral/passo-07.jpg" width="640" alt="evidência: E nenhum bloco tem barra de rolagem lateral"></details></li>
+<li><details><summary>📷 <b>E percorro a tela e nada passa da largura</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Muitas_temporadas_quebram_para_a_linha_de_baixo__sem_barra_lateral/passo-08-01.jpg" width="640" alt="evidência: E percorro a tela e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Muitas_temporadas_quebram_para_a_linha_de_baixo__sem_barra_lateral/passo-08.jpg" width="640" alt="evidência: E percorro a tela e nada passa da largura"></details></li>
+<li>Quando escolho a temporada &quot;Temporada 12&quot;</li>
+<li><details><summary>📷 <b>Então o episódio 1 mostra &quot;T12E01&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Muitas_temporadas_quebram_para_a_linha_de_baixo__sem_barra_lateral/passo-10.jpg" width="640" alt="evidência: Então o episódio 1 mostra &quot;T12E01&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Na TV as abas não têm o rótulo &quot;Temporadas:&quot; <sub>· 5,4s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a primeira série</li>
+<li><details><summary>📷 <b>Então não vejo o rótulo das temporadas</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Na_TV_as_abas_n%C3%A3o_t%C3%AAm_o_r%C3%B3tulo__Temporadas__/passo-03.jpg" width="640" alt="evidência: Então não vejo o rótulo das temporadas"></details></li>
+</ul>
+</details>
+<details><summary>✅ No celular aparece &quot;Temporadas:&quot; e as abas mostram só o número <sub>· 3,0s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou num celular de 390x844</li>
+<li>E que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a primeira série</li>
+<li><details><summary>📷 <b>Então vejo o rótulo &quot;Temporadas:&quot; antes das abas</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_aparece__Temporadas___e_as_abas_mostram_s%C3%B3_o_n%C3%BAmero/passo-04.jpg" width="640" alt="evidência: Então vejo o rótulo &quot;Temporadas:&quot; antes das abas"></details></li>
+<li><details><summary>📷 <b>E vejo as abas &quot;1, 2&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_aparece__Temporadas___e_as_abas_mostram_s%C3%B3_o_n%C3%BAmero/passo-05.jpg" width="640" alt="evidência: E vejo as abas &quot;1, 2&quot;"></details></li>
+<li><details><summary>📷 <b>E o episódio 1 mostra &quot;T01E01&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_aparece__Temporadas___e_as_abas_mostram_s%C3%B3_o_n%C3%BAmero/passo-06.jpg" width="640" alt="evidência: E o episódio 1 mostra &quot;T01E01&quot;"></details></li>
+<li><details><summary>📷 <b>E a nota do episódio 1 é &quot;7,10&quot; no canto superior direito da imagem</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_aparece__Temporadas___e_as_abas_mostram_s%C3%B3_o_n%C3%BAmero/passo-07.jpg" width="640" alt="evidência: E a nota do episódio 1 é &quot;7,10&quot; no canto superior direito da imagem"></details></li>
+<li><details><summary>📷 <b>E percorro a tela e nada passa da largura</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_aparece__Temporadas___e_as_abas_mostram_s%C3%B3_o_n%C3%BAmero/passo-08-01.jpg" width="640" alt="evidência: E percorro a tela e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_aparece__Temporadas___e_as_abas_mostram_s%C3%B3_o_n%C3%BAmero/passo-08.jpg" width="640" alt="evidência: E percorro a tela e nada passa da largura"></details></li>
+</ul>
+</details>
+<details><summary>✅ No fim da série aparece &quot;Você também pode gostar:&quot; com séries do mesmo gênero, abaixo do último episódio <sub>· 2,5s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a primeira série</li>
+<li><details><summary>📷 <b>Então vejo as dicas &quot;Você também pode gostar:&quot; abaixo de &quot;.temporadas&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_fim_da_s%C3%A9rie_aparece__Voc%C3%AA_tamb%C3%A9m_pode_gostar___com_s%C3%A9ries_do_mesmo_/passo-03.jpg" width="640" alt="evidência: Então vejo as dicas &quot;Você também pode gostar:&quot; abaixo de &quot;.temporadas&quot;"></details></li>
+<li><details><summary>📷 <b>E as dicas não trazem o título aberto</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_fim_da_s%C3%A9rie_aparece__Voc%C3%AA_tamb%C3%A9m_pode_gostar___com_s%C3%A9ries_do_mesmo_/passo-04.jpg" width="640" alt="evidência: E as dicas não trazem o título aberto"></details></li>
+</ul>
+</details>
+<details><summary>✅ O elenco fica acima das temporadas com o personagem acima da foto <sub>· 2,2s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Séries&quot;</li>
+<li>E busco por &quot;Terra da Máfia&quot;</li>
+<li>E abro o primeiro título</li>
+<li><details><summary>📷 <b>Então o elenco aparece acima das temporadas</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_elenco_fica_acima_das_temporadas_com_o_personagem_acima_da_foto/passo-05.jpg" width="640" alt="evidência: Então o elenco aparece acima das temporadas"></details></li>
+<li><details><summary>📷 <b>E o personagem &quot;Harry Da Souza&quot; aparece acima da foto</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_elenco_fica_acima_das_temporadas_com_o_personagem_acima_da_foto/passo-06.jpg" width="640" alt="evidência: E o personagem &quot;Harry Da Souza&quot; aparece acima da foto"></details></li>
+</ul>
+</details>
+<details><summary>✅ O filme tem a mesma tela, sem temporadas, com &quot;Você também pode gostar:&quot; logo abaixo do elenco <sub>· 4,4s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E abro o primeiro título</li>
+<li><details><summary>📷 <b>Então vejo as dicas &quot;Você também pode gostar:&quot; abaixo de &quot;.elenco&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_filme_tem_a_mesma_tela__sem_temporadas__com__Voc%C3%AA_tamb%C3%A9m_pode_gostar_/passo-04.jpg" width="640" alt="evidência: Então vejo as dicas &quot;Você também pode gostar:&quot; abaixo de &quot;.elenco&quot;"></details></li>
+<li><details><summary>📷 <b>E as dicas não trazem o título aberto</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_filme_tem_a_mesma_tela__sem_temporadas__com__Voc%C3%AA_tamb%C3%A9m_pode_gostar_/passo-05.jpg" width="640" alt="evidência: E as dicas não trazem o título aberto"></details></li>
+<li><details><summary>📷 <b>E vejo 0 episódios</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_filme_tem_a_mesma_tela__sem_temporadas__com__Voc%C3%AA_tamb%C3%A9m_pode_gostar_/passo-06.jpg" width="640" alt="evidência: E vejo 0 episódios"></details></li>
+</ul>
+</details>
+<details><summary>✅ Série assistida: ao voltar à tela, o botão continua de onde parou, com o episódio (#169) <sub>· 5,9s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a primeira série</li>
+<li>E toco em &quot;Assistir&quot;</li>
+<li>E o vídeo está tocando há 3 segundos</li>
+<li>E toco em Voltar no player</li>
+<li><details><summary>📷 <b>Então vejo o botão &quot;Continuar de 0:0&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__S%C3%A9rie_assistida__ao_voltar_%C3%A0_tela__o_bot%C3%A3o_continua_de_onde_parou__com_/passo-06.jpg" width="640" alt="evidência: Então vejo o botão &quot;Continuar de 0:0&quot;"></details></li>
+</ul>
+</details>
+
+### ✅ Seta Voltar no topo esquerdo de todas as telas — 7/7
+
+<details><summary>✅ A seta volta tela por tela pelo caminho que o usuário fez <sub>· 2,7s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>Quando toco no meu perfil</li>
+<li>E toco em &quot;Configurações&quot;</li>
+<li>E toco em &quot;Versão do sistema&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;versao.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_seta_volta_tela_por_tela_pelo_caminho_que_o_usu%C3%A1rio_fez/passo-05.jpg" width="640" alt="evidência: Então estou na página &quot;versao.html&quot;"></details></li>
+<li>Quando toco na seta Voltar</li>
+<li><details><summary>📷 <b>Então estou na página &quot;configuracoes.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_seta_volta_tela_por_tela_pelo_caminho_que_o_usu%C3%A1rio_fez/passo-07.jpg" width="640" alt="evidência: Então estou na página &quot;configuracoes.html&quot;"></details></li>
+<li>Quando toco na seta Voltar</li>
+<li><details><summary>📷 <b>Então estou na página &quot;perfil.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_seta_volta_tela_por_tela_pelo_caminho_que_o_usu%C3%A1rio_fez/passo-09.jpg" width="640" alt="evidência: Então estou na página &quot;perfil.html&quot;"></details></li>
+<li>Quando toco na seta Voltar</li>
+<li><details><summary>📷 <b>Então estou na página &quot;home.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_seta_volta_tela_por_tela_pelo_caminho_que_o_usu%C3%A1rio_fez/passo-11.jpg" width="640" alt="evidência: Então estou na página &quot;home.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ A tecla Voltar do controle faz o mesmo que a seta e não sai da Home <sub>· 3,1s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E aperto a tecla Voltar do controle</li>
+<li><details><summary>📷 <b>Então estou na página &quot;home.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_tecla_Voltar_do_controle_faz_o_mesmo_que_a_seta_e_n%C3%A3o_sai_da_Home/passo-04.jpg" width="640" alt="evidência: Então estou na página &quot;home.html&quot;"></details></li>
+<li>Quando aperto a tecla Voltar do controle</li>
+<li><details><summary>📷 <b>Então continuo na página &quot;home.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_tecla_Voltar_do_controle_faz_o_mesmo_que_a_seta_e_n%C3%A3o_sai_da_Home/passo-06.jpg" width="640" alt="evidência: Então continuo na página &quot;home.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Home e Entrar não têm seta Voltar <sub>· 3,0s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou na tela de entrar</li>
+<li><details><summary>📷 <b>Então não vejo a seta Voltar</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Home_e_Entrar_n%C3%A3o_t%C3%AAm_seta_Voltar/passo-02.jpg" width="640" alt="evidência: Então não vejo a seta Voltar"></details></li>
+<li>Quando entro com o usuário &quot;010101&quot; e a senha &quot;123456&quot;</li>
+<li>E estou na página &quot;perfis.html&quot;</li>
+<li><details><summary>📷 <b>Então não vejo a seta Voltar</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Home_e_Entrar_n%C3%A3o_t%C3%AAm_seta_Voltar/passo-05.jpg" width="640" alt="evidência: Então não vejo a seta Voltar"></details></li>
+<li>Quando crio o perfil &quot;CaDu&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;home.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Home_e_Entrar_n%C3%A3o_t%C3%AAm_seta_Voltar/passo-07.jpg" width="640" alt="evidência: Então estou na página &quot;home.html&quot;"></details></li>
+<li><details><summary>📷 <b>E não vejo a seta Voltar</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Home_e_Entrar_n%C3%A3o_t%C3%AAm_seta_Voltar/passo-08.jpg" width="640" alt="evidência: E não vejo a seta Voltar"></details></li>
+</ul>
+</details>
+<details><summary>✅ No celular a seta tem tamanho de toque e nada passa da largura <sub>· 2,2s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou num celular de 390x844</li>
+<li>E que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li><details><summary>📷 <b>Então a seta Voltar tem pelo menos 44 pixels</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_a_seta_tem_tamanho_de_toque_e_nada_passa_da_largura/passo-04.jpg" width="640" alt="evidência: Então a seta Voltar tem pelo menos 44 pixels"></details></li>
+<li><details><summary>📷 <b>E nada passa da largura nesta tela</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_a_seta_tem_tamanho_de_toque_e_nada_passa_da_largura/passo-05-01.jpg" width="640" alt="evidência: E nada passa da largura nesta tela"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_a_seta_tem_tamanho_de_toque_e_nada_passa_da_largura/passo-05.jpg" width="640" alt="evidência: E nada passa da largura nesta tela"></details></li>
+</ul>
+</details>
+<details><summary>✅ No controle remoto a seta recebe o foco e o OK volta <sub>· 2,1s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Séries&quot;</li>
+<li>E estou na página &quot;series.html&quot;</li>
+<li>E vejo a seta Voltar no topo esquerdo</li>
+<li>E pressiono a seta &quot;ArrowDown&quot;</li>
+<li><details><summary>📷 <b>Então a seta Voltar está com o foco</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_controle_remoto_a_seta_recebe_o_foco_e_o_OK_volta/passo-06.jpg" width="640" alt="evidência: Então a seta Voltar está com o foco"></details></li>
+<li>Quando pressiono a seta &quot;ArrowRight&quot;</li>
+<li><details><summary>📷 <b>Então a seta Voltar não está mais com o foco</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_controle_remoto_a_seta_recebe_o_foco_e_o_OK_volta/passo-08.jpg" width="640" alt="evidência: Então a seta Voltar não está mais com o foco"></details></li>
+<li>Quando pressiono a seta &quot;ArrowLeft&quot;</li>
+<li><details><summary>📷 <b>Então a seta Voltar está com o foco</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_controle_remoto_a_seta_recebe_o_foco_e_o_OK_volta/passo-10.jpg" width="640" alt="evidência: Então a seta Voltar está com o foco"></details></li>
+<li>Quando pressiono a seta &quot;Enter&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;home.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_controle_remoto_a_seta_recebe_o_foco_e_o_OK_volta/passo-12.jpg" width="640" alt="evidência: Então estou na página &quot;home.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Tela aberta direto (sem tela anterior) volta para a tela mãe <sub>· 1,8s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>Quando abro direto a tela &quot;/versao.html&quot;</li>
+<li>E toco na seta Voltar</li>
+<li><details><summary>📷 <b>Então estou na página &quot;configuracoes.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tela_aberta_direto__sem_tela_anterior__volta_para_a_tela_m%C3%A3e/passo-04.jpg" width="640" alt="evidência: Então estou na página &quot;configuracoes.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Todas as telas têm a seta Voltar no topo esquerdo <sub>· 9,1s (▲ +0,7s (+8%)) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li><details><summary>📷 <b>Então todas as telas têm a seta Voltar no topo esquerdo</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo/passo-02-01.jpg" width="640" alt="evidência: Então todas as telas têm a seta Voltar no topo esquerdo"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo/passo-02-02.jpg" width="640" alt="evidência: Então todas as telas têm a seta Voltar no topo esquerdo"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo/passo-02-03.jpg" width="640" alt="evidência: Então todas as telas têm a seta Voltar no topo esquerdo"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo/passo-02-04.jpg" width="640" alt="evidência: Então todas as telas têm a seta Voltar no topo esquerdo"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo/passo-02-05.jpg" width="640" alt="evidência: Então todas as telas têm a seta Voltar no topo esquerdo"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo/passo-02-06.jpg" width="640" alt="evidência: Então todas as telas têm a seta Voltar no topo esquerdo"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo/passo-02-07.jpg" width="640" alt="evidência: Então todas as telas têm a seta Voltar no topo esquerdo"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo/passo-02-08.jpg" width="640" alt="evidência: Então todas as telas têm a seta Voltar no topo esquerdo"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo/passo-02-09.jpg" width="640" alt="evidência: Então todas as telas têm a seta Voltar no topo esquerdo"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo/passo-02-10.jpg" width="640" alt="evidência: Então todas as telas têm a seta Voltar no topo esquerdo"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo/passo-02-11.jpg" width="640" alt="evidência: Então todas as telas têm a seta Voltar no topo esquerdo"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo/passo-02-12.jpg" width="640" alt="evidência: Então todas as telas têm a seta Voltar no topo esquerdo"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo/passo-02-13.jpg" width="640" alt="evidência: Então todas as telas têm a seta Voltar no topo esquerdo"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo/passo-02-14.jpg" width="640" alt="evidência: Então todas as telas têm a seta Voltar no topo esquerdo"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo/passo-02-15.jpg" width="640" alt="evidência: Então todas as telas têm a seta Voltar no topo esquerdo"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo/passo-02-16.jpg" width="640" alt="evidência: Então todas as telas têm a seta Voltar no topo esquerdo"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo/passo-02-17.jpg" width="640" alt="evidência: Então todas as telas têm a seta Voltar no topo esquerdo"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo/passo-02.jpg" width="640" alt="evidência: Então todas as telas têm a seta Voltar no topo esquerdo"></details></li>
+</ul>
+</details>
+
+### ✅ Tela do filme/série refeita e página do ator — 21/21
+
+<details><summary>✅ &quot;Você também pode gostar:&quot; sempre aberto e passa com dois dedos no touchpad <sub>· 3,4s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro o filme &quot;Título Único&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Você também pode gostar:&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio___Voc%C3%AA_tamb%C3%A9m_pode_gostar___sempre_aberto_e_passa_com_dois_dedos_no_touc/passo-03.jpg" width="640" alt="evidência: Então vejo o texto &quot;Você também pode gostar:&quot;"></details></li>
+<li><details><summary>📷 <b>E passo o carrossel &quot;.dicas&quot; com dois dedos no touchpad</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio___Voc%C3%AA_tamb%C3%A9m_pode_gostar___sempre_aberto_e_passa_com_dois_dedos_no_touc/passo-04.jpg" width="640" alt="evidência: E passo o carrossel &quot;.dicas&quot; com dois dedos no touchpad"></details></li>
+</ul>
+</details>
+<details><summary>✅ &quot;Você também pode gostar:&quot; tem capas menores e mostra mais títulos por vez (#203) <sub>· 2,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro o filme &quot;Título Único&quot;</li>
+<li><details><summary>📷 <b>Então o carrossel do bloco &quot;.dicas&quot; mostra mais de 6 capas por vez</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio___Voc%C3%AA_tamb%C3%A9m_pode_gostar___tem_capas_menores_e_mostra_mais_t%C3%ADtulos_por_/passo-03.jpg" width="640" alt="evidência: Então o carrossel do bloco &quot;.dicas&quot; mostra mais de 6 capas por vez"></details></li>
+</ul>
+</details>
+<details><summary>✅ A prévia fica à direita e toca na própria tela com um clique <sub>· 3,3s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro o filme &quot;Título Único&quot;</li>
+<li><details><summary>📷 <b>Então a prévia fica à direita das informações, pronta para tocar</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_pr%C3%A9via_fica_%C3%A0_direita_e_toca_na_pr%C3%B3pria_tela_com_um_clique/passo-03.jpg" width="640" alt="evidência: Então a prévia fica à direita das informações, pronta para tocar"></details></li>
+<li>Quando toco na prévia</li>
+<li><details><summary>📷 <b>Então a prévia está tocando na própria tela do filme</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_pr%C3%A9via_fica_%C3%A0_direita_e_toca_na_pr%C3%B3pria_tela_com_um_clique/passo-05.jpg" width="640" alt="evidência: Então a prévia está tocando na própria tela do filme"></details></li>
+<li>Quando toco na prévia</li>
+<li><details><summary>📷 <b>Então estou na página &quot;player.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_pr%C3%A9via_fica_%C3%A0_direita_e_toca_na_pr%C3%B3pria_tela_com_um_clique/passo-07.jpg" width="640" alt="evidência: Então estou na página &quot;player.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Abaixo da prévia só o crédito, sem título repetido nem dica de toque (#201) <sub>· 2,5s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro o filme &quot;Título Único&quot;</li>
+<li><details><summary>📷 <b>Então abaixo da prévia há só o crédito com a imagem e um texto curto</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Abaixo_da_pr%C3%A9via_s%C3%B3_o_cr%C3%A9dito__sem_t%C3%ADtulo_repetido_nem_dica_de_toque___/passo-03.jpg" width="640" alt="evidência: Então abaixo da prévia há só o crédito com a imagem e um texto curto"></details></li>
+</ul>
+</details>
+<details><summary>✅ Add Lista vira Remover da Lista e não existem os botões Relacionadas, Ouvir e Favorito <sub>· 3,0s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro o filme &quot;Título Único&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Add Lista&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Add_Lista_vira_Remover_da_Lista_e_n%C3%A3o_existem_os_bot%C3%B5es_Relacionadas__O/passo-03.jpg" width="640" alt="evidência: Então vejo o texto &quot;Add Lista&quot;"></details></li>
+<li><details><summary>📷 <b>E não vejo o texto &quot;Relacionadas&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Add_Lista_vira_Remover_da_Lista_e_n%C3%A3o_existem_os_bot%C3%B5es_Relacionadas__O/passo-04.jpg" width="640" alt="evidência: E não vejo o texto &quot;Relacionadas&quot;"></details></li>
+<li><details><summary>📷 <b>E não vejo o texto &quot;Ouvir&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Add_Lista_vira_Remover_da_Lista_e_n%C3%A3o_existem_os_bot%C3%B5es_Relacionadas__O/passo-05.jpg" width="640" alt="evidência: E não vejo o texto &quot;Ouvir&quot;"></details></li>
+<li><details><summary>📷 <b>E não vejo o texto &quot;Favorito&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Add_Lista_vira_Remover_da_Lista_e_n%C3%A3o_existem_os_bot%C3%B5es_Relacionadas__O/passo-06.jpg" width="640" alt="evidência: E não vejo o texto &quot;Favorito&quot;"></details></li>
+<li>Quando toco em &quot;Add Lista&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Remover da Lista&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Add_Lista_vira_Remover_da_Lista_e_n%C3%A3o_existem_os_bot%C3%B5es_Relacionadas__O/passo-08.jpg" width="640" alt="evidência: Então vejo o texto &quot;Remover da Lista&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Antes de dar nota a estrela do botão não é amarela (#204) <sub>· 2,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro o filme &quot;Título Único&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Dar nota&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Antes_de_dar_nota_a_estrela_do_bot%C3%A3o_n%C3%A3o_%C3%A9_amarela___204_/passo-03.jpg" width="640" alt="evidência: Então vejo o texto &quot;Dar nota&quot;"></details></li>
+<li><details><summary>📷 <b>E a estrela do botão da nota não está amarela</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Antes_de_dar_nota_a_estrela_do_bot%C3%A3o_n%C3%A3o_%C3%A9_amarela___204_/passo-04.jpg" width="640" alt="evidência: E a estrela do botão da nota não está amarela"></details></li>
+</ul>
+</details>
+<details><summary>✅ Dar nota com 10 estrelas e o botão vira Minha nota <sub>· 2,9s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro o filme &quot;Título Único&quot;</li>
+<li>E dou nota 5 estrelas</li>
+<li><details><summary>📷 <b>Então vejo 5 estrelas acesas de 10</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Dar_nota_com_10_estrelas_e_o_bot%C3%A3o_vira_Minha_nota/passo-04.jpg" width="640" alt="evidência: Então vejo 5 estrelas acesas de 10"></details></li>
+<li>Quando salvo a nota</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Minha nota: 5,00&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Dar_nota_com_10_estrelas_e_o_bot%C3%A3o_vira_Minha_nota/passo-06.jpg" width="640" alt="evidência: Então vejo o texto &quot;Minha nota: 5,00&quot;"></details></li>
+<li><details><summary>📷 <b>E não vejo o texto &quot;Dar nota&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Dar_nota_com_10_estrelas_e_o_bot%C3%A3o_vira_Minha_nota/passo-07.jpg" width="640" alt="evidência: E não vejo o texto &quot;Dar nota&quot;"></details></li>
+<li><details><summary>📷 <b>E a estrela do botão da nota está amarela</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Dar_nota_com_10_estrelas_e_o_bot%C3%A3o_vira_Minha_nota/passo-08.jpg" width="640" alt="evidência: E a estrela do botão da nota está amarela"></details></li>
+</ul>
+</details>
+<details><summary>✅ Data no formato DD/MM/AAAA e gêneros viram botões <sub>· 2,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro o filme &quot;Título Único&quot;</li>
+<li><details><summary>📷 <b>Então os botões embaixo do título trazem &quot;05/10/1996, Ação, Drama&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Data_no_formato_DD_MM_AAAA_e_g%C3%AAneros_viram_bot%C3%B5es/passo-03.jpg" width="640" alt="evidência: Então os botões embaixo do título trazem &quot;05/10/1996, Ação, Drama&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Elenco com o personagem acima da foto, o nome real do ator abaixo (#202) e a página do ator <sub>· 3,2s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>E o Wikidata conhece a atriz &quot;Ana Souza&quot;</li>
+<li>Quando abro o filme &quot;Título Único&quot;</li>
+<li><details><summary>📷 <b>Então no elenco, &quot;Ana Souza&quot; aparece abaixo da foto e o personagem acima</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Elenco_com_o_personagem_acima_da_foto__o_nome_real_do_ator_abaixo___202/passo-04.jpg" width="640" alt="evidência: Então no elenco, &quot;Ana Souza&quot; aparece abaixo da foto e o personagem acima"></details></li>
+<li><details><summary>📷 <b>E a foto de &quot;Ana Souza&quot; aparece no elenco</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Elenco_com_o_personagem_acima_da_foto__o_nome_real_do_ator_abaixo___202/passo-05.jpg" width="640" alt="evidência: E a foto de &quot;Ana Souza&quot; aparece no elenco"></details></li>
+<li>Quando toco no ator &quot;Ana Souza&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;ator.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Elenco_com_o_personagem_acima_da_foto__o_nome_real_do_ator_abaixo___202/passo-07.jpg" width="640" alt="evidência: Então estou na página &quot;ator.html&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Atriz brasileira de cinema e televisão.&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Elenco_com_o_personagem_acima_da_foto__o_nome_real_do_ator_abaixo___202/passo-08.jpg" width="640" alt="evidência: E vejo o texto &quot;Atriz brasileira de cinema e televisão.&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;07/03/1980&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Elenco_com_o_personagem_acima_da_foto__o_nome_real_do_ator_abaixo___202/passo-09.jpg" width="640" alt="evidência: E vejo o texto &quot;07/03/1980&quot;"></details></li>
+<li><details><summary>📷 <b>E o bloco &quot;Filmes que Ana Souza participou:&quot; traz &quot;Título Único&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Elenco_com_o_personagem_acima_da_foto__o_nome_real_do_ator_abaixo___202/passo-10.jpg" width="640" alt="evidência: E o bloco &quot;Filmes que Ana Souza participou:&quot; traz &quot;Título Único&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Em Versão do sistema aparece o aviso do TMDB (#167) <sub>· 2,0s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a página &quot;/versao.html&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Dados e imagens de filmes e séries: TMDB&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Em_Vers%C3%A3o_do_sistema_aparece_o_aviso_do_TMDB___167_/passo-03.jpg" width="640" alt="evidência: Então vejo o texto &quot;Dados e imagens de filmes e séries: TMDB&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Filmes › Gênero › Ação → título → ator → voltar duas vezes devolve a lista em Ação (#144) <sub>· 3,1s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>E o Wikidata conhece a atriz &quot;Ana Souza&quot;</li>
+<li>Quando abro a página &quot;/filmes.html&quot;</li>
+<li>E escolho a categoria &quot;Gênero&quot;</li>
+<li>E escolho a categoria &quot;Ação&quot;</li>
+<li>E abro o pôster &quot;Título Único&quot; da lista que está na tela</li>
+<li>E toco no ator &quot;Ana Souza&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;ator.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Filmes___G%C3%AAnero___A%C3%A7%C3%A3o___t%C3%ADtulo___ator___voltar_duas_vezes_devolve_a_li/passo-08.jpg" width="640" alt="evidência: Então estou na página &quot;ator.html&quot;"></details></li>
+<li>Quando aperto Voltar no controle</li>
+<li><details><summary>📷 <b>Então estou na página &quot;detalhe.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Filmes___G%C3%AAnero___A%C3%A7%C3%A3o___t%C3%ADtulo___ator___voltar_duas_vezes_devolve_a_li/passo-10.jpg" width="640" alt="evidência: Então estou na página &quot;detalhe.html&quot;"></details></li>
+<li>Quando aperto Voltar no controle</li>
+<li><details><summary>📷 <b>Então estou na página &quot;filmes.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Filmes___G%C3%AAnero___A%C3%A7%C3%A3o___t%C3%ADtulo___ator___voltar_duas_vezes_devolve_a_li/passo-12.jpg" width="640" alt="evidência: Então estou na página &quot;filmes.html&quot;"></details></li>
+<li><details><summary>📷 <b>E o botão selecionado do menu é &quot;Ação&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Filmes___G%C3%AAnero___A%C3%A7%C3%A3o___t%C3%ADtulo___ator___voltar_duas_vezes_devolve_a_li/passo-13.jpg" width="640" alt="evidência: E o botão selecionado do menu é &quot;Ação&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ No celular a prévia desce para baixo e nada passa da largura <sub>· 3,1s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou num celular de 390x844</li>
+<li>E que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro o filme &quot;Título Único&quot;</li>
+<li><details><summary>📷 <b>Então vejo o botão Início no topo</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_a_pr%C3%A9via_desce_para_baixo_e_nada_passa_da_largura/passo-04.jpg" width="640" alt="evidência: Então vejo o botão Início no topo"></details></li>
+<li><details><summary>📷 <b>E vejo a seta Voltar no topo esquerdo</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_a_pr%C3%A9via_desce_para_baixo_e_nada_passa_da_largura/passo-05.jpg" width="640" alt="evidência: E vejo a seta Voltar no topo esquerdo"></details></li>
+<li><details><summary>📷 <b>E percorro a tela e nada passa da largura</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_a_pr%C3%A9via_desce_para_baixo_e_nada_passa_da_largura/passo-06-01.jpg" width="640" alt="evidência: E percorro a tela e nada passa da largura"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_a_pr%C3%A9via_desce_para_baixo_e_nada_passa_da_largura/passo-06.jpg" width="640" alt="evidência: E percorro a tela e nada passa da largura"></details></li>
+</ul>
+</details>
+<details><summary>✅ O TMDB completa a ficha com o país e o personagem do elenco (#160) <sub>· 2,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>E o TMDB diz que &quot;Título Único&quot; é de &quot;Brasil e Portugal&quot; e que &quot;Ana Souza&quot; faz &quot;Dona Ana&quot;</li>
+<li>Quando abro o filme &quot;Título Único&quot;</li>
+<li><details><summary>📷 <b>Então a ficha mostra &quot;País: Brasil, Portugal&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_TMDB_completa_a_ficha_com_o_pa%C3%ADs_e_o_personagem_do_elenco___160_/passo-04.jpg" width="640" alt="evidência: Então a ficha mostra &quot;País: Brasil, Portugal&quot;"></details></li>
+<li><details><summary>📷 <b>E a ficha mostra &quot;Dona Ana&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_TMDB_completa_a_ficha_com_o_pa%C3%ADs_e_o_personagem_do_elenco___160_/passo-05.jpg" width="640" alt="evidência: E a ficha mostra &quot;Dona Ana&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ O botão da nota mostra só o número X,XX, sem a palavra Nota (#200) <sub>· 2,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro o filme &quot;Título Único&quot;</li>
+<li><details><summary>📷 <b>Então o botão da nota embaixo do título mostra só o número X,XX</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_bot%C3%A3o_da_nota_mostra_s%C3%B3_o_n%C3%BAmero_X_XX__sem_a_palavra_Nota___200_/passo-03.jpg" width="640" alt="evidência: Então o botão da nota embaixo do título mostra só o número X,XX"></details></li>
+<li><details><summary>📷 <b>E não vejo o texto &quot;Nota IMDb&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_bot%C3%A3o_da_nota_mostra_s%C3%B3_o_n%C3%BAmero_X_XX__sem_a_palavra_Nota___200_/passo-04.jpg" width="640" alt="evidência: E não vejo o texto &quot;Nota IMDb&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ O crédito ao TMDB e o símbolo do streaming aparecem bem pequenos abaixo da prévia (#167, #168) <sub>· 2,7s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>E o TMDB diz que &quot;Título Único&quot; está na &quot;Netflix&quot;</li>
+<li>Quando abro o filme &quot;Título Único&quot;</li>
+<li><details><summary>📷 <b>Então o símbolo da &quot;Netflix&quot; aparece bem pequeno abaixo da prévia</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_cr%C3%A9dito_ao_TMDB_e_o_s%C3%ADmbolo_do_streaming_aparecem_bem_pequenos_abaixo/passo-04.jpg" width="640" alt="evidência: Então o símbolo da &quot;Netflix&quot; aparece bem pequeno abaixo da prévia"></details></li>
+<li><details><summary>📷 <b>E o crédito ao TMDB aparece abaixo da prévia</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_cr%C3%A9dito_ao_TMDB_e_o_s%C3%ADmbolo_do_streaming_aparecem_bem_pequenos_abaixo/passo-05.jpg" width="640" alt="evidência: E o crédito ao TMDB aparece abaixo da prévia"></details></li>
+</ul>
+</details>
+<details><summary>✅ Página do ator sem internet para o Wikidata continua com os filmes da lista <sub>· 2,8s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro o filme &quot;Título Único&quot;</li>
+<li>E toco no ator &quot;Bruno Lima&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Não foi possível buscar a foto e as informações agora&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__P%C3%A1gina_do_ator_sem_internet_para_o_Wikidata_continua_com_os_filmes_da_l/passo-04.jpg" width="640" alt="evidência: Então vejo o texto &quot;Não foi possível buscar a foto e as informações agora&quot;"></details></li>
+<li><details><summary>📷 <b>E o bloco &quot;Filmes que Bruno Lima participou:&quot; traz &quot;Título Único&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__P%C3%A1gina_do_ator_sem_internet_para_o_Wikidata_continua_com_os_filmes_da_l/passo-05.jpg" width="640" alt="evidência: E o bloco &quot;Filmes que Bruno Lima participou:&quot; traz &quot;Título Único&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Sem dados do TMDB o crédito continua e nada quebra (#167) <sub>· 2,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro o filme &quot;Título Único&quot;</li>
+<li><details><summary>📷 <b>Então o crédito ao TMDB aparece abaixo da prévia</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Sem_dados_do_TMDB_o_cr%C3%A9dito_continua_e_nada_quebra___167_/passo-03.jpg" width="640" alt="evidência: Então o crédito ao TMDB aparece abaixo da prévia"></details></li>
+<li><details><summary>📷 <b>E a página não tem erros de script</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Sem_dados_do_TMDB_o_cr%C3%A9dito_continua_e_nada_quebra___167_/passo-04.jpg" width="640" alt="evidência: E a página não tem erros de script"></details></li>
+</ul>
+</details>
+<details><summary>✅ Tocar na data abre Todos filtrado pelo ano <sub>· 3,0s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro o filme &quot;Título Único&quot;</li>
+<li>E toco no botão &quot;05/10/1996&quot; embaixo do título</li>
+<li><details><summary>📷 <b>Então estou na página &quot;filmes.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tocar_na_data_abre_Todos_filtrado_pelo_ano/passo-04.jpg" width="640" alt="evidência: Então estou na página &quot;filmes.html&quot;"></details></li>
+<li><details><summary>📷 <b>E a categoria escolhida no menu é &quot;Todos&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tocar_na_data_abre_Todos_filtrado_pelo_ano/passo-05.jpg" width="640" alt="evidência: E a categoria escolhida no menu é &quot;Todos&quot;"></details></li>
+<li><details><summary>📷 <b>E o filtro &quot;Ano de lançamento&quot; está em &quot;1996&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tocar_na_data_abre_Todos_filtrado_pelo_ano/passo-06.jpg" width="640" alt="evidência: E o filtro &quot;Ano de lançamento&quot; está em &quot;1996&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Tocar na nota abre Todos filtrado pela nota <sub>· 2,9s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro o filme &quot;Título Único&quot;</li>
+<li>E toco no botão da nota embaixo do título</li>
+<li><details><summary>📷 <b>Então estou na página &quot;filmes.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tocar_na_nota_abre_Todos_filtrado_pela_nota/passo-04.jpg" width="640" alt="evidência: Então estou na página &quot;filmes.html&quot;"></details></li>
+<li><details><summary>📷 <b>E o filtro &quot;Nota&quot; mostra &quot;,00 ou mais&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tocar_na_nota_abre_Todos_filtrado_pela_nota/passo-05.jpg" width="640" alt="evidência: E o filtro &quot;Nota&quot; mostra &quot;,00 ou mais&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Tocar num gênero abre a listagem com aquele gênero escolhido no menu <sub>· 2,9s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro o filme &quot;Título Único&quot;</li>
+<li>E toco no botão &quot;Drama&quot; embaixo do título</li>
+<li><details><summary>📷 <b>Então estou na página &quot;filmes.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tocar_num_g%C3%AAnero_abre_a_listagem_com_aquele_g%C3%AAnero_escolhido_no_menu/passo-04.jpg" width="640" alt="evidência: Então estou na página &quot;filmes.html&quot;"></details></li>
+<li><details><summary>📷 <b>E a categoria escolhida no menu é &quot;Drama/Romance&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Tocar_num_g%C3%AAnero_abre_a_listagem_com_aquele_g%C3%AAnero_escolhido_no_menu/passo-05.jpg" width="640" alt="evidência: E a categoria escolhida no menu é &quot;Drama/Romance&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Todas as telas têm a seta Voltar no topo esquerdo e a barra do topo <sub>· 7,6s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E toco no botão Início</li>
+<li><details><summary>📷 <b>Então estou na página &quot;home.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo_e_a_barra_do_topo/passo-04.jpg" width="640" alt="evidência: Então estou na página &quot;home.html&quot;"></details></li>
+<li><details><summary>📷 <b>E percorro as telas conferindo a seta Voltar e o Início: /filmes.html, /series.html, /tv.html, /detalhe.html?t=movie&amp;id=1000, /ator.html?nome=Ana%20Souza, /favoritos.html, /perfil.html, /configuracoes.html, /versao.html, /minhas-informacoes.html, /plano.html, /contas.html, /senha-bloqueio.html, /preferencia.html?o=qualidade</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo_e_a_barra_do_topo/passo-05-01.jpg" width="640" alt="evidência: E percorro as telas conferindo a seta Voltar e o Início: /filmes.html, /series.html, /tv.html, /detalhe.html?t=movie&amp;id=1000, /ator.html?nome=Ana%20Souza, /favoritos.html, /perfil.html, /configuracoes.html, /versao.html, /minhas-informacoes.html, /plano.html, /contas.html, /senha-bloqueio.html, /preferencia.html?o=qualidade"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo_e_a_barra_do_topo/passo-05-02.jpg" width="640" alt="evidência: E percorro as telas conferindo a seta Voltar e o Início: /filmes.html, /series.html, /tv.html, /detalhe.html?t=movie&amp;id=1000, /ator.html?nome=Ana%20Souza, /favoritos.html, /perfil.html, /configuracoes.html, /versao.html, /minhas-informacoes.html, /plano.html, /contas.html, /senha-bloqueio.html, /preferencia.html?o=qualidade"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo_e_a_barra_do_topo/passo-05-03.jpg" width="640" alt="evidência: E percorro as telas conferindo a seta Voltar e o Início: /filmes.html, /series.html, /tv.html, /detalhe.html?t=movie&amp;id=1000, /ator.html?nome=Ana%20Souza, /favoritos.html, /perfil.html, /configuracoes.html, /versao.html, /minhas-informacoes.html, /plano.html, /contas.html, /senha-bloqueio.html, /preferencia.html?o=qualidade"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo_e_a_barra_do_topo/passo-05-04.jpg" width="640" alt="evidência: E percorro as telas conferindo a seta Voltar e o Início: /filmes.html, /series.html, /tv.html, /detalhe.html?t=movie&amp;id=1000, /ator.html?nome=Ana%20Souza, /favoritos.html, /perfil.html, /configuracoes.html, /versao.html, /minhas-informacoes.html, /plano.html, /contas.html, /senha-bloqueio.html, /preferencia.html?o=qualidade"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo_e_a_barra_do_topo/passo-05-05.jpg" width="640" alt="evidência: E percorro as telas conferindo a seta Voltar e o Início: /filmes.html, /series.html, /tv.html, /detalhe.html?t=movie&amp;id=1000, /ator.html?nome=Ana%20Souza, /favoritos.html, /perfil.html, /configuracoes.html, /versao.html, /minhas-informacoes.html, /plano.html, /contas.html, /senha-bloqueio.html, /preferencia.html?o=qualidade"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo_e_a_barra_do_topo/passo-05-06.jpg" width="640" alt="evidência: E percorro as telas conferindo a seta Voltar e o Início: /filmes.html, /series.html, /tv.html, /detalhe.html?t=movie&amp;id=1000, /ator.html?nome=Ana%20Souza, /favoritos.html, /perfil.html, /configuracoes.html, /versao.html, /minhas-informacoes.html, /plano.html, /contas.html, /senha-bloqueio.html, /preferencia.html?o=qualidade"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo_e_a_barra_do_topo/passo-05-07.jpg" width="640" alt="evidência: E percorro as telas conferindo a seta Voltar e o Início: /filmes.html, /series.html, /tv.html, /detalhe.html?t=movie&amp;id=1000, /ator.html?nome=Ana%20Souza, /favoritos.html, /perfil.html, /configuracoes.html, /versao.html, /minhas-informacoes.html, /plano.html, /contas.html, /senha-bloqueio.html, /preferencia.html?o=qualidade"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo_e_a_barra_do_topo/passo-05-08.jpg" width="640" alt="evidência: E percorro as telas conferindo a seta Voltar e o Início: /filmes.html, /series.html, /tv.html, /detalhe.html?t=movie&amp;id=1000, /ator.html?nome=Ana%20Souza, /favoritos.html, /perfil.html, /configuracoes.html, /versao.html, /minhas-informacoes.html, /plano.html, /contas.html, /senha-bloqueio.html, /preferencia.html?o=qualidade"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo_e_a_barra_do_topo/passo-05-09.jpg" width="640" alt="evidência: E percorro as telas conferindo a seta Voltar e o Início: /filmes.html, /series.html, /tv.html, /detalhe.html?t=movie&amp;id=1000, /ator.html?nome=Ana%20Souza, /favoritos.html, /perfil.html, /configuracoes.html, /versao.html, /minhas-informacoes.html, /plano.html, /contas.html, /senha-bloqueio.html, /preferencia.html?o=qualidade"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo_e_a_barra_do_topo/passo-05-10.jpg" width="640" alt="evidência: E percorro as telas conferindo a seta Voltar e o Início: /filmes.html, /series.html, /tv.html, /detalhe.html?t=movie&amp;id=1000, /ator.html?nome=Ana%20Souza, /favoritos.html, /perfil.html, /configuracoes.html, /versao.html, /minhas-informacoes.html, /plano.html, /contas.html, /senha-bloqueio.html, /preferencia.html?o=qualidade"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo_e_a_barra_do_topo/passo-05-11.jpg" width="640" alt="evidência: E percorro as telas conferindo a seta Voltar e o Início: /filmes.html, /series.html, /tv.html, /detalhe.html?t=movie&amp;id=1000, /ator.html?nome=Ana%20Souza, /favoritos.html, /perfil.html, /configuracoes.html, /versao.html, /minhas-informacoes.html, /plano.html, /contas.html, /senha-bloqueio.html, /preferencia.html?o=qualidade"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo_e_a_barra_do_topo/passo-05-12.jpg" width="640" alt="evidência: E percorro as telas conferindo a seta Voltar e o Início: /filmes.html, /series.html, /tv.html, /detalhe.html?t=movie&amp;id=1000, /ator.html?nome=Ana%20Souza, /favoritos.html, /perfil.html, /configuracoes.html, /versao.html, /minhas-informacoes.html, /plano.html, /contas.html, /senha-bloqueio.html, /preferencia.html?o=qualidade"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo_e_a_barra_do_topo/passo-05-13.jpg" width="640" alt="evidência: E percorro as telas conferindo a seta Voltar e o Início: /filmes.html, /series.html, /tv.html, /detalhe.html?t=movie&amp;id=1000, /ator.html?nome=Ana%20Souza, /favoritos.html, /perfil.html, /configuracoes.html, /versao.html, /minhas-informacoes.html, /plano.html, /contas.html, /senha-bloqueio.html, /preferencia.html?o=qualidade"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo_e_a_barra_do_topo/passo-05-14.jpg" width="640" alt="evidência: E percorro as telas conferindo a seta Voltar e o Início: /filmes.html, /series.html, /tv.html, /detalhe.html?t=movie&amp;id=1000, /ator.html?nome=Ana%20Souza, /favoritos.html, /perfil.html, /configuracoes.html, /versao.html, /minhas-informacoes.html, /plano.html, /contas.html, /senha-bloqueio.html, /preferencia.html?o=qualidade"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Todas_as_telas_t%C3%AAm_a_seta_Voltar_no_topo_esquerdo_e_a_barra_do_topo/passo-05.jpg" width="640" alt="evidência: E percorro as telas conferindo a seta Voltar e o Início: /filmes.html, /series.html, /tv.html, /detalhe.html?t=movie&amp;id=1000, /ator.html?nome=Ana%20Souza, /favoritos.html, /perfil.html, /configuracoes.html, /versao.html, /minhas-informacoes.html, /plano.html, /contas.html, /senha-bloqueio.html, /preferencia.html?o=qualidade"></details></li>
+</ul>
+</details>
+
+### ✅ Barra do topo e Home da rodada de 20/dez/2026 — 13/13
+
+<details><summary>✅ A Home tem um único cabeçalho, com o nome do site e a saudação dentro da barra (#180) <sub>· 2,1s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a página &quot;/home.html&quot;</li>
+<li><details><summary>📷 <b>Então vejo um único cabeçalho com o nome do site e a saudação</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_Home_tem_um_%C3%BAnico_cabe%C3%A7alho__com_o_nome_do_site_e_a_sauda%C3%A7%C3%A3o_dentro_d/passo-03.jpg" width="640" alt="evidência: Então vejo um único cabeçalho com o nome do site e a saudação"></details></li>
+<li><details><summary>📷 <b>E a barra mostra o nome &quot;CaDu&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_Home_tem_um_%C3%BAnico_cabe%C3%A7alho__com_o_nome_do_site_e_a_sauda%C3%A7%C3%A3o_dentro_d/passo-04.jpg" width="640" alt="evidência: E a barra mostra o nome &quot;CaDu&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ A tela da série mantém o topo com Séries marcado (#205) <sub>· 2,5s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a primeira série</li>
+<li><details><summary>📷 <b>Então o botão destacado da barra é &quot;Séries&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_tela_da_s%C3%A9rie_mant%C3%A9m_o_topo_com_S%C3%A9ries_marcado___205_/passo-03.jpg" width="640" alt="evidência: Então o botão destacado da barra é &quot;Séries&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ A tela do filme mantém o topo com Filmes marcado (#205) <sub>· 2,9s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro o filme &quot;Título Único&quot;</li>
+<li><details><summary>📷 <b>Então o botão destacado da barra é &quot;Filmes&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_tela_do_filme_mant%C3%A9m_o_topo_com_Filmes_marcado___205_/passo-03.jpg" width="640" alt="evidência: Então o botão destacado da barra é &quot;Filmes&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Atalhos, carrossel de filmes e carrossel de séries ficam próximos e separados (#181) <sub>· 2,0s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a página &quot;/home.html&quot;</li>
+<li><details><summary>📷 <b>Então atalhos e carrosséis ficam próximos e separados</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Atalhos__carrossel_de_filmes_e_carrossel_de_s%C3%A9ries_ficam_pr%C3%B3ximos_e_sep/passo-03.jpg" width="640" alt="evidência: Então atalhos e carrosséis ficam próximos e separados"></details></li>
+</ul>
+</details>
+<details><summary>✅ Em TV ao Vivo e em Séries só o botão da própria página fica destacado (#182) <sub>· 2,9s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a página &quot;/tv.html&quot;</li>
+<li><details><summary>📷 <b>Então o botão destacado da barra é &quot;TV ao Vivo&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Em_TV_ao_Vivo_e_em_S%C3%A9ries_s%C3%B3_o_bot%C3%A3o_da_pr%C3%B3pria_p%C3%A1gina_fica_destacado__/passo-03.jpg" width="640" alt="evidência: Então o botão destacado da barra é &quot;TV ao Vivo&quot;"></details></li>
+<li>Quando abro a página &quot;/series.html&quot;</li>
+<li><details><summary>📷 <b>Então o botão destacado da barra é &quot;Séries&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Em_TV_ao_Vivo_e_em_S%C3%A9ries_s%C3%B3_o_bot%C3%A3o_da_pr%C3%B3pria_p%C3%A1gina_fica_destacado__/passo-05.jpg" width="640" alt="evidência: Então o botão destacado da barra é &quot;Séries&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Na Home não há Voltar e o Início aparece grande e destacado no lugar dele (#183) <sub>· 2,4s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a página &quot;/home.html&quot;</li>
+<li><details><summary>📷 <b>Então não existe o botão Voltar e o Início aparece grande e destacado</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Na_Home_n%C3%A3o_h%C3%A1_Voltar_e_o_In%C3%ADcio_aparece_grande_e_destacado_no_lugar_de/passo-03.jpg" width="640" alt="evidência: Então não existe o botão Voltar e o Início aparece grande e destacado"></details></li>
+<li><details><summary>📷 <b>E o botão destacado da barra é &quot;Início&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Na_Home_n%C3%A3o_h%C3%A1_Voltar_e_o_In%C3%ADcio_aparece_grande_e_destacado_no_lugar_de/passo-04.jpg" width="640" alt="evidência: E o botão destacado da barra é &quot;Início&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Na demonstração o selo Demonstração fica dentro da barra (#180) <sub>· 1,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei pela demonstração com o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a página &quot;/home.html&quot;</li>
+<li><details><summary>📷 <b>Então a barra mostra o selo de demonstração</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Na_demonstra%C3%A7%C3%A3o_o_selo_Demonstra%C3%A7%C3%A3o_fica_dentro_da_barra___180_/passo-03.jpg" width="640" alt="evidência: Então a barra mostra o selo de demonstração"></details></li>
+<li><details><summary>📷 <b>E vejo um único cabeçalho com o nome do site e a saudação</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Na_demonstra%C3%A7%C3%A3o_o_selo_Demonstra%C3%A7%C3%A3o_fica_dentro_da_barra___180_/passo-04.jpg" width="640" alt="evidência: E vejo um único cabeçalho com o nome do site e a saudação"></details></li>
+</ul>
+</details>
+<details><summary>✅ Nas outras telas o Voltar e o Início continuam aparecendo normais (#183) <sub>· 2,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li><details><summary>📷 <b>Então em &quot;/configuracoes.html&quot; o Voltar e o Início aparecem normais</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Nas_outras_telas_o_Voltar_e_o_In%C3%ADcio_continuam_aparecendo_normais___183/passo-02.jpg" width="640" alt="evidência: Então em &quot;/configuracoes.html&quot; o Voltar e o Início aparecem normais"></details></li>
+<li><details><summary>📷 <b>E em &quot;/perfil.html&quot; o Voltar e o Início aparecem normais</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Nas_outras_telas_o_Voltar_e_o_In%C3%ADcio_continuam_aparecendo_normais___183/passo-03.jpg" width="640" alt="evidência: E em &quot;/perfil.html&quot; o Voltar e o Início aparecem normais"></details></li>
+</ul>
+</details>
+<details><summary>✅ No celular a Home também tem um único cabeçalho e não passa da largura (#180) <sub>· 1,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou num celular de 390x844</li>
+<li>Quando entro com o usuário &quot;111111&quot; e a senha &quot;222222&quot;</li>
+<li>E crio o perfil &quot;Ana&quot;</li>
+<li><details><summary>📷 <b>Então estou na página &quot;home.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_a_Home_tamb%C3%A9m_tem_um_%C3%BAnico_cabe%C3%A7alho_e_n%C3%A3o_passa_da_largura_/passo-04.jpg" width="640" alt="evidência: Então estou na página &quot;home.html&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo um único cabeçalho com o nome do site e a saudação</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_a_Home_tamb%C3%A9m_tem_um_%C3%BAnico_cabe%C3%A7alho_e_n%C3%A3o_passa_da_largura_/passo-05.jpg" width="640" alt="evidência: E vejo um único cabeçalho com o nome do site e a saudação"></details></li>
+<li><details><summary>📷 <b>E nenhum bloco tem barra de rolagem lateral</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_a_Home_tamb%C3%A9m_tem_um_%C3%BAnico_cabe%C3%A7alho_e_n%C3%A3o_passa_da_largura_/passo-06.jpg" width="640" alt="evidência: E nenhum bloco tem barra de rolagem lateral"></details></li>
+</ul>
+</details>
+<details><summary>✅ No celular os itens do menu do Perfil também têm ícone e alvo de toque (#179) <sub>· 1,8s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou num celular de 390x844</li>
+<li>Quando entro com o usuário &quot;111111&quot; e a senha &quot;222222&quot;</li>
+<li>E crio o perfil &quot;Ana&quot;</li>
+<li>E abro o menu do Perfil</li>
+<li><details><summary>📷 <b>Então cada item do menu do Perfil tem o seu ícone</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_os_itens_do_menu_do_Perfil_tamb%C3%A9m_t%C3%AAm_%C3%ADcone_e_alvo_de_toque_/passo-05.jpg" width="640" alt="evidência: Então cada item do menu do Perfil tem o seu ícone"></details></li>
+<li><details><summary>📷 <b>E os itens do menu do Perfil têm alvo de toque de 44 px</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_os_itens_do_menu_do_Perfil_tamb%C3%A9m_t%C3%AAm_%C3%ADcone_e_alvo_de_toque_/passo-06.jpg" width="640" alt="evidência: E os itens do menu do Perfil têm alvo de toque de 44 px"></details></li>
+</ul>
+</details>
+<details><summary>✅ O botão da página atual tem sempre o mesmo destaque em TV ao Vivo, Filmes e Séries (#182) <sub>· 3,1s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a página &quot;/filmes.html&quot;</li>
+<li><details><summary>📷 <b>Então o botão destacado da barra é &quot;Filmes&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_bot%C3%A3o_da_p%C3%A1gina_atual_tem_sempre_o_mesmo_destaque_em_TV_ao_Vivo__Film/passo-03.jpg" width="640" alt="evidência: Então o botão destacado da barra é &quot;Filmes&quot;"></details></li>
+<li><details><summary>📷 <b>E o destaque tem contraste suficiente</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_bot%C3%A3o_da_p%C3%A1gina_atual_tem_sempre_o_mesmo_destaque_em_TV_ao_Vivo__Film/passo-04.jpg" width="640" alt="evidência: E o destaque tem contraste suficiente"></details></li>
+<li><details><summary>📷 <b>E o destaque da página atual é igual em: /tv.html, /filmes.html, /series.html</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_bot%C3%A3o_da_p%C3%A1gina_atual_tem_sempre_o_mesmo_destaque_em_TV_ao_Vivo__Film/passo-05-01.jpg" width="640" alt="evidência: E o destaque da página atual é igual em: /tv.html, /filmes.html, /series.html"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_bot%C3%A3o_da_p%C3%A1gina_atual_tem_sempre_o_mesmo_destaque_em_TV_ao_Vivo__Film/passo-05-02.jpg" width="640" alt="evidência: E o destaque da página atual é igual em: /tv.html, /filmes.html, /series.html"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_bot%C3%A3o_da_p%C3%A1gina_atual_tem_sempre_o_mesmo_destaque_em_TV_ao_Vivo__Film/passo-05-03.jpg" width="640" alt="evidência: E o destaque da página atual é igual em: /tv.html, /filmes.html, /series.html"><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_bot%C3%A3o_da_p%C3%A1gina_atual_tem_sempre_o_mesmo_destaque_em_TV_ao_Vivo__Film/passo-05.jpg" width="640" alt="evidência: E o destaque da página atual é igual em: /tv.html, /filmes.html, /series.html"></details></li>
+</ul>
+</details>
+<details><summary>✅ O menu do Perfil tem um ícone em Perfil, Configurações e Sair (#179) <sub>· 2,6s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a página &quot;/home.html&quot;</li>
+<li>E abro o menu do Perfil</li>
+<li><details><summary>📷 <b>Então cada item do menu do Perfil tem o seu ícone</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_menu_do_Perfil_tem_um_%C3%ADcone_em_Perfil__Configura%C3%A7%C3%B5es_e_Sair___179_/passo-04.jpg" width="640" alt="evidência: Então cada item do menu do Perfil tem o seu ícone"></details></li>
+<li><details><summary>📷 <b>E os itens do menu do Perfil têm alvo de toque de 44 px</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_menu_do_Perfil_tem_um_%C3%ADcone_em_Perfil__Configura%C3%A7%C3%B5es_e_Sair___179_/passo-05.jpg" width="640" alt="evidência: E os itens do menu do Perfil têm alvo de toque de 44 px"></details></li>
+<li><details><summary>📷 <b>E o foco do controle remoto aparece no item do menu do Perfil</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_menu_do_Perfil_tem_um_%C3%ADcone_em_Perfil__Configura%C3%A7%C3%B5es_e_Sair___179_/passo-06.jpg" width="640" alt="evidência: E o foco do controle remoto aparece no item do menu do Perfil"></details></li>
+</ul>
+</details>
+<details><summary>✅ Telas que não são TV, Filmes nem Séries não destacam nenhum botão (#182) <sub>· 3,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a página &quot;/configuracoes.html&quot;</li>
+<li><details><summary>📷 <b>Então nenhum botão da barra está destacado</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Telas_que_n%C3%A3o_s%C3%A3o_TV__Filmes_nem_S%C3%A9ries_n%C3%A3o_destacam_nenhum_bot%C3%A3o___182/passo-03.jpg" width="640" alt="evidência: Então nenhum botão da barra está destacado"></details></li>
+</ul>
+</details>
+
+### ✅ Menu e filtros de Filmes e Séries da rodada de 20/dez/2026 — 19/19
+
+<details><summary>✅ A coluna da esquerda tem busca de categoria e o bloco da direita tem busca por título e Ordenar (#184) <sub>· 2,4s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li><details><summary>📷 <b>Então a busca por título e o Ordenar ficam no bloco dos filmes</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_coluna_da_esquerda_tem_busca_de_categoria_e_o_bloco_da_direita_tem_bu/passo-03.jpg" width="640" alt="evidência: Então a busca por título e o Ordenar ficam no bloco dos filmes"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Buscar por categoria&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_coluna_da_esquerda_tem_busca_de_categoria_e_o_bloco_da_direita_tem_bu/passo-04.jpg" width="640" alt="evidência: E vejo o texto &quot;Buscar por categoria&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Buscar por título&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_coluna_da_esquerda_tem_busca_de_categoria_e_o_bloco_da_direita_tem_bu/passo-05.jpg" width="640" alt="evidência: E vejo o texto &quot;Buscar por título&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Adicionados recentemente nunca passa de 100 filmes (#185) <sub>· 2,8s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li><details><summary>📷 <b>Então o botão &quot;Adicionados recentemente&quot; não passa de 100 títulos</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Adicionados_recentemente_nunca_passa_de_100_filmes___185_/passo-03.jpg" width="640" alt="evidência: Então o botão &quot;Adicionados recentemente&quot; não passa de 100 títulos"></details></li>
+<li><details><summary>📷 <b>E o botão &quot;Todos&quot; mostra uma contagem de pelo menos 200</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Adicionados_recentemente_nunca_passa_de_100_filmes___185_/passo-04.jpg" width="640" alt="evidência: E o botão &quot;Todos&quot; mostra uma contagem de pelo menos 200"></details></li>
+</ul>
+</details>
+<details><summary>✅ Ano e Nota combinados mostram só o que atende aos dois (#192) <sub>· 2,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E escolho a categoria &quot;Todos&quot;</li>
+<li>E escolho no filtro &quot;Nota&quot; a opção &quot;9,00 ou mais&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Todos ·&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Ano_e_Nota_combinados_mostram_s%C3%B3_o_que_atende_aos_dois___192_/passo-05.jpg" width="640" alt="evidência: Então vejo o texto &quot;Todos ·&quot;"></details></li>
+<li><details><summary>📷 <b>E as notas das capas estão no formato X,XX</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Ano_e_Nota_combinados_mostram_s%C3%B3_o_que_atende_aos_dois___192_/passo-06.jpg" width="640" alt="evidência: E as notas das capas estão no formato X,XX"></details></li>
+</ul>
+</details>
+<details><summary>✅ Clicar de novo no botão-mãe recolhe os subbotões (#187) <sub>· 2,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E escolho a categoria &quot;Gênero&quot;</li>
+<li>E escolho a categoria &quot;Gênero&quot;</li>
+<li><details><summary>📷 <b>Então o botão &quot;Gênero&quot; está fechado com a seta para baixo</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Clicar_de_novo_no_bot%C3%A3o_m%C3%A3e_recolhe_os_subbot%C3%B5es___187_/passo-05.jpg" width="640" alt="evidência: Então o botão &quot;Gênero&quot; está fechado com a seta para baixo"></details></li>
+<li><details><summary>📷 <b>E o menu não tem &quot;Comédia&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Clicar_de_novo_no_bot%C3%A3o_m%C3%A3e_recolhe_os_subbot%C3%B5es___187_/passo-06.jpg" width="640" alt="evidência: E o menu não tem &quot;Comédia&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Clicar em um gênero mostra só os filmes dele (#187) <sub>· 2,3s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E escolho a categoria &quot;Gênero&quot;</li>
+<li>E escolho a categoria &quot;Comédia&quot;</li>
+<li><details><summary>📷 <b>Então o botão selecionado do menu é &quot;Comédia&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Clicar_em_um_g%C3%AAnero_mostra_s%C3%B3_os_filmes_dele___187_/passo-05.jpg" width="640" alt="evidência: Então o botão selecionado do menu é &quot;Comédia&quot;"></details></li>
+<li><details><summary>📷 <b>E o botão &quot;Gênero&quot; está aberto com a seta para cima</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Clicar_em_um_g%C3%AAnero_mostra_s%C3%B3_os_filmes_dele___187_/passo-06.jpg" width="640" alt="evidência: E o botão &quot;Gênero&quot; está aberto com a seta para cima"></details></li>
+</ul>
+</details>
+<details><summary>✅ Continuar assistindo só traz o que foi começado e ainda não terminou (#185) <sub>· 2,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>E que comecei a assistir o filme 1000 até 10%</li>
+<li>E que comecei a assistir o filme 1005 até 98%</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E escolho a categoria &quot;Continuar assistindo&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Continuar assistindo (1)&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Continuar_assistindo_s%C3%B3_traz_o_que_foi_come%C3%A7ado_e_ainda_n%C3%A3o_terminou___/passo-06.jpg" width="640" alt="evidência: Então vejo o texto &quot;Continuar assistindo (1)&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo 1 pôsteres</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Continuar_assistindo_s%C3%B3_traz_o_que_foi_come%C3%A7ado_e_ainda_n%C3%A3o_terminou___/passo-07.jpg" width="640" alt="evidência: E vejo 1 pôsteres"></details></li>
+</ul>
+</details>
+<details><summary>✅ Digitar 3 letras no campo de categoria deixa só as categorias que combinam (#184) <sub>· 3,5s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco a categoria &quot;co&quot;</li>
+<li><details><summary>📷 <b>Então o menu tem &quot;Todos&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Digitar_3_letras_no_campo_de_categoria_deixa_s%C3%B3_as_categorias_que_combi/passo-04.jpg" width="640" alt="evidência: Então o menu tem &quot;Todos&quot;"></details></li>
+<li>Quando busco a categoria &quot;com&quot;</li>
+<li><details><summary>📷 <b>Então o menu mostra só &quot;Comédia&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Digitar_3_letras_no_campo_de_categoria_deixa_s%C3%B3_as_categorias_que_combi/passo-06.jpg" width="640" alt="evidência: Então o menu mostra só &quot;Comédia&quot;"></details></li>
+<li>Quando busco a categoria &quot;zzz&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Nenhuma categoria com esse nome&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Digitar_3_letras_no_campo_de_categoria_deixa_s%C3%B3_as_categorias_que_combi/passo-08.jpg" width="640" alt="evidência: Então vejo o texto &quot;Nenhuma categoria com esse nome&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Digitar 3 letras no campo de título deixa só os filmes com aquele título (#184) <sub>· 2,8s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E busco por &quot;Título Único&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Título Único&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Digitar_3_letras_no_campo_de_t%C3%ADtulo_deixa_s%C3%B3_os_filmes_com_aquele_t%C3%ADtul/passo-04.jpg" width="640" alt="evidência: Então vejo o texto &quot;Título Único&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo 1 pôsteres</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Digitar_3_letras_no_campo_de_t%C3%ADtulo_deixa_s%C3%B3_os_filmes_com_aquele_t%C3%ADtul/passo-05.jpg" width="640" alt="evidência: E vejo 1 pôsteres"></details></li>
+</ul>
+</details>
+<details><summary>✅ Em 1º de abril de 2027 o menu volta a ter só o ano atual (#186) <sub>· 2,3s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando hoje é 01/04/2027</li>
+<li>E abro a seção &quot;Filmes&quot;</li>
+<li><details><summary>📷 <b>Então os botões de ano do menu são &quot;2027&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Em_1%C2%BA_de_abril_de_2027_o_menu_volta_a_ter_s%C3%B3_o_ano_atual___186_/passo-04.jpg" width="640" alt="evidência: Então os botões de ano do menu são &quot;2027&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Em Todos os combos são só Ano de lançamento e Nota; País sem dados não aparece, sem aviso (#192, #209) <sub>· 2,2s (novo) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li><details><summary>📷 <b>Então os combos da lista são &quot;Ano de lançamento, Nota&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Em_Todos_os_combos_s%C3%A3o_s%C3%B3_Ano_de_lan%C3%A7amento_e_Nota__Pa%C3%ADs_sem_dados_n%C3%A3o_/passo-03.jpg" width="640" alt="evidência: Então os combos da lista são &quot;Ano de lançamento, Nota&quot;"></details></li>
+<li><details><summary>📷 <b>E não vejo o texto &quot;Ainda sem país&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Em_Todos_os_combos_s%C3%A3o_s%C3%B3_Ano_de_lan%C3%A7amento_e_Nota__Pa%C3%ADs_sem_dados_n%C3%A3o_/passo-04.jpg" width="640" alt="evidência: E não vejo o texto &quot;Ainda sem país&quot;"></details></li>
+<li><details><summary>📷 <b>E não vejo o texto &quot;Sem dados&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Em_Todos_os_combos_s%C3%A3o_s%C3%B3_Ano_de_lan%C3%A7amento_e_Nota__Pa%C3%ADs_sem_dados_n%C3%A3o_/passo-05.jpg" width="640" alt="evidência: E não vejo o texto &quot;Sem dados&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Em fevereiro de 2027 o menu tem 2027 e o ano anterior, 2026 (#186) <sub>· 2,3s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando hoje é 10/02/2027</li>
+<li>E abro a seção &quot;Filmes&quot;</li>
+<li><details><summary>📷 <b>Então os botões de ano do menu são &quot;2027, 2026&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Em_fevereiro_de_2027_o_menu_tem_2027_e_o_ano_anterior__2026___186_/passo-04.jpg" width="640" alt="evidência: Então os botões de ano do menu são &quot;2027, 2026&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Gênero abre os subbotões com a seta para cima e só mostra gêneros que têm filme (#187) <sub>· 2,7s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li><details><summary>📷 <b>Então o botão &quot;Gênero&quot; está fechado com a seta para baixo</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__G%C3%AAnero_abre_os_subbot%C3%B5es_com_a_seta_para_cima_e_s%C3%B3_mostra_g%C3%AAneros_que_t/passo-03.jpg" width="640" alt="evidência: Então o botão &quot;Gênero&quot; está fechado com a seta para baixo"></details></li>
+<li>Quando escolho a categoria &quot;Gênero&quot;</li>
+<li><details><summary>📷 <b>Então o botão &quot;Gênero&quot; está aberto com a seta para cima</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__G%C3%AAnero_abre_os_subbot%C3%B5es_com_a_seta_para_cima_e_s%C3%B3_mostra_g%C3%AAneros_que_t/passo-05.jpg" width="640" alt="evidência: Então o botão &quot;Gênero&quot; está aberto com a seta para cima"></details></li>
+<li><details><summary>📷 <b>E os subbotões de &quot;Gênero&quot; aparecem recuados com o símbolo de entrada</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__G%C3%AAnero_abre_os_subbot%C3%B5es_com_a_seta_para_cima_e_s%C3%B3_mostra_g%C3%AAneros_que_t/passo-06.jpg" width="640" alt="evidência: E os subbotões de &quot;Gênero&quot; aparecem recuados com o símbolo de entrada"></details></li>
+<li><details><summary>📷 <b>E o menu não tem &quot;Faroeste&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__G%C3%AAnero_abre_os_subbot%C3%B5es_com_a_seta_para_cima_e_s%C3%B3_mostra_g%C3%AAneros_que_t/passo-07.jpg" width="640" alt="evidência: E o menu não tem &quot;Faroeste&quot;"></details></li>
+<li><details><summary>📷 <b>E o menu mostra os gêneros do Cadu dentro de Gênero</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__G%C3%AAnero_abre_os_subbot%C3%B5es_com_a_seta_para_cima_e_s%C3%B3_mostra_g%C3%AAneros_que_t/passo-08.jpg" width="640" alt="evidência: E o menu mostra os gêneros do Cadu dentro de Gênero"></details></li>
+</ul>
+</details>
+<details><summary>✅ Hoje é 20/12/2026 e o menu tem só o botão 2026 (#186) <sub>· 2,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando hoje é 20/12/2026</li>
+<li>E abro a seção &quot;Filmes&quot;</li>
+<li><details><summary>📷 <b>Então os botões de ano do menu são &quot;2026&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Hoje_%C3%A9_20_12_2026_e_o_menu_tem_s%C3%B3_o_bot%C3%A3o_2026___186_/passo-04.jpg" width="640" alt="evidência: Então os botões de ano do menu são &quot;2026&quot;"></details></li>
+<li><details><summary>📷 <b>E o menu mostra, nesta ordem, &quot;Minhas notas, Continuar assistindo, Minha Lista de Filmes, Adicionados recentemente, 2026, Todos, Gênero&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Hoje_%C3%A9_20_12_2026_e_o_menu_tem_s%C3%B3_o_bot%C3%A3o_2026___186_/passo-05.jpg" width="640" alt="evidência: E o menu mostra, nesta ordem, &quot;Minhas notas, Continuar assistindo, Minha Lista de Filmes, Adicionados recentemente, 2026, Todos, Gênero&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Minhas notas fica no topo do menu e lista os filmes que o perfil avaliou (#207) <sub>· 3,4s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro o filme &quot;Título Único&quot;</li>
+<li>E dou nota 5 estrelas</li>
+<li>E salvo a nota</li>
+<li>E abro a página &quot;/filmes.html&quot;</li>
+<li>E escolho a categoria &quot;Minhas notas&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Minhas notas (1)&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Minhas_notas_fica_no_topo_do_menu_e_lista_os_filmes_que_o_perfil_avalio/passo-07.jpg" width="640" alt="evidência: Então vejo o texto &quot;Minhas notas (1)&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo 1 pôsteres</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Minhas_notas_fica_no_topo_do_menu_e_lista_os_filmes_que_o_perfil_avalio/passo-08.jpg" width="640" alt="evidência: E vejo 1 pôsteres"></details></li>
+</ul>
+</details>
+<details><summary>✅ Minhas notas sem nenhuma avaliação mostra o aviso (#207) <sub>· 2,2s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E escolho a categoria &quot;Minhas notas&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Minhas notas (0)&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Minhas_notas_sem_nenhuma_avalia%C3%A7%C3%A3o_mostra_o_aviso___207_/passo-04.jpg" width="640" alt="evidência: Então vejo o texto &quot;Minhas notas (0)&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Você ainda não deu nota a nenhum título&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Minhas_notas_sem_nenhuma_avalia%C3%A7%C3%A3o_mostra_o_aviso___207_/passo-05.jpg" width="640" alt="evidência: E vejo o texto &quot;Você ainda não deu nota a nenhum título&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ O botão do ano mostra só os filmes daquele ano (#186) <sub>· 2,4s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando hoje é 20/12/2026</li>
+<li>E abro a seção &quot;Filmes&quot;</li>
+<li>E escolho a categoria &quot;2026&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;2026 · 2 títulos&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_bot%C3%A3o_do_ano_mostra_s%C3%B3_os_filmes_daquele_ano___186_/passo-05.jpg" width="640" alt="evidência: Então vejo o texto &quot;2026 · 2 títulos&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ O combo Ordenar reorganiza a lista exibida (#184) <sub>· 2,4s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E escolho a ordem &quot;De Z até A&quot;</li>
+<li><details><summary>📷 <b>Então os títulos estão em ordem za</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_combo_Ordenar_reorganiza_a_lista_exibida___184_/passo-04.jpg" width="640" alt="evidência: Então os títulos estão em ordem za"></details></li>
+</ul>
+</details>
+<details><summary>✅ O menu de Filmes tem Minhas notas, Continuar assistindo, Minha Lista, Adicionados recentemente e Todos, nesta ordem (#185) <sub>· 2,1s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li><details><summary>📷 <b>Então o menu de Filmes segue a ordem pedida</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_menu_de_Filmes_tem_Minhas_notas__Continuar_assistindo__Minha_Lista__A/passo-03.jpg" width="640" alt="evidência: Então o menu de Filmes segue a ordem pedida"></details></li>
+</ul>
+</details>
+<details><summary>✅ Streaming expande só com as plataformas que têm filmes e mostra os filmes delas (#187) <sub>· 3,3s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a seção &quot;Filmes&quot;</li>
+<li>E escolho a categoria &quot;Streaming&quot;</li>
+<li><details><summary>📷 <b>Então o botão &quot;Streaming&quot; está aberto com a seta para cima</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Streaming_expande_s%C3%B3_com_as_plataformas_que_t%C3%AAm_filmes_e_mostra_os_film/passo-04.jpg" width="640" alt="evidência: Então o botão &quot;Streaming&quot; está aberto com a seta para cima"></details></li>
+<li><details><summary>📷 <b>E os subbotões de &quot;Streaming&quot; aparecem recuados com o símbolo de entrada</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Streaming_expande_s%C3%B3_com_as_plataformas_que_t%C3%AAm_filmes_e_mostra_os_film/passo-05.jpg" width="640" alt="evidência: E os subbotões de &quot;Streaming&quot; aparecem recuados com o símbolo de entrada"></details></li>
+<li><details><summary>📷 <b>E o menu tem &quot;Netflix&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Streaming_expande_s%C3%B3_com_as_plataformas_que_t%C3%AAm_filmes_e_mostra_os_film/passo-06.jpg" width="640" alt="evidência: E o menu tem &quot;Netflix&quot;"></details></li>
+<li><details><summary>📷 <b>E o menu tem &quot;Disney+&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Streaming_expande_s%C3%B3_com_as_plataformas_que_t%C3%AAm_filmes_e_mostra_os_film/passo-07.jpg" width="640" alt="evidência: E o menu tem &quot;Disney+&quot;"></details></li>
+<li><details><summary>📷 <b>E o menu não tem &quot;Globoplay&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Streaming_expande_s%C3%B3_com_as_plataformas_que_t%C3%AAm_filmes_e_mostra_os_film/passo-08.jpg" width="640" alt="evidência: E o menu não tem &quot;Globoplay&quot;"></details></li>
+<li><details><summary>📷 <b>E vejo o texto &quot;Streaming · 3 títulos&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Streaming_expande_s%C3%B3_com_as_plataformas_que_t%C3%AAm_filmes_e_mostra_os_film/passo-09.jpg" width="640" alt="evidência: E vejo o texto &quot;Streaming · 3 títulos&quot;"></details></li>
+<li>Quando escolho a categoria &quot;Disney+&quot;</li>
+<li><details><summary>📷 <b>Então vejo o texto &quot;Disney+ · 1 títulos&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Streaming_expande_s%C3%B3_com_as_plataformas_que_t%C3%AAm_filmes_e_mostra_os_film/passo-11.jpg" width="640" alt="evidência: Então vejo o texto &quot;Disney+ · 1 títulos&quot;"></details></li>
+</ul>
+</details>
+
+### ✅ Adultos escondidos por opção e nota nas capas — 6/6
+
+<details><summary>✅ A tela de Mostrar Adultos só abre com a senha (#189) <sub>· 2,0s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a página &quot;/senha-bloqueio.html&quot;</li>
+<li><details><summary>📷 <b>Então aparece a tela pedindo a senha de bloqueio</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_tela_de_Mostrar_Adultos_s%C3%B3_abre_com_a_senha___189_/passo-03.jpg" width="640" alt="evidência: Então aparece a tela pedindo a senha de bloqueio"></details></li>
+</ul>
+</details>
+<details><summary>✅ Com &quot;Mostrar Adultos em Filmes&quot; desligado a categoria Adultos some do menu (#189) <sub>· 2,9s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando entrei em Senha de Bloqueio com a senha &quot;0000&quot;</li>
+<li>E desligo &quot;Mostrar Adultos em Filmes&quot;</li>
+<li>E abro a página &quot;/filmes.html&quot;</li>
+<li><details><summary>📷 <b>Então não vejo o texto &quot;Adultos&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Com__Mostrar_Adultos_em_Filmes__desligado_a_categoria_Adultos_some_do_m/passo-05.jpg" width="640" alt="evidência: Então não vejo o texto &quot;Adultos&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Com &quot;Mostrar Adultos em TV ao Vivo&quot; desligado os canais adultos não aparecem (#189) <sub>· 3,0s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando entrei em Senha de Bloqueio com a senha &quot;0000&quot;</li>
+<li>E desligo &quot;Mostrar Adultos em TV ao Vivo&quot;</li>
+<li>E abro a TV ao Vivo</li>
+<li><details><summary>📷 <b>Então não vejo o texto &quot;Adultos&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Com__Mostrar_Adultos_em_TV_ao_Vivo__desligado_os_canais_adultos_n%C3%A3o_apa/passo-05.jpg" width="640" alt="evidência: Então não vejo o texto &quot;Adultos&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Nota nas capas pode ser desligada em Configurações (#191) <sub>· 3,3s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a página &quot;/filmes.html&quot;</li>
+<li><details><summary>📷 <b>Então vejo notas nas capas</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Nota_nas_capas_pode_ser_desligada_em_Configura%C3%A7%C3%B5es___191_/passo-03.jpg" width="640" alt="evidência: Então vejo notas nas capas"></details></li>
+<li><details><summary>📷 <b>E as notas das capas estão no formato X,XX</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Nota_nas_capas_pode_ser_desligada_em_Configura%C3%A7%C3%B5es___191_/passo-04.jpg" width="640" alt="evidência: E as notas das capas estão no formato X,XX"></details></li>
+<li>Quando escolho &quot;Desligada&quot; em Configurações › Nota nas capas</li>
+<li>E abro a página &quot;/filmes.html&quot;</li>
+<li><details><summary>📷 <b>Então vejo 0 notas nas capas</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Nota_nas_capas_pode_ser_desligada_em_Configura%C3%A7%C3%B5es___191_/passo-07.jpg" width="640" alt="evidência: Então vejo 0 notas nas capas"></details></li>
+</ul>
+</details>
+<details><summary>✅ Nota nas capas religada volta a aparecer (#191) <sub>· 3,0s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando escolho &quot;Desligada&quot; em Configurações › Nota nas capas</li>
+<li>E escolho &quot;Ligada&quot; em Configurações › Nota nas capas</li>
+<li>E abro a página &quot;/filmes.html&quot;</li>
+<li><details><summary>📷 <b>Então vejo notas nas capas</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Nota_nas_capas_religada_volta_a_aparecer___191_/passo-05.jpg" width="640" alt="evidência: Então vejo notas nas capas"></details></li>
+</ul>
+</details>
+<details><summary>✅ Religar &quot;Mostrar Adultos em Filmes&quot; traz a categoria de volta, ainda com a senha (#188) <sub>· 3,3s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando entrei em Senha de Bloqueio com a senha &quot;0000&quot;</li>
+<li>E desligo &quot;Mostrar Adultos em Filmes&quot;</li>
+<li>E ligo &quot;Mostrar Adultos em Filmes&quot;</li>
+<li>E abro a página &quot;/filmes.html&quot;</li>
+<li>E escolho a categoria &quot;Adultos&quot;</li>
+<li><details><summary>📷 <b>Então aparece a tela pedindo a senha de bloqueio</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Religar__Mostrar_Adultos_em_Filmes__traz_a_categoria_de_volta__ainda_co/passo-07.jpg" width="640" alt="evidência: Então aparece a tela pedindo a senha de bloqueio"></details></li>
+</ul>
+</details>
+
+### ✅ Tela do filme e da série — 9/9
+
+<details><summary>✅ A foto promocional do TMDB vira o fundo da tela do filme (#193) <sub>· 3,8s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>E o TMDB tem a foto promocional escuro de &quot;Título Único&quot;</li>
+<li>Quando abro o filme &quot;Título Único&quot;</li>
+<li><details><summary>📷 <b>Então a foto promocional aparece como fundo da tela</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_foto_promocional_do_TMDB_vira_o_fundo_da_tela_do_filme___193_/passo-04.jpg" width="640" alt="evidência: Então a foto promocional aparece como fundo da tela"></details></li>
+<li><details><summary>📷 <b>E o texto continua legível sobre a foto</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_foto_promocional_do_TMDB_vira_o_fundo_da_tela_do_filme___193_/passo-05.jpg" width="640" alt="evidência: E o texto continua legível sobre a foto"></details></li>
+</ul>
+</details>
+<details><summary>✅ A série tem imagem, texto e vídeo em três colunas, com as temporadas abaixo (#194) <sub>· 2,5s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a primeira série</li>
+<li><details><summary>📷 <b>Então vejo imagem, texto e vídeo em três colunas</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_s%C3%A9rie_tem_imagem__texto_e_v%C3%ADdeo_em_tr%C3%AAs_colunas__com_as_temporadas_ab/passo-03.jpg" width="640" alt="evidência: Então vejo imagem, texto e vídeo em três colunas"></details></li>
+<li><details><summary>📷 <b>E temporadas e episódios continuam abaixo</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__A_s%C3%A9rie_tem_imagem__texto_e_v%C3%ADdeo_em_tr%C3%AAs_colunas__com_as_temporadas_ab/passo-04.jpg" width="640" alt="evidência: E temporadas e episódios continuam abaixo"></details></li>
+</ul>
+</details>
+<details><summary>✅ Dois toques seguidos abrem direto em tela cheia (#195) <sub>· 2,8s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro o filme &quot;Título Único&quot;</li>
+<li>E toco duas vezes seguidas na prévia</li>
+<li><details><summary>📷 <b>Então estou na página &quot;player.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Dois_toques_seguidos_abrem_direto_em_tela_cheia___195_/passo-04.jpg" width="640" alt="evidência: Então estou na página &quot;player.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Mesmo com foto muito clara o texto continua legível (#193) <sub>· 3,7s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>E o TMDB tem a foto promocional claro de &quot;Título Único&quot;</li>
+<li>Quando abro o filme &quot;Título Único&quot;</li>
+<li><details><summary>📷 <b>Então a foto promocional aparece como fundo da tela</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Mesmo_com_foto_muito_clara_o_texto_continua_leg%C3%ADvel___193_/passo-04.jpg" width="640" alt="evidência: Então a foto promocional aparece como fundo da tela"></details></li>
+<li><details><summary>📷 <b>E o texto continua legível sobre a foto</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Mesmo_com_foto_muito_clara_o_texto_continua_leg%C3%ADvel___193_/passo-05.jpg" width="640" alt="evidência: E o texto continua legível sobre a foto"></details></li>
+</ul>
+</details>
+<details><summary>✅ No celular a série empilha imagem, texto e vídeo sem rolagem lateral (#194) <sub>· 1,9s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que estou num celular de 390x844</li>
+<li>Quando entro com o usuário &quot;111111&quot; e a senha &quot;222222&quot;</li>
+<li>E crio o perfil &quot;Ana&quot;</li>
+<li>E abro a primeira série</li>
+<li><details><summary>📷 <b>Então vejo as partes empilhadas sem rolagem lateral</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__No_celular_a_s%C3%A9rie_empilha_imagem__texto_e_v%C3%ADdeo_sem_rolagem_lateral___/passo-05.jpg" width="640" alt="evidência: Então vejo as partes empilhadas sem rolagem lateral"></details></li>
+</ul>
+</details>
+<details><summary>✅ Nome de canal bagunçado vira um canal só, com as qualidades FHD, HD e SD (#190) <sub>· 2,6s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro a TV ao Vivo</li>
+<li>E busco &quot;max&quot; na coluna de canais</li>
+<li><details><summary>📷 <b>Então a coluna de canais mostra só &quot;Esporte Max&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Nome_de_canal_bagun%C3%A7ado_vira_um_canal_s%C3%B3__com_as_qualidades_FHD__HD_e_S/passo-04.jpg" width="640" alt="evidência: Então a coluna de canais mostra só &quot;Esporte Max&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ O filme não tem a foto lateral (#193) <sub>· 2,6s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro o filme &quot;Título Único&quot;</li>
+<li><details><summary>📷 <b>Então não existe a foto lateral</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__O_filme_n%C3%A3o_tem_a_foto_lateral___193_/passo-03.jpg" width="640" alt="evidência: Então não existe a foto lateral"></details></li>
+</ul>
+</details>
+<details><summary>✅ Primeiro toque toca, segundo toque abre em tela cheia (#195) <sub>· 3,2s (= igual) · Smoke/Sanity</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro o filme &quot;Título Único&quot;</li>
+<li>E toco na prévia</li>
+<li><details><summary>📷 <b>Então a prévia está tocando na própria tela do filme</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Primeiro_toque_toca__segundo_toque_abre_em_tela_cheia___195_/passo-04.jpg" width="640" alt="evidência: Então a prévia está tocando na própria tela do filme"></details></li>
+<li>Quando toco na prévia</li>
+<li><details><summary>📷 <b>Então estou na página &quot;player.html&quot;</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Primeiro_toque_toca__segundo_toque_abre_em_tela_cheia___195_/passo-06.jpg" width="640" alt="evidência: Então estou na página &quot;player.html&quot;"></details></li>
+</ul>
+</details>
+<details><summary>✅ Sem foto promocional a tela usa o fundo padrão (#193) <sub>· 3,3s (= igual) · Regressão</sub></summary>
+
+<ul>
+<li>Dado que entrei com a lista de teste e o perfil &quot;CaDu&quot;</li>
+<li>Quando abro o filme &quot;Título Único&quot;</li>
+<li><details><summary>📷 <b>Então a tela usa o fundo padrão</b></summary><br><img src="https://raw.githubusercontent.com/CaduCondo/cineHomeTV/historico-ci/rodadas/DEV/51541293313/evidencias/Cen%C3%A1rio__Sem_foto_promocional_a_tela_usa_o_fundo_padr%C3%A3o___193_/passo-03.jpg" width="640" alt="evidência: Então a tela usa o fundo padrão"></details></li>
+</ul>
+</details>
+
+## Commits do pacote
+- [`80d1ca0`](https://github.com/CaduCondo/cineHomeTV/commit/80d1ca06c6e970e56e0c602dd94afcacb587f6a2) Filtros sem dados não aparecem, sem aviso 'Ainda sem país'
