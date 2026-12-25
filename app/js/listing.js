@@ -172,7 +172,7 @@
       CL.bloqueio.liberar(KIND); setLiberado(true); setPinErro({ erro: '', n: 0 });
       setTimeout(function () { var p = document.querySelector('.grid5 .cl-poster'); if (p) p.focus(); }, 0);
     }
-    var opcoes = React.useMemo(function () { return ctx && comFiltros ? K.opcoesDosFiltros(ctx.itens, {}, st.cats) : null; }, [ctx, comFiltros]); // {}: opções do catálogo inteiro, sem encolher com os outros filtros // ctx nulo = lista ainda carregando
+    var opcoes = React.useMemo(function () { return ctx && comFiltros ? K.opcoesDosFiltros(ctx.itens, {}, st.cats, st.filtros.nota) : null; }, [ctx, comFiltros, st.filtros.nota]); // {}: opções do catálogo inteiro, sem encolher com os outros filtros // ctx nulo = lista ainda carregando
     var algumFiltro = Object.keys(st.filtros).some(function (k) { return st.filtros[k]; });
 
     /**
