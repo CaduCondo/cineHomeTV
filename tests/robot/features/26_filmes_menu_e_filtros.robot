@@ -170,6 +170,15 @@ Cenário: Depois que o TMDB conta os dados de um filme, aparecem os filtros Paí
     E escolho no filtro "Idioma original" a opção "Português"
     E vejo o texto "Todos · 1 títulos"
 
+Cenário: Escolher um filtro não encolhe os outros combos e eles continuam funcionando (25/dez)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a seção "Filmes"
+    E escolho a categoria "Todos"
+    E guardo as opções do filtro "Ano de lançamento"
+    E escolho no filtro "Nota" a opção "9,00 ou mais"
+    Então o filtro "Ano de lançamento" continua com as mesmas opções
+    E limpo os filtros e o botão some
+
 Cenário: Ano e Nota combinados mostram só o que atende aos dois (#192)
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Filmes"
