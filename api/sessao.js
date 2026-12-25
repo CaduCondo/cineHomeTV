@@ -26,7 +26,12 @@ module.exports = async function handler(req, res) {
     return res.status(200).json(r);
   } catch (e) {
     if (e instanceof ErroDeAparelho) return res.status(e.status).json({ ok: false, codigo: e.codigo, erro: e.message });
-    if (e && (e.code || '').startsWith('auth/')) return res.status(401).json({ ok: false, codigo: 'nao_autorizado' });
+    // Só desloga quando a conta/token é recusada de verdade. Falha passageira (auth/internal-error, rede ao buscar
+    // as chaves do Google) ou token vencido NÃO pode mandar o usuário para o login: o app tenta de novo.
+    const c = (e && e.code) || '';
+    if (['auth/user-disabled', 'auth/user-not-found', 'auth/id-token-revoked'].includes(c)) return res.status(401).json({ ok: false, codigo: 'nao_autorizado' });
+    if (c === 'auth/id-token-expired') return res.status(401).json({ ok: false, codigo: 'token_expirado' });
+    if (c.startsWith('auth/')) return res.status(503).json({ ok: false, codigo: 'tente_de_novo' });
     console.error('sessao falhou:', e && e.code, e && e.message); // sem dados sensíveis no log
     return res.status(500).json({ ok: false, codigo: 'erro_interno' });
   }
