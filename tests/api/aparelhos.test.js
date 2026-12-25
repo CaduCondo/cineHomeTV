@@ -67,8 +67,8 @@ test('Dado um aparelho que sai, quando sai, então a vaga é liberada e ninguém
   assert.deepEqual((await entrar({ db, uid: 'um', aparelhoId: 'celular', agora: T0 + 1000 })).derrubados, []);
 });
 
-test('Dado um aparelho nunca registrado, quando dá batimento, então é tratado como derrubado', async () => {
-  assert.deepEqual(await batimento({ db, uid: 'um', aparelhoId: 'fantasma', agora: T0 }), { ok: false, codigo: 'derrubado' });
+test('Dado um aparelho nunca registrado e conta sem plano, quando dá batimento, então é recusado (plano vencido), sem criar vaga', async () => {
+  await assert.rejects(batimento({ db, uid: 'vencido', aparelhoId: 'fantasma', agora: T0 }), { codigo: 'plano_vencido' });
 });
 
 test('Dado um código de aparelho esquisito, quando registra, então é recusado (nada de caminho de banco forjado)', async () => {
