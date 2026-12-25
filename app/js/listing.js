@@ -172,11 +172,15 @@
       CL.bloqueio.liberar(KIND); setLiberado(true); setPinErro({ erro: '', n: 0 });
       setTimeout(function () { var p = document.querySelector('.grid5 .cl-poster'); if (p) p.focus(); }, 0);
     }
-    var opcoes = React.useMemo(function () { return ctx && comFiltros ? K.opcoesDosFiltros(ctx.itens, st.filtros, st.cats) : null; }, [ctx, comFiltros, st.filtros]); // ctx nulo = lista ainda carregando
+    var opcoes = React.useMemo(function () { return ctx && comFiltros ? K.opcoesDosFiltros(ctx.itens, {}, st.cats) : null; }, [ctx, comFiltros]); // {}: opções do catálogo inteiro, sem encolher com os outros filtros // ctx nulo = lista ainda carregando
     var algumFiltro = Object.keys(st.filtros).some(function (k) { return st.filtros[k]; });
 
-    /** Linha de combos de "Todos". Cada combo mostra só o que ainda tem título com os outros filtros. */
-    function BarraDeFiltros() {
+    /**
+     * Linha de combos de "Todos". Chamada como função (e NÃO como componente <BarraDeFiltros/>): como componente
+     * criado dentro do desenho, o React o recriava a cada escolha e os combos paravam de responder até recarregar.
+     * Cada combo mostra o catálogo completo (pedido do Cadu, 25/dez/2026), nunca só o que sobrou dos outros filtros.
+     */
+    function barraDeFiltros() {
       return h('div', { className: 'filtros', role: 'group', 'aria-label': 'Filtros' },
         FILTROS.map(function (f) {
           var ops = opcoes[f.campo] || [];
@@ -189,7 +193,7 @@
             onChange: function (v) { var nf = Object.assign({}, st.filtros); nf[f.campo] = v; set({ filtros: nf, limit: PAGE }); }
           }));
         }),
-        algumFiltro && h(C.ActionButton, { icon: 'refresh', onClick: function () { set({ filtros: {}, limit: PAGE }); } }, 'Limpar filtros'));
+        algumFiltro && h('div', { key: 'limpar', className: 'filtros__limpar' }, h(C.ActionButton, { icon: 'refresh', onClick: function () { set({ filtros: {}, limit: PAGE }); } }, 'Limpar filtros')));
     }
 
     React.useEffect(function () {
@@ -272,7 +276,7 @@
               h(CampoBusca, { className: 'topbar__busca', label: 'Buscar por título', value: st.q, onChange: function (v) { set({ q: v, limit: PAGE }); }, hint: tocouPouco ? 'Digite pelo menos 3 letras para filtrar.' : undefined, irPara: '.grid5 .cl-poster' }),
               h(C.Select, { label: 'Ordenar', value: ordemEf === 'historico' ? '' : ordemEf, options: ORDENS, onChange: function (v) { set({ ordem: v, limit: PAGE }); } }))),
           h('div', { className: 'sec-label', style: { marginTop: 0 } }, rotuloAtivo + (pedeSenha ? '' : ' · ' + CL.num(list.length) + ' ' + UNIT)),
-          comFiltros && h(BarraDeFiltros),
+          comFiltros && barraDeFiltros(),
           pedeSenha
             ? h(C.PinPrompt, {
               titulo: 'Categoria bloqueada', texto: 'Digite a senha de bloqueio para ver "' + rotuloAtivo + '".',

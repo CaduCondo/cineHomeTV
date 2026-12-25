@@ -389,7 +389,7 @@ html[data-layout="phone"] .player .barra-tv .tvc__icone { min-width: 64px; font-
 
 /* Filtros de "Todos" em Filmes/Séries (issue #110): combos lado a lado que quebram de linha (nunca barra lateral).
    Celular: dois por linha e alvo de toque de 44 px. */
-.filtros { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; margin: 0 0 16px; }
+.filtros { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; margin: 0 0 16px; }
 .filtros .cl-select { flex-direction: column; align-items: flex-start; gap: 4px; }
 .filtros .cl-select__input { min-width: 140px; max-width: 100%; }
 html[data-layout="phone"] .filtros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -667,6 +667,9 @@ html[data-layout="phone"] .bloco .cl-carousel__head { flex-wrap: wrap; gap: 8px;
 .list__buscacat .cl-field { width: 100%; }
 html[data-layout="phone"] .list__buscacat input { min-height: 44px; }
 .filtros__item { display: flex; flex-direction: column; gap: 4px; }
+/* botão Limpar filtros alinhado pela base dos combos (antes ficava torto, no meio da altura) */
+.filtros__limpar { align-self: flex-end; display: flex; }
+.filtros__limpar .cl-btn { min-height: 44px; }
 .list__conteudo > .topbar { margin-bottom: 12px; }
 .list__conteudo > .topbar .topbar__tools { width: 100%; justify-content: space-between; }
 .list__conteudo > .topbar .topbar__busca { flex: 0 1 420px; }

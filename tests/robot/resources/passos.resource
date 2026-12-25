@@ -343,6 +343,18 @@ Não vejo os filtros
 Escolho no filtro "${campo}" a opção "${opcao}"
     App.Escolher Filtro    ${campo}    ${opcao}
 
+Guardo as opções do filtro "${campo}"
+    ${ops}=    App.Opcoes Do Filtro    ${campo}
+    Set Test Variable    ${OPCOES_GUARDADAS}    ${ops}
+
+O filtro "${campo}" continua com as mesmas opções
+    ${ops}=    App.Opcoes Do Filtro    ${campo}
+    Lists Should Be Equal    ${ops}    ${OPCOES_GUARDADAS}
+
+Limpo os filtros e o botão some
+    App.Clicar No Botao    Limpar filtros
+    App.Nao Ver Elemento    .filtros__limpar
+
 O filtro "${campo}" está desligado por falta de dados
     ${d}=    App.Filtro Desligado    ${campo}
     Should Be True    ${d}
