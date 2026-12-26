@@ -1393,6 +1393,15 @@ class AppLib:
         tela.esperar_pronta()
         tela.focar(rotulo)
 
+    def tocar_campo_do_login(self, rotulo):
+        tela = TelaEntrar(self.page)
+        tela.esperar_pronta()
+        tela.campo(rotulo).click()
+
+    def quantos_teclados_numericos_embutidos(self):
+        """Teclado numérico embutido na tela Entrar (saiu: a TV usa o teclado flutuante, o resto usa o do aparelho)."""
+        return self.page.locator('.cl-keypad').count()
+
     def conferir_campo_do_login(self, rotulo, esperado):
         """O campo mostra exatamente estes números (na senha, a quantidade de bolinhas)."""
         tela = TelaEntrar(self.page)

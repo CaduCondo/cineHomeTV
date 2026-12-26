@@ -576,6 +576,8 @@
    * TextKeyboard — teclado na tela para escrever com o controle remoto (issue #64).
    * Letras (a–z e ç), números/símbolos e acentos; ⇧ maiúsculas; Espaço, Apagar, Limpar; Voltar e Avançar.
    * props: value, onChange(texto), onClose() (Voltar/Esc: fecha e o texto fica), onDone() (Avançar).
+   * Opcionais: soNumeros (só 0–9, Apagar e Limpar: usado no Entrar, onde usuário e senha são números) e
+   * rotuloAvancar (nome da tecla de avançar; no Entrar é "Próximo" no usuário e "Entrar" na senha).
    * O texto muda pela regra pura CLRules.aplicarTecla (testada no Node).
    */
   function TextKeyboard(props) {
@@ -585,6 +587,7 @@
     var raiz = React.useRef(null);
     function tecla(t) { props.onChange(R.aplicarTecla(props.value, t, maiusculas)); }
     function trocar(novo) { setModo(modo === novo ? 'abc' : novo); }
+    var avancar = props.rotuloAvancar || 'Avançar';
     function chave(rotulo, acao, extra) {
       extra = extra || {};
       return h('button', { key: rotulo, type: 'button', className: cx('cl-kb__key', extra.className), style: extra.span ? { gridColumn: 'span ' + extra.span } : undefined, 'aria-label': extra.aria || rotulo, 'aria-pressed': extra.pressed, onClick: acao }, rotulo);
@@ -596,17 +599,17 @@
         if (e.key === 'Escape' || e.key === 'BrowserBack' || e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); props.onClose(); }
       }
     },
-      (R.TECLADO[modo] || []).map(function (linha) {
+      (R.TECLADO[props.soNumeros ? 'digitos' : modo] || []).map(function (linha) {
         return linha.map(function (t) { return chave(maiusculas ? t.toLocaleUpperCase('pt-BR') : t, function () { tecla(t); }); });
       }),
-      chave('⇧ Aa', function () { setMaiusculas(!maiusculas); }, { span: 2, aria: 'Maiúsculas', pressed: maiusculas, className: maiusculas && 'is-on' }),
-      chave(modo === 'num' ? 'abc' : '123', function () { trocar('num'); }, { span: 2, aria: modo === 'num' ? 'Letras' : 'Números e símbolos' }),
-      chave(modo === 'acentos' ? 'abc' : 'áã', function () { trocar('acentos'); }, { span: 2, aria: modo === 'acentos' ? 'Letras' : 'Acentos' }),
-      chave('Espaço', function () { tecla('espaco'); }, { span: 6 }),
+      !props.soNumeros && chave('⇧ Aa', function () { setMaiusculas(!maiusculas); }, { span: 2, aria: 'Maiúsculas', pressed: maiusculas, className: maiusculas && 'is-on' }),
+      !props.soNumeros && chave(modo === 'num' ? 'abc' : '123', function () { trocar('num'); }, { span: 2, aria: modo === 'num' ? 'Letras' : 'Números e símbolos' }),
+      !props.soNumeros && chave(modo === 'acentos' ? 'abc' : 'áã', function () { trocar('acentos'); }, { span: 2, aria: modo === 'acentos' ? 'Letras' : 'Acentos' }),
+      !props.soNumeros && chave('Espaço', function () { tecla('espaco'); }, { span: 6 }),
       chave('⌫ Apagar', function () { tecla('apagar'); }, { span: 3, aria: 'Apagar' }),
       chave('Limpar', function () { tecla('limpar'); }, { span: 3 }),
       chave('‹ Voltar', props.onClose, { span: 3, aria: 'Voltar' }),
-      chave('Avançar ›', props.onDone, { span: 3, aria: 'Avançar', className: 'cl-kb__key--primary' })
+      chave(avancar + ' ›', props.onDone, { span: 3, aria: avancar, className: 'cl-kb__key--primary' })
     );
   }
 

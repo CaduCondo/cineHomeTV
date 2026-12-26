@@ -12,10 +12,23 @@ document.getElementById('wall').innerHTML = shots.concat(shots).map(function (s)
 if (CL.auth.sessao()) location.replace('index.html');
 
 var MAX = { u: 11, s: 6 };
+var NA_TV = CL.aparelhoEhTv(); // TV: teclado flutuante (o mesmo da busca). Celular e computador: teclado do próprio aparelho.
 function App() {
   var s = React.useState({ campo: 'u', u: '', s: '', erro: '', msg: CL.q('derrubado') ? 'Esta tela foi desconectada. Entre de novo.' : '', busy: false }), st = s[0];
   var ref = React.useRef(st); ref.current = st;
   function set(p) { s[1](function (o) { return Object.assign({}, o, p); }); }
+  /* Teclado flutuante (só na TV): abre ao focar/clicar num campo e vale para o campo que tem o cursor. */
+  var tk = React.useState(false), teclado = tk[0], setTeclado = tk[1];
+  var semReabrir = React.useRef(false), pronta = React.useRef(false), entradaNativa = React.useRef(null);
+  // O foco automático do campo Usuário ao abrir a tela não abre o teclado sozinho: só quando a pessoa chega no campo.
+  React.useEffect(function () { var t = setTimeout(function () { pronta.current = true; }, 400); return function () { clearTimeout(t); }; }, []);
+  function tocouNoCampo(campo, ev) {
+    set({ campo: campo });
+    if (NA_TV) {
+      if (semReabrir.current) { semReabrir.current = false; return; } // acabou de fechar o teclado: não reabre
+      if (pronta.current || (ev && ev.type === 'click')) setTeclado(true);
+    } else if (ev && ev.type === 'click' && entradaNativa.current) entradaNativa.current.focus(); // abre o teclado numérico do celular
+  }
 
   function entrar(usuario, senha) {
     if (ref.current.busy) return;
@@ -34,6 +47,13 @@ function App() {
       });
     }).catch(function () { set({ busy: false, erro: R.MENSAGENS.semRede }); });
   }
+  /* Texto vindo do teclado flutuante: só números, até o tamanho do campo. */
+  function numeros(texto) {
+    var c = ref.current.campo, novo = String(texto).replace(/\D/g, '').slice(0, MAX[c]);
+    if (novo === ref.current[c]) return;
+    var p = { erro: '', msg: '' }; p[c] = novo; set(p);
+    if (c === 'u' && novo.length === MAX.u) set({ campo: 's' });
+  }
   function digito(d) {
     var c = ref.current.campo, v = ref.current[c];
     if (v.length >= MAX[c]) return;
@@ -43,8 +63,13 @@ function App() {
        como nos outros sites. Entrar sozinho dava a impressão de falha de segurança e atrapalhava quem errou um número. */
   }
   function apagar() { var c = ref.current.campo, p = { erro: '' }; p[c] = ref.current[c].slice(0, -1); set(p); }
+  function fecharTeclado() {
+    setTeclado(false); semReabrir.current = true;
+    var c = document.querySelector('.cl-digits.is-active'); if (c) c.focus();
+  }
   function confirmar() {
     var x = ref.current;
+    if (x.campo === 's') setTeclado(false); // vai entrar: o teclado sai da frente da mensagem
     if (x.campo === 'u') return x.u ? set({ campo: 's' }) : set({ erro: R.MENSAGENS.credenciais });
     entrar(x.u, x.s);
   }
@@ -68,12 +93,18 @@ function App() {
 
   return h('div', null,
     h('h1', null, 'Entrar'),
-    h(C.DigitField, { label: 'Usuário', value: st.u, placeholder: 'Digite o usuário', active: st.campo === 'u', error: !!st.erro, onClick: function () { set({ campo: 'u' }); } }),
-    h(C.DigitField, { label: 'Senha', value: st.s, masked: true, reveal: !!st.ver, onToggleReveal: function () { set({ ver: !ref.current.ver }); }, placeholder: 'Digite a senha', active: st.campo === 's', error: !!st.erro, onClick: function () { set({ campo: 's' }); } }),
+    h(C.DigitField, { label: 'Usuário', value: st.u, placeholder: 'Digite o usuário', active: st.campo === 'u', error: !!st.erro, onClick: function (ev) { tocouNoCampo('u', ev); } }),
+    h(C.DigitField, { label: 'Senha', value: st.s, masked: true, reveal: !!st.ver, onToggleReveal: function () { set({ ver: !ref.current.ver }); }, placeholder: 'Digite a senha', active: st.campo === 's', error: !!st.erro, onClick: function (ev) { tocouNoCampo('s', ev); } }),
     st.erro && h('div', { className: 'msg err', role: 'alert' }, st.erro),
     st.msg && h('div', { className: 'msg', role: 'status' }, st.msg),
     st.busy && h('div', { className: 'msg', role: 'status' }, 'Entrando…'),
-    h(C.NumericKeypad, { onDigit: digito, onBackspace: apagar, onEnter: confirmar, enterLabel: st.campo === 'u' ? 'Próximo' : 'Entrar' }),
+    /* Celular e computador: campo escondido que chama o teclado numérico do aparelho (o teclado da tela embutido saiu). */
+    !NA_TV && h('input', { ref: entradaNativa, className: 'entrar__nativo', type: 'text', inputMode: 'numeric', pattern: '[0-9]*', autoComplete: 'off', 'aria-hidden': 'true', tabIndex: -1,
+      onInput: function (e) { String(e.target.value).replace(/\D/g, '').split('').forEach(digito); e.target.value = ''; } }),
+    /* TV: o mesmo teclado flutuante da busca, só com números, por cima da tela e com o foco no campo que está sendo digitado. */
+    teclado && h('div', { className: 'teclado-flutuante' }, h(C.TextKeyboard, {
+      soNumeros: true, value: st[st.campo], onChange: numeros, rotuloAvancar: st.campo === 'u' ? 'Próximo' : 'Entrar',
+      onClose: fecharTeclado, onDone: confirmar })),
     h('div', { className: 'btns' }, h(C.ActionButton, { icon: 'settings', onClick: function () { location.href = 'recuperar.html'; } }, 'Esqueci minha senha')),
     /* As contas de exemplo só aparecem no modo de teste (computador local); no login de verdade não há dica nenhuma. */
     CL.modoLogin === 'teste' && h('div', { className: 'entrar__aviso' }, 'Modo de teste: administrador 010101 / 123456, cliente 111111 / 222222 (contas de exemplo).'));

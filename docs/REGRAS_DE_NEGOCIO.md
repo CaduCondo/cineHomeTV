@@ -315,6 +315,7 @@ Decisão do Cadu (09/dez/2026).
 
 ## 24. Teclado na tela (issue #64 e #119)
 - Só abre em aparelho de **TV** (Fire TV/Firestick, Android TV, TV box ou o que o Cadu escolher em Configurações); no **computador** (navegador ou app instalado), celular e tablet vale o teclado do próprio aparelho. A regra única é `CLAssistir.ehTv` (`app/js/regras-assistir.js`).
+- **Tela Entrar (pedido do Cadu, 26/dez/2026):** o teclado numérico embutido na tela saiu. Na **TV**, tocar/focar no campo Usuário ou Senha abre o **mesmo teclado flutuante** da busca, só com números (0–9, Apagar, Limpar), por cima da tela e valendo para o campo em foco. **Próximo ›** passa do usuário para a senha; **Entrar ›** (na senha) confirma; **‹ Voltar** ou Esc fecha. No celular e no computador abre o teclado numérico do próprio aparelho. Ao abrir a tela, o teclado não aparece sozinho.
 
 ## 25. Perfis (tela "Quem está assistindo?")
 - Perfis lado a lado, centralizados; **Novo perfil** é o último, à direita. Embaixo de cada perfil fica um **lápis** que abre a mesma tela de criar, já preenchida: só se muda **nome** e **cor** (e dá para excluir).

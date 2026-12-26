@@ -209,6 +209,13 @@ Aperto a tecla "${tecla}"
 O foco do controle está no campo "${rotulo}"
     App.Focar Campo Do Login    ${rotulo}
 
+Toco no campo "${rotulo}" da tela de entrar
+    App.Tocar Campo Do Login    ${rotulo}
+
+O teclado embutido da tela de entrar não existe
+    ${n}=    App.Quantos Teclados Numericos Embutidos
+    Should Be Equal As Integers    ${n}    0    O teclado numérico embutido ainda aparece na tela de entrar
+
 Toco nas teclas "${digitos}"
     App.Tocar Teclas    ${digitos}
 
