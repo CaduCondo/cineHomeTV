@@ -10,9 +10,9 @@ O app é um player genérico, como VLC ou Kodi: não vem com nenhum conteúdo. O
 
 ## Qualidade
 
-- Cenários **BDD em Robot Framework** com Playwright e Page Objects, rodando contra o app e um provedor falso (mock do Xtream).
-- **Testes unitários** das regras de leitura de listas, séries e planos.
-- **Regras de segurança do Firestore** e da API testadas nos emuladores do Firebase.
+- **310 cenários BDD em Robot Framework** (32 suítes) com Playwright e Page Objects, rodando contra o app e um provedor falso (mock do Xtream).
+- **404 testes unitários** das regras de leitura de listas, séries, planos e perfis.
+- **43 testes das regras de segurança do Firestore e da API** nos emuladores do Firebase.
 - **CI no GitHub Actions** em todo push e Pull Request. A produção (Vercel) só recebe o que passou.
 
 ```mermaid
@@ -49,13 +49,16 @@ Administrador `010101` / `123456` · Cliente `111111` / `222222`. Servem só par
 
 ## Telas
 
-Entrar · Criar usuário · Importar lista · Perfis · Home · Filmes · Séries · TV ao Vivo · Detalhe (elenco, temporadas, episódios) · Player · Favoritos/Histórico · Contas. · Página do ator (foto e "Filmes que … participou").
+Entrar (com teclado numérico para o controle) · Esqueci minha senha · Criar usuário · Importar lista · Categorias da lista · Perfis · Home · Filmes · Séries · TV ao Vivo · Detalhe (elenco, temporadas, episódios) · Trailer · Player · Favoritos/Histórico · Página do ator · Em breve · Minhas informações · Plano · Preferência · Senha de bloqueio · Configurações · Contas · Administração · Versão do sistema.
 
 ## Testes
 
 ```
-npm run test:unit   # lógica (leitura das listas)
-npm run test:bdd    # cenários em português (Robot Framework) contra o app e um provedor falso
+npm run test:unit   # 404 testes de lógica
+npm run test:bdd    # 310 cenários em português (Robot Framework) contra o app e um provedor falso
+npm run test:smoke  # só os cenários @smoke
+npm run test:rules  # regras do Firestore no emulador
+npm run test:api    # funções da API no emulador
 ```
 
 Detalhes em [`docs/TESTES.md`](docs/TESTES.md). Os testes rodam sozinhos no GitHub Actions em todo push e Pull Request.
@@ -63,4 +66,3 @@ Detalhes em [`docs/TESTES.md`](docs/TESTES.md). Os testes rodam sozinhos no GitH
 ## Como trabalhamos
 
 [`CLAUDE.md`](CLAUDE.md) (regras para o Claude) · [`docs/PROCESSO.md`](docs/PROCESSO.md) · [`docs/KANBAN.md`](docs/KANBAN.md) · [`docs/ROADMAP.md`](docs/ROADMAP.md) · [`docs/PEDIDOS-E-DECISOES.md`](docs/PEDIDOS-E-DECISOES.md) · [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md)
-"# cineHomeTV" 
