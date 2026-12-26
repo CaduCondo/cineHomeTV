@@ -706,6 +706,12 @@ class AppLib:
         sel.select_option(label=alvo)
         self.page.wait_for_timeout(300)
 
+    def opcoes_do_filtro(self, campo):
+        """Textos das opções do combo `campo` (sem a contagem), para conferir que o catálogo segue completo."""
+        import re
+        sel = self.page.locator('.filtros select[aria-label="%s"]' % campo)
+        return [re.sub(r'\s*\(\d[\d.]*\)$', '', t.strip()) for t in sel.locator('option').all_inner_texts()]
+
     def nao_ver_elemento(self, seletor):
         if self.page.locator(seletor).count() > 0:
             raise AssertionError(f'"{seletor}" não deveria aparecer nesta tela')

@@ -355,7 +355,7 @@
    * (assim nunca aparece uma opção que leva a lista vazia). Ano do mais novo ao mais antigo;
    * Gênero na ordem da lista fixa; o resto A–Z. Devolve { ano:[{valor, rotulo, n}], genero, nota, pais, streaming }.
    */
-  function opcoesDosFiltros(itens, filtros, categorias) {
+  function opcoesDosFiltros(itens, filtros, categorias, notaPedida) {
     var cats = mapaCategorias(categorias), out = {};
     itens = L.semAdulto(itens); // os combos são de "Todos", que não mostra conteúdo adulto (issue #116)
     var ordemGenero = GENEROS.map(function (g) { return g.chave; });
@@ -364,8 +364,8 @@
       if (campo === 'nota') {
         // a nota pedida pelo link do detalhe (ex.: 3) aparece no combo mesmo fora das faixas fixas
         var faixas = NOTAS.slice();
-        var pedida = Number((filtros || {}).nota);
-        if ((filtros || {}).nota && faixas.indexOf(pedida) < 0) { faixas.push(pedida); faixas.sort(function (a, b) { return b - a; }); }
+        var pedida = Number((filtros || {}).nota || notaPedida); // notaPedida: a nota do link, mesmo com o catálogo completo nos combos
+        if (pedida && faixas.indexOf(pedida) < 0) { faixas.push(pedida); faixas.sort(function (a, b) { return b - a; }); }
         out.nota = faixas.map(function (n) {
           return { valor: String(n), rotulo: rotuloNota(n), n: base.filter(function (x) { return x.r != null && x.r >= n; }).length };
         }).filter(function (o) { return o.n > 0; });
