@@ -27,6 +27,7 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 - Cada plano vem com **1 a 5 telas**: é quantos aparelhos podem estar **online ao mesmo tempo**. Degustação é sempre 1 tela.
 - Um aparelho está **online** enquanto o app avisa o sistema que está aberto (a cada ~30 segundos). Sem aviso por ~2 minutos, o aparelho sai de online.
 - Se o usuário tentar abrir o app com o limite de telas cheio, o app **não entra** e mostra: "Seu plano permite N tela(s) ao mesmo tempo e já estão em uso." O administrador pode liberar mais telas.
+- **Ninguém é deslogado por falha nossa (25/dez/2026):** o aparelho só vê o aviso "derrubado" quando OUTRO aparelho tomou a vaga. Se o registro do aparelho não existe (servidor fora do ar no login) ou o aparelho ficou parado além da janela de online (TV em espera), o próximo batimento registra de novo pela mesma regra do login: o limite de telas do plano continua valendo (cai o mais antigo) e administrador não tem limite. Erro passageiro do servidor ou token vencido não manda para o login; só conta bloqueada/removida manda.
 - O sistema identifica o aparelho por um **código do aparelho** gerado na instalação (não é possível ler o MAC em navegador nem em Android atual). Esse código não aparece na tela de login.
 
 ## 4. Renovação e troca de plano (empilha)
