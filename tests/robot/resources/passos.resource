@@ -343,6 +343,18 @@ Não vejo os filtros
 Escolho no filtro "${campo}" a opção "${opcao}"
     App.Escolher Filtro    ${campo}    ${opcao}
 
+Guardo as opções do filtro "${campo}"
+    ${ops}=    App.Opcoes Do Filtro    ${campo}
+    Set Test Variable    ${OPCOES_GUARDADAS}    ${ops}
+
+O filtro "${campo}" continua com as mesmas opções
+    ${ops}=    App.Opcoes Do Filtro    ${campo}
+    Lists Should Be Equal    ${ops}    ${OPCOES_GUARDADAS}
+
+Limpo os filtros e o botão some
+    App.Clicar No Botao    Limpar filtros
+    App.Nao Ver Elemento    .filtros__limpar
+
 O filtro "${campo}" está desligado por falta de dados
     ${d}=    App.Filtro Desligado    ${campo}
     Should Be True    ${d}
@@ -386,6 +398,10 @@ O texto não é menor que ${n} pixels
 A grade mostra ${n} colunas
     ${c}=    App.Colunas Da Grade
     Should Be Equal As Integers    ${c}    ${n}
+
+O carrossel do bloco "${seletor}" mostra mais de ${antes} capas por vez
+    ${n}=    App.Capas Por Vez No Bloco    ${seletor}
+    Should Be True    ${n} > ${antes}    Esperava mais de ${antes} capas por vez, veio ${n}
 
 O carrossel "${titulo}" mostra ${n} itens por vez
     ${c}=    App.Itens Visiveis No Carrossel    ${titulo}
@@ -480,6 +496,9 @@ O indicador "${chave}" mostra ${valor}
 
 A função do servidor recebeu o token do administrador
     App.A Api Recebeu O Token Do Administrador
+
+Não há botão Ouvir na tela
+    App.Nenhum Botao Ouvir
 
 Não vejo o texto "${texto}"
     App.Nao Ver Texto    ${texto}
@@ -1163,6 +1182,14 @@ Passo o carrossel "${seletor}" com dois dedos no touchpad
     ${r}=    App.Carrossel Por Touchpad    ${seletor}
     Should Be True    ${r}[1] > ${r}[0]    O carrossel não mudou de página com o touchpad
 
+A estrela do botão da nota está amarela
+    ${cor}=    App.Estrela Do Botao De Nota
+    Should Be Equal    ${cor}    rgb(245, 197, 24)
+
+A estrela do botão da nota não está amarela
+    ${cor}=    App.Estrela Do Botao De Nota
+    Should Not Be Equal    ${cor}    rgb(245, 197, 24)
+
 Os botões embaixo do título trazem "${lista}"
     ${chips}=    App.Chips Do Titulo
     @{esperado}=    Split String    ${lista}    ,${SPACE}
@@ -1177,6 +1204,9 @@ O filtro "${rotulo}" mostra "${trecho}"
 # ---------- Créditos TMDB e streaming (issues #167/#168) ----------
 O TMDB diz que "${titulo}" está na "${streaming}"
     App.Simular Tmdb    ${titulo}    ${streaming}
+
+O TMDB diz que "${titulo}" é do país "${pais}", classificação "${classificacao}", com ${minutos} minutos e idioma "${idioma}"
+    App.Simular Tmdb Filtros    ${titulo}    ${pais}    ${classificacao}    ${minutos}    ${idioma}
 
 O TMDB diz que "${titulo}" é de "${pais}" e que "${ator}" faz "${papel}"
     App.Simular Tmdb Ficha    ${titulo}    ${pais}    ${ator}    ${papel}
@@ -1331,10 +1361,6 @@ Os combos da lista são "${lista}"
     ${esperado}=    Evaluate    [x.strip() for x in """${lista}""".split(',')]
     Lists Should Be Equal    ${r}    ${esperado}
 
-O combo País avisa que ainda não tem dados
-    ${a}=    App.Aviso Do Pais
-    Should Contain    ${a}    Ainda sem país
-
 A busca por título e o Ordenar ficam no bloco dos filmes
     ${ok}=    App.Busca De Titulo E Ordenar No Bloco Da Direita
     Should Be True    ${ok}
@@ -1358,6 +1384,9 @@ As notas das capas estão no formato X,XX
 
 O TMDB tem a foto promocional ${foto} de "${titulo}"
     App.Simular Tmdb Com Fundo    ${titulo}    ${foto}
+
+Todo texto do topo e da ficha tem contraste mínimo
+    App.Todo Texto Do Topo E Da Ficha Tem Contraste
 
 A foto promocional aparece como fundo da tela
     App.Fundo Promocional Aparece

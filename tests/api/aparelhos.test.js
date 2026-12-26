@@ -67,8 +67,8 @@ test('Dado um aparelho que sai, quando sai, então a vaga é liberada e ninguém
   assert.deepEqual((await entrar({ db, uid: 'um', aparelhoId: 'celular', agora: T0 + 1000 })).derrubados, []);
 });
 
-test('Dado um aparelho nunca registrado, quando dá batimento, então é tratado como derrubado', async () => {
-  assert.deepEqual(await batimento({ db, uid: 'um', aparelhoId: 'fantasma', agora: T0 }), { ok: false, codigo: 'derrubado' });
+test('Dado um aparelho nunca registrado e conta sem plano, quando dá batimento, então é recusado (plano vencido), sem criar vaga', async () => {
+  await assert.rejects(batimento({ db, uid: 'vencido', aparelhoId: 'fantasma', agora: T0 }), { codigo: 'plano_vencido' });
 });
 
 test('Dado um código de aparelho esquisito, quando registra, então é recusado (nada de caminho de banco forjado)', async () => {
@@ -80,4 +80,25 @@ test('Dado duas contas, quando uma entra, então não derruba aparelhos da outra
   await entrar({ db, uid: 'um', aparelhoId: 'tv', agora: T0 });
   await entrar({ db, uid: 'dois', aparelhoId: 'tv', agora: T0 + 1000 });
   assert.equal((await batimento({ db, uid: 'um', aparelhoId: 'tv', agora: T0 + 2000 })).ok, true);
+});
+
+test('Dado um aparelho que logou mas o servidor não registrou, quando dá o batimento, então volta sozinho e não é derrubado', async () => {
+  assert.deepEqual((await batimento({ db, uid: 'um', aparelhoId: 'tv', agora: T0 })).ok, true);
+  assert.equal((await batimento({ db, uid: 'um', aparelhoId: 'tv', agora: T0 + 1000 })).ok, true);
+});
+
+test('Dado plano de 1 tela e aparelho sem registro, quando ele volta, então respeita o limite e derruba o mais antigo', async () => {
+  await entrar({ db, uid: 'um', aparelhoId: 'celular', agora: T0 });
+  const r = await batimento({ db, uid: 'um', aparelhoId: 'tv', agora: T0 + 1000 });
+  assert.deepEqual(r.derrubados, ['celular']);
+  assert.deepEqual(await batimento({ db, uid: 'um', aparelhoId: 'celular', agora: T0 + 2000 }), { ok: false, codigo: 'derrubado' });
+});
+
+test('Dado um aparelho parado além da janela de online, quando acorda, então volta pela regra do limite e não sai do login', async () => {
+  await entrar({ db, uid: 'dois', aparelhoId: 'a', agora: T0 });
+  assert.equal((await batimento({ db, uid: 'dois', aparelhoId: 'a', agora: T0 + 10 * 60000 })).ok, true);
+});
+
+test('Dado o administrador, quando o aparelho some e volta, então nunca é derrubado', async () => {
+  assert.equal((await batimento({ db, uid: 'adm', aparelhoId: 'x', agora: T0 })).ok, true);
 });

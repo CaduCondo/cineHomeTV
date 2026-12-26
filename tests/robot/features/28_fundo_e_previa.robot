@@ -27,6 +27,25 @@ Cenário: Mesmo com foto muito clara o texto continua legível (#193)
     Então a foto promocional aparece como fundo da tela
     E o texto continua legível sobre a foto
 
+Cenário: Com foto muito clara todo texto do topo e da ficha tem contraste mínimo de 4,5:1 (#199)
+    [Tags]    sanity
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    E o TMDB tem a foto promocional claro de "Título Único"
+    Quando abro o filme "Título Único"
+    Então todo texto do topo e da ficha tem contraste mínimo
+
+Cenário: Foto colorida e viva também mantém o contraste mínimo do texto (#199)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    E o TMDB tem a foto promocional colorido de "Título Único"
+    Quando abro o filme "Título Único"
+    Então todo texto do topo e da ficha tem contraste mínimo
+
+Cenário: Foto escura também mantém o contraste mínimo do texto (#199)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    E o TMDB tem a foto promocional escuro de "Título Único"
+    Quando abro o filme "Título Único"
+    Então todo texto do topo e da ficha tem contraste mínimo
+
 Cenário: Sem foto promocional a tela usa o fundo padrão (#193)
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro o filme "Título Único"

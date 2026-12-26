@@ -86,6 +86,13 @@ Cenário: Dar nota com 10 estrelas e o botão vira Minha nota
     Quando salvo a nota
     Então vejo o texto "Minha nota: 5,00"
     E não vejo o texto "Dar nota"
+    E a estrela do botão da nota está amarela
+
+Cenário: Antes de dar nota a estrela do botão não é amarela (#204)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro o filme "Título Único"
+    Então vejo o texto "Dar nota"
+    E a estrela do botão da nota não está amarela
 
 Cenário: Elenco com o personagem acima da foto, o nome real do ator abaixo (#202) e a página do ator
     Dado que entrei com a lista de teste e o perfil "CaDu"
@@ -121,6 +128,11 @@ Cenário: Página do ator sem internet para o Wikidata continua com os filmes da
     Então vejo o texto "Não foi possível buscar a foto e as informações agora"
     E o bloco "Filmes que Bruno Lima participou:" traz "Título Único"
 
+Cenário: "Você também pode gostar:" tem capas menores e mostra mais títulos por vez (#203)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro o filme "Título Único"
+    Então o carrossel do bloco ".dicas" mostra mais de 6 capas por vez
+
 Cenário: "Você também pode gostar:" sempre aberto e passa com dois dedos no touchpad
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro o filme "Título Único"
@@ -148,6 +160,19 @@ Cenário: Abaixo da prévia só o crédito, sem título repetido nem dica de toq
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro o filme "Título Único"
     Então abaixo da prévia há só o crédito com a imagem e um texto curto
+
+Cenário: Nenhuma tela tem o botão Ouvir (#158)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro o filme "Título Único"
+    Então não há botão Ouvir na tela
+    Quando abro a página "/filmes.html"
+    Então não há botão Ouvir na tela
+    Quando abro a página "/series.html"
+    Então não há botão Ouvir na tela
+    Quando abro a página "/tv.html"
+    Então não há botão Ouvir na tela
+    Quando abro a página "/home.html"
+    Então não há botão Ouvir na tela
 
 Cenário: O TMDB completa a ficha com o país e o personagem do elenco (#160)
     Dado que entrei com a lista de teste e o perfil "CaDu"

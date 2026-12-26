@@ -186,13 +186,21 @@
 
   /* ---------- telas ao mesmo tempo (função /api/sessao) ---------- */
 
+  /** Marca o token guardado como vencido para o próximo uso renovar (relógio do aparelho atrasado, TV que dormiu). */
+  ServicoAuthFirebase.prototype._expirarToken = function () {
+    var t = this._ler(CHAVE_TOKEN);
+    if (t) { t.expiraEm = 0; this._gravar(CHAVE_TOKEN, t); }
+  };
+
   /**
    * Fala com /api/sessao. Resposta { ok, codigo } ou null quando o servidor não responde (sem rede, sem funções).
    * Nunca rejeita: quem chama decide o que fazer com null (login segue; batimento tenta de novo).
    */
   ServicoAuthFirebase.prototype._avisarSessao = function (acao, aparelhoId, idToken) {
+    var self = this;
     return this._post(this.apiBase + '/api/sessao', { acao: acao, aparelhoId: aparelhoId }, { Authorization: 'Bearer ' + idToken })
       .then(function (r) {
+        if (r.status === 401 && r.corpo && r.corpo.codigo === 'token_expirado') { self._expirarToken(); return null; } // token vencido: renova no próximo batimento, não desloga
         if (r.status === 401) return { ok: false, codigo: 'nao_autorizado' };
         return r.corpo && typeof r.corpo.ok === 'boolean' ? r.corpo : null;
       })

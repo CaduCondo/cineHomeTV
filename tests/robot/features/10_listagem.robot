@@ -60,12 +60,12 @@ Cenário: Gênero abre a lista fixa de gêneros do Cadu
     E escolho a categoria "Gênero"
     Então o menu mostra os gêneros do Cadu dentro de Gênero
 
-Cenário: Em Todos aparecem os filtros Ano de lançamento, Nota e País (Gênero e Streaming viraram botões, #192)
+Cenário: Em Todos aparecem os filtros Ano de lançamento e Nota; País só quando há dados (#192, #209)
     Dado que entrei pela demonstração com o perfil "CaDu"
     Quando abro a seção "Filmes"
     E escolho a categoria "Todos"
-    Então vejo os filtros "Ano de lançamento, Nota, País"
-    E o filtro "País" está desligado por falta de dados
+    Então vejo os filtros "Ano de lançamento, Nota"
+    E não vejo o texto "Ainda sem país"
 
 Cenário: O botão Gênero mostra os filmes do gênero escolhido (o combo de Gênero saiu, #192)
     Dado que entrei pela demonstração com o perfil "CaDu"

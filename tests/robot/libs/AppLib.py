@@ -286,6 +286,12 @@ class AppLib:
         dados = {titulo: {'pais': pais.split(' e '), 'elenco': [{'nome': ator, 'papel': papel, 'foto': ''}], 'plataformas': [], 'plataformasLogos': []}}
         self.page.evaluate("(d) => localStorage.setItem('cl.mock.tmdb', JSON.stringify(d))", dados)
 
+    def simular_tmdb_filtros(self, titulo, pais, classificacao, duracao, idioma):
+        """Resposta pronta do TMDB com os dados dos filtros extras (#208): país, classificação, minutos e idioma original."""
+        dados = {titulo: {'pais': [pais], 'classificacao': classificacao, 'duracao': int(duracao), 'idioma': idioma,
+                          'elenco': [], 'plataformas': [], 'plataformasLogos': []}}
+        self.page.evaluate("(d) => localStorage.setItem('cl.mock.tmdb', JSON.stringify(d))", dados)
+
     def ver_texto_na_ficha(self, texto):
         self.page.get_by_text(texto, exact=False).first.wait_for(state='visible', timeout=15000)
         self.evidencias.provar('Prova: a ficha mostra "' + texto + '"')
@@ -589,6 +595,15 @@ class AppLib:
               .filter(e => { const r = e.getBoundingClientRect(); return r.left >= vp.left - 8 && r.right <= vp.right + 8; }).length;
         }""", titulo)
 
+    def capas_por_vez_no_bloco(self, seletor):
+        """Quantas capas cabem por vez no carrossel do bloco (a variável --per que o app usa para a largura da capa)."""
+        sec = self.page.locator(seletor + ' .cl-carousel').first
+        sec.wait_for(timeout=15000)
+        n = int(sec.evaluate("el => Number(el.style.getPropertyValue('--per'))"))
+        self.evidencias.marcar(sec)
+        self.evidencias.provar(f'Prova: o carrossel {seletor} mostra {n} capas por vez')
+        return n
+
     def deslizar_carrossel(self, titulo, dx=-200):
         """Desliza o dedo sobre o carrossel (toque de verdade, sem usar a seta)."""
         self.page.evaluate("""([t, dx]) => {
@@ -644,11 +659,11 @@ class AppLib:
         return [t.strip() for t in self.page.locator('.cl-cat').all_inner_texts()]
 
     def conferir_ordem_do_menu(self, tipo='Filmes'):
-        """Menu de Filmes/Séries em árvore (issue #118): Continuar assistindo, Minha Lista de Filmes/Séries,
+        """Menu de Filmes/Séries em árvore (issue #118): Minhas notas (#207), Continuar assistindo, Minha Lista de Filmes/Séries,
         Adicionados recentemente, Todos e Gênero (fechado); sem streaming no menu (é filtro). Todo botão tem (N)."""
         r = self.rotulos_do_menu()
         lista = 'Minha Lista de Séries' if tipo == 'Séries' else 'Minha Lista de Filmes'
-        fixos = ['Continuar assistindo', lista, 'Adicionados recentemente', 'Todos', 'Gênero']
+        fixos = ['Minhas notas', 'Continuar assistindo', lista, 'Adicionados recentemente', 'Todos', 'Gênero']
         if not all(re.search(r'\(\d[\d.]*\)$', x) for x in r):
             raise AssertionError(f'Todo botão deve ter a contagem (N): {r}')
         nomes = [re.sub(r'\s*\(\d[\d.]*\)$', '', x) for x in r]
@@ -690,6 +705,12 @@ class AppLib:
             raise AssertionError(f'O filtro {campo} não tem a opção "{opcao}": {textos}')
         sel.select_option(label=alvo)
         self.page.wait_for_timeout(300)
+
+    def opcoes_do_filtro(self, campo):
+        """Textos das opções do combo `campo` (sem a contagem), para conferir que o catálogo segue completo."""
+        import re
+        sel = self.page.locator('.filtros select[aria-label="%s"]' % campo)
+        return [re.sub(r'\s*\(\d[\d.]*\)$', '', t.strip()) for t in sel.locator('option').all_inner_texts()]
 
     def nao_ver_elemento(self, seletor):
         if self.page.locator(seletor).count() > 0:
@@ -1405,6 +1426,16 @@ class AppLib:
             raise AssertionError(f'O texto "{texto}" não deveria aparecer')
         self.evidencias.provar(f'Prova: o texto "{texto}" não aparece nesta tela')
 
+    def nenhum_botao_ouvir(self):
+        """#158: nenhum botão ou link da tela se chama "Ouvir" (nem tem ícone/aria com esse nome)."""
+        self.page.wait_for_timeout(500)
+        achados = self.page.evaluate("""() => Array.from(document.querySelectorAll('button, a, [role=button]'))
+          .filter((e) => /\\bouvir\\b/i.test((e.innerText || '') + ' ' + (e.getAttribute('aria-label') || '') + ' ' + (e.title || '')))
+          .map((e) => e.outerHTML.slice(0, 80))""")
+        if achados:
+            raise AssertionError(f'Há botão Ouvir na tela {self.page.url}: {achados}')
+        self.evidencias.provar('Prova: nenhum botão "Ouvir" na tela ' + self.page.url.split('/')[-1].split('?')[0])
+
     def esperar_elementos(self, seletor):
         self.page.wait_for_selector(seletor)
         self.evidencias.marcar(self.page.locator(seletor))
@@ -1702,6 +1733,15 @@ class AppLib:
         self.page.locator('.detail-info .cl-btn', has_text=re.compile('Dar nota|Minha nota')).click()
         self.page.locator('.cl-stars__star[data-n="%s"]' % n).click()
 
+    def estrela_do_botao_de_nota(self):
+        """Cor da estrela do botão Dar nota / Minha nota (#204): amarela (#f5c518) só depois de dar nota."""
+        icone = self.page.locator('.detail-info .cl-btn', has_text=re.compile('Dar nota|Minha nota')).first.locator('svg').first
+        icone.wait_for(timeout=15000)
+        cor = icone.evaluate('el => getComputedStyle(el).color')
+        self.evidencias.marcar(icone.locator('xpath=ancestor::button'))
+        self.evidencias.provar('Prova: cor da estrela do botão = ' + cor)
+        return cor
+
     def estrelas_acesas(self):
         acesas = self.page.locator('.cl-stars__star.is-on').count()
         self.evidencias.marcar(self.page.locator('.cl-stars__linha'))
@@ -1981,12 +2021,6 @@ class AppLib:
     def combos_da_lista(self):
         return self.filtros_visiveis()
 
-    def aviso_do_pais(self):
-        a = self.page.locator('[data-testid="aviso-pais"]')
-        a.wait_for(state='visible')
-        self.evidencias.marcar(a)
-        return a.inner_text()
-
     def busca_de_titulo_e_ordenar_no_bloco_da_direita(self):
         """'Buscar por título' e 'Ordenar' ficam no bloco dos filmes (direita da coluna de categorias), na mesma linha."""
         self.page.wait_for_selector('.list__side')
@@ -2080,6 +2114,58 @@ class AppLib:
         self.evidencias.provar(f'Prova: contraste da letra branca com o fundo do texto = {razao:.1f}:1 (mínimo 4,5:1)')
         if razao < 4.5:
             raise AssertionError(f'Texto ilegível sobre a foto: contraste {razao:.1f}:1')
+
+    def todo_texto_do_topo_e_da_ficha_tem_contraste(self, minimo=4.5):
+        """#199: mede o contraste de CADA texto do topo (nome do site, saudação, botões) e da ficha (título, sinopse...).
+        Esconde as letras (cor transparente), fotografa o que está atrás de cada uma e compara com a cor real da letra.
+        Usa o pior caso da região (percentil 10 ou 90), não a média: uma mancha clara atrás da letra já derruba."""
+        import io
+        from PIL import Image
+        self.page.wait_for_selector('.detail-info')
+        self.page.wait_for_timeout(800)
+        itens = self.page.evaluate("""() => {
+          const out = [];
+          const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          let n;
+          while ((n = w.nextNode())) {
+            const t = n.textContent.trim(); if (!t) continue;
+            const e = n.parentElement; if (!e || !e.closest('.cl-barra, .detail-info')) continue;
+            const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none') continue;
+            const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect();
+            if (b.width < 2 || b.height < 2 || b.bottom < 0 || b.top > innerHeight || b.right < 0 || b.left > innerWidth) continue;
+            out.push({ t: t.slice(0, 40), x: b.left, y: b.top, w: b.width, h: b.height, cor: cs.color });
+          }
+          return out;
+        }""")
+        self.page.evaluate("window.scrollTo(0, 0)")
+        css = self.page.add_style_tag(content='*, *::before, *::after { color: transparent !important; text-shadow: none !important; caret-color: transparent !important; } svg { visibility: hidden !important; }')
+        self.page.wait_for_timeout(300)
+        im = Image.open(io.BytesIO(self.page.screenshot())).convert('RGB')
+        self.page.evaluate("(el) => el && el.remove()", css)
+
+        def lum(c):
+            f = [(v / 255 / 12.92) if v / 255 <= 0.03928 else (((v / 255) + 0.055) / 1.055) ** 2.4 for v in c[:3]]
+            return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]
+        ruins, piores = [], 1000.0
+        for it in itens:
+            m = re.match(r'rgba?\((\d+), (\d+), (\d+)', it['cor'])
+            if not m:
+                continue
+            lt = lum([int(m.group(i)) for i in (1, 2, 3)])
+            x0, y0 = max(0, int(it['x'])), max(0, int(it['y']))
+            x1, y1 = min(im.width, int(it['x'] + it['w'])), min(im.height, int(it['y'] + it['h']))
+            if x1 - x0 < 2 or y1 - y0 < 2:
+                continue
+            ls = sorted(lum(p) for p in im.crop((x0, y0, x1, y1)).getdata())
+            alvos = (ls[int(len(ls) * 0.10)], ls[int(len(ls) * 0.90)])
+            razao = min((max(lt, lb) + 0.05) / (min(lt, lb) + 0.05) for lb in alvos)
+            piores = min(piores, razao)
+            if razao < minimo:
+                ruins.append(f"{it['t']!r} {razao:.1f}:1")
+        self.evidencias.marcar(self.page.locator('.cl-barra').first)
+        self.evidencias.provar(f'Prova: {len(itens)} textos medidos, pior contraste = {piores:.1f}:1 (mínimo {minimo}:1)')
+        if ruins:
+            raise AssertionError('Texto sem contraste mínimo: ' + '; '.join(ruins[:8]))
 
     def colunas_do_detalhe(self):
         """Ordem das colunas (esquerda → direita): imagem, texto, vídeo. No celular, de cima para baixo."""
