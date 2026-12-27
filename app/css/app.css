@@ -685,7 +685,9 @@ html[data-layout="phone"] .list__buscacat input { min-height: 44px; }
 .list__conteudo > .topbar .topbar__busca { flex: 0 1 420px; }
 
 /* Configurações › Nota nas capas desligada (#191): some a nota das capas (PosterCard); a nota da tela do filme continua */
-html[data-nota="off"] .cl-poster .cl-rating { display: none; }
+html[data-nota="off"] .cl-poster .cl-rating, html[data-nota="off"] .cl-ep .cl-rating { display: none; }
+/* Configurações › Apresentação de dados: a data de lançamento também pode sumir dos banners */
+html[data-data="off"] .cl-poster .cl-data, html[data-data="off"] .cl-ep .cl-data { display: none; }
 
 /* ---------- tela do filme/série: foto promocional de fundo e colunas (#193, #194) ----------
    Legibilidade: a foto fica atrás de um degradê escuro (forte onde está o texto, à esquerda, e na parte de baixo, onde

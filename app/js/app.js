@@ -474,13 +474,20 @@
 
   /* favoritos e histórico são do perfil ativo */
   function pk(s) { var p = CL.profile(); return 'p.' + (p ? p.id : 'x') + '.' + s; }
-  /* Mostrar a nota (★ 7,20) nas capas de Filmes, Séries e carrosséis da Home: opção do perfil, ligada de início (#191).
-     Desligada, o <html> ganha data-nota="off" e o CSS esconde a nota de todas as capas de uma vez (nada a mudar em cada tela). */
-  CL.notaNasCapas = function () { return CL.get(pk('notaCapas'), true) !== false; };
-  CL.setNotaNasCapas = function (v) { CL.set(pk('notaCapas'), !!v); CL.aplicarNotaNasCapas(); };
+  /* Nota e data sobre os banners de filmes, séries e episódios: opção do perfil, ligadas de início.
+     Desligada, o <html> ganha data-nota="off" / data-data="off" e o CSS esconde de todos os banners de uma vez (nada a mudar em cada tela).
+     Para a tela de Configurações: CL.preferenciaDados() → { nota, data }; CL.setPreferenciaDados({ nota, data }). */
+  CL.preferenciaDados = function () { return CLBanner.normalizarPreferencia(CL.get(pk('dados'), null), CL.get(pk('notaCapas'), true)); };
+  CL.setPreferenciaDados = function (v) { CL.set(pk('dados'), CLBanner.normalizarPreferencia(v)); CL.aplicarNotaNasCapas(); };
   CL.aplicarNotaNasCapas = function () {
-    if (CL.notaNasCapas()) document.documentElement.removeAttribute('data-nota'); else document.documentElement.setAttribute('data-nota', 'off');
+    var a = CLBanner.atributosDoHtml(CL.preferenciaDados());
+    Object.keys(a).forEach(function (k) { if (a[k] == null) document.documentElement.removeAttribute(k); else document.documentElement.setAttribute(k, a[k]); });
   };
+  /* "Nota nas capas" (#191), mantida: liga/desliga só a nota */
+  CL.notaNasCapas = function () { return CL.preferenciaDados().nota; };
+  CL.setNotaNasCapas = function (v) { var p = CL.preferenciaDados(); p.nota = !!v; CL.setPreferenciaDados(p); };
+  /* texto da data sobre o banner (DD/MM/AAAA; sem data completa, o ano) */
+  CL.dataBanner = function (x) { return CLBanner.dataDoBanner(x); };
   CL.favs = function () { return CL.get(pk('fav'), []); };
   CL.setFavs = function (f) { CL.set(pk('fav'), f); };
   CL.isFav = function (t, id) { return CL.favs().indexOf(t + ':' + id) >= 0; };

@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"CinemaLivre","components":[{"name":"Icon"},{"name":"RatingBadge"},{"name":"PosterCard"},{"name":"StreamingMark"},{"name":"ProgressBar"},{"name":"CategoryMenu"},{"name":"MetaChips"},{"name":"CastAvatar"},{"name":"SeasonTabs"},{"name":"EpisodeCard"},{"name":"ActionButton"},{"name":"Field"},{"name":"ProfileItem"},{"name":"HubTile"},{"name":"DigitField"},{"name":"NumericKeypad"},{"name":"Carousel"},{"name":"Select"},{"name":"TextKeyboard"},{"name":"BackButton"},{"name":"HomeButton"},{"name":"StarRating"},{"name":"PinPrompt"}]} */
+/* @ds-bundle: {"format":4,"namespace":"CinemaLivre","components":[{"name":"Icon"},{"name":"RatingBadge"},{"name":"DateBadge"},{"name":"PosterCard"},{"name":"StreamingMark"},{"name":"ProgressBar"},{"name":"CategoryMenu"},{"name":"MetaChips"},{"name":"CastAvatar"},{"name":"SeasonTabs"},{"name":"EpisodeCard"},{"name":"ActionButton"},{"name":"Field"},{"name":"ProfileItem"},{"name":"HubTile"},{"name":"DigitField"},{"name":"NumericKeypad"},{"name":"Carousel"},{"name":"Select"},{"name":"TextKeyboard"},{"name":"BackButton"},{"name":"HomeButton"},{"name":"StarRating"},{"name":"PinPrompt"}]} */
 (function () {
   var h = React.createElement;
 
@@ -105,6 +105,11 @@
     );
   }
 
+  /** Data de lançamento (DD/MM/AAAA) sobre o banner, no canto direito, discreta como a nota. */
+  function DateBadge(props) {
+    return h('span', { className: cx('cl-data', props.className), 'aria-label': 'Lançamento ' + props.value }, props.value);
+  }
+
   /**
    * Barrinha fina de quanto já foi assistido (issue #119), embaixo da capa e do episódio.
    * A cor muda com o progresso (vermelho no começo → amarelo → verde no fim): o CSS calcula pela variável --p.
@@ -175,7 +180,6 @@
   function PosterCard(props) {
     var seg = useSegurar(function () { if (props.onClick) props.onClick(); }, function () { if (props.onHold) props.onHold(); });
     var eventos = props.onHold ? seg : { onClick: props.onClick };
-    var ladoNota = props.kind ? 'right' : 'left';
     var hasProgress = props.progress != null && props.progress > 0;
     return h(
       'div',
@@ -191,14 +195,18 @@
         { className: 'cl-poster__art', style: props.ratio ? { aspectRatio: props.ratio } : undefined },
         h(Art, { src: props.src, label: props.title, mark: props.title, alt: 'Pôster de ' + props.title, fit: props.fit }),
         props.kind && h('span', { className: 'cl-flag' }, props.kind),
-        props.rating != null && h(RatingBadge, { value: props.rating, side: props.kind ? 'right' : undefined }),
+        // faixa do topo: nota (esquerda), coração da Minha Lista (meio) e data (direita)
+        (props.rating != null || props.date || props.fav) && h('div', { className: 'cl-poster__topo' },
+          props.rating != null ? h(RatingBadge, { value: props.rating }) : null,
+          props.fav ? h('span', { className: 'cl-poster__fav', title: 'Na sua lista' }, h(Icon, { name: 'heart', size: 16, fill: true })) : null,
+          props.date ? h(DateBadge, { value: props.date }) : null
+        ),
         props.tag && h('span', { className: 'cl-tag' }, props.tag),
         props.streaming && props.streaming.length > 0 && h('span', { className: 'cl-poster__streams' }, props.streaming.slice(0, 2).map(function (m) { return h(StreamingMark, { key: m.chave, marca: m }); })),
-        hasProgress && h(ProgressBar, { value: props.progress }),
-        props.fav && h('span', { className: cx('cl-poster__fav', ladoNota === 'left' ? 'cl-poster__fav--right' : 'cl-poster__fav--left'), title: 'Na sua lista' }, h(Icon, { name: 'heart', size: 18, fill: true }))
+        hasProgress && h(ProgressBar, { value: props.progress })
       ),
       h('div', { className: 'cl-poster__title', title: props.title }, props.title),
-      (props.meta != null || props.year != null) && h('div', { className: 'cl-poster__year' }, props.meta != null ? props.meta : props.year)
+      props.meta != null && h('div', { className: 'cl-poster__year' }, props.meta) // o ano não vai mais aqui: a data de lançamento fica sobre o banner
     );
   }
 
@@ -341,7 +349,8 @@
         { className: 'cl-ep__still' },
         h(Art, { src: props.still, label: 'Frame do episódio ' + props.number, mark: 'Frame do episódio', alt: 'Cena do episódio ' + props.number }),
         !props.code && h('span', { className: 'cl-ep__num' }, props.number),
-        props.rating != null && h(RatingBadge, { value: props.rating, side: 'right' }),
+        props.rating != null && h(RatingBadge, { value: props.rating, side: props.code ? undefined : 'right' }),
+        props.date && props.code && h(DateBadge, { value: props.date }),
         hasProgress && h(ProgressBar, { value: props.progress })
       ),
       h(
@@ -704,6 +713,7 @@
     Icon: Icon,
     RatingBadge: RatingBadge,
     PosterCard: PosterCard,
+    DateBadge: DateBadge,
     StreamingMark: StreamingMark,
     ProgressBar: ProgressBar,
     CategoryMenu: CategoryMenu,

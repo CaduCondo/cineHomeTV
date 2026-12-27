@@ -10,22 +10,10 @@
   var L = typeof module !== 'undefined' && module.exports ? require('./listagem.js') : root.CLListagem;
   var norm = L.normalizarTexto;
 
+  // data DD/MM/AAAA vive em regras-banner.js (usada também nas capas)
+  var B = typeof module !== 'undefined' && module.exports ? require('./regras-banner.js') : root.CLBanner;
+  var partesDaData = B.partesDaData, dataBR = B.dataBR;
   function doisDigitos(n) { return (n < 10 ? '0' : '') + n; }
-
-  /** Dia, mês e ano de "2007-10-05", "2007-10-05 00:00:00" ou "5/10/2007"; null se não for uma data completa. */
-  function partesDaData(s) {
-    s = String(s || '').trim();
-    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s), d, me, a;
-    if (m) { a = +m[1]; me = +m[2]; d = +m[3]; } else if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s))) { d = +m[1]; me = +m[2]; a = +m[3]; } else return null;
-    if (a < 1800 || me < 1 || me > 12 || d < 1 || d > 31) return null;
-    return { d: d, m: me, a: a };
-  }
-
-  /** Data de lançamento no formato do Cadu: DD/MM/AAAA. Sem data completa → '' (a tela mostra só o ano). */
-  function dataBR(s) {
-    var p = partesDaData(s);
-    return p ? doisDigitos(p.d) + '/' + doisDigitos(p.m) + '/' + p.a : '';
-  }
 
   /** Ano de uma data ("2007-10-05", "05/10/2007" ou "2007"); null sem ano. */
   function anoDe(s) {

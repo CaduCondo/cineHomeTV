@@ -81,16 +81,19 @@
   /** Extensão do arquivo de vídeo: provedores mandam "mp4", "MP4", "mkv" ou nada (amostra real, issue #88). */
   function extensao(e) { return String(e || 'mp4').toLowerCase(); }
 
+  /** Data de lançamento como o provedor escreve (cada painel usa um nome); '' se não mandar. Vai no banner (DD/MM/AAAA). */
+  function dataDoProvedor(x) { return String(x.releaseDate || x.release_date || x.releasedate || '').trim(); }
+
   /* raw: respostas do painel Xtream já em JSON */
   function normalizeXtream(raw) {
     var ui = raw.userInfo || {};
     function arr(a) { return Array.isArray(a) ? a : []; }
     function cats(a) { return arr(a).map(function (c) { return { id: String(c.category_id), name: c.category_name }; }); }
     var movie = arr(raw.vod).map(function (x) {
-      return { id: String(x.stream_id), n: cleanName(x.name), y: yearOf(x.name) || (parseInt(x.year, 10) || null), r: rate(x.rating, x.rating_5based), p: x.stream_icon || '', c: String(x.category_id || ''), a: Number(x.added) || 0, e: extensao(x.container_extension) };
+      return { id: String(x.stream_id), n: cleanName(x.name), y: yearOf(x.name) || (parseInt(x.year, 10) || null), r: rate(x.rating, x.rating_5based), p: x.stream_icon || '', c: String(x.category_id || ''), a: Number(x.added) || 0, e: extensao(x.container_extension), d: dataDoProvedor(x) };
     });
     var series = arr(raw.series).map(function (x) {
-      return { id: String(x.series_id), n: cleanName(x.name), y: yearOf(x.name) || yearOf(x.releaseDate) || (parseInt(String(x.releaseDate || x.release_date || '').slice(0, 4), 10) || null), r: rate(x.rating, x.rating_5based), p: x.cover || '', c: String(x.category_id || ''), a: Number(x.last_modified) || 0, g: x.genre || '' }; // g = gêneros que o provedor manda na série (ex.: "Drama, Crime"), para o menu e o filtro Gênero (#110)
+      return { id: String(x.series_id), n: cleanName(x.name), y: yearOf(x.name) || yearOf(x.releaseDate) || (parseInt(String(x.releaseDate || x.release_date || '').slice(0, 4), 10) || null), r: rate(x.rating, x.rating_5based), p: x.cover || '', c: String(x.category_id || ''), a: Number(x.last_modified) || 0, g: x.genre || '', d: dataDoProvedor(x) }; // g = gêneros que o provedor manda na série (ex.: "Drama, Crime"), para o menu e o filtro Gênero (#110)
     });
     var live = arr(raw.live).map(function (x) {
       // arq = dias de gravação que o provedor guarda (tv_archive), para assistir o que já passou (issue #99)
