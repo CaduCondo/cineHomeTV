@@ -39,11 +39,11 @@ Cenário: Categoria desmarcada em Filmes continua aparecendo em Séries (#258)
     Quando desmarco a categoria "Streaming" de "Filmes" em Configurações › Categorias
     Então em Configurações › Categorias de "Séries" vejo a categoria "Streaming"
 
-Cenário: Configurações não tem mais Teclado na tela, Planos nem Conta e lista (#260, #262, #263)
+Cenário: Configurações não tem mais Teclado na tela nem Conta e lista, e passa a ter Ajustes (#260, #263, #278)
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a página "/configuracoes.html"
     Então não vejo o texto "Teclado na tela"
-    E não vejo o texto "Planos"
+    E vejo o texto "Ajustes"
     E não vejo o texto "Conta e lista"
     E não vejo o texto "Nota nas capas"
     E vejo o texto "Apresentação de dados"
