@@ -327,7 +327,7 @@ Decisão do Cadu (09/dez/2026).
 Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no topo esquerdo volta para a tela anterior.
 - **A seta e a tecla Voltar do controle (Esc) fazem a mesma coisa.** Regra num lugar só: `CLRules.destinoDoVoltar` (`app/js/rules.js`); o app coloca a seta sozinho em toda tela (`CL.voltar`, `app/js/app.js`).
 - **Veio de outra tela do app:** volta para ela (pelo histórico, então a lista volta com o mesmo filtro, busca e rolagem).
-- **Abriu a tela direto** (link salvo, aba nova): vai para a "tela mãe" do desenho de fluxo — Filmes/Séries/TV/Favoritos/Perfil → Início; Configurações/Plano/Criar usuário → Perfil; Versão/Minhas informações/Conta e lista/Em breve → Configurações; Detalhe → Filmes ou Séries; Esqueci minha senha → Entrar; Importar lista → Conta e lista.
+- **Abriu a tela direto** (link salvo, aba nova): vai para a "tela mãe" do desenho de fluxo — Filmes/Séries/TV/Favoritos/Perfil → Início; Configurações/Plano/Criar usuário → Perfil; Versão/Minhas informações/Conta e lista/Em breve → Configurações; Detalhe → Filmes ou Séries; Esqueci minha senha → Entrar; Importar lista → Lista.
 - **Nunca volta para Entrar** (nem para a abertura do app): voltar dos Perfis não reabre o login.
 - **Sem seta:** Início (Home) e Entrar, que são as telas de partida; Perfis logo depois de entrar (ainda sem perfil escolhido); Importar lista quando ainda não existe lista. Na Home a tecla Voltar não faz nada.
 - **Player e trailer** mantêm o próprio "‹ Voltar" no topo esquerdo, por cima do vídeo.
@@ -439,7 +439,7 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 **Adultos e nota**
 - Adultos continua atrás da senha de 4 números (padrão 0000) e fora de Todos, buscas, recentes e Home (#188).
 - Em Senha de Bloqueio (já protegida pela senha) há "Mostrar Adultos em TV ao Vivo / Filmes / Séries": desligado, a categoria some do menu. Padrão: ligado (#189).
-- Configurações › Nota nas capas: liga/desliga a nota nas capas, por perfil. Padrão: ligada, sempre "X,XX" (#191).
+- Configurações › Apresentação de dados (antes "Nota nas capas", #191 e #261): caixas "nota" e "data de lançamento" sobre os banners; por perfil, as duas ligadas de início. Ver "Configurações simplificadas" abaixo.
 
 **TV ao Vivo (#190)**
 - O nome do canal é limpo: letrinhas ᴴᴰ/ˢᴰ/⁴ᴷ viram letras normais, etiquetas de codec (H.265, HEVC, x265, 50fps) saem e separadores repetidos se juntam. Canais do mesmo nome viram um só, com as qualidades FHD/HD/SD dentro.
@@ -489,6 +489,14 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - As etiquetas "Filme/Série/Canal" (Home e Favoritos) passam para o **canto inferior esquerdo** da capa, para não brigar com a nota, o coração e a data.
 - **Preferência por perfil** (começa ligada): mostrar a nota e mostrar a data. Desligou, some de todos os banners (filmes, séries, episódios) de uma vez; a nota continua na tela do filme. Guardada em `CL.preferenciaDados()` → `{ nota, data }`; `CL.setPreferenciaDados({ nota, data })` (a tela Configurações › Apresentação de dados só liga os botões). A opção antiga "Nota nas capas" (#191) continua valendo como ponto de partida da nota.
 - Regra pura: `app/js/regras-banner.js` (`CLBanner.dataDoBanner`, `normalizarPreferencia`, `atributosDoHtml`); testes `tests/unit/regras-banner.test.js` e `30_nota_e_data_nos_banners.robot`.
+
+## Configurações simplificadas (#258 a #263; pedido do CaDu, 27/dez/2026)
+- **Botões de Configurações:** Linguagem, Mensagens, Qualidade da imagem, Apresentação de dados, Categorias, Versão do sistema, Senha de Bloqueio, Minhas informações e Lista. Saíram: Teclado na tela (fica sempre no Automático: aparece só em TV), Planos (também em Minhas informações) e Conta e lista (virou **Lista**; "Trocar perfil" mora no menu lateral).
+- **Categorias (#258):** três botões (TV ao Vivo, Filmes, Séries); ao tocar, aparecem as categorias desse menu com caixa de marcar. Marcada = aparece; desmarcada = o botão some do menu (e as filhas dele). Vale por usuário, guardado pelo nome limpo da categoria. "Todos", Minha lista, anos e Gênero nunca somem. Só o **menu** esconde: o título continua em Todos. Regras: `app/js/exibicao.js`.
+- **Adultos (#259):** a caixa de Adultos é o mesmo "Mostrar Adultos" de Senha de Bloqueio e **pede a senha de 4 números** para mudar. Trocar a senha e bloquear categorias continua em Senha de Bloqueio.
+- **Apresentação de dados (#261):** a tela usa `CL.preferenciaDados()` / `CL.setPreferenciaDados({ nota, data })` (regras em "Nota e data nos banners" acima).
+- **Minhas informações (#262):** usuário, tipo, plano, telas, ativação e expiração do usuário logado, sem botão Planos.
+
 
 ## Datas, elenco e episódio na tela do filme/série (#253 a #257; pedido do Cadu em 27/dez/2026)
 - **Data de lançamento completa:** o botão mostra DD/MM/AAAA. Vale a data do provedor; sem ela, a do TMDB; sem data completa, só o ano. Tocar nela abre a listagem filtrada pelo ano.

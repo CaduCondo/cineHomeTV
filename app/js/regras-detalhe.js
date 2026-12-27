@@ -10,6 +10,8 @@
   var L = typeof module !== 'undefined' && module.exports ? require('./listagem.js') : root.CLListagem;
   var norm = L.normalizarTexto;
 
+  function doisDigitos(n) { return (n < 10 ? '0' : '') + n; }
+
   // data DD/MM/AAAA vive em regras-banner.js (usada também nas capas)
   var B = typeof module !== 'undefined' && module.exports ? require('./regras-banner.js') : root.CLBanner;
   var partesDaData = B.partesDaData, dataBR = B.dataBR;

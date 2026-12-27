@@ -753,3 +753,6 @@ html[data-layout="phone"] .cl-menu__arte { width: 36px; height: 36px; }
 
 /* TV: a coluna acompanha o zoom da página (como a barra do topo) para não ficar minúscula na TV 4K */
 html[data-layout="tv"] .cl-menu { zoom: var(--z, 1); }
+
+/* Configurações › Categorias e Apresentação de dados (#258/#261): caixa de marcar grande o bastante para o dedo e o controle */
+.opcoes__item input[type="checkbox"] { width: 24px; height: 24px; flex: 0 0 24px; accent-color: var(--brand); }

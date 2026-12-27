@@ -248,18 +248,18 @@
       if (!dados || dados.erro) return null;
       var fontes = L.fontesDaTV(dados.canais, dados.cats, nomesEmAlta, indicados);
       var ids = function (lista) { return T.idsDoGrupo(lista, dados.grupoDe); };
-      return {
+      return CL.exibicao.semOcultos('live', {
         itens: dados.canais, categorias: dados.cats,
         favoritos: ids(favs.filter(function (k) { return k.indexOf('live:') === 0; }).map(function (k) { return k.slice(5); })),
         historico: ids(CL.history().filter(function (e) { return e.t === 'live'; }).map(function (e) { return e.id; })),
         externos: fontes, semAnos: true, aoVivo: true
-      };
+      }, L.montarMenuAoVivo, L.itensDoMenu); // categorias ocultas em Configurações somem também de Todos (#258)
     }, [dados, favs, nomesEmAlta, indicados]);
     // Menu em árvore do Cadu (#118): Todos › ⚡/⚽, 24 Horas › ⏰, Plataforma de streaming, Outros Países › ▶, Adultos › ⛔
     // "Mostrar Adultos em TV ao Vivo" desligado em Configurações: o botão Adultos e os canais dele somem do menu (#189)
     var menuTodo = React.useMemo(function () {
       var mostrarAdulto = window.CLBloqueio.mostraAdulto(CL.bloqueio.estado(), 'live');
-      return ctx ? L.montarMenuAoVivo(ctx).filter(function (m) { return mostrarAdulto || !m.adulto; }) : [];
+      return ctx ? CL.exibicao.filtrar('live', L.montarMenuAoVivo(ctx).filter(function (m) { return mostrarAdulto || !m.adulto; })) : []; // e sem as ocultas em Configurações (#258)
     }, [ctx]);
     // Senha de Bloqueio (#118): categoria bloqueada mostra a senha no lugar dos canais
     var lb = React.useState(CL.bloqueio.liberado('live')), liberado = lb[0], setLiberado = lb[1];

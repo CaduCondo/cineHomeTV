@@ -486,6 +486,14 @@
   /* "Nota nas capas" (#191), mantida: liga/desliga só a nota */
   CL.notaNasCapas = function () { return CL.preferenciaDados().nota; };
   CL.setNotaNasCapas = function (v) { var p = CL.preferenciaDados(); p.nota = !!v; CL.setPreferenciaDados(p); };
+  /* CATEGORIAS QUE APARECEM (#258): ocultas por usuário, guardadas em CL.prefGet('categoriasOcultas'). Regras em js/exibicao.js. */
+  CL.exibicao = {
+    estado: function () { return window.CLExibicao.normalizar(CL.prefGet('categoriasOcultas', null)); },
+    salvar: function (e) { CL.prefSet('categoriasOcultas', e); },
+    /** ctx sem os itens das categorias ocultas (somem também de Todos). */
+    semOcultos: function (tipo, ctx, montarMenu, itensDoMenu) { return window.CLExibicao.semOcultos(CL.exibicao.estado(), tipo, ctx, montarMenu, itensDoMenu, window.CLBloqueio); },
+    filtrar: function (tipo, menu) { return window.CLExibicao.filtrarMenu(CL.exibicao.estado(), tipo, menu, window.CLBloqueio); }
+  };
   /* texto da data sobre o banner (DD/MM/AAAA; sem data completa, o ano) */
   CL.dataBanner = function (x) { return CLBanner.dataDoBanner(x); };
   CL.favs = function () { return CL.get(pk('fav'), []); };

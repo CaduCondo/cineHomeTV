@@ -10,7 +10,7 @@ Test Teardown     Fechar Aparelho
 Force Tags        configuracoes
 
 *** Test Cases ***
-Cenário: Perfil leva à tela Configurações com os cinco botões
+Cenário: Perfil leva à tela Configurações com os botões simplificados
     [Tags]    sanity
     Dado que entrei como cliente com o perfil "Ana"
     Quando toco no meu perfil
@@ -20,7 +20,11 @@ Cenário: Perfil leva à tela Configurações com os cinco botões
     E vejo o texto "Mensagens"
     E vejo o texto "Versão do sistema"
     E vejo o texto "Minhas informações"
-    E vejo o texto "Planos"
+    E vejo o texto "Categorias"
+    E vejo o texto "Apresentação de dados"
+    E vejo o texto "Lista"
+    E não vejo o texto "Teclado na tela"
+    E não vejo o texto "Planos"
 
 Cenário: Minhas informações mostra ativação, expiração e plano do cliente
     Dado que entrei como cliente com o perfil "Ana"

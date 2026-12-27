@@ -41,19 +41,19 @@ Cenário: A tela de Mostrar Adultos só abre com a senha (#189)
     Quando abro a página "/senha-bloqueio.html"
     Então aparece a tela pedindo a senha de bloqueio
 
-Cenário: Nota nas capas pode ser desligada em Configurações (#191)
+Cenário: Nota nos banners pode ser desligada em Apresentação de dados (#191, #261)
     [Tags]    sanity
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a página "/filmes.html"
     Então vejo notas nas capas
     E as notas das capas estão no formato X,XX
-    Quando escolho "Desligada" em Configurações › Nota nas capas
+    Quando desmarco a caixa "nota" em Configurações › Apresentação de dados
     E abro a página "/filmes.html"
     Então vejo 0 notas nas capas
 
-Cenário: Nota nas capas religada volta a aparecer (#191)
+Cenário: Nota nos banners religada volta a aparecer (#191)
     Dado que entrei com a lista de teste e o perfil "CaDu"
-    Quando escolho "Desligada" em Configurações › Nota nas capas
-    E escolho "Ligada" em Configurações › Nota nas capas
+    Quando desmarco a caixa "nota" em Configurações › Apresentação de dados
+    E marco a caixa "nota" em Configurações › Apresentação de dados
     E abro a página "/filmes.html"
     Então vejo notas nas capas

@@ -778,7 +778,8 @@
     'configuracoes.html': 'perfil.html', 'plano.html': 'perfil.html', 'criar-usuario.html': 'perfil.html',
     'versao.html': 'configuracoes.html', 'minhas-informacoes.html': 'configuracoes.html', 'contas.html': 'configuracoes.html',
     'embreve.html': 'configuracoes.html', 'recuperar.html': 'entrar.html', 'lista.html': 'contas.html',
-    'ator.html': 'home.html'
+    'ator.html': 'home.html',
+    'exibir-categorias.html': 'configuracoes.html', 'apresentacao-dados.html': 'configuracoes.html'
   };
 
   /**
@@ -818,9 +819,9 @@
   var TITULO_DA_TELA = {
     'home.html': 'Início', 'tv.html': 'TV ao Vivo', 'filmes.html': 'Filmes', 'series.html': 'Séries', 'favoritos.html': 'Favoritos',
     'perfil.html': 'Perfil', 'perfis.html': 'Perfis', 'configuracoes.html': 'Configurações', 'versao.html': 'Versão do sistema',
-    'minhas-informacoes.html': 'Minhas informações', 'plano.html': 'Plano', 'contas.html': 'Contas', 'lista.html': 'Importar lista',
+    'minhas-informacoes.html': 'Minhas informações', 'plano.html': 'Plano', 'contas.html': 'Lista', 'lista.html': 'Importar lista',
     'criar-usuario.html': 'Criar usuário', 'admin.html': 'Painel do administrador', 'categorias.html': 'Categorias da lista',
-    'senha-bloqueio.html': 'Senha de Bloqueio', 'preferencia.html': 'Preferência', 'embreve.html': 'Em breve', 'ator.html': 'Ator', 'detalhe.html': ''
+    'senha-bloqueio.html': 'Senha de Bloqueio', 'preferencia.html': 'Preferência', 'exibir-categorias.html': 'Categorias', 'apresentacao-dados.html': 'Apresentação de dados', 'embreve.html': 'Em breve', 'ator.html': 'Ator', 'detalhe.html': ''
   };
   /** Botões de seção da barra, na ordem do pedido do Cadu: Início, TV ao Vivo, Filmes, Séries. */
   var SECOES_DA_BARRA = [

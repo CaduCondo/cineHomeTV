@@ -122,7 +122,7 @@
     var pe = React.useState({ erro: '', n: 0 }), pinErro = pe[0], setPinErro = pe[1];
     var ctx = React.useMemo(function () {
       if (!st.items) return null;
-      return {
+      return CL.exibicao.semOcultos(KIND, {
         tipo: KIND, itens: K.comFichasDoTmdb(st.items, CL.fichasTmdb(KIND)), categorias: st.cats, hoje: new Date(),
         minhaLista: CL.favs().filter(function (k) { return k.indexOf(KIND + ':') === 0; }).map(function (k) { return k.slice(KIND.length + 1); }),
         // Minhas notas (#207): ids dos títulos (deste tipo) a que o perfil deu nota
@@ -131,9 +131,9 @@
         historico: A.idsParaContinuar(CL.history(), KIND),
         // Configurações › Senha de Bloqueio › "Mostrar Adultos" desligado: o botão Adultos some do menu (#189)
         mostrarAdulto: B.mostraAdulto(CL.bloqueio.estado(), KIND)
-      };
+      }, K.montarMenu, K.itensDoMenu); // categorias ocultas em Configurações somem também de Todos (#258)
     }, [st.items, st.cats, versaoLista]);
-    var menuTodo = React.useMemo(function () { return ctx ? K.montarMenu(ctx) : []; }, [ctx]);
+    var menuTodo = React.useMemo(function () { return ctx ? CL.exibicao.filtrar(KIND, K.montarMenu(ctx)) : []; }, [ctx]); // sem as categorias ocultas em Configurações (#258)
     // Senha de Bloqueio (#118): categorias bloqueadas e, enquanto não digitar a senha, os títulos delas ficam
     // fora também da Minha lista e do Continuar assistindo.
     var estadoBloq = CL.bloqueio.estado();
