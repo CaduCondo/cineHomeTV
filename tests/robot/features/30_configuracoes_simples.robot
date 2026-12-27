@@ -61,18 +61,20 @@ Cenário: Desmarcar a data em Apresentação de dados guarda a escolha por perfi
     E abro a página "/filmes.html"
     Então a página está com data-data "off"
 
-Cenário: Minhas informações mostra o usuário logado e não tem botão Planos (#262)
+Cenário: Perfil mostra o usuário logado e não tem botão Planos (#262)
     Dado que entrei como cliente com o perfil "Ana"
-    Quando abro a página "/minhas-informacoes.html"
+    Quando abro a página "/perfil.html"
     Então vejo o texto "Usuário"
     E vejo o texto "Data de expiração"
     E não vejo o texto "Ver planos"
 
-Cenário: A tela Lista não tem mais Trocar perfil (#263)
+Cenário: Perfil junta Minhas informações e Lista, sem botão Configurações (#277)
     Dado que entrei com a lista de teste e o perfil "CaDu"
-    Quando abro a página "/contas.html"
-    Então vejo o texto "Lista"
-    E não vejo o botão "Trocar perfil"
+    Quando abro a página "/perfil.html"
+    Então vejo o texto "Minhas informações"
+    E vejo o texto "Conteúdo"
+    E vejo o texto "Código do aparelho"
+    E não vejo o botão "Configurações"
 
 Cenário: Categoria desmarcada também some de Todos (#258)
     Dado que entrei com a lista de teste e o perfil "CaDu"

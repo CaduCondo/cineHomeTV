@@ -505,3 +505,5 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - **Elenco:** o bloco nunca some. Sem atores, mostra "Sem elenco nesta lista." Fica acima de "Você também pode gostar:" (personagem, foto, nome do ator).
 - **Série igual ao filme em cima:** texto à esquerda e prévia à direita, sem pôster ao lado da sinopse (substitui o 3 colunas da #194).
 - **Episódio:** tocar abre direto o player e o vídeo começa sozinho.
+
+- **Perfil unificado (#278):** a página Perfil mostra quem está assistindo, **Minhas informações** (usuário, tipo, plano, telas, ativação, expiração, próximos planos) e **Lista** (tipo, servidor, situação, vencimento, conteúdo, atualizada em, código do aparelho), mais as ações do administrador (painel, atualizar/trocar/apagar lista, categorias da lista, criar usuário). Não tem botão Configurações (ela fica no menu). **Ajustes** e **Plano** passaram para Configurações, que não tem mais Minhas informações nem Lista. As páginas `minhas-informacoes.html` e `contas.html` foram removidas (links agora vão para `perfil.html`).

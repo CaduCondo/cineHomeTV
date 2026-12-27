@@ -173,7 +173,7 @@ Cenário: Esqueci minha senha responde igual para usuário que existe e que não
 
 Cenário: Cliente sai da conta e volta para entrar
     Dado que entrei como cliente com o perfil "Ana"
-    Quando abro a página "/contas.html"
+    Quando abro a página "/perfil.html"
     E toco em "Sair da conta"
     Então estou na página "entrar.html"
 

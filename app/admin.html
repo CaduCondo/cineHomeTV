@@ -139,7 +139,7 @@ function App() {
       h('div', { className: 'btns' },
         h(C.ActionButton, { variant: 'primary', icon: 'related', onClick: publicar }, st.publicando ? 'Publicando…' : 'Publicar para todos'),
         h(C.ActionButton, { icon: 'refresh', onClick: function () { location.href = 'lista.html?trocar=1'; } }, 'Atualizar minha lista'),
-        h(C.ActionButton, { icon: 'settings', onClick: function () { location.href = 'contas.html'; } }, 'Conta e lista')));
+        h(C.ActionButton, { icon: 'settings', onClick: function () { location.href = 'perfil.html'; } }, 'Conta e lista')));
   } else if (st.carregando && !st.dados) {
     corpo = h('p', { className: 'muted', style: { marginTop: 16 } }, 'Carregando…');
   } else if (st.dados && st.aba === 'relatorios') {
