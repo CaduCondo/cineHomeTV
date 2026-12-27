@@ -59,6 +59,7 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 ## 7. Perfis
 
 - Perfis servem para **separar o que é salvo**: favoritos de TV ao Vivo, de Filmes e de Séries (e o "continuar assistindo"). Ficam guardados no banco, ligados ao usuário e ao perfil, e valem em qualquer aparelho.
+- **Cor e fotinho do perfil (#247, #248, #249):** ao criar ou editar o perfil escolhe-se uma de **10 cores** e uma de **48 fotinhos** (bichos, comidas e figuras engraçadas), com prévia ao vivo. Na criação já vem uma sugestão diferente a cada perfil. A fotinho é opcional: perfil antigo continua mostrando a inicial do nome. A lista fica em `js/rules.js` (`CORES_DE_PERFIL`, `AVATARES`); no perfil guarda-se só o id.
 
 ## 8. Home
 

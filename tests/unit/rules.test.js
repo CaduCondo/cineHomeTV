@@ -484,6 +484,30 @@ test('perfil: nome novo diferente é aceito e volta sem espaços nas pontas', ()
   assert.deepEqual(R.validarNomeDePerfil('  Pai ', perfisEx), { ok: true, nome: 'Pai' });
 });
 
+/* ---------- Cor e fotinho (avatar) do perfil ---------- */
+
+test('perfil: há pelo menos 40 fotinhos, sem repetir id nem desenho, e 10 cores (as 4 antigas continuam)', () => {
+  assert.ok(R.AVATARES.length >= 40);
+  assert.equal(new Set(R.AVATARES.map((a) => a.id)).size, R.AVATARES.length);
+  assert.equal(new Set(R.AVATARES.map((a) => a.emoji)).size, R.AVATARES.length);
+  assert.equal(R.CORES_DE_PERFIL.length, 10);
+  for (const antiga of ['brand', 'accent', 'danger', 'muted']) assert.ok(R.CORES_DE_PERFIL.some((c) => c.id === antiga));
+});
+
+test('perfil: emojiDoAvatar devolve o desenho; perfil antigo (sem avatar) ou id inventado volta vazio', () => {
+  assert.equal(R.emojiDoAvatar('robo'), '🤖');
+  assert.equal(R.emojiDoAvatar(undefined), '');
+  assert.equal(R.emojiDoAvatar('nao-existe'), '');
+});
+
+test('perfil: escolhaDoPerfil mantém cor e avatar válidos e troca lixo por uma sugestão válida', () => {
+  assert.deepEqual(R.escolhaDoPerfil('roxo', 'pizza', 0), { color: 'roxo', avatar: 'pizza' });
+  const sug = R.escolhaDoPerfil('<script>', 'xx', 2);
+  assert.ok(R.CORES_DE_PERFIL.some((c) => c.id === sug.color));
+  assert.ok(R.AVATARES.some((a) => a.id === sug.avatar));
+  assert.notDeepEqual(R.escolhaDoPerfil(null, null, 0), R.escolhaDoPerfil(null, null, 1), 'perfis seguidos começam com sugestões diferentes');
+});
+
 /* ---------- Vídeo que não toca: descobrir o motivo e oferecer outra versão (issue #94) ---------- */
 
 test('Dado o teste do endereço do vídeo, classificarSonda separa acesso recusado, vídeo sumido, rede e formato', () => {

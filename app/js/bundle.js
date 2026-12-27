@@ -399,7 +399,7 @@
       h(
         'span',
         { className: cx('cl-profile__avatar', add ? 'is-add' : 'cl-av-' + (props.color || 'brand')) },
-        add ? h(Icon, { name: 'plus', size: 28 }) : String(props.name || '?').charAt(0).toUpperCase(),
+        add ? h(Icon, { name: 'plus', size: 28 }) : (props.avatar || String(props.name || '?').charAt(0).toUpperCase()),
         props.active && h('span', { className: 'cl-profile__check' }, h(Icon, { name: 'check', size: 12 }))
       ),
       h('span', { className: 'cl-profile__name' }, props.name)

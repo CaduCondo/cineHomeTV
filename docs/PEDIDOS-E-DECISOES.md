@@ -223,3 +223,6 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - **Pedido do Cadu:** ícones no menu do Perfil; Home com cabeçalho único e Início grande no lugar do Voltar; botão da página atual destacado; Filmes com busca de categoria e de título, botões fixos, anos, Gênero/Streaming expansíveis; Adultos com senha e opção de esconder; nota nas capas ligável; filtros Ano/Nota/País; filme com fundo promocional; série imagem-texto-vídeo; prévia 1 toque toca, 2º toque tela cheia. Mandou 5 imagens de referência.
 - **Decisões do Cadu:** implementar tudo em ordem de importância, testar e publicar seguindo o fluxo; na #192 apresentar sugestões de outros filtros antes de implementar; na #193 mostrar 2 ou 3 versões do fundo para ele escolher.
 - **Leituras do Claude (podem mudar):** "Mostrar Adultos" começa ligado e fica dentro de Senha de Bloqueio; gêneros sem filmes somem; tela cheia = abrir o player do app; fundo do filme usa degradê + painel translúcido (versão única até o Cadu escolher).
+
+## 27/dez/2026 — perfil
+- **Pedido do Cadu:** na criação de perfil escolher tema/cor e a fotinho, com bastante imagens, até engraçadas. Uma issue por item: #247 (cor), #248 (fotinho), #249 (banco de fotinhos).
