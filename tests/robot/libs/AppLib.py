@@ -280,6 +280,52 @@ class AppLib:
         dados = {titulo: {'plataformas': [streaming], 'plataformasLogos': [{'nome': streaming, 'logo': svg}]}}
         self.page.evaluate("(d) => localStorage.setItem('cl.mock.tmdb', JSON.stringify(d))", dados)
 
+    def simular_tmdb_datas(self, titulo, data, temp1, temp2):
+        """Resposta pronta do TMDB só com a data de lançamento da série e a de cada temporada (#253/#254), sem elenco."""
+        dados = {titulo: {'dataLancamento': data, 'temporadas': [{'numero': 1, 'data': temp1}, {'numero': 2, 'data': temp2}], 'elenco': [], 'plataformas': [], 'plataformasLogos': []}}
+        self.page.evaluate("(d) => localStorage.setItem('cl.mock.tmdb', JSON.stringify(d))", dados)
+
+    def botao_da_data_mostra(self, texto):
+        b = self.page.locator('.cl-meta .cl-chip', has_text=texto).first
+        b.wait_for(state='visible', timeout=15000)
+        self.evidencias.marcar(b)
+        self.evidencias.provar(f'Prova: o botão da data mostra {texto}')
+
+    def data_da_temporada_mostra(self, texto):
+        b = self.page.locator('[data-testid="data-temporada"]')
+        b.wait_for(state='visible', timeout=15000)
+        self.evidencias.marcar(b)
+        self.evidencias.provar(f'Prova: a data da temporada é {b.inner_text().strip()}')
+        if b.inner_text().strip() != texto:
+            raise AssertionError(f'Data da temporada: esperava {texto}, veio {b.inner_text().strip()}')
+
+    def tocar_na_data_da_temporada(self):
+        self.page.locator('[data-testid="data-temporada"]').click()
+
+    def bloco_elenco_antes_de_voce_pode_gostar(self):
+        """O bloco Elenco existe (mesmo sem atores) e fica acima de "Você também pode gostar:"."""
+        el = self.page.locator('.elenco')
+        el.wait_for(state='visible', timeout=15000)
+        self.evidencias.marcar(el)
+        self.evidencias.provar('Prova: o bloco Elenco está na tela')
+        dicas = self.page.locator('.dicas')
+        if dicas.count() and dicas.bounding_box()['y'] < el.bounding_box()['y']:
+            raise AssertionError('"Você também pode gostar:" está acima do Elenco')
+
+    def detalhe_em_duas_colunas(self):
+        """Série (e filme): texto à esquerda e prévia à direita; nenhum pôster ao lado da sinopse."""
+        r = self.colunas_do_detalhe()
+        self.evidencias.provar(f'Prova: texto x={r["texto"]["x"]:.0f} · vídeo x={r["previa"]["x"]:.0f} · pôsteres ao lado: {self.page.locator(".detail-poster").count()}')
+        if self.page.locator('.detail-poster').count() or not (r['texto']['x'] < r['previa']['x']):
+            raise AssertionError(f'A parte de cima não é texto + vídeo sem pôster: {r}')
+
+    def detalhe_empilhado_sem_rolagem_lateral(self):
+        r = self.colunas_do_detalhe()
+        largura = self.page.evaluate('() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]')
+        self.evidencias.provar(f'Prova: partes empilhadas (texto y={r["texto"]["y"]:.0f}, vídeo y={r["previa"]["y"]:.0f}); largura {largura[0]}/{largura[1]}')
+        if not (r['texto']['y'] < r['previa']['y']) or largura[0] > largura[1] + 1:
+            raise AssertionError(f'Não empilhou sem rolagem lateral: {r} {largura}')
+
     def simular_tmdb_ficha(self, titulo, pais, ator, papel):
         """Resposta pronta do TMDB com país e um ator do elenco (o provedor manda o nome; o TMDB acrescenta o personagem)."""
         import json
@@ -1312,18 +1358,18 @@ class AppLib:
         return alvo.inner_text()
 
     def nota_no_canto_do_episodio(self, n):
-        """Texto da nota do episódio N; falha se ela não estiver no canto SUPERIOR DIREITO da imagem."""
+        """Texto da nota do episódio N; falha se ela não estiver no canto SUPERIOR ESQUERDO da imagem (a data fica no direito)."""
         ep = self.page.locator(self.SEL_EP).nth(int(n) - 1)
         nota = ep.locator('.cl-ep__still .cl-rating')
         nota.wait_for(state='visible')
         img = ep.locator('.cl-ep__still').bounding_box()
         b = nota.bounding_box()
-        folga_dir = (img['x'] + img['width']) - (b['x'] + b['width'])
+        folga_esq = b['x'] - img['x']
         folga_topo = b['y'] - img['y']
-        if not (0 <= folga_dir <= 20 and 0 <= folga_topo <= 20):
-            raise AssertionError(f'A nota não está no canto superior direito (folga direita {folga_dir:.0f}px, topo {folga_topo:.0f}px)')
+        if not (0 <= folga_esq <= 12 and 0 <= folga_topo <= 12):
+            raise AssertionError(f'A nota não está no canto superior esquerdo (folga esquerda {folga_esq:.0f}px, topo {folga_topo:.0f}px)')
         self.evidencias.marcar(nota)
-        self.evidencias.provar(f'Prova: nota "{nota.inner_text().strip()}" a {folga_dir:.0f}px da direita e {folga_topo:.0f}px do topo da imagem')
+        self.evidencias.provar(f'Prova: nota "{nota.inner_text().strip()}" a {folga_esq:.0f}px da esquerda e {folga_topo:.0f}px do topo da imagem')
         return nota.inner_text().strip()
 
     def notas_nos_episodios(self):
@@ -1948,7 +1994,7 @@ class AppLib:
         self.evidencias.marcar(c)
         txt = lambda sel: (c.locator(sel).first.inner_text().strip() if c.locator(sel).count() else '')
         y = lambda sel: c.locator(sel).first.bounding_box()['y'] if c.locator(sel).count() else -1
-        return [txt('.ator-obra__papel'), txt('.cl-poster__title'), txt('.cl-rating'), txt('.ator-obra__data'),
+        return [txt('.ator-obra__papel'), txt('.cl-poster__title'), txt('.cl-rating'), txt('.cl-data'),
                 y('.ator-obra__papel') < y('.cl-poster__art') < y('.cl-poster__title')]
 
     def titulos_do_bloco(self, titulo):
@@ -2205,6 +2251,61 @@ class AppLib:
             raise AssertionError(f'Notas fora do formato X,XX: {ruins or "nenhuma nota"}')
         self.evidencias.provar('Prova: notas das capas = ' + ', '.join(textos[:5]))
 
+    # ---------- nota e data sobre os banners (27/dez/2026) ----------
+    def banner_com_nota_a_esquerda_e_data_a_direita(self):
+        """Primeira capa: nota no canto superior esquerdo e data no direito, pequenas, perto da borda e um pouco transparentes;
+        sem o ano embaixo do título."""
+        capa = self.page.locator('.cl-poster', has=self.page.locator('.cl-data')).first
+        capa.wait_for(state='visible')
+        art = capa.locator('.cl-poster__art').bounding_box()
+        nota = capa.locator('.cl-rating').bounding_box()
+        data = capa.locator('.cl-data').bounding_box()
+        esq = nota['x'] - art['x']
+        dir_ = (art['x'] + art['width']) - (data['x'] + data['width'])
+        if not (-1 <= esq <= 8 and -1 <= dir_ <= 8):
+            raise AssertionError(f'Nota/data longe da borda (esquerda {esq:.0f}px, direita {dir_:.0f}px)')
+        opac = float(capa.locator('.cl-data').evaluate('e => getComputedStyle(e).opacity'))
+        if not opac < 1:
+            raise AssertionError('A data deveria ser um pouco transparente')
+        if capa.locator('.cl-poster__year').count() != 0:
+            raise AssertionError('O ano não deveria aparecer embaixo do título')
+        self.evidencias.marcar(capa)
+        self.evidencias.provar(f'Prova: nota a {esq:.0f}px da esquerda, data a {dir_:.0f}px da direita, sem ano embaixo do título')
+
+    def datas_dos_banners_em_dd_mm_aaaa(self):
+        textos = [t.strip() for t in self.page.locator('.cl-poster .cl-data:visible').all_inner_texts()]
+        ruins = [t for t in textos if not re.match(r'^\d{2}/\d{2}/\d{4}$', t)]
+        if not textos or ruins:
+            raise AssertionError(f'Datas fora do formato DD/MM/AAAA: {ruins or "nenhuma data"}')
+        self.evidencias.provar('Prova: datas dos banners = ' + ', '.join(textos[:4]))
+
+    def desligar_nota_e_data_dos_banners(self, nota, data):
+        self.page.evaluate('([n, d]) => CL.setPreferenciaDados({ nota: n, data: d })', [bool(nota), bool(data)])
+        self.page.wait_for_timeout(200)
+
+    def datas_visiveis_nos_banners(self):
+        self.page.wait_for_selector('.cl-poster')
+        return self.page.locator('.cl-poster .cl-data:visible').count()
+
+    def coracao_entre_a_nota_e_a_data(self):
+        """O coração da primeira capa que está na Minha Lista fica no meio do topo: depois da nota e antes da data."""
+        capa = self.page.locator('.cl-poster', has=self.page.locator('.cl-poster__fav')).first
+        capa.wait_for(state='visible')
+        nota = capa.locator('.cl-rating').bounding_box()
+        data = capa.locator('.cl-data').bounding_box()
+        c = capa.locator('.cl-poster__fav').bounding_box()
+        if not (nota['x'] + nota['width'] <= c['x'] and c['x'] + c['width'] <= data['x']):
+            raise AssertionError(f'O coração não está entre a nota e a data: nota={nota} coração={c} data={data}')
+        self.evidencias.marcar(capa)
+        self.evidencias.provar('Prova: coração vermelho entre a nota (esquerda) e a data (direita)')
+
+    def notas_das_capas_no_formato(self):
+        textos = [t.strip() for t in self.page.locator('.cl-poster .cl-rating:visible').all_inner_texts()]
+        ruins = [t for t in textos if not re.match(r'^\d{1,2},\d{2}$', t)]
+        if not textos or ruins:
+            raise AssertionError(f'Notas fora do formato X,XX: {ruins or "nenhuma nota"}')
+        self.evidencias.provar('Prova: notas das capas = ' + ', '.join(textos[:5]))
+
     # ---------- tela do filme/série: fundo promocional, colunas e cliques na prévia (#193 a #195) ----------
     def simular_tmdb_com_fundo(self, titulo, foto):
         """TMDB de teste com foto promocional (`claro` = pior caso para letra branca; `escuro`). A foto vem do provedor falso."""
@@ -2310,7 +2411,7 @@ class AppLib:
             raise AssertionError('Texto sem contraste mínimo: ' + '; '.join(ruins[:8]))
 
     def colunas_do_detalhe(self):
-        """Ordem das colunas (esquerda → direita): imagem, texto, vídeo. No celular, de cima para baixo."""
+        """Posição das colunas (esquerda → direita): texto e vídeo. No celular, de cima para baixo."""
         self.page.wait_for_selector('.detail-info')
         r = self.page.evaluate("""() => {
           const el = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
@@ -2318,19 +2419,6 @@ class AppLib:
         }""")
         self.evidencias.marcar(self.page.locator('.detail-top'))
         return r
-
-    def detalhe_em_tres_colunas(self):
-        r = self.colunas_do_detalhe()
-        self.evidencias.provar(f'Prova: imagem x={r["imagem"]["x"]:.0f} · texto x={r["texto"]["x"]:.0f} · vídeo x={r["previa"]["x"]:.0f}')
-        if not (r['imagem']['x'] < r['texto']['x'] < r['previa']['x']):
-            raise AssertionError(f'As colunas não estão imagem → texto → vídeo: {r}')
-
-    def detalhe_empilhado_sem_rolagem_lateral(self):
-        r = self.colunas_do_detalhe()
-        largura = self.page.evaluate('() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]')
-        self.evidencias.provar(f'Prova: partes empilhadas (y imagem={r["imagem"]["y"]:.0f}, texto={r["texto"]["y"]:.0f}, vídeo={r["previa"]["y"]:.0f}); largura {largura[0]}/{largura[1]}')
-        if not (r['imagem']['y'] < r['texto']['y'] < r['previa']['y']) or largura[0] > largura[1] + 1:
-            raise AssertionError(f'Não empilhou sem rolagem lateral: {r} {largura}')
 
     def temporadas_e_episodios_abaixo(self):
         self.page.wait_for_selector('.ep-grid')

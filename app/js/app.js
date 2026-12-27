@@ -310,14 +310,14 @@
     var m = CL.meta();
     if (!m || m.kind !== 'xtream') return Promise.resolve(null);
     var cache = CL.get('detail', {}), key = type + ':' + item.id;
-    // v: versão do formato guardado. Subiu para 2 na issue #106 (nota do episódio): o que
+    // v: versão do formato guardado. Subiu para 2 na issue #106 (nota do episódio) e para 3 na #254 (data do episódio): o que
     // estava guardado antes não tem a nota e é buscado de novo no provedor.
-    if (cache[key] && cache[key].v === 2) return Promise.resolve(cache[key]);
+    if (cache[key] && cache[key].v === 3) return Promise.resolve(cache[key]);
     var base = m.server + '/player_api.php?username=' + enc(m.user) + '&password=' + enc(m.pass);
     var url = type === 'movie' ? base + '&action=get_vod_info&vod_id=' + item.id : base + '&action=get_series_info&series_id=' + item.id;
     return getJson(url).then(function (d) {
       var info = d.info || {}, out = {
-        v: 2,
+        v: 3,
         plot: info.plot || info.description || '', cast: info.cast || info.actors || '', genre: info.genre || '',
         director: info.director || '', date: info.releasedate || info.releaseDate || '', backdrop: (info.backdrop_path && info.backdrop_path[0]) || '',
         r: K.rate(info.rating, info.rating_5based), duration: info.duration || '',
@@ -329,7 +329,7 @@
         Object.keys(eps).forEach(function (s) {
           seasons[s] = (eps[s] || []).map(function (e) {
             return { id: String(e.id), num: Number(e.episode_num) || 0, title: e.title || ('Episódio ' + e.episode_num), ext: K.extensao(e.container_extension), img: (e.info && e.info.movie_image) || '', plot: (e.info && e.info.plot) || '',
-              rating: (e.info && e.info.rating) || '' }; // nota do episódio, tratada na tela por CLSerie.notaDoEpisodio (issue #106)
+              rating: (e.info && e.info.rating) || '', date: (e.info && (e.info.releasedate || e.info.air_date)) || e.release_date || '' }; // data do episódio (#254); nota do episódio, tratada na tela por CLSerie.notaDoEpisodio (issue #106)
           });
         });
         out.eps = seasons;
@@ -474,13 +474,20 @@
 
   /* favoritos e histórico são do perfil ativo */
   function pk(s) { var p = CL.profile(); return 'p.' + (p ? p.id : 'x') + '.' + s; }
-  /* Mostrar a nota (★ 7,20) nas capas de Filmes, Séries e carrosséis da Home: opção do perfil, ligada de início (#191).
-     Desligada, o <html> ganha data-nota="off" e o CSS esconde a nota de todas as capas de uma vez (nada a mudar em cada tela). */
-  CL.notaNasCapas = function () { return CL.get(pk('notaCapas'), true) !== false; };
-  CL.setNotaNasCapas = function (v) { CL.set(pk('notaCapas'), !!v); CL.aplicarNotaNasCapas(); };
+  /* Nota e data sobre os banners de filmes, séries e episódios: opção do perfil, ligadas de início.
+     Desligada, o <html> ganha data-nota="off" / data-data="off" e o CSS esconde de todos os banners de uma vez (nada a mudar em cada tela).
+     Para a tela de Configurações: CL.preferenciaDados() → { nota, data }; CL.setPreferenciaDados({ nota, data }). */
+  CL.preferenciaDados = function () { return CLBanner.normalizarPreferencia(CL.get(pk('dados'), null), CL.get(pk('notaCapas'), true)); };
+  CL.setPreferenciaDados = function (v) { CL.set(pk('dados'), CLBanner.normalizarPreferencia(v)); CL.aplicarNotaNasCapas(); };
   CL.aplicarNotaNasCapas = function () {
-    if (CL.notaNasCapas()) document.documentElement.removeAttribute('data-nota'); else document.documentElement.setAttribute('data-nota', 'off');
+    var a = CLBanner.atributosDoHtml(CL.preferenciaDados());
+    Object.keys(a).forEach(function (k) { if (a[k] == null) document.documentElement.removeAttribute(k); else document.documentElement.setAttribute(k, a[k]); });
   };
+  /* "Nota nas capas" (#191), mantida: liga/desliga só a nota */
+  CL.notaNasCapas = function () { return CL.preferenciaDados().nota; };
+  CL.setNotaNasCapas = function (v) { var p = CL.preferenciaDados(); p.nota = !!v; CL.setPreferenciaDados(p); };
+  /* texto da data sobre o banner (DD/MM/AAAA; sem data completa, o ano) */
+  CL.dataBanner = function (x) { return CLBanner.dataDoBanner(x); };
   CL.favs = function () { return CL.get(pk('fav'), []); };
   CL.setFavs = function (f) { CL.set(pk('fav'), f); };
   CL.isFav = function (t, id) { return CL.favs().indexOf(t + ':' + id) >= 0; };

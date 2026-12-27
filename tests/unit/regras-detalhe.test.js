@@ -136,9 +136,25 @@ test('#193 fundo promocional: só aceita endereço http(s) (nada de javascript: 
   assert.equal(D2.fundoPromocional({ backdrop: 'http://p.exemplo/a.jpg' }, null), 'http://p.exemplo/a.jpg');
 });
 
-test('#193/#194 colunas: filme = texto + vídeo (sem foto lateral); série = imagem + texto + vídeo', () => {
+test('#193/#255 colunas: filme e série = texto + vídeo (sem foto lateral)', () => {
   assert.deepEqual(D2.colunasDoDetalhe('movie'), ['texto', 'previa']);
-  assert.deepEqual(D2.colunasDoDetalhe('series'), ['imagem', 'texto', 'previa']);
+  assert.deepEqual(D2.colunasDoDetalhe('series'), ['texto', 'previa']);
+});
+
+test('#253 data do título: provedor primeiro, depois TMDB, sem data completa → vazio', () => {
+  assert.equal(D2.dataDoTitulo({ date: '2007-10-05' }, {}, { dataLancamento: '01/01/2000' }), '05/10/2007');
+  assert.equal(D2.dataDoTitulo({}, {}, { dataLancamento: '01/02/2000' }), '01/02/2000');
+  assert.equal(D2.dataDoTitulo({ date: '2007' }, { date: '' }, null), '');
+});
+
+test('#254 data de cada temporada: TMDB; sem ele, o episódio mais antigo; data do episódio em DD/MM/AAAA', () => {
+  const tmdb = { temporadas: [{ numero: 1, data: '10/03/2022' }, { numero: 2, data: '01/08/2023' }] };
+  assert.equal(D2.dataDaTemporada('2', tmdb, []), '01/08/2023');
+  assert.equal(D2.dataDaTemporada('02', tmdb, []), '01/08/2023');
+  assert.equal(D2.dataDaTemporada('3', tmdb, [{ date: '2024-05-09' }, { date: '2024-04-30' }]), '30/04/2024');
+  assert.equal(D2.dataDaTemporada('3', null, [{ date: '' }]), '');
+  assert.equal(D2.dataDoEpisodio({ date: '2022-03-10' }), '10/03/2022');
+  assert.equal(D2.dataDoEpisodio({}), '');
 });
 
 test('#195 clique na prévia: parada → toca; tocando → tela cheia', () => {

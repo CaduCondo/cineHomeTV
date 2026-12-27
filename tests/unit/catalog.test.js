@@ -78,7 +78,7 @@ test('normalizeXtream monta o catálogo e traduz a situação da conta', () => {
   });
   assert.equal(d.meta.status, 'Ativa');
   assert.equal(d.meta.exp, 1900000000);
-  assert.deepEqual(d.movie[0], { id: '7', n: 'Bom Filme', y: 2020, r: 8.1, p: 'http://i/1.jpg', c: '3', a: 100, e: 'mkv' });
+  assert.deepEqual(d.movie[0], { id: '7', n: 'Bom Filme', y: 2020, r: 8.1, p: 'http://i/1.jpg', c: '3', a: 100, e: 'mkv', d: '' });
   assert.equal(d.series[0].y, 2018);
   assert.equal(d.series[0].r, 8);
   assert.equal(d.cats.movie[0].name, 'Drama');

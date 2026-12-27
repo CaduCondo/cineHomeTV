@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/rules.js"></script><script src="js/tvaovivo.js"></script><script src="js/regras-assistir.js"></script><script src="js/listagem.js"></script><script src="js/categorias.js"></script><script src="js/bloqueio.js"></script><script src="js/regras-catalogo.js"></script><script src="js/regras-detalhe.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><script src="js/hls.min.js"></script><script src="js/fonte-video.js"></script><script src="js/ator.js"></script><title>Ator · CineHomeTV</title></head>
+<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/regras-banner.js"></script><script src="js/rules.js"></script><script src="js/tvaovivo.js"></script><script src="js/regras-assistir.js"></script><script src="js/listagem.js"></script><script src="js/categorias.js"></script><script src="js/bloqueio.js"></script><script src="js/regras-catalogo.js"></script><script src="js/regras-detalhe.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><script src="js/hls.min.js"></script><script src="js/fonte-video.js"></script><script src="js/ator.js"></script><title>Ator · CineHomeTV</title></head>
 <body><div class="page"><div id="root"></div></div>
 <script>
 /*
@@ -27,33 +27,24 @@ function elencosConhecidos(tipo, itens) {
 }
 
 /**
- * O que a pessoa escolheu ver sobre as capas (nota e data de lançamento). A tela de Configurações > Apresentação de dados
- * entrega isto em CL.preferenciaDados(); enquanto não existir, vale a opção antiga de nota nas capas e a data aparece.
+ * Capa da filmografia: papel ACIMA, título ABAIXO; nota (esquerda) e data (direita) SOBRE a imagem.
+ * Se a pessoa desligou nota ou data em Configurações > Apresentação de dados, o próprio CSS do app esconde (CL.preferenciaDados).
+ * Papel, nota e data do TMDB valem primeiro; sem eles, o que a lista do provedor trouxe.
  */
-function preferencia() {
-  var p = typeof CL.preferenciaDados === 'function' ? CL.preferenciaDados() : null;
-  return p || { nota: CL.notaNasCapas ? CL.notaNasCapas() : true, data: true };
-}
-
-/** Capa da filmografia: papel ACIMA, título ABAIXO; nota (esquerda) e data (direita) SOBRE a imagem, se a pessoa quiser vê-las. */
 function Obra(props) {
-  var x = props.x, d = props.dados, pref = props.pref;
+  var x = props.x, d = props.dados;
   var nota = d.nota != null ? d.nota : x.r;
-  var data = d.data || (x.y ? String(x.y) : '');
   return h('div', { className: 'ator-obra', 'data-obra': x.n },
     h('div', { className: 'ator-obra__papel', title: d.papel || '' }, d.papel || '\u00a0'),
-    h('div', { className: 'ator-obra__capa' },
-      h(C.PosterCard, { key: x.id, title: x.n, rating: pref.nota && nota ? nota : undefined, src: x.p,
-        onClick: function () { location.href = 'detalhe.html?t=' + props.tipo + '&id=' + encodeURIComponent(x.id); } }),
-      pref.data && data && h('span', { className: 'ator-obra__data' }, data)));
+    h(C.PosterCard, { key: x.id, title: x.n, date: d.data || CL.dataBanner(x) || undefined, rating: nota || undefined, src: x.p,
+      onClick: function () { location.href = 'detalhe.html?t=' + props.tipo + '&id=' + encodeURIComponent(x.id); } }));
 }
 
 function Bloco(props) {
   if (!props.itens.length) return null;
-  var pref = preferencia();
   return h('div', { className: 'dicas ator__bloco' }, h('h2', { className: 'h-sec' }, props.titulo),
     h(C.Carousel, { perPage: 6 }, props.itens.map(function (x) {
-      return h(Obra, { key: x.id, x: x, tipo: props.tipo, pref: pref, dados: D.dadosDaObra(props.filmografia, x) });
+      return h(Obra, { key: x.id, x: x, tipo: props.tipo, dados: D.dadosDaObra(props.filmografia, x) });
     })));
 }
 

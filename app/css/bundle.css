@@ -245,11 +245,23 @@ html[data-layout="phone"] .cl-stars__star svg { width: 24px; height: 24px; }
 /* Coração na capa (Minha lista, #118): no canto oposto ao da nota */
 .cl-poster__art { position: relative; }
 .cl-poster__fav { position: absolute; top: var(--space-2); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,.6); color: #ff4d6d; }
-.cl-poster__fav--right { right: var(--space-2); }
-.cl-poster__fav--left { left: var(--space-2); }
 .cl-poster { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 
 /* Selo do streaming de origem (#237/#239): pequeno, no canto de baixo da capa e ao lado da nota na tela do título */
 .cl-stream { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 5px; border-radius: 13px; font: 800 12px/1 var(--font-sans); letter-spacing: -.02em; box-shadow: 0 0 0 2px rgba(0,0,0,.45); flex: none; }
 .cl-poster__streams { position: absolute; left: var(--space-2); bottom: var(--space-2); display: flex; gap: 4px; }
 .cl-stream--grande { min-width: 34px; height: 34px; border-radius: 17px; font-size: 14px; }
+
+/* Nota e data sobre o banner: nota no canto superior esquerdo, data no direito, coração vermelho no meio (entre as duas).
+   Perto das bordas, letra pequena e um pouco transparente para não cobrir a imagem. */
+.cl-poster .cl-rating, .cl-ep .cl-rating, .cl-data { top: 4px; padding: 2px 7px 2px 5px; font: 600 12px/16px var(--font-sans); opacity: .82; }
+.cl-ep .cl-rating { left: 4px; }
+.cl-poster .cl-rating .cl-icon, .cl-poster .cl-rating svg { width: 12px; height: 12px; }
+.cl-data { position: absolute; right: 4px; display: inline-flex; align-items: center; border-radius: var(--radius-pill); background: var(--rating-bg); color: var(--rating-ink); }
+.cl-poster__topo { position: absolute; top: 4px; left: 4px; right: 4px; display: flex; align-items: center; gap: 2px; pointer-events: none; }
+.cl-poster__topo .cl-rating, .cl-poster__topo .cl-data { position: static; }
+.cl-poster__topo .cl-rating { flex: none; gap: 2px; padding: 2px 6px 2px 4px; }
+.cl-poster__topo .cl-data { flex: none; margin-left: auto; }
+.cl-poster__topo .cl-poster__fav { margin: 0 auto; position: static; width: 22px; height: 22px; flex: none; }
+/* etiquetas "Filme"/"Série"/"Canal" saem do topo (que agora é da nota, do coração e da data) e vão para baixo, à esquerda */
+.cl-poster .cl-flag, .cl-poster .cl-tag { top: auto; right: auto; left: 4px; bottom: 10px; }
