@@ -1682,11 +1682,14 @@ class AppLib:
             CL.saveProgress({ key: 'movie:' + x.id, t: 'movie', id: x.id, title: x.n, p: x.p || '', u: '', pos: pct, dur: 100 });
         })""", [nome, int(pct)])
     # ---------- seta Voltar do topo esquerdo (todas as telas menos Home e Entrar) ----------
-    SETA_VOLTAR = '.cl-voltar button[aria-label="Voltar"]'
+    # Voltar: na barra do topo; nas telas com menu lateral (sem barra, #253) é o item Voltar da coluna
+    SETA_VOLTAR = '.cl-voltar button[aria-label="Voltar"], .cl-menu #cl-menu-voltar'
+    # Telas em que o Voltar levaria ao Início, que já está na coluna: lá o Voltar não é repetido
+    TELAS_SEM_VOLTAR_NA_COLUNA = ('/tv.html', '/filmes.html', '/series.html')
 
     def ver_seta_voltar_no_topo_esquerdo(self):
         """A seta existe, está visível e fica no canto de cima à esquerda (primeiros 12% da largura e 120 px de altura)."""
-        seta = self.page.locator(self.SETA_VOLTAR)
+        seta = self.page.locator(self.SETA_VOLTAR).first
         seta.wait_for(state='visible', timeout=15000)
         caixa = seta.bounding_box()
         largura = self.page.viewport_size['width']
@@ -1708,8 +1711,14 @@ class AppLib:
             self.page.goto(self.app + '/home.html')
             self.page.wait_for_selector('.page')
             self.page.goto(self.app + p)
-            self.ver_seta_voltar_no_topo_esquerdo()
+            if p in self.TELAS_SEM_VOLTAR_NA_COLUNA:
+                self.ver_menu_lateral_sem_barra()  # o Início da coluna já leva ao mesmo lugar do Voltar
+            else:
+                self.ver_seta_voltar_no_topo_esquerdo()
             self.evidencias.foto_extra(self.page, 'Seta Voltar em ' + p)
+
+    def levar_o_foco_para_a_seta_voltar(self):
+        self.page.locator(self.SETA_VOLTAR).first.focus()
 
     def tocar_seta_voltar(self):
         self.page.locator(self.SETA_VOLTAR).click()
@@ -1720,7 +1729,7 @@ class AppLib:
             raise AssertionError(f'A seta Voltar é menor que 44 px no celular: {caixa}')
 
     def seta_voltar_tem_o_foco(self):
-        seta = self.page.locator(self.SETA_VOLTAR)
+        seta = self.page.locator(self.SETA_VOLTAR).first
         if not seta.evaluate('el => el === document.activeElement'):
             raise AssertionError('O foco do controle não está na seta Voltar')
         self.evidencias.marcar(seta)
@@ -1736,7 +1745,7 @@ class AppLib:
 
     def seta_voltar_sem_o_foco(self):
         """O foco saiu da seta (o controle não fica preso nela)."""
-        seta = self.page.locator(self.SETA_VOLTAR)
+        seta = self.page.locator(self.SETA_VOLTAR).first
         if seta.evaluate('el => el === document.activeElement'):
             raise AssertionError('O foco ficou preso na seta Voltar')
         self.evidencias.provar('Prova: o foco saiu da seta Voltar para ' + self.page.evaluate("() => (document.activeElement.getAttribute('aria-label') || document.activeElement.textContent || '').trim().slice(0, 40)"))
@@ -1769,6 +1778,11 @@ class AppLib:
             self.page.goto(self.app + '/home.html')
             self.page.wait_for_selector('.page')
             self.page.goto(self.app + p)
+            self.page.wait_for_timeout(500)  # dá tempo de o app colocar a barra ou a coluna
+            if self.page.locator('.cl-menu').count():  # telas com menu lateral: sem barra no topo (#253)
+                self.ver_menu_lateral_sem_barra()
+                self.evidencias.foto_extra(self.page, 'Menu lateral em ' + p)
+                continue
             self.ver_seta_voltar_no_topo_esquerdo()
             # com o menu lateral (#241) o Perfil mora na coluna, não na barra do topo
             self.page.locator('.cl-barra .cl-perfil__botao, .cl-menu #cl-menu-perfil').first.wait_for(state='visible', timeout=15000)
@@ -2009,8 +2023,8 @@ class AppLib:
 
     # ---------- barra do topo: destaque da página atual, Home e menu do Perfil (#179 a #183) ----------
     def botoes_destacados_da_barra(self):
-        """Rótulos dos botões da barra com o destaque de "página atual" (aria-current=page)."""
-        self.page.locator('.cl-barra').wait_for(state='visible')
+        """Rótulos dos botões da barra (ou da coluna lateral) com o destaque de "página atual" (aria-current=page)."""
+        self.page.locator('.cl-barra, .cl-menu').first.wait_for(state='visible')
         alvo = self.page.locator('.cl-barra [aria-current="page"], .cl-menu [aria-current="page"]')
         self.page.wait_for_timeout(200)
         self.evidencias.marcar(alvo)
@@ -2022,7 +2036,7 @@ class AppLib:
         for p in paginas:
             self.page.goto(self.app + p)
             alvo = self.page.locator('.cl-barra [aria-current="page"], .cl-menu [aria-current="page"]')
-            alvo.wait_for(state='visible')
+            alvo.first.wait_for(state='visible')
             estilos.append(alvo.evaluate("el => { const c = getComputedStyle(el), a = getComputedStyle(el, '::after'); return [c.backgroundColor, c.color, a.backgroundColor, a.height].join('|'); }"))
             self.evidencias.foto_extra(self.page, 'Destaque da página atual em ' + p)
         if len(set(estilos)) != 1:
@@ -2449,6 +2463,7 @@ class AppLib:
 
     def menu_lateral_mostra_os_nomes(self):
         nomes = self.page.eval_on_selector_all('.cl-menu__rotulo', 'els => els.map(e => e.textContent)')
+        nomes = [n for n in nomes if n != 'Voltar']  # o Voltar só aparece onde não repete o Início
         assert nomes == ['Início', 'TV ao Vivo', 'Filmes', 'Séries', 'Perfil', 'Configurações', 'Sair'], nomes
         visivel = self.page.evaluate("() => getComputedStyle(document.querySelector('.cl-menu__rotulo')).opacity")
         self.page.wait_for_timeout(300)
@@ -2467,11 +2482,47 @@ class AppLib:
         self.evidencias.marcar(self.page.locator('.cl-menu__alerta'))
         self.evidencias.provar('Prova: alerta "' + titulo + '" com o ícone de Sair azul por trás e dentro')
 
-    def menu_lateral_tem_e_topo_so_voltar(self, nomes):
+    def menu_lateral_tem_e_sem_barra(self, nomes):
+        """A coluna tem estes itens (fora o Voltar) e NÃO existe barra no topo (#253)."""
         esperado = [n.strip() for n in nomes.split(',')]
         achados = self.page.eval_on_selector_all('.cl-menu__item', 'els => els.map(e => e.getAttribute("aria-label"))')
+        achados = [a for a in achados if a != 'Voltar']
         assert achados == esperado, f'menu lateral: {achados}'
-        topo = self.page.eval_on_selector_all('.cl-barra button', 'els => els.map(e => e.getAttribute("aria-label"))')
-        assert topo == ['Voltar'], f'o topo devia ter só o Voltar, tem: {topo}'
+        self.ver_menu_lateral_sem_barra()
         self.evidencias.marcar(self.page.locator('.cl-menu'))
-        self.evidencias.provar('Prova: menu lateral ' + ', '.join(achados) + '; topo só com Voltar')
+        self.evidencias.provar('Prova: menu lateral ' + ', '.join(achados) + '; sem barra no topo')
+
+    def ver_menu_lateral_sem_barra(self):
+        """Sem barra no topo e a coluna vai do alto ao fim da tela (#253)."""
+        self.page.locator('.cl-menu').wait_for(state='visible', timeout=15000)
+        assert self.page.locator('.cl-barra').count() == 0, 'não devia haver barra no topo'
+        caixa = self.page.locator('.cl-menu').bounding_box()
+        alt = self.page.viewport_size['height']
+        assert caixa['y'] <= 2 and caixa['y'] + caixa['height'] >= alt - 2, f'a coluna devia ocupar a altura toda: {caixa}, tela {alt}'
+        self.evidencias.marcar(self.page.locator('.cl-menu'))
+        self.evidencias.provar(f'Prova: sem barra no topo; coluna de y={caixa["y"]:.0f} a {caixa["y"] + caixa["height"]:.0f} (tela {alt}px)')
+
+    def ver_marca_e_grupos_do_menu_lateral(self):
+        """Marca no alto; depois Início, as 3 seções mais ao centro e Perfil/Configurações/Sair colados no rodapé (#253)."""
+        self.page.locator('.cl-menu').hover()
+        self.page.wait_for_function("() => document.querySelector('.cl-menu').getBoundingClientRect().width > 150")
+        y = self.page.evaluate("""() => { const t = (s) => document.querySelector(s).getBoundingClientRect();
+            return { marca: t('.cl-menu__marca').top, inicio: t('#cl-menu-inicio').top, tv: t('#cl-menu-tv').top, series: t('#cl-menu-series').bottom,
+                     perfil: t('#cl-menu-perfil').top, sair: t('#cl-menu-sair').bottom, tela: innerHeight } }""")
+        assert y['marca'] < y['inicio'] < y['tv'] < y['series'] < y['perfil'], f'ordem errada: {y}'
+        assert y['tv'] - y['inicio'] > 60 and y['perfil'] - y['series'] > 60, f'faltam os espaços entre os grupos: {y}'
+        assert y['tela'] - y['sair'] < 40, f'Sair devia estar no rodapé: {y}'
+        self.evidencias.marcar(self.page.locator('.cl-menu'))
+        self.evidencias.provar('Prova: marca, Início, seções ao centro e rodapé com Sair na base, com espaços entre os grupos')
+
+    def borda_do_menu_aberto_rente_ao_texto(self):
+        """Aberto, a linha da borda direita fica a no máximo 32 px do fim da palavra mais longa (#255)."""
+        self.page.locator('.cl-menu').hover()
+        self.page.wait_for_function("() => document.querySelector('.cl-menu').getBoundingClientRect().width > 150")
+        self.page.wait_for_timeout(400)
+        folga = self.page.evaluate("""() => { const m = document.querySelector('.cl-menu').getBoundingClientRect();
+            let fim = 0; document.querySelectorAll('.cl-menu__rotulo').forEach((e) => { const r = document.createRange(); r.selectNodeContents(e); fim = Math.max(fim, r.getBoundingClientRect().right); });
+            return Math.round(m.right - fim); }""")
+        assert 0 <= folga <= 32, f'folga entre o fim do texto e a borda: {folga}px (máximo 32)'
+        self.evidencias.marcar(self.page.locator('.cl-menu'))
+        self.evidencias.provar(f'Prova: folga de {folga} px entre o fim de "Configurações" e a linha da borda')

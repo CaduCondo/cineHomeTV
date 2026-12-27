@@ -135,11 +135,10 @@ Cenário: Barra de ícones no topo da TV ao Vivo
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a TV ao Vivo
     Então não vejo o texto "Ordenar"
-    E vejo a seta Voltar no topo esquerdo
-    # o Voltar da TV já leva ao Início, então a barra não repete o Início; a página atual (TV ao Vivo) fica destacada (#171, #182)
+    # a coluna lateral tem o Início; o Voltar não é repetido na TV ao Vivo (levaria ao mesmo lugar)
     E não vejo o botão Início
-    # Desde 27/dez (#241) os atalhos de seção, o Início e o Perfil foram para o menu lateral de ícones: no topo fica só o Voltar
-    E o menu lateral tem "Início, TV ao Vivo, Filmes, Séries, Perfil, Configurações, Sair" e o topo só o Voltar
+    # Desde 27/dez (#241) os atalhos de seção, o Início e o Perfil foram para o menu lateral de ícones: o topo não existe mais (#253)
+    E o menu lateral tem "Início, TV ao Vivo, Filmes, Séries, Perfil, Configurações, Sair" e não há barra no topo
 
 Cenário: Barra de ícones do canal e o botão Programação
     Dado que entrei com a lista de teste e o perfil "CaDu"

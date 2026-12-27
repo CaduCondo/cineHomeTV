@@ -51,19 +51,17 @@ Cenário: A tecla Voltar do controle faz o mesmo que a seta e não sai da Home
     Então continuo na página "home.html"
 
 Cenário: No controle remoto a seta recebe o foco e o OK volta
+    # Desde 27/dez (#253) TV, Filmes e Séries não têm Voltar (o Início da coluna leva ao mesmo lugar): o teste usa a tela da série
     Dado que entrei pela demonstração com o perfil "CaDu"
-    Quando abro a seção "Séries"
-    E estou na página "series.html"
+    Quando abro a tela "detalhe.html?t=series&id=sd1"
     E vejo a seta Voltar no topo esquerdo
-    E pressiono a seta "ArrowDown"
+    E levo o foco para a seta Voltar
     Então a seta Voltar está com o foco
     Quando pressiono a seta "ArrowRight"
     Então a seta Voltar não está mais com o foco
-    # Desde 27/dez (#241) o topo só tem o Voltar: de volta ao Voltar pelo Shift+Tab (a seta para a esquerda no campo de busca move o cursor do texto)
-    Quando pressiono a seta "Shift+Tab"
-    Então a seta Voltar está com o foco
-    Quando pressiono a seta "Enter"
-    Então estou na página "home.html"
+    Quando levo o foco para a seta Voltar
+    E pressiono a seta "Enter"
+    Então estou na página "series.html"
 
 Cenário: Tela aberta direto (sem tela anterior) volta para a tela mãe
     Dado que entrei pela demonstração com o perfil "CaDu"
@@ -75,6 +73,6 @@ Cenário: No celular a seta tem tamanho de toque e nada passa da largura
     [Tags]    responsivo
     Dado que estou num celular de 390x844
     E que entrei pela demonstração com o perfil "CaDu"
-    Quando abro a seção "Filmes"
+    Quando abro a tela "detalhe.html?t=movie&id=d1"
     Então a seta Voltar tem pelo menos 44 pixels
     E nada passa da largura nesta tela

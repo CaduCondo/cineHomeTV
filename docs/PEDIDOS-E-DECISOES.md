@@ -227,6 +227,7 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 ## 27/dez/2026 — menu lateral de ícones (issues #241 a #246)
 - **Pedido do CaDu:** em TV/Filmes/Séries o menu vira coluna à esquerda com os ícones da imagem enviada (cinza e azul); só a seção atual habilitada; desliza por cima ao apontar/focar, mostrando legendas; Sair com alerta de confirmação.
 - **Leitura do Claude (pode mudar):** Início, Perfil, Configurações e Sair saem do topo nessas 3 telas e vão para a coluna; TV ao Vivo usa o ícone padrão porque a imagem não tem um para ela.
+- **Ajuste do CaDu (27/dez, issues #264 a #266):** tirar toda a barra do topo nas telas com menu lateral; coluna de cima a baixo (marca e data, Início, seções ao centro, Perfil/Config/Sair no rodapé); linha da borda direita bem rente ao texto; menu lateral também na tela do filme, da série e do ator. **Leitura do Claude (pode mudar):** o Voltar vai para a coluna, junto do Início, e só aparece quando não leva ao Início; o player em tela cheia fica sem coluna.
 ## 26/dez/2026 — teclado do login
 - **Pedido do Cadu:** tirar o teclado embutido da tela de login; usar o mesmo teclado do resto do sistema (flutuante, por cima, foco no campo digitado), só na TV; celular/computador seguem com o teclado do aparelho.
 - **Leitura do Claude (pode mudar):** o teclado flutuante do login tem só números, porque usuário e senha são numéricos. A tela Criar usuário (administrador) não foi mexida.
