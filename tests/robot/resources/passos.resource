@@ -194,6 +194,11 @@ Toco no meu perfil
     App.Abrir Menu Do Perfil
     App.Clicar No Elemento    .cl-perfil__menu >> text=Perfil
 
+Abro Configurações pelo menu do Perfil
+    [Documentation]    O Perfil não tem mais botão Configurações (#278): ela se abre pelo menu do nome do perfil.
+    App.Abrir Menu Do Perfil
+    App.Clicar No Elemento    .cl-perfil__menu >> text=Configurações
+
 Deslizo o dedo no carrossel "${titulo}"
     App.Deslizar Carrossel    ${titulo}
 

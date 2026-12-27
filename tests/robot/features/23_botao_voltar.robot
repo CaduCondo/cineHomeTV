@@ -32,7 +32,7 @@ Cenário: A seta volta tela por tela pelo caminho que o usuário fez
     [Tags]    smoke
     Dado que entrei pela demonstração com o perfil "CaDu"
     Quando toco no meu perfil
-    E toco em "Configurações"
+    E abro Configurações pelo menu do Perfil
     E toco em "Versão do sistema"
     Então estou na página "versao.html"
     Quando toco na seta Voltar

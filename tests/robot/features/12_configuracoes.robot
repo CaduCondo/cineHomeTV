@@ -14,7 +14,7 @@ Cenário: Perfil leva à tela Configurações com os botões simplificados
     [Tags]    sanity
     Dado que entrei como cliente com o perfil "Ana"
     Quando toco no meu perfil
-    E toco em "Configurações"
+    E abro Configurações pelo menu do Perfil
     Então estou na página "configuracoes.html"
     E vejo o texto "Linguagem do sistema"
     E vejo o texto "Mensagens"
