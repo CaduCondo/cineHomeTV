@@ -565,6 +565,18 @@ A capa "${titulo}" não mostra o coração
     ${t}=    App.Poster Tem Coracao    ${titulo}
     Should Not Be True    ${t}
 
+A capa "${titulo}" mostra a marca do streaming "${chave}"
+    ${c}=    App.Marca Do Streaming Na Capa    ${titulo}
+    Should Be Equal    ${c}    ${chave}
+
+A capa "${titulo}" não mostra marca de streaming
+    ${c}=    App.Marca Do Streaming Na Capa    ${titulo}
+    Should Be Empty    ${c}
+
+A tela do título mostra a marca do streaming "${chave}"
+    ${c}=    App.Marca Do Streaming Na Tela Do Titulo
+    Should Be Equal    ${c}    ${chave}
+
 Abro o canal "${nome}"
     App.Abrir Canal    ${nome}
 
