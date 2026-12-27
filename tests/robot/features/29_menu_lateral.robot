@@ -84,3 +84,11 @@ Cenário: O menu lateral continua na página do ator (#254)
     Quando abro a tela "ator.html?n=Tom%20Hardy"
     Então não há barra no topo e a coluna ocupa a altura toda
     E o menu lateral tem "Início, TV ao Vivo, Filmes, Séries, Perfil, Configurações, Sair" e não há barra no topo
+
+Cenário: Fechada, a coluna mostra o logo minimalista; aberta, mostra o logo completo
+    [Tags]    sanity
+    Dado que entrei pela demonstração com o perfil "CaDu"
+    Quando abro a tela "filmes.html"
+    Então vejo o logo minimalista no topo da coluna fechada
+    Quando aponto o mouse para o menu lateral
+    Então ao abrir a coluna o logo minimalista some e aparece o logo completo

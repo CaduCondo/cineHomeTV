@@ -1353,10 +1353,10 @@ A barra mostra o selo de demonstração
 A barra mostra o nome "${nome}"
     App.A Barra Mostra O Nome Do Perfil    ${nome}
 
-Não existe o botão Voltar e o Início é o ícone azul da barra
-    App.Home Sem Voltar E Com Inicio Azul
+Não existe o botão Voltar nem os botões de seção na barra da Home
+    App.Home Sem Voltar E Sem Botoes De Secao
 
-A barra da Home tem os ícones "${ids}" e não há coluna lateral
+A barra da Home tem os ícones "${ids}" à direita, o logo à esquerda e não há coluna lateral
     App.Barra Da Home Tem Os Icones    ${ids}
 
 Os ícones da barra da Home têm alvo de toque de 44 px
@@ -1568,3 +1568,9 @@ Toco na data da temporada
 
 O bloco Elenco aparece acima de "Você também pode gostar"
     App.Bloco Elenco Antes De Voce Pode Gostar
+
+Vejo o logo minimalista no topo da coluna fechada
+    App.Logo Minimalista Da Coluna Fechada
+
+Ao abrir a coluna o logo minimalista some e aparece o logo completo
+    App.Logo Completo Ao Abrir A Coluna

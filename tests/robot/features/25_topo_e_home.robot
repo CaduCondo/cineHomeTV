@@ -12,18 +12,18 @@ Test Teardown     Fechar Aparelho
 Force Tags        home    topo
 
 *** Test Cases ***
-Cenário: A barra da Home tem os mesmos ícones do menu lateral, sem a coluna (pedido de 27/dez)
+Cenário: A barra da Home tem o logo à esquerda e os ícones do menu à direita, sem a coluna (pedido de 27/dez)
     [Tags]    sanity
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a página "/home.html"
-    Então a barra da Home tem os ícones "inicio, tv, filmes, series, perfil, configuracoes, sair" e não há coluna lateral
+    Então a barra da Home tem os ícones "perfil, configuracoes, sair" à direita, o logo à esquerda e não há coluna lateral
     E os ícones da barra da Home têm alvo de toque de 44 px
 
-Cenário: No celular a barra da Home também tem os 7 ícones e cabe na largura
+Cenário: No celular a barra da Home também tem os ícones e cabe na largura
     Dado que estou num celular de 390x844
     Quando entro com o usuário "111111" e a senha "222222"
     E crio o perfil "Ana"
-    Então a barra da Home tem os ícones "inicio, tv, filmes, series, perfil, configuracoes, sair" e não há coluna lateral
+    Então a barra da Home tem os ícones "perfil, configuracoes, sair" à direita, o logo à esquerda e não há coluna lateral
     E os ícones da barra da Home têm alvo de toque de 44 px
     E nenhum bloco tem barra de rolagem lateral
 
@@ -104,9 +104,8 @@ Cenário: Telas de dentro do app sem seção própria não destacam nenhum ícon
     Quando abro a página "/contas.html"
     Então nenhum botão da barra está destacado
 
-Cenário: Na Home não há Voltar e o Início é o ícone azul da barra (#183)
+Cenário: Na Home não há Voltar nem os botões de seção à esquerda (#183)
     [Tags]    sanity
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a página "/home.html"
-    Então não existe o botão Voltar e o Início é o ícone azul da barra
-    E o botão destacado da barra é "Início"
+    Então não existe o botão Voltar nem os botões de seção na barra da Home

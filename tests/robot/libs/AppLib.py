@@ -2142,23 +2142,20 @@ class AppLib:
             raise AssertionError(f'A saudação da barra não traz o nome "{nome}": {marca}')
         self.evidencias.provar(f'Prova: a barra diz "{marca.strip()}"')
 
-    def home_sem_voltar_e_com_inicio_azul(self):
-        """Na Home: nenhuma seta Voltar; o Início é o ícone azul (aria-current=page) da barra de cima."""
-        b = self.page.locator('.cl-barra #cl-menu-inicio')
-        b.wait_for(state='visible')
-        voltar = self.page.locator('.cl-barra .cl-voltar, .cl-barra #cl-menu-voltar').count()
-        atual = b.get_attribute('aria-current')
-        self.evidencias.marcar(b)
-        self.evidencias.provar(f'Prova: {voltar} seta(s) Voltar; Início com aria-current={atual}')
-        if voltar:
-            raise AssertionError('A Home não deveria ter o botão Voltar')
-        if atual != 'page':
-            raise AssertionError(f'O Início da Home não está destacado: {atual}')
+    def home_sem_voltar_e_sem_botoes_de_secao(self):
+        """Na Home: nenhuma seta Voltar e nenhum botão de seção (Início, TV, Filmes, Séries) na barra de cima."""
+        self.page.locator('.cl-barra').wait_for(state='visible')
+        achados = self.page.eval_on_selector_all('.cl-barra [data-menu], .cl-barra .cl-voltar', 'els => els.map(e => e.dataset.menu || "voltar")')
+        self.evidencias.marcar(self.page.locator('.cl-barra'))
+        self.evidencias.provar(f'Prova: botões na barra da Home = {achados}')
+        for proibido in ('voltar', 'inicio', 'tv', 'filmes', 'series'):
+            if proibido in achados:
+                raise AssertionError(f'A barra da Home não deveria ter {proibido}: {achados}')
 
     def barra_da_home_tem_os_icones(self, ids):
         """A barra de cima da Home tem os 7 ícones do menu lateral, na ordem, cabe na largura, e a coluna lateral NÃO existe."""
         esperado = [x.strip() for x in ids.split(',')]
-        self.page.locator('.cl-barra #cl-menu-inicio').wait_for(state='visible', timeout=15000)
+        self.page.locator('.cl-barra #cl-menu-perfil').wait_for(state='visible', timeout=15000)
         achados = self.page.eval_on_selector_all('.cl-barra [data-menu]', 'els => els.map(e => e.dataset.menu)')
         coluna = self.page.locator('.cl-menu').count()
         largura = self.page.viewport_size['width']
@@ -2167,6 +2164,10 @@ class AppLib:
         self.evidencias.provar(f'Prova: ícones na barra da Home = {achados}; colunas laterais = {coluna}; ícones fora da tela = {fora}')
         if achados != esperado:
             raise AssertionError(f'Ícones da barra da Home: {achados}, esperado {esperado}')
+        marca = self.page.locator('.cl-barra .cl-barra__marca').bounding_box()
+        primeiro = self.page.locator('.cl-barra [data-menu]').first.bounding_box()
+        if marca['x'] > primeiro['x']:
+            raise AssertionError(f'O logo devia estar à esquerda dos ícones: logo x={marca["x"]}, ícone x={primeiro["x"]}')
         if coluna:
             raise AssertionError('A Home não pode ter a coluna lateral')
         if fora:
@@ -2179,6 +2180,25 @@ class AppLib:
         for c in caixas:
             if c['width'] < 44 or c['height'] < 44:
                 raise AssertionError(f'Alvo de toque pequeno na barra da Home: {c}')
+
+    def logo_minimalista_da_coluna_fechada(self):
+        """Coluna fechada: o logo minimalista está visível no topo e o completo está escondido (sem buraco em branco)."""
+        self.page.locator('.cl-menu__mini').wait_for(state='visible')
+        op = self.page.evaluate("() => [getComputedStyle(document.querySelector('.cl-menu__mini')).opacity, getComputedStyle(document.querySelector('.cl-menu__logo')).opacity]")
+        self.evidencias.marcar(self.page.locator('.cl-menu__marca'))
+        self.evidencias.provar(f'Prova: opacidade do logo mínimo={op[0]}, do completo={op[1]} (coluna fechada)')
+        if float(op[0]) < 0.9 or float(op[1]) > 0.1:
+            raise AssertionError(f'Fechada, devia aparecer só o logo minimalista: {op}')
+
+    def logo_completo_ao_abrir_a_coluna(self):
+        """Aberta (mouse em cima): o logo minimalista some e o completo aparece."""
+        self.page.locator('.cl-menu').hover()
+        self.page.wait_for_function("() => getComputedStyle(document.querySelector('.cl-menu__logo')).opacity > 0.9")
+        op = self.page.evaluate("() => getComputedStyle(document.querySelector('.cl-menu__mini')).opacity")
+        self.evidencias.marcar(self.page.locator('.cl-menu__marca'))
+        self.evidencias.provar(f'Prova: aberta, logo minimalista com opacidade {op} e logo completo visível')
+        if float(op) > 0.1:
+            raise AssertionError(f'Aberta, o logo minimalista devia sumir: {op}')
 
     def todas_as_telas_tem_menu_lateral(self, *paginas):
         """Cada tela (aberta vindo da Home) tem a coluna lateral de altura toda e nenhuma barra no topo."""

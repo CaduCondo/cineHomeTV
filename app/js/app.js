@@ -778,7 +778,6 @@
     var dataTxt = data.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
     return h(React.Fragment, null,
       h('div', { className: 'cl-barra__miolo cl-barra-home' },
-        h('nav', { className: 'cl-barra-home__grupo', 'aria-label': 'Menu principal' }, grupo(['inicio', 'tv', 'filmes', 'series'])),
         h('div', { className: 'cl-barra__marca cl-barra-home__marca', 'aria-label': 'CineHomeTV' },
           h('span', { className: 'brand-mark' }, 'CineHome', h('b', null, 'TV')),
           h('small', { className: 'cl-barra__saudacao' }, CL.greeting() + ', ' + (prof ? prof.name : '') + ' · ' + dataTxt + ' · ' + hora),
@@ -819,7 +818,9 @@
         onFocus: function () { setAberto(true); },
         onBlur: function (e) { if (!e.relatedTarget || !e.currentTarget.contains(e.relatedTarget)) setAberto(false); } },
         h('div', { className: 'cl-menu__marca', 'aria-label': 'CineHomeTV' },
-          h('span', { className: 'brand-mark' }, 'CineHome', h('b', null, 'TV')),
+          // fechada: logo minimalista no lugar do espaço em branco; aberta: some e entra o logo completo
+          h('span', { className: 'brand-mark cl-menu__mini', 'aria-hidden': 'true' }, 'C', h('b', null, 'H')),
+          h('span', { className: 'brand-mark cl-menu__logo' }, 'CineHome', h('b', null, 'TV')),
           h('small', { className: 'cl-menu__data' }, dataTxt + ' · ' + hora),
           demo && h('span', { className: 'badge-demo' }, 'Demonstração')),
         h('div', { className: 'cl-menu__grupo cl-menu__grupo--topo' },
