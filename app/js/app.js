@@ -674,6 +674,9 @@
       return function () { document.removeEventListener('click', fora); document.removeEventListener('keydown', esc, true); };
     }, [menuAberto]);
     var botoes = R.botoesDaBarra(pagina, ctx);
+    // Com o menu lateral (#241) os atalhos de seção, o Início e o Perfil ficam na coluna: no topo sobra só o Voltar
+    var lateral = R.mostraMenuLateral(pagina, ctx);
+    if (lateral) botoes = botoes.filter(function (b) { return b.id === 'voltar'; });
     var titulo = R.TITULO_DA_TELA[pagina] || '';
     var data = new Date(agora);
     var hora = ('0' + data.getHours()).slice(-2) + ':' + ('0' + data.getMinutes()).slice(-2);
@@ -698,7 +701,7 @@
           h('span', { className: 'brand-mark' }, 'CineHome', h('b', null, 'TV')),
           h('small', { className: 'cl-barra__saudacao' }, CL.greeting() + ', ' + (prof ? prof.name : '') + ' · ' + dataTxt + ' · ' + hora)),
         demo && h('span', { key: 'demo', className: 'badge-demo' }, 'Demonstração'),
-        h('div', { key: 'perfil', className: 'cl-perfil' },
+        !lateral && h('div', { key: 'perfil', className: 'cl-perfil' },
           h('button', { type: 'button', className: 'cl-barra__secao cl-perfil__botao', 'aria-label': 'Perfil', 'aria-haspopup': 'menu', 'aria-expanded': menuAberto, onClick: function () { setMenu(!menuAberto); } },
             h(C.Icon, { name: 'user', size: 18 }), h('span', null, 'Perfil')),
           menuAberto && h('div', { className: 'cl-perfil__menu', role: 'menu' }, itens.map(function (i) {
@@ -706,6 +709,69 @@
               onClick: function () { setMenu(false); if (i.id === 'sair') CL.logout(); else location.href = i.url; } },
               h(C.Icon, { name: i.icone, size: 20 }), h('span', null, i.rotulo)); // ícone ao lado do texto (#179)
           })))]));
+  }
+  /* ---------- menu lateral de ícones (issues #241 a #246, pedido do Cadu em 27/dez/2026) ----------
+   * TV ao Vivo, Filmes e Séries: coluna fina à esquerda só com ícones. Ao apontar o mouse ou focar com a seta/controle ela
+   * desliza e mostra os nomes POR CIMA da página (position: fixed, o conteúdo não se mexe). Só o ícone da seção atual fica
+   * azul (habilitado); os outros ficam cinza. Sair pede confirmação, com o ícone azul por trás e dentro do alerta.
+   */
+  function MenuLateral() {
+    var R = window.CLRules, C = window.CinemaLivre, h = React.createElement, pagina = CL.paginaAtual();
+    var ab = React.useState(false), aberto = ab[0], setAberto = ab[1];
+    var cf = React.useState(false), confirmando = cf[0], setConfirmando = cf[1];
+    var itens = R.itensDoMenuLateral(pagina);
+    // A coluna começa logo abaixo da barra do topo, para o Voltar continuar no canto de cima à esquerda
+    React.useEffect(function () {
+      function ajustar() {
+        var barra = document.querySelector('.cl-barra'), z = document.documentElement.getAttribute('data-layout') === 'tv' ? (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1) : 1;
+        if (barra) document.documentElement.style.setProperty('--cl-menu-topo', Math.round(barra.getBoundingClientRect().bottom / z) + 'px');
+      }
+      ajustar(); window.addEventListener('resize', ajustar);
+      var t = setTimeout(ajustar, 400); // depois de a barra terminar de desenhar
+      return function () { window.removeEventListener('resize', ajustar); clearTimeout(t); };
+    }, []);
+    function arte(i, azul) { return h('img', { className: 'cl-menu__arte', src: 'assets/menu/' + i.arte + (azul ? '-on' : '-off') + '.png', alt: '', draggable: false }); }
+    function icone(i, azul) {
+      // TV ao Vivo ainda não tem arte própria na imagem do Cadu: usa o ícone padrão do app, na mesma cor de estado
+      return i.arte ? arte(i, azul) : h('span', { className: 'cl-menu__arte cl-menu__arte--svg' + (azul ? ' is-azul' : '') }, h(C.Icon, { name: i.icone, size: 30 }));
+    }
+    React.useEffect(function () {
+      if (!confirmando) return undefined;
+      // Esc fecha só o alerta (o Voltar do controle não pode sair da tela por baixo dele)
+      function esc(e) { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); setConfirmando(false); var b = document.querySelector('#cl-menu-sair'); if (b) b.focus(); } }
+      document.addEventListener('keydown', esc, true);
+      return function () { document.removeEventListener('keydown', esc, true); };
+    }, [confirmando]);
+    var sair = itens[itens.length - 1];
+    return h(React.Fragment, null,
+      h('nav', { className: 'cl-menu' + (aberto ? ' is-aberto' : ''), 'aria-label': 'Menu principal',
+        onMouseEnter: function () { setAberto(true); }, onMouseLeave: function () { setAberto(false); },
+        onFocus: function () { setAberto(true); },
+        onBlur: function (e) { if (!e.relatedTarget || !e.currentTarget.contains(e.relatedTarget)) setAberto(false); } },
+        itens.map(function (i) {
+          var azul = i.atual || (i.id === 'sair' && confirmando);
+          return h('button', { key: i.id, id: 'cl-menu-' + i.id, type: 'button', className: 'cl-menu__item' + (azul ? ' is-atual' : ''),
+            'aria-label': i.rotulo, 'aria-current': i.atual ? 'page' : undefined, 'data-menu': i.id,
+            onClick: function () { if (i.id === 'sair') setConfirmando(true); else if (!i.atual) location.href = i.url; } },
+            icone(i, azul), h('span', { className: 'cl-menu__rotulo' }, i.rotulo));
+        })),
+      confirmando && h('div', { className: 'cl-menu__veu', onClick: function () { setConfirmando(false); } },
+        h('div', { className: 'cl-menu__alerta', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'cl-menu-alerta-t', onClick: function (e) { e.stopPropagation(); } },
+          h('div', { className: 'cl-menu__alerta-icone' }, icone(sair, true)),
+          h('h2', { id: 'cl-menu-alerta-t' }, 'Deseja sair?'),
+          h('p', null, 'Você vai precisar entrar de novo com usuário e senha.'),
+          h('div', { className: 'cl-menu__alerta-botoes' },
+            h('button', { type: 'button', className: 'cl-menu__nao', autoFocus: true, onClick: function () { setConfirmando(false); var b = document.querySelector('#cl-menu-sair'); if (b) b.focus(); } }, 'Não'),
+            h('button', { type: 'button', className: 'cl-menu__sim', id: 'cl-menu-sair-sim', onClick: function () { CL.logout(); } }, 'Sim, sair')))));
+  }
+  function colocarMenuLateral() {
+    if (ehTelaDePlayer() || document.querySelector('.cl-menu') || !window.React || !window.ReactDOM) return;
+    if (!window.CLRules.mostraMenuLateral(CL.paginaAtual(), { temPerfil: !!CL.profile() })) return;
+    var caixa = document.createElement('div');
+    caixa.className = 'cl-menu-raiz';
+    document.body.appendChild(caixa);
+    document.body.classList.add('cl-com-menu');
+    ReactDOM.createRoot(caixa).render(React.createElement(MenuLateral));
   }
   function colocarBarra() {
     if (ehTelaDePlayer() || document.querySelector('.cl-barra') || !window.React || !window.ReactDOM) return;
@@ -715,6 +781,7 @@
     document.body.insertBefore(caixa, document.body.firstChild);
     document.body.classList.add('cl-com-barra');
     ReactDOM.createRoot(caixa).render(React.createElement(BarraPadrao));
+    colocarMenuLateral();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', colocarBarra); else colocarBarra();
   CL.aplicarNotaNasCapas(); // perfil que desligou a nota nas capas (#191)

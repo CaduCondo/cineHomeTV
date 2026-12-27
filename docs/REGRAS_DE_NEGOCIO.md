@@ -462,3 +462,11 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 
 ## Sem botão Ouvir (#158)
 - O botão **Ouvir** não existe em nenhuma tela (filme, série, canal, player, Home). O cenário "Nenhuma tela tem o botão Ouvir" (`24_tela_do_filme.robot`) confere filme, Filmes, Séries, TV ao Vivo e Home, para o botão não voltar.
+
+## Menu lateral de ícones (#241 a #246; pedido do CaDu, 27/dez/2026)
+- Em **TV ao Vivo, Filmes e Séries** (com perfil escolhido) o menu vira uma coluna no canto esquerdo, só com ícones: Início, TV ao Vivo, Filmes, Séries, Perfil, Configurações e Sair. No topo sobra só o Voltar.
+- Só o ícone da **seção atual** fica habilitado (azul); os outros ficam apagados (cinza), mas continuam levando à sua tela.
+- Ao **apontar o mouse ou chegar com a seta/controle**, a coluna desliza e mostra o nome de cada ícone **por cima** da página: o conteúdo não anda.
+- **Sair** abre o alerta "Deseja sair?" (Não / Sim, sair), com o ícone de Sair azul por trás e dentro do alerta.
+- Ícones: os da imagem do CaDu (`app/assets/menu/`). **TV ao Vivo ainda não tem ícone na imagem**: usa o ícone padrão do app até chegar um.
+- Regra: `CLRules.mostraMenuLateral` / `itensDoMenuLateral`; teste `tests/unit/menu-lateral.test.js` e `29_menu_lateral.robot`.

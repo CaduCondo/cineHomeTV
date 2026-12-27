@@ -834,6 +834,33 @@
     ].filter(function (i) { return !i.url || i.url !== pagina; });
   }
 
+  /* =====================================================================
+   * MENU LATERAL (issues #241 a #246, pedido do Cadu em 27/dez/2026)
+   * ===================================================================== */
+
+  /** Telas que trocam o menu do topo pela coluna de ícones à esquerda. */
+  var TELAS_COM_MENU_LATERAL = ['tv.html', 'filmes.html', 'series.html'];
+  /** Itens da coluna, de cima para baixo. `ativoEm` = tela em que o ícone fica azul (habilitado). `arte` = nome do arquivo em assets/menu. */
+  var ITENS_DO_MENU_LATERAL = [
+    { id: 'inicio', rotulo: 'Início', url: 'home.html', arte: 'home' },
+    { id: 'tv', rotulo: 'TV ao Vivo', url: 'tv.html', arte: null, icone: 'live', ativoEm: 'tv.html' },
+    { id: 'filmes', rotulo: 'Filmes', url: 'filmes.html', arte: 'filmes', ativoEm: 'filmes.html' },
+    { id: 'series', rotulo: 'Séries', url: 'series.html', arte: 'series', ativoEm: 'series.html' },
+    { id: 'perfil', rotulo: 'Perfil', url: 'perfil.html', arte: 'perfil' },
+    { id: 'configuracoes', rotulo: 'Configurações', url: 'configuracoes.html', arte: 'config' },
+    { id: 'sair', rotulo: 'Sair', arte: 'sair' }
+  ];
+  /** O menu lateral aparece nesta tela? (só com perfil escolhido; fora disso vale a barra do topo) */
+  function mostraMenuLateral(pagina, ctx) {
+    return TELAS_COM_MENU_LATERAL.indexOf(pagina || '') >= 0 && !!(ctx && ctx.temPerfil);
+  }
+  /** Itens da coluna para a tela atual: só o da seção em que o usuário está vem com `atual: true` (os outros ficam apagados). */
+  function itensDoMenuLateral(pagina) {
+    return ITENS_DO_MENU_LATERAL.map(function (i) {
+      return { id: i.id, rotulo: i.rotulo, url: i.url, arte: i.arte, icone: i.icone, atual: !!i.ativoEm && i.ativoEm === pagina };
+    });
+  }
+
   /** Nome da tela (ex.: 'detalhe.html') a partir de um endereço; '' se for de outro site ou vazio. */
   function paginaDoEndereco(endereco, origem) {
     if (!endereco || endereco.indexOf(origem + '/') !== 0) return '';
@@ -842,6 +869,7 @@
   }
 
   var API = {
+    mostraMenuLateral: mostraMenuLateral, itensDoMenuLateral: itensDoMenuLateral, // menu lateral de ícones (#241-#246)
     avisoDeVencimento: avisoDeVencimento, // vencimento da lista do provedor (issue #112)
     compararVersoes: compararVersoes, resumoDoUsuario: resumoDoUsuario,
     situacaoDoUsuario: situacaoDoUsuario, relatorioDeUsuarios: relatorioDeUsuarios, podeAlterarBloqueio: podeAlterarBloqueio, // painel admin (#95)

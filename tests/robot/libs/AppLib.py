@@ -2209,3 +2209,59 @@ class AppLib:
         self.page.evaluate(
             "([id, pct, tipo]) => CL.saveProgress({ key: tipo + ':' + id, t: tipo, id: String(id), title: 'Título ' + id, p: '', u: '', pos: pct * 60, dur: 6000 })",
             [str(filme_id), int(pct), tipo])
+
+    # ---------- Menu lateral de ícones (#241 a #246) ----------
+    def menu_lateral_fechado_com_sete_icones(self):
+        self.page.locator('.cl-menu').wait_for(state='visible')
+        itens = self.page.locator('.cl-menu__item')
+        assert itens.count() == 7, f'esperava 7 ícones, achei {itens.count()}'
+        larg = self.page.locator('.cl-menu').bounding_box()['width']
+        assert larg < 100, f'a coluna devia estar fechada (fina), mede {larg}px'
+        self.evidencias.marcar(self.page.locator('.cl-menu'))
+        self.evidencias.provar('Prova: coluna fechada com 7 ícones, largura ' + str(round(larg)) + ' px')
+
+    def so_este_icone_do_menu_lateral_esta_habilitado(self, id_):
+        ativos = self.page.eval_on_selector_all('.cl-menu__item.is-atual', 'els => els.map(e => e.dataset.menu)')
+        assert ativos == [id_], f'devia estar habilitado só "{id_}", estão: {ativos}'
+        self.evidencias.marcar(self.page.locator(f'#cl-menu-{id_}'))
+        self.evidencias.provar('Prova: só o ícone "' + id_ + '" está azul (habilitado)')
+
+    def anotar_posicao_do_conteudo(self):
+        self._pos_conteudo = self.page.evaluate("() => { const e = document.querySelector('#root') || document.body; return Math.round(e.getBoundingClientRect().left); }")
+
+    def apontar_para_o_menu_lateral(self):
+        self.page.locator('.cl-menu').hover()
+        self.page.wait_for_function("() => document.querySelector('.cl-menu').getBoundingClientRect().width > 200")
+
+    def focar_o_menu_lateral(self):
+        self.page.locator('#cl-menu-inicio').focus()
+        self.page.wait_for_function("() => document.querySelector('.cl-menu').getBoundingClientRect().width > 200")
+
+    def menu_lateral_mostra_os_nomes(self):
+        nomes = self.page.eval_on_selector_all('.cl-menu__rotulo', 'els => els.map(e => e.textContent)')
+        assert nomes == ['Início', 'TV ao Vivo', 'Filmes', 'Séries', 'Perfil', 'Configurações', 'Sair'], nomes
+        visivel = self.page.evaluate("() => getComputedStyle(document.querySelector('.cl-menu__rotulo')).opacity")
+        self.page.wait_for_timeout(300)
+        self.evidencias.marcar(self.page.locator('.cl-menu'))
+        self.evidencias.provar('Prova: legendas ' + ', '.join(nomes))
+
+    def conteudo_nao_se_mexeu(self):
+        agora = self.page.evaluate("() => { const e = document.querySelector('#root') || document.body; return Math.round(e.getBoundingClientRect().left); }")
+        assert agora == self._pos_conteudo, f'o conteúdo andou de {self._pos_conteudo} para {agora}px'
+        self.evidencias.provar('Prova: conteúdo parado em x=' + str(agora) + ' px com a coluna aberta')
+
+    def alerta_do_menu_lateral_com_sair_habilitado(self, titulo):
+        self.page.locator('.cl-menu__alerta h2', has_text=titulo).wait_for(state='visible')
+        assert self.page.locator('#cl-menu-sair.is-atual').count() == 1, 'o ícone Sair por trás devia estar azul'
+        assert self.page.locator('.cl-menu__alerta img[src*="sair-on"]').count() == 1, 'o ícone dentro do alerta devia estar azul'
+        self.evidencias.marcar(self.page.locator('.cl-menu__alerta'))
+        self.evidencias.provar('Prova: alerta "' + titulo + '" com o ícone de Sair azul por trás e dentro')
+
+    def menu_lateral_tem_e_topo_so_voltar(self, nomes):
+        esperado = [n.strip() for n in nomes.split(',')]
+        achados = self.page.eval_on_selector_all('.cl-menu__item', 'els => els.map(e => e.getAttribute("aria-label"))')
+        assert achados == esperado, f'menu lateral: {achados}'
+        topo = self.page.eval_on_selector_all('.cl-barra button', 'els => els.map(e => e.getAttribute("aria-label"))')
+        assert topo == ['Voltar'], f'o topo devia ter só o Voltar, tem: {topo}'
+        self.evidencias.marcar(self.page.locator('.cl-menu'))
+        self.evidencias.provar('Prova: menu lateral ' + ', '.join(achados) + '; topo só com Voltar')

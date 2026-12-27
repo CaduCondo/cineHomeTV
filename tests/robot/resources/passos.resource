@@ -1417,3 +1417,38 @@ Espero ${ms} milissegundos
 
 Que comecei a assistir o filme ${id} até ${pct}%
     App.Comecei A Assistir    ${id}    ${pct}
+
+# ---------- Menu lateral de ícones (#241 a #246) ----------
+Abro a tela "${pagina}"
+    App.Abrir Pagina    /${pagina}
+    App.Esperar Pagina    ${pagina}
+
+Vejo o menu lateral fechado com os 7 ícones
+    App.Menu Lateral Fechado Com Sete Icones
+
+Só o ícone "${id}" do menu lateral está habilitado
+    App.So Este Icone Do Menu Lateral Esta Habilitado    ${id}
+
+Anoto a posição do conteúdo da página
+    App.Anotar Posicao Do Conteudo
+
+Aponto o mouse para o menu lateral
+    App.Apontar Para O Menu Lateral
+
+Levo o foco para o menu lateral
+    App.Focar O Menu Lateral
+
+O menu lateral mostra o nome de cada ícone
+    App.Menu Lateral Mostra Os Nomes
+
+O conteúdo da página não se mexeu
+    App.Conteudo Nao Se Mexeu
+
+Toco em Sair no menu lateral
+    App.Clicar No Elemento    \#cl-menu-sair
+
+Vejo o alerta "${titulo}" com o ícone de Sair habilitado
+    App.Alerta Do Menu Lateral Com Sair Habilitado    ${titulo}
+
+O menu lateral tem "${nomes}" e o topo só o Voltar
+    App.Menu Lateral Tem E Topo So Voltar    ${nomes}

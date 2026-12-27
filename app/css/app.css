@@ -701,3 +701,34 @@ html[data-layout="tablet"] .detail-top--filme { grid-template-columns: minmax(0,
 html[data-layout="tablet"] .detail-top--serie { grid-template-columns: 170px minmax(0, 1fr); }
 html[data-layout="phone"] .detail-top--filme, html[data-layout="phone"] .detail-top--serie { grid-template-columns: minmax(0, 1fr); }
 html[data-layout="phone"] .detail-top--com-fundo .detail-info { padding: 14px 16px; }
+
+/* ---------- menu lateral de ícones (#241 a #246) ----------
+   Coluna fixa de 72 px; aberta, desliza para 248 px POR CIMA da página (o conteúdo só reserva os 72 px, nunca anda). */
+body.cl-com-menu .page { padding-left: 108px; }
+.cl-menu { position: fixed; z-index: 60; top: var(--cl-menu-topo, 0); left: 0; bottom: 0; width: 72px; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 12px 8px; box-sizing: border-box;
+  background: rgba(10, 13, 20, .94); border-right: 1px solid var(--line-strong); overflow: hidden; transition: width .22s ease, box-shadow .22s ease; }
+.cl-menu.is-aberto { width: 248px; box-shadow: 12px 0 36px rgba(0, 0, 0, .55); }
+.cl-menu__item { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 0 6px; border: 2px solid transparent; border-radius: 14px; background: transparent; color: var(--ink-muted); font: 600 17px/1 var(--font-sans); cursor: pointer; text-align: left; white-space: nowrap; }
+.cl-menu__item:hover { background: rgba(255, 255, 255, .06); }
+.cl-menu__item:focus-visible { outline: 4px solid var(--focus); outline-offset: -2px; }
+.cl-menu__item.is-atual { color: #5aaeff; background: rgba(60, 140, 255, .12); }
+.cl-menu__arte { flex: none; width: 44px; height: 44px; object-fit: contain; display: inline-flex; align-items: center; justify-content: center; }
+.cl-menu__arte--svg { color: #6b7280; } .cl-menu__arte--svg.is-azul { color: #5aaeff; filter: drop-shadow(0 0 6px rgba(60, 140, 255, .8)); }
+.cl-menu__rotulo { opacity: 0; transition: opacity .15s ease; }
+.cl-menu.is-aberto .cl-menu__rotulo { opacity: 1; }
+.cl-menu__veu { position: fixed; z-index: 80; inset: 0; background: rgba(0, 0, 0, .6); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.cl-menu__alerta { width: min(420px, 100%); padding: 24px; border-radius: 20px; background: var(--surface-200); border: 2px solid var(--line-strong); text-align: center; }
+.cl-menu__alerta-icone .cl-menu__arte { width: 72px; height: 72px; }
+.cl-menu__alerta h2 { margin: 8px 0 4px; font: 700 22px/28px var(--font-display); } .cl-menu__alerta p { margin: 0 0 18px; color: var(--ink-muted); }
+.cl-menu__alerta-botoes { display: flex; gap: 12px; justify-content: center; }
+.cl-menu__alerta-botoes button { min-height: 48px; min-width: 120px; padding: 0 20px; border-radius: 24px; border: 2px solid var(--line-strong); background: var(--surface-300); color: var(--ink); font: 700 16px/1 var(--font-sans); cursor: pointer; }
+.cl-menu__alerta-botoes .cl-menu__sim { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.cl-menu__alerta-botoes button:focus-visible { outline: 4px solid var(--focus); outline-offset: 2px; }
+html[data-layout="phone"] body.cl-com-menu .page { padding-left: 72px; }
+html[data-layout="phone"] .cl-menu { width: 56px; padding: 8px 6px; }
+html[data-layout="phone"] .cl-menu.is-aberto { width: 220px; }
+html[data-layout="phone"] .cl-menu__item { min-height: 44px; }
+html[data-layout="phone"] .cl-menu__arte { width: 36px; height: 36px; }
+
+/* TV: a coluna acompanha o zoom da página (como a barra do topo) para não ficar minúscula na TV 4K */
+html[data-layout="tv"] .cl-menu { zoom: var(--z, 1); }
