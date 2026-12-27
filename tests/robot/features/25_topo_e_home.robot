@@ -36,7 +36,6 @@ Cenário: Sair na barra da Home pede confirmação, como na coluna
     Então estou na página "entrar.html"
 
 Cenário: Todas as telas de dentro do app têm o menu lateral e nenhuma tem barra no topo
-    [Tags]    sanity
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Então todas as telas têm o menu lateral e nenhuma tem barra no topo: /perfil.html, /configuracoes.html, /contas.html, /favoritos.html, /minhas-informacoes.html, /plano.html, /versao.html, /preferencia.html, /categorias.html, /exibir-categorias.html, /apresentacao-dados.html, /senha-bloqueio.html, /embreve.html, /ator.html?id=Q1
 
@@ -105,7 +104,6 @@ Cenário: Telas de dentro do app sem seção própria não destacam nenhum ícon
     Então nenhum botão da barra está destacado
 
 Cenário: Na Home não há Voltar nem os botões de seção à esquerda (#183)
-    [Tags]    sanity
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a página "/home.html"
     Então não existe o botão Voltar nem os botões de seção na barra da Home
