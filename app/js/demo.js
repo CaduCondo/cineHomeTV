@@ -5,13 +5,17 @@ CL.demoCatalog = function () {
   var GENRE = { free: 'Animação', lanc: 'Drama', acao: 'Ação, Aventura', comedia: 'Comédia', drama: 'Drama', ficcao: 'Ficção científica', terror: 'Terror, Suspense', doc: 'Documentário', nf: 'Drama', ds: 'Aventura', ap: 'Drama' };
   var CAST = ['Ana Souza', 'Bruno Lima', 'Clara Reis', 'Diego Rocha', 'Elisa Prado', 'Fábio Dias', 'Gabriela Melo', 'Hugo Neves'];
   var n = 100;
-  function cast(k) { return [0, 1, 2, 3].map(function (i) { return { name: CAST[(k + i) % CAST.length], character: '', img: '' }; }); }
+  // personagens de exemplo (#287): na lista real eles vêm do TMDB; na demonstração aparecem para mostrar o layout (personagem em cima da foto, ator embaixo)
+  var PERSONAGEM = ['Dra. Helena', 'Capitão Duarte', 'Lia', 'Inspetor Matos', 'Dona Cecília', 'Tadeu', 'Rafaela', 'Seu Otávio'];
+  function cast(k) { return [0, 1, 2, 3].map(function (i) { return { name: CAST[(k + i) % CAST.length], character: PERSONAGEM[(k + i) % PERSONAGEM.length], img: '' }; }); }
+  // data de lançamento completa dos títulos de vitrine (#286); os demais mostram só o ano
+  var DATAS = { v1: '2010-07-16', v2: '2012-07-20', v3: '2015-05-14', v4: '2016-01-07', v5: '2017-07-21', v6: '2018-10-04', v7: '2021-12-16' };
   function mock(title, year, rating, cat) {
     n--;
     return { id: 'x' + n, n: title, y: year, r: rating, p: '', c: cat, a: n, info: { plot: 'Sinopse de exemplo de "' + title + '". Em uma lista real, este texto vem do provedor ou do catálogo.', genre: GENRE[cat], cast: cast(n) } };
   }
   function real(id, title, year, rating, poster, cat, order) {
-    return { id: id, n: title, y: year, r: rating, p: A + poster, c: cat, a: order, info: { plot: 'Sinopse de exemplo de "' + title + '". Este título é só uma vitrine, sem vídeo.', genre: GENRE[cat], cast: cast(order) } };
+    return { id: id, n: title, y: year, d: DATAS[id] || '', r: rating, p: A + poster, c: cat, a: order, info: { plot: 'Sinopse de exemplo de "' + title + '". Este título é só uma vitrine, sem vídeo.', genre: GENRE[cat], cast: cast(order) } };
   }
   var movie = [
     { id: 'd1', n: 'Big Buck Bunny', y: 2008, r: 7.2, p: A + 'big-buck-bunny.jpg', c: 'free', a: 99, u: G + 'BigBuckBunny.mp4', info: { plot: 'Um coelho gigante e gentil enfrenta três roedores que decidem atormentar a floresta. Curta de animação aberto da Blender Foundation.', genre: 'Animação, Comédia', cast: [] } },
