@@ -582,6 +582,43 @@
     return { ok: true, nome: limpo };
   }
 
+
+  /* ---------- Cor e fotinho (avatar) do perfil ---------- */
+  /* Cores do perfil. Os 4 primeiros ids já existiam (perfis antigos continuam valendo); as classes cl-av-<id> estão em css/bundle.css. */
+  var CORES_DE_PERFIL = [
+    { id: 'brand', nome: 'Azul' }, { id: 'accent', nome: 'Amarelo' }, { id: 'danger', nome: 'Vermelho' }, { id: 'muted', nome: 'Cinza' },
+    { id: 'verde', nome: 'Verde' }, { id: 'roxo', nome: 'Roxo' }, { id: 'rosa', nome: 'Rosa' }, { id: 'laranja', nome: 'Laranja' },
+    { id: 'turquesa', nome: 'Turquesa' }, { id: 'marrom', nome: 'Marrom' }
+  ];
+  /* Fotinhos: bichos, comidas e figuras engraçadas. O que fica guardado no perfil é o id (estável); o emoji é só o desenho. */
+  var AVATARES = [
+    ['gato', '🐱', 'Gato'], ['cachorro', '🐶', 'Cachorro'], ['raposa', '🦊', 'Raposa'], ['panda', '🐼', 'Panda'], ['macaco', '🐵', 'Macaco'],
+    ['leao', '🦁', 'Leão'], ['sapo', '🐸', 'Sapo'], ['pinguim', '🐧', 'Pinguim'], ['pato', '🦆', 'Pato'], ['galinha', '🐔', 'Galinha'],
+    ['porquinho', '🐷', 'Porquinho'], ['preguica', '🦥', 'Preguiça'], ['tartaruga', '🐢', 'Tartaruga'], ['papagaio', '🦜', 'Papagaio'], ['polvo', '🐙', 'Polvo'],
+    ['unicornio', '🦄', 'Unicórnio'], ['dinossauro', '🦖', 'Dinossauro'], ['coruja', '🦉', 'Coruja'], ['vaca', '🐮', 'Vaca'], ['hamster', '🐹', 'Hamster'],
+    ['robo', '🤖', 'Robô'], ['alien', '👽', 'Alienígena'], ['fantasma', '👻', 'Fantasma'], ['palhaco', '🤡', 'Palhaço'], ['ninja', '🥷', 'Ninja'],
+    ['mago', '🧙', 'Mago'], ['vampiro', '🧛', 'Vampiro'], ['zumbi', '🧟', 'Zumbi'], ['heroi', '🦸', 'Super-herói'], ['pirata', '🏴‍☠️', 'Pirata'],
+    ['oculos', '😎', 'Descolado'], ['maluco', '🤪', 'Maluquinho'], ['disfarce', '🥸', 'Disfarçado'], ['risada', '😂', 'Gargalhada'], ['sono', '😴', 'Dorminhoco'],
+    ['pizza', '🍕', 'Pizza'], ['hamburguer', '🍔', 'Hambúrguer'], ['taco', '🌮', 'Taco'], ['rosquinha', '🍩', 'Rosquinha'], ['abacate', '🥑', 'Abacate'],
+    ['pipoca', '🍿', 'Pipoca'], ['sorvete', '🍦', 'Sorvete'], ['foguete', '🚀', 'Foguete'], ['videogame', '🎮', 'Videogame'], ['claquete', '🎬', 'Claquete'],
+    ['abobora', '🎃', 'Abóbora'], ['coco', '💩', 'Cocozinho'], ['diamante', '💎', 'Diamante'], ['coroa', '👑', 'Coroa']
+  ].map(function (a) { return { id: a[0], emoji: a[1], nome: a[2] }; });
+
+  /** Emoji do avatar guardado no perfil; sem avatar (perfis antigos) ou id desconhecido volta '' e a tela mostra a inicial do nome. */
+  function emojiDoAvatar(id) {
+    var a = AVATARES.filter(function (x) { return x.id === id; })[0];
+    return a ? a.emoji : '';
+  }
+  /** Garante cor e avatar válidos antes de salvar (nunca grava lixo vindo da tela). `n` = quantos perfis já existem, para sugerir a combinação inicial. */
+  function escolhaDoPerfil(cor, avatar, n) {
+    var cores = CORES_DE_PERFIL.map(function (c) { return c.id; });
+    var i = Math.max(0, n || 0);
+    return {
+      color: cores.indexOf(cor) >= 0 ? cor : cores[i % cores.length],
+      avatar: AVATARES.some(function (a) { return a.id === avatar; }) ? avatar : AVATARES[(i * 7) % AVATARES.length].id
+    };
+  }
+
   /** Quanto ampliar o desenho de 1280 px na TV (1 = tamanho original; teto 3x para 4K). */
   function fatorDeZoom(largura) {
     return Math.min(largura / 1280, 3);
@@ -883,7 +920,7 @@
     mostraInicio: mostraInicio, // botão Início no topo
     botoesDaBarra: botoesDaBarra, mostraBarra: mostraBarra, itensDoMenuPerfil: itensDoMenuPerfil, TITULO_DA_TELA: TITULO_DA_TELA, // barra padrão (#171, #172)
     TECLADO: TECLADO, aplicarTecla: aplicarTecla, // teclado na tela (issue #64)
-    validarNomeDePerfil: validarNomeDePerfil, decidirEntrada: decidirEntrada,
+    validarNomeDePerfil: validarNomeDePerfil, CORES_DE_PERFIL: CORES_DE_PERFIL, AVATARES: AVATARES, emojiDoAvatar: emojiDoAvatar, escolhaDoPerfil: escolhaDoPerfil, decidirEntrada: decidirEntrada,
     PLANOS: PLANOS, TELAS_MIN: TELAS_MIN, TELAS_MAX: TELAS_MAX, JANELA_ONLINE_MS: JANELA_ONLINE_MS, MENSAGENS: MENSAGENS,
     planosDisponiveis: planosDisponiveis, adicionarMeses: adicionarMeses, novoPeriodo: novoPeriodo, planoAtivo: planoAtivo,
     telasPermitidas: telasPermitidas, gerarSenha: gerarSenha, gerarUsuarioAutomatico: gerarUsuarioAutomatico,

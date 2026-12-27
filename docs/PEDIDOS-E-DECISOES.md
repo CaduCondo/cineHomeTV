@@ -227,3 +227,5 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 ## 27/dez/2026 — menu lateral de ícones (issues #241 a #246)
 - **Pedido do CaDu:** em TV/Filmes/Séries o menu vira coluna à esquerda com os ícones da imagem enviada (cinza e azul); só a seção atual habilitada; desliza por cima ao apontar/focar, mostrando legendas; Sair com alerta de confirmação.
 - **Leitura do Claude (pode mudar):** Início, Perfil, Configurações e Sair saem do topo nessas 3 telas e vão para a coluna; TV ao Vivo usa o ícone padrão porque a imagem não tem um para ela.
+## 27/dez/2026 — perfil
+- **Pedido do Cadu:** na criação de perfil escolher tema/cor e a fotinho, com bastante imagens, até engraçadas. Uma issue por item: #247 (cor), #248 (fotinho), #249 (banco de fotinhos).

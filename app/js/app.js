@@ -454,12 +454,12 @@
   /* ---------- perfis (guardados por usuário) ---------- */
   function uk(s) { return 'u.' + (CL.usuario() || 'x') + '.' + s; }
   CL.profiles = function () { return CL.get(uk('profiles'), []); };
-  CL.addProfile = function (name, color) {
-    var l = CL.profiles(), p = { id: CL.uid(), name: name, color: color || 'brand' };
+  CL.addProfile = function (name, color, avatar) {
+    var l = CL.profiles(), p = { id: CL.uid(), name: name, color: color || 'brand', avatar: avatar || '' };
     l.push(p); CL.set(uk('profiles'), l); return p;
   };
-  CL.updateProfile = function (id, name, color) {
-    CL.set(uk('profiles'), CL.profiles().map(function (p) { return p.id === id ? { id: id, name: name, color: color } : p; }));
+  CL.updateProfile = function (id, name, color, avatar) {
+    CL.set(uk('profiles'), CL.profiles().map(function (p) { return p.id === id ? { id: id, name: name, color: color, avatar: avatar || '' } : p; }));
   };
   CL.removeProfile = function (id) {
     CL.set(uk('profiles'), CL.profiles().filter(function (p) { return p.id !== id; }));
