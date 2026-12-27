@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"CinemaLivre","components":[{"name":"Icon"},{"name":"RatingBadge"},{"name":"PosterCard"},{"name":"ProgressBar"},{"name":"CategoryMenu"},{"name":"MetaChips"},{"name":"CastAvatar"},{"name":"SeasonTabs"},{"name":"EpisodeCard"},{"name":"ActionButton"},{"name":"Field"},{"name":"ProfileItem"},{"name":"HubTile"},{"name":"DigitField"},{"name":"NumericKeypad"},{"name":"Carousel"},{"name":"Select"},{"name":"TextKeyboard"},{"name":"BackButton"},{"name":"HomeButton"},{"name":"StarRating"},{"name":"PinPrompt"}]} */
+/* @ds-bundle: {"format":4,"namespace":"CinemaLivre","components":[{"name":"Icon"},{"name":"RatingBadge"},{"name":"PosterCard"},{"name":"StreamingMark"},{"name":"ProgressBar"},{"name":"CategoryMenu"},{"name":"MetaChips"},{"name":"CastAvatar"},{"name":"SeasonTabs"},{"name":"EpisodeCard"},{"name":"ActionButton"},{"name":"Field"},{"name":"ProfileItem"},{"name":"HubTile"},{"name":"DigitField"},{"name":"NumericKeypad"},{"name":"Carousel"},{"name":"Select"},{"name":"TextKeyboard"},{"name":"BackButton"},{"name":"HomeButton"},{"name":"StarRating"},{"name":"PinPrompt"}]} */
 (function () {
   var h = React.createElement;
 
@@ -156,6 +156,19 @@
   }
 
   /**
+   * Selo pequeno do streaming de origem (#237/#239): círculo com a cor e o símbolo da plataforma.
+   * marca = { chave, nome, sigla, cor, texto } vindo de CLCatalogo.marcaDoStreaming. Só informa (não é botão).
+   */
+  function StreamingMark(props) {
+    var m = props.marca;
+    if (!m) return null;
+    return h('span', {
+      className: cx('cl-stream', props.className), 'data-streaming': m.chave, title: m.nome, role: 'img', 'aria-label': 'Streaming: ' + m.nome,
+      style: { background: m.cor, color: m.texto }
+    }, m.sigla);
+  }
+
+  /**
    * Capa de filme/série. onHold (opcional, #118): segurar a capa (dedo, mouse ou OK do controle) chama onHold
    * (ex.: pôr/tirar da Minha lista); fav = coração no canto oposto ao da nota.
    */
@@ -180,6 +193,7 @@
         props.kind && h('span', { className: 'cl-flag' }, props.kind),
         props.rating != null && h(RatingBadge, { value: props.rating, side: props.kind ? 'right' : undefined }),
         props.tag && h('span', { className: 'cl-tag' }, props.tag),
+        props.streaming && props.streaming.length > 0 && h('span', { className: 'cl-poster__streams' }, props.streaming.slice(0, 2).map(function (m) { return h(StreamingMark, { key: m.chave, marca: m }); })),
         hasProgress && h(ProgressBar, { value: props.progress }),
         props.fav && h('span', { className: cx('cl-poster__fav', ladoNota === 'left' ? 'cl-poster__fav--right' : 'cl-poster__fav--left'), title: 'Na sua lista' }, h(Icon, { name: 'heart', size: 18, fill: true }))
       ),
@@ -683,6 +697,7 @@
     Icon: Icon,
     RatingBadge: RatingBadge,
     PosterCard: PosterCard,
+    StreamingMark: StreamingMark,
     ProgressBar: ProgressBar,
     CategoryMenu: CategoryMenu,
     MetaChips: MetaChips,

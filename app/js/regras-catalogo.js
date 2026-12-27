@@ -143,6 +143,51 @@
     return out;
   }
 
+  /**
+   * Marcas dos streamings (#237/#239): cor e símbolo de cada um. Não usamos imagem de logotipo (não há arquivo
+   * de terceiros no repositório): a marca é um selo pequeno com a cor da empresa e a letra/símbolo dela.
+   * Para incluir uma plataforma nova: uma linha aqui.
+   */
+  var MARCAS = [
+    { chave: 'netflix', bate: /netflix/, sigla: 'N', cor: '#e50914', texto: '#ffffff', nome: 'Netflix' },
+    { chave: 'disney', bate: /disney/, sigla: 'D+', cor: '#113ccf', texto: '#ffffff', nome: 'Disney+' },
+    { chave: 'prime', bate: /amazon|prime\s*video/, sigla: 'P', cor: '#00a8e1', texto: '#ffffff', nome: 'Prime Video' },
+    { chave: 'max', bate: /hbo|\bmax\b/, sigla: 'M', cor: '#5a2ca0', texto: '#ffffff', nome: 'Max' },
+    { chave: 'apple', bate: /apple/, sigla: 'tv', cor: '#1d1d1f', texto: '#ffffff', nome: 'Apple TV+' },
+    { chave: 'globoplay', bate: /globoplay/, sigla: 'G', cor: '#ff3b30', texto: '#ffffff', nome: 'Globoplay' },
+    { chave: 'paramount', bate: /paramount/, sigla: 'P+', cor: '#0064ff', texto: '#ffffff', nome: 'Paramount+' },
+    { chave: 'star', bate: /star\s*\+|starplus|\bstar\b/, sigla: 'S+', cor: '#1f3a8a', texto: '#ffffff', nome: 'Star+' },
+    { chave: 'crunchyroll', bate: /crunchyroll/, sigla: 'C', cor: '#f47521', texto: '#ffffff', nome: 'Crunchyroll' },
+    { chave: 'telecine', bate: /telecine/, sigla: 'T', cor: '#e2001a', texto: '#ffffff', nome: 'Telecine' }
+  ];
+  var CORES_GENERICAS = ['#0f766e', '#7c3aed', '#b45309', '#be185d', '#0369a1'];
+
+  /**
+   * Marca de uma categoria de streaming: { chave, nome, sigla, cor, texto }. Sem marca própria usa a inicial
+   * numa cor fixa (sempre a mesma para o mesmo nome). Categoria que não é streaming (gênero) = null.
+   */
+  function marcaDoStreaming(nome) {
+    if (!nome || !L.ehStreaming(nome)) return null;
+    var limpo = L.limparNomeCategoria(nome), k = norm(limpo);
+    for (var i = 0; i < MARCAS.length; i++) {
+      var m = MARCAS[i];
+      if (m.bate.test(k)) return { chave: m.chave, nome: m.nome, sigla: m.sigla, cor: m.cor, texto: m.texto };
+    }
+    var soma = 0; for (var j = 0; j < k.length; j++) soma += k.charCodeAt(j);
+    return { chave: k, nome: limpo, sigla: limpo.charAt(0).toUpperCase(), cor: CORES_GENERICAS[soma % CORES_GENERICAS.length], texto: '#ffffff' };
+  }
+
+  /** Marcas dos streamings de um título (sem repetir, ex.: "Netflix" e "Filmes - Netflix" viram uma). */
+  function marcasDoTitulo(x, categorias) {
+    if (!x) return [];
+    var vistas = {}, out = [];
+    streamingDoItem(x, mapaCategorias(categorias)).forEach(function (s) {
+      var m = marcaDoStreaming(s.nome);
+      if (m && !vistas[m.chave]) { vistas[m.chave] = true; out.push(m); }
+    });
+    return out;
+  }
+
   /** País (não vem do provedor: vem da ficha do TMDB já guardada neste aparelho, campo `pais`). */
   function paisDoItem(x) {
     return (x.pais || []).map(function (p) { return { chave: norm(p), nome: p }; });
@@ -441,7 +486,7 @@
     idDoMenu: idDoMenu, montarMenu: montarMenu, itensDoMenu: itensDoMenu, ordemPadrao: ordemPadrao,
     aplicarFiltros: aplicarFiltros, opcoesDosFiltros: opcoesDosFiltros, mensagemVazia: mensagemVazia,
     generosDoItem: generosDoItem, outrosDoItem: outrosDoItem, rotuloLista: rotuloLista,
-    vocePodeGostar: vocePodeGostar, chaveDoGenero: chaveDoGenero, pedidoDoEndereco: pedidoDoEndereco // detalhe refeito (14/dez/2026)
+    marcaDoStreaming: marcaDoStreaming, marcasDoTitulo: marcasDoTitulo, vocePodeGostar: vocePodeGostar, chaveDoGenero: chaveDoGenero, pedidoDoEndereco: pedidoDoEndereco // detalhe refeito (14/dez/2026)
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLCatalogo = API;
 })(typeof window !== 'undefined' ? window : globalThis);

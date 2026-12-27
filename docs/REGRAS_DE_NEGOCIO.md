@@ -462,3 +462,10 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 
 ## Sem botão Ouvir (#158)
 - O botão **Ouvir** não existe em nenhuma tela (filme, série, canal, player, Home). O cenário "Nenhuma tela tem o botão Ouvir" (`24_tela_do_filme.robot`) confere filme, Filmes, Séries, TV ao Vivo e Home, para o botão não voltar.
+
+## Logomarca do streaming em filmes e séries (#237, #239, #240)
+- Pedido do CaDu (27/dez/2026): cada filme e série mostra um **selo pequeno do streaming de origem** (ex.: N vermelho da Netflix).
+- O streaming vem da **categoria da lista do provedor** (Netflix, Disney+, Prime Video, Max...). Título sem categoria de streaming **não mostra selo**; no máximo 2 selos na capa.
+- O selo é cor + símbolo da plataforma (sem imagem de logotipo de terceiros no repositório). Plataforma sem marca própria ganha a inicial numa cor fixa. Onde incluir uma nova: `MARCAS` em `app/js/regras-catalogo.js`.
+- Aparece na **capa** (canto de baixo à esquerda) e na **tela do filme/série** (ao lado da nota e dos gêneros). Componente `StreamingMark` no design system.
+- #240 (manter visíveis todos os canais, filmes, séries e canais gravados): nada é escondido por causa do selo nem de filtro novo; a marca só informa.
