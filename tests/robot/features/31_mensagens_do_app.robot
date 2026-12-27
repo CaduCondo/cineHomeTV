@@ -12,7 +12,6 @@ Force Tags        mensagens
 
 *** Test Cases ***
 Cenário: Canal de exemplo mostra o aviso do app com OK focado
-    [Tags]    sanity
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "TV ao Vivo"
     E toco no canal sem endereço "Canal 1 HD"
