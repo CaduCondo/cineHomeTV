@@ -152,6 +152,18 @@ Troco o nome para "${nome}" e a cor para "${cor}"
 Vejo o perfil "${nome}" com a cor "${cor}"
     App.Ver Perfil Com Cor    ${nome}    ${cor}
 
+Vejo ${n} cores para escolher
+    App.Ver Quantas Cores    ${n}
+
+Vejo pelo menos ${n} fotinhos para escolher
+    App.Ver Minimo De Fotinhos    ${n}
+
+Troco a fotinho para "${nome}" e a cor para "${cor}"
+    App.Trocar Fotinho E Cor    ${nome}    ${cor}
+
+Vejo o perfil "${nome}" com a fotinho "${emoji}"
+    App.Ver Perfil Com Fotinho    ${nome}    ${emoji}
+
 Preencho o nome do perfil com "${nome}"
     App.Preencher Campo    0    ${nome}
 
@@ -583,6 +595,18 @@ A capa "${titulo}" mostra o coração
 A capa "${titulo}" não mostra o coração
     ${t}=    App.Poster Tem Coracao    ${titulo}
     Should Not Be True    ${t}
+
+A capa "${titulo}" mostra a marca do streaming "${chave}"
+    ${c}=    App.Marca Do Streaming Na Capa    ${titulo}
+    Should Be Equal    ${c}    ${chave}
+
+A capa "${titulo}" não mostra marca de streaming
+    ${c}=    App.Marca Do Streaming Na Capa    ${titulo}
+    Should Be Empty    ${c}
+
+A tela do título mostra a marca do streaming "${chave}"
+    ${c}=    App.Marca Do Streaming Na Tela Do Titulo
+    Should Be Equal    ${c}    ${chave}
 
 Abro o canal "${nome}"
     App.Abrir Canal    ${nome}

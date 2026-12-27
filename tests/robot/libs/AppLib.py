@@ -480,6 +480,31 @@ class AppLib:
         alvo.wait_for(state='visible', timeout=15000)
         self.evidencias.marcar(alvo)
 
+    def ver_quantas_cores(self, n):
+        self.page.locator('.swatches').wait_for(state='visible')
+        achadas = self.page.locator('.swatch').count()
+        if achadas != int(n):
+            raise AssertionError(f'Esperava {n} cores e vi {achadas}.')
+        self.evidencias.marcar(self.page.locator('.swatches'))
+
+    def ver_minimo_de_fotinhos(self, n):
+        self.page.locator('.avatares').wait_for(state='visible')
+        achadas = self.page.locator('.avatar-op').count()
+        if achadas < int(n):
+            raise AssertionError(f'Esperava pelo menos {n} fotinhos e vi {achadas}.')
+        self.evidencias.marcar(self.page.locator('.avatares'))
+
+    def trocar_fotinho_e_cor(self, nome, cor):
+        self.page.locator(f'.avatar-op[aria-label="{nome}"]').click()
+        self.page.locator(f'.swatch.cl-av-{cor}').click()
+
+    def ver_perfil_com_fotinho(self, nome, emoji):
+        alvo = self.page.locator('.perfil-col', has=self.page.locator('.cl-profile__name', has_text=nome)).locator('.cl-profile__avatar')
+        alvo.wait_for(state='visible', timeout=15000)
+        if emoji not in alvo.inner_text():
+            raise AssertionError(f'O perfil {nome} mostra {alvo.inner_text()!r}; esperado {emoji!r}.')
+        self.evidencias.marcar(alvo)
+
     def usuario_sem_botao(self, usuario, texto):
         n = self._cartao_usuario(usuario).get_by_role('button', name=texto, exact=True).count()
         if n:
@@ -892,6 +917,23 @@ class AppLib:
         tem = alvo.locator('.cl-poster__fav').count() > 0
         self.evidencias.marcar(alvo)
         return tem
+
+    def marca_do_streaming_na_capa(self, titulo):
+        """Chave da marca de streaming (data-streaming) na capa do título, ou '' se não tiver."""
+        alvo = self.page.locator('.cl-poster', has=self.page.locator('.cl-poster__title', has_text=titulo)).first
+        alvo.wait_for()
+        marca = alvo.locator('.cl-stream')
+        chave = marca.first.get_attribute('data-streaming') if marca.count() > 0 else ''
+        self.evidencias.marcar(marca.first if marca.count() > 0 else alvo)
+        return chave
+
+    def marca_do_streaming_na_tela_do_titulo(self):
+        """Chave da marca de streaming nos chips da tela do filme/série, ou '' se não tiver."""
+        self.page.wait_for_selector('.detail-info .cl-meta')
+        marca = self.page.locator('.detail-info .cl-meta .cl-stream')
+        chave = marca.first.get_attribute('data-streaming') if marca.count() > 0 else ''
+        self.evidencias.marcar(marca.first if marca.count() > 0 else self.page.locator('.detail-info .cl-meta').first)
+        return chave
 
     def categoria_e_canal_selecionados(self):
         """(categoria ativa, canal que está tocando) nas colunas abertas por cima do vídeo."""

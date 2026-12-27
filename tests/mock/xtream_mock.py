@@ -139,6 +139,9 @@ def programacao(stream_id, so_futuro=False, limite=None):
 
 # "Série Longa" tem 12 temporadas: cenário das abas que quebram de linha (issue #106)
 SER[1]["name"] = "Série Longa (2010)"
+# Logomarca do streaming (#239): a série "Série Streaming Max" fica na categoria "Max" (só troca a categoria de uma que já existe)
+scats.append({"category_id": "24", "category_name": "Max"})
+SER[2]["name"], SER[2]["category_id"] = "Série Streaming Max (2020)", "24"
 
 
 def info_serie(sid=""):

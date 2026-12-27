@@ -100,6 +100,12 @@
 .cl-av-accent { background: var(--accent); color: var(--on-accent); }
 .cl-av-danger { background: var(--danger); color: var(--surface-100); }
 .cl-av-muted { background: var(--ink-muted); color: var(--surface-100); }
+.cl-av-verde { background: #3fae6a; color: #06210f; }
+.cl-av-roxo { background: #8b5cf6; color: #fff; }
+.cl-av-rosa { background: #ec4899; color: #fff; }
+.cl-av-laranja { background: #f97316; color: #1f0d00; }
+.cl-av-turquesa { background: #14b8a6; color: #04201c; }
+.cl-av-marrom { background: #a16207; color: #fff; }
 .cl-profile__check { position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--surface-100); }
 .cl-profile__name { font: 600 22px/28px var(--font-sans); }
 .cl-profile.is-active { background: var(--surface-200); }
@@ -242,3 +248,8 @@ html[data-layout="phone"] .cl-stars__star svg { width: 24px; height: 24px; }
 .cl-poster__fav--right { right: var(--space-2); }
 .cl-poster__fav--left { left: var(--space-2); }
 .cl-poster { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
+/* Selo do streaming de origem (#237/#239): pequeno, no canto de baixo da capa e ao lado da nota na tela do título */
+.cl-stream { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 5px; border-radius: 13px; font: 800 12px/1 var(--font-sans); letter-spacing: -.02em; box-shadow: 0 0 0 2px rgba(0,0,0,.45); flex: none; }
+.cl-poster__streams { position: absolute; left: var(--space-2); bottom: var(--space-2); display: flex; gap: 4px; }
+.cl-stream--grande { min-width: 34px; height: 34px; border-radius: 17px; font-size: 14px; }
