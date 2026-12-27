@@ -490,6 +490,8 @@
   CL.exibicao = {
     estado: function () { return window.CLExibicao.normalizar(CL.prefGet('categoriasOcultas', null)); },
     salvar: function (e) { CL.prefSet('categoriasOcultas', e); },
+    /** ctx sem os itens das categorias ocultas (somem também de Todos). */
+    semOcultos: function (tipo, ctx, montarMenu, itensDoMenu) { return window.CLExibicao.semOcultos(CL.exibicao.estado(), tipo, ctx, montarMenu, itensDoMenu, window.CLBloqueio); },
     filtrar: function (tipo, menu) { return window.CLExibicao.filtrarMenu(CL.exibicao.estado(), tipo, menu, window.CLBloqueio); }
   };
   /* texto da data sobre o banner (DD/MM/AAAA; sem data completa, o ano) */

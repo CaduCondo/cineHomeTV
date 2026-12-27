@@ -65,6 +65,27 @@
     });
   }
 
-  var API = { TIPOS: TIPOS, normalizar: normalizar, definirVisivel: definirVisivel, opcoes: opcoes, filtrarMenu: filtrarMenu };
+  /** Ids do menu que estão ocultos agora (a própria categoria ou a mãe oculta). Adultos fica de fora: segue "Mostrar Adultos". */
+  function idsOcultos(estado, tipo, menu, B) {
+    var ocultas = normalizar(estado)[tipo];
+    if (!ocultas.length) return [];
+    return (menu || []).filter(function (m) {
+      return ehCategoria(m, B) && !(m.adulto && !m.pai) && B.cadeiaDoMenu(menu, m.id).some(function (k) { return ocultas.indexOf(k) >= 0; });
+    }).map(function (m) { return m.id; });
+  }
+
+  /**
+   * Tira de ctx.itens os títulos/canais das categorias ocultas, para que sumam também de "Todos", da Minha lista etc. (#258).
+   * montarMenu(ctx) e itensDoMenu(id, ctx) são as funções da tela (Filmes/Séries: CLCatalogo; TV ao Vivo: CLListagem).
+   */
+  function semOcultos(estado, tipo, ctx, montarMenu, itensDoMenu, B) {
+    var ids = idsOcultos(estado, tipo, montarMenu(ctx), B);
+    if (!ids.length) return ctx;
+    var fora = {};
+    ids.forEach(function (id) { itensDoMenu(id, ctx).forEach(function (x) { fora[x.id] = true; }); });
+    return Object.assign({}, ctx, { itens: ctx.itens.filter(function (x) { return !fora[x.id]; }) });
+  }
+
+  var API = { idsOcultos: idsOcultos, semOcultos: semOcultos, TIPOS: TIPOS, normalizar: normalizar, definirVisivel: definirVisivel, opcoes: opcoes, filtrarMenu: filtrarMenu };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLExibicao = API;
 })(typeof window !== 'undefined' ? window : globalThis);

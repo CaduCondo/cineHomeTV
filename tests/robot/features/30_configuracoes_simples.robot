@@ -73,3 +73,11 @@ Cenário: A tela Lista não tem mais Trocar perfil (#263)
     Quando abro a página "/contas.html"
     Então vejo o texto "Lista"
     E não vejo o botão "Trocar perfil"
+
+Cenário: Categoria desmarcada também some de Todos (#258)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando desmarco a categoria "Streaming" de "Filmes" em Configurações › Categorias
+    E abro a página "/home.html"
+    E abro a seção "Filmes"
+    E escolho a categoria "Todos"
+    Então não vejo o texto "Noites de Vidro"

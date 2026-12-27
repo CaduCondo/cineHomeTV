@@ -248,12 +248,12 @@
       if (!dados || dados.erro) return null;
       var fontes = L.fontesDaTV(dados.canais, dados.cats, nomesEmAlta, indicados);
       var ids = function (lista) { return T.idsDoGrupo(lista, dados.grupoDe); };
-      return {
+      return CL.exibicao.semOcultos('live', {
         itens: dados.canais, categorias: dados.cats,
         favoritos: ids(favs.filter(function (k) { return k.indexOf('live:') === 0; }).map(function (k) { return k.slice(5); })),
         historico: ids(CL.history().filter(function (e) { return e.t === 'live'; }).map(function (e) { return e.id; })),
         externos: fontes, semAnos: true, aoVivo: true
-      };
+      }, L.montarMenuAoVivo, L.itensDoMenu); // categorias ocultas em Configurações somem também de Todos (#258)
     }, [dados, favs, nomesEmAlta, indicados]);
     // Menu em árvore do Cadu (#118): Todos › ⚡/⚽, 24 Horas › ⏰, Plataforma de streaming, Outros Países › ▶, Adultos › ⛔
     // "Mostrar Adultos em TV ao Vivo" desligado em Configurações: o botão Adultos e os canais dele somem do menu (#189)

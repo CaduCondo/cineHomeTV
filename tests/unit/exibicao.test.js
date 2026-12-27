@@ -40,3 +40,13 @@ test('as linhas da tela: filha herda o oculto da mãe e Adultos segue "Mostrar A
   assert.equal(l[2].visivel, true);
   assert.equal(l[3].adulto, true); assert.equal(l[3].visivel, false);
 });
+
+test('categoria oculta também tira os itens dela de "Todos" (semOcultos)', () => {
+  const itens = [{ id: 1, cat: 'acao' }, { id: 2, cat: 'drama' }];
+  const montar = () => menu;
+  const doMenu = (id) => (id === 'c1' ? itens.filter(x => x.cat === 'acao') : id === 'c1a' ? [] : itens);
+  const e = E.definirVisivel(null, 'movie', 'acao', false);
+  const r = E.semOcultos(e, 'movie', { itens }, montar, doMenu, B);
+  assert.deepEqual(r.itens.map(x => x.id), [2]);
+  assert.equal(E.semOcultos(null, 'movie', { itens }, montar, doMenu, B).itens.length, 2);
+});
