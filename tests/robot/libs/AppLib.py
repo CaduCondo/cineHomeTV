@@ -1608,7 +1608,8 @@ class AppLib:
             self.page.wait_for_selector('.page')
             self.page.goto(self.app + p)
             self.ver_seta_voltar_no_topo_esquerdo()
-            self.page.locator('.cl-barra .cl-perfil__botao').wait_for(state='visible', timeout=15000)
+            # com o menu lateral (#241) o Perfil mora na coluna, não na barra do topo
+            self.page.locator('.cl-barra .cl-perfil__botao, .cl-menu #cl-menu-perfil').first.wait_for(state='visible', timeout=15000)
             outros = self.page.locator('.page .cl-btn:visible', has_text=re.compile(r'^\s*Início\s*$')).count()
             if outros:
                 raise AssertionError(f'{p} ainda tem {outros} botão(ões) "Início" fora do topo')
@@ -1651,7 +1652,12 @@ class AppLib:
         self.evidencias.provar('Prova: aba de hoje marcada: ' + txt)
 
     def tocar_inicio(self):
-        self.page.locator(self.INICIO).click()
+        # TV, Filmes e Séries têm o Início no menu lateral (#241); nas outras telas ele fica na barra do topo
+        self.page.wait_for_timeout(300)
+        if self.page.locator('.cl-menu').count():
+            self.page.locator('#cl-menu-inicio').click()
+        else:
+            self.page.locator(self.INICIO).click()
 
     def abrir_filme_pelo_nome(self, nome):
         self.page.goto(self.app + '/filmes.html')
@@ -1843,7 +1849,7 @@ class AppLib:
     def botoes_destacados_da_barra(self):
         """Rótulos dos botões da barra com o destaque de "página atual" (aria-current=page)."""
         self.page.locator('.cl-barra').wait_for(state='visible')
-        alvo = self.page.locator('.cl-barra [aria-current="page"]')
+        alvo = self.page.locator('.cl-barra [aria-current="page"], .cl-menu [aria-current="page"]')
         self.page.wait_for_timeout(200)
         self.evidencias.marcar(alvo)
         return [(e.get_attribute('aria-label') or '').strip() for e in alvo.all()]
@@ -1853,7 +1859,7 @@ class AppLib:
         estilos = []
         for p in paginas:
             self.page.goto(self.app + p)
-            alvo = self.page.locator('.cl-barra [aria-current="page"]')
+            alvo = self.page.locator('.cl-barra [aria-current="page"], .cl-menu [aria-current="page"]')
             alvo.wait_for(state='visible')
             estilos.append(alvo.evaluate("el => { const c = getComputedStyle(el), a = getComputedStyle(el, '::after'); return [c.backgroundColor, c.color, a.backgroundColor, a.height].join('|'); }"))
             self.evidencias.foto_extra(self.page, 'Destaque da página atual em ' + p)
@@ -1863,7 +1869,7 @@ class AppLib:
 
     def contraste_do_destaque(self):
         """O destaque tem contraste de texto suficiente (WCAG 4,5:1 ou mais) entre a cor do texto e a do fundo."""
-        c = self.page.locator('.cl-barra [aria-current="page"]').first.evaluate("el => { const s = getComputedStyle(el); return [s.color, s.backgroundColor]; }")
+        c = self.page.locator('.cl-barra [aria-current="page"], .cl-menu [aria-current="page"]').first.evaluate("el => { const s = getComputedStyle(el); return [s.color, s.backgroundColor]; }")
 
         def lum(cor):
             v = [int(x) for x in re.findall(r'\d+', cor)[:3]]
