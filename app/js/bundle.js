@@ -348,11 +348,13 @@
       'button',
       {
         type: 'button',
-        className: cx('cl-btn', props.variant === 'primary' && 'cl-btn--primary', props.iconeAmarelo && 'cl-btn--estrela', props.focused && 'is-focused'),
-        onClick: props.onClick, disabled: props.disabled || undefined
+        className: cx('cl-btn', props.variant === 'primary' && 'cl-btn--primary', props.iconeAmarelo && 'cl-btn--estrela', props.focused && 'is-focused', props.loading && 'cl-btn--loading'),
+        onClick: props.onClick, disabled: props.disabled || props.loading || undefined, 'aria-busy': props.loading || undefined
       },
+      // loading: trava o botão e mostra um anel + luz que passa dentro dele (a largura não muda, o layout não mexe)
+      props.loading && h('span', { className: 'cl-btn__loading', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')),
       // iconeAmarelo (#204): ícone preenchido e amarelo, ex.: a estrela do botão "Minha nota" depois de dar nota
-      props.icon && h(Icon, { name: props.icon, size: 20, fill: props.iconeAmarelo || undefined }),
+      props.icon && !props.loading && h(Icon, { name: props.icon, size: 20, fill: props.iconeAmarelo || undefined }),
       props.children
     );
   }
@@ -408,7 +410,8 @@
     /* Senha: cada número digitado vira uma bolinha cheia (●); o olho mostra os números de verdade. */
     var texto = props.masked && !props.reveal ? v.replace(/./g, '\u25CF').split('').join(' ') : v.split('').join(' ');
     var cursor = props.active ? h('span', { className: 'cl-digits__caret', 'aria-hidden': 'true' }) : null;
-    if (!v) shown = h('span', { className: 'cl-digits__empty' }, h('span', { className: 'cl-digits__ph' }, props.placeholder || ''), cursor);
+    /* O texto de exemplo (placeholder) some quando o foco entra no campo; só o cursor fica (pedido do Cadu, 27/dez/2026). */
+    if (!v) shown = h('span', { className: 'cl-digits__empty' }, !props.active && h('span', { className: 'cl-digits__ph' }, props.placeholder || ''), cursor);
     else shown = h('span', null, texto, cursor);
     var el = React.useRef(null);
     /* Foco e cursor andam JUNTOS (issue #92): o campo com o anel de foco é sempre o que recebe os números.
@@ -424,10 +427,10 @@
       'div',
       /* 2) Quando o foco chega ao campo (Tab, Shift+Tab, setas do controle ou toque), ele passa a receber os
             números: antes o Tab mudava só a borda e os números continuavam indo para o campo anterior. */
-      { ref: el, className: cx('cl-digits', props.active && 'is-active', props.error && 'has-error'), tabIndex: 0, role: 'button', 'aria-label': props.label, onClick: props.onClick, onFocus: props.onClick },
+      { ref: el, className: cx('cl-digits', props.active && 'is-active', props.error && 'has-error', props.disabled && 'is-disabled'), tabIndex: props.disabled ? -1 : 0, role: 'button', 'aria-label': props.label, 'aria-disabled': props.disabled || undefined, onClick: props.disabled ? undefined : props.onClick, onFocus: props.disabled ? undefined : props.onClick },
       h('span', { className: 'cl-digits__label' }, props.label),
       h('span', { className: 'cl-digits__value' }, shown),
-      props.masked && props.onToggleReveal && h('button', { type: 'button', className: 'cl-digits__eye', 'aria-label': props.reveal ? 'Esconder senha' : 'Mostrar senha', 'aria-pressed': !!props.reveal, onClick: function (e) { e.stopPropagation(); props.onToggleReveal(); } }, h(Icon, { name: props.reveal ? 'eyeoff' : 'eye', size: 24 }))
+      props.masked && props.onToggleReveal && h('button', { type: 'button', className: 'cl-digits__eye', disabled: props.disabled || undefined, 'aria-label': props.reveal ? 'Esconder senha' : 'Mostrar senha', 'aria-pressed': !!props.reveal, onClick: function (e) { e.stopPropagation(); props.onToggleReveal(); } }, h(Icon, { name: props.reveal ? 'eyeoff' : 'eye', size: 24 }))
     );
   }
 
@@ -590,17 +593,18 @@
     var avancar = props.rotuloAvancar || 'Avançar';
     function chave(rotulo, acao, extra) {
       extra = extra || {};
+      if (props.soNumeros) extra = Object.assign({}, extra, { span: extra.span ? extra.span * 5 / 3 : 2 }); // teclado numérico: grade de 10 colunas (5 teclas por linha)
       return h('button', { key: rotulo, type: 'button', className: cx('cl-kb__key', extra.className), style: extra.span ? { gridColumn: 'span ' + extra.span } : undefined, 'aria-label': extra.aria || rotulo, 'aria-pressed': extra.pressed, onClick: acao }, rotulo);
     }
     return h('div', {
-      ref: raiz, className: 'cl-kb', role: 'group', 'aria-label': 'Teclado na tela',
+      ref: raiz, className: cx('cl-kb', props.soNumeros && 'cl-kb--num'), role: 'group', 'aria-label': 'Teclado na tela',
       onKeyDown: function (e) {
         // Esc/Voltar do controle fecha o teclado (e NÃO volta de página): para o evento aqui
         if (e.key === 'Escape' || e.key === 'BrowserBack' || e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); props.onClose(); }
       }
     },
       (R.TECLADO[props.soNumeros ? 'digitos' : modo] || []).map(function (linha) {
-        return linha.map(function (t) { return chave(maiusculas ? t.toLocaleUpperCase('pt-BR') : t, function () { tecla(t); }); });
+        return linha.map(function (t) { return chave(maiusculas ? t.toLocaleUpperCase('pt-BR') : t, function () { tecla(t); }, undefined); });
       }),
       !props.soNumeros && chave('⇧ Aa', function () { setMaiusculas(!maiusculas); }, { span: 2, aria: 'Maiúsculas', pressed: maiusculas, className: maiusculas && 'is-on' }),
       !props.soNumeros && chave(modo === 'num' ? 'abc' : '123', function () { trocar('num'); }, { span: 2, aria: modo === 'num' ? 'Letras' : 'Números e símbolos' }),

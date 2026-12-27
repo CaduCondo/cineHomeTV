@@ -227,3 +227,7 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 ## 26/dez/2026 — teclado do login
 - **Pedido do Cadu:** tirar o teclado embutido da tela de login; usar o mesmo teclado do resto do sistema (flutuante, por cima, foco no campo digitado), só na TV; celular/computador seguem com o teclado do aparelho.
 - **Leitura do Claude (pode mudar):** o teclado flutuante do login tem só números, porque usuário e senha são numéricos. A tela Criar usuário (administrador) não foi mexida.
+
+## 27/dez/2026 — ajustes do login (issues #233, #234, #235, #236, #238)
+- **Pedido do Cadu:** botão Entrar na tela; placeholder some ao focar; loading dentro do botão (campos e botão bloqueados, sem a linha "Entrando…"); campo do Esqueci minha senha no padrão; teclado numérico em 5 colunas. Cada item é uma issue.
+- **Leitura do Claude:** loading = três pontos pulsando + luz que passa no botão.

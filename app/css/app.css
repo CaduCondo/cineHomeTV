@@ -123,6 +123,8 @@ body.player { background: #000; }
 .entrar__aviso { margin-top: 4px; font: 500 14px/20px var(--font-sans); color: var(--ink-muted); }
 /* campo escondido que só chama o teclado numérico do celular (a tela Entrar mostra os números nos campos grandes) */
 .entrar__nativo { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; pointer-events: none; }
+.btns--entrar { margin-top: 4px; }
+.btns--entrar .cl-btn--primary { min-width: 150px; justify-content: center; }
 .stepper { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 20px; }
 .stepper span { padding: 4px 12px; border-radius: var(--radius-pill); border: 2px solid var(--line-strong); font: 600 14px/18px var(--font-sans); color: var(--ink-muted); }
 .stepper span.on { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }

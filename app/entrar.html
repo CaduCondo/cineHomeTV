@@ -49,12 +49,14 @@ function App() {
   }
   /* Texto vindo do teclado flutuante: só números, até o tamanho do campo. */
   function numeros(texto) {
+    if (ref.current.busy) return;
     var c = ref.current.campo, novo = String(texto).replace(/\D/g, '').slice(0, MAX[c]);
     if (novo === ref.current[c]) return;
     var p = { erro: '', msg: '' }; p[c] = novo; set(p);
     if (c === 'u' && novo.length === MAX.u) set({ campo: 's' });
   }
   function digito(d) {
+    if (ref.current.busy) return; // entrando: campos travados
     var c = ref.current.campo, v = ref.current[c];
     if (v.length >= MAX[c]) return;
     var novo = v + d, p = { erro: '', msg: '' }; p[c] = novo; set(p);
@@ -62,13 +64,14 @@ function App() {
     /* A senha completa NÃO entra sozinha (issue #92): só com Enter (teclado/controle) ou a tecla Entrar da tela,
        como nos outros sites. Entrar sozinho dava a impressão de falha de segurança e atrapalhava quem errou um número. */
   }
-  function apagar() { var c = ref.current.campo, p = { erro: '' }; p[c] = ref.current[c].slice(0, -1); set(p); }
+  function apagar() { if (ref.current.busy) return; var c = ref.current.campo, p = { erro: '' }; p[c] = ref.current[c].slice(0, -1); set(p); }
   function fecharTeclado() {
     setTeclado(false); semReabrir.current = true;
     var c = document.querySelector('.cl-digits.is-active'); if (c) c.focus();
   }
   function confirmar() {
     var x = ref.current;
+    if (x.busy) return;
     if (x.campo === 's') setTeclado(false); // vai entrar: o teclado sai da frente da mensagem
     if (x.campo === 'u') return x.u ? set({ campo: 's' }) : set({ erro: R.MENSAGENS.credenciais });
     entrar(x.u, x.s);
@@ -93,11 +96,10 @@ function App() {
 
   return h('div', null,
     h('h1', null, 'Entrar'),
-    h(C.DigitField, { label: 'Usuário', value: st.u, placeholder: 'Digite o usuário', active: st.campo === 'u', error: !!st.erro, onClick: function (ev) { tocouNoCampo('u', ev); } }),
-    h(C.DigitField, { label: 'Senha', value: st.s, masked: true, reveal: !!st.ver, onToggleReveal: function () { set({ ver: !ref.current.ver }); }, placeholder: 'Digite a senha', active: st.campo === 's', error: !!st.erro, onClick: function (ev) { tocouNoCampo('s', ev); } }),
+    h(C.DigitField, { label: 'Usuário', value: st.u, placeholder: 'Digite o usuário', disabled: st.busy, active: st.campo === 'u', error: !!st.erro, onClick: function (ev) { tocouNoCampo('u', ev); } }),
+    h(C.DigitField, { label: 'Senha', value: st.s, masked: true, reveal: !!st.ver, onToggleReveal: function () { set({ ver: !ref.current.ver }); }, placeholder: 'Digite a senha', disabled: st.busy, active: st.campo === 's', error: !!st.erro, onClick: function (ev) { tocouNoCampo('s', ev); } }),
     st.erro && h('div', { className: 'msg err', role: 'alert' }, st.erro),
     st.msg && h('div', { className: 'msg', role: 'status' }, st.msg),
-    st.busy && h('div', { className: 'msg', role: 'status' }, 'Entrando…'),
     /* Celular e computador: campo escondido que chama o teclado numérico do aparelho (o teclado da tela embutido saiu). */
     !NA_TV && h('input', { ref: entradaNativa, className: 'entrar__nativo', type: 'text', inputMode: 'numeric', pattern: '[0-9]*', autoComplete: 'off', 'aria-hidden': 'true', tabIndex: -1,
       onInput: function (e) { String(e.target.value).replace(/\D/g, '').split('').forEach(digito); e.target.value = ''; } }),
@@ -105,7 +107,11 @@ function App() {
     teclado && h('div', { className: 'teclado-flutuante' }, h(C.TextKeyboard, {
       soNumeros: true, value: st[st.campo], onChange: numeros, rotuloAvancar: st.campo === 'u' ? 'Próximo' : 'Entrar',
       onClose: fecharTeclado, onDone: confirmar })),
-    h('div', { className: 'btns' }, h(C.ActionButton, { icon: 'settings', onClick: function () { location.href = 'recuperar.html'; } }, 'Esqueci minha senha')),
+    /* Botão Entrar sempre visível (clique, toque ou OK do controle). Enquanto entra: campos e botão travados e o
+       "loading" fica DENTRO do botão, sem linha nova que empurre a tela. */
+    h('div', { className: 'btns btns--entrar' },
+      h(C.ActionButton, { variant: 'primary', icon: 'check', loading: st.busy, onClick: function () { setTeclado(false); entrar(ref.current.u, ref.current.s); } }, st.busy ? 'Entrando' : 'Entrar'),
+      h(C.ActionButton, { icon: 'settings', disabled: st.busy, onClick: function () { location.href = 'recuperar.html'; } }, 'Esqueci minha senha')),
     /* As contas de exemplo só aparecem no modo de teste (computador local); no login de verdade não há dica nenhuma. */
     CL.modoLogin === 'teste' && h('div', { className: 'entrar__aviso' }, 'Modo de teste: administrador 010101 / 123456, cliente 111111 / 222222 (contas de exemplo).'));
 }

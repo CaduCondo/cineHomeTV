@@ -43,6 +43,32 @@ Cenário: Na TV, o teclado flutuante abre por cima ao tocar no campo e some ao e
     Quando toco no botão do teclado "Entrar"
     Então estou na página "perfis.html"
 
+# ---------- pedido do CaDu, 27/dez/2026 (issues #233, #234, #235, #236, #238) ----------
+Cenário: A tela de entrar tem o botão Entrar (#233)
+    [Tags]    sanity
+    Dado que estou na tela de entrar
+    Então vejo o botão "Entrar" na tela de entrar
+    Quando digito o usuário "111111"
+    E aperto a tecla "Enter"
+    E digito a senha "222222"
+    E toco em "Entrar"
+    Então estou na página "perfis.html"
+
+Cenário: O texto de exemplo some quando o foco entra no campo (#234)
+    Dado que estou na tela de entrar
+    Então o texto de exemplo do campo "Senha" aparece
+    E o texto de exemplo do campo "Usuário" não aparece
+
+Cenário: Ao entrar, campos e botão travam e o loading fica dentro do botão (#235)
+    Dado que estou na tela de entrar
+    Quando clico em Entrar na tela e confiro que nada se mexe
+    Então estou na página "perfis.html"
+
+Cenário: O teclado numérico tem 5 teclas por linha (#238)
+    Dado que estou na tela de entrar
+    Quando toco no campo "Usuário" da tela de entrar
+    Então o teclado numérico tem 5 teclas por linha
+
 # ---------- issue #92: Tab e login só com Enter ----------
 Cenário: Tab do usuário para a senha leva os números para a senha
     [Tags]    sanity
