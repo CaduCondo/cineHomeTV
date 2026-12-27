@@ -193,7 +193,9 @@ function App() {
           year: ano || undefined, date: data || undefined, rating: rating || undefined, source: 'Nota', semFonte: true, /* #200: só o número X,XX */ genres: genres,
           onYear: ano ? function () { irPara(D.linkDoAno(T, ano)); } : undefined,
           onRating: rating ? function () { irPara(D.linkDaNota(T, rating)); } : undefined,
-          onGenre: function (g) { irPara(D.linkDoGenero(T, g)); }, genreOk: function (g) { return !!D.linkDoGenero(T, g); }
+          onGenre: function (g) { irPara(D.linkDoGenero(T, g)); }, genreOk: function (g) { return !!D.linkDoGenero(T, g); },
+          // marca do streaming de origem (#237/#239)
+          extra: K.marcasDoTitulo(item, st.cats).map(function (m) { return h(C.StreamingMark, { key: m.chave, marca: m, className: 'cl-stream--grande' }); })
         }),
         pais.length > 0 && h('p', { className: 'pais' }, 'País: ' + pais.join(', ')),
         plot ? h('p', { className: 'plot' }, plot) : h('p', { className: 'plot muted' }, 'Sem sinopse nesta lista.'),
