@@ -100,7 +100,7 @@ Cenário: Digitar a senha certa não entra sozinho; só entra com Enter
     Quando aperto a tecla "Enter"
     Então estou na página "perfis.html"
 
-Cenário: Na TV, o controle desce do Usuário para a Senha e os números vão para a senha
+Cenário: Na TV, o Próximo do teclado flutuante leva do Usuário para a Senha
     Dado que estou na tela de entrar
     Quando toco no campo "Usuário" da tela de entrar
     E digito o usuário "111111"
@@ -113,7 +113,7 @@ Cenário: Na TV, o controle desce do Usuário para a Senha e os números vão pa
     Quando aperto a tecla "Enter"
     Então estou na página "perfis.html"
 
-Cenário: O botão Próximo do teclado da tela leva o foco junto para a Senha
+Cenário: O Enter no Usuário leva o foco junto para a Senha
     Dado que estou na tela de entrar
     E o foco do controle está no campo "Usuário"
     Quando digito o usuário "111111"

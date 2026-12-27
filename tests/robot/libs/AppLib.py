@@ -511,7 +511,7 @@ class AppLib:
         self.page.keyboard.press(tecla)
 
     def tocar_teclas(self, digitos):
-        """Toca nas teclas do teclado numérico da tela, uma a uma."""
+        """Toca nas teclas do teclado flutuante (só números), uma a uma."""
         for d in digitos:
             self.page.locator(f'button[aria-label="{d}"]').first.click()
 
