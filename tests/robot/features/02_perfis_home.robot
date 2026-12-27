@@ -75,3 +75,19 @@ Cenário: No celular os perfis também ficam centralizados e sem rolagem lateral
     Quando abro a página "/perfis.html"
     Então os perfis estão centralizados na tela
     E nenhum bloco tem barra de rolagem lateral
+
+Cenário: Criar perfil oferece 10 cores e bastante fotinhos (#247 #249)
+    [Tags]    sanity
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a página "/perfis.html?novo=1"
+    Então vejo 10 cores para escolher
+    E vejo pelo menos 40 fotinhos para escolher
+
+Cenário: A fotinho escolhida aparece no perfil (#248)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a página "/perfis.html"
+    E toco no lápis do perfil "CaDu"
+    E troco a fotinho para "Robô" e a cor para "roxo"
+    E toco exatamente em "Salvar"
+    Então vejo o perfil "CaDu" com a fotinho "🤖"
+    E vejo o perfil "CaDu" com a cor "roxo"

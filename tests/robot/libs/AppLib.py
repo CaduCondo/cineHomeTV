@@ -480,6 +480,31 @@ class AppLib:
         alvo.wait_for(state='visible', timeout=15000)
         self.evidencias.marcar(alvo)
 
+    def ver_quantas_cores(self, n):
+        self.page.locator('.swatches').wait_for(state='visible')
+        achadas = self.page.locator('.swatch').count()
+        if achadas != int(n):
+            raise AssertionError(f'Esperava {n} cores e vi {achadas}.')
+        self.evidencias.marcar(self.page.locator('.swatches'))
+
+    def ver_minimo_de_fotinhos(self, n):
+        self.page.locator('.avatares').wait_for(state='visible')
+        achadas = self.page.locator('.avatar-op').count()
+        if achadas < int(n):
+            raise AssertionError(f'Esperava pelo menos {n} fotinhos e vi {achadas}.')
+        self.evidencias.marcar(self.page.locator('.avatares'))
+
+    def trocar_fotinho_e_cor(self, nome, cor):
+        self.page.locator(f'.avatar-op[aria-label="{nome}"]').click()
+        self.page.locator(f'.swatch.cl-av-{cor}').click()
+
+    def ver_perfil_com_fotinho(self, nome, emoji):
+        alvo = self.page.locator('.perfil-col', has=self.page.locator('.cl-profile__name', has_text=nome)).locator('.cl-profile__avatar')
+        alvo.wait_for(state='visible', timeout=15000)
+        if emoji not in alvo.inner_text():
+            raise AssertionError(f'O perfil {nome} mostra {alvo.inner_text()!r}; esperado {emoji!r}.')
+        self.evidencias.marcar(alvo)
+
     def usuario_sem_botao(self, usuario, texto):
         n = self._cartao_usuario(usuario).get_by_role('button', name=texto, exact=True).count()
         if n:

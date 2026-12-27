@@ -152,6 +152,18 @@ Troco o nome para "${nome}" e a cor para "${cor}"
 Vejo o perfil "${nome}" com a cor "${cor}"
     App.Ver Perfil Com Cor    ${nome}    ${cor}
 
+Vejo ${n} cores para escolher
+    App.Ver Quantas Cores    ${n}
+
+Vejo pelo menos ${n} fotinhos para escolher
+    App.Ver Minimo De Fotinhos    ${n}
+
+Troco a fotinho para "${nome}" e a cor para "${cor}"
+    App.Trocar Fotinho E Cor    ${nome}    ${cor}
+
+Vejo o perfil "${nome}" com a fotinho "${emoji}"
+    App.Ver Perfil Com Fotinho    ${nome}    ${emoji}
+
 Preencho o nome do perfil com "${nome}"
     App.Preencher Campo    0    ${nome}
 
