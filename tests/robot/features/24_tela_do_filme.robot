@@ -104,7 +104,22 @@ Cenário: Elenco com o personagem acima da foto, o nome real do ator abaixo (#20
     Então estou na página "ator.html"
     E vejo o texto "Atriz brasileira de cinema e televisão."
     E vejo o texto "07/03/1980"
+    E vejo o texto "Rio de Janeiro, Brasil"
+    E vejo o texto "Nacionalidade: Brasil"
     E o bloco "Filmes que Ana Souza participou:" traz "Título Único"
+
+Cenário: Página do ator com papel acima da capa, nota e data de lançamento sobre a imagem (TMDB)
+    [Tags]    atores
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    E o Wikidata conhece a atriz "Ana Souza"
+    E o TMDB conhece a atriz "Ana Souza" que faz "Dona Lúcia" em "Título Único" com nota "8,10" e data "07/03/1996"
+    Quando abro o filme "Título Único"
+    E toco no ator "Ana Souza"
+    Então vejo o texto "Nascimento: 22/11/1984"
+    E vejo o texto "Local: São Paulo, Brasil"
+    E vejo o texto "Nacionalidade: Brasil"
+    E vejo o texto "História da atriz vinda do TMDB."
+    E na capa de "Título Único" vejo o papel "Dona Lúcia" acima, a nota "8,10" e a data "07/03/1996" sobre a imagem
 
 Cenário: Filmes › Gênero › Ação → título → ator → voltar duas vezes devolve a lista em Ação (#144)
     Dado que entrei com a lista de teste e o perfil "CaDu"

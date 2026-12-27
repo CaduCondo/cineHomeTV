@@ -328,6 +328,17 @@
     }).catch(function () { return null; });
   };
 
+  /** Página do ator: nome → { foto, nascimento, local, bio, filmografia[{titulo, ano, papel, nota, data}] } do TMDB, ou null. */
+  ServicoAuthFirebase.prototype.tmdbAtor = function (nome) {
+    var self = this;
+    if (!this.sessao()) return Promise.resolve(null);
+    return this._token().then(function (t) {
+      if (!t) return null;
+      return self.fetch(self.apiBase + '/api/ator?' + new URLSearchParams({ nome: nome }), { headers: { Authorization: 'Bearer ' + t } })
+        .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return j && j.dados ? j.dados : null; });
+    }).catch(function () { return null; });
+  };
+
   /* ---------- Indicações da Semana (issue #126): documento catalogo/indicacoes (todos leem, só o administrador grava) ---------- */
   ServicoAuthFirebase.prototype.indicacoesLer = function () {
     var self = this;

@@ -174,3 +174,29 @@ test('#195 OK do controle remoto segue a mesma regra: OK toca, OK de novo abre e
   assert.equal(ok(5000), 'tocar');
   assert.equal(ok(15000), 'telaCheia');
 });
+
+/* ---------------- página do ator: papel, nota, data e ficha (TMDB + Wikidata) ---------------- */
+test('Dado a filmografia do TMDB, quando procuro um título da lista, então acho papel, nota e data (nome ou nome original, mesmo ano)', () => {
+  const D = require('../../app/js/regras-detalhe.js');
+  const filmog = [{ titulo: 'Vingadores', original: 'The Avengers', ano: 2012, papel: 'Viúva Negra', nota: 7.7, data: '25/04/2012' }];
+  assert.deepEqual(D.dadosDaObra(filmog, { n: 'The Avengers [4K]', y: 2012 }), { papel: 'Viúva Negra', nota: 7.7, data: '25/04/2012' });
+  assert.deepEqual(D.dadosDaObra(filmog, { n: 'Vingadores', y: 1999 }), {}); // homônimo de outro ano não serve
+  assert.deepEqual(D.dadosDaObra(filmog, { n: 'Outro filme', y: 2012 }), {});
+  assert.deepEqual(D.dadosDaObra(null, { n: 'x' }), {});
+});
+
+test('Dado TMDB e Wikidata, quando junto a ficha, então o TMDB vale primeiro e o Wikidata completa nacionalidade e foto', () => {
+  const D = require('../../app/js/regras-detalhe.js');
+  const f = D.fichaDoAtor({ foto: 'tmdb.jpg', nascimento: '22/11/1984', local: 'Nova York, EUA', bio: 'Bio TMDB' }, { foto: 'wd.jpg', nacionalidade: 'Estados Unidos', nascimento: '01/01/1900', link: 'https://w' });
+  assert.equal(f.foto, 'tmdb.jpg'); assert.equal(f.nascimento, '22/11/1984'); assert.equal(f.local, 'Nova York, EUA');
+  assert.equal(f.nacionalidade, 'Estados Unidos'); assert.equal(f.bio, 'Bio TMDB'); assert.equal(f.link, 'https://w');
+  assert.equal(D.fichaDoAtor(null, { foto: 'wd.jpg' }).foto, 'wd.jpg');
+  assert.equal(D.fichaDoAtor(null, null), null);
+});
+
+test('Dado filmografia do TMDB, quando procuro filmes do ator, então ela também casa títulos (como a do Wikidata)', () => {
+  const D = require('../../app/js/regras-detalhe.js');
+  const itens = [{ id: '1', n: 'Filme A', y: 2020 }, { id: '2', n: 'Filme B', y: 2019 }];
+  const r = D.filmesDoAtor('Ana', itens, { filmografia: [{ titulo: 'Filme A', ano: 2020 }] });
+  assert.deepEqual(r.map((x) => x.id), ['1']);
+});

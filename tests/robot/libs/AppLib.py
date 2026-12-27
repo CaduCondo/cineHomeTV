@@ -2015,9 +2015,13 @@ class AppLib:
             u = route.request.url
             if 'wbsearchentities' in u:
                 corpo = {'search': [{'id': 'Q1', 'label': ator, 'description': descricao}]}
+            elif 'wbgetentities' in u and 'props=labels' in u:
+                corpo = {'entities': {'Q2': {'labels': {'pt': {'value': 'Rio de Janeiro, Brasil'}}}, 'Q3': {'labels': {'pt': {'value': 'Brasil'}}}}}
             elif 'wbgetentities' in u:
                 corpo = {'entities': {'Q1': {'descriptions': {'pt': {'value': descricao}}, 'sitelinks': {'ptwiki': {'title': ator}},
                                              'claims': {'P18': [{'mainsnak': {'datavalue': {'value': 'Foto.jpg'}}}],
+                                                        'P19': [{'mainsnak': {'datavalue': {'value': {'id': 'Q2'}}}}],
+                                                        'P27': [{'mainsnak': {'datavalue': {'value': {'id': 'Q3'}}}}],
                                                         'P569': [{'mainsnak': {'datavalue': {'value': {'time': '+1980-03-07T00:00:00Z'}}}}]}}}}
             elif 'query.wikidata.org' in u:
                 corpo = {'results': {'bindings': obras}}
@@ -2030,6 +2034,22 @@ class AppLib:
             route.fulfill(status=200, body=json.dumps(corpo), headers={'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*'})
         self._ctx.unroute(re.compile(r'https://([a-z]+\.)?(wikidata|wikipedia|wikimedia)\.org/.*'))
         self._ctx.route(re.compile(r'https://([a-z]+\.)?(wikidata|wikipedia|wikimedia)\.org/.*'), resposta)
+
+    def simular_tmdb_ator(self, ator, titulo, papel, nota, data):
+        """Ficha pronta do TMDB para a página do ator: nascimento, local, bio e UMA obra com papel, nota e data."""
+        ficha = {ator: {'nome': ator, 'foto': '', 'nascimento': '22/11/1984', 'local': 'São Paulo, Brasil', 'bio': 'História da atriz vinda do TMDB.',
+                        'filmografia': [{'tipo': 'filme', 'titulo': titulo, 'original': '', 'papel': papel, 'ano': 1996, 'data': data, 'nota': float(nota.replace(',', '.'))}]}}
+        self.page.evaluate("(d) => localStorage.setItem('cl.mock.tmdbAtor', JSON.stringify(d))", ficha)
+
+    def capa_do_ator(self, titulo):
+        """Capa da filmografia: devolve [papel acima, título abaixo, nota sobre a imagem, data sobre a imagem] e marca na foto."""
+        c = self.page.locator('.ator-obra', has=self.page.locator('.cl-poster__title', has_text=titulo)).first
+        c.wait_for()
+        self.evidencias.marcar(c)
+        txt = lambda sel: (c.locator(sel).first.inner_text().strip() if c.locator(sel).count() else '')
+        y = lambda sel: c.locator(sel).first.bounding_box()['y'] if c.locator(sel).count() else -1
+        return [txt('.ator-obra__papel'), txt('.cl-poster__title'), txt('.cl-rating'), txt('.cl-data'),
+                y('.ator-obra__papel') < y('.cl-poster__art') < y('.cl-poster__title')]
 
     def titulos_do_bloco(self, titulo):
         bloco = self.page.locator('.ator__bloco', has=self.page.locator('.h-sec', has_text=titulo)).first

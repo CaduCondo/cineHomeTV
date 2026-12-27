@@ -1246,6 +1246,17 @@ A foto de "${ator}" aparece no elenco
 O Wikidata conhece a atriz "${ator}"
     App.Simular Wikidata    ${ator}
 
+O TMDB conhece a atriz "${ator}" que faz "${papel}" em "${titulo}" com nota "${nota}" e data "${data}"
+    App.Simular Tmdb Ator    ${ator}    ${titulo}    ${papel}    ${nota}    ${data}
+
+Na capa de "${titulo}" vejo o papel "${papel}" acima, a nota "${nota}" e a data "${data}" sobre a imagem
+    ${c}=    App.Capa Do Ator    ${titulo}
+    Should Be Equal    ${c}[0]    ${papel}
+    Should Be Equal    ${c}[1]    ${titulo}
+    Should Contain    ${c}[2]    ${nota}
+    Should Be Equal    ${c}[3]    ${data}
+    Should Be True    ${c}[4]    O papel deve ficar acima da imagem e o nome do filme abaixo
+
 Toco no ator "${ator}"
     App.Tocar No Ator    ${ator}
 
