@@ -224,6 +224,9 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - **Decisões do Cadu:** implementar tudo em ordem de importância, testar e publicar seguindo o fluxo; na #192 apresentar sugestões de outros filtros antes de implementar; na #193 mostrar 2 ou 3 versões do fundo para ele escolher.
 - **Leituras do Claude (podem mudar):** "Mostrar Adultos" começa ligado e fica dentro de Senha de Bloqueio; gêneros sem filmes somem; tela cheia = abrir o player do app; fundo do filme usa degradê + painel translúcido (versão única até o Cadu escolher).
 
+## 27/dez/2026 — menu lateral de ícones (issues #241 a #246)
+- **Pedido do CaDu:** em TV/Filmes/Séries o menu vira coluna à esquerda com os ícones da imagem enviada (cinza e azul); só a seção atual habilitada; desliza por cima ao apontar/focar, mostrando legendas; Sair com alerta de confirmação.
+- **Leitura do Claude (pode mudar):** Início, Perfil, Configurações e Sair saem do topo nessas 3 telas e vão para a coluna; TV ao Vivo usa o ícone padrão porque a imagem não tem um para ela.
 ## 26/dez/2026 — teclado do login
 - **Pedido do Cadu:** tirar o teclado embutido da tela de login; usar o mesmo teclado do resto do sistema (flutuante, por cima, foco no campo digitado), só na TV; celular/computador seguem com o teclado do aparelho.
 - **Leitura do Claude (pode mudar):** o teclado flutuante do login tem só números, porque usuário e senha são numéricos. A tela Criar usuário (administrador) não foi mexida.

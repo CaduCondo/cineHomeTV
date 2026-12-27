@@ -1724,7 +1724,8 @@ class AppLib:
             self.page.wait_for_selector('.page')
             self.page.goto(self.app + p)
             self.ver_seta_voltar_no_topo_esquerdo()
-            self.page.locator('.cl-barra .cl-perfil__botao').wait_for(state='visible', timeout=15000)
+            # com o menu lateral (#241) o Perfil mora na coluna, não na barra do topo
+            self.page.locator('.cl-barra .cl-perfil__botao, .cl-menu #cl-menu-perfil').first.wait_for(state='visible', timeout=15000)
             outros = self.page.locator('.page .cl-btn:visible', has_text=re.compile(r'^\s*Início\s*$')).count()
             if outros:
                 raise AssertionError(f'{p} ainda tem {outros} botão(ões) "Início" fora do topo')
@@ -1767,7 +1768,12 @@ class AppLib:
         self.evidencias.provar('Prova: aba de hoje marcada: ' + txt)
 
     def tocar_inicio(self):
-        self.page.locator(self.INICIO).click()
+        # TV, Filmes e Séries têm o Início no menu lateral (#241); nas outras telas ele fica na barra do topo
+        self.page.wait_for_timeout(300)
+        if self.page.locator('.cl-menu').count():
+            self.page.locator('#cl-menu-inicio').click()
+        else:
+            self.page.locator(self.INICIO).click()
 
     def abrir_filme_pelo_nome(self, nome):
         self.page.goto(self.app + '/filmes.html')
@@ -1959,7 +1965,7 @@ class AppLib:
     def botoes_destacados_da_barra(self):
         """Rótulos dos botões da barra com o destaque de "página atual" (aria-current=page)."""
         self.page.locator('.cl-barra').wait_for(state='visible')
-        alvo = self.page.locator('.cl-barra [aria-current="page"]')
+        alvo = self.page.locator('.cl-barra [aria-current="page"], .cl-menu [aria-current="page"]')
         self.page.wait_for_timeout(200)
         self.evidencias.marcar(alvo)
         return [(e.get_attribute('aria-label') or '').strip() for e in alvo.all()]
@@ -1969,7 +1975,7 @@ class AppLib:
         estilos = []
         for p in paginas:
             self.page.goto(self.app + p)
-            alvo = self.page.locator('.cl-barra [aria-current="page"]')
+            alvo = self.page.locator('.cl-barra [aria-current="page"], .cl-menu [aria-current="page"]')
             alvo.wait_for(state='visible')
             estilos.append(alvo.evaluate("el => { const c = getComputedStyle(el), a = getComputedStyle(el, '::after'); return [c.backgroundColor, c.color, a.backgroundColor, a.height].join('|'); }"))
             self.evidencias.foto_extra(self.page, 'Destaque da página atual em ' + p)
@@ -1979,7 +1985,7 @@ class AppLib:
 
     def contraste_do_destaque(self):
         """O destaque tem contraste de texto suficiente (WCAG 4,5:1 ou mais) entre a cor do texto e a do fundo."""
-        c = self.page.locator('.cl-barra [aria-current="page"]').first.evaluate("el => { const s = getComputedStyle(el); return [s.color, s.backgroundColor]; }")
+        c = self.page.locator('.cl-barra [aria-current="page"], .cl-menu [aria-current="page"]').first.evaluate("el => { const s = getComputedStyle(el); return [s.color, s.backgroundColor]; }")
 
         def lum(cor):
             v = [int(x) for x in re.findall(r'\d+', cor)[:3]]
@@ -2325,3 +2331,59 @@ class AppLib:
         self.page.evaluate(
             "([id, pct, tipo]) => CL.saveProgress({ key: tipo + ':' + id, t: tipo, id: String(id), title: 'Título ' + id, p: '', u: '', pos: pct * 60, dur: 6000 })",
             [str(filme_id), int(pct), tipo])
+
+    # ---------- Menu lateral de ícones (#241 a #246) ----------
+    def menu_lateral_fechado_com_sete_icones(self):
+        self.page.locator('.cl-menu').wait_for(state='visible')
+        itens = self.page.locator('.cl-menu__item')
+        assert itens.count() == 7, f'esperava 7 ícones, achei {itens.count()}'
+        larg = self.page.locator('.cl-menu').bounding_box()['width']
+        assert larg < 100, f'a coluna devia estar fechada (fina), mede {larg}px'
+        self.evidencias.marcar(self.page.locator('.cl-menu'))
+        self.evidencias.provar('Prova: coluna fechada com 7 ícones, largura ' + str(round(larg)) + ' px')
+
+    def so_este_icone_do_menu_lateral_esta_habilitado(self, id_):
+        ativos = self.page.eval_on_selector_all('.cl-menu__item.is-atual', 'els => els.map(e => e.dataset.menu)')
+        assert ativos == [id_], f'devia estar habilitado só "{id_}", estão: {ativos}'
+        self.evidencias.marcar(self.page.locator(f'#cl-menu-{id_}'))
+        self.evidencias.provar('Prova: só o ícone "' + id_ + '" está azul (habilitado)')
+
+    def anotar_posicao_do_conteudo(self):
+        self._pos_conteudo = self.page.evaluate("() => { const e = document.querySelector('#root') || document.body; return Math.round(e.getBoundingClientRect().left); }")
+
+    def apontar_para_o_menu_lateral(self):
+        self.page.locator('.cl-menu').hover()
+        self.page.wait_for_function("() => document.querySelector('.cl-menu').getBoundingClientRect().width > 200")
+
+    def focar_o_menu_lateral(self):
+        self.page.locator('#cl-menu-inicio').focus()
+        self.page.wait_for_function("() => document.querySelector('.cl-menu').getBoundingClientRect().width > 200")
+
+    def menu_lateral_mostra_os_nomes(self):
+        nomes = self.page.eval_on_selector_all('.cl-menu__rotulo', 'els => els.map(e => e.textContent)')
+        assert nomes == ['Início', 'TV ao Vivo', 'Filmes', 'Séries', 'Perfil', 'Configurações', 'Sair'], nomes
+        visivel = self.page.evaluate("() => getComputedStyle(document.querySelector('.cl-menu__rotulo')).opacity")
+        self.page.wait_for_timeout(300)
+        self.evidencias.marcar(self.page.locator('.cl-menu'))
+        self.evidencias.provar('Prova: legendas ' + ', '.join(nomes))
+
+    def conteudo_nao_se_mexeu(self):
+        agora = self.page.evaluate("() => { const e = document.querySelector('#root') || document.body; return Math.round(e.getBoundingClientRect().left); }")
+        assert agora == self._pos_conteudo, f'o conteúdo andou de {self._pos_conteudo} para {agora}px'
+        self.evidencias.provar('Prova: conteúdo parado em x=' + str(agora) + ' px com a coluna aberta')
+
+    def alerta_do_menu_lateral_com_sair_habilitado(self, titulo):
+        self.page.locator('.cl-menu__alerta h2', has_text=titulo).wait_for(state='visible')
+        assert self.page.locator('#cl-menu-sair.is-atual').count() == 1, 'o ícone Sair por trás devia estar azul'
+        assert self.page.locator('.cl-menu__alerta img[src*="sair-on"]').count() == 1, 'o ícone dentro do alerta devia estar azul'
+        self.evidencias.marcar(self.page.locator('.cl-menu__alerta'))
+        self.evidencias.provar('Prova: alerta "' + titulo + '" com o ícone de Sair azul por trás e dentro')
+
+    def menu_lateral_tem_e_topo_so_voltar(self, nomes):
+        esperado = [n.strip() for n in nomes.split(',')]
+        achados = self.page.eval_on_selector_all('.cl-menu__item', 'els => els.map(e => e.getAttribute("aria-label"))')
+        assert achados == esperado, f'menu lateral: {achados}'
+        topo = self.page.eval_on_selector_all('.cl-barra button', 'els => els.map(e => e.getAttribute("aria-label"))')
+        assert topo == ['Voltar'], f'o topo devia ter só o Voltar, tem: {topo}'
+        self.evidencias.marcar(self.page.locator('.cl-menu'))
+        self.evidencias.provar('Prova: menu lateral ' + ', '.join(achados) + '; topo só com Voltar')

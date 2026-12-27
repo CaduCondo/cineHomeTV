@@ -59,7 +59,8 @@ Cenário: No controle remoto a seta recebe o foco e o OK volta
     Então a seta Voltar está com o foco
     Quando pressiono a seta "ArrowRight"
     Então a seta Voltar não está mais com o foco
-    Quando pressiono a seta "ArrowLeft"
+    # Desde 27/dez (#241) o topo só tem o Voltar: de volta ao Voltar pelo Shift+Tab (a seta para a esquerda no campo de busca move o cursor do texto)
+    Quando pressiono a seta "Shift+Tab"
     Então a seta Voltar está com o foco
     Quando pressiono a seta "Enter"
     Então estou na página "home.html"
