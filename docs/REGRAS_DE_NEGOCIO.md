@@ -493,3 +493,10 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - **Adultos (#259):** a caixa de Adultos é o mesmo "Mostrar Adultos" de Senha de Bloqueio e **pede a senha de 4 números** para mudar. Trocar a senha e bloquear categorias continua em Senha de Bloqueio.
 - **Apresentação de dados (#261):** a tela usa `CL.preferenciaDados()` / `CL.setPreferenciaDados({ nota, data })` (regras em "Nota e data nos banners" acima).
 - **Minhas informações (#262):** usuário, tipo, plano, telas, ativação e expiração do usuário logado, sem botão Planos.
+
+## Datas, elenco e episódio na tela do filme/série (#253 a #257; pedido do Cadu em 27/dez/2026)
+- **Data de lançamento completa:** o botão mostra DD/MM/AAAA. Vale a data do provedor; sem ela, a do TMDB; sem data completa, só o ano. Tocar nela abre a listagem filtrada pelo ano.
+- **Temporada:** cada temporada tem a sua data (TMDB; sem ele, a do episódio mais antigo). Aparece abaixo das abas como botão que filtra pelo ano. Cada episódio mostra a sua data ao lado do código TXXEXX, quando o provedor manda.
+- **Elenco:** o bloco nunca some. Sem atores, mostra "Sem elenco nesta lista." Fica acima de "Você também pode gostar:" (personagem, foto, nome do ator).
+- **Série igual ao filme em cima:** texto à esquerda e prévia à direita, sem pôster ao lado da sinopse (substitui o 3 colunas da #194).
+- **Episódio:** tocar abre direto o player e o vídeo começa sozinho.

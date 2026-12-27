@@ -337,7 +337,7 @@
   /**
    * Card do episódio. Com `code` (ex.: "T01E01", issue #106) a linha de cima mostra o código
    * e o número some da imagem; com `rating` a nota do episódio fica no canto superior direito
-   * da imagem, no formato "X,XX".
+   * da imagem, no formato "X,XX". Com `date` (DD/MM/AAAA, #254) a data do episódio vem ao lado do código.
    */
   function EpisodeCard(props) {
     var hasProgress = props.progress != null && props.progress > 0;
@@ -357,7 +357,7 @@
         'div',
         { className: 'cl-ep__body' },
         props.code
-          ? h('div', { className: 'cl-ep__info cl-ep__code' }, props.code)
+          ? h('div', { className: 'cl-ep__info cl-ep__code' }, props.code, props.date && h('span', { className: 'cl-ep__date' }, ' · ' + props.date))
           : h('div', { className: 'cl-ep__info' }, 'Temporada ' + pad(props.season) + ' · Episódio ' + pad(props.number)),
         h('div', { className: 'cl-ep__title' }, props.title),
         props.synopsis && h('p', { className: 'cl-ep__syn' }, props.synopsis),
