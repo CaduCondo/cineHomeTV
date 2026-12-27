@@ -1493,5 +1493,14 @@ Toco em Sair no menu lateral
 Vejo o alerta "${titulo}" com o ícone de Sair habilitado
     App.Alerta Do Menu Lateral Com Sair Habilitado    ${titulo}
 
-O menu lateral tem "${nomes}" e o topo só o Voltar
-    App.Menu Lateral Tem E Topo So Voltar    ${nomes}
+O menu lateral tem "${nomes}" e não há barra no topo
+    App.Menu Lateral Tem E Sem Barra    ${nomes}
+
+Não há barra no topo e a coluna ocupa a altura toda
+    App.Ver Menu Lateral Sem Barra
+
+A coluna tem marca, Início, seções ao centro e Perfil, Configurações e Sair no rodapé
+    App.Ver Marca E Grupos Do Menu Lateral
+
+A linha da borda do menu aberto fica rente ao fim do texto
+    App.Borda Do Menu Aberto Rente Ao Texto

@@ -876,8 +876,8 @@
    * MENU LATERAL (issues #241 a #246, pedido do Cadu em 27/dez/2026)
    * ===================================================================== */
 
-  /** Telas que trocam o menu do topo pela coluna de ícones à esquerda. */
-  var TELAS_COM_MENU_LATERAL = ['tv.html', 'filmes.html', 'series.html'];
+  /** Telas que trocam a barra do topo pela coluna à esquerda (sem topo, #253). O player tem os próprios controles em tela cheia. */
+  var TELAS_COM_MENU_LATERAL = ['tv.html', 'filmes.html', 'series.html', 'detalhe.html', 'ator.html'];
   /** Itens da coluna, de cima para baixo. `ativoEm` = tela em que o ícone fica azul (habilitado). `arte` = nome do arquivo em assets/menu. */
   var ITENS_DO_MENU_LATERAL = [
     { id: 'inicio', rotulo: 'Início', url: 'home.html', arte: 'home' },
@@ -892,10 +892,14 @@
   function mostraMenuLateral(pagina, ctx) {
     return TELAS_COM_MENU_LATERAL.indexOf(pagina || '') >= 0 && !!(ctx && ctx.temPerfil);
   }
-  /** Itens da coluna para a tela atual: só o da seção em que o usuário está vem com `atual: true` (os outros ficam apagados). */
-  function itensDoMenuLateral(pagina) {
+  /**
+   * Itens da coluna para a tela atual: só o da seção em que o usuário está vem com `atual: true` (os outros ficam apagados).
+   * Na tela do filme/série (detalhe.html) a seção atual é Filmes ou Séries, conforme `ctx.tipo` (#254).
+   */
+  function itensDoMenuLateral(pagina, ctx) {
+    var secao = pagina === 'detalhe.html' ? ((ctx && ctx.tipo === 'series') ? 'series.html' : 'filmes.html') : pagina;
     return ITENS_DO_MENU_LATERAL.map(function (i) {
-      return { id: i.id, rotulo: i.rotulo, url: i.url, arte: i.arte, icone: i.icone, atual: !!i.ativoEm && i.ativoEm === pagina };
+      return { id: i.id, rotulo: i.rotulo, url: i.url, arte: i.arte, icone: i.icone, atual: !!i.ativoEm && i.ativoEm === secao };
     });
   }
 

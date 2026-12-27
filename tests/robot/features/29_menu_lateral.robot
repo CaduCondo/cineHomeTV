@@ -53,3 +53,34 @@ Cenário: Sair confirmado leva para a tela de entrar
     E toco em Sair no menu lateral
     E toco em "Sim, sair"
     Então estou na página "entrar.html"
+
+Cenário: Sem barra no topo: a coluna ocupa a altura toda (#253)
+    [Tags]    sanity
+    Dado que entrei pela demonstração com o perfil "CaDu"
+    Quando abro a tela "filmes.html"
+    Então não há barra no topo e a coluna ocupa a altura toda
+    E a coluna tem marca, Início, seções ao centro e Perfil, Configurações e Sair no rodapé
+
+Cenário: A linha da borda do menu aberto fica rente ao texto (#255)
+    Dado que entrei pela demonstração com o perfil "CaDu"
+    Quando abro a tela "tv.html"
+    Então a linha da borda do menu aberto fica rente ao fim do texto
+
+Cenário: O menu lateral continua na tela do filme, com Filmes azul (#254)
+    [Tags]    sanity
+    Dado que entrei pela demonstração com o perfil "CaDu"
+    Quando abro a tela "detalhe.html?t=movie&id=d1"
+    Então não há barra no topo e a coluna ocupa a altura toda
+    E só o ícone "filmes" do menu lateral está habilitado
+
+Cenário: O menu lateral continua na tela da série, com Séries azul (#254)
+    Dado que entrei pela demonstração com o perfil "CaDu"
+    Quando abro a tela "detalhe.html?t=series&id=sd1"
+    Então não há barra no topo e a coluna ocupa a altura toda
+    E só o ícone "series" do menu lateral está habilitado
+
+Cenário: O menu lateral continua na página do ator (#254)
+    Dado que entrei pela demonstração com o perfil "CaDu"
+    Quando abro a tela "ator.html?n=Tom%20Hardy"
+    Então não há barra no topo e a coluna ocupa a altura toda
+    E o menu lateral tem "Início, TV ao Vivo, Filmes, Séries, Perfil, Configurações, Sair" e não há barra no topo
