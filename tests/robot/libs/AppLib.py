@@ -1312,18 +1312,18 @@ class AppLib:
         return alvo.inner_text()
 
     def nota_no_canto_do_episodio(self, n):
-        """Texto da nota do episódio N; falha se ela não estiver no canto SUPERIOR DIREITO da imagem."""
+        """Texto da nota do episódio N; falha se ela não estiver no canto SUPERIOR ESQUERDO da imagem (a data fica no direito)."""
         ep = self.page.locator(self.SEL_EP).nth(int(n) - 1)
         nota = ep.locator('.cl-ep__still .cl-rating')
         nota.wait_for(state='visible')
         img = ep.locator('.cl-ep__still').bounding_box()
         b = nota.bounding_box()
-        folga_dir = (img['x'] + img['width']) - (b['x'] + b['width'])
+        folga_esq = b['x'] - img['x']
         folga_topo = b['y'] - img['y']
-        if not (0 <= folga_dir <= 20 and 0 <= folga_topo <= 20):
-            raise AssertionError(f'A nota não está no canto superior direito (folga direita {folga_dir:.0f}px, topo {folga_topo:.0f}px)')
+        if not (0 <= folga_esq <= 12 and 0 <= folga_topo <= 12):
+            raise AssertionError(f'A nota não está no canto superior esquerdo (folga esquerda {folga_esq:.0f}px, topo {folga_topo:.0f}px)')
         self.evidencias.marcar(nota)
-        self.evidencias.provar(f'Prova: nota "{nota.inner_text().strip()}" a {folga_dir:.0f}px da direita e {folga_topo:.0f}px do topo da imagem')
+        self.evidencias.provar(f'Prova: nota "{nota.inner_text().strip()}" a {folga_esq:.0f}px da esquerda e {folga_topo:.0f}px do topo da imagem')
         return nota.inner_text().strip()
 
     def notas_nos_episodios(self):
@@ -2177,6 +2177,61 @@ class AppLib:
         self.evidencias.marcar(self.page.locator('.cl-poster').first)
         self.evidencias.provar(f'Prova: {n} nota(s) visível(is) nas capas desta tela')
         return n
+
+    def notas_das_capas_no_formato(self):
+        textos = [t.strip() for t in self.page.locator('.cl-poster .cl-rating:visible').all_inner_texts()]
+        ruins = [t for t in textos if not re.match(r'^\d{1,2},\d{2}$', t)]
+        if not textos or ruins:
+            raise AssertionError(f'Notas fora do formato X,XX: {ruins or "nenhuma nota"}')
+        self.evidencias.provar('Prova: notas das capas = ' + ', '.join(textos[:5]))
+
+    # ---------- nota e data sobre os banners (27/dez/2026) ----------
+    def banner_com_nota_a_esquerda_e_data_a_direita(self):
+        """Primeira capa: nota no canto superior esquerdo e data no direito, pequenas, perto da borda e um pouco transparentes;
+        sem o ano embaixo do título."""
+        capa = self.page.locator('.cl-poster', has=self.page.locator('.cl-data')).first
+        capa.wait_for(state='visible')
+        art = capa.locator('.cl-poster__art').bounding_box()
+        nota = capa.locator('.cl-rating').bounding_box()
+        data = capa.locator('.cl-data').bounding_box()
+        esq = nota['x'] - art['x']
+        dir_ = (art['x'] + art['width']) - (data['x'] + data['width'])
+        if not (-1 <= esq <= 8 and -1 <= dir_ <= 8):
+            raise AssertionError(f'Nota/data longe da borda (esquerda {esq:.0f}px, direita {dir_:.0f}px)')
+        opac = float(capa.locator('.cl-data').evaluate('e => getComputedStyle(e).opacity'))
+        if not opac < 1:
+            raise AssertionError('A data deveria ser um pouco transparente')
+        if capa.locator('.cl-poster__year').count() != 0:
+            raise AssertionError('O ano não deveria aparecer embaixo do título')
+        self.evidencias.marcar(capa)
+        self.evidencias.provar(f'Prova: nota a {esq:.0f}px da esquerda, data a {dir_:.0f}px da direita, sem ano embaixo do título')
+
+    def datas_dos_banners_em_dd_mm_aaaa(self):
+        textos = [t.strip() for t in self.page.locator('.cl-poster .cl-data:visible').all_inner_texts()]
+        ruins = [t for t in textos if not re.match(r'^\d{2}/\d{2}/\d{4}$', t)]
+        if not textos or ruins:
+            raise AssertionError(f'Datas fora do formato DD/MM/AAAA: {ruins or "nenhuma data"}')
+        self.evidencias.provar('Prova: datas dos banners = ' + ', '.join(textos[:4]))
+
+    def desligar_nota_e_data_dos_banners(self, nota, data):
+        self.page.evaluate('([n, d]) => CL.setPreferenciaDados({ nota: n, data: d })', [bool(nota), bool(data)])
+        self.page.wait_for_timeout(200)
+
+    def datas_visiveis_nos_banners(self):
+        self.page.wait_for_selector('.cl-poster')
+        return self.page.locator('.cl-poster .cl-data:visible').count()
+
+    def coracao_entre_a_nota_e_a_data(self):
+        """O coração da primeira capa que está na Minha Lista fica no meio do topo: depois da nota e antes da data."""
+        capa = self.page.locator('.cl-poster', has=self.page.locator('.cl-poster__fav')).first
+        capa.wait_for(state='visible')
+        nota = capa.locator('.cl-rating').bounding_box()
+        data = capa.locator('.cl-data').bounding_box()
+        c = capa.locator('.cl-poster__fav').bounding_box()
+        if not (nota['x'] + nota['width'] <= c['x'] and c['x'] + c['width'] <= data['x']):
+            raise AssertionError(f'O coração não está entre a nota e a data: nota={nota} coração={c} data={data}')
+        self.evidencias.marcar(capa)
+        self.evidencias.provar('Prova: coração vermelho entre a nota (esquerda) e a data (direita)')
 
     def notas_das_capas_no_formato(self):
         textos = [t.strip() for t in self.page.locator('.cl-poster .cl-rating:visible').all_inner_texts()]

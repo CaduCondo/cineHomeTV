@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/rules.js"></script><script src="js/tvaovivo.js"></script><script src="js/regras-assistir.js"></script><script src="js/listagem.js"></script><script src="js/categorias.js"></script><script src="js/bloqueio.js"></script><script src="js/regras-catalogo.js"></script><script src="js/regras-detalhe.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><script src="js/hls.min.js"></script><script src="js/fonte-video.js"></script><script src="js/ator.js"></script><title>Detalhe · CineHomeTV</title></head>
+<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/regras-banner.js"></script><script src="js/rules.js"></script><script src="js/tvaovivo.js"></script><script src="js/regras-assistir.js"></script><script src="js/listagem.js"></script><script src="js/categorias.js"></script><script src="js/bloqueio.js"></script><script src="js/regras-catalogo.js"></script><script src="js/regras-detalhe.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><script src="js/hls.min.js"></script><script src="js/fonte-video.js"></script><script src="js/ator.js"></script><title>Detalhe · CineHomeTV</title></head>
 <body><div class="page"><div id="root"></div></div>
 <script src="js/regras-serie.js"></script><!-- regras da tela da série (issue #106) -->
 <script>
@@ -224,7 +224,7 @@ function App() {
     T === 'series' && keys.length > 0 && h('div', { className: 'temporadas' }, h('h2', { className: 'h-sec' }, 'Episódios'),
       h(C.SeasonTabs, { title: 'Temporadas:', seasons: abas.map(function (a) { return { label: a.rotulo, short: a.curto }; }), active: Math.max(0, keys.indexOf(sk)), onSelect: function (i) { set({ season: i }); } }),
       h('div', { className: 'ep-grid', key: 'ep' + sk }, window.CLRules.episodiosDaTemporada(eps, sk).map(function (e) {
-        return h(C.EpisodeCard, { key: e.id, season: Number(sk), number: e.num, code: S.codigoDoEpisodio(sk, e.num), title: e.title, synopsis: e.plot, still: e.img || undefined, rating: S.notaDoEpisodio(e) || undefined, progress: CL.progressOf('series:' + item.id + ':' + e.id) || undefined, onClick: function () { play(e, sk); } });
+        return h(C.EpisodeCard, { key: e.id, season: Number(sk), number: e.num, code: S.codigoDoEpisodio(sk, e.num), title: e.title, synopsis: e.plot, still: e.img || undefined, rating: S.notaDoEpisodio(e) || undefined, date: CL.dataBanner({ d: e.d }) || undefined, progress: CL.progressOf('series:' + item.id + ':' + e.id) || undefined, onClick: function () { play(e, sk); } });
       }))),
     T === 'series' && keys.length === 0 && h('div', { className: 'msg', style: { marginTop: 16 } }, 'Carregando episódios…'),
 
@@ -232,7 +232,7 @@ function App() {
     st.related.length > 0 && h('div', { className: 'dicas' }, h('h2', { className: 'h-sec' }, 'Você também pode gostar:'),
       // #203: capas menores = mais títulos por vez (antes 6 na TV, 4 no tablet, 2 no celular)
       h(C.Carousel, { perPage: { tv: 9, tablet: 6, phone: 3 } }, st.related.map(function (x) {
-        return h(C.PosterCard, { key: x.id, title: x.n, year: x.y || undefined, rating: x.r || undefined, src: x.p, progress: (CL.progressoDoTitulo(T, x.id) || {}).pct, onClick: function () { location.href = 'detalhe.html?t=' + T + '&id=' + encodeURIComponent(x.id); } });
+        return h(C.PosterCard, { key: x.id, title: x.n, date: CL.dataBanner(x) || undefined, rating: x.r || undefined, src: x.p, progress: (CL.progressoDoTitulo(T, x.id) || {}).pct, onClick: function () { location.href = 'detalhe.html?t=' + T + '&id=' + encodeURIComponent(x.id); } });
       })))
   );
 }

@@ -3,7 +3,7 @@ Language: pt-BR
 *** Settings ***
 Documentation     Funcionalidade: tela da série (issue #106).
 ...               Temporadas em abas "Temporada N" que quebram de linha; no celular "Temporadas:" e abas só com o número.
-...               Cada episódio mostra o código TXXEXX, o nome, a descrição e a nota no canto superior direito da imagem.
+...               Cada episódio mostra o código TXXEXX, o nome, a descrição e a nota no canto superior esquerdo da imagem.
 ...               O elenco fica acima das temporadas, com o personagem acima da foto.
 ...               Provedor falso: a 1ª série tem T1 com 6 episódios (notas 7.1 a 7.6) e T2 com 3 (sem nota);
 ...               a "Série Longa" tem 12 temporadas. A "Terra da Máfia" (demonstração) tem foto e personagem no elenco.
@@ -33,11 +33,11 @@ Cenário: Cada episódio mostra o código TXXEXX, o nome e a descrição
     E o episódio 1 mostra "Resumo do episódio."
     E o episódio 6 mostra "T01E06"
 
-Cenário: A nota do episódio fica no canto superior direito da imagem
+Cenário: A nota do episódio fica no canto superior esquerdo da imagem
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a primeira série
-    Então a nota do episódio 1 é "7,10" no canto superior direito da imagem
-    E a nota do episódio 6 é "7,60" no canto superior direito da imagem
+    Então a nota do episódio 1 é "7,10" no canto superior esquerdo da imagem
+    E a nota do episódio 6 é "7,60" no canto superior esquerdo da imagem
 
 Cenário: Episódio sem nota no provedor não mostra selo de nota
     Dado que entrei com a lista de teste e o perfil "CaDu"
@@ -70,7 +70,7 @@ Cenário: No celular aparece "Temporadas:" e as abas mostram só o número
     Então vejo o rótulo "Temporadas:" antes das abas
     E vejo as abas "1, 2"
     E o episódio 1 mostra "T01E01"
-    E a nota do episódio 1 é "7,10" no canto superior direito da imagem
+    E a nota do episódio 1 é "7,10" no canto superior esquerdo da imagem
     E percorro a tela e nada passa da largura
 
 Cenário: O elenco fica acima das temporadas com o personagem acima da foto

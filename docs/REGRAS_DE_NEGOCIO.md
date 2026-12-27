@@ -149,7 +149,7 @@ Pedido do Cadu (14/dez/2026). Regras em `app/js/regras-catalogo.js` (Filmes/Sér
 - **Elenco acima das temporadas**: foto do ator e, **abaixo da foto, o nome do personagem** (e o nome do ator embaixo). No máximo 16, sem repetidos. O provedor Xtream manda **só os nomes** (sem foto e sem personagem): aí aparece a inicial e o nome do ator. Foto e personagem dependem de um catálogo externo (TMDB), a fazer.
 - **Temporadas em abas** "Temporada 1", "Temporada 2"… em ordem numérica (2 antes de 10; "01" vira "1"). Se não couberem na largura, **quebram para a linha de baixo** (nunca barra lateral).
 - **Celular:** rótulo **"Temporadas:"** e abas só com o número: | 1 | 2 | 3 |.
-- **Episódio:** código **TXXEXX** (T01E01 = temporada 1, episódio 1; acima de 99 não corta: T01E105), nome, breve descrição e a **nota do episódio no canto superior direito da imagem** (X,XX). Sem nota no provedor (ou nota 0/fora de 0 a 10): sem selo.
+- **Episódio:** código **TXXEXX** (T01E01 = temporada 1, episódio 1; acima de 99 não corta: T01E105), nome, breve descrição e a **nota do episódio no canto superior esquerdo da imagem** (a **data** do episódio, quando o provedor manda, no direito) (X,XX). Sem nota no provedor (ou nota 0/fora de 0 a 10): sem selo.
 - Todos os episódios da temporada aparecem numa grade que desce a página: 4 por linha na TV, 2 no tablet, 1 no celular (imagem à esquerda, texto à direita).
 - **Filme:** a mesma tela, sem temporadas e episódios (elenco logo abaixo dos dados).
 - **Dicas no fim da tela:** o carrossel **"Você também pode gostar:"** fica abaixo do último episódio (série) ou logo abaixo do elenco (filme), com títulos do mesmo tipo e da mesma categoria/gênero (regra em `regras-catalogo.js`, `vocePodeGostar`; ver issue #122).
@@ -478,3 +478,11 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - O selo é cor + símbolo da plataforma (sem imagem de logotipo de terceiros no repositório). Plataforma sem marca própria ganha a inicial numa cor fixa. Onde incluir uma nova: `MARCAS` em `app/js/regras-catalogo.js`.
 - Aparece na **capa** (canto de baixo à esquerda) e na **tela do filme/série** (ao lado da nota e dos gêneros). Componente `StreamingMark` no design system.
 - #240 (manter visíveis todos os canais, filmes, séries e canais gravados): nada é escondido por causa do selo nem de filtro novo; a marca só informa.
+
+## Nota e data nos banners (pedido do CaDu, 27/dez/2026)
+- Em **filmes, séries e episódios** o banner (capa) mostra: **nota "X,XX" no canto superior esquerdo**, **data de lançamento no canto superior direito** e, se o título está na Minha Lista, o **coração vermelho no meio do topo (entre a nota e a data)**. Nota e data ficam perto das bordas, com letra pequena e **um pouco transparentes**.
+- A data é **DD/MM/AAAA** (a da própria série/filme/episódio; cada episódio pode ter a sua). O **ano deixa de aparecer embaixo do título** (a data já diz).
+- Se o provedor só manda o **ano** na lista (comum em filmes), o banner mostra o ano no lugar da data; sem nada, não mostra. A tela do filme continua mostrando a data completa (vem da ficha do filme).
+- As etiquetas "Filme/Série/Canal" (Home e Favoritos) passam para o **canto inferior esquerdo** da capa, para não brigar com a nota, o coração e a data.
+- **Preferência por perfil** (começa ligada): mostrar a nota e mostrar a data. Desligou, some de todos os banners (filmes, séries, episódios) de uma vez; a nota continua na tela do filme. Guardada em `CL.preferenciaDados()` → `{ nota, data }`; `CL.setPreferenciaDados({ nota, data })` (a tela Configurações › Apresentação de dados só liga os botões). A opção antiga "Nota nas capas" (#191) continua valendo como ponto de partida da nota.
+- Regra pura: `app/js/regras-banner.js` (`CLBanner.dataDoBanner`, `normalizarPreferencia`, `atributosDoHtml`); testes `tests/unit/regras-banner.test.js` e `30_nota_e_data_nos_banners.robot`.
