@@ -1103,6 +1103,9 @@ As dicas não trazem o título aberto
 Todas as telas têm a seta Voltar no topo esquerdo
     App.Percorrer Telas Conferindo Seta    /filmes.html    /series.html    /tv.html    /detalhe.html?t=movie&id=d1    /detalhe.html?t=series&id=sd1    /favoritos.html    /perfil.html    /configuracoes.html    /plano.html    /criar-usuario.html    /contas.html    /lista.html?trocar=1    /minhas-informacoes.html    /versao.html    /embreve.html?t=Mensagens    /perfis.html    /recuperar.html
 
+Levo o foco para a seta Voltar
+    App.Levar O Foco Para A Seta Voltar
+
 Não vejo a seta Voltar
     App.Nao Ver Seta Voltar
 

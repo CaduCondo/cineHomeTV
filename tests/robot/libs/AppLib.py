@@ -1643,7 +1643,7 @@ class AppLib:
 
     def ver_seta_voltar_no_topo_esquerdo(self):
         """A seta existe, está visível e fica no canto de cima à esquerda (primeiros 12% da largura e 120 px de altura)."""
-        seta = self.page.locator(self.SETA_VOLTAR)
+        seta = self.page.locator(self.SETA_VOLTAR).first
         seta.wait_for(state='visible', timeout=15000)
         caixa = seta.bounding_box()
         largura = self.page.viewport_size['width']
@@ -1671,6 +1671,9 @@ class AppLib:
                 self.ver_seta_voltar_no_topo_esquerdo()
             self.evidencias.foto_extra(self.page, 'Seta Voltar em ' + p)
 
+    def levar_o_foco_para_a_seta_voltar(self):
+        self.page.locator(self.SETA_VOLTAR).first.focus()
+
     def tocar_seta_voltar(self):
         self.page.locator(self.SETA_VOLTAR).click()
 
@@ -1680,7 +1683,7 @@ class AppLib:
             raise AssertionError(f'A seta Voltar é menor que 44 px no celular: {caixa}')
 
     def seta_voltar_tem_o_foco(self):
-        seta = self.page.locator(self.SETA_VOLTAR)
+        seta = self.page.locator(self.SETA_VOLTAR).first
         if not seta.evaluate('el => el === document.activeElement'):
             raise AssertionError('O foco do controle não está na seta Voltar')
         self.evidencias.marcar(seta)
@@ -1696,7 +1699,7 @@ class AppLib:
 
     def seta_voltar_sem_o_foco(self):
         """O foco saiu da seta (o controle não fica preso nela)."""
-        seta = self.page.locator(self.SETA_VOLTAR)
+        seta = self.page.locator(self.SETA_VOLTAR).first
         if seta.evaluate('el => el === document.activeElement'):
             raise AssertionError('O foco ficou preso na seta Voltar')
         self.evidencias.provar('Prova: o foco saiu da seta Voltar para ' + self.page.evaluate("() => (document.activeElement.getAttribute('aria-label') || document.activeElement.textContent || '').trim().slice(0, 40)"))
@@ -1729,7 +1732,8 @@ class AppLib:
             self.page.goto(self.app + '/home.html')
             self.page.wait_for_selector('.page')
             self.page.goto(self.app + p)
-            if p.split('?')[0] in self.TELAS_SEM_VOLTAR_NA_COLUNA:
+            self.page.wait_for_timeout(500)  # dá tempo de o app colocar a barra ou a coluna
+            if self.page.locator('.cl-menu').count():  # telas com menu lateral: sem barra no topo (#253)
                 self.ver_menu_lateral_sem_barra()
                 self.evidencias.foto_extra(self.page, 'Menu lateral em ' + p)
                 continue
