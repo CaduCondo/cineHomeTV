@@ -5,7 +5,7 @@
 /*
  * Configurações › Apresentação de dados (#261). O que aparece SOBRE os banners de filmes, séries e episódios:
  * a nota e a data de lançamento (DD/MM/AAAA). Escolha por perfil, as duas ligadas de início.
- * Armazenamento: CL.apresentacao() / CL.setApresentacao('nota'|'data', true|false) em js/app.js.
+ * Armazenamento (regras em js/regras-banner.js): CL.preferenciaDados() → { nota, data } e CL.setPreferenciaDados({ nota, data }) em js/app.js.
  */
 if (!CL.guard(true)) throw new Error('redirect');
 var h = React.createElement, C = window.CinemaLivre;
@@ -14,8 +14,8 @@ var ITENS = [
   { chave: 'data', rotulo: 'Mostrar a data de lançamento sobre os banners', ajuda: 'A data no formato DD/MM/AAAA, no canto de cima à direita.' }
 ];
 function App() {
-  var s = React.useState(CL.apresentacao()), ap = s[0], setAp = s[1];
-  function mudar(chave) { CL.setApresentacao(chave, !ap[chave]); setAp(CL.apresentacao()); }
+  var s = React.useState(CL.preferenciaDados()), ap = s[0], setAp = s[1];
+  function mudar(chave) { var n = Object.assign({}, ap); n[chave] = !ap[chave]; CL.setPreferenciaDados(n); setAp(CL.preferenciaDados()); }
   return h('div', null,
     h('div', { className: 'topbar' }, h('h1', { className: 'h-title' }, 'Apresentação de dados'),
       h('div', { className: 'btns' }, h(C.ActionButton, { icon: 'back', onClick: function () { location.href = 'configuracoes.html'; } }, 'Configurações'))),

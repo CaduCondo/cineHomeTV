@@ -1100,7 +1100,7 @@ O episódio ${n} mostra "${trecho}"
     ${t}=    App.Texto Do Episodio    ${n}
     Should Contain    ${t}    ${trecho}
 
-A nota do episódio ${n} é "${nota}" no canto superior direito da imagem
+A nota do episódio ${n} é "${nota}" no canto superior esquerdo da imagem
     ${t}=    App.Nota No Canto Do Episodio    ${n}
     Should Be Equal    ${t}    ${nota}
 
@@ -1524,3 +1524,22 @@ Vejo o alerta "${titulo}" com o ícone de Sair habilitado
 
 O menu lateral tem "${nomes}" e o topo só o Voltar
     App.Menu Lateral Tem E Topo So Voltar    ${nomes}
+
+Os banners mostram a nota à esquerda e a data à direita, sem o ano embaixo do título
+    App.Banner Com Nota A Esquerda E Data A Direita
+
+As datas dos banners estão no formato DD/MM/AAAA
+    App.Datas Dos Banners Em Dd Mm Aaaa
+
+Desligo a data dos banners
+    App.Desligar Nota E Data Dos Banners    ${True}    ${False}
+
+Desligo a nota dos banners
+    App.Desligar Nota E Data Dos Banners    ${False}    ${True}
+
+Vejo ${n} datas nos banners
+    ${c}=    App.Datas Visiveis Nos Banners
+    Should Be Equal As Integers    ${c}    ${n}
+
+O coração da capa fica entre a nota e a data
+    App.Coracao Entre A Nota E A Data

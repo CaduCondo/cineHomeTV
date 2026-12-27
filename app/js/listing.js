@@ -288,7 +288,7 @@
             : h('div', { className: 'grid5' }, shown.map(function (x) {
               // segurar a capa põe/tira da Minha lista (#118); o coração mostra quem já está nela; barrinha = quanto já assistiu (#119)
               return h(C.PosterCard, {
-                key: x.id, dataId: x.id, title: x.n, year: x.y || undefined, rating: x.r || undefined, src: x.p, progress: progresso[x.id], streaming: K.marcasDoTitulo(x, st.cats), fav: ctx.minhaLista.indexOf(String(x.id)) >= 0,
+                key: x.id, dataId: x.id, title: x.n, date: CL.dataBanner(x) || undefined, rating: x.r || undefined, src: x.p, progress: progresso[x.id], streaming: K.marcasDoTitulo(x, st.cats), fav: ctx.minhaLista.indexOf(String(x.id)) >= 0,
                 onClick: function () { open(x); }, onHold: function () { CL.toggleFav(KIND, x.id); setVersaoLista(function (v) { return v + 1; }); }
               });
             })),
