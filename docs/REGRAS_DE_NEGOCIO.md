@@ -467,6 +467,8 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - O botão **Ouvir** não existe em nenhuma tela (filme, série, canal, player, Home). O cenário "Nenhuma tela tem o botão Ouvir" (`24_tela_do_filme.robot`) confere filme, Filmes, Séries, TV ao Vivo e Home, para o botão não voltar.
 
 ## Menu lateral de ícones (#241 a #246; pedido do CaDu, 27/dez/2026)
+- **TODAS as telas de dentro do app (#280)** (com perfil escolhido) têm o menu lateral: TV ao Vivo, Filmes, Séries, filme/série, ator, Perfil, Configurações, Lista, Favoritos, Plano, Versão, Categorias etc. Ficam **sem** a coluna: a Home, o player/trailer (tela cheia) e as telas de antes de entrar (Entrar, Esqueci minha senha, escolha de perfil). Perfil e Configurações ficam azuis nas próprias telas.
+- **A Home não tem coluna: tem a barra de cima com os MESMOS ícones (#280)**, Início (azul), TV ao Vivo, Filmes e Séries à esquerda, nome/saudação ao centro, Perfil, Configurações e Sair à direita (celular: só ícones, 44 px, marca na linha de baixo). Sair abre o mesmo alerta. O menu em lista do Perfil (antigo) deixou de existir.
 - Em **TV ao Vivo, Filmes, Séries, tela do filme/série e página do ator** (com perfil escolhido) o menu vira uma coluna no canto esquerdo, só com ícones: Início, TV ao Vivo, Filmes, Séries, Perfil, Configurações e Sair. **Não existe barra no topo** nessas telas (#253): a coluna vai do alto ao fim da tela.
 - Ordem na coluna (#253): nome CineHomeTV e data (aparecem com a coluna aberta), espaço, Início, espaço, TV ao Vivo/Filmes/Séries mais ao centro, espaço, Perfil/Configurações/Sair no rodapé. O **Voltar** entra junto do Início, só quando não leva ao Início (ex.: na tela do filme); tecla Voltar do controle segue funcionando em todas.
 - Aberta, a coluna tem a largura do texto mais longo (212 px; 196 px no celular): a linha da borda direita fica rente a "Configurações" (#255).
@@ -475,7 +477,7 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - Ao **apontar o mouse ou chegar com a seta/controle**, a coluna desliza e mostra o nome de cada ícone **por cima** da página: o conteúdo não anda.
 - **Sair** abre o alerta "Deseja sair?" (Não / Sim, sair), com o ícone de Sair azul por trás e dentro do alerta.
 - Ícones: os da imagem do CaDu (`app/assets/menu/`). **TV ao Vivo ainda não tem ícone na imagem**: usa o ícone padrão do app até chegar um.
-- Regra: `CLRules.mostraMenuLateral` / `itensDoMenuLateral`; teste `tests/unit/menu-lateral.test.js` e `29_menu_lateral.robot`.
+- Regra: `CLRules.mostraMenuLateral` / `itensDoMenuLateral` / `mostraBarraDaHome`; teste `tests/unit/menu-lateral.test.js` e `29_menu_lateral.robot`.
 ## Logomarca do streaming em filmes e séries (#237, #239, #240)
 - Pedido do CaDu (27/dez/2026): cada filme e série mostra um **selo pequeno do streaming de origem** (ex.: N vermelho da Netflix).
 - O streaming vem da **categoria da lista do provedor** (Netflix, Disney+, Prime Video, Max...). Título sem categoria de streaming **não mostra selo**; no máximo 2 selos na capa.

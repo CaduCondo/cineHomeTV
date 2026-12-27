@@ -759,3 +759,21 @@ html[data-layout="tv"] .cl-menu { zoom: var(--z, 1); }
 
 /* Configurações › Categorias e Apresentação de dados (#258/#261): caixa de marcar grande o bastante para o dedo e o controle */
 .opcoes__item input[type="checkbox"] { width: 24px; height: 24px; flex: 0 0 24px; accent-color: var(--brand); }
+
+/* ---------- barra de cima da Home com os mesmos ícones da coluna lateral (pedido do Cadu, 27/dez/2026) ----------
+   Só a Home não tem coluna: os ícones vão para o topo, Início/TV/Filmes/Séries à esquerda e Perfil/Configurações/Sair à direita. */
+.cl-barra__miolo.cl-barra-home { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.cl-barra-home__grupo { display: flex; align-items: center; gap: 6px; }
+.cl-barra-home__grupo--dir { margin-left: auto; }
+.cl-barra-home__marca { order: 0; margin: 0 auto; }
+.cl-barra-home .cl-barra-home__item { width: auto; min-height: 56px; padding: 0 14px 0 6px; gap: 8px; }
+.cl-barra-home .cl-menu__rotulo { opacity: 1; }
+.cl-barra-home .cl-barra-home__item.is-atual { box-shadow: 0 0 0 2px #5aaeff inset; }
+/* tablet e celular: só os ícones (o nome fica no aria-label); a marca desce para uma segunda linha */
+html[data-layout="tablet"] .cl-barra-home__rotulo, html[data-layout="phone"] .cl-barra-home__rotulo { display: none; }
+html[data-layout="tablet"] .cl-barra-home .cl-barra-home__item { padding: 0 6px; }
+html[data-layout="phone"] .cl-barra__miolo.cl-barra-home { grid-template-columns: none; gap: 4px 4px; }
+html[data-layout="phone"] .cl-barra-home .cl-barra-home__item { min-height: 44px; min-width: 44px; padding: 0 3px; }
+html[data-layout="phone"] .cl-barra-home__grupo { gap: 0; }
+html[data-layout="phone"] .cl-barra-home__marca { display: flex; order: 3; flex: 1 0 100%; margin: 0; align-items: flex-start; }
+html[data-layout="phone"] .cl-barra-home .badge-demo { display: inline-block; }

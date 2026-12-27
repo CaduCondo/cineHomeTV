@@ -12,22 +12,33 @@ Test Teardown     Fechar Aparelho
 Force Tags        home    topo
 
 *** Test Cases ***
-Cenário: O menu do Perfil tem um ícone em Perfil, Configurações e Sair (#179)
+Cenário: A barra da Home tem os mesmos ícones do menu lateral, sem a coluna (pedido de 27/dez)
     [Tags]    sanity
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a página "/home.html"
-    E abro o menu do Perfil
-    Então cada item do menu do Perfil tem o seu ícone
-    E os itens do menu do Perfil têm alvo de toque de 44 px
-    E o foco do controle remoto aparece no item do menu do Perfil
+    Então a barra da Home tem os ícones "inicio, tv, filmes, series, perfil, configuracoes, sair" e não há coluna lateral
+    E os ícones da barra da Home têm alvo de toque de 44 px
 
-Cenário: No celular os itens do menu do Perfil também têm ícone e alvo de toque (#179)
+Cenário: No celular a barra da Home também tem os 7 ícones e cabe na largura
     Dado que estou num celular de 390x844
     Quando entro com o usuário "111111" e a senha "222222"
     E crio o perfil "Ana"
-    E abro o menu do Perfil
-    Então cada item do menu do Perfil tem o seu ícone
-    E os itens do menu do Perfil têm alvo de toque de 44 px
+    Então a barra da Home tem os ícones "inicio, tv, filmes, series, perfil, configuracoes, sair" e não há coluna lateral
+    E os ícones da barra da Home têm alvo de toque de 44 px
+    E nenhum bloco tem barra de rolagem lateral
+
+Cenário: Sair na barra da Home pede confirmação, como na coluna
+    Dado que entrei pela demonstração com o perfil "CaDu"
+    Quando abro a página "/home.html"
+    E toco em Sair no menu lateral
+    Então vejo o alerta "Deseja sair?" com o ícone de Sair habilitado
+    Quando toco em "Sim, sair"
+    Então estou na página "entrar.html"
+
+Cenário: Todas as telas de dentro do app têm o menu lateral e nenhuma tem barra no topo
+    [Tags]    sanity
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Então todas as telas têm o menu lateral e nenhuma tem barra no topo: /perfil.html, /configuracoes.html, /contas.html, /favoritos.html, /minhas-informacoes.html, /plano.html, /versao.html, /preferencia.html, /categorias.html, /exibir-categorias.html, /apresentacao-dados.html, /senha-bloqueio.html, /embreve.html, /ator.html?id=Q1
 
 Cenário: A Home tem um único cabeçalho, com o nome do site e a saudação dentro da barra (#180)
     [Tags]    sanity
@@ -81,19 +92,21 @@ Cenário: A tela da série mantém o topo com Séries marcado (#205)
     Quando abro a primeira série
     Então o botão destacado da barra é "Séries"
 
-Cenário: Telas que não são TV, Filmes nem Séries não destacam nenhum botão (#182)
+Cenário: Em Perfil e Configurações só o ícone da própria tela fica destacado (#182)
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a página "/configuracoes.html"
+    Então o botão destacado da barra é "Configurações"
+    Quando abro a página "/perfil.html"
+    Então o botão destacado da barra é "Perfil"
+
+Cenário: Telas de dentro do app sem seção própria não destacam nenhum ícone (#182)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a página "/contas.html"
     Então nenhum botão da barra está destacado
 
-Cenário: Na Home não há Voltar e o Início aparece grande e destacado no lugar dele (#183)
+Cenário: Na Home não há Voltar e o Início é o ícone azul da barra (#183)
     [Tags]    sanity
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a página "/home.html"
-    Então não existe o botão Voltar e o Início aparece grande e destacado
+    Então não existe o botão Voltar e o Início é o ícone azul da barra
     E o botão destacado da barra é "Início"
-
-Cenário: Nas outras telas o Voltar e o Início continuam aparecendo normais (#183)
-    Dado que entrei com a lista de teste e o perfil "CaDu"
-    Então em "/configuracoes.html" o Voltar e o Início aparecem normais
-    E em "/perfil.html" o Voltar e o Início aparecem normais
