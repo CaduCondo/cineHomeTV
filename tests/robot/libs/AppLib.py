@@ -536,7 +536,7 @@ class AppLib:
         self.page.keyboard.press(tecla)
 
     def tocar_teclas(self, digitos):
-        """Toca nas teclas do teclado numérico da tela, uma a uma."""
+        """Toca nas teclas do teclado flutuante (só números), uma a uma."""
         for d in digitos:
             self.page.locator(f'button[aria-label="{d}"]').first.click()
 
@@ -1434,6 +1434,80 @@ class AppLib:
         tela = TelaEntrar(self.page)
         tela.esperar_pronta()
         tela.focar(rotulo)
+
+    def digitar_no_usuario_da_recuperacao(self, usuario):
+        """Tela Esqueci minha senha: o campo é o mesmo do login (números pelo teclado)."""
+        self.page.wait_for_selector('.cl-digits__caret')
+        self.page.wait_for_timeout(150)
+        self.page.keyboard.type(usuario, delay=20)
+
+    def ver_botao_da_tela_de_entrar(self, nome):
+        alvo = self.page.get_by_role('button', name=nome, exact=True)
+        alvo.wait_for(state='visible')
+        self.evidencias.marcar(alvo)
+
+    def conferir_texto_de_exemplo(self, rotulo, estado):
+        """estado: "aparece" (campo sem foco) ou "não aparece" (o foco entrou no campo)."""
+        tela = TelaEntrar(self.page)
+        tela.esperar_pronta()
+        campo = tela.campo(rotulo)
+        if estado.startswith('não'):
+            campo.click()
+            self.page.wait_for_timeout(200)
+            n = campo.locator('.cl-digits__ph').count()
+            if n:
+                raise AssertionError('O texto de exemplo continua aparecendo com o foco no campo')
+        else:
+            outro = 'Senha' if rotulo == 'Usuário' else 'Usuário'
+            tela.campo(outro).click()
+            self.page.wait_for_timeout(200)
+            if not campo.locator('.cl-digits__ph').count():
+                raise AssertionError('O texto de exemplo deveria aparecer no campo sem foco')
+        self.evidencias.marcar(campo)
+
+    def entrar_pelo_botao_e_medir(self):
+        """Clica em Entrar com o servidor "demorando": campos e botão travam, o loading fica dentro do botão e
+        nada se mexe de lugar (a linha "Entrando…" empurrava a tela)."""
+        tela = TelaEntrar(self.page)
+        tela.esperar_pronta()
+        self.page.evaluate("() => { const o = CL.auth.entrar; CL.auth.entrar = function () { const a = arguments; return new Promise(r => setTimeout(() => r(o.apply(CL.auth, a)), 1500)); }; }")
+        for n in '111111':
+            self.page.keyboard.press(n)
+        self.page.keyboard.press('Enter')
+        for n in '222222':
+            self.page.keyboard.press(n)
+        medir = "() => [...document.querySelectorAll('.entrar__card h1, .cl-digits, .btns--entrar .cl-btn')].map(e => Math.round(e.getBoundingClientRect().top) + ':' + Math.round(e.getBoundingClientRect().height)).join('|')"
+        antes = self.page.evaluate(medir)
+        botao = self.page.locator('.btns--entrar .cl-btn--primary')
+        botao.click()
+        botao.locator('.cl-btn__loading').wait_for(state='visible', timeout=3000)
+        depois = self.page.evaluate(medir)
+        if antes != depois:
+            raise AssertionError(f'O layout mexeu ao entrar: antes {antes} / depois {depois}')
+        if botao.get_attribute('aria-busy') != 'true' or botao.is_enabled():
+            raise AssertionError('O botão Entrar deveria ficar bloqueado com o loading dentro')
+        if self.page.locator('.cl-digits[aria-disabled="true"]').count() != 2:
+            raise AssertionError('Usuário e Senha deveriam ficar bloqueados')
+        if self.page.get_by_text('Entrando…').count():
+            raise AssertionError('A linha "Entrando…" não deveria existir')
+        self.evidencias.marcar(botao)
+        self.evidencias.provar('Prova: botão Entrar com loading, campos bloqueados e layout parado')
+
+    def conferir_teclas_por_linha(self, n):
+        self.page.wait_for_selector('.cl-kb')
+        linhas = self.page.evaluate("""() => { const t = {}; [...document.querySelectorAll('.cl-kb__key')].slice(0, 10).forEach(k => { const y = Math.round(k.getBoundingClientRect().top); t[y] = (t[y] || 0) + 1; }); return Object.values(t); }""")
+        if linhas != [int(n), int(n)]:
+            raise AssertionError(f'Teclas por linha: {linhas}; esperado {n} e {n}')
+        self.evidencias.marcar(self.page.locator('.cl-kb'))
+
+    def tocar_campo_do_login(self, rotulo):
+        tela = TelaEntrar(self.page)
+        tela.esperar_pronta()
+        tela.campo(rotulo).click()
+
+    def quantos_teclados_numericos_embutidos(self):
+        """Teclado numérico embutido na tela Entrar (saiu: a TV usa o teclado flutuante, o resto usa o do aparelho)."""
+        return self.page.locator('.cl-keypad').count()
 
     def conferir_campo_do_login(self, rotulo, esperado):
         """O campo mostra exatamente estes números (na senha, a quantidade de bolinhas)."""

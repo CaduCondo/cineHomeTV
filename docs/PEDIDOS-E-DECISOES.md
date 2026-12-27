@@ -224,5 +224,12 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - **Decisões do Cadu:** implementar tudo em ordem de importância, testar e publicar seguindo o fluxo; na #192 apresentar sugestões de outros filtros antes de implementar; na #193 mostrar 2 ou 3 versões do fundo para ele escolher.
 - **Leituras do Claude (podem mudar):** "Mostrar Adultos" começa ligado e fica dentro de Senha de Bloqueio; gêneros sem filmes somem; tela cheia = abrir o player do app; fundo do filme usa degradê + painel translúcido (versão única até o Cadu escolher).
 
+## 26/dez/2026 — teclado do login
+- **Pedido do Cadu:** tirar o teclado embutido da tela de login; usar o mesmo teclado do resto do sistema (flutuante, por cima, foco no campo digitado), só na TV; celular/computador seguem com o teclado do aparelho.
+- **Leitura do Claude (pode mudar):** o teclado flutuante do login tem só números, porque usuário e senha são numéricos. A tela Criar usuário (administrador) não foi mexida.
+
+## 27/dez/2026 — ajustes do login (issues #233, #234, #235, #236, #238)
+- **Pedido do Cadu:** botão Entrar na tela; placeholder some ao focar; loading dentro do botão (campos e botão bloqueados, sem a linha "Entrando…"); campo do Esqueci minha senha no padrão; teclado numérico em 5 colunas. Cada item é uma issue.
+- **Leitura do Claude:** loading = três pontos pulsando + luz que passa no botão.
 ## 27/dez/2026 — perfil
 - **Pedido do Cadu:** na criação de perfil escolher tema/cor e a fotinho, com bastante imagens, até engraçadas. Uma issue por item: #247 (cor), #248 (fotinho), #249 (banco de fotinhos).
