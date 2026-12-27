@@ -13,6 +13,7 @@
   // data DD/MM/AAAA vive em regras-banner.js (usada também nas capas)
   var B = typeof module !== 'undefined' && module.exports ? require('./regras-banner.js') : root.CLBanner;
   var partesDaData = B.partesDaData, dataBR = B.dataBR;
+  function doisDigitos(n) { return (n < 10 ? '0' : '') + n; }
 
   /** Ano de uma data ("2007-10-05", "05/10/2007" ou "2007"); null sem ano. */
   function anoDe(s) {
