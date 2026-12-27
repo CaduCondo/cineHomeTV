@@ -437,6 +437,57 @@
     setTimeout(function () { var b = raiz.querySelector('button, [role="button"]'); if (b) b.focus(); }, 50);
   };
 
+  /**
+   * Caixa de mensagem do app (issues #283-#285, pedido do Cadu, 27/dez/2026): no lugar das caixas nativas
+   * do navegador, que fogem do visual do app e não têm foco para o controle remoto.
+   * Devolve uma Promise com o "valor" do botão escolhido (Esc devolve o valor de `cancelar`).
+   * Deixa o resto da tela "inerte" enquanto aberta e devolve o foco a quem estava antes.
+   */
+  CL.caixa = function (o) {
+    return new Promise(function (resolve) {
+      var h = React.createElement, C = window.CinemaLivre;
+      var anterior = document.activeElement, bloqueados = [];
+      var raiz = document.createElement('div');
+      raiz.className = 'cl-caixa-raiz';
+      Array.prototype.forEach.call(document.body.children, function (el) { if (!el.inert) { el.inert = true; bloqueados.push(el); } });
+      document.body.appendChild(raiz);
+      var arvore = ReactDOM.createRoot(raiz);
+      function fechar(valor) {
+        document.removeEventListener('keydown', tecla, true);
+        bloqueados.forEach(function (el) { el.inert = false; });
+        arvore.unmount(); raiz.remove();
+        if (anterior && anterior.focus) anterior.focus();
+        resolve(valor);
+      }
+      function tecla(e) {
+        if (e.key === 'Escape' || e.key === 'Backspace' || e.keyCode === 4) { e.preventDefault(); e.stopPropagation(); fechar(o.cancelar); }
+      }
+      document.addEventListener('keydown', tecla, true);
+      arvore.render(h('div', { className: 'cl-caixa', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'cl-caixa-t', 'aria-describedby': 'cl-caixa-d', 'data-testid': 'caixa-mensagem' },
+        h('div', { className: 'cl-caixa__corpo' },
+          o.titulo && h('h2', { id: 'cl-caixa-t', className: 'cl-caixa__titulo' }, o.titulo),
+          h('p', { id: 'cl-caixa-d', className: 'cl-caixa__texto' }, o.texto),
+          h('div', { className: 'btns' }, o.botoes.map(function (b, i) {
+            return h(C.ActionButton, { key: i, variant: b.primario ? 'primary' : 'secondary', icon: b.icone, 'data-testid': 'caixa-' + b.valor, onClick: function () { fechar(b.valor); } }, b.rotulo);
+          })))));
+      // foco no botão marcado como inicial (ou no primeiro), para o controle remoto já poder dar OK
+      setTimeout(function () {
+        var bs = raiz.querySelectorAll('button, [role="button"]'), i = Math.max(0, o.botoes.findIndex(function (b) { return b.foco; }));
+        if (bs[i]) bs[i].focus();
+      }, 50);
+    });
+  };
+  /** Aviso simples com botão OK (no lugar da caixa nativa do navegador). */
+  CL.avisar = function (texto, titulo) {
+    return CL.caixa({ titulo: titulo || 'Aviso', texto: texto, cancelar: 'ok', botoes: [{ rotulo: 'OK', valor: 'ok', primario: true, foco: true }] });
+  };
+  /** Pergunta Sim/Não (no lugar da pergunta nativa do navegador). O foco começa em "Não" para ninguém apagar sem querer. */
+  CL.confirmar = function (texto, titulo, rotuloSim) {
+    return CL.caixa({ titulo: titulo || 'Confirmar', texto: texto, cancelar: false, botoes: [
+      { rotulo: 'Não', valor: false, icone: 'back', foco: true },
+      { rotulo: rotuloSim || 'Sim', valor: true, primario: true }] }).then(function (v) { return v === true; });
+  };
+
   /** Preferências do usuário (ex.: atualizar automaticamente). */
   CL.prefGet = function (k, d) { return CL.get('u.' + (CL.usuario() || 'x') + '.pref.' + k, d); };
   CL.prefSet = function (k, v) { CL.set('u.' + (CL.usuario() || 'x') + '.pref.' + k, v); };

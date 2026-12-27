@@ -1582,3 +1582,18 @@ Toco na data da temporada
 
 O bloco Elenco aparece acima de "Você também pode gostar"
     App.Bloco Elenco Antes De Voce Pode Gostar
+
+Toco no canal sem endereço "${nome}"
+    App.Tocar Canal Sem Endereco    ${nome}
+
+Vejo a caixa do app dizendo "${texto}"
+    App.Caixa Do App Mostra    ${texto}
+
+Toco em "${nome}" na caixa do app
+    App.Clicar Na Caixa    ${nome}
+
+Não há caixa do app aberta
+    App.Caixa Do App Fechada
+
+Nenhuma caixa nativa do navegador apareceu
+    App.Nenhuma Caixa Nativa
