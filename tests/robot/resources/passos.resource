@@ -467,7 +467,7 @@ O carrossel "${titulo}" está na página ${n}
     Should Be Equal As Integers    ${p}    ${n}
 
 As notas de "${titulo}" estão no formato X,XX
-    ${notas}=    App.Textos    section[aria-label="${titulo}"] .cl-rating--right
+    ${notas}=    App.Textos    section[aria-label="${titulo}"] .cl-poster .cl-rating
     FOR    ${nota}    IN    @{notas}
         Should Match Regexp    ${nota}    ^\\d,\\d{2}$
     END

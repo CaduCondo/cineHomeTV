@@ -494,6 +494,7 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - **Apresentação de dados (#261):** a tela usa `CL.preferenciaDados()` / `CL.setPreferenciaDados({ nota, data })` (regras em "Nota e data nos banners" acima).
 - **Minhas informações (#262):** usuário, tipo, plano, telas, ativação e expiração do usuário logado, sem botão Planos.
 
+
 ## Datas, elenco e episódio na tela do filme/série (#253 a #257; pedido do Cadu em 27/dez/2026)
 - **Data de lançamento completa:** o botão mostra DD/MM/AAAA. Vale a data do provedor; sem ela, a do TMDB; sem data completa, só o ano. Tocar nela abre a listagem filtrada pelo ano.
 - **Temporada:** cada temporada tem a sua data (TMDB; sem ele, a do episódio mais antigo). Aparece abaixo das abas como botão que filtra pelo ano. Cada episódio mostra a sua data ao lado do código TXXEXX, quando o provedor manda.
