@@ -486,3 +486,10 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - As etiquetas "Filme/Série/Canal" (Home e Favoritos) passam para o **canto inferior esquerdo** da capa, para não brigar com a nota, o coração e a data.
 - **Preferência por perfil** (começa ligada): mostrar a nota e mostrar a data. Desligou, some de todos os banners (filmes, séries, episódios) de uma vez; a nota continua na tela do filme. Guardada em `CL.preferenciaDados()` → `{ nota, data }`; `CL.setPreferenciaDados({ nota, data })` (a tela Configurações › Apresentação de dados só liga os botões). A opção antiga "Nota nas capas" (#191) continua valendo como ponto de partida da nota.
 - Regra pura: `app/js/regras-banner.js` (`CLBanner.dataDoBanner`, `normalizarPreferencia`, `atributosDoHtml`); testes `tests/unit/regras-banner.test.js` e `30_nota_e_data_nos_banners.robot`.
+
+## Datas, elenco e episódio na tela do filme/série (#253 a #257; pedido do Cadu em 27/dez/2026)
+- **Data de lançamento completa:** o botão mostra DD/MM/AAAA. Vale a data do provedor; sem ela, a do TMDB; sem data completa, só o ano. Tocar nela abre a listagem filtrada pelo ano.
+- **Temporada:** cada temporada tem a sua data (TMDB; sem ele, a do episódio mais antigo). Aparece abaixo das abas como botão que filtra pelo ano. Cada episódio mostra a sua data ao lado do código TXXEXX, quando o provedor manda.
+- **Elenco:** o bloco nunca some. Sem atores, mostra "Sem elenco nesta lista." Fica acima de "Você também pode gostar:" (personagem, foto, nome do ator).
+- **Série igual ao filme em cima:** texto à esquerda e prévia à direita, sem pôster ao lado da sinopse (substitui o 3 colunas da #194).
+- **Episódio:** tocar abre direto o player e o vídeo começa sozinho.

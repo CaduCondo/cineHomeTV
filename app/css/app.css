@@ -706,11 +706,12 @@ body:has(.detalhe-fundo) .cl-barra__saudacao { color: var(--ink); }
 .detail-top--com-fundo .detail-info { padding: 20px 24px; border-radius: 18px; background: rgba(10, 12, 16, .6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .detail-top--com-fundo .h-xl { text-shadow: 0 2px 10px rgba(0, 0, 0, .7); }
 .detail-top--com-fundo .previa-titulo__tela { box-shadow: 0 12px 32px rgba(0, 0, 0, .6); }
-/* filme: sem foto lateral, só texto + vídeo; série: imagem + texto + vídeo */
+/* filme e série: sem foto lateral, só texto + vídeo */
+.temporada-data { margin: 8px 0 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .detail-top--filme { grid-template-columns: minmax(0, 1fr) minmax(280px, 420px); }
-.detail-top--serie { grid-template-columns: 190px minmax(0, 1fr) minmax(280px, 400px); }
+.detail-top--serie { grid-template-columns: minmax(0, 1fr) minmax(280px, 420px); } /* #255: série igual ao filme, sem pôster ao lado */
 html[data-layout="tablet"] .detail-top--filme { grid-template-columns: minmax(0, 1fr); }
-html[data-layout="tablet"] .detail-top--serie { grid-template-columns: 170px minmax(0, 1fr); }
+html[data-layout="tablet"] .detail-top--serie { grid-template-columns: minmax(0, 1fr); }
 html[data-layout="phone"] .detail-top--filme, html[data-layout="phone"] .detail-top--serie { grid-template-columns: minmax(0, 1fr); }
 html[data-layout="phone"] .detail-top--com-fundo .detail-info { padding: 14px 16px; }
 

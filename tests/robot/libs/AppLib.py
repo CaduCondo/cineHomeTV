@@ -280,6 +280,52 @@ class AppLib:
         dados = {titulo: {'plataformas': [streaming], 'plataformasLogos': [{'nome': streaming, 'logo': svg}]}}
         self.page.evaluate("(d) => localStorage.setItem('cl.mock.tmdb', JSON.stringify(d))", dados)
 
+    def simular_tmdb_datas(self, titulo, data, temp1, temp2):
+        """Resposta pronta do TMDB só com a data de lançamento da série e a de cada temporada (#253/#254), sem elenco."""
+        dados = {titulo: {'dataLancamento': data, 'temporadas': [{'numero': 1, 'data': temp1}, {'numero': 2, 'data': temp2}], 'elenco': [], 'plataformas': [], 'plataformasLogos': []}}
+        self.page.evaluate("(d) => localStorage.setItem('cl.mock.tmdb', JSON.stringify(d))", dados)
+
+    def botao_da_data_mostra(self, texto):
+        b = self.page.locator('.cl-meta .cl-chip', has_text=texto).first
+        b.wait_for(state='visible', timeout=15000)
+        self.evidencias.marcar(b)
+        self.evidencias.provar(f'Prova: o botão da data mostra {texto}')
+
+    def data_da_temporada_mostra(self, texto):
+        b = self.page.locator('[data-testid="data-temporada"]')
+        b.wait_for(state='visible', timeout=15000)
+        self.evidencias.marcar(b)
+        self.evidencias.provar(f'Prova: a data da temporada é {b.inner_text().strip()}')
+        if b.inner_text().strip() != texto:
+            raise AssertionError(f'Data da temporada: esperava {texto}, veio {b.inner_text().strip()}')
+
+    def tocar_na_data_da_temporada(self):
+        self.page.locator('[data-testid="data-temporada"]').click()
+
+    def bloco_elenco_antes_de_voce_pode_gostar(self):
+        """O bloco Elenco existe (mesmo sem atores) e fica acima de "Você também pode gostar:"."""
+        el = self.page.locator('.elenco')
+        el.wait_for(state='visible', timeout=15000)
+        self.evidencias.marcar(el)
+        self.evidencias.provar('Prova: o bloco Elenco está na tela')
+        dicas = self.page.locator('.dicas')
+        if dicas.count() and dicas.bounding_box()['y'] < el.bounding_box()['y']:
+            raise AssertionError('"Você também pode gostar:" está acima do Elenco')
+
+    def detalhe_em_duas_colunas(self):
+        """Série (e filme): texto à esquerda e prévia à direita; nenhum pôster ao lado da sinopse."""
+        r = self.colunas_do_detalhe()
+        self.evidencias.provar(f'Prova: texto x={r["texto"]["x"]:.0f} · vídeo x={r["previa"]["x"]:.0f} · pôsteres ao lado: {self.page.locator(".detail-poster").count()}')
+        if self.page.locator('.detail-poster').count() or not (r['texto']['x'] < r['previa']['x']):
+            raise AssertionError(f'A parte de cima não é texto + vídeo sem pôster: {r}')
+
+    def detalhe_empilhado_sem_rolagem_lateral(self):
+        r = self.colunas_do_detalhe()
+        largura = self.page.evaluate('() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]')
+        self.evidencias.provar(f'Prova: partes empilhadas (texto y={r["texto"]["y"]:.0f}, vídeo y={r["previa"]["y"]:.0f}); largura {largura[0]}/{largura[1]}')
+        if not (r['texto']['y'] < r['previa']['y']) or largura[0] > largura[1] + 1:
+            raise AssertionError(f'Não empilhou sem rolagem lateral: {r} {largura}')
+
     def simular_tmdb_ficha(self, titulo, pais, ator, papel):
         """Resposta pronta do TMDB com país e um ator do elenco (o provedor manda o nome; o TMDB acrescenta o personagem)."""
         import json
@@ -2345,7 +2391,7 @@ class AppLib:
             raise AssertionError('Texto sem contraste mínimo: ' + '; '.join(ruins[:8]))
 
     def colunas_do_detalhe(self):
-        """Ordem das colunas (esquerda → direita): imagem, texto, vídeo. No celular, de cima para baixo."""
+        """Posição das colunas (esquerda → direita): texto e vídeo. No celular, de cima para baixo."""
         self.page.wait_for_selector('.detail-info')
         r = self.page.evaluate("""() => {
           const el = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
@@ -2353,19 +2399,6 @@ class AppLib:
         }""")
         self.evidencias.marcar(self.page.locator('.detail-top'))
         return r
-
-    def detalhe_em_tres_colunas(self):
-        r = self.colunas_do_detalhe()
-        self.evidencias.provar(f'Prova: imagem x={r["imagem"]["x"]:.0f} · texto x={r["texto"]["x"]:.0f} · vídeo x={r["previa"]["x"]:.0f}')
-        if not (r['imagem']['x'] < r['texto']['x'] < r['previa']['x']):
-            raise AssertionError(f'As colunas não estão imagem → texto → vídeo: {r}')
-
-    def detalhe_empilhado_sem_rolagem_lateral(self):
-        r = self.colunas_do_detalhe()
-        largura = self.page.evaluate('() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]')
-        self.evidencias.provar(f'Prova: partes empilhadas (y imagem={r["imagem"]["y"]:.0f}, texto={r["texto"]["y"]:.0f}, vídeo={r["previa"]["y"]:.0f}); largura {largura[0]}/{largura[1]}')
-        if not (r['imagem']['y'] < r['texto']['y'] < r['previa']['y']) or largura[0] > largura[1] + 1:
-            raise AssertionError(f'Não empilhou sem rolagem lateral: {r} {largura}')
 
     def temporadas_e_episodios_abaixo(self):
         self.page.wait_for_selector('.ep-grid')
