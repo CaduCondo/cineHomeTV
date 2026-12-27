@@ -69,3 +69,33 @@ test('#208 Dado filme com classificação do Brasil, série com rating do Brasil
   assert.equal(T.normalizar('filme', DET).classificacao, ''); assert.equal(T.normalizar('filme', DET).idioma, '');
   assert.equal(T.classificacaoBR({ content_ratings: { results: [{ iso_3166_1: 'BR', rating: 'TV-MA' }] } }), '');
 });
+
+/* ---------------- pessoas (página do ator) ---------------- */
+const PESSOA = { id: 9, name: 'Ana Souza', birthday: '1984-11-22', place_of_birth: 'São Paulo, Brasil', biography: 'Atriz brasileira.', profile_path: '/ana.jpg',
+  movie_credits: { cast: [{ title: 'Filme Teste', original_title: 'Test Movie', character: 'Mãe', release_date: '2020-03-07', vote_average: 7.456, vote_count: 10 }] },
+  tv_credits: { cast: [{ name: 'Série X', character: 'Juíza', first_air_date: '2018-05-01', vote_average: 0, vote_count: 0 }] } };
+function fetchPessoa(contagem) {
+  return async (url) => { contagem.n++; return url.includes('/search/person') ? { ok: true, json: async () => ({ results: [{ id: 8, name: 'Outra Ana' }, { id: 9, name: 'Ana Souza' }] }) } : { ok: true, json: async () => PESSOA }; };
+}
+
+test('Dado uma pessoa do TMDB, quando normaliza, então vêm nascimento DD/MM/AAAA, local, bio, foto e filmografia com papel, nota X,XX e data', () => {
+  const p = T.normalizarPessoa(PESSOA);
+  assert.equal(p.nascimento, '22/11/1984'); assert.equal(p.local, 'São Paulo, Brasil'); assert.equal(p.bio, 'Atriz brasileira.');
+  assert.equal(p.foto, 'https://image.tmdb.org/t/p/w342/ana.jpg');
+  assert.deepEqual(p.filmografia[0], { tipo: 'filme', titulo: 'Filme Teste', original: 'Test Movie', papel: 'Mãe', ano: 2020, data: '07/03/2020', nota: 7.46 });
+  assert.equal(p.filmografia[1].nota, null); // sem votos = sem nota (nada inventado)
+});
+
+test('Dado um nome, quando busco a pessoa, então pega a de nome igual, grava no cache e a 2ª vez não chama o TMDB', async () => {
+  const db = bancoFalso(), c = { n: 0 };
+  const a = await T.obterPessoa({ db, fetch: fetchPessoa(c), token: 't', nome: 'Ana Souza', agora: 1000 });
+  assert.equal(a.origem, 'tmdb'); assert.equal(a.dados.tmdb_id, 9); assert.equal(c.n, 2);
+  const b = await T.obterPessoa({ db, fetch: fetchPessoa(c), token: 't', nome: 'Ana Souza', agora: 2000 });
+  assert.equal(b.origem, 'cache'); assert.equal(c.n, 2);
+});
+
+test('Dado TMDB fora do ar ou sem token, quando busco a pessoa, então não dá erro: devolve semDados', async () => {
+  const db = bancoFalso();
+  assert.deepEqual(await T.obterPessoa({ db, fetch: async () => { throw new Error('caiu'); }, token: 't', nome: 'Ana Souza' }), { semDados: true });
+  assert.deepEqual(await T.obterPessoa({ db, fetch: async () => ({}), token: '', nome: 'Ana Souza' }), { semDados: true });
+});

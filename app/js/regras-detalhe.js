@@ -100,6 +100,36 @@
     });
   }
 
+  /**
+   * Papel, nota e data de lançamento de um título da lista, vindos da filmografia do TMDB
+   * ([{ titulo, original, ano, papel, nota, data }]). Mesmo nome (ou nome original) e, quando os dois têm ano, mesmo ano.
+   * Sem correspondência → {} (a capa mostra só o que o provedor mandou).
+   */
+  function dadosDaObra(filmografia, item) {
+    var k = tituloLimpo(item && item.n);
+    if (!k) return {};
+    var achou = (filmografia || []).filter(function (f) {
+      if (tituloLimpo(f.titulo) !== k && tituloLimpo(f.original) !== k) return false;
+      return !item.y || !f.ano || Number(f.ano) === Number(item.y);
+    })[0];
+    return achou ? { papel: achou.papel || '', nota: achou.nota == null ? null : achou.nota, data: achou.data || '' } : {};
+  }
+
+  /**
+   * Junta o que o TMDB e o Wikidata sabem da pessoa na ficha da página (o TMDB manda primeiro; o Wikidata completa
+   * o que faltar, em especial a nacionalidade, que o TMDB não tem). Nenhum dos dois → null.
+   * Todos os campos sempre existem (texto vazio quando ninguém sabe), a tela só esconde o vazio.
+   */
+  function fichaDoAtor(tmdb, wiki) {
+    if (!tmdb && !wiki) return null;
+    tmdb = tmdb || {}; wiki = wiki || {};
+    return {
+      foto: tmdb.foto || wiki.foto || '', nascimento: tmdb.nascimento || wiki.nascimento || '',
+      local: tmdb.local || wiki.local || '', nacionalidade: wiki.nacionalidade || '',
+      bio: tmdb.bio || wiki.bio || '', link: wiki.link || '', descricao: wiki.descricao || ''
+    };
+  }
+
   /* ---------------- fundo promocional, colunas e cliques na prévia (rodada de 20/dez/2026) ---------------- */
 
   /**
@@ -131,7 +161,7 @@
   var API = {
     fundoPromocional: fundoPromocional, colunasDoDetalhe: colunasDoDetalhe, acaoDoCliqueNaPrevia: acaoDoCliqueNaPrevia, DUPLO_CLIQUE_MS: DUPLO_CLIQUE_MS,
     dataBR: dataBR, anoDe: anoDe, linkDoAno: linkDoAno, linkDaNota: linkDaNota, linkDoGenero: linkDoGenero,
-    escolherPessoa: escolherPessoa, urlDaFoto: urlDaFoto, temNoElenco: temNoElenco, tituloLimpo: tituloLimpo, filmesDoAtor: filmesDoAtor
+    escolherPessoa: escolherPessoa, urlDaFoto: urlDaFoto, temNoElenco: temNoElenco, tituloLimpo: tituloLimpo, filmesDoAtor: filmesDoAtor, dadosDaObra: dadosDaObra, fichaDoAtor: fichaDoAtor
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLDetalhe = API;
 })(typeof window !== 'undefined' ? window : globalThis);

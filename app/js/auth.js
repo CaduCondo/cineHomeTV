@@ -347,6 +347,12 @@
     return Promise.resolve(d || null);
   };
 
+  /** Página do ator, modo de teste: o teste põe a ficha pronta em cl.mock.tmdbAtor (nome → ficha). */
+  ServicoAuth.prototype.tmdbAtor = function (nome) {
+    var d = this.sessao() ? (this._ler('cl.mock.tmdbAtor', {}) || {})[nome] : null;
+    return Promise.resolve(d || null);
+  };
+
   /* ---------- Indicações da Semana (issue #126), modo de teste: o administrador escolhe, todos leem ---------- */
   var CHAVE_INDICACOES = 'cl.mock.indicacoes';
   ServicoAuth.prototype.indicacoesLer = function () {

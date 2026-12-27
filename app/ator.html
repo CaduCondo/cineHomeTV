@@ -26,12 +26,34 @@ function elencosConhecidos(tipo, itens) {
   return out;
 }
 
+/**
+ * O que a pessoa escolheu ver sobre as capas (nota e data de lançamento). A tela de Configurações > Apresentação de dados
+ * entrega isto em CL.preferenciaDados(); enquanto não existir, vale a opção antiga de nota nas capas e a data aparece.
+ */
+function preferencia() {
+  var p = typeof CL.preferenciaDados === 'function' ? CL.preferenciaDados() : null;
+  return p || { nota: CL.notaNasCapas ? CL.notaNasCapas() : true, data: true };
+}
+
+/** Capa da filmografia: papel ACIMA, título ABAIXO; nota (esquerda) e data (direita) SOBRE a imagem, se a pessoa quiser vê-las. */
+function Obra(props) {
+  var x = props.x, d = props.dados, pref = props.pref;
+  var nota = d.nota != null ? d.nota : x.r;
+  var data = d.data || (x.y ? String(x.y) : '');
+  return h('div', { className: 'ator-obra', 'data-obra': x.n },
+    h('div', { className: 'ator-obra__papel', title: d.papel || '' }, d.papel || '\u00a0'),
+    h('div', { className: 'ator-obra__capa' },
+      h(C.PosterCard, { key: x.id, title: x.n, rating: pref.nota && nota ? nota : undefined, src: x.p,
+        onClick: function () { location.href = 'detalhe.html?t=' + props.tipo + '&id=' + encodeURIComponent(x.id); } }),
+      pref.data && data && h('span', { className: 'ator-obra__data' }, data)));
+}
+
 function Bloco(props) {
   if (!props.itens.length) return null;
+  var pref = preferencia();
   return h('div', { className: 'dicas ator__bloco' }, h('h2', { className: 'h-sec' }, props.titulo),
     h(C.Carousel, { perPage: 6 }, props.itens.map(function (x) {
-      return h(C.PosterCard, { key: x.id, title: x.n, year: x.y || undefined, rating: x.r || undefined, src: x.p,
-        onClick: function () { location.href = 'detalhe.html?t=' + props.tipo + '&id=' + encodeURIComponent(x.id); } });
+      return h(Obra, { key: x.id, x: x, tipo: props.tipo, pref: pref, dados: D.dadosDaObra(props.filmografia, x) });
     })));
 }
 
@@ -46,16 +68,19 @@ function App() {
     var listas = Promise.all([CL.loadKind('movie'), CL.loadKind('series')]);
     // 1º) o que dá para achar só com a lista do aparelho (rápido, sem internet)
     listas.then(function (r) { set({ filmes: buscar('movie', r[0], []), series: buscar('series', r[1], []) }); });
-    // 2º) foto, quem é e filmografia (Wikidata). Falhou? Avisa e segue com o que tem.
-    CLAtor.pessoa(NOME).then(function (p) {
-      set({ pessoa: p });
-      if (!p) return;
-      return Promise.all([listas, CLAtor.filmografia(p.id)]).then(function (r) {
-        set({ filmes: buscar('movie', r[0][0], r[1]), series: buscar('series', r[0][1], r[1]) });
+    // 2º) TMDB (nascimento, local, bio, filmografia com papel) e Wikidata (foto, nacionalidade). Cada um pode falhar sozinho.
+    var tmdb = CL.auth && CL.auth.tmdbAtor ? CL.auth.tmdbAtor(NOME).catch(function () { return null; }) : Promise.resolve(null);
+    var wiki = CLAtor.pessoa(NOME).catch(function (err) { console.warn('Página do ator: ' + err.message); return undefined; });
+    Promise.all([tmdb, wiki, listas]).then(function (r) {
+      var t = r[0], w = r[1], filmog = ((t && t.filmografia) || []).concat([]);
+      var ficha = D.fichaDoAtor(t, w || null);
+      set({ pessoa: ficha, nome: (t && t.nome) || NOME, filmografia: filmog,
+        erro: !ficha ? (w === undefined ? 'Não foi possível buscar a foto e as informações agora (sem internet?). Os títulos abaixo vêm só da sua lista.' : '') : '' });
+      // o Wikidata também sabe a filmografia (só título e ano): serve para achar títulos que o elenco do provedor não cita
+      return (w && w.id ? CLAtor.filmografia(w.id).catch(function () { return []; }) : Promise.resolve([])).then(function (wf) {
+        var todas = filmog.concat(wf);
+        set({ filmes: buscar('movie', r[2][0], todas), series: buscar('series', r[2][1], todas) });
       });
-    }).catch(function (err) {
-      console.warn('Página do ator: ' + err.message);
-      set({ pessoa: null, erro: 'Não foi possível buscar a foto e as informações agora (sem internet?). Os títulos abaixo vêm só da sua lista.' });
     });
   }, []);
 
@@ -66,6 +91,7 @@ function App() {
   if (!NOME) return h('div', { className: 'msg err' }, 'Ator não informado.');
   var p = st.pessoa || {};
   var carregando = st.pessoa === undefined;
+  function linha(rotulo, valor) { return valor && h('span', { className: 'cl-chip', 'data-campo': rotulo }, rotulo + ': ' + valor); }
   return h('div', null,
     h('div', { className: 'detail-top ator' },
       h('div', { className: 'detail-poster ator__foto' },
@@ -73,16 +99,16 @@ function App() {
           : h('div', { className: 'cl-art cl-ph cl-ph-0 ator__inicial' }, NOME.split(/\s+/).map(function (x) { return x[0]; }).slice(0, 2).join(''))),
       h('div', { className: 'detail-info' },
         h('h1', { className: 'h-xl', style: { marginBottom: 12 } }, NOME),
-        h('div', { className: 'cl-meta' },
-          p.descricao && h('span', { className: 'cl-chip' }, p.descricao),
-          p.nascimento && h('span', { className: 'cl-chip' }, 'Nascimento: ' + p.nascimento)),
+        h('div', { className: 'cl-meta ator__dados' },
+          linha('Nascimento', p.nascimento), linha('Local', p.local), linha('Nacionalidade', p.nacionalidade),
+          p.descricao && h('span', { className: 'cl-chip' }, p.descricao)),
         carregando ? h('p', { className: 'plot muted' }, 'Buscando informações…')
           : p.bio ? h('p', { className: 'plot ator__bio' }, p.bio)
           : h('p', { className: 'plot muted' }, st.erro || 'Sem mais informações sobre esta pessoa.'),
         p.link && h('div', { className: 'btns' }, h(C.ActionButton, { icon: 'next', onClick: function () { window.open(p.link, '_blank', 'noopener'); } }, 'Ler mais na Wikipédia')))),
     // o nome do bloco é o que o Cadu pediu: "Filmes que <nome> participou:"
-    st.filmes && h(Bloco, { titulo: 'Filmes que ' + NOME + ' participou:', itens: st.filmes, tipo: 'movie' }),
-    st.series && h(Bloco, { titulo: 'Séries que ' + NOME + ' participou:', itens: st.series, tipo: 'series' }),
+    st.filmes && h(Bloco, { titulo: 'Filmes que ' + NOME + ' participou:', itens: st.filmes, tipo: 'movie', filmografia: st.filmografia }),
+    st.series && h(Bloco, { titulo: 'Séries que ' + NOME + ' participou:', itens: st.series, tipo: 'series', filmografia: st.filmografia }),
     st.filmes && st.series && !st.filmes.length && !st.series.length && !carregando &&
       h('div', { className: 'msg' }, 'Nenhum título desta lista com ' + NOME + ' foi encontrado.'));
 }

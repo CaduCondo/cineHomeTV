@@ -79,11 +79,27 @@
       return this.idDe(nome).then(function (id) {
         if (!id) return null;
         return pedirJson(WD + 'action=wbgetentities&props=claims|descriptions|sitelinks&languages=pt|en&ids=' + id).then(function (d) {
+          var ent0 = d.entities[id] || {};
+          // local de nascimento (P19) e nacionalidade (P27): só vêm como ids, os nomes vêm numa 2ª pergunta (falhou? segue sem)
+          var ids = [idDe(ent0, 'P19'), idDe(ent0, 'P27')].filter(Boolean);
+          var nomes = ids.length ? pedirJson(WD + 'action=wbgetentities&props=labels&languages=pt|en&ids=' + ids.join('|')).catch(function () { return { entities: {} }; }) : Promise.resolve({ entities: {} });
+          return nomes.then(function (n) { return montar(d, n); });
+        });
+        function idDe(ent, prop) {
+          var c = ent.claims && ent.claims[prop] && ent.claims[prop][0];
+          var v = c && c.mainsnak && c.mainsnak.datavalue && c.mainsnak.datavalue.value;
+          return v && v.id || '';
+        }
+        function rotulo(n, ent, prop) {
+          var e = n.entities && n.entities[idDe(ent, prop)];
+          return e && e.labels ? (e.labels.pt || e.labels.en || {}).value || '' : '';
+        }
+        function montar(d, n) {
           var ent = d.entities[id] || {};
           var desc = (ent.descriptions && (ent.descriptions.pt || ent.descriptions.en) || {}).value || '';
           var links = ent.sitelinks || {}, wiki = links.ptwiki ? { l: 'pt', t: links.ptwiki.title } : links.enwiki ? { l: 'en', t: links.enwiki.title } : null;
           var nasc = String(valor(ent, 'P569') || '').replace(/^\+/, '').slice(0, 10);
-          var out = { id: id, nome: nome, foto: D.urlDaFoto(valor(ent, 'P18'), 400), descricao: desc, nascimento: D.dataBR(nasc), bio: '', link: '' };
+          var out = { id: id, nome: nome, foto: D.urlDaFoto(valor(ent, 'P18'), 400), descricao: desc, nascimento: D.dataBR(nasc), local: rotulo(n, ent, 'P19'), nacionalidade: rotulo(n, ent, 'P27'), bio: '', link: '' };
           self.guardar(nome, { id: id, foto: D.urlDaFoto(valor(ent, 'P18'), 240) });
           if (!wiki) return out;
           out.link = 'https://' + wiki.l + '.wikipedia.org/wiki/' + encodeURIComponent(wiki.t.replace(/ /g, '_'));
@@ -91,7 +107,7 @@
           return pedirJson('https://' + wiki.l + '.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(wiki.t.replace(/ /g, '_')))
             .then(function (s) { out.bio = s.extract || ''; return out; })
             .catch(function () { return out; });
-        });
+        }
       });
     }
 

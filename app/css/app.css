@@ -602,6 +602,12 @@ html[data-layout="phone"] .previa-titulo { max-width: none; }
 .ator__foto { aspect-ratio: 4 / 5; }
 .ator__foto img { object-position: 50% 20%; }
 .ator__inicial { display: flex; align-items: center; justify-content: center; font: 700 56px/1 var(--font-display); }
+/* capa da filmografia do ator: papel acima, título abaixo (do PosterCard), nota à esquerda e data à direita sobre a imagem */
+.ator-obra { min-width: 0; }
+.ator-obra__papel { font: 600 13px/18px var(--font-sans); color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 6px; }
+.ator-obra__capa { position: relative; }
+.ator-obra__data { position: absolute; top: var(--space-2); right: var(--space-2); padding: 4px 8px; border-radius: var(--radius-pill); background: rgba(0,0,0,.55); color: #fff; font: 600 12px/16px var(--font-sans); opacity: .85; pointer-events: none; }
+html[data-data="off"] .ator-obra__data { display: none; }
 .ator__bio { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 .tvc__dica { font-size: 14px; margin: 4px 0 8px; }
 
