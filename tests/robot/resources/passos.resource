@@ -1446,8 +1446,8 @@ Não existe a foto lateral
 O texto continua legível sobre a foto
     App.Texto Legivel Sobre A Foto
 
-Vejo imagem, texto e vídeo em três colunas
-    App.Detalhe Em Tres Colunas
+Vejo texto e vídeo em duas colunas, sem pôster ao lado da sinopse
+    App.Detalhe Em Duas Colunas
 
 Vejo as partes empilhadas sem rolagem lateral
     App.Detalhe Empilhado Sem Rolagem Lateral
@@ -1507,3 +1507,19 @@ A coluna tem marca, Início, seções ao centro e Perfil, Configurações e Sair
 
 A linha da borda do menu aberto fica rente ao fim do texto
     App.Borda Do Menu Aberto Rente Ao Texto
+
+# ---------- Datas, elenco e episódio (issues #253 a #257) ----------
+O TMDB diz que "${titulo}" foi lançada em "${data}", a temporada 1 em "${t1}" e a temporada 2 em "${t2}"
+    App.Simular Tmdb Datas    ${titulo}    ${data}    ${t1}    ${t2}
+
+O botão da data mostra "${texto}"
+    App.Botao Da Data Mostra    ${texto}
+
+A data da temporada é "${texto}"
+    App.Data Da Temporada Mostra    ${texto}
+
+Toco na data da temporada
+    App.Tocar Na Data Da Temporada
+
+O bloco Elenco aparece acima de "Você também pode gostar"
+    App.Bloco Elenco Antes De Voce Pode Gostar

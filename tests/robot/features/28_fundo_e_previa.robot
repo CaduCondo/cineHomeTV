@@ -56,14 +56,14 @@ Cenário: O filme não tem a foto lateral (#193)
     Quando abro o filme "Título Único"
     Então não existe a foto lateral
 
-Cenário: A série tem imagem, texto e vídeo em três colunas, com as temporadas abaixo (#194)
+Cenário: A série tem texto e vídeo em duas colunas, sem pôster ao lado da sinopse, com as temporadas abaixo (#255)
     [Tags]    sanity
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a primeira série
-    Então vejo imagem, texto e vídeo em três colunas
+    Então vejo texto e vídeo em duas colunas, sem pôster ao lado da sinopse
     E temporadas e episódios continuam abaixo
 
-Cenário: No celular a série empilha imagem, texto e vídeo sem rolagem lateral (#194)
+Cenário: No celular a série empilha texto e vídeo sem rolagem lateral (#255)
     Dado que estou num celular de 390x844
     Quando entro com o usuário "111111" e a senha "222222"
     E crio o perfil "Ana"

@@ -142,15 +142,20 @@ SER[1]["name"] = "Série Longa (2010)"
 # Logomarca do streaming (#239): a série "Série Streaming Max" fica na categoria "Max" (só troca a categoria de uma que já existe)
 scats.append({"category_id": "24", "category_name": "Max"})
 SER[2]["name"], SER[2]["category_id"] = "Série Streaming Max (2020)", "24"
+# série com datas de episódio e de temporada (issue #254): o TMDB de teste dá a data da série e de cada temporada
+SER[0]["name"] = "Série Datada (2022)"
+SER[3]["name"] = "Série Sem Elenco (2019)"  # sem nenhum ator na lista: o bloco Elenco continua na tela (#255)
 
 
 def info_serie(sid=""):
+    if sid == str(SER[3]["series_id"]):
+        return {"info": {"plot": "Sem elenco.", "cast": "", "genre": "Drama", "rating": "6.0"}, "episodes": {"1": [{"id": "79001", "episode_num": 1, "title": "Único", "container_extension": "mp4", "info": {}}]}}
     if sid == str(SER[1]["series_id"]):
         temporadas = {str(t): [{"id": str(80000 + t * 100 + i), "episode_num": i, "title": f"Capítulo {i}", "container_extension": "mp4", "info": {}} for i in range(1, 3)] for t in range(1, 13)}
         return {"info": {"plot": "Série com muitas temporadas.", "cast": "Ana Souza", "genre": "Drama", "rating": "7.0"}, "episodes": temporadas}
     # temporada 1 com nota em cada episódio (7.1 a 7.6); a temporada 2 vem sem nota, como acontece em muitos provedores
-    ep1 = [{"id": str(70000 + i), "episode_num": i, "title": f"Episódio {i}", "container_extension": "mp4", "info": {"plot": "Resumo do episódio.", "movie_image": f"{BASE}/img/{POSTERS[i % 9]}", "rating": f"7.{i}"}} for i in range(1, 7)]
-    ep2 = [{"id": str(70100 + i), "episode_num": i, "title": f"Ep {i} da T2", "container_extension": "mp4", "info": {}} for i in range(1, 4)]
+    ep1 = [{"id": str(70000 + i), "episode_num": i, "title": f"Episódio {i}", "container_extension": "mp4", "info": {"plot": "Resumo do episódio.", "movie_image": f"{BASE}/img/{POSTERS[i % 9]}", "rating": f"7.{i}", "releasedate": f"2022-03-{9 + i:02d}"}} for i in range(1, 7)]
+    ep2 = [{"id": str(70100 + i), "episode_num": i, "title": f"Ep {i} da T2", "container_extension": "mp4", "info": {"releasedate": f"2023-08-{i:02d}"}} for i in range(1, 4)]
     return {"info": {"plot": "Sinopse da série vinda do provedor.", "cast": "Diego Rocha, Elisa Prado", "genre": "Crime, Drama", "rating": "8.1"}, "episodes": {"1": ep1, "2": ep2}}
 
 

@@ -481,3 +481,10 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - O selo é cor + símbolo da plataforma (sem imagem de logotipo de terceiros no repositório). Plataforma sem marca própria ganha a inicial numa cor fixa. Onde incluir uma nova: `MARCAS` em `app/js/regras-catalogo.js`.
 - Aparece na **capa** (canto de baixo à esquerda) e na **tela do filme/série** (ao lado da nota e dos gêneros). Componente `StreamingMark` no design system.
 - #240 (manter visíveis todos os canais, filmes, séries e canais gravados): nada é escondido por causa do selo nem de filtro novo; a marca só informa.
+
+## Datas, elenco e episódio na tela do filme/série (#253 a #257; pedido do Cadu em 27/dez/2026)
+- **Data de lançamento completa:** o botão mostra DD/MM/AAAA. Vale a data do provedor; sem ela, a do TMDB; sem data completa, só o ano. Tocar nela abre a listagem filtrada pelo ano.
+- **Temporada:** cada temporada tem a sua data (TMDB; sem ele, a do episódio mais antigo). Aparece abaixo das abas como botão que filtra pelo ano. Cada episódio mostra a sua data ao lado do código TXXEXX, quando o provedor manda.
+- **Elenco:** o bloco nunca some. Sem atores, mostra "Sem elenco nesta lista." Fica acima de "Você também pode gostar:" (personagem, foto, nome do ator).
+- **Série igual ao filme em cima:** texto à esquerda e prévia à direita, sem pôster ao lado da sinopse (substitui o 3 colunas da #194).
+- **Episódio:** tocar abre direto o player e o vídeo começa sozinho.

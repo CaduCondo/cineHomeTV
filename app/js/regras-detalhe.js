@@ -112,8 +112,34 @@
     return '';
   }
 
-  /** Colunas da parte de cima, da esquerda para a direita: filme sem foto lateral (#193); série com imagem à esquerda (#194). */
-  function colunasDoDetalhe(tipo) { return tipo === 'series' ? ['imagem', 'texto', 'previa'] : ['texto', 'previa']; }
+  /**
+   * Colunas da parte de cima, da esquerda para a direita. Filme e série iguais: texto e prévia, sem foto do pôster
+   * ao lado da sinopse (pedido do Cadu, 27/dez/2026, #255; antes a série tinha a imagem à esquerda, #194).
+   */
+  function colunasDoDetalhe() { return ['texto', 'previa']; }
+
+  /**
+   * Data de lançamento do título em DD/MM/AAAA (#253): a do provedor primeiro, depois a do TMDB (já vem DD/MM/AAAA).
+   * Sem data completa em nenhum dos dois → '' (a tela mostra só o ano).
+   */
+  function dataDoTitulo(info, item, tmdb) {
+    return dataBR((info && info.date) || (item && item.date) || '') || dataBR(tmdb && tmdb.dataLancamento) || '';
+  }
+
+  /** Data de um episódio em DD/MM/AAAA, a que o provedor mandou (releasedate/air_date); sem data → ''. */
+  function dataDoEpisodio(ep) { return dataBR(ep && ep.date); }
+
+  /**
+   * Data de lançamento de UMA temporada (#254): cada temporada tem a sua. Vem do TMDB (temporadas: [{ numero, data }]);
+   * sem ela, vale a do episódio mais antigo da temporada. Nada achado → ''.
+   */
+  function dataDaTemporada(chave, tmdb, episodios) {
+    var n = parseInt(chave, 10), achada = ((tmdb && tmdb.temporadas) || []).filter(function (t) { return Number(t.numero) === n; })[0];
+    if (achada && dataBR(achada.data)) return dataBR(achada.data);
+    var datas = (episodios || []).map(function (e) { return partesDaData(e.date); }).filter(Boolean)
+      .sort(function (a, b) { return (a.a - b.a) || (a.m - b.m) || (a.d - b.d); });
+    return datas.length ? doisDigitos(datas[0].d) + '/' + doisDigitos(datas[0].m) + '/' + datas[0].a : '';
+  }
 
   var DUPLO_CLIQUE_MS = 400; // dois cliques com até 0,4 s entre eles contam como "clique duplo"
 
@@ -130,6 +156,7 @@
 
   var API = {
     fundoPromocional: fundoPromocional, colunasDoDetalhe: colunasDoDetalhe, acaoDoCliqueNaPrevia: acaoDoCliqueNaPrevia, DUPLO_CLIQUE_MS: DUPLO_CLIQUE_MS,
+    dataDoTitulo: dataDoTitulo, dataDoEpisodio: dataDoEpisodio, dataDaTemporada: dataDaTemporada,
     dataBR: dataBR, anoDe: anoDe, linkDoAno: linkDoAno, linkDaNota: linkDaNota, linkDoGenero: linkDoGenero,
     escolherPessoa: escolherPessoa, urlDaFoto: urlDaFoto, temNoElenco: temNoElenco, tituloLimpo: tituloLimpo, filmesDoAtor: filmesDoAtor
   };
