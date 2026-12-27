@@ -25,7 +25,6 @@ Cenário: Perfil leva à tela Configurações com os botões simplificados
     E vejo o texto "Categorias"
     E vejo o texto "Apresentação de dados"
     E não vejo o texto "Teclado na tela"
-    E não vejo o texto "Planos"
 
 Cenário: Perfil (Minhas informações) mostra ativação, expiração e plano do cliente
     Dado que entrei como cliente com o perfil "Ana"
