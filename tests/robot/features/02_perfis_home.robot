@@ -37,7 +37,7 @@ Cenário: Tela de perfis centralizada, com Novo perfil à direita dos perfis
     Então os perfis estão centralizados na tela
     E o botão "Novo perfil" fica à direita dos perfis
 
-Cenário: O lápis abaixo do perfil abre a edição só de nome e cor
+Cenário: O lápis abaixo do perfil abre a edição de nome, cor e fotinho
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a página "/perfis.html"
     E toco no lápis do perfil "CaDu"
