@@ -1601,6 +1601,46 @@ class AppLib:
         self.evidencias.marcar(alvo)
         return (alvo.inner_text() or '').strip()
 
+    def definir_apresentacao(self, chave, marcar):
+        """Configurações › Apresentação de dados (#261): marca ou desmarca a caixa 'nota' ou 'data'."""
+        self.page.goto(self.app + '/configuracoes.html')
+        self.page.locator('.cl-hub', has_text='Apresentação de dados').first.click()
+        caixa = self.page.locator(f'.opcoes__item[data-id="{chave}"] input')
+        caixa.wait_for()
+        caixa.set_checked(bool(marcar))
+        self.evidencias.marcar(self.page.locator(f'.opcoes__item[data-id="{chave}"]'))
+        return caixa.is_checked()
+
+    def definir_categoria_exibida(self, tela, nome, marcar):
+        """Configurações › Categorias (#258): escolhe a tela (TV ao Vivo, Filmes, Séries) e marca ou desmarca a caixa da categoria."""
+        self.page.goto(self.app + '/configuracoes.html')
+        self.page.locator('.cl-hub', has_text='Categorias').first.click()
+        self.page.locator('.tabs .cl-btn', has_text=re.compile('^' + re.escape(tela) + '$')).first.click()
+        linha = self.page.locator('.opcoes__item', has=self.page.locator('span', has_text=re.compile('^' + re.escape(nome)))).first
+        linha.wait_for()
+        linha.locator('input').set_checked(bool(marcar))
+        self.evidencias.marcar(linha)
+        return linha.locator('input').is_checked()
+
+    def categorias_na_configuracao(self, tela):
+        """Rótulos das caixas da tela Configurações › Categorias para a tela escolhida."""
+        self.page.goto(self.app + '/exibir-categorias.html')
+        self.page.locator('.tabs .cl-btn', has_text=re.compile('^' + re.escape(tela) + '$')).first.click()
+        self.page.wait_for_selector('.opcoes__item')
+        return [t.strip() for t in self.page.locator('.opcoes__item span').all_inner_texts()]
+
+    def botoes_do_menu(self, nome):
+        """Quantos botões do menu de categorias de Filmes/Séries têm exatamente esse nome (menu do #258)."""
+        self.page.wait_for_selector('.cl-cat')
+        # o texto do botão é "Nome (N)"; o menu é montado depois da lista carregar, então espera um pouco
+        self.page.wait_for_timeout(300)
+        return self.page.locator('.cl-cat', has_text=re.compile(r'^\s*' + re.escape(nome) + r'(\s*\(|\s*$)')).count()
+
+    def atributo_da_pagina(self, nome):
+        """Valor de um atributo do <html> (ex.: data-data). Vazio = ligado."""
+        self.page.wait_for_selector('#root > *')
+        return self.page.evaluate("(n) => document.documentElement.getAttribute(n) || ''", nome)
+
     def abrir_titulo(self, nome):
         """Abre na listagem o título com exatamente esse nome."""
         self.page.locator('.grid5 .cl-poster', has=self.page.locator('.cl-poster__title', has_text=re.compile('^' + re.escape(nome) + '$'))).first.click()

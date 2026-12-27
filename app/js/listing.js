@@ -133,7 +133,7 @@
         mostrarAdulto: B.mostraAdulto(CL.bloqueio.estado(), KIND)
       };
     }, [st.items, st.cats, versaoLista]);
-    var menuTodo = React.useMemo(function () { return ctx ? K.montarMenu(ctx) : []; }, [ctx]);
+    var menuTodo = React.useMemo(function () { return ctx ? CL.exibicao.filtrar(KIND, K.montarMenu(ctx)) : []; }, [ctx]); // sem as categorias ocultas em Configurações (#258)
     // Senha de Bloqueio (#118): categorias bloqueadas e, enquanto não digitar a senha, os títulos delas ficam
     // fora também da Minha lista e do Continuar assistindo.
     var estadoBloq = CL.bloqueio.estado();

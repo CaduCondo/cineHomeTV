@@ -1030,6 +1030,35 @@ Escolho "${opcao}" em Configurações › ${tela}
     ${t}=    App.Escolher Preferencia    ${tela}    ${opcao}
     Should Start With    ${t}    ${opcao}
 
+Desmarco a caixa "${chave}" em Configurações › Apresentação de dados
+    ${ok}=    App.Definir Apresentacao    ${chave}    ${False}
+    Should Not Be True    ${ok}
+
+Marco a caixa "${chave}" em Configurações › Apresentação de dados
+    ${ok}=    App.Definir Apresentacao    ${chave}    ${True}
+    Should Be True    ${ok}
+
+Desmarco a categoria "${nome}" de "${tela}" em Configurações › Categorias
+    ${ok}=    App.Definir Categoria Exibida    ${tela}    ${nome}    ${False}
+    Should Not Be True    ${ok}
+
+Marco a categoria "${nome}" de "${tela}" em Configurações › Categorias
+    ${ok}=    App.Definir Categoria Exibida    ${tela}    ${nome}    ${True}
+    Should Be True    ${ok}
+
+Em Configurações › Categorias de "${tela}" vejo a categoria "${nome}"
+    @{c}=    App.Categorias Na Configuracao    ${tela}
+    Should Contain Match    ${c}    ${nome}*
+
+O menu de categorias ${tem} o botão "${nome}"
+    ${n}=    App.Botoes Do Menu    ${nome}
+    Run Keyword If    '${tem}' == 'tem'    Should Be True    ${n} > 0    O botão ${nome} não está no menu
+    Run Keyword If    '${tem}' == 'não tem'    Should Be Equal As Integers    ${n}    0    O botão ${nome} apareceu no menu
+
+A página está com ${atributo} "${valor}"
+    ${v}=    App.Atributo Da Pagina    ${atributo}
+    Should Be Equal    ${v}    ${valor}
+
 Abro o título "${nome}"
     App.Abrir Titulo    ${nome}
 

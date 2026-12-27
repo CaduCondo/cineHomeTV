@@ -478,8 +478,24 @@
      Desligada, o <html> ganha data-nota="off" e o CSS esconde a nota de todas as capas de uma vez (nada a mudar em cada tela). */
   CL.notaNasCapas = function () { return CL.get(pk('notaCapas'), true) !== false; };
   CL.setNotaNasCapas = function (v) { CL.set(pk('notaCapas'), !!v); CL.aplicarNotaNasCapas(); };
+  /* APRESENTAÇÃO DE DADOS (#261): o que aparece sobre os banners de filmes, séries e episódios. Por perfil, ligado de início.
+     Uso simples para qualquer tela: CL.apresentacao() devolve { nota: true|false, data: true|false };
+     CL.setApresentacao('nota' | 'data', true|false) grava. O CSS esconde pelos atributos data-nota="off" / data-data="off" do <html>
+     (classes .cl-rating e .cl-date nos banners), então nenhuma tela precisa checar nada. */
+  CL.apresentacao = function () { return { nota: CL.notaNasCapas(), data: CL.get(pk('dataCapas'), true) !== false }; };
+  CL.setApresentacao = function (chave, v) {
+    if (chave === 'nota') CL.setNotaNasCapas(v); else if (chave === 'data') { CL.set(pk('dataCapas'), !!v); CL.aplicarNotaNasCapas(); }
+  };
   CL.aplicarNotaNasCapas = function () {
-    if (CL.notaNasCapas()) document.documentElement.removeAttribute('data-nota'); else document.documentElement.setAttribute('data-nota', 'off');
+    var a = CL.apresentacao(), r = document.documentElement;
+    if (a.nota) r.removeAttribute('data-nota'); else r.setAttribute('data-nota', 'off');
+    if (a.data) r.removeAttribute('data-data'); else r.setAttribute('data-data', 'off');
+  };
+  /* CATEGORIAS QUE APARECEM (#258): ocultas por usuário, guardadas em CL.prefGet('categoriasOcultas'). Regras em js/exibicao.js. */
+  CL.exibicao = {
+    estado: function () { return window.CLExibicao.normalizar(CL.prefGet('categoriasOcultas', null)); },
+    salvar: function (e) { CL.prefSet('categoriasOcultas', e); },
+    filtrar: function (tipo, menu) { return window.CLExibicao.filtrarMenu(CL.exibicao.estado(), tipo, menu, window.CLBloqueio); }
   };
   CL.favs = function () { return CL.get(pk('fav'), []); };
   CL.setFavs = function (f) { CL.set(pk('fav'), f); };

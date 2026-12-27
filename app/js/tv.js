@@ -259,7 +259,7 @@
     // "Mostrar Adultos em TV ao Vivo" desligado em Configurações: o botão Adultos e os canais dele somem do menu (#189)
     var menuTodo = React.useMemo(function () {
       var mostrarAdulto = window.CLBloqueio.mostraAdulto(CL.bloqueio.estado(), 'live');
-      return ctx ? L.montarMenuAoVivo(ctx).filter(function (m) { return mostrarAdulto || !m.adulto; }) : [];
+      return ctx ? CL.exibicao.filtrar('live', L.montarMenuAoVivo(ctx).filter(function (m) { return mostrarAdulto || !m.adulto; })) : []; // e sem as ocultas em Configurações (#258)
     }, [ctx]);
     // Senha de Bloqueio (#118): categoria bloqueada mostra a senha no lugar dos canais
     var lb = React.useState(CL.bloqueio.liberado('live')), liberado = lb[0], setLiberado = lb[1];
