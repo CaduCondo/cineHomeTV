@@ -139,12 +139,12 @@
   function colunasDoDetalhe() { return ['texto', 'previa']; }
 
   /**
-   * Data de lançamento do título em DD/MM/AAAA (#253, #286): a do detalhe do provedor, depois a da lista do provedor
-   * (campo `d`, a mesma dos banners) e por fim a do TMDB (já vem DD/MM/AAAA).
+   * Data de lançamento do título em DD/MM/AAAA (#253, #286): a do detalhe do provedor, depois a do TMDB (já vem
+   * DD/MM/AAAA) e, por último, a da lista do provedor (campo `d`, a mesma dos banners).
    * Sem data completa em nenhum dos dois → '' (a tela mostra só o ano).
    */
   function dataDoTitulo(info, item, tmdb) {
-    return dataBR((info && info.date) || (item && item.date) || '') || dataBR(item && item.d) || dataBR(tmdb && tmdb.dataLancamento) || '';
+    return dataBR((info && info.date) || (item && item.date) || '') || dataBR(tmdb && tmdb.dataLancamento) || dataBR(item && item.d) || '';
   }
 
   /** Data de um episódio em DD/MM/AAAA, a que o provedor mandou (releasedate/air_date); sem data → ''. */

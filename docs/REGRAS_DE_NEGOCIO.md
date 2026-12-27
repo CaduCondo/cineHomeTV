@@ -500,7 +500,7 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 
 
 ## Datas, elenco e episódio na tela do filme/série (#253 a #257; pedido do Cadu em 27/dez/2026)
-- **Data de lançamento completa:** o botão mostra DD/MM/AAAA. Vale a data do provedor (primeiro a do detalhe, depois a da lista, a mesma dos banners — #286); sem ela, a do TMDB; sem data completa, só o ano. A demonstração traz data completa nos filmes de vitrine e personagens de exemplo no elenco (#287); na lista real o personagem vem do TMDB e, sem ele, a faixa acima da foto fica vazia. Tocar nela abre a listagem filtrada pelo ano.
+- **Data de lançamento completa:** o botão mostra DD/MM/AAAA. Vale a data do provedor (a do detalhe); sem ela, a do TMDB; sem TMDB, a da lista (a mesma dos banners — #286); sem data completa, só o ano. A demonstração traz data completa nos filmes de vitrine e personagens de exemplo no elenco (#287); na lista real o personagem vem do TMDB e, sem ele, a faixa acima da foto fica vazia. Tocar nela abre a listagem filtrada pelo ano.
 - **Temporada:** cada temporada tem a sua data (TMDB; sem ele, a do episódio mais antigo). Aparece abaixo das abas como botão que filtra pelo ano. Cada episódio mostra a sua data ao lado do código TXXEXX, quando o provedor manda.
 - **Elenco:** o bloco nunca some. Sem atores, mostra "Sem elenco nesta lista." Fica acima de "Você também pode gostar:" (personagem, foto, nome do ator).
 - **Série igual ao filme em cima:** texto à esquerda e prévia à direita, sem pôster ao lado da sinopse (substitui o 3 colunas da #194).
