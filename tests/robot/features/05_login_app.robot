@@ -26,14 +26,48 @@ Cenário: Endereço antigo de uma tela continua funcionando
     Dado que abri o endereço da raiz do site "/entrar.html"
     Então estou na página "app/entrar.html"
 
-Cenário: Digitar pelo teclado da tela, como no controle remoto
+Cenário: Na TV, o teclado flutuante abre por cima ao tocar no campo e some ao entrar
+    [Tags]    sanity
     Dado que estou na tela de entrar
+    Então o teclado embutido da tela de entrar não existe
+    E o teclado na tela está fechado
+    Quando toco no campo "Usuário" da tela de entrar
+    Então o teclado na tela está aberto
+    E o teclado aparece flutuando por cima da tela
     Quando toco nas teclas "111111"
     E toco no botão do teclado "Próximo"
-    E toco nas teclas "222222"
+    Então os números entram no campo "Senha"
+    E o teclado na tela está aberto
+    Quando toco nas teclas "222222"
     Então continuo na página "entrar.html"
     Quando toco no botão do teclado "Entrar"
     Então estou na página "perfis.html"
+
+# ---------- pedido do CaDu, 27/dez/2026 (issues #233, #234, #235, #236, #238) ----------
+Cenário: A tela de entrar tem o botão Entrar (#233)
+    [Tags]    sanity
+    Dado que estou na tela de entrar
+    Então vejo o botão "Entrar" na tela de entrar
+    Quando digito o usuário "111111"
+    E aperto a tecla "Enter"
+    E digito a senha "222222"
+    E toco em "Entrar"
+    Então estou na página "perfis.html"
+
+Cenário: O texto de exemplo some quando o foco entra no campo (#234)
+    Dado que estou na tela de entrar
+    Então o texto de exemplo do campo "Senha" aparece
+    E o texto de exemplo do campo "Usuário" não aparece
+
+Cenário: Ao entrar, campos e botão travam e o loading fica dentro do botão (#235)
+    Dado que estou na tela de entrar
+    Quando clico em Entrar na tela e confiro que nada se mexe
+    Então estou na página "perfis.html"
+
+Cenário: O teclado numérico tem 5 teclas por linha (#238)
+    Dado que estou na tela de entrar
+    Quando toco no campo "Usuário" da tela de entrar
+    Então o teclado numérico tem 5 teclas por linha
 
 # ---------- issue #92: Tab e login só com Enter ----------
 Cenário: Tab do usuário para a senha leva os números para a senha
@@ -66,11 +100,11 @@ Cenário: Digitar a senha certa não entra sozinho; só entra com Enter
     Quando aperto a tecla "Enter"
     Então estou na página "perfis.html"
 
-Cenário: Na TV, o controle desce do Usuário para a Senha e os números vão para a senha
+Cenário: Na TV, o Próximo do teclado flutuante leva do Usuário para a Senha
     Dado que estou na tela de entrar
-    E o foco do controle está no campo "Usuário"
-    Quando digito o usuário "111111"
-    E pressiono a seta "ArrowDown"
+    Quando toco no campo "Usuário" da tela de entrar
+    E digito o usuário "111111"
+    E toco no botão do teclado "Próximo"
     E digito a senha "222222"
     Então o campo "Usuário" mostra "111111"
     E o campo "Senha" mostra "222222"
@@ -79,12 +113,20 @@ Cenário: Na TV, o controle desce do Usuário para a Senha e os números vão pa
     Quando aperto a tecla "Enter"
     Então estou na página "perfis.html"
 
-Cenário: O botão Próximo do teclado da tela leva o foco junto para a Senha
+Cenário: O Enter no Usuário leva o foco junto para a Senha
     Dado que estou na tela de entrar
     E o foco do controle está no campo "Usuário"
     Quando digito o usuário "111111"
     E aperto a tecla "Enter"
     Então os números entram no campo "Senha"
+
+Cenário: No celular ou computador não há teclado na tela, só o do aparelho
+    Dado que estou num computador
+    E que estou na tela de entrar
+    Então o teclado embutido da tela de entrar não existe
+    E o teclado na tela está fechado
+    Quando toco no campo "Usuário" da tela de entrar
+    Então o teclado na tela está fechado
 
 Cenário: Senha errada mostra a mensagem única
     [Tags]    smoke

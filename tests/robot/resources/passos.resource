@@ -221,6 +221,25 @@ Aperto a tecla "${tecla}"
 O foco do controle está no campo "${rotulo}"
     App.Focar Campo Do Login    ${rotulo}
 
+Toco no campo "${rotulo}" da tela de entrar
+    App.Tocar Campo Do Login    ${rotulo}
+
+O teclado embutido da tela de entrar não existe
+    ${n}=    App.Quantos Teclados Numericos Embutidos
+    Should Be Equal As Integers    ${n}    0    O teclado numérico embutido ainda aparece na tela de entrar
+
+Vejo o botão "${nome}" na tela de entrar
+    App.Ver Botao Da Tela De Entrar    ${nome}
+
+O texto de exemplo do campo "${rotulo}" ${estado}
+    App.Conferir Texto De Exemplo    ${rotulo}    ${estado}
+
+Clico em Entrar na tela e confiro que nada se mexe
+    App.Entrar Pelo Botao E Medir
+
+O teclado numérico tem ${n} teclas por linha
+    App.Conferir Teclas Por Linha    ${n}
+
 Toco nas teclas "${digitos}"
     App.Tocar Teclas    ${digitos}
 
@@ -247,7 +266,7 @@ Colo o telefone "${texto}" no campo manual
 
 Peço a recuperação para o usuário "${usuario}"
     App.Abrir Pagina    /recuperar.html
-    App.Preencher Campo    0    ${usuario}
+    App.Digitar No Usuario Da Recuperacao    ${usuario}
     App.Clicar No Botao    Enviar código
 
 Preencho servidor, usuário "${usuario}" e senha "${senha}"

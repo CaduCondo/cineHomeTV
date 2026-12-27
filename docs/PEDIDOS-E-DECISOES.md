@@ -227,5 +227,12 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 ## 27/dez/2026 — menu lateral de ícones (issues #241 a #246)
 - **Pedido do CaDu:** em TV/Filmes/Séries o menu vira coluna à esquerda com os ícones da imagem enviada (cinza e azul); só a seção atual habilitada; desliza por cima ao apontar/focar, mostrando legendas; Sair com alerta de confirmação.
 - **Leitura do Claude (pode mudar):** Início, Perfil, Configurações e Sair saem do topo nessas 3 telas e vão para a coluna; TV ao Vivo usa o ícone padrão porque a imagem não tem um para ela.
+## 26/dez/2026 — teclado do login
+- **Pedido do Cadu:** tirar o teclado embutido da tela de login; usar o mesmo teclado do resto do sistema (flutuante, por cima, foco no campo digitado), só na TV; celular/computador seguem com o teclado do aparelho.
+- **Leitura do Claude (pode mudar):** o teclado flutuante do login tem só números, porque usuário e senha são numéricos. A tela Criar usuário (administrador) não foi mexida.
+
+## 27/dez/2026 — ajustes do login (issues #233, #234, #235, #236, #238)
+- **Pedido do Cadu:** botão Entrar na tela; placeholder some ao focar; loading dentro do botão (campos e botão bloqueados, sem a linha "Entrando…"); campo do Esqueci minha senha no padrão; teclado numérico em 5 colunas. Cada item é uma issue.
+- **Leitura do Claude:** loading = três pontos pulsando + luz que passa no botão.
 ## 27/dez/2026 — perfil
 - **Pedido do Cadu:** na criação de perfil escolher tema/cor e a fotinho, com bastante imagens, até engraçadas. Uma issue por item: #247 (cor), #248 (fotinho), #249 (banco de fotinhos).

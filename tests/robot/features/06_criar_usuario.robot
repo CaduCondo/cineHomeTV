@@ -43,15 +43,34 @@ Cenário: Usuário manual com menos de 11 números é recusado
     Dado que estou na tela de criar usuário
     Quando escolho "Criar usuário manualmente"
     E digito o usuário "123" no campo manual
-    E toco no botão do teclado "Continuar"
+    E toco em "Continuar"
     Então vejo o texto "11 números"
     E não vejo o texto "Quanto tempo de acesso"
+
+Cenário: Na TV, o usuário manual usa o teclado flutuante padrão e não há teclado embutido
+    Dado que estou na tela de criar usuário
+    Quando escolho "Criar usuário manualmente"
+    Então o teclado embutido da tela de entrar não existe
+    E o teclado na tela está fechado
+    Quando toco no campo "Usuário (11 números, telefone com DDD)" da tela de entrar
+    Então o teclado na tela está aberto
+    E o teclado aparece flutuando por cima da tela
+    Quando toco nas teclas "11999998888"
+    E toco no botão do teclado "Continuar"
+    Então vejo o texto "Quanto tempo de acesso"
+
+Cenário: No computador não há teclado na tela ao criar usuário manual
+    Dado que estou num computador
+    E que estou na tela de criar usuário
+    Quando escolho "Criar usuário manualmente"
+    Então o teclado embutido da tela de entrar não existe
+    E o teclado na tela está fechado
 
 Cenário: Usuário manual com 11 números segue e é criado
     Dado que estou na tela de criar usuário
     Quando escolho "Criar usuário manualmente"
     E digito o usuário "11999998888" no campo manual
-    E toco no botão do teclado "Continuar"
+    E toco em "Continuar"
     E escolho "Semestral"
     E escolho "3 Telas"
     E toco exatamente em "Criar usuário"
@@ -62,7 +81,7 @@ Cenário: Telefone colado com máscara e +55 vira usuário de 11 números
     Dado que estou na tela de criar usuário
     Quando escolho "Criar usuário manualmente"
     E colo o telefone "+55 (11) 99999-8888" no campo manual
-    E toco no botão do teclado "Continuar"
+    E toco em "Continuar"
     Então vejo o texto "Quanto tempo de acesso"
 
 Cenário: Cliente não vê o botão Criar usuário e não abre a tela
