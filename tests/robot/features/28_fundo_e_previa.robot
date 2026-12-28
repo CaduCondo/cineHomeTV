@@ -65,7 +65,7 @@ Cenário: A série tem texto e vídeo em duas colunas, sem pôster ao lado da si
 
 Cenário: No celular a série empilha texto e vídeo sem rolagem lateral (#255)
     Dado que estou num celular de 390x844
-    Quando entro com o usuário "111111" e a senha "222222"
+    Quando entro com o usuário "5511900000002" e a senha "222222"
     E crio o perfil "Ana"
     E abro a primeira série
     Então vejo as partes empilhadas sem rolagem lateral

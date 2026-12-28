@@ -4,7 +4,7 @@ Language: pt-BR
 Documentation     Funcionalidade: o site publicado está no ar e protegido (testes de PRODUÇÃO, issue #77).
 ...               Rodam depois de cada publicação na Vercel contra https://cinehometv.vercel.app (APP_URL) e também na
 ...               regressão local. Regra de ouro: NUNCA mexer em dado real. Aqui só se abre tela, tenta um login com conta
-...               que não existe (000001) e chama a API sem login; nada é criado no banco. O navegador é descartado no fim.
+...               que não existe (5511900000099) e chama a API sem login; nada é criado no banco. O navegador é descartado no fim.
 Resource          ../resources/passos.resource
 Suite Setup       Preparar Ambiente
 Suite Teardown    Desligar Ambiente
@@ -26,7 +26,7 @@ Cenário: Tela interna sem login manda para a tela de entrar
 
 Cenário: Conta que não existe mostra a mensagem única
     Dado que estou na tela de entrar
-    Quando entro com o usuário "000001" e a senha "000000"
+    Quando entro com o usuário "5511900000099" e a senha "000000"
     Então vejo o texto "Usuário ou senha incorretos."
     E estou na página "entrar.html"
 

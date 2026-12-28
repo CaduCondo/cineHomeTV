@@ -11,7 +11,8 @@ var ext = { 'tears-of-steel': 'png', 'haters-back-off': 'png', 'venom': 'png' };
 document.getElementById('wall').innerHTML = shots.concat(shots).map(function (s) { return '<img alt="" src="assets/Demo/' + s + '.' + (ext[s] || 'jpg') + '">'; }).join('');
 if (CL.auth.sessao()) location.replace('index.html');
 
-var MAX = { u: 11, s: 6 };
+/* Usuário = celular com 13 números (55 + DDD + número). Senha: até 10 caracteres (letras, números e símbolos; regra em CLRules.SENHA). */
+var MAX = { u: R.TAMANHO_USUARIO, s: R.SENHA.max };
 var NA_TV = CL.aparelhoEhTv(); // TV: teclado flutuante (o mesmo da busca). Celular e computador: teclado do próprio aparelho.
 function App() {
   var s = React.useState({ campo: 'u', u: '', s: '', erro: '', msg: CL.q('derrubado') ? 'Esta tela foi desconectada. Entre de novo.' : '', busy: false }), st = s[0];
@@ -27,12 +28,12 @@ function App() {
     if (NA_TV) {
       if (semReabrir.current) { semReabrir.current = false; return; } // acabou de fechar o teclado: não reabre
       if (pronta.current || (ev && ev.type === 'click')) setTeclado(true);
-    } else if (ev && ev.type === 'click' && entradaNativa.current) entradaNativa.current.focus(); // abre o teclado numérico do celular
+    } else if (ev && ev.type === 'click' && entradaNativa.current) entradaNativa.current.focus(); // abre o teclado do celular (numérico no usuário, completo na senha)
   }
 
   function entrar(usuario, senha) {
     if (ref.current.busy) return;
-    if (!usuario || senha.length < 6) return set({ erro: R.MENSAGENS.credenciais, msg: '' });
+    if (!usuario || senha.length < R.SENHA.min) return set({ erro: R.MENSAGENS.credenciais, msg: '' });
     set({ busy: true, erro: '', msg: '' });
     CL.auth.entrar(usuario, senha, CL.deviceId()).then(function (r) {
       if (!r.ok) return set({ busy: false, s: '', campo: 's', erro: R.mensagemDeErro(r.codigo, r) });
@@ -47,10 +48,12 @@ function App() {
       });
     }).catch(function () { set({ busy: false, erro: R.MENSAGENS.semRede }); });
   }
-  /* Texto vindo do teclado flutuante: só números, até o tamanho do campo. */
+  /* Texto vindo do teclado flutuante: usuário só com números; senha com qualquer caractere; até o tamanho do campo. */
   function numeros(texto) {
     if (ref.current.busy) return;
-    var c = ref.current.campo, novo = String(texto).replace(/\D/g, '').slice(0, MAX[c]);
+    var c = ref.current.campo, novo = String(texto);
+    if (c === 'u') novo = novo.replace(/\D/g, '');
+    novo = novo.slice(0, MAX[c]);
     if (novo === ref.current[c]) return;
     var p = { erro: '', msg: '' }; p[c] = novo; set(p);
     if (c === 'u' && novo.length === MAX.u) set({ campo: 's' });
@@ -86,7 +89,9 @@ function App() {
   }
   React.useEffect(function () {
     function onKey(e) {
-      if (/^\d$/.test(e.key)) { e.preventDefault(); digito(e.key); }
+      // Usuário: só números. Senha: qualquer caractere imprimível (letras, números e símbolos), sem Ctrl/Alt.
+      var letra = e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.key === ' ' && document.activeElement && document.activeElement.tagName === 'BUTTON'); // Espaço num botão aperta o botão
+      if (letra && (ref.current.campo === 's' || /^\d$/.test(e.key))) { e.preventDefault(); digito(e.key); }
       else if (e.key === 'Backspace') { e.preventDefault(); e.stopImmediatePropagation(); apagar(); }
       else if (e.key === 'Enter' && enterConfirma(document.activeElement)) { e.preventDefault(); e.stopPropagation(); confirmar(); }
     }
@@ -101,11 +106,11 @@ function App() {
     st.erro && h('div', { className: 'msg err', role: 'alert' }, st.erro),
     st.msg && h('div', { className: 'msg', role: 'status' }, st.msg),
     /* Celular e computador: campo escondido que chama o teclado numérico do aparelho (o teclado da tela embutido saiu). */
-    !NA_TV && h('input', { ref: entradaNativa, className: 'entrar__nativo', type: 'text', inputMode: 'numeric', pattern: '[0-9]*', autoComplete: 'off', 'aria-hidden': 'true', tabIndex: -1,
-      onInput: function (e) { String(e.target.value).replace(/\D/g, '').split('').forEach(digito); e.target.value = ''; } }),
+    !NA_TV && h('input', { ref: entradaNativa, className: 'entrar__nativo', type: 'text', inputMode: st.campo === 'u' ? 'numeric' : 'text', autoComplete: 'off', autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false, 'aria-hidden': 'true', tabIndex: -1,
+      onInput: function (e) { var t = String(e.target.value); if (ref.current.campo === 'u') t = t.replace(/\D/g, ''); t.split('').forEach(digito); e.target.value = ''; } }),
     /* TV: o mesmo teclado flutuante da busca, só com números, por cima da tela e com o foco no campo que está sendo digitado. */
     teclado && h('div', { className: 'teclado-flutuante' }, h(C.TextKeyboard, {
-      soNumeros: true, value: st[st.campo], onChange: numeros, rotuloAvancar: st.campo === 'u' ? 'Próximo' : 'Entrar',
+      soNumeros: st.campo === 'u', linhaDeNumeros: st.campo === 's', value: st[st.campo], onChange: numeros, rotuloAvancar: st.campo === 'u' ? 'Próximo' : 'Entrar',
       onClose: fecharTeclado, onDone: confirmar })),
     /* Botão Entrar sempre visível (clique, toque ou OK do controle). Enquanto entra: campos e botão travados e o
        "loading" fica DENTRO do botão, sem linha nova que empurre a tela. */
@@ -113,7 +118,7 @@ function App() {
       h(C.ActionButton, { variant: 'primary', icon: 'check', loading: st.busy, onClick: function () { setTeclado(false); entrar(ref.current.u, ref.current.s); } }, st.busy ? 'Entrando' : 'Entrar'),
       h(C.ActionButton, { icon: 'settings', disabled: st.busy, onClick: function () { location.href = 'recuperar.html'; } }, 'Esqueci minha senha')),
     /* As contas de exemplo só aparecem no modo de teste (computador local); no login de verdade não há dica nenhuma. */
-    CL.modoLogin === 'teste' && h('div', { className: 'entrar__aviso' }, 'Modo de teste: administrador 010101 / 123456, cliente 111111 / 222222 (contas de exemplo).'));
+    CL.modoLogin === 'teste' && h('div', { className: 'entrar__aviso' }, 'Modo de teste: administrador 5511900000001 / 123456, cliente 5511900000002 / 222222 (contas de exemplo).'));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));
 CL.initNav();

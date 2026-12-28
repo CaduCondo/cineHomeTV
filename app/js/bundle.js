@@ -603,6 +603,7 @@
    * Letras (a–z e ç), números/símbolos e acentos; ⇧ maiúsculas; Espaço, Apagar, Limpar; Voltar e Avançar.
    * props: value, onChange(texto), onClose() (Voltar/Esc: fecha e o texto fica), onDone() (Avançar).
    * Opcionais: soNumeros (só 0–9, Apagar e Limpar: usado no Entrar, onde usuário e senha são números) e
+   * linhaDeNumeros (acrescenta duas linhas com 0–9 e !@ no alto do teclado de letras: usado na senha do Entrar, que mistura letras, números e símbolos) e
    * rotuloAvancar (nome da tecla de avançar; no Entrar é "Próximo" no usuário e "Entrar" na senha).
    * O texto muda pela regra pura CLRules.aplicarTecla (testada no Node).
    */
@@ -626,7 +627,7 @@
         if (e.key === 'Escape' || e.key === 'BrowserBack' || e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); props.onClose(); }
       }
     },
-      (R.TECLADO[props.soNumeros ? 'digitos' : modo] || []).map(function (linha) {
+      ((props.linhaDeNumeros && modo === 'abc' ? R.TECLADO.numerosRapidos : []).concat(R.TECLADO[props.soNumeros ? 'digitos' : modo] || [])).map(function (linha) {
         return linha.map(function (t) { return chave(maiusculas ? t.toLocaleUpperCase('pt-BR') : t, function () { tecla(t); }, undefined); });
       }),
       !props.soNumeros && chave('⇧ Aa', function () { setMaiusculas(!maiusculas); }, { span: 2, aria: 'Maiúsculas', pressed: maiusculas, className: maiusculas && 'is-on' }),

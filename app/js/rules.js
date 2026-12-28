@@ -122,39 +122,66 @@
     return a[0] / 4294967296;
   }
 
-  function seisNumeros(rng) {
-    var n = Math.floor(rng() * 1000000);
-    return String(n).padStart(6, '0');
+  /** Sorteia um inteiro em [0, n) usando o gerador dado (por padrão o seguro). */
+  function sortear(rng, n) { return Math.floor(rng() * n); }
+
+  /* ---- Senha de acesso (pedido do Cadu, 28/dez/2026, issue #316) ----
+   * 6 a 10 caracteres, com pelo menos 1 maiúscula, 1 minúscula, 1 número e 1 caractere especial.
+   * Vale para senhas NOVAS. O login não aplica esta regra: conta antiga continua entrando com a senha que já tem. */
+  var SENHA = { min: 6, max: 10 };
+  var GRUPOS_SENHA = {
+    maiuscula: 'ABCDEFGHJKLMNPQRSTUVWXYZ', // sem I e O: não confundir com 1 e 0 na TV
+    minuscula: 'abcdefghijkmnpqrstuvwxyz', // sem l e o
+    numero: '23456789',
+    especial: '!@#$%&*?'
+  };
+
+  /** Confere a senha nova. Devolve { ok, faltas[] } com o que falta, em português, para a tela mostrar. */
+  function validarSenha(senha) {
+    var t = String(senha == null ? '' : senha), faltas = [];
+    if (t.length < SENHA.min || t.length > SENHA.max) faltas.push('ter de ' + SENHA.min + ' a ' + SENHA.max + ' caracteres');
+    if (!/[A-ZÀ-ÖØ-Þ]/.test(t)) faltas.push('1 letra maiúscula');
+    if (!/[a-zß-öø-ÿ]/.test(t)) faltas.push('1 letra minúscula');
+    if (!/[0-9]/.test(t)) faltas.push('1 número');
+    if (!/[^A-Za-zÀ-ÖØ-öø-ÿ0-9]/.test(t)) faltas.push('1 caractere especial');
+    return faltas.length ? { ok: false, faltas: faltas, erro: 'A senha precisa: ' + faltas.join('; ') + '.' } : { ok: true, faltas: [] };
   }
 
-  /** Senha automática: 6 números. */
+  /** Senha automática de 8 caracteres que cumpre a regra: 1 de cada grupo e o resto sorteado, depois embaralhado. */
   function gerarSenha(rng) {
-    return seisNumeros(rng || rngSeguro);
+    var r = rng || rngSeguro, todos = '', chars = [], g;
+    for (g in GRUPOS_SENHA) { todos += GRUPOS_SENHA[g]; chars.push(GRUPOS_SENHA[g][sortear(r, GRUPOS_SENHA[g].length)]); }
+    while (chars.length < 8) chars.push(todos[sortear(r, todos.length)]);
+    for (var i = chars.length - 1; i > 0; i--) { var j = sortear(r, i + 1), x = chars[i]; chars[i] = chars[j]; chars[j] = x; }
+    return chars.join('');
   }
+
+  /* ---- Usuário = número de celular (pedido do Cadu, 28/dez/2026, issue #315) ----
+   * Sempre 13 números: 55 (Brasil) + DDD (2) + celular (9). */
+  var TAMANHO_USUARIO = 13;
 
   /**
-   * Usuário automático: 6 números, único (chave única).
+   * Usuário automático (só para testes e compatibilidade): 13 números começando com 55, único.
    * `existe(usuario)` diz se já está em uso; sorteia de novo até achar um livre.
    */
   function gerarUsuarioAutomatico(existe, rng) {
     var sorteio = rng || rngSeguro;
     for (var i = 0; i < 1000; i++) {
-      var u = seisNumeros(sorteio);
+      var u = '55' + String(sortear(sorteio, 100000000000)).padStart(11, '0');
       if (!existe(u)) return u;
     }
     throw new Error('Não foi possível gerar um usuário livre.');
   }
 
-  /** Usuário manual: exatamente 11 números (telefone com DDD). */
-  /* Telefone colado (do WhatsApp/contatos): fica só com números, tira o +55 e corta em 11. */
+  /* Telefone colado (do WhatsApp/contatos): fica só com números; com DDD e sem o 55, o 55 é acrescentado; corta em 13. */
   function limparTelefone(texto) {
     var n = String(texto || '').replace(/\D/g, '');
-    if (n.length >= 13 && n.indexOf('55') === 0) n = n.slice(2);
-    return n.slice(0, 11);
+    if (n.length === 11) n = '55' + n;
+    return n.slice(0, TAMANHO_USUARIO);
   }
   function validarUsuarioManual(usuario) {
-    if (/^\d{11}$/.test(String(usuario || ''))) return { ok: true };
-    return { ok: false, erro: 'O usuário precisa ter 11 números (telefone com DDD).' };
+    if (/^\d{13}$/.test(String(usuario || ''))) return { ok: true };
+    return { ok: false, erro: 'O usuário precisa ter 13 números (celular com 55 e DDD).' };
   }
 
   /* =====================================================================
@@ -358,10 +385,10 @@
     return linhas.join('\n');
   }
 
-  /** Link do WhatsApp: com telefone (usuário de 11 números, Brasil +55) ou sem. */
+  /** Link do WhatsApp: com telefone (usuário de 13 números, já com o 55 do Brasil) ou sem. */
   function linkWhatsApp(usuario, texto) {
     var t = encodeURIComponent(texto);
-    return /^\d{11}$/.test(usuario) ? 'https://wa.me/55' + usuario + '?text=' + t : 'https://wa.me/?text=' + t;
+    return /^\d{13}$/.test(usuario) ? 'https://wa.me/' + usuario + '?text=' + t : 'https://wa.me/?text=' + t;
   }
 
   /* =====================================================================
@@ -534,6 +561,7 @@
     abc: [['a', 'b', 'c', 'd', 'e', 'f'], ['g', 'h', 'i', 'j', 'k', 'l'], ['m', 'n', 'o', 'p', 'q', 'r'], ['s', 't', 'u', 'v', 'w', 'x'], ['y', 'z', 'ç', '-', "'", '.']],
     num: [['1', '2', '3', '4', '5', '6'], ['7', '8', '9', '0', '@', '#'], ['&', '!', '?', ',', ':', '/'], ['(', ')', '+', '_', '"', '*']],
     digitos: [['1', '2', '3', '4', '5'], ['6', '7', '8', '9', '0']], // só números (tela Entrar na TV)
+    numerosRapidos: [['1', '2', '3', '4', '5', '6'], ['7', '8', '9', '0', '!', '@']], // linha extra no alto das letras (senha do Entrar)
     acentos: [['á', 'à', 'â', 'ã', 'é', 'ê'], ['í', 'ó', 'ô', 'õ', 'ú', 'ü'], ['ç', 'ñ', '-', "'", '.', ',']]
   };
 
@@ -939,7 +967,7 @@
     validarNomeDePerfil: validarNomeDePerfil, CORES_DE_PERFIL: CORES_DE_PERFIL, AVATARES: AVATARES, emojiDoAvatar: emojiDoAvatar, escolhaDoPerfil: escolhaDoPerfil, decidirEntrada: decidirEntrada,
     PLANOS: PLANOS, TELAS_MIN: TELAS_MIN, TELAS_MAX: TELAS_MAX, JANELA_ONLINE_MS: JANELA_ONLINE_MS, MENSAGENS: MENSAGENS,
     planosDisponiveis: planosDisponiveis, adicionarMeses: adicionarMeses, novoPeriodo: novoPeriodo, planoAtivo: planoAtivo,
-    telasPermitidas: telasPermitidas, gerarSenha: gerarSenha, gerarUsuarioAutomatico: gerarUsuarioAutomatico,
+    telasPermitidas: telasPermitidas, gerarSenha: gerarSenha, validarSenha: validarSenha, SENHA: SENHA, TAMANHO_USUARIO: TAMANHO_USUARIO, gerarUsuarioAutomatico: gerarUsuarioAutomatico,
     validarUsuarioManual: validarUsuarioManual, limparTelefone: limparTelefone, podeEntrar: podeEntrar, BloqueioTentativas: BloqueioTentativas,
     mensagemDeErro: mensagemDeErro, textoBoasVindas: textoBoasVindas, linkWhatsApp: linkWhatsApp, dataBR: dataBR, dataHoraBR: dataHoraBR, avisoListaVencida: avisoListaVencida
   };

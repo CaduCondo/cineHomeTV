@@ -18,7 +18,7 @@ from tools.relatorio.sanity import argumentos_da_regressao, argumentos_do_robot
 
 def cenario(nome='Cenário: Entrar leva aos perfis', status='PASS', tempo=1.5, tags=('login', 'smoke'), msg=''):
     passos = [Passo('Dado que estou na tela de entrar', 'PASS'),
-              Passo('Quando entro com o usuário "111111" e a senha "222222"', 'PASS'),
+              Passo('Quando entro com o usuário "5511900000002" e a senha "222222"', 'PASS'),
               Passo('Então estou na página "perfis.html"', status, msg)]
     return Cenario(nome, '05 Login App', '/x/tests/robot/features/05_login_app.robot', 'Smoke/Sanity', status, tempo,
                    list(tags), msg, '', 'Funcionalidade: login', passos)
@@ -101,7 +101,7 @@ class IssueDeFalha(unittest.TestCase):
         corpo = g.corpo(c)
         self.assertEqual(g.titulo(c), '❌ [DEV] Falhou: Entrar leva aos perfis')
         self.assertIn('❌ Então estou na página "perfis.html"', corpo)
-        self.assertIn('`111111`', corpo)  # massa: o usuário usado
+        self.assertIn('`5511900000002`', corpo)  # massa: o usuário usado
         self.assertIn('provedor de lista **falso**'.lower(), corpo.lower())  # massa do ambiente
         self.assertIn('Timeout esperando perfis.html', corpo)
         self.assertIn('FALHOU-Cen', corpo)  # print e vídeo

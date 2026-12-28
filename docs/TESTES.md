@@ -58,7 +58,7 @@ Cenário novo: exatamente uma camada (`smoke` ou regressão) e a tag da tela. Vi
 
 ## Testes em produção
 - Arquivo `tests/robot/features/19_producao.robot` (tag `producao`), rodado pelo workflow **Testes (PROD)** (`.github/workflows/producao.yml`) sempre que a Vercel publica a produção, com `APP_URL=https://cinehometv.vercel.app` (sem `APP_URL` roda contra o app local, junto da regressão).
-- **Regra de ouro: nunca mexer em dado real.** Só abrir telas, tentar login com conta que **não existe** (`000001`) e chamar a API **sem login** (tem de responder 401). Nada é gravado no banco; o navegador é descartado no fim de cada cenário.
+- **Regra de ouro: nunca mexer em dado real.** Só abrir telas, tentar login com conta que **não existe** (`5511900000099`) e chamar a API **sem login** (tem de responder 401). Nada é gravado no banco; o navegador é descartado no fim de cada cenário.
 - Cenário de produção que precisar **criar** algo (no futuro) só pode usar uma conta de teste exclusiva (segredo do GitHub, nunca no código), e o próprio cenário **cancela/apaga** tudo o que criou no `Test Teardown`, mesmo se falhar.
 
 ## Tags

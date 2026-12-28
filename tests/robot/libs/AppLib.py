@@ -223,11 +223,11 @@ class AppLib:
     # ---------- Firebase falso (login de verdade sem internet nem conta real) ----------
     def usar_firebase_falso(self):
         """Responde no lugar do Google (login, banco) e da função /api/criar-usuario, como eles responderiam.
-        Contas: administrador 010101/123456 e cliente 111111/222222. Guarda o que a tela mandou para a API."""
+        Contas: administrador 5511900000001/123456 e cliente 5511900000002/222222. Guarda o que a tela mandou para a API."""
         import json
         contas = {
-            '010101': {'senha': '123456', 'uid': 'uid-adm', 'papel': 'admin', 'periodo': {'plano': 'gratis', 'telas': 1, 'fim': None}},
-            '111111': {'senha': '222222', 'uid': 'uid-cli', 'papel': 'cliente', 'periodo': {'plano': 'mensal', 'telas': 2, 'fim': '2099-01-01T00:00:00Z'}},
+            '5511900000001': {'senha': '123456', 'uid': 'uid-adm', 'papel': 'admin', 'periodo': {'plano': 'gratis', 'telas': 1, 'fim': None}},
+            '5511900000002': {'senha': '222222', 'uid': 'uid-cli', 'papel': 'cliente', 'periodo': {'plano': 'mensal', 'telas': 2, 'fim': '2099-01-01T00:00:00Z'}},
         }
         por_uid = {c['uid']: (u, c) for u, c in contas.items()}
         self.pedidos_api = []
@@ -259,7 +259,7 @@ class AppLib:
         def api(route):
             self.pedidos_api.append({'auth': route.request.headers.get('authorization'), 'corpo': json.loads(route.request.post_data or '{}')})
             d = self.pedidos_api[-1]['corpo']
-            responder(route, 200, {'ok': True, 'usuario': d.get('usuario') or '654321', 'senha': '987654', 'periodo': {'plano': d['plano'], 'telas': d['telas'], 'inicio': '2026-12-03T12:00:00Z', 'fim': '2027-01-03T12:00:00Z'}})
+            responder(route, 200, {'ok': True, 'usuario': d.get('usuario') or '5511900000777', 'senha': 'Ab3!xyzK', 'periodo': {'plano': d['plano'], 'telas': d['telas'], 'inicio': '2026-12-03T12:00:00Z', 'fim': '2027-01-03T12:00:00Z'}})
 
         self._ctx.route('**/identitytoolkit.googleapis.com/**', login)
         self._ctx.route('**/firestore.googleapis.com/**', banco)
@@ -1558,9 +1558,8 @@ class AppLib:
         tela = TelaEntrar(self.page)
         tela.esperar_pronta()
         self.page.evaluate("() => { const o = CL.auth.entrar; CL.auth.entrar = function () { const a = arguments; return new Promise(r => setTimeout(() => r(o.apply(CL.auth, a)), 1500)); }; }")
-        for n in '111111':
+        for n in '5511900000002':  # 13 números: o cursor passa sozinho para a Senha
             self.page.keyboard.press(n)
-        self.page.keyboard.press('Enter')
         for n in '222222':
             self.page.keyboard.press(n)
         medir = "() => [...document.querySelectorAll('.entrar__card h1, .cl-digits, .btns--entrar .cl-btn')].map(e => Math.round(e.getBoundingClientRect().top) + ':' + Math.round(e.getBoundingClientRect().height)).join('|')"
@@ -1609,6 +1608,14 @@ class AppLib:
                 raise AssertionError(f'O campo {rotulo} mostra "{v}"; esperado "{esperado}"')
         self.evidencias.marcar(tela.campo(rotulo))
         self.evidencias.provar(f'Prova: campo {rotulo} com {len(esperado)} número(s)')
+
+    def conferir_cursor_do_login(self, rotulo):
+        """Só o cursor (quem recebe os números) está no campo; o foco pode ficar nas teclas do teclado da tela."""
+        tela = TelaEntrar(self.page)
+        if tela.campo_que_recebe() != rotulo:
+            raise AssertionError(f'Cursor em "{tela.campo_que_recebe()}"; esperado "{rotulo}"')
+        self.evidencias.marcar(tela.campo(rotulo))
+        self.evidencias.provar(f'Prova: o cursor passou sozinho para o campo {rotulo}')
 
     def conferir_campo_que_recebe_os_numeros(self, rotulo):
         """O anel de foco E o cursor estão no MESMO campo: o que se vê é onde os números entram (bug do Tab)."""

@@ -4,11 +4,13 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 
 ## 1. Usuários
 
-- O acesso é por **usuário e senha numéricos**. O usuário é **chave única** (não existem dois iguais).
-- **Criação automática:** usuário de **6 números** aleatórios e senha de **6 números** aleatórios. Se o usuário sorteado já existir, sorteia outro.
-- **Criação manual:** o administrador digita o usuário, que deve ter **11 números** (o telefone da pessoa, com DDD). A senha é sempre gerada automaticamente (6 números).
-- O administrador é o usuário `010101`, plano **Grátis**, **sem limite de dispositivos**. A senha dele **nunca** fica no código nem no repositório.
+- O acesso é por **usuário (celular, 13 números) e senha** (decisão do Cadu, 28/dez/2026, issues #315 e #316). O usuário é **chave única** (não existem dois iguais).
+- **Criação automática:** só para testes e compatibilidade: usuário de **13 números** sorteado (começa com 55) e senha gerada que cumpre a regra de senha abaixo. Se o usuário sorteado já existir, sorteia outro.
+- **Criação manual:** o administrador digita o usuário, que deve ter **13 números** (o celular da pessoa: 55 + DDD + número). Telefone colado com máscara ou sem o 55 é arrumado sozinho. A senha é sempre gerada automaticamente.
+- O administrador é o usuário do **celular do Cadu** (13 números; antes era `010101`; a conta é migrada no Firebase de DEV e PROD sem apagar nada, e a senha atual continua valendo até ele trocar), plano **Grátis**, **sem limite de dispositivos**. A senha dele **nunca** fica no código nem no repositório.
 - Só o administrador vê o botão **Criar usuário** na home.
+- **Regra da senha de acesso (issue #316):** de **6 a 10 caracteres**, com pelo menos **1 letra maiúscula, 1 minúscula, 1 número e 1 caractere especial** (espaço conta como especial; letra com acento é letra). Vale para **senha nova** (criada pelo sistema, trocada ou redefinida), conferida na tela e de novo no servidor. O **login não aplica a regra**: quem já tem senha antiga (inclusive a do administrador) continua entrando até trocá-la. A senha gerada pelo sistema tem 8 caracteres e nunca usa I/O/l/o/0/1 (confundem na TV). Regra pura: `CLRules.validarSenha` e `CLRules.gerarSenha`. Na TV, a senha é digitada no teclado flutuante completo (letras, números e símbolos); no celular, no teclado do aparelho.
+- **Senha de Bloqueio (adultos):** 4 números, padrão `0000` (ver "Senha de Bloqueio" mais abaixo).
 
 ## 2. Planos (tempo de acesso)
 

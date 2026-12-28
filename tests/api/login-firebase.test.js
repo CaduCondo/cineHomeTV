@@ -24,7 +24,7 @@ beforeEach(async () => {
   await Promise.all(lista.users.map((u) => auth.deleteUser(u.uid)));
   const docs = await db.collection('usuarios').listDocuments();
   await Promise.all(docs.map((d) => db.recursiveDelete(d)));
-  await db.doc('usuarios/adm').set({ papel: 'admin', usuario: '010101' });
+  await db.doc('usuarios/adm').set({ papel: 'admin', usuario: '5511900000001' });
 });
 
 /** O app como num aparelho novo, apontando para o emulador. */

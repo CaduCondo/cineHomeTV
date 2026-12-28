@@ -42,7 +42,7 @@ Cenário: TV 4K (3840x2160) — nada passa da largura
 
 Cenário: No celular o texto fica legível
     Dado que estou num celular de 390x844
-    Quando entro com o usuário "111111" e a senha "222222"
+    Quando entro com o usuário "5511900000002" e a senha "222222"
     E crio o perfil "Ana"
     Então estou na página "home.html"
     E o texto não é menor que 12 pixels

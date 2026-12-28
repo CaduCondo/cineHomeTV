@@ -86,35 +86,62 @@ test('telas inválidas (0 ou 6) são recusadas', () => {
 });
 
 // ---------- credenciais ----------
-test('senha automática tem 6 números', () => {
-  for (let i = 0; i < 50; i++) assert.match(R.gerarSenha(), /^\d{6}$/);
+test('senha automática cumpre a regra (6 a 10, maiúscula, minúscula, número e especial) — 2.000 sorteios', () => {
+  for (let i = 0; i < 2000; i++) {
+    const s = R.gerarSenha();
+    assert.equal(R.validarSenha(s).ok, true, 'senha gerada inválida: ' + s);
+  }
 });
 
-test('usuário automático tem 6 números e é único', () => {
+test('validarSenha: aceita as bordas (6 e 10) e recusa 5 e 11', () => {
+  assert.equal(R.validarSenha('Ab1!xy').ok, true);
+  assert.equal(R.validarSenha('Ab1!xyzabC').ok, true);
+  assert.equal(R.validarSenha('Ab1!x').ok, false);
+  assert.equal(R.validarSenha('Ab1!xyzabCd').ok, false);
+});
+
+test('validarSenha: diz exatamente o que falta', () => {
+  assert.deepEqual(R.validarSenha('abc123').faltas, ['1 letra maiúscula', '1 caractere especial']);
+  assert.deepEqual(R.validarSenha('ABC123!').faltas, ['1 letra minúscula']);
+  assert.deepEqual(R.validarSenha('Abcdef!').faltas, ['1 número']);
+  assert.deepEqual(R.validarSenha('Abc123').faltas, ['1 caractere especial']);
+  assert.match(R.validarSenha('').erro, /6 a 10/);
+  assert.equal(R.validarSenha(null).ok, false);
+  assert.equal(R.validarSenha(undefined).ok, false);
+});
+
+test('validarSenha: espaço e acento contam como especial/letra do jeito certo', () => {
+  assert.equal(R.validarSenha('Ab1 xy').ok, true);   // espaço = caractere especial
+  assert.equal(R.validarSenha('Ab1çxy').ok, false);  // ç é letra, não especial
+});
+
+test('usuário automático tem 13 números (55 + DDD + celular) e é único', () => {
   const usados = new Set();
   for (let i = 0; i < 200; i++) {
     const u = R.gerarUsuarioAutomatico((x) => usados.has(x));
-    assert.match(u, /^\d{6}$/);
+    assert.match(u, /^55\d{11}$/);
     assert.ok(!usados.has(u));
     usados.add(u);
   }
 });
 
 test('usuário automático sorteia de novo quando já existe', () => {
-  const seq = [0.1, 0.1, 0.5];
+  const seq = [0.1, 0.5];
   let i = 0;
   const rng = () => seq[Math.min(i++, seq.length - 1)];
-  const u = R.gerarUsuarioAutomatico((x) => x === '100000', rng);
-  assert.notEqual(u, '100000');
+  const u = R.gerarUsuarioAutomatico((x) => x === '5510000000000', rng);
+  assert.notEqual(u, '5510000000000');
 });
 
-test('usuário manual precisa ter exatamente 11 números', () => {
-  assert.equal(R.validarUsuarioManual('11999998888').ok, true);
-  assert.equal(R.validarUsuarioManual('1199999888').ok, false);
-  assert.equal(R.validarUsuarioManual('119999988888').ok, false);
-  assert.equal(R.validarUsuarioManual('1199999888a').ok, false);
+test('usuário manual precisa ter exatamente 13 números', () => {
+  assert.equal(R.validarUsuarioManual('5511982069969').ok, true);
+  assert.equal(R.validarUsuarioManual('551198206996').ok, false);   // 12
+  assert.equal(R.validarUsuarioManual('55119820699690').ok, false); // 14
+  assert.equal(R.validarUsuarioManual('551198206996a').ok, false);
+  assert.equal(R.validarUsuarioManual('11982069969').ok, false);    // sem o 55
   assert.equal(R.validarUsuarioManual('').ok, false);
-  assert.match(R.validarUsuarioManual('123').erro, /11/);
+  assert.equal(R.validarUsuarioManual(null).ok, false);
+  assert.match(R.validarUsuarioManual('123').erro, /13/);
 });
 
 // ---------- telas online ----------
@@ -197,14 +224,14 @@ test('mensagem de degustação fala das 2 horas e inclui usuário e senha', () =
 });
 
 test('mensagem de plano pago informa plano, telas e validade', () => {
-  const t = R.textoBoasVindas({ app: 'CineHomeTV', plano: 'anual', telas: 2, ate: D('2027-11-27'), usuario: '11999998888', senha: '111222' });
+  const t = R.textoBoasVindas({ app: 'CineHomeTV', plano: 'anual', telas: 2, ate: D('2027-11-27'), usuario: '5511999998888', senha: '111222' });
   assert.match(t, /Plano Anual/);
   assert.match(t, /2 tela/);
   assert.match(t, /27\/11\/2027/);
 });
 
-test('link do WhatsApp usa o telefone quando o usuário é de 11 números', () => {
-  assert.match(R.linkWhatsApp('11999998888', 'oi'), /^https:\/\/wa\.me\/5511999998888\?text=oi$/);
+test('link do WhatsApp usa o telefone quando o usuário é de 13 números', () => {
+  assert.match(R.linkWhatsApp('5511999998888', 'oi'), /^https:\/\/wa\.me\/5511999998888\?text=oi$/);
   assert.match(R.linkWhatsApp('123456', 'olá mundo'), /^https:\/\/wa\.me\/\?text=ol%C3%A1%20mundo$/);
 });
 
@@ -310,10 +337,10 @@ test('resumo do usuário: Grátis não tem vencimento; sem plano não tem datas'
 });
 
 test('limparTelefone: aceita telefone colado com máscara, +55 e espaços', () => {
-  assert.equal(R.limparTelefone('(11) 99999-8888'), '11999998888');
-  assert.equal(R.limparTelefone('+55 11 99999-8888'), '11999998888');
+  assert.equal(R.limparTelefone('(11) 99999-8888'), '5511999998888'); // sem 55: acrescenta
+  assert.equal(R.limparTelefone('+55 11 99999-8888'), '5511999998888');
   assert.equal(R.limparTelefone('abc'), '');
-  assert.equal(R.limparTelefone('119999988889999'), '11999998888'); // corta no 11º número
+  assert.equal(R.limparTelefone('551199999888899'), '5511999998888'); // corta no 13º número
 });
 
 test('dataHoraBR: mostra data e hora (Degustação dura 2 horas)', () => {

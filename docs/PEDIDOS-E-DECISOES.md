@@ -245,3 +245,9 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 ## 28/dez/2026 — Configurações em modais
 - **Pedido do Cadu:** cada botão de Configurações abre uma modal, para tirar exageros (botões muito grandes). Uma issue por item: #293 (modal padrão), #294 a #299.
 - **Leitura do Claude:** Minhas informações e Lista ficam como página (o PR #279 mexe nelas).
+
+## 28/dez/2026 — usuário e senha novos, auditoria dos testes (issues #315 a #335)
+- **Pedido do Cadu:** o usuário passa a ser o celular (campo padrão com **13 números**: 55 + DDD + número) e o administrador `010101` vira o celular dele (#315). Senha nova de 6 a 10 caracteres com 1 maiúscula, 1 minúscula, 1 número e 1 caractere especial (#316). Senha dos canais/filmes adultos: 4 números, padrão `0000` (#317, já existia; só ganha teste).
+- **Pedido do Cadu:** olhar a qualidade e a confiabilidade dos testes e ter todos os tipos (performance, carga, estresse, segurança etc.), todos no relatório do CI de DEV e PROD, padronizado com os outros projetos. Uma issue por ideia: #318 (diagnóstico) e #319 a #335.
+- **Decisão (via coordenação):** a conta do admin é migrada sem apagar nada; a senha atual dele continua valendo até ele trocar. A regra nova vale para senhas novas; o login aceita as antigas.
+- **Leitura do Claude:** o número real do Cadu não fica no código nem nos testes (contas de teste usam `5511900000001` a `5511900000005`); só a conta no Firebase muda.

@@ -13,10 +13,10 @@ Force Tags        admin
 Cenário: O administrador abre o painel pelo endereço próprio e vê os usuários
     [Tags]    sanity
     Dado que estou no painel do administrador
-    Então o usuário "111111" aparece como "Ativo"
-    E o usuário "333333" aparece como "Vencido"
-    E o usuário "010101" aparece como "Administrador"
-    E o usuário "010101" não tem o botão "Bloquear"
+    Então o usuário "5511900000002" aparece como "Ativo"
+    E o usuário "5511900000003" aparece como "Vencido"
+    E o usuário "5511900000001" aparece como "Administrador"
+    E o usuário "5511900000001" não tem o botão "Bloquear"
 
 Cenário: Cliente não entra no painel
     Dado que entrei como cliente
@@ -25,22 +25,22 @@ Cenário: Cliente não entra no painel
 
 Cenário: Bloquear um cliente pede confirmação e ele não entra mais
     Dado que estou no painel do administrador
-    Quando toco em "Bloquear" no usuário "111111"
-    E toco em "Confirmar bloqueio" no usuário "111111"
-    Então o usuário "111111" aparece como "Bloqueado"
-    E vejo o texto "Usuário 111111 bloqueado."
+    Quando toco em "Bloquear" no usuário "5511900000002"
+    E toco em "Confirmar bloqueio" no usuário "5511900000002"
+    Então o usuário "5511900000002" aparece como "Bloqueado"
+    E vejo o texto "Usuário 5511900000002 bloqueado."
     Quando abro a página "/perfil.html"
     E toco exatamente em "Sair da conta"
-    E entro com o usuário "111111" e a senha "222222"
+    E entro com o usuário "5511900000002" e a senha "222222"
     Então vejo o texto "Usuário ou senha incorretos."
 
 Cenário: Liberar um cliente bloqueado
     Dado que estou no painel do administrador
-    Quando toco em "Bloquear" no usuário "111111"
-    E toco em "Confirmar bloqueio" no usuário "111111"
-    E toco em "Liberar" no usuário "111111"
-    Então o usuário "111111" aparece como "Ativo"
-    E vejo o texto "Usuário 111111 liberado."
+    Quando toco em "Bloquear" no usuário "5511900000002"
+    E toco em "Confirmar bloqueio" no usuário "5511900000002"
+    E toco em "Liberar" no usuário "5511900000002"
+    Então o usuário "5511900000002" aparece como "Ativo"
+    E vejo o texto "Usuário 5511900000002 liberado."
 
 Cenário: Relatórios mostram os totais dos usuários
     Dado que estou no painel do administrador
@@ -53,15 +53,15 @@ Cenário: Relatórios mostram os totais dos usuários
 Cenário: Buscar e filtrar usuários
     Dado que estou no painel do administrador
     Quando escolho "Vencidos"
-    Então o usuário "333333" aparece como "Vencido"
-    E não vejo o texto "111111"
+    Então o usuário "5511900000003" aparece como "Vencido"
+    E não vejo o texto "5511900000002"
 
 Cenário: O administrador publica a lista e o cliente já entra com ela
     [Tags]    sanity    lista
     Dado que o administrador publicou a lista de teste para todos
     E vejo o texto "300 filmes"
     Quando abro outro aparelho sem lista
-    E entro com o usuário "111111" e a senha "222222"
+    E entro com o usuário "5511900000002" e a senha "222222"
     Então estou na página "perfis.html"
     E a lista deste aparelho tem 300 filmes
 

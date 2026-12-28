@@ -23,8 +23,8 @@ MASSA_DO_AMBIENTE = {
     'DEV': ('- App local (`servidor.py`) num **navegador limpo** a cada cenário (sem lista, sem perfil).\n'
             '- Provedor de lista **falso** (`tests/mock/xtream_mock.py`): usuário `test`, senha `123`, 300 filmes, 40 séries, 20 canais, '
             'vídeos de teste em `tests/mock/media/`.\n'
-            '- Contas de **teste** do modo local (só em localhost): administrador `010101`/`123456`, cliente `111111`/`222222`, '
-            'plano vencido `333333`/`444444`, tela em uso `555555`/`666666`.'),
+            '- Contas de **teste** do modo local (só em localhost): administrador `5511900000001`/`123456`, cliente `5511900000002`/`222222`, '
+            'plano vencido `5511900000003`/`444444`, tela em uso `5511900000004`/`666666`.'),
     'PROD': ('- Site publicado (https://cinehometv.vercel.app) num **navegador limpo**.\n'
              '- **Nenhum dado real** é lido ou criado: os cenários de produção só abrem telas, tentam um login que não existe '
              'e chamam a API sem permissão (ela tem de recusar). Tudo que um cenário guardar no navegador some quando ele fecha.'),

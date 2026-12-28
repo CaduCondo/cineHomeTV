@@ -22,7 +22,7 @@ function App() {
   var ref = React.useRef(st); ref.current = st;
   function set(p) { s[1](function (o) { return Object.assign({}, o, p); }); }
 
-  /* Usuário manual (11 números): na TV o teclado FLUTUANTE padrão (o mesmo da busca e do login, só números); no celular
+  /* Usuário manual (13 números): na TV o teclado FLUTUANTE padrão (o mesmo da busca e do login, só números); no celular
      e no computador o teclado do próprio aparelho (campo escondido que o chama). O teclado embutido na tela saiu. */
   var tecladoAberto = React.useState(false), teclado = tecladoAberto[0], setTeclado = tecladoAberto[1];
   var nativa = React.useRef(null), semReabrir = React.useRef(false);
@@ -32,8 +32,8 @@ function App() {
       if (ev && ev.type === 'click') setTeclado(true);
     } else if (ev && ev.type === 'click' && nativa.current) nativa.current.focus();
   }
-  function numeros(texto) { if (ref.current.modo === 'manual' && !ref.current.plano) set({ usuario: String(texto).replace(/\D/g, '').slice(0, 11), erro: '' }); }
-  function digito(d) { if (ref.current.modo === 'manual' && !ref.current.plano && ref.current.usuario.length < 11) set({ usuario: ref.current.usuario + d, erro: '' }); }
+  function numeros(texto) { if (ref.current.modo === 'manual' && !ref.current.plano) set({ usuario: String(texto).replace(/\D/g, '').slice(0, R.TAMANHO_USUARIO), erro: '' }); }
+  function digito(d) { if (ref.current.modo === 'manual' && !ref.current.plano && ref.current.usuario.length < R.TAMANHO_USUARIO) set({ usuario: ref.current.usuario + d, erro: '' }); }
   function apagar() { set({ usuario: ref.current.usuario.slice(0, -1), erro: '' }); }
   React.useEffect(function () {
     function onKey(e) {
@@ -91,13 +91,13 @@ function App() {
   blocos.push(h('h2', { key: 'p1', className: 'h-sec' }, '1. Como criar o usuário?'),
     h('div', { key: 'm', className: 'choices two' },
       h(Escolha, { titulo: 'Criar usuário automaticamente', sub: 'Usuário e senha de 6 números sorteados', on: x.modo === 'auto', onClick: function () { set({ modo: 'auto', manualOk: false, plano: null, telas: null, erro: '' }); } }),
-      h(Escolha, { titulo: 'Criar usuário manualmente', sub: 'Você digita o usuário (11 números); a senha é sorteada', on: x.modo === 'manual', onClick: function () { set({ modo: 'manual', manualOk: false, plano: null, telas: null, erro: '' }); } })));
+      h(Escolha, { titulo: 'Criar usuário manualmente', sub: 'Você digita o celular do cliente (13 números); a senha é sorteada', on: x.modo === 'manual', onClick: function () { set({ modo: 'manual', manualOk: false, plano: null, telas: null, erro: '' }); } })));
 
   if (x.modo === 'manual' && !x.manualOk) {
     blocos.push(h('div', { key: 'man', style: { maxWidth: 420, margin: '16px 0', display: 'flex', flexDirection: 'column', gap: 10 } },
-      h(C.DigitField, { label: 'Usuário (11 números, telefone com DDD)', value: x.usuario, placeholder: '00000000000', active: true, error: !!x.erro, onClick: tocouNoCampo }),
+      h(C.DigitField, { label: 'Usuário (13 números: 55 + DDD + celular)', value: x.usuario, placeholder: '5500000000000', active: true, error: !!x.erro, onClick: tocouNoCampo }),
       x.erro && h('div', { className: 'msg err', role: 'alert' }, x.erro),
-      /* No celular: copie o telefone do cliente e cole aqui (aceita (11) 99999-8888 e +55) */
+      /* No celular: copie o telefone do cliente e cole aqui (aceita (11) 99999-8888, com ou sem +55) */
       h(C.Field, { label: 'Ou cole o telefone aqui', value: x.usuario, placeholder: 'Cole o telefone', type: 'tel', name: 'colar-usuario', onChange: function (v) { set({ usuario: R.limparTelefone(v), erro: '' }); } }),
       !NA_TV && h('input', { ref: nativa, className: 'entrar__nativo', type: 'text', inputMode: 'numeric', pattern: '[0-9]*', autoComplete: 'off', 'aria-hidden': 'true', tabIndex: -1,
         onInput: function (e) { numeros(ref.current.usuario + String(e.target.value).replace(/\D/g, '')); e.target.value = ''; } }),

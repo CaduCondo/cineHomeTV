@@ -32,11 +32,11 @@ Que estou na tela de entrar
     App.Abrir Pagina    /entrar.html
 
 Que entrei como administrador
-    Entro com o usuário "010101" e a senha "123456"
+    Entro com o usuário "5511900000001" e a senha "123456"
     App.Esperar Pagina    perfis.html
 
 Que entrei como cliente
-    Entro com o usuário "111111" e a senha "222222"
+    Entro com o usuário "5511900000002" e a senha "222222"
     App.Esperar Pagina    perfis.html
 
 Que estou na tela de importar a lista
@@ -69,7 +69,7 @@ Que entrei como cliente com o perfil "${nome}"
     App.Esperar Pagina    home.html
 
 Que entrei como pagante de 4 telas com o perfil "${nome}"
-    Entro com o usuário "777777" e a senha "888888"
+    Entro com o usuário "5511900000005" e a senha "888888"
     App.Esperar Pagina    perfis.html
     App.Preencher Campo    0    ${nome}
     App.Clicar No Botao    Salvar
@@ -203,8 +203,8 @@ Deslizo o dedo no carrossel "${titulo}"
 Entro com o usuário "${usuario}" e a senha "${senha}"
     # O login só acontece com Enter (ou o botão Entrar): digitar a senha certa não entra sozinho (issue #92).
     App.Abrir Pagina    /entrar.html
+    # Com os 13 números do celular o cursor passa sozinho para a Senha (não precisa de Enter no meio).
     App.Digitar    ${usuario}
-    App.Pressionar    Enter
     App.Digitar    ${senha}
     App.Pressionar    Enter
 
@@ -408,7 +408,7 @@ Toco no título "${texto}"
 Percorro todas as telas e nada passa da largura
     App.Abrir Pagina    /entrar.html
     App.Conferir Sem Estouro
-    Entro com o usuário "010101" e a senha "123456"
+    Entro com o usuário "5511900000001" e a senha "123456"
     App.Esperar Pagina    perfis.html
     App.Conferir Sem Estouro
     App.Preencher Campo    0    CaDu
@@ -496,9 +496,13 @@ O usuário criado tem ${n} números
     Should Match Regexp    ${u}    ^\\d{${n}}$
     Set Test Variable    ${USUARIO_CRIADO}    ${u}
 
-A senha criada tem ${n} números
+A senha criada cumpre a regra de senha
     ${s}=    App.Ler Texto    \#res-senha
-    Should Match Regexp    ${s}    ^\\d{${n}}$
+    Should Match Regexp    ${s}    ^[\\x21-\\x7E]{6,10}$
+    Should Match Regexp    ${s}    [A-Z]
+    Should Match Regexp    ${s}    [a-z]
+    Should Match Regexp    ${s}    [0-9]
+    Should Match Regexp    ${s}    [^A-Za-z0-9]
     Set Test Variable    ${SENHA_CRIADA}    ${s}
 
 O usuário criado consegue entrar
@@ -531,6 +535,10 @@ O campo "${rotulo}" mostra "${numeros}"
 
 Os números entram no campo "${rotulo}"
     App.Conferir Campo Que Recebe Os Numeros    ${rotulo}
+
+O cursor está no campo "${rotulo}" e o teclado da tela continua com o foco
+    # Na TV, ao completar o usuário o cursor passa sozinho para a Senha e o foco fica nas teclas (quem digita não perde o lugar).
+    App.Conferir Cursor Do Login    ${rotulo}
 
 Vejo o texto "${texto}"
     App.Ver Texto    ${texto}

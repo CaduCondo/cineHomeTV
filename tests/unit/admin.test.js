@@ -51,8 +51,8 @@ test('Dado o administrador, quando tenta bloquear a si mesmo ou outro administra
 });
 
 test('Dado uma busca, quando filtro usuários, então acha por parte do número e por situação', () => {
-  const lista = [{ usuario: '123456', situacao: 'ativo' }, { usuario: '11999998888', situacao: 'bloqueado' }, { usuario: '654321', situacao: 'vencido' }];
-  assert.deepEqual(R.filtrarUsuarios(lista, '9999', 'todos').map((u) => u.usuario), ['11999998888']);
+  const lista = [{ usuario: '123456', situacao: 'ativo' }, { usuario: '5511999998888', situacao: 'bloqueado' }, { usuario: '654321', situacao: 'vencido' }];
+  assert.deepEqual(R.filtrarUsuarios(lista, '9999', 'todos').map((u) => u.usuario), ['5511999998888']);
   assert.deepEqual(R.filtrarUsuarios(lista, '', 'vencido').map((u) => u.usuario), ['654321']);
   assert.equal(R.filtrarUsuarios(lista, '', 'todos').length, 3);
 });

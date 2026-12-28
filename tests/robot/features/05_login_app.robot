@@ -2,7 +2,7 @@ Language: pt-BR
 
 *** Settings ***
 Documentation     Funcionalidade: login do app (usuário e senha numéricos, teclado para controle remoto).
-...               Contas de TESTE: administrador 010101/123456, cliente 111111/222222, vencido 333333/444444, tela em uso 555555/666666.
+...               Contas de TESTE: administrador 5511900000001/123456, cliente 5511900000002/222222, vencido 5511900000003/444444, tela em uso 5511900000004/666666.
 Resource          ../resources/passos.resource
 Suite Setup       Preparar Ambiente
 Suite Teardown    Desligar Ambiente
@@ -14,7 +14,7 @@ Force Tags        login
 Cenário: Entrar com usuário e senha certos leva à escolha de perfil
     [Tags]    smoke
     Dado que estou na tela de entrar
-    Quando entro com o usuário "111111" e a senha "222222"
+    Quando entro com o usuário "5511900000002" e a senha "222222"
     Então estou na página "perfis.html"
 
 Cenário: A raiz do site leva às telas que ficam na pasta app
@@ -34,9 +34,8 @@ Cenário: Na TV, o teclado flutuante abre por cima ao tocar no campo e some ao e
     Quando toco no campo "Usuário" da tela de entrar
     Então o teclado na tela está aberto
     E o teclado aparece flutuando por cima da tela
-    Quando toco nas teclas "111111"
-    E toco no botão do teclado "Próximo"
-    Então os números entram no campo "Senha"
+    Quando toco nas teclas "5511900000002"
+    Então o cursor está no campo "Senha" e o teclado da tela continua com o foco
     E o teclado na tela está aberto
     Quando toco nas teclas "222222"
     Então continuo na página "entrar.html"
@@ -48,7 +47,7 @@ Cenário: A tela de entrar tem o botão Entrar (#233)
     [Tags]    sanity
     Dado que estou na tela de entrar
     Então vejo o botão "Entrar" na tela de entrar
-    Quando digito o usuário "111111"
+    Quando digito o usuário "5511900000002"
     E aperto a tecla "Enter"
     E digito a senha "222222"
     E toco em "Entrar"
@@ -73,28 +72,27 @@ Cenário: O teclado numérico tem 5 teclas por linha (#238)
 Cenário: Tab do usuário para a senha leva os números para a senha
     [Tags]    sanity
     Dado que estou na tela de entrar
-    Quando digito o usuário "111111"
+    Quando digito o usuário "5511900000002"
     E aperto a tecla "Tab"
     E digito a senha "222222"
-    Então o campo "Usuário" mostra "111111"
+    Então o campo "Usuário" mostra "5511900000002"
     E o campo "Senha" mostra "222222"
     E os números entram no campo "Senha"
 
 Cenário: Shift+Tab volta para o usuário e os números voltam a ir para ele
     Dado que estou na tela de entrar
-    Quando digito o usuário "11111"
+    Quando digito o usuário "55119"
     E aperto a tecla "Tab"
     E aperto a tecla "Shift+Tab"
-    E digito o usuário "1"
-    Então o campo "Usuário" mostra "111111"
+    E digito o usuário "0"
+    Então o campo "Usuário" mostra "551190"
     E o campo "Senha" mostra ""
     E os números entram no campo "Usuário"
 
 Cenário: Digitar a senha certa não entra sozinho; só entra com Enter
     [Tags]    smoke
     Dado que estou na tela de entrar
-    Quando digito o usuário "111111"
-    E aperto a tecla "Tab"
+    Quando digito o usuário "5511900000002"
     E digito a senha "222222"
     Então continuo na página "entrar.html"
     Quando aperto a tecla "Enter"
@@ -103,20 +101,18 @@ Cenário: Digitar a senha certa não entra sozinho; só entra com Enter
 Cenário: Na TV, o Próximo do teclado flutuante leva do Usuário para a Senha
     Dado que estou na tela de entrar
     Quando toco no campo "Usuário" da tela de entrar
-    E digito o usuário "111111"
+    E digito o usuário "5511"
     E toco no botão do teclado "Próximo"
     E digito a senha "222222"
-    Então o campo "Usuário" mostra "111111"
+    Então o campo "Usuário" mostra "5511"
     E o campo "Senha" mostra "222222"
     E os números entram no campo "Senha"
     E continuo na página "entrar.html"
-    Quando aperto a tecla "Enter"
-    Então estou na página "perfis.html"
 
 Cenário: O Enter no Usuário leva o foco junto para a Senha
     Dado que estou na tela de entrar
     E o foco do controle está no campo "Usuário"
-    Quando digito o usuário "111111"
+    Quando digito o usuário "5511"
     E aperto a tecla "Enter"
     Então os números entram no campo "Senha"
 
@@ -131,20 +127,20 @@ Cenário: No celular ou computador não há teclado na tela, só o do aparelho
 Cenário: Senha errada mostra a mensagem única
     [Tags]    smoke
     Dado que estou na tela de entrar
-    Quando entro com o usuário "111111" e a senha "000000"
+    Quando entro com o usuário "5511900000002" e a senha "000000"
     Então vejo o texto "Usuário ou senha incorretos."
     E estou na página "entrar.html"
 
 Cenário: Usuário que não existe mostra a MESMA mensagem
     Dado que estou na tela de entrar
-    Quando entro com o usuário "999999" e a senha "000000"
+    Quando entro com o usuário "5511900009999" e a senha "000000"
     Então vejo o texto "Usuário ou senha incorretos."
     E não vejo o texto "não existe"
 
 Cenário: Cinco erros seguidos bloqueiam por alguns minutos
     [Tags]    sanity
     Dado que estou na tela de entrar
-    Quando entro com o usuário "111111" e a senha "000000"
+    Quando entro com o usuário "5511900000002" e a senha "000000"
     E digito a senha "000001" e aperto Enter
     E digito a senha "000002" e aperto Enter
     E digito a senha "000003" e aperto Enter
@@ -155,12 +151,12 @@ Cenário: Cinco erros seguidos bloqueiam por alguns minutos
 
 Cenário: Plano vencido avisa depois de acertar a senha
     Dado que estou na tela de entrar
-    Quando entro com o usuário "333333" e a senha "444444"
+    Quando entro com o usuário "5511900000003" e a senha "444444"
     Então vejo o texto "Seu plano venceu"
 
 Cenário: Tela do plano já em uso por outro aparelho: o novo entra
     Dado que estou na tela de entrar
-    Quando entro com o usuário "555555" e a senha "666666"
+    Quando entro com o usuário "5511900000004" e a senha "666666"
     Então estou na página "perfis.html"
 
 Cenário: Esqueci minha senha responde igual para usuário que existe e que não existe
@@ -168,7 +164,7 @@ Cenário: Esqueci minha senha responde igual para usuário que existe e que não
     Quando toco em "Esqueci minha senha"
     E peço a recuperação para o usuário "999999"
     Então vejo o texto "Se houver um cadastro, enviamos um código"
-    Quando peço a recuperação para o usuário "111111"
+    Quando peço a recuperação para o usuário "5511900000002"
     Então vejo o texto "Se houver um cadastro, enviamos um código"
 
 Cenário: Cliente sai da conta e volta para entrar
@@ -179,19 +175,19 @@ Cenário: Cliente sai da conta e volta para entrar
 
 Cenário: Plano de 1 tela: quem estava logado vê o aviso quando outro aparelho entra
     [Tags]    sanity
-    Dado que entrei com o usuário "555555" e a senha "666666" conferindo a cada 0,3 segundo
-    Quando outro aparelho entra com o usuário "555555" e a senha "666666"
+    Dado que entrei com o usuário "5511900000004" e a senha "666666" conferindo a cada 0,3 segundo
+    Quando outro aparelho entra com o usuário "5511900000004" e a senha "666666"
     Então vejo o aviso de que fui deslogado
     E o aviso tem os botões "Login" e "Fechar"
 
 Cenário: O aviso de deslogado leva ao login
-    Dado que entrei com o usuário "555555" e a senha "666666" conferindo a cada 0,3 segundo
-    Quando outro aparelho entra com o usuário "555555" e a senha "666666"
+    Dado que entrei com o usuário "5511900000004" e a senha "666666" conferindo a cada 0,3 segundo
+    Quando outro aparelho entra com o usuário "5511900000004" e a senha "666666"
     E toco no botão "Login" do aviso
     Então estou na página "entrar.html"
 
 Cenário: Plano de 2 telas: o segundo aparelho não derruba o primeiro
-    Dado que entrei com o usuário "111111" e a senha "222222" conferindo a cada 0,3 segundo
-    Quando outro aparelho entra com o usuário "111111" e a senha "222222"
+    Dado que entrei com o usuário "5511900000002" e a senha "222222" conferindo a cada 0,3 segundo
+    Quando outro aparelho entra com o usuário "5511900000002" e a senha "222222"
     E espero 1 segundo
     Então não vejo o aviso de que fui deslogado

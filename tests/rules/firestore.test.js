@@ -21,8 +21,8 @@ beforeEach(async () => {
   // Dados de partida gravados "pelo servidor" (sem passar pelas regras).
   await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
-    await setDoc(doc(db, 'usuarios/admin1'), { papel: 'admin', usuario: '010101' });
-    await setDoc(doc(db, 'usuarios/ana'), { papel: 'cliente', usuario: '111111' });
+    await setDoc(doc(db, 'usuarios/admin1'), { papel: 'admin', usuario: '5511900000001' });
+    await setDoc(doc(db, 'usuarios/ana'), { papel: 'cliente', usuario: '5511900000002' });
     await setDoc(doc(db, 'usuarios/bia'), { papel: 'cliente', usuario: '222222' });
     await setDoc(doc(db, 'usuarios/ana/periodos/p1'), { plano: 'mensal', telas: 2 });
     await setDoc(doc(db, 'catalogo/lista'), { filmes: 10 });

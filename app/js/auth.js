@@ -28,11 +28,11 @@
    * A senha do administrador de verdade nunca entra no código.
    */
   var CONTAS_DE_TESTE = {
-    admin: { usuario: '010101', senha: '123456', papel: 'admin', descricao: 'Administrador de teste (plano Grátis, sem limite de telas)' },
-    cliente: { usuario: '111111', senha: '222222', papel: 'cliente', descricao: 'Cliente de teste (plano Mensal, 2 telas)' },
-    vencido: { usuario: '333333', senha: '444444', papel: 'cliente', descricao: 'Cliente de teste com plano vencido' },
-    pagante4: { usuario: '777777', senha: '888888', papel: 'cliente', descricao: 'Pagante de teste: Trimestral com 4 telas, e um plano Mensal de 2 telas na fila' },
-    lotado: { usuario: '555555', senha: '666666', papel: 'cliente', descricao: 'Cliente de teste (1 tela) com a tela em uso por outro aparelho' }
+    admin: { usuario: '5511900000001', senha: '123456', papel: 'admin', descricao: 'Administrador de teste (plano Grátis, sem limite de telas)' },
+    cliente: { usuario: '5511900000002', senha: '222222', papel: 'cliente', descricao: 'Cliente de teste (plano Mensal, 2 telas)' },
+    vencido: { usuario: '5511900000003', senha: '444444', papel: 'cliente', descricao: 'Cliente de teste com plano vencido' },
+    pagante4: { usuario: '5511900000005', senha: '888888', papel: 'cliente', descricao: 'Pagante de teste: Trimestral com 4 telas, e um plano Mensal de 2 telas na fila' },
+    lotado: { usuario: '5511900000004', senha: '666666', papel: 'cliente', descricao: 'Cliente de teste (1 tela) com a tela em uso por outro aparelho' }
   };
 
   /** Hash SHA-256 com sal (no navegador e no Node). Em contexto sem SubtleCrypto cai num hash simples (só no modo de teste). */
