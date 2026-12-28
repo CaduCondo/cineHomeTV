@@ -58,3 +58,15 @@ Cenário: Tocar num episódio abre o player e o vídeo começa sozinho (#257)
     E abro o episódio 2 da temporada 1
     Então estou na página "player.html"
     E o vídeo está tocando
+
+Cenário: A data completa da lista do provedor aparece, sem depender do TMDB (#286)
+    [Tags]    sanity
+    Dado que entrei pela demonstração com o perfil "CaDu"
+    Quando abro o filme "A Origem"
+    Então o botão da data mostra "16/07/2010"
+
+Cenário: O elenco mostra o personagem acima da foto e o nome real do ator abaixo (#287)
+    Dado que entrei pela demonstração com o perfil "CaDu"
+    Quando abro o filme "A Origem"
+    Então no elenco, "Hugo Neves" aparece abaixo da foto e o personagem acima
+    E o personagem "Seu Otávio" aparece acima da foto

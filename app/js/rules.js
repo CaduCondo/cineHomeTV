@@ -260,6 +260,8 @@
     // Aviso de aparelho derrubado: texto exato pedido pelo Cadu (09/dez/2026). Não mexer sem ele pedir.
     derrubado: 'Foi detectado que um sangue suga acessou o sistema e por isso fomos obrigados a te deslogar.',
     derrubadoAcao: 'Faça o login novamente e derrube ele !!!!!',
+    canalExemplo: 'Este é um canal de exemplo e não tem transmissão.',
+    apagarLista: 'Apagar a lista deste aparelho? Perfis e favoritos continuam salvos.',
     generico: 'Algo deu errado. Tente de novo.'
   };
 
@@ -877,31 +879,39 @@
    * MENU LATERAL (issues #241 a #246, pedido do Cadu em 27/dez/2026)
    * ===================================================================== */
 
-  /** Telas que trocam a barra do topo pela coluna à esquerda (sem topo, #253). O player tem os próprios controles em tela cheia. */
-  var TELAS_COM_MENU_LATERAL = ['tv.html', 'filmes.html', 'series.html', 'detalhe.html', 'ator.html'];
-  /** Itens da coluna, de cima para baixo. `ativoEm` = tela em que o ícone fica azul (habilitado). `arte` = nome do arquivo em assets/menu. */
+  /**
+   * Telas SEM a coluna lateral (pedido do Cadu, 27/dez/2026: TODAS as telas têm o menu lateral, menos estas):
+   * a Home (tem os mesmos ícones na barra de cima), as telas de antes de entrar, o player e o trailer (tela cheia).
+   */
+  var SEM_MENU_LATERAL = ['', 'home.html', 'entrar.html', 'index.html', 'recuperar.html', 'perfis.html', 'player.html', 'trailer.html'];
+  /** Itens da coluna, de cima para baixo. `ativoEm` = telas em que o ícone fica azul (habilitado). `arte` = nome do arquivo em assets/menu. */
   var ITENS_DO_MENU_LATERAL = [
-    { id: 'inicio', rotulo: 'Início', url: 'home.html', arte: 'home' },
-    { id: 'tv', rotulo: 'TV ao Vivo', url: 'tv.html', arte: null, icone: 'live', ativoEm: 'tv.html' },
-    { id: 'filmes', rotulo: 'Filmes', url: 'filmes.html', arte: 'filmes', ativoEm: 'filmes.html' },
-    { id: 'series', rotulo: 'Séries', url: 'series.html', arte: 'series', ativoEm: 'series.html' },
-    { id: 'perfil', rotulo: 'Perfil', url: 'perfil.html', arte: 'perfil' },
-    { id: 'configuracoes', rotulo: 'Configurações', url: 'configuracoes.html', arte: 'config' },
+    { id: 'inicio', rotulo: 'Início', url: 'home.html', arte: 'home', ativoEm: ['home.html'] },
+    { id: 'tv', rotulo: 'TV ao Vivo', url: 'tv.html', arte: null, icone: 'live', ativoEm: ['tv.html'] },
+    { id: 'filmes', rotulo: 'Filmes', url: 'filmes.html', arte: 'filmes', ativoEm: ['filmes.html'] },
+    { id: 'series', rotulo: 'Séries', url: 'series.html', arte: 'series', ativoEm: ['series.html'] },
+    { id: 'perfil', rotulo: 'Perfil', url: 'perfil.html', arte: 'perfil', ativoEm: ['perfil.html'] },
+    { id: 'configuracoes', rotulo: 'Configurações', url: 'configuracoes.html', arte: 'config', ativoEm: ['configuracoes.html'] },
     { id: 'sair', rotulo: 'Sair', arte: 'sair' }
   ];
   /** O menu lateral aparece nesta tela? (só com perfil escolhido; fora disso vale a barra do topo) */
   function mostraMenuLateral(pagina, ctx) {
-    return TELAS_COM_MENU_LATERAL.indexOf(pagina || '') >= 0 && !!(ctx && ctx.temPerfil);
+    return SEM_MENU_LATERAL.indexOf(pagina || '') < 0 && !!(ctx && ctx.temPerfil);
   }
   /**
    * Itens da coluna para a tela atual: só o da seção em que o usuário está vem com `atual: true` (os outros ficam apagados).
    * Na tela do filme/série (detalhe.html) a seção atual é Filmes ou Séries, conforme `ctx.tipo` (#254).
+   * A barra de cima da Home usa a mesma lista (com o Início azul).
    */
   function itensDoMenuLateral(pagina, ctx) {
     var secao = pagina === 'detalhe.html' ? ((ctx && ctx.tipo === 'series') ? 'series.html' : 'filmes.html') : pagina;
     return ITENS_DO_MENU_LATERAL.map(function (i) {
-      return { id: i.id, rotulo: i.rotulo, url: i.url, arte: i.arte, icone: i.icone, atual: !!i.ativoEm && i.ativoEm === secao };
+      return { id: i.id, rotulo: i.rotulo, url: i.url, arte: i.arte, icone: i.icone, atual: !!i.ativoEm && i.ativoEm.indexOf(secao) >= 0 };
     });
+  }
+  /** A Home usa a barra de cima com os mesmos ícones da coluna lateral (no lugar da coluna). */
+  function mostraBarraDaHome(pagina, ctx) {
+    return pagina === 'home.html' && !!(ctx && ctx.temPerfil);
   }
 
   /** Nome da tela (ex.: 'detalhe.html') a partir de um endereço; '' se for de outro site ou vazio. */
@@ -912,7 +922,7 @@
   }
 
   var API = {
-    mostraMenuLateral: mostraMenuLateral, itensDoMenuLateral: itensDoMenuLateral, // menu lateral de ícones (#241-#246)
+    mostraMenuLateral: mostraMenuLateral, itensDoMenuLateral: itensDoMenuLateral, mostraBarraDaHome: mostraBarraDaHome, // menu lateral de ícones (#241-#246)
     avisoDeVencimento: avisoDeVencimento, // vencimento da lista do provedor (issue #112)
     compararVersoes: compararVersoes, resumoDoUsuario: resumoDoUsuario,
     situacaoDoUsuario: situacaoDoUsuario, relatorioDeUsuarios: relatorioDeUsuarios, podeAlterarBloqueio: podeAlterarBloqueio, // painel admin (#95)
