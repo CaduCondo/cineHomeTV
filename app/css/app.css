@@ -761,6 +761,13 @@ html[data-layout="tv"] .cl-menu { zoom: var(--z, 1); }
 /* Configurações › Categorias e Apresentação de dados (#258/#261): caixa de marcar grande o bastante para o dedo e o controle */
 .opcoes__item input[type="checkbox"] { width: 24px; height: 24px; flex: 0 0 24px; accent-color: var(--brand); }
 
+/* Caixa de mensagem do app (substitui alert/confirm nativos; issues #283-#285) */
+.cl-caixa { position: fixed; inset: 0; z-index: 1100; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; background: rgba(0, 0, 0, .8); }
+.cl-caixa__corpo { max-width: 560px; width: 100%; display: flex; flex-direction: column; gap: 14px; padding: 28px; border-radius: var(--radius-lg); border: 2px solid var(--line-strong); background: var(--surface-200); }
+.cl-caixa__titulo { margin: 0; font: 700 24px/30px var(--font-display); }
+.cl-caixa__texto { margin: 0; font: 600 20px/28px var(--font-sans); color: var(--ink-muted); }
+html[data-layout="phone"] .cl-caixa__corpo { padding: 20px; }
+html[data-layout="phone"] .cl-caixa__texto { font-size: 17px; line-height: 24px; }
 /* ---------- barra de cima da Home com os mesmos ícones da coluna lateral (pedido do Cadu, 27/dez/2026) ----------
    Só a Home não tem coluna: os ícones vão para o topo, Início/TV/Filmes/Séries à esquerda e Perfil/Configurações/Sair à direita. */
 .cl-barra__miolo.cl-barra-home { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }

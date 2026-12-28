@@ -508,3 +508,10 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - **Elenco:** o bloco nunca some. Sem atores, mostra "Sem elenco nesta lista." Fica acima de "Você também pode gostar:" (personagem, foto, nome do ator).
 - **Série igual ao filme em cima:** texto à esquerda e prévia à direita, sem pôster ao lado da sinopse (substitui o 3 colunas da #194).
 - **Episódio:** tocar abre direto o player e o vídeo começa sozinho.
+
+## Mensagens do app (issues #283-#285, pedido do CaDu, 27/dez/2026)
+
+- **Nenhuma tela usa `alert`, `confirm` ou `prompt` do navegador.** Todo aviso passa pela caixa do app: `CL.avisar(texto, titulo)` (botão OK) ou `CL.confirmar(texto, titulo, rotuloSim)` (Não/Sim, foco começa em "Não").
+- A caixa tapa a tela, deixa o resto sem foco, funciona com setas/OK do controle remoto e **Esc/Voltar fecha** (equivale a OK no aviso e a "Não" na pergunta). Ao fechar, o foco volta para onde estava.
+- Textos fixos ficam em `CLRules.MENSAGENS` (ex.: `canalExemplo`, `apagarLista`).
+- Teste que impede a volta do problema: `tests/unit/sem-caixas-nativas.test.js` (varre `app/` e `admin/`) e `tests/robot/features/31_mensagens_do_app.robot` (falha se o navegador abrir caixa nativa).

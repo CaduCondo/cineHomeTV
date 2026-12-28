@@ -39,7 +39,7 @@ function App() {
       CL.isAdmin() && h(C.ActionButton, { icon: 'refresh', onClick: reload }, 'Atualizar lista'),
       CL.isAdmin() && h(C.ActionButton, { icon: 'plus', onClick: function () { location.href = 'lista.html?trocar=1'; } }, 'Trocar lista'),
       CL.isAdmin() && h(C.ActionButton, { icon: 'settings', onClick: function () { location.href = 'categorias.html'; } }, 'Categorias da lista'),
-      CL.isAdmin() && h(C.ActionButton, { icon: 'logout', onClick: function () { if (confirm('Apagar a lista deste aparelho? Perfis e favoritos continuam salvos.')) CL.signOut().then(function () { location.href = 'lista.html'; }); } }, 'Apagar a lista'),
+      CL.isAdmin() && h(C.ActionButton, { icon: 'logout', onClick: function () { CL.confirmar(CLRules.MENSAGENS.apagarLista, 'Apagar a lista', 'Sim, apagar').then(function (sim) { if (sim) CL.signOut().then(function () { location.href = 'lista.html'; }); }); } }, 'Apagar a lista'),
       h(C.ActionButton, { variant: CL.isAdmin() ? 'secondary' : 'primary', icon: 'logout', onClick: function () { CL.logout(); } }, 'Sair da conta')));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));

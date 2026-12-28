@@ -175,6 +175,9 @@ class AppLib:
             self._ctx.new_cdp_session(self.page).send('Emulation.setCPUThrottlingRate', {'rate': float(os.environ['APP_CPU_LENTA'])})
         self._erros = []
         self.page.on('pageerror', lambda e: self._erros.append(str(e)))
+        # caixas NATIVAS do navegador (alert/confirm/prompt) são proibidas (issues #283-#285): guardamos e fechamos
+        self.dialogos_nativos = []
+        self.page.on('dialog', lambda d: (self.dialogos_nativos.append(f'{d.type}: {d.message}'), d.dismiss()))
         self.page.set_default_timeout(15000)
 
     def fechar_contexto(self, status='PASS', nome='cenario'):
@@ -2612,3 +2615,35 @@ class AppLib:
         assert 0 <= folga <= 32, f'folga entre o fim do texto e a borda: {folga}px (máximo 32)'
         self.evidencias.marcar(self.page.locator('.cl-menu'))
         self.evidencias.provar(f'Prova: folga de {folga} px entre o fim de "Configurações" e a linha da borda')
+
+    # ---------- Caixa de mensagem do app (issues #283-#285) ----------
+    def tocar_canal_sem_endereco(self, nome):
+        """Faz o canal (da lista de teste) ficar sem endereço, como um canal de exemplo, e abre em tela cheia (2 OKs)."""
+        alvo = self._canal(nome)
+        alvo.wait_for()
+        self.page.evaluate("CL.urlDoCanal = function () { return ''; }")
+        alvo.click()
+        # a lista abre a prévia no 1º toque e a tela cheia no 2º; se o canal já estava na prévia, o 1º já basta
+        self.page.wait_for_timeout(400)
+        if not self.page.locator('[data-testid="caixa-mensagem"]').count():
+            alvo.click()
+
+    def caixa_do_app_mostra(self, texto):
+        caixa = self.page.locator('[data-testid="caixa-mensagem"]')
+        caixa.wait_for(state='visible', timeout=10000)
+        if texto not in caixa.inner_text():
+            raise AssertionError(f'A caixa do app não diz {texto!r}. Veio: {caixa.inner_text()!r}')
+        self.page.wait_for_function("() => { const c = document.querySelector('[data-testid=caixa-mensagem]'); return c && c.contains(document.activeElement); }", timeout=5000)
+        self.evidencias.marcar(caixa)
+
+    def clicar_na_caixa(self, nome):
+        self.page.locator('[data-testid="caixa-mensagem"]').get_by_role('button', name=nome, exact=True).click()
+
+    def caixa_do_app_fechada(self):
+        self.page.locator('[data-testid="caixa-mensagem"]').wait_for(state='detached', timeout=5000)
+        self.evidencias.provar('Nenhuma caixa de mensagem aberta')
+
+    def nenhuma_caixa_nativa(self):
+        if self.dialogos_nativos:
+            raise AssertionError(f'O navegador abriu caixa nativa: {self.dialogos_nativos}')
+        self.evidencias.provar('Nenhum alert/confirm nativo do navegador apareceu')
