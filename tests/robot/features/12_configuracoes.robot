@@ -48,7 +48,8 @@ Cenário: Minhas informações do pagante de 4 telas mostra o próximo plano
 
 Cenário: Versão do sistema mostra a versão e confirma que está atualizada
     Dado que entrei como cliente com o perfil "Ana"
-    Quando abro a página "/versao.html"
+    Quando abro a página "/configuracoes.html"
+    E toco em "Versão do sistema"
     Então vejo o texto "VERSÃO INSTALADA"
     Quando toco em "Verificar versão"
     Então vejo o texto "versão mais recente"
@@ -56,15 +57,17 @@ Cenário: Versão do sistema mostra a versão e confirma que está atualizada
 
 Cenário: Havendo versão mais nova aparece o botão Atualizar
     Dado que entrei como cliente com o perfil "Ana"
-    Quando abro a página "/versao.html?versaoRemota=9.9.9"
+    Quando abro a página "/configuracoes.html?versaoRemota=9.9.9"
+    E toco em "Versão do sistema"
     E toco em "Verificar versão"
     Então vejo o texto "Nova versão disponível: 9.9.9"
     E vejo o botão "Atualizar"
 
 Cenário: A caixa Atualizar automaticamente guarda a escolha
     Dado que entrei como cliente com o perfil "Ana"
-    Quando abro a página "/versao.html"
+    Quando abro a página "/configuracoes.html"
+    E toco em "Versão do sistema"
     E marco a caixa "#auto"
     E abro a página "/configuracoes.html"
-    E abro a página "/versao.html"
+    E toco em "Versão do sistema"
     Então a caixa "#auto" está marcada

@@ -242,3 +242,6 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - **Leitura do Claude:** loading = três pontos pulsando + luz que passa no botão.
 ## 27/dez/2026 — perfil
 - **Pedido do Cadu:** na criação de perfil escolher tema/cor e a fotinho, com bastante imagens, até engraçadas. Uma issue por item: #247 (cor), #248 (fotinho), #249 (banco de fotinhos).
+## 28/dez/2026 — Configurações em modais
+- **Pedido do Cadu:** cada botão de Configurações abre uma modal, para tirar exageros (botões muito grandes). Uma issue por item: #293 (modal padrão), #294 a #299.
+- **Leitura do Claude:** Minhas informações e Lista ficam como página (o PR #279 mexe nelas).
