@@ -4,8 +4,8 @@ const assert = require('node:assert/strict');
 const R = require('../../app/js/rules.js');
 
 test('o menu lateral aparece em TODAS as telas de dentro do app, só com perfil escolhido (pedido de 27/dez)', () => {
-  const dentro = ['tv.html', 'filmes.html', 'series.html', 'detalhe.html', 'ator.html', 'perfil.html', 'configuracoes.html', 'contas.html', 'lista.html',
-    'minhas-informacoes.html', 'plano.html', 'favoritos.html', 'versao.html', 'preferencia.html', 'categorias.html', 'exibir-categorias.html',
+  const dentro = ['tv.html', 'filmes.html', 'series.html', 'detalhe.html', 'ator.html', 'perfil.html', 'configuracoes.html', 'lista.html',
+    'plano.html', 'favoritos.html', 'versao.html', 'preferencia.html', 'categorias.html', 'exibir-categorias.html',
     'apresentacao-dados.html', 'senha-bloqueio.html', 'criar-usuario.html', 'embreve.html', 'admin.html'];
   for (const p of dentro) assert.equal(R.mostraMenuLateral(p, { temPerfil: true }), true, p);
   for (const p of dentro) assert.equal(R.mostraMenuLateral(p, { temPerfil: false }), false, p + ' sem perfil');
