@@ -4,7 +4,7 @@
  * Corpo: { acao: 'listar' } | { acao: 'bloquear' | 'liberar', uid }
  * Uma função só para as ações do painel (o plano Hobby da Vercel limita o número de funções).
  */
-const { iniciar } = require('../lib/firebaseAdmin');
+const { iniciar, projetoEmUso } = require('../lib/firebaseAdmin');
 const { ErroDeNegocio } = require('../lib/criarUsuario');
 const { listarUsuarios, definirBloqueio } = require('../lib/adminUsuarios');
 
@@ -26,7 +26,11 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ ok: false, codigo: 'acao_invalida' });
   } catch (e) {
     if (e instanceof ErroDeNegocio) return res.status(e.status).json({ ok: false, codigo: e.codigo, erro: e.message });
-    if (e && (e.code || '').startsWith('auth/')) return res.status(401).json({ ok: false, codigo: 'nao_autorizado' });
+    if (e && (e.code || '').startsWith('auth/')) {
+      // Login recusado pelo servidor (token de outro projeto, vencido ou derrubado). Log sem dados sensíveis: só o código e o projeto da chave.
+      console.error('admin: login recusado', e.code, 'projeto da chave:', projetoEmUso());
+      return res.status(401).json({ ok: false, codigo: 'sessao_invalida' });
+    }
     console.error('admin falhou:', e && e.code, e && e.message); // sem dados sensíveis no log
     return res.status(500).json({ ok: false, codigo: 'erro_interno', erro: 'Não foi possível concluir. Tente de novo.' });
   }
