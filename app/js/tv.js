@@ -339,7 +339,7 @@
       CL.lembrarOrigemDoCanal(c.id, catEf); // ao chamar a lista de novo, volta neste mesmo grupo (issue #119)
       if (noPlayer) return props.aoTrocar(c);
       var u = CL.urlDoCanal(c);
-      if (!u) return alert('Este é um canal de exemplo e não tem transmissão.');
+      if (!u) return CL.avisar(CLRules.MENSAGENS.canalExemplo, 'Canal de exemplo');
       location.href = u;
     }
     function tocarCanal(c) {

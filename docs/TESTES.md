@@ -92,7 +92,7 @@ Em `results/` (o Actions anexa a pasta na rodada):
 
 ## GitHub Actions
 
-- `.github/workflows/ci.yml` (**Testes (DEV)**): lógica + regras → **portão (smoke + sanity, 5 min no máximo)** → regressão → relatório. Todo PR para `develop`/`main`, push na `develop` e manual. Um PR que recebe outro push cancela a rodada antiga. Fluxo completo em `docs/FLUXO-DE-BRANCHES.md`.
+- `.github/workflows/ci.yml` (**Testes (DEV)**): lógica + regras → **portão (smoke + sanity, limite de 8 min desde 28/dez; o nome do check continua "até 5 min" para não soltar a proteção da main)** → regressão → relatório. Todo PR para `develop`/`main`, push na `develop` e manual. Um PR que recebe outro push cancela a rodada antiga. Fluxo completo em `docs/FLUXO-DE-BRANCHES.md`.
 - `.github/workflows/producao.yml` (**Testes (PROD)**): quando a Vercel marca um commit da `main` com o status "Vercel" = success (publicação de produção; evento `status`) e manual.
 - `.github/actions/relatorio/`: o passo de relatório, usado pelos dois.
 

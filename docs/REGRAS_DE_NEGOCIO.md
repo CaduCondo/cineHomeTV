@@ -514,3 +514,9 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - A modal tem título e botão **Fechar** no topo; **Esc/Voltar** fecha; o resto da tela fica parado (setas e foco só dentro da caixa) e, ao fechar, o foco volta ao botão que abriu.
 - O conteúdo de cada tela é o mesmo componente da página própria (`app/js/config-*.js`); as páginas diretas (ex.: `versao.html`) continuam existindo.
 
+## Mensagens do app (issues #283-#285, pedido do CaDu, 27/dez/2026)
+
+- **Nenhuma tela usa `alert`, `confirm` ou `prompt` do navegador.** Todo aviso passa pela caixa do app: `CL.avisar(texto, titulo)` (botão OK) ou `CL.confirmar(texto, titulo, rotuloSim)` (Não/Sim, foco começa em "Não").
+- A caixa tapa a tela, deixa o resto sem foco, funciona com setas/OK do controle remoto e **Esc/Voltar fecha** (equivale a OK no aviso e a "Não" na pergunta). Ao fechar, o foco volta para onde estava.
+- Textos fixos ficam em `CLRules.MENSAGENS` (ex.: `canalExemplo`, `apagarLista`).
+- Teste que impede a volta do problema: `tests/unit/sem-caixas-nativas.test.js` (varre `app/` e `admin/`) e `tests/robot/features/31_mensagens_do_app.robot` (falha se o navegador abrir caixa nativa).

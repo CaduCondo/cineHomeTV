@@ -98,7 +98,7 @@ jobs:
           echo "portao=$portao" >> "$GITHUB_OUTPUT"
           echo "regressao=$regressao" >> "$GITHUB_OUTPUT"
       - name: Rodar smoke + sanity
-        timeout-minutes: 5
+        timeout-minutes: 8 # era 5; a develop já fechava em 4m58s (decisão do Cadu, 28/dez/2026). Não renomear o job: o nome é um check obrigatório da main.
         run: python -m robot ${{ steps.escolha.outputs.portao }} --outputdir results/smoke tests/robot/features
       - name: Guardar relatório, prints e vídeos
         if: always()

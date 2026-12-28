@@ -260,6 +260,8 @@
     // Aviso de aparelho derrubado: texto exato pedido pelo Cadu (09/dez/2026). Não mexer sem ele pedir.
     derrubado: 'Foi detectado que um sangue suga acessou o sistema e por isso fomos obrigados a te deslogar.',
     derrubadoAcao: 'Faça o login novamente e derrube ele !!!!!',
+    canalExemplo: 'Este é um canal de exemplo e não tem transmissão.',
+    apagarLista: 'Apagar a lista deste aparelho? Perfis e favoritos continuam salvos.',
     generico: 'Algo deu errado. Tente de novo.'
   };
 
