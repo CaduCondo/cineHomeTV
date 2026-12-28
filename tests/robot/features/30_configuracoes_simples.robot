@@ -74,7 +74,7 @@ Cenário: Perfil junta Minhas informações e Lista, sem botão Configurações 
     Então vejo o texto "Minhas informações"
     E vejo o texto "Conteúdo"
     E vejo o texto "Código do aparelho"
-    E não vejo o botão "Configurações"
+    E não vejo o texto "Idioma, versão, planos"
 
 Cenário: Categoria desmarcada também some de Todos (#258)
     Dado que entrei com a lista de teste e o perfil "CaDu"
