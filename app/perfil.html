@@ -2,21 +2,70 @@
 <html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/regras-banner.js"></script><script src="js/rules.js"></script><script src="js/tvaovivo.js"></script><script src="js/regras-assistir.js"></script><script src="js/listagem.js"></script><script src="js/categorias.js"></script><script src="js/bloqueio.js"></script><script src="js/exibicao.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><title>Perfil · CineHomeTV</title></head>
 <body><div class="page"><div id="root"></div></div>
 <script>
-/* Perfil: tudo que é específico do usuário (Trocar perfil, Configurações, Ajustes, Plano). */
-if (!CL.guard(true)) throw new Error('redirect');
-var h = React.createElement, C = window.CinemaLivre, prof = CL.profile();
-ReactDOM.createRoot(document.getElementById('root')).render(h('div', null,
-  h('div', { className: 'topbar' }, h('h1', { className: 'h-title' }, 'Perfil')),
-  h('div', { style: { display: 'flex', alignItems: 'center', gap: 16, marginBottom: 24 } },
-    h(C.ProfileItem, { name: prof.name, color: prof.color, avatar: CLRules.emojiDoAvatar(prof.avatar), active: true }),
-    h('span', { className: 'muted', style: { font: '500 18px/24px var(--font-sans)' } }, 'Usuário ' + CL.usuario() + (CL.isAdmin() ? ' · administrador' : ''))),
-  h('div', { className: 'hub3 hub4' },
-    h(C.HubTile, { icon: 'user', title: 'Trocar perfil', subtitle: 'Quem está assistindo', onClick: function () { location.href = 'perfis.html'; } }),
-    h(C.HubTile, { icon: 'settings', title: 'Configurações', subtitle: 'Idioma, versão, planos', onClick: function () { location.href = 'configuracoes.html'; } }),
-    h(C.HubTile, { icon: 'settings', title: 'Ajustes', subtitle: 'Preferências', onClick: function () { location.href = 'embreve.html?t=Ajustes'; } }),
-    h(C.HubTile, { icon: 'star', title: 'Plano', subtitle: 'Seu plano e opções', onClick: function () { location.href = 'plano.html'; } })),
-  h('div', { className: 'btns', style: { marginTop: 24 } },
-    CL.isAdmin() && h(C.ActionButton, { icon: 'plus', onClick: function () { location.href = 'criar-usuario.html'; } }, 'Criar usuário'),
-    h(C.ActionButton, { icon: 'logout', onClick: function () { CL.logout(); } }, 'Sair da conta'))));
+/* Perfil (#277): tudo do usuário numa tela só — quem está assistindo, Minhas informações (usuário, plano, ativação,
+   expiração) e os dados da Lista do provedor, com as ações do administrador. Ajustes e Plano ficam em Configurações. */
+/* Basta estar logado (o administrador também chega aqui sem perfil escolhido). */
+if (!CL.auth.sessao()) { location.replace('entrar.html'); throw new Error('redirect'); }
+CL.startHeartbeat();
+var h = React.createElement, C = window.CinemaLivre, R = window.CLRules, prof = CL.profile() || { name: CL.usuario(), color: '#4f7cff', avatar: '' };
+function App() {
+  var s = React.useState({ busy: false, msg: '', err: '' }), st = s[0];
+  function patch(p) { s[1](function (o) { return Object.assign({}, o, p); }); }
+  var m = CL.meta() || {};
+  var info = R.resumoDoUsuario(CL.auth.periodos(), CL.isAdmin() ? 'admin' : 'cliente', new Date());
+  function reload() {
+    if (st.busy) return;
+    patch({ busy: true, err: '', msg: 'Atualizando…' });
+    CL.reload(function (t) { patch({ msg: t }); }).then(function () { patch({ busy: false, msg: 'Lista atualizada.' }); setTimeout(function () { location.href = CL.profile() ? 'home.html' : 'perfis.html'; }, 600); })
+      .catch(function (e) { patch({ busy: false, msg: '', err: CL.netError(e) }); });
+  }
+  React.useEffect(function () { if (CL.q('recarregar') && m.kind === 'xtream') reload(); else if (CL.q('recarregar')) patch({ msg: 'Esta lista veio de um arquivo ou da demonstração. Importe de novo para atualizar.' }); }, []);
+  var minhas = [
+    ['Usuário', CL.usuario()],
+    ['Tipo', CL.isAdmin() ? 'Administrador' : 'Cliente'],
+    ['Plano atual', info.planoAtual ? R.PLANOS[info.planoAtual.plano].nome : 'Nenhum plano ativo'],
+    ['Telas ao mesmo tempo', CL.isAdmin() ? 'Sem limite' : (info.planoAtual ? String(info.planoAtual.telas) : '0')],
+    ['Data de ativação', info.ativacao ? R.dataBR(info.ativacao) : '—'],
+    ['Data de expiração', info.semVencimento ? 'Sem vencimento' : (info.expiracao ? R.dataBR(info.expiracao) : '—')]
+  ];
+  var lista = [
+    ['Tipo da lista', m.kind === 'xtream' ? 'Usuário e senha (Xtream)' : m.kind === 'm3u' ? 'Lista M3U' : 'Demonstração'],
+    m.kind === 'xtream' && ['Servidor', m.server],
+    m.kind === 'xtream' && ['Usuário da lista', m.user],
+    m.status && ['Situação', m.status],
+    m.exp && ['Vencimento', CL.fmtDate(m.exp)],
+    ['Conteúdo', CL.num((m.counts || {}).movie) + ' filmes · ' + CL.num((m.counts || {}).series) + ' séries · ' + CL.num((m.counts || {}).live) + ' canais'],
+    m.updated && ['Atualizada em', new Date(m.updated).toLocaleString('pt-BR')],
+    ['Código do aparelho', CL.deviceCode()]
+  ].filter(Boolean);
+  function linhas(rows) {
+    return h('div', { className: 'hello', style: { flexDirection: 'column', alignItems: 'stretch', maxWidth: 760, gap: 10 } },
+      rows.map(function (r) { return h('div', { key: r[0], style: { display: 'flex', gap: 16, flexWrap: 'wrap' } }, h('span', { className: 'muted', style: { flex: '0 0 200px', font: '600 16px/22px var(--font-sans)' } }, r[0]), h('span', { style: { font: '500 18px/24px var(--font-sans)', wordBreak: 'break-all' } }, r[1])); }));
+  }
+  return h('div', null,
+    h('div', { className: 'topbar' }, h('h1', { className: 'h-title' }, 'Perfil')),
+    h('div', { style: { display: 'flex', alignItems: 'center', gap: 16, marginBottom: 24 } },
+      h(C.ProfileItem, { name: prof.name, color: prof.color, avatar: R.emojiDoAvatar(prof.avatar), active: true }),
+      h('span', { className: 'muted', style: { font: '500 18px/24px var(--font-sans)' } }, 'Usuário ' + CL.usuario() + (CL.isAdmin() ? ' · administrador' : ''))),
+    h('div', { className: 'sec-label' }, 'Minhas informações'),
+    linhas(minhas),
+    info.proximos.length > 0 && h('div', { style: { marginTop: 20, maxWidth: 760 } },
+      h('div', { className: 'sec-label' }, 'Próximos planos'),
+      info.proximos.map(function (p, i) { return h('div', { key: i, className: 'msg', style: { marginBottom: 8 } }, 'Plano ' + R.PLANOS[p.plano].nome + ' · ' + p.telas + ' tela(s) · começa em ' + R.dataBR(p.inicio) + ' · até ' + (p.fim ? R.dataBR(p.fim) : 'sempre')); })),
+    h('div', { className: 'sec-label', style: { marginTop: 24 } }, 'Lista'),
+    linhas(lista),
+    CL.avisoDaLista() && h('div', { className: 'msg err', role: 'alert', 'data-testid': 'aviso-vencimento', style: { margin: '16px 0 0', maxWidth: 760 } }, CL.avisoDaLista().texto),
+    h('div', { style: { margin: '16px 0', maxWidth: 760 } }, st.err && h('div', { className: 'msg err' }, st.err), st.msg && !st.err && h('div', { className: 'msg' }, st.msg)),
+    h('div', { className: 'btns' },
+      h(C.ActionButton, { variant: 'primary', icon: 'user', onClick: function () { location.href = 'perfis.html'; } }, 'Trocar perfil'),
+      CL.isAdmin() && h(C.ActionButton, { icon: 'settings', onClick: function () { location.href = 'admin.html'; } }, 'Painel do administrador'),
+      CL.isAdmin() && h(C.ActionButton, { icon: 'refresh', onClick: reload }, 'Atualizar lista'),
+      CL.isAdmin() && h(C.ActionButton, { icon: 'plus', onClick: function () { location.href = 'lista.html?trocar=1'; } }, 'Trocar lista'),
+      CL.isAdmin() && h(C.ActionButton, { icon: 'settings', onClick: function () { location.href = 'categorias.html'; } }, 'Categorias da lista'),
+      CL.isAdmin() && h(C.ActionButton, { icon: 'plus', onClick: function () { location.href = 'criar-usuario.html'; } }, 'Criar usuário'),
+      CL.isAdmin() && h(C.ActionButton, { icon: 'logout', onClick: function () { CL.confirmar(CLRules.MENSAGENS.apagarLista, 'Apagar a lista', 'Sim, apagar').then(function (sim) { if (sim) CL.signOut().then(function () { location.href = 'lista.html'; }); }); } }, 'Apagar a lista'),
+      h(C.ActionButton, { icon: 'logout', onClick: function () { CL.logout(); } }, 'Sair da conta')));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
 CL.initNav();
 </script></body></html>

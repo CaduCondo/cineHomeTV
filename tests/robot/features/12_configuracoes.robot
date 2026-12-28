@@ -14,35 +14,35 @@ Cenário: Perfil leva à tela Configurações com os botões simplificados
     [Tags]    sanity
     Dado que entrei como cliente com o perfil "Ana"
     Quando toco no meu perfil
-    E toco em "Configurações"
+    E abro Configurações pelo menu do Perfil
     Então estou na página "configuracoes.html"
     E vejo o texto "Linguagem do sistema"
     E vejo o texto "Mensagens"
     E vejo o texto "Versão do sistema"
-    E vejo o texto "Minhas informações"
+    E vejo o texto "Ajustes"
+    E vejo o texto "Plano"
+    E não vejo o texto "Minhas informações"
     E vejo o texto "Categorias"
     E vejo o texto "Apresentação de dados"
-    E vejo o texto "Lista"
     E não vejo o texto "Teclado na tela"
-    E não vejo o texto "Planos"
 
-Cenário: Minhas informações mostra ativação, expiração e plano do cliente
+Cenário: Perfil (Minhas informações) mostra ativação, expiração e plano do cliente
     Dado que entrei como cliente com o perfil "Ana"
-    Quando abro a página "/minhas-informacoes.html"
+    Quando abro a página "/perfil.html"
     Então vejo o texto "Mensal"
     E vejo o texto "Data de ativação"
     E vejo o texto "Data de expiração"
     E não vejo o texto "Sem vencimento"
 
-Cenário: Minhas informações do administrador não tem vencimento
+Cenário: Perfil (Minhas informações) do administrador não tem vencimento
     Dado que entrei pela demonstração com o perfil "Admin"
-    Quando abro a página "/minhas-informacoes.html"
+    Quando abro a página "/perfil.html"
     Então vejo o texto "Sem vencimento"
     E vejo o texto "Administrador"
 
-Cenário: Minhas informações do pagante de 4 telas mostra o próximo plano
+Cenário: Perfil (Minhas informações) do pagante de 4 telas mostra o próximo plano
     Dado que entrei como pagante de 4 telas com o perfil "Pagante"
-    Quando abro a página "/minhas-informacoes.html"
+    Quando abro a página "/perfil.html"
     Então vejo o texto "Trimestral"
     E vejo o texto "Próximos planos"
 

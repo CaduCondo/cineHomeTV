@@ -32,9 +32,9 @@ Cenário: A seta volta tela por tela pelo caminho que o usuário fez
     [Tags]    smoke
     Dado que entrei pela demonstração com o perfil "CaDu"
     Quando toco no meu perfil
-    E toco em "Configurações"
-    E toco em "Minhas informações"
-    Então estou na página "minhas-informacoes.html"
+    E abro Configurações pelo menu do Perfil
+    E toco em "Plano"
+    Então estou na página "plano.html"
     Quando toco na seta Voltar
     Então estou na página "configuracoes.html"
     Quando toco na seta Voltar

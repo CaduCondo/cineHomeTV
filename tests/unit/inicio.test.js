@@ -6,7 +6,7 @@ const R = require('../../app/js/rules.js');
 
 test('o botão Início aparece em todas as telas de dentro do app', () => {
   for (const p of ['filmes.html', 'series.html', 'tv.html', 'detalhe.html', 'ator.html', 'favoritos.html', 'perfil.html',
-    'configuracoes.html', 'versao.html', 'contas.html', 'lista.html', 'perfis.html', 'senha-bloqueio.html']) {
+    'configuracoes.html', 'versao.html', 'lista.html', 'perfis.html', 'senha-bloqueio.html']) {
     assert.equal(R.mostraInicio(p, { temPerfil: true }), true, p);
   }
 });

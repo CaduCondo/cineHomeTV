@@ -509,8 +509,9 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - **Série igual ao filme em cima:** texto à esquerda e prévia à direita, sem pôster ao lado da sinopse (substitui o 3 colunas da #194).
 - **Episódio:** tocar abre direto o player e o vídeo começa sozinho.
 
+- **Perfil unificado (#278):** a página Perfil mostra quem está assistindo, **Minhas informações** (usuário, tipo, plano, telas, ativação, expiração, próximos planos) e **Lista** (tipo, servidor, situação, vencimento, conteúdo, atualizada em, código do aparelho), mais as ações do administrador (painel, atualizar/trocar/apagar lista, categorias da lista, criar usuário). Não tem botão Configurações (ela fica no menu). **Ajustes** e **Plano** passaram para Configurações, que não tem mais Minhas informações nem Lista. As páginas `minhas-informacoes.html` e `contas.html` foram removidas (links agora vão para `perfil.html`).
 ## Configurações em modal (issues #293-#299)
-- **Cada botão de Configurações abre uma modal** (caixa por cima da tela) em vez de levar para outra página: Qualidade da imagem, Apresentação de dados, Categorias, Senha de Bloqueio, Versão do sistema e, "em breve", Linguagem do sistema e Mensagens. Minhas informações e Lista continuam como página.
+- **Cada botão de Configurações abre uma modal** (caixa por cima da tela) em vez de levar para outra página: Qualidade da imagem, Apresentação de dados, Categorias, Senha de Bloqueio, Versão do sistema e, "em breve", Linguagem do sistema e Mensagens. Plano continua como página; Ajustes é "em breve" (Minhas informações e Lista agora ficam no Perfil, #278).
 - A modal tem título e botão **Fechar** no topo; **Esc/Voltar** fecha; o resto da tela fica parado (setas e foco só dentro da caixa) e, ao fechar, o foco volta ao botão que abriu.
 - O conteúdo de cada tela é o mesmo componente da página própria (`app/js/config-*.js`); as páginas diretas (ex.: `versao.html`) continuam existindo.
 

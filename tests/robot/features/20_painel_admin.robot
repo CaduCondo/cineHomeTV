@@ -29,7 +29,7 @@ Cenário: Bloquear um cliente pede confirmação e ele não entra mais
     E toco em "Confirmar bloqueio" no usuário "111111"
     Então o usuário "111111" aparece como "Bloqueado"
     E vejo o texto "Usuário 111111 bloqueado."
-    Quando abro a página "/contas.html"
+    Quando abro a página "/perfil.html"
     E toco exatamente em "Sair da conta"
     E entro com o usuário "111111" e a senha "222222"
     Então vejo o texto "Usuário ou senha incorretos."

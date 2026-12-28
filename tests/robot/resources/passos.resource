@@ -94,7 +94,7 @@ Que o administrador publicou a lista de teste para todos
 
 Abro outro aparelho sem lista
     App.Apagar Lista Do Aparelho
-    App.Abrir Pagina    /contas.html
+    App.Abrir Pagina    /perfil.html
     App.Clicar No Botao    Sair da conta
     App.Esperar Pagina    entrar.html
 
@@ -192,6 +192,10 @@ Toco no jogo em andamento
 Toco no meu perfil
     [Documentation]    O ícone Perfil fica no menu lateral (e na barra da Home, com o mesmo id).
     App.Clicar No Elemento    \#cl-menu-perfil
+
+Abro Configurações pelo menu do Perfil
+    [Documentation]    O Perfil não tem mais botão Configurações (#278): ela se abre pelo ícone do menu lateral.
+    App.Clicar No Elemento    \#cl-menu-configuracoes
 
 Deslizo o dedo no carrossel "${titulo}"
     App.Deslizar Carrossel    ${titulo}
@@ -411,7 +415,7 @@ Percorro todas as telas e nada passa da largura
     App.Clicar No Botao    Salvar
     App.Esperar Pagina    home.html
     App.Conferir Sem Estouro
-    FOR    ${pagina}    IN    /filmes.html    /series.html    /tv.html    /perfil.html    /plano.html    /criar-usuario.html    /admin.html    /contas.html    /lista.html?trocar=1    /favoritos.html    /configuracoes.html    /senha-bloqueio.html    /minhas-informacoes.html    /versao.html    /preferencia.html?o=qualidade    /preferencia.html?o=teclado    /ator.html?nome=Ana%20Souza    /categorias.html
+    FOR    ${pagina}    IN    /filmes.html    /series.html    /tv.html    /plano.html    /criar-usuario.html    /admin.html    /perfil.html    /lista.html?trocar=1    /favoritos.html    /configuracoes.html    /senha-bloqueio.html    /versao.html    /preferencia.html?o=qualidade    /preferencia.html?o=teclado    /ator.html?nome=Ana%20Souza    /categorias.html
         App.Abrir Pagina    ${pagina}
         App.Esperar Elementos    .page
         App.Conferir Sem Estouro
@@ -498,7 +502,7 @@ A senha criada tem ${n} números
     Set Test Variable    ${SENHA_CRIADA}    ${s}
 
 O usuário criado consegue entrar
-    App.Abrir Pagina    /contas.html
+    App.Abrir Pagina    /perfil.html
     App.Clicar No Botao    Sair da conta
     App.Esperar Pagina    entrar.html
     Entro com o usuário "${USUARIO_CRIADO}" e a senha "${SENHA_CRIADA}"
@@ -1148,7 +1152,7 @@ As dicas não trazem o título aberto
 
 # ---------- seta Voltar do topo esquerdo (23_botao_voltar.robot) ----------
 Todas as telas têm a seta Voltar no topo esquerdo
-    App.Percorrer Telas Conferindo Seta    /filmes.html    /series.html    /tv.html    /detalhe.html?t=movie&id=d1    /detalhe.html?t=series&id=sd1    /favoritos.html    /perfil.html    /configuracoes.html    /plano.html    /criar-usuario.html    /contas.html    /lista.html?trocar=1    /minhas-informacoes.html    /versao.html    /embreve.html?t=Mensagens    /perfis.html    /recuperar.html
+    App.Percorrer Telas Conferindo Seta    /filmes.html    /series.html    /tv.html    /detalhe.html?t=movie&id=d1    /detalhe.html?t=series&id=sd1    /favoritos.html    /perfil.html    /configuracoes.html    /plano.html    /criar-usuario.html    /lista.html?trocar=1    /versao.html    /embreve.html?t=Mensagens    /perfis.html    /recuperar.html
 
 Levo o foco para a seta Voltar
     App.Levar O Foco Para A Seta Voltar
