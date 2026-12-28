@@ -793,3 +793,17 @@ html[data-layout="phone"] .cl-barra-home .badge-demo { display: inline-block; }
 .cl-menu.is-aberto .cl-menu__mini { opacity: 0; transition: opacity .06s ease; } /* o "CH" some na hora ao abrir: os dois logos nunca aparecem juntos (#302) */
 html[data-layout="phone"] .cl-menu__mini { width: 36px; font-size: 22px; }
 html[data-layout="phone"] .cl-barra-home__marca { margin: 0; }
+
+/* Modal padrão do app (issue #293): as telas de Configurações abrem numa caixa compacta, sem botões gigantes */
+.cl-modal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; background: rgba(0, 0, 0, .75); }
+.cl-modal__caixa { width: 100%; max-width: 720px; max-height: calc(100vh - 48px); display: flex; flex-direction: column; border-radius: var(--radius-lg); border: 2px solid var(--line-strong); background: var(--surface-200); overflow: hidden; }
+.cl-modal__topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line-strong); }
+.cl-modal__titulo { margin: 0; font: 700 22px/28px var(--font-display); }
+.cl-modal__corpo { padding: 18px 20px 22px; overflow-y: auto; min-height: 0; }
+/* dentro da caixa nada de botão ou caixa de marcar exagerados */
+.cl-modal__corpo .opcoes__item { padding: 10px 14px; font-size: 18px; }
+.cl-modal__corpo .btns { margin-top: 8px; }
+html[data-layout="phone"] .cl-modal { padding: 12px; align-items: flex-end; }
+html[data-layout="phone"] .cl-modal__caixa { max-height: calc(100vh - 24px); }
+html[data-layout="phone"] .cl-modal__topo { padding: 10px 14px; }
+html[data-layout="phone"] .cl-modal__corpo { padding: 14px; }

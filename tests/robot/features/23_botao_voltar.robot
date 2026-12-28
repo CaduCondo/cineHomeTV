@@ -33,8 +33,8 @@ Cenário: A seta volta tela por tela pelo caminho que o usuário fez
     Dado que entrei pela demonstração com o perfil "CaDu"
     Quando toco no meu perfil
     E toco em "Configurações"
-    E toco em "Versão do sistema"
-    Então estou na página "versao.html"
+    E toco em "Minhas informações"
+    Então estou na página "minhas-informacoes.html"
     Quando toco na seta Voltar
     Então estou na página "configuracoes.html"
     Quando toco na seta Voltar

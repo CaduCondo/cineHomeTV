@@ -1475,6 +1475,34 @@ class AppLib:
     def esperar_pagina(self, nome):
         self.page.wait_for_url(f'**/{nome}*', timeout=60000)
 
+    # ---------- Modal padrão do app (issue #293): Page Object mínimo ----------
+    def ver_modal(self, titulo):
+        """A modal está aberta com o título dado e o foco está dentro dela."""
+        caixa = self.page.locator('[data-testid="modal"] .cl-modal__caixa')
+        caixa.wait_for(state='visible', timeout=15000)
+        achado = caixa.locator('.cl-modal__titulo').inner_text().strip()
+        if achado != titulo:
+            raise AssertionError(f'Modal aberta com o título "{achado}", esperado "{titulo}"')
+        self.page.wait_for_function("() => !!document.activeElement && !!document.activeElement.closest('.cl-modal')", timeout=5000)
+        self.evidencias.marcar(caixa)
+        self.evidencias.provar(f'Prova: modal "{titulo}" aberta, com o foco dentro dela')
+
+    def clicar_no_botao_da_modal(self, texto):
+        """Toca num botão que está DENTRO da modal (o menu lateral de trás fica inerte e pode ter botão de mesmo nome)."""
+        self.page.locator('.cl-modal__caixa').get_by_role('button', name=texto).first.click()
+
+    def modal_fechada(self):
+        self.page.wait_for_selector('[data-testid="modal"]', state='detached', timeout=5000)
+        self.evidencias.provar('Prova: nenhuma modal aberta')
+
+    def modal_cabe_na_tela(self):
+        """A caixa cabe na janela (sem estourar) e a página de trás não rolou para o lado."""
+        caixa = self.page.locator('.cl-modal__caixa').bounding_box()
+        vp = self.page.viewport_size
+        if caixa['x'] < 0 or caixa['x'] + caixa['width'] > vp['width'] + 1 or caixa['y'] < 0 or caixa['y'] + caixa['height'] > vp['height'] + 1:
+            raise AssertionError(f'A modal não cabe na tela: {caixa} em {vp}')
+        self.evidencias.marcar(self.page.locator('.cl-modal__caixa'))
+
     def pagina_atual(self):
         return self.page.url.split('/')[-1].split('?')[0]
 

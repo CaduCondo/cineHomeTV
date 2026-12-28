@@ -500,6 +500,18 @@ O usuário criado consegue entrar
 Fico na mesma tela mesmo depois de ${n} tentativas
     No Operation
 
+Vejo a modal "${titulo}"
+    App.Ver Modal    ${titulo}
+
+Toco em "${botao}" na modal
+    App.Clicar No Botao Da Modal    ${botao}
+
+Não vejo nenhuma modal
+    App.Modal Fechada
+
+A modal cabe na tela
+    App.Modal Cabe Na Tela
+
 Estou na página "${nome}"
     App.Esperar Pagina    ${nome}
 

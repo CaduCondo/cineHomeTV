@@ -919,7 +919,7 @@
   function focusable() {
     return [].slice.call(document.querySelectorAll('button:not([disabled]),[tabindex="0"],input,select,a[href]')).filter(function (el) {
       var r = el.getBoundingClientRect();
-      return r.width > 0 && r.height > 0 && r.bottom > -2000;
+      return r.width > 0 && r.height > 0 && r.bottom > -2000 && !el.closest('[inert]');
     });
   }
   /**
@@ -960,6 +960,52 @@
       if (isInput && (k === 'ArrowLeft' || k === 'ArrowRight')) return;
       if (CL.moverFoco(k)) e.preventDefault();
     });
+  };
+
+  /**
+   * Modal padrão do app (issue #293, pedido do CaDu de 28/dez/2026): uma caixa por cima da tela, em vez de levar para outra página.
+   * `o` = { titulo, conteudo: function (fechar) -> elemento React, aoFechar }. Esc/Voltar da TV e o botão Fechar fecham.
+   * Enquanto aberta o resto da tela fica "inerte" (o foco e as setas ficam só na caixa) e o foco volta a quem abriu ao fechar.
+   */
+  CL.modal = function (o) {
+    var h = React.createElement, C = window.CinemaLivre;
+    var anterior = document.activeElement, bloqueados = [], aberta = true;
+    var raiz = document.createElement('div');
+    raiz.className = 'cl-modal-raiz';
+    Array.prototype.forEach.call(document.body.children, function (el) { if (!el.inert) { el.inert = true; bloqueados.push(el); } });
+    document.body.appendChild(raiz);
+    var arvore = ReactDOM.createRoot(raiz);
+    function fechar() {
+      if (!aberta) return; aberta = false;
+      document.removeEventListener('keydown', tecla, true);
+      bloqueados.forEach(function (el) { el.inert = false; });
+      arvore.unmount(); raiz.remove();
+      if (anterior && anterior.focus) anterior.focus();
+      if (o.aoFechar) o.aoFechar();
+    }
+    function tecla(e) {
+      var a = document.activeElement, campo = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+      if (e.key === 'Escape' || e.key === 'BrowserBack' || e.keyCode === 4 || (e.key === 'Backspace' && !campo)) { e.preventDefault(); e.stopPropagation(); fechar(); }
+    }
+    document.addEventListener('keydown', tecla, true);
+    arvore.render(h('div', { className: 'cl-modal', 'data-testid': 'modal', onMouseDown: function (e) { if (e.target === e.currentTarget) fechar(); } },
+      h('div', { className: 'cl-modal__caixa', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'cl-modal-t' },
+        h('div', { className: 'cl-modal__topo' },
+          h('h2', { id: 'cl-modal-t', className: 'cl-modal__titulo' }, o.titulo),
+          h(C.ActionButton, { variant: 'secondary', icon: 'back', 'data-testid': 'modal-fechar', onClick: fechar }, 'Fechar')),
+        h('div', { className: 'cl-modal__corpo' }, o.conteudo(fechar)))));
+    // foco na opção marcada ou no primeiro botão do conteúdo (depois de desenhar, inclusive conteúdo que carrega depois)
+    setTimeout(function () {
+      var corpo = raiz.querySelector('.cl-modal__corpo');
+      var b = corpo && (corpo.querySelector('.is-on, [aria-checked="true"]') || corpo.querySelector('button:not([disabled]),input,[tabindex="0"]')) || raiz.querySelector('button');
+      if (b && b.focus) b.focus();
+    }, 80);
+    return { fechar: fechar };
+  };
+  /** Abre uma tela de Configurações (js/config-*.js) na modal. */
+  CL.abrirConfig = function (nome, aoFechar) {
+    var h = React.createElement, tela = window.CLConfig[nome];
+    return CL.modal({ titulo: window.CLConfig.titulos[nome], aoFechar: aoFechar, conteudo: function (fechar) { return h(tela, { modal: true, sair: fechar }); } });
   };
 
   /* ---------- TV ao Vivo (issues #98, #99, #101) ---------- */
