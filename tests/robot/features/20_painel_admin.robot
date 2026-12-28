@@ -80,3 +80,11 @@ Cenário: O administrador escolhe as Indicações da Semana e elas aparecem na T
     Quando abro a TV ao Vivo
     E escolho a categoria de canais "Indicações da Semana"
     Então a coluna de canais mostra só "Canal 1 HD"
+
+Cenário: O administrador confere a programação dos canais da lista (issue #305)
+    Dado que entrei com a lista de teste e o perfil "Admin"
+    Quando abro a página "/admin.html"
+    E escolho "Minha lista"
+    E toco em "Conferir programação"
+    Então vejo o texto "canais testados têm programa"
+    E vejo o texto "Este aparelho usa o banco: DEV (cinehometv-dev)"

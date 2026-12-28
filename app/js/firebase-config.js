@@ -16,7 +16,10 @@
     }
   };
   /* Qual ambiente usar para um endereço (host). Só o site oficial usa PROD. */
-  function ambienteDoHost(host) {
+  function ambienteDoHost(host, pedido) {
+    // Só no computador local dá para escolher o ambiente (?ambiente=prod): é como o administrador importa a lista
+    // no PC (onde o servidor local alcança o provedor) e publica para a PRODUÇÃO. No site publicado nada muda.
+    if (/^(localhost|127\.0\.0\.1)$/.test(host) && (pedido === 'prod' || pedido === 'dev')) return pedido;
     return host === 'caducondo.github.io' ? 'prod' : 'dev';
   }
   /**
@@ -27,6 +30,6 @@
   function modoLogin(host, pedido) {
     return /^(localhost|127\.0\.0\.1)$/.test(host) && pedido === 'teste' ? 'teste' : 'firebase';
   }
-  var api = { CONFIG: CONFIG, ambienteDoHost: ambienteDoHost, modoLogin: modoLogin, atual: function (host) { return CONFIG[ambienteDoHost(host)]; } };
+  var api = { CONFIG: CONFIG, ambienteDoHost: ambienteDoHost, modoLogin: modoLogin, atual: function (host, pedido) { return CONFIG[ambienteDoHost(host, pedido)]; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CLFirebaseConfig = api;
 })(typeof window !== 'undefined' ? window : this);

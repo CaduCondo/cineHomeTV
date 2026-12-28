@@ -30,3 +30,11 @@ test('Dado o computador local, quando pede o modo de teste, então usa as contas
   assert.equal(F.modoLogin('localhost', null), 'firebase');
   assert.equal(F.modoLogin('localhost', 'qualquer'), 'firebase');
 });
+
+test('Dado o computador local, quando pede ?ambiente=prod, então usa o banco de produção; no site publicado o pedido é ignorado', () => {
+  assert.equal(F.ambienteDoHost('localhost', 'prod'), 'prod');
+  assert.equal(F.ambienteDoHost('localhost', 'dev'), 'dev');
+  assert.equal(F.ambienteDoHost('localhost', 'qualquer'), 'dev');
+  assert.equal(F.ambienteDoHost('cinehometv.vercel.app', 'prod'), 'dev');
+  assert.equal(F.atual('localhost', 'prod').projectId, 'cinehometv-prod');
+});

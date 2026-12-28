@@ -520,3 +520,9 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - A caixa tapa a tela, deixa o resto sem foco, funciona com setas/OK do controle remoto e **Esc/Voltar fecha** (equivale a OK no aviso e a "Não" na pergunta). Ao fechar, o foco volta para onde estava.
 - Textos fixos ficam em `CLRules.MENSAGENS` (ex.: `canalExemplo`, `apagarLista`).
 - Teste que impede a volta do problema: `tests/unit/sem-caixas-nativas.test.js` (varre `app/` e `admin/`) e `tests/robot/features/31_mensagens_do_app.robot` (falha se o navegador abrir caixa nativa).
+
+## Conferência da importação e do ambiente (issues #304, #305, #306)
+- O painel do administrador (Minha lista) mostra qual banco o aparelho usa (DEV ou PRODUÇÃO), conta filmes/séries/canais da lista local e confere a programação de uma **amostra de 20 canais** espalhados pela lista.
+- "Conferir servidor" compara o projeto Firebase do site com o da chave do servidor (`/api/saude`, sem segredo) e avisa se `TMDB_READ_TOKEN` falta.
+- Só no localhost: `?ambiente=prod|dev` escolhe o banco (fica lembrado; `?ambiente=padrao` desfaz). No site publicado o pedido é ignorado.
+- Passo a passo em `docs/IMPORTAR-LISTA.md`.

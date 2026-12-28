@@ -1,0 +1,50 @@
+# Importar a lista (DEV e produção) — passo a passo do CaDu
+
+Regra de ouro: **o link e a senha do provedor ficam só no seu computador/navegador.** Nunca cole em chat, issue ou código.
+
+## Como a lista chega aos usuários
+1. **Você importa** a lista no **seu computador** (servidor local, `iniciar.bat`). O site da Vercel não consegue importar sozinho: ele é `https` e o provedor é `http` (o navegador bloqueia). O servidor local faz a ponte.
+2. **Você publica**: no painel `Minha lista` > **Publicar para todos**. A lista vai para o banco (Firebase) em pedaços.
+3. **Cada usuário recebe** ao entrar e a cada 6 horas.
+4. **Programação (EPG) não é importada**: cada canal pergunta ao provedor na hora. Ela aparece no app Android/TV e no localhost; no site `https` o navegador bloqueia (mesmo motivo).
+
+## A) Criar a chave do Firebase (uma por ambiente)
+Só é preciso se o painel disser "sem permissão" ou "Conferir servidor" mostrar projeto diferente.
+1. Abra https://console.firebase.google.com e escolha o projeto **cinehometv-dev** (para o DEV) ou **cinehometv-prod** (para produção).
+2. Engrenagem ao lado de "Visão geral do projeto" > **Configurações do projeto** > aba **Contas de serviço**.
+3. Botão **Gerar nova chave privada** > **Gerar chave**. Baixa um arquivo `.json`. **Esse arquivo é segredo**: não envie a ninguém.
+4. Abra o arquivo no Bloco de Notas, **Ctrl+A, Ctrl+C** (copia tudo).
+
+## B) Criar a variável na Vercel
+1. https://vercel.com > projeto **cinehometv** > **Settings** > **Environment Variables**.
+2. **Chave do DEV:** Name `FIREBASE_SERVICE_ACCOUNT_DEV`, Value = o JSON do **cinehometv-dev** (Ctrl+V), marque **só Preview**. Salvar.
+3. **Chave da produção:** Name `FIREBASE_SERVICE_ACCOUNT`, Value = o JSON do **cinehometv-prod**, marque **só Production**. (Se já existir com Preview marcado, edite e desmarque Preview.)
+4. Também precisam existir `TMDB_READ_TOKEN` (Production e Preview). Já existe.
+5. **Redeploy**: aba **Deployments** > os três pontinhos do último > **Redeploy**. Variável nova só vale em deploy novo.
+6. Apague o arquivo `.json` baixado.
+
+## C) Ser administrador em DEV e produção
+Seu usuário `010101` precisa existir **nos dois projetos** com `papel = admin` (tarefa #303, outra thread). Depois disso, no painel > **Minha lista** > **Conferir servidor** deve dizer "Servidor e site usam o mesmo banco".
+
+## D) Importar e publicar no DEV
+1. No computador, duplo clique em `iniciar.bat`; abra http://localhost:8080.
+2. Entre com `010101` (banco DEV é o padrão no localhost).
+3. Importe: tela de importar > **Colar mensagem** (cole a mensagem do provedor) > **Testar conexão** > **Importar**.
+4. Abra http://localhost:8080/admin.html > **Minha lista**.
+5. Confira a linha **"Lista neste aparelho: N filmes, N séries, N canais"** (compare com o que o provedor informa).
+6. Toque **Conferir programação**: testa 20 canais espalhados e diz quantos têm programa.
+7. Toque **Publicar para todos**. Termina com "Lista publicada para todos: ...".
+8. No site DEV, entre com um usuário comum: a lista chega sozinha.
+
+## E) Importar e publicar na produção
+Mesmos passos do D, mas abra o localhost assim, uma vez: `http://localhost:8080/?ambiente=prod`, **saia da conta e entre de novo** com `010101` (agora no banco de produção). A linha "Este aparelho usa o banco: PRODUÇÃO (cinehometv-prod)" confirma. Para voltar ao normal: `http://localhost:8080/?ambiente=padrao` e saia/entre de novo.
+
+## Como validar as contagens
+| O que | Onde ver |
+|---|---|
+| Canais, filmes, séries importados | Painel > Minha lista > "Lista neste aparelho" |
+| O que foi publicado | Mensagem ao publicar e "Última publicação deste aparelho" |
+| Programação | Botão **Conferir programação** (amostra de 20 canais) |
+| Servidor certo (projeto da chave) e TMDB | Botão **Conferir servidor** (só no site da Vercel) |
+
+Observação: as contagens da Home/painel não incluem conteúdo adulto nem categorias escondidas, e juntam canais SD/HD/FHD/4K; por isso podem ser menores que o total bruto do provedor.

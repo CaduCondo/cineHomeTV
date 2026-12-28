@@ -372,10 +372,16 @@
     if (pedido === 'teste') LS.setItem('cl.modoLogin', 'teste');
     if (pedido === 'firebase') LS.removeItem('cl.modoLogin');
     var FC = window.CLFirebaseConfig;
+    // Ambiente do banco (#306): ?ambiente=prod|dev no localhost fica lembrado; ?ambiente=padrao volta ao normal.
+    var amb = new URLSearchParams(location.search).get('ambiente');
+    if (amb === 'prod' || amb === 'dev') LS.setItem('cl.ambiente', amb);
+    if (amb === 'padrao') LS.removeItem('cl.ambiente');
+    CL.ambiente = FC.ambienteDoHost(location.hostname, LS.getItem('cl.ambiente'));
+    CL.projetoFirebase = FC.CONFIG[CL.ambiente].projectId;
     CL.modoLogin = FC.modoLogin(location.hostname, LS.getItem('cl.modoLogin'));
     CL.auth = CL.modoLogin === 'teste'
       ? new window.CLAuth.ServicoAuth({ storage: LS })
-      : new window.CLAuthFirebase.ServicoAuthFirebase({ storage: LS, config: FC.atual(location.hostname) });
+      : new window.CLAuthFirebase.ServicoAuthFirebase({ storage: LS, config: FC.atual(location.hostname, LS.getItem('cl.ambiente')) });
   })();
   /** Código do aparelho: gerado na instalação (o MAC não pode ser lido por navegador nem pelo Android atual). */
   CL.deviceId = function () {
@@ -1120,6 +1126,41 @@
     cacheAgora[canal.id] = { em: Date.now(), p: p };
     p.catch(function () { delete cacheAgora[canal.id]; });
     return p;
+  };
+
+  /**
+   * Conferência da programação (#305): pede a programação de uma AMOSTRA de canais ao provedor e conta quantos têm.
+   * A programação não vem na importação: cada canal é consultado na hora (get_short_epg). Por isso a conferência
+   * é uma amostra, não o total. Erro de rede aparece na contagem "falharam", nunca some em silêncio.
+   */
+  CL.conferirProgramacao = function (quantos, progress) {
+    var say = progress || function () {}, base = apiDaLista();
+    if (!base) return Promise.resolve({ ok: false, erro: 'Importe uma lista Xtream (usuário e senha) primeiro: só ela traz programação.' });
+    return CL.loadKind('live').then(function (live) {
+      var amostra = TV().amostraDeCanais(live, quantos || 20), r = { ok: true, testados: amostra.length, comProgramacao: 0, semProgramacao: 0, falharam: 0, exemplo: '' }, i = 0;
+      if (!amostra.length) return { ok: false, erro: 'A lista não tem canais.' };
+      function proximo() {
+        if (i >= amostra.length) return Promise.resolve(r);
+        var canal = amostra[i++];
+        say('Conferindo programação… ' + i + ' de ' + amostra.length);
+        return getJson(base + '&action=get_short_epg&stream_id=' + enc(canal.id) + '&limit=2').then(function (d) {
+          var l = TV().montarProgramacao(d);
+          if (l.length) { r.comProgramacao++; if (!r.exemplo) r.exemplo = canal.n + ': ' + l[0].titulo; } else r.semProgramacao++;
+        }, function () { r.falharam++; }).then(proximo);
+      }
+      return proximo();
+    });
+  };
+
+  /** Pergunta ao servidor da Vercel de qual projeto Firebase é a chave dele (#304). Só funciona no site publicado. */
+  CL.diagnosticarServidor = function () {
+    return fetch('/api/saude', { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      var igual = d.chaveValida && d.projetoDaChave === CL.projetoFirebase;
+      return Object.assign({ siteProjeto: CL.projetoFirebase, combina: !!igual }, d);
+    });
   };
 
   /** Lembretes de programas (agenda) do perfil ativo. */
