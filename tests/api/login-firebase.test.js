@@ -24,7 +24,7 @@ beforeEach(async () => {
   await Promise.all(lista.users.map((u) => auth.deleteUser(u.uid)));
   const docs = await db.collection('usuarios').listDocuments();
   await Promise.all(docs.map((d) => db.recursiveDelete(d)));
-  await db.doc('usuarios/adm').set({ papel: 'admin', usuario: '010101' });
+  await db.doc('usuarios/adm').set({ papel: 'admin', usuario: '5511982069969' });
 });
 
 /** O app como num aparelho novo, apontando para o emulador. */
@@ -38,7 +38,7 @@ function aparelho(relogio) {
 }
 
 test('Dado um usuário criado pelo servidor, quando entra pelo app, então entra com o plano lido do banco', async () => {
-  const r = await criarUsuario({ auth, db, adminUid: 'adm', dados: { modo: 'auto', plano: 'mensal', telas: 2 } });
+  const r = await criarUsuario({ auth, db, adminUid: 'adm', dados: { usuario: '5511999990000', plano: 'mensal', telas: 2 } });
   const app = aparelho();
   assert.deepEqual(await app.entrar(r.usuario, r.senha, 'ap-1'), { ok: true, papel: 'cliente' });
   assert.equal(app.planoAtual().plano, 'mensal');
@@ -46,15 +46,15 @@ test('Dado um usuário criado pelo servidor, quando entra pelo app, então entra
 });
 
 test('Dado senha errada e usuário inexistente, quando entra pelo app, então a resposta é a mesma', async () => {
-  const r = await criarUsuario({ auth, db, adminUid: 'adm', dados: { modo: 'auto', plano: 'mensal', telas: 1 } });
+  const r = await criarUsuario({ auth, db, adminUid: 'adm', dados: { usuario: '5511999990000', plano: 'mensal', telas: 1 } });
   const app = aparelho();
-  const a = await app.entrar(r.usuario, r.senha === '000000' ? '111111' : '000000', 'ap-1');
-  const b = await app.entrar('99999999999', '000000', 'ap-1');
+  const a = await app.entrar(r.usuario, r.senha === 'Zz@00000' ? 'Zz@11111' : 'Zz@00000', 'ap-1');
+  const b = await app.entrar('5599999999999', 'Zz@00000', 'ap-1');
   assert.deepEqual(a, b);
   assert.equal(a.codigo, 'credenciais');
 });
 
 test('Dado um plano vencido no banco, quando entra com a senha certa, então vê plano vencido', async () => {
-  const r = await criarUsuario({ auth, db, adminUid: 'adm', dados: { modo: 'auto', plano: 'mensal', telas: 1 }, agora: new Date('2020-01-01T00:00:00Z') });
+  const r = await criarUsuario({ auth, db, adminUid: 'adm', dados: { usuario: '5511999990000', plano: 'mensal', telas: 1 }, agora: new Date('2020-01-01T00:00:00Z') });
   assert.equal((await aparelho().entrar(r.usuario, r.senha, 'ap-1')).codigo, 'plano_vencido');
 });

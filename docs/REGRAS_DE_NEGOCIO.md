@@ -4,10 +4,12 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 
 ## 1. Usuários
 
-- O acesso é por **usuário e senha numéricos**. O usuário é **chave única** (não existem dois iguais).
-- **Criação automática:** usuário de **6 números** aleatórios e senha de **6 números** aleatórios. Se o usuário sorteado já existir, sorteia outro.
-- **Criação manual:** o administrador digita o usuário, que deve ter **11 números** (o telefone da pessoa, com DDD). A senha é sempre gerada automaticamente (6 números).
-- O administrador é o usuário `010101`, plano **Grátis**, **sem limite de dispositivos**. A senha dele **nunca** fica no código nem no repositório.
+- O acesso é por **usuário e senha**. O usuário é **chave única** (não existem dois iguais). Decisão do Cadu (28/dez/2026, issues #308 e #310).
+- **Usuário = número de celular, sempre com 13 números:** 55 (Brasil) + DDD (2) + número (9). Exemplo: `5511982069969`. Não existe mais usuário sorteado nem usuário de 6 ou 11 números.
+- **Criação:** o administrador digita (ou cola) o celular do cliente. Colado com máscara, `(11) 99999-8888` vira `5511999998888` (o app coloca o 55). A senha é sempre gerada pelo sistema e cumpre a regra abaixo.
+- **Senha de login:** de **6 a 10 caracteres**, com pelo menos **1 letra maiúscula**, **1 letra minúscula**, **1 número** e **1 caractere especial** (ex.: `@ # ! ?`). Exemplo: `Abc@123`. Vale ao criar a conta (servidor e tela) e nas senhas novas. Na tela Entrar o formato errado dá a mensagem única "Usuário ou senha incorretos." (nunca diz qual dos dois errou).
+- **Senha de Bloqueio** (canais/filmes/séries adultos) é outra coisa: **4 números**, padrão **0000** (ver abaixo).
+- O administrador é o usuário `5511982069969` (antes `010101`), plano **Grátis**, **sem limite de dispositivos**. A senha dele **nunca** fica no código nem no repositório. A troca no Firebase (DEV e PROD) é feita por `tools/migrar-usuario-admin.js` (issue #309).
 - Só o administrador vê o botão **Criar usuário** na home.
 
 ## 2. Planos (tempo de acesso)

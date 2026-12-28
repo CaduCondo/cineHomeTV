@@ -21,7 +21,7 @@ Cenário: A barra da Home tem o logo à esquerda e os ícones do menu à direita
 
 Cenário: No celular a barra da Home também tem os ícones e cabe na largura
     Dado que estou num celular de 390x844
-    Quando entro com o usuário "111111" e a senha "222222"
+    Quando entro com o usuário "5511911111111" e a senha "Teste@222"
     E crio o perfil "Ana"
     Então a barra da Home tem os ícones "perfil, configuracoes, sair" à direita, o logo à esquerda e não há coluna lateral
     E os ícones da barra da Home têm alvo de toque de 44 px
@@ -54,7 +54,7 @@ Cenário: Na demonstração o selo Demonstração fica dentro da barra (#180)
 
 Cenário: No celular a Home também tem um único cabeçalho e não passa da largura (#180)
     Dado que estou num celular de 390x844
-    Quando entro com o usuário "111111" e a senha "222222"
+    Quando entro com o usuário "5511911111111" e a senha "Teste@222"
     E crio o perfil "Ana"
     Então estou na página "home.html"
     E vejo um único cabeçalho com o nome do site e a saudação

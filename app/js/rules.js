@@ -122,39 +122,58 @@
     return a[0] / 4294967296;
   }
 
-  function seisNumeros(rng) {
-    var n = Math.floor(rng() * 1000000);
-    return String(n).padStart(6, '0');
-  }
+  /* ---------------------------------------------------------------------
+   * USUÁRIO = NÚMERO DE CELULAR (issue #308, pedido do Cadu em 28/dez/2026)
+   * Sempre 13 números: 55 (Brasil) + DDD (2) + número (9). Ex.: 5511982069969.
+   * Não há mais usuário sorteado: quem cria a conta informa o celular do cliente.
+   * --------------------------------------------------------------------- */
+  var TAM_USUARIO = 13;
+  var MSG_USUARIO = 'O usuário precisa ter 13 números (55 + DDD + celular), por exemplo 5511982069969.';
 
-  /** Senha automática: 6 números. */
-  function gerarSenha(rng) {
-    return seisNumeros(rng || rngSeguro);
+  /** Usuário válido: exatamente 13 números. */
+  function validarUsuario(usuario) {
+    if (/^\d{13}$/.test(String(usuario == null ? '' : usuario))) return { ok: true };
+    return { ok: false, erro: MSG_USUARIO };
   }
+  /** Mantido com o nome antigo para as telas e o servidor que já o chamam. */
+  function validarUsuarioManual(usuario) { return validarUsuario(usuario); }
 
-  /**
-   * Usuário automático: 6 números, único (chave única).
-   * `existe(usuario)` diz se já está em uso; sorteia de novo até achar um livre.
-   */
-  function gerarUsuarioAutomatico(existe, rng) {
-    var sorteio = rng || rngSeguro;
-    for (var i = 0; i < 1000; i++) {
-      var u = seisNumeros(sorteio);
-      if (!existe(u)) return u;
-    }
-    throw new Error('Não foi possível gerar um usuário livre.');
-  }
-
-  /** Usuário manual: exatamente 11 números (telefone com DDD). */
-  /* Telefone colado (do WhatsApp/contatos): fica só com números, tira o +55 e corta em 11. */
+  /** Telefone colado (do WhatsApp/contatos): fica só com números e corta em 13. Sem o 55, o app coloca na frente. */
   function limparTelefone(texto) {
     var n = String(texto || '').replace(/\D/g, '');
-    if (n.length >= 13 && n.indexOf('55') === 0) n = n.slice(2);
-    return n.slice(0, 11);
+    if (n.length === 10 || n.length === 11) n = '55' + n; // DDD + número, sem o 55
+    return n.slice(0, TAM_USUARIO);
   }
-  function validarUsuarioManual(usuario) {
-    if (/^\d{11}$/.test(String(usuario || ''))) return { ok: true };
-    return { ok: false, erro: 'O usuário precisa ter 11 números (telefone com DDD).' };
+
+  /* ---------------------------------------------------------------------
+   * SENHA DE LOGIN (issue #310): 6 a 10 caracteres, com pelo menos 1 letra
+   * maiúscula, 1 minúscula, 1 número e 1 caractere especial.
+   * --------------------------------------------------------------------- */
+  var SENHA_MIN = 6, SENHA_MAX = 10;
+  var MSG_SENHA = 'A senha precisa ter de 6 a 10 caracteres, com 1 letra maiúscula, 1 minúscula, 1 número e 1 caractere especial (ex.: @, #, !).';
+
+  /** Devolve { ok } ou { ok:false, erro, faltando:[...] } — "faltando" ajuda a tela a dizer o que falta. */
+  function validarSenha(senha) {
+    var t = String(senha == null ? '' : senha), faltando = [];
+    if (t.length < SENHA_MIN || t.length > SENHA_MAX) faltando.push('tamanho');
+    if (!/[A-ZÀ-Ý]/.test(t)) faltando.push('maiuscula');
+    if (!/[a-zß-ÿ]/.test(t)) faltando.push('minuscula');
+    if (!/\d/.test(t)) faltando.push('numero');
+    if (!/[^A-Za-z0-9À-ÿ]/.test(t)) faltando.push('especial');
+    return faltando.length ? { ok: false, erro: MSG_SENHA, faltando: faltando } : { ok: true };
+  }
+
+  /** Senha sorteada pelo sistema (ex.: "Kd7@qW2x"): sempre cumpre a regra acima. */
+  function gerarSenha(rng) {
+    var sorteio = rng || rngSeguro;
+    var MAI = 'ABCDEFGHJKLMNPQRSTUVWXYZ', MIN = 'abcdefghijkmnopqrstuvwxyz', NUM = '23456789', ESP = '@#$%&*!?';
+    var todos = MAI + MIN + NUM + ESP;
+    var pega = function (conj) { return conj.charAt(Math.floor(sorteio() * conj.length)); };
+    var c = [pega(MAI), pega(MIN), pega(NUM), pega(ESP)];
+    while (c.length < 8) c.push(pega(todos));
+    // embaralha (Fisher-Yates) para o tipo de cada caractere não ter posição fixa
+    for (var i = c.length - 1; i > 0; i--) { var j = Math.floor(sorteio() * (i + 1)); var t = c[i]; c[i] = c[j]; c[j] = t; }
+    return c.join('');
   }
 
   /* =====================================================================
@@ -358,10 +377,10 @@
     return linhas.join('\n');
   }
 
-  /** Link do WhatsApp: com telefone (usuário de 11 números, Brasil +55) ou sem. */
+  /** Link do WhatsApp: o usuário já é o celular com 55 (13 números). */
   function linkWhatsApp(usuario, texto) {
     var t = encodeURIComponent(texto);
-    return /^\d{11}$/.test(usuario) ? 'https://wa.me/55' + usuario + '?text=' + t : 'https://wa.me/?text=' + t;
+    return /^\d{13}$/.test(usuario) ? 'https://wa.me/' + usuario + '?text=' + t : 'https://wa.me/?text=' + t;
   }
 
   /* =====================================================================
@@ -939,7 +958,7 @@
     validarNomeDePerfil: validarNomeDePerfil, CORES_DE_PERFIL: CORES_DE_PERFIL, AVATARES: AVATARES, emojiDoAvatar: emojiDoAvatar, escolhaDoPerfil: escolhaDoPerfil, decidirEntrada: decidirEntrada,
     PLANOS: PLANOS, TELAS_MIN: TELAS_MIN, TELAS_MAX: TELAS_MAX, JANELA_ONLINE_MS: JANELA_ONLINE_MS, MENSAGENS: MENSAGENS,
     planosDisponiveis: planosDisponiveis, adicionarMeses: adicionarMeses, novoPeriodo: novoPeriodo, planoAtivo: planoAtivo,
-    telasPermitidas: telasPermitidas, gerarSenha: gerarSenha, gerarUsuarioAutomatico: gerarUsuarioAutomatico,
+    telasPermitidas: telasPermitidas, gerarSenha: gerarSenha, validarUsuario: validarUsuario, validarSenha: validarSenha, TAM_USUARIO: TAM_USUARIO, SENHA_MIN: SENHA_MIN, SENHA_MAX: SENHA_MAX, MSG_SENHA: MSG_SENHA, MSG_USUARIO: MSG_USUARIO,
     validarUsuarioManual: validarUsuarioManual, limparTelefone: limparTelefone, podeEntrar: podeEntrar, BloqueioTentativas: BloqueioTentativas,
     mensagemDeErro: mensagemDeErro, textoBoasVindas: textoBoasVindas, linkWhatsApp: linkWhatsApp, dataBR: dataBR, dataHoraBR: dataHoraBR, avisoListaVencida: avisoListaVencida
   };

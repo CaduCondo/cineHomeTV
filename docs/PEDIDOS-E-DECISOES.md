@@ -37,9 +37,9 @@ Registro do que foi pedido e decidido, em ordem. O Claude atualiza este arquivo 
 - Esteira da issue: **BACKLOG → TO-DO → WIP → WTT → DONE → IN (In Production)**. Só publica se o CI passar; erro vira issue e ganha teste para nunca voltar.
 
 ### Tela de login (pedido)
-- Usuário e senha. Usuário automático de 6 números e senha de 6 números; manual com 11 números (telefone). Usuário é chave única.
+- Usuário e senha. **Desde 28/dez/2026:** o usuário é o **celular com 13 números** (55 + DDD + número, ex.: 5511982069969); a senha tem 6 a 10 caracteres com maiúscula, minúscula, número e caractere especial. Senha de Bloqueio (adultos): 4 números, padrão 0000. (Antes: automático de 6 números e manual de 11.) Usuário é chave única.
 - Controlar onde o app foi instalado e se está online (limite de telas ao mesmo tempo, que o administrador define). MAC não dá para ler: usar código do aparelho (ver `docs/REGRAS_DE_NEGOCIO.md`).
-- Administrador: usuário `010101`, plano Grátis, sem limite de dispositivos, com botão **Criar usuário** na home. A senha dele **não** vai para o repositório.
+- Administrador: usuário `5511982069969` (antes `010101`), plano Grátis, sem limite de dispositivos, com botão **Criar usuário** na home. A senha dele **não** vai para o repositório.
 - Criação de usuário: automático/manual → plano (Grátis, Degustação 2h, Mensal, Trimestral, Semestral, Anual, 2 Anos, 3 Anos) → telas (1 a 5; Degustação é 1) → Criar → **Compartilhar por WhatsApp** com mensagem pronta.
 - Mensagens de erro de login sempre iguais (não dizer qual errou); tratar todas as possibilidades. Tem **Esqueci minha senha** (método escolhido: código por e-mail + redefinição pelo administrador).
 - Futuro: usuário recarrega o plano sozinho com **Pix** automático; planos empilham (novo começa quando o atual acaba).

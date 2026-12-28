@@ -18,7 +18,7 @@ Passo a passo completo, com como atualizar a pasta: [`docs/COMECAR_AQUI.md`](doc
 
 ## Contas de teste (exemplo)
 
-Administrador `010101` / `123456` · Cliente `111111` / `222222`. Servem só para navegar no computador local, com `?modoLogin=teste`. O padrão é o login de verdade pelo Firebase (issues #17 e #19); a senha do administrador nunca entra no código.
+Administrador `5511982069969` / `Teste@123` · Cliente `5511911111111` / `Teste@222`. Servem só para navegar no computador local, com `?modoLogin=teste`. O padrão é o login de verdade pelo Firebase (issues #17 e #19); a senha do administrador nunca entra no código.
 
 ## Como a pasta está organizada
 
