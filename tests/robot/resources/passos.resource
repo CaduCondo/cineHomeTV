@@ -433,6 +433,13 @@ O carrossel do bloco "${seletor}" mostra mais de ${antes} capas por vez
     ${n}=    App.Capas Por Vez No Bloco    ${seletor}
     Should Be True    ${n} > ${antes}    Esperava mais de ${antes} capas por vez, veio ${n}
 
+O carrossel do bloco "${seletor}" mostra ${n} capas por vez
+    ${c}=    App.Capas Por Vez No Bloco    ${seletor}
+    Should Be Equal As Integers    ${c}    ${n}
+
+Os títulos "${a}" e "${b}" têm letra de ${px} px
+    App.Titulos De Secao Tem Letra    ${a}    ${b}    ${px}
+
 O carrossel "${titulo}" mostra ${n} itens por vez
     ${c}=    App.Itens Visiveis No Carrossel    ${titulo}
     Should Be Equal As Integers    ${c}    ${n}
