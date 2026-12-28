@@ -50,9 +50,10 @@ Cenário: O botão Perfil leva às opções do usuário
     Quando toco no meu perfil
     Então estou na página "perfil.html"
     E vejo o texto "Trocar perfil"
-    E vejo o texto "Configurações"
-    E vejo o texto "Ajustes"
-    E vejo o texto "Plano"
+    E vejo o texto "Minhas informações"
+    E vejo o texto "Data de expiração"
+    E vejo o texto "Conteúdo"
+    E não vejo o texto "Ajustes"
 
 Cenário: Cliente vê o plano atual e só os planos para contratar
     Dado que entrei como cliente com o perfil "Ana"

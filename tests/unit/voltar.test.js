@@ -28,7 +28,7 @@ test('abriu a tela direto (link salvo, F5 em aba nova): vai para a tela "mãe" d
   const casos = {
     'filmes.html': 'home.html', 'series.html': 'home.html', 'tv.html': 'home.html', 'favoritos.html': 'home.html',
     'perfil.html': 'home.html', 'configuracoes.html': 'perfil.html', 'plano.html': 'perfil.html', 'criar-usuario.html': 'perfil.html',
-    'versao.html': 'configuracoes.html', 'minhas-informacoes.html': 'configuracoes.html', 'contas.html': 'configuracoes.html',
+    'versao.html': 'configuracoes.html',
     'embreve.html': 'configuracoes.html', 'recuperar.html': 'entrar.html', 'player.html': 'home.html', 'trailer.html': 'home.html'
   };
   for (const [pagina, mae] of Object.entries(casos)) {
@@ -43,13 +43,13 @@ test('detalhe aberto direto volta para Filmes ou Séries conforme o tipo', () =>
 
 test('Perfis logo depois de entrar, sem perfil escolhido: não há para onde voltar (sem botão)', () => {
   assert.equal(R.destinoDoVoltar('perfis.html', { anterior: 'entrar.html', temPerfil: false }), null);
-  assert.deepEqual(R.destinoDoVoltar('perfis.html', { anterior: 'contas.html', temPerfil: false }), HIST); // "Trocar perfil"
+  assert.deepEqual(R.destinoDoVoltar('perfis.html', { anterior: 'perfil.html', temPerfil: false }), HIST); // "Trocar perfil"
 });
 
-test('Importar lista: sem lista ainda não há para onde voltar; com lista, a mãe é Conta e lista', () => {
+test('Importar lista: sem lista ainda não há para onde voltar; com lista, a mãe é o Perfil', () => {
   assert.equal(R.destinoDoVoltar('lista.html', { anterior: 'entrar.html', temLista: false }), null);
-  assert.deepEqual(R.destinoDoVoltar('lista.html', { anterior: '', temLista: true }), ir('contas.html'));
-  assert.deepEqual(R.destinoDoVoltar('lista.html', { anterior: 'contas.html', temLista: true }), HIST);
+  assert.deepEqual(R.destinoDoVoltar('lista.html', { anterior: '', temLista: true }), ir('perfil.html'));
+  assert.deepEqual(R.destinoDoVoltar('lista.html', { anterior: 'perfil.html', temLista: true }), HIST);
 });
 
 test('tela desconhecida aberta direto volta para a Home', () => {

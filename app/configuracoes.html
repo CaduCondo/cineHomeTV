@@ -24,8 +24,8 @@ function desenhar() {
     h(C.HubTile, { icon: 'film', title: 'Categorias', subtitle: 'TV ao Vivo, Filmes e Séries', onClick: function () { abrir('categorias'); } }),
     h(C.HubTile, { icon: 'refresh', title: 'Versão do sistema', subtitle: 'Versão ' + CL.VERSION, onClick: function () { abrir('versao'); } }),
     h(C.HubTile, { icon: 'lock', title: 'Senha de Bloqueio', subtitle: 'Senha, Adultos e categorias', onClick: function () { abrir('senha'); } }),
-    h(C.HubTile, { icon: 'user', title: 'Minhas informações', subtitle: 'Usuário, ativação e expiração', onClick: function () { location.href = 'minhas-informacoes.html'; } }),
-    h(C.HubTile, { icon: 'settings', title: 'Lista', subtitle: CL.isAdmin() ? 'Lista do provedor' : 'Sua lista', onClick: function () { location.href = 'contas.html'; } }))));
+    h(C.HubTile, { icon: 'settings', title: 'Ajustes', subtitle: 'Preferências', onClick: function () { embreve('Ajustes'); } }),
+    h(C.HubTile, { icon: 'star', title: 'Plano', subtitle: 'Seu plano e opções', onClick: function () { location.href = 'plano.html'; } }))));
 }
 desenhar();
 CL.initNav();
