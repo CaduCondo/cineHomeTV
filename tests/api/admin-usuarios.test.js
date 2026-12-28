@@ -34,7 +34,7 @@ beforeEach(async () => {
 
 test('Dado o administrador, quando lista os usuários, então vê situação, plano e relatório sem senha', async () => {
   const r = await listarUsuarios({ auth, db, adminUid: 'adm', agora });
-  assert.deepEqual(r.usuarios.map((u) => [u.usuario, u.situacao]), [['5511982069969', 'admin'], ['5511911111111', 'ativo'], ['5511922222222', 'vencido']]);
+  assert.deepEqual(r.usuarios.map((u) => [u.usuario, u.situacao]), [['5511911111111', 'ativo'], ['5511922222222', 'vencido'], ['5511982069969', 'admin']]); // ordenado pelo usuário
   const cli = r.usuarios.find((u) => u.uid === 'cli');
   assert.equal(cli.plano, 'mensal'); assert.equal(cli.venceEmDias, 5);
   assert.equal(r.relatorio.total, 3); assert.equal(r.relatorio.vencendo7, 1);
