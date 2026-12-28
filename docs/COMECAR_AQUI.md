@@ -37,6 +37,10 @@ O app entra pelas **contas de verdade** (Firebase). No seu computador ele usa o 
 4. No **cinehometv-prod** o banco (Firestore) ainda não foi criado: crie em **Firestore Database → Criar banco** antes de repetir os passos lá.
 5. Pronto: entre no app com o seu usuário e a senha. Os clientes você cria pela tela **Criar usuário** (ela funciona no site publicado na Vercel).
 
+**Quem é administrador?** Só quem tem o campo `papel` = `admin` no documento do usuário (passo 3). Cliente nenhum vira admin pela tela. O painel (`/app/admin.html`) pergunta isso ao servidor.
+
+**Painel diz "sem permissão" no DEV mesmo você sendo admin?** A Vercel precisa de **uma chave de serviço para cada projeto**: no console do Firebase do **cinehometv-dev** → Configurações do projeto → Contas de serviço → Gerar nova chave privada. Na Vercel (Settings → Environment Variables) crie `FIREBASE_SERVICE_ACCOUNT_DEV` com o JSON inteiro, só em **Preview**, e faça Redeploy da `develop`. A `FIREBASE_SERVICE_ACCOUNT` (chave do **prod**) continua só em **Production**. Nunca cole a chave em chat, issue ou código.
+
 **Contas de teste (exemplo, não são as contas de verdade):** só no computador, abrindo `http://localhost:8080/app/entrar.html?modoLogin=teste` (para voltar às contas de verdade: `?modoLogin=firebase`).
 
 | Conta | Usuário | Senha | O que testa |

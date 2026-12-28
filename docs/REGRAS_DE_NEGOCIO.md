@@ -450,7 +450,7 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - Série: três colunas imagem, texto e vídeo (empilham no celular); temporadas e episódios abaixo.
 - Prévia: o 1º toque toca no próprio lugar; o 2º toque (ou duplo toque) abre em tela cheia (player) retomando de onde estava. Regra pura em `CLDetalhe.acaoDoCliqueNaPrevia`.
 - Tela do filme/série: abaixo da prévia só o crédito (imagem TMDB + "Dados e imagens: TMDB"), sem título repetido nem dica de toque (#201). O aviso completo do TMDB fica em Versão do sistema.
-- "Você também pode gostar:" mostra capas menores: 9 por vez na TV, 6 no tablet e 3 no celular (#203).
+- "Você também pode gostar:" mostra 7 capas por vez na TV, 5 no tablet e 2 no celular (#203 deixou 9/6/3, pequeno demais; #290, 28/dez/2026). Os títulos "Elenco" e "Você também pode gostar:" têm letra menor que os outros títulos de seção: 22 px (18 px no celular) (#291).
 - Botão da nota na tela do filme/série: a estrela fica **amarela e preenchida** depois que o perfil dá nota ("Minha nota: X,XX"); antes disso fica na cor normal (#204).
 - Tela do filme/série (#205): a barra do topo continua e marca **Filmes** (filme) ou **Séries** (série) como a seção atual, igual às listagens (#182).
 - Filmes e Séries: o botão **Minhas notas (N)** é o primeiro do menu, acima de Continuar assistindo; lista os títulos a que o perfil deu nota (as estrelas de "Dar nota"). Sem nenhuma nota: "(0)" e o aviso "Você ainda não deu nota a nenhum título" (#207).
@@ -510,6 +510,11 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - **Episódio:** tocar abre direto o player e o vídeo começa sozinho.
 
 - **Perfil unificado (#278):** a página Perfil mostra quem está assistindo, **Minhas informações** (usuário, tipo, plano, telas, ativação, expiração, próximos planos) e **Lista** (tipo, servidor, situação, vencimento, conteúdo, atualizada em, código do aparelho), mais as ações do administrador (painel, atualizar/trocar/apagar lista, categorias da lista, criar usuário). Não tem botão Configurações (ela fica no menu). **Ajustes** e **Plano** passaram para Configurações, que não tem mais Minhas informações nem Lista. As páginas `minhas-informacoes.html` e `contas.html` foram removidas (links agora vão para `perfil.html`).
+## Configurações em modal (issues #293-#299)
+- **Cada botão de Configurações abre uma modal** (caixa por cima da tela) em vez de levar para outra página: Qualidade da imagem, Apresentação de dados, Categorias, Senha de Bloqueio, Versão do sistema e, "em breve", Linguagem do sistema e Mensagens. Plano continua como página; Ajustes é "em breve" (Minhas informações e Lista agora ficam no Perfil, #278).
+- A modal tem título e botão **Fechar** no topo; **Esc/Voltar** fecha; o resto da tela fica parado (setas e foco só dentro da caixa) e, ao fechar, o foco volta ao botão que abriu.
+- O conteúdo de cada tela é o mesmo componente da página própria (`app/js/config-*.js`); as páginas diretas (ex.: `versao.html`) continuam existindo.
+
 ## Mensagens do app (issues #283-#285, pedido do CaDu, 27/dez/2026)
 
 - **Nenhuma tela usa `alert`, `confirm` ou `prompt` do navegador.** Todo aviso passa pela caixa do app: `CL.avisar(texto, titulo)` (botão OK) ou `CL.confirmar(texto, titulo, rotuloSim)` (Não/Sim, foco começa em "Não").

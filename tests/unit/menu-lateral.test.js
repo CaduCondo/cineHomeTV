@@ -54,3 +54,12 @@ test('na tela do filme/série a seção azul é Filmes ou Séries conforme o tip
   assert.deepEqual(ativos('detalhe.html', { tipo: 'series' }), ['series']);
   assert.deepEqual(ativos('ator.html', {}), []);
 });
+
+// Issue #302: ao abrir/fechar a coluna, o "CH" pequeno e o logo completo não podem aparecer juntos (ficavam encavalados).
+test('o logo pequeno some na hora ao abrir e o completo entra com atraso (nunca os dois juntos)', () => {
+  const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../app/css/app.css'), 'utf8');
+  const aberto = /\.cl-menu\.is-aberto \.cl-menu__logo[^{]*\{([^}]*)\}/.exec(css)[1];
+  assert.match(aberto, /transition:[^;]*\.1\d?s ease \.1\d?s/, 'o completo entra depois de um atraso');
+  const miniAberto = /\.cl-menu\.is-aberto \.cl-menu__mini\s*\{([^}]*)\}/.exec(css)[1];
+  assert.match(miniAberto, /opacity: 0/); assert.match(miniAberto, /transition: opacity \.0\ds/, 'o CH some rápido');
+});

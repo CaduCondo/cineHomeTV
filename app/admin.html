@@ -13,7 +13,8 @@ var h = React.createElement, C = window.CinemaLivre, R = window.CLRules;
 var ABAS = [{ id: 'usuarios', nome: 'Usuários' }, { id: 'relatorios', nome: 'Relatórios' }, { id: 'lista', nome: 'Minha lista' }, { id: 'indicacoes', nome: 'Indicações da Semana' }];
 var FILTROS = [{ id: 'todos', nome: 'Todos' }, { id: 'ativo', nome: 'Ativos' }, { id: 'vencido', nome: 'Vencidos' }, { id: 'bloqueado', nome: 'Bloqueados' }];
 var MSG_ERRO = {
-  nao_autorizado: 'Você não tem permissão para usar o painel.',
+  nao_autorizado: 'Esta conta não é de administrador, por isso não tem permissão para usar o painel.',
+  sessao_invalida: 'Seu login não foi aceito pelo servidor. Saia e entre de novo; se continuar, avise o suporte (pode ser configuração do servidor).',
   nao_bloqueia_admin: 'O administrador não pode ser bloqueado.',
   usuario_inexistente: 'Usuário não encontrado.'
 };

@@ -1,0 +1,43 @@
+/*
+ * Configurações › Qualidade da imagem (issue #119): a lista de opções vem de js/regras-assistir.js.
+ * Por usuário. Automática começa na melhor que a internet aguenta e desce sozinha se travar; uma fixa fica nela.
+ * Componente reutilizável: abre dentro da modal de Configurações (CL.modal, issues #293+) e também na página própria.
+ * Recebe { modal, sair }: em modal o título fica no cabeçalho da caixa; sair() fecha a caixa (ou volta para Configurações na página).
+ */
+(function () {
+  var h = React.createElement, C = window.CinemaLivre;
+  window.CLConfig = window.CLConfig || { titulos: {} };
+
+  var A = window.CLAssistir;
+  var TELAS = {
+    qualidade: {
+      titulo: 'Qualidade da imagem', opcoes: A.OPCOES_QUALIDADE,
+      ler: function () { return CL.qualidadePreferida(); }, gravar: function (v) { CL.prefSet('qualidade', v); },
+      explica: 'Vale para a TV ao Vivo e para os filmes que a lista tem em mais de uma versão (4K, Full HD, HD, SD). ' +
+        'Na Automática o vídeo começa na melhor qualidade que a sua internet aguenta e, se travar, passa sozinho para uma mais leve. ' +
+        'Dentro do player dá para trocar só para o vídeo que está passando.'
+    }
+  };
+  var TELA = TELAS.qualidade;
+  
+  function Qualidade(p) {
+    var s = React.useState(TELA.ler()), atual = s[0], setAtual = s[1];
+    var m = React.useState(''), aviso = m[0], setAviso = m[1];
+    function escolher(op) { TELA.gravar(op.id); setAtual(op.id); setAviso('Guardado: ' + op.rotulo + '.'); }
+    var detectado = '';
+    // foco na opção marcada, para o controle remoto já poder dar OK/mudar
+    React.useEffect(function () { var b = document.querySelector('.opcoes__item.is-on') || document.querySelector('.opcoes__item'); if (b) b.focus(); }, []);
+    return h('div', null,
+      p.modal ? null : h('div', { className: 'topbar' }, h('h1', { className: 'h-title' }, TELA.titulo),
+        h('div', { className: 'btns' }, h(C.ActionButton, { icon: 'back', onClick: p.sair }, 'Configurações'))),
+      h('div', { className: 'opcoes', role: 'radiogroup', 'aria-label': TELA.titulo },
+        TELA.opcoes.map(function (op) {
+          var on = op.id === atual;
+          return h('button', { key: op.id, type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false', 'data-id': op.id, className: 'opcoes__item' + (on ? ' is-on' : ''), onClick: function () { escolher(op); } },
+            h('span', { className: 'opcoes__bola', 'aria-hidden': 'true' }), h('span', null, op.rotulo));
+        })),
+      aviso && h('div', { className: 'msg ok', role: 'status', style: { maxWidth: 720 } }, aviso),
+      h('p', { className: 'muted opcoes__explica' }, TELA.explica, detectado ? ' ' + detectado : ''));
+  }
+  window.CLConfig.qualidade = Qualidade; window.CLConfig.titulos.qualidade = 'Qualidade da imagem';
+})();

@@ -214,7 +214,7 @@ function App() {
     st.dandoNota && h(C.StarRating, { value: st.nota, onSave: salvarNota, onRemove: function () { salvarNota(0); }, onClose: function () { set({ dandoNota: false }); } }),
 
     /* Elenco: personagem ACIMA da foto, nome real do ator ABAIXO (#202); cada ator abre a página dele */
-    h('div', { className: 'elenco' }, h('h2', { className: 'h-sec' }, 'Elenco'),
+    h('div', { className: 'elenco' }, h('h2', { className: 'h-sec h-sec--menor' }, 'Elenco'),
       cast.length === 0 && h('p', { className: 'muted', 'data-testid': 'sem-elenco' }, 'Sem elenco nesta lista.'), // o bloco nunca some (#255)
       cast.length > 0 && h(C.Carousel, { perPage: { tv: 8, tablet: 5, phone: 3 } }, cast.map(function (c, i) {
         return h(C.CastAvatar, { key: i, name: c.name, character: c.character, src: c.img || st.fotos[c.name] || undefined,
@@ -233,9 +233,9 @@ function App() {
     T === 'series' && keys.length === 0 && h('div', { className: 'msg', style: { marginTop: 16 } }, 'Carregando episódios…'),
 
     /* "Você também pode gostar:" sempre aberto, no fim da tela: mesmo tipo (filme ou série) e mesmo gênero */
-    st.related.length > 0 && h('div', { className: 'dicas' }, h('h2', { className: 'h-sec' }, 'Você também pode gostar:'),
-      // #203: capas menores = mais títulos por vez (antes 6 na TV, 4 no tablet, 2 no celular)
-      h(C.Carousel, { perPage: { tv: 9, tablet: 6, phone: 3 } }, st.related.map(function (x) {
+    st.related.length > 0 && h('div', { className: 'dicas' }, h('h2', { className: 'h-sec h-sec--menor' }, 'Você também pode gostar:'),
+      // #203 deixou as capas pequenas demais; #290: um pouco maiores (7 na TV, 5 no tablet, 2 no celular)
+      h(C.Carousel, { perPage: { tv: 7, tablet: 5, phone: 2 } }, st.related.map(function (x) {
         return h(C.PosterCard, { key: x.id, title: x.n, date: CL.dataBanner(x) || undefined, rating: x.r || undefined, src: x.p, progress: (CL.progressoDoTitulo(T, x.id) || {}).pct, onClick: function () { location.href = 'detalhe.html?t=' + T + '&id=' + encodeURIComponent(x.id); } });
       })))
   );
