@@ -3,10 +3,31 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const R = require('../../app/js/rules.js');
 
-test('o menu lateral aparece em TV, Filmes, Séries, filme/série e ator, e só com perfil escolhido (#253 #256)', () => {
-  for (const p of ['tv.html', 'filmes.html', 'series.html', 'detalhe.html', 'ator.html']) assert.equal(R.mostraMenuLateral(p, { temPerfil: true }), true, p);
-  for (const p of ['home.html', 'configuracoes.html', 'player.html', 'entrar.html']) assert.equal(R.mostraMenuLateral(p, { temPerfil: true }), false, p);
-  assert.equal(R.mostraMenuLateral('filmes.html', { temPerfil: false }), false);
+test('o menu lateral aparece em TODAS as telas de dentro do app, só com perfil escolhido (pedido de 27/dez)', () => {
+  const dentro = ['tv.html', 'filmes.html', 'series.html', 'detalhe.html', 'ator.html', 'perfil.html', 'configuracoes.html', 'contas.html', 'lista.html',
+    'minhas-informacoes.html', 'plano.html', 'favoritos.html', 'versao.html', 'preferencia.html', 'categorias.html', 'exibir-categorias.html',
+    'apresentacao-dados.html', 'senha-bloqueio.html', 'criar-usuario.html', 'embreve.html', 'admin.html'];
+  for (const p of dentro) assert.equal(R.mostraMenuLateral(p, { temPerfil: true }), true, p);
+  for (const p of dentro) assert.equal(R.mostraMenuLateral(p, { temPerfil: false }), false, p + ' sem perfil');
+});
+
+test('só a Home, o player/trailer e as telas de antes de entrar ficam sem a coluna lateral', () => {
+  for (const p of ['home.html', 'player.html', 'trailer.html', 'entrar.html', 'index.html', 'recuperar.html', 'perfis.html', '']) assert.equal(R.mostraMenuLateral(p, { temPerfil: true }), false, p);
+});
+
+test('a Home tem a barra de cima com os mesmos ícones da coluna, com o Início azul', () => {
+  assert.equal(R.mostraBarraDaHome('home.html', { temPerfil: true }), true);
+  assert.equal(R.mostraBarraDaHome('home.html', { temPerfil: false }), false);
+  assert.equal(R.mostraBarraDaHome('filmes.html', { temPerfil: true }), false);
+  const itens = R.itensDoMenuLateral('home.html', {});
+  assert.deepEqual(itens.map((i) => i.id), ['inicio', 'tv', 'filmes', 'series', 'perfil', 'configuracoes', 'sair']);
+  assert.deepEqual(itens.filter((i) => i.atual).map((i) => i.id), ['inicio']);
+});
+
+test('em Perfil e Configurações o ícone da própria tela fica azul', () => {
+  const ativos = (p) => R.itensDoMenuLateral(p, {}).filter((i) => i.atual).map((i) => i.id);
+  assert.deepEqual(ativos('perfil.html'), ['perfil']);
+  assert.deepEqual(ativos('configuracoes.html'), ['configuracoes']);
 });
 
 test('a coluna tem Início, TV ao Vivo, Filmes, Séries, Perfil, Configurações e Sair, nessa ordem', () => {

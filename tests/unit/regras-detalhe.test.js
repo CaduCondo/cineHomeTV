@@ -147,6 +147,14 @@ test('#253 data do título: provedor primeiro, depois TMDB, sem data completa �
   assert.equal(D2.dataDoTitulo({ date: '2007' }, { date: '' }, null), '');
 });
 
+test('#286 data do título: a data da lista do provedor (campo d) é a última reserva, depois do detalhe e do TMDB', () => {
+  assert.equal(D2.dataDoTitulo({}, { d: '2010-07-16', y: 2010 }, null), '16/07/2010');
+  assert.equal(D2.dataDoTitulo({ date: '2007-10-05' }, { d: '2010-07-16' }, null), '05/10/2007'); // o detalhe do provedor é mais completo
+  assert.equal(D2.dataDoTitulo({}, { d: '2010-07-16' }, { dataLancamento: '01/02/2000' }), '01/02/2000'); // o TMDB vem antes da lista
+  assert.equal(D2.dataDoTitulo({}, { d: '2010' }, { dataLancamento: '01/02/2000' }), '01/02/2000');
+  assert.equal(D2.dataDoTitulo({}, { d: '2010' }, null), '');
+});
+
 test('#254 data de cada temporada: TMDB; sem ele, o episódio mais antigo; data do episódio em DD/MM/AAAA', () => {
   const tmdb = { temporadas: [{ numero: 1, data: '10/03/2022' }, { numero: 2, data: '01/08/2023' }] };
   assert.equal(D2.dataDaTemporada('2', tmdb, []), '01/08/2023');

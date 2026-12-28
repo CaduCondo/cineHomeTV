@@ -1754,8 +1754,11 @@ class AppLib:
             self.page.goto(self.app + '/home.html')
             self.page.wait_for_selector('.page')
             self.page.goto(self.app + p)
-            if p in self.TELAS_SEM_VOLTAR_NA_COLUNA:
-                self.ver_menu_lateral_sem_barra()  # o Início da coluna já leva ao mesmo lugar do Voltar
+            self.page.locator('.cl-menu, .cl-barra').first.wait_for(state='visible', timeout=15000)
+            if self.page.locator('.cl-menu').count() and self.page.locator('#cl-menu-voltar').count() == 0:
+                # com a coluna, o Voltar só entra quando NÃO leva ao Início: aqui o Início da coluna já leva ao mesmo lugar
+                self.ver_menu_lateral_sem_barra()
+                assert self.page.locator('#cl-menu-inicio').count() == 1, f'{p}: sem Voltar e sem Início na coluna'
             else:
                 self.ver_seta_voltar_no_topo_esquerdo()
             self.evidencias.foto_extra(self.page, 'Seta Voltar em ' + p)
@@ -2142,52 +2145,75 @@ class AppLib:
             raise AssertionError(f'A saudação da barra não traz o nome "{nome}": {marca}')
         self.evidencias.provar(f'Prova: a barra diz "{marca.strip()}"')
 
-    def home_sem_voltar_e_com_inicio_grande(self):
-        """Na Home: nenhuma seta Voltar; o Início é maior que o botão normal, está no lugar do Voltar (canto esquerdo) e destacado."""
-        self.page.locator('.cl-inicio--grande .cl-home').wait_for(state='visible')
-        voltar = self.page.locator('.cl-barra .cl-voltar').count()
-        b = self.page.locator('.cl-inicio--grande .cl-home')
-        caixa = b.bounding_box()
-        atual = b.get_attribute('aria-current')
-        largura = self.page.viewport_size['width']
-        self.evidencias.marcar(b)
-        self.evidencias.provar(f'Prova: {voltar} seta(s) Voltar; Início {caixa["width"]:.0f}x{caixa["height"]:.0f} px em x={caixa["x"]:.0f}; aria-current={atual}')
-        if voltar:
-            raise AssertionError('A Home não deveria ter o botão Voltar')
-        if caixa['width'] < 52 or caixa['x'] > largura * 0.12 or atual != 'page':
-            raise AssertionError(f'O Início da Home não está grande, à esquerda e destacado: {caixa} {atual}')
-
-    def inicio_normal_com_voltar_na(self, pagina):
-        self.page.goto(self.app + '/home.html')
-        self.page.wait_for_selector('.page')
-        # chegando de Filmes o Voltar leva a Filmes (e não à Home), então o Início aparece ao lado dele
-        self.page.goto(self.app + pagina, referer=self.app + '/filmes.html')
-        self.page.locator('.cl-barra .cl-voltar').wait_for(state='visible')
-        self.page.locator('.cl-barra .cl-inicio .cl-home').wait_for(state='visible')
-        grande = self.page.locator('.cl-inicio--grande').count()
+    def home_sem_voltar_e_sem_botoes_de_secao(self):
+        """Na Home: nenhuma seta Voltar e nenhum botão de seção (Início, TV, Filmes, Séries) na barra de cima."""
+        self.page.locator('.cl-barra').wait_for(state='visible')
+        achados = self.page.eval_on_selector_all('.cl-barra [data-menu], .cl-barra .cl-voltar', 'els => els.map(e => e.dataset.menu || "voltar")')
         self.evidencias.marcar(self.page.locator('.cl-barra'))
-        self.evidencias.provar(f'Prova: {pagina} tem Voltar e Início normal ({grande} Início grande)')
-        if grande:
-            raise AssertionError('O Início grande só existe na Home')
+        self.evidencias.provar(f'Prova: botões na barra da Home = {achados}')
+        for proibido in ('voltar', 'inicio', 'tv', 'filmes', 'series'):
+            if proibido in achados:
+                raise AssertionError(f'A barra da Home não deveria ter {proibido}: {achados}')
 
-    def abrir_menu_do_perfil(self):
-        self.page.locator('.cl-barra .cl-perfil__botao').click()
-        self.page.locator('.cl-perfil__menu').wait_for(state='visible')
+    def barra_da_home_tem_os_icones(self, ids):
+        """A barra de cima da Home tem os 7 ícones do menu lateral, na ordem, cabe na largura, e a coluna lateral NÃO existe."""
+        esperado = [x.strip() for x in ids.split(',')]
+        self.page.locator('.cl-barra #cl-menu-perfil').wait_for(state='visible', timeout=15000)
+        achados = self.page.eval_on_selector_all('.cl-barra [data-menu]', 'els => els.map(e => e.dataset.menu)')
+        coluna = self.page.locator('.cl-menu').count()
+        largura = self.page.viewport_size['width']
+        fora = self.page.evaluate("""(l) => [...document.querySelectorAll('.cl-barra [data-menu]')].filter(e => { const r = e.getBoundingClientRect(); return r.left < -1 || r.right > l + 1; }).length""", largura)
+        self.evidencias.marcar(self.page.locator('.cl-barra'))
+        self.evidencias.provar(f'Prova: ícones na barra da Home = {achados}; colunas laterais = {coluna}; ícones fora da tela = {fora}')
+        if achados != esperado:
+            raise AssertionError(f'Ícones da barra da Home: {achados}, esperado {esperado}')
+        marca = self.page.locator('.cl-barra .cl-barra__marca').bounding_box()
+        primeiro = self.page.locator('.cl-barra [data-menu]').first.bounding_box()
+        if marca['x'] > primeiro['x']:
+            raise AssertionError(f'O logo devia estar à esquerda dos ícones: logo x={marca["x"]}, ícone x={primeiro["x"]}')
+        if coluna:
+            raise AssertionError('A Home não pode ter a coluna lateral')
+        if fora:
+            raise AssertionError(f'{fora} ícone(s) da barra da Home passam da largura da tela')
 
-    def itens_do_menu_do_perfil_com_icone(self):
-        """[(texto, tem_icone, altura_px)] de cada item do menu do Perfil."""
-        itens = self.page.locator('.cl-perfil__item')
-        self.evidencias.marcar(self.page.locator('.cl-perfil__menu'))
-        return [(i.inner_text().strip(), i.locator('svg').count() > 0, i.bounding_box()['height']) for i in itens.all()]
+    def icones_da_barra_da_home_com_alvo_de_toque(self):
+        """Cada ícone da barra da Home tem pelo menos 44 px de largura e de altura."""
+        caixas = [b.bounding_box() for b in self.page.locator('.cl-barra [data-menu]').all()]
+        self.evidencias.provar('Prova: menor alvo de toque = ' + str(min(min(c['width'], c['height']) for c in caixas)) + ' px')
+        for c in caixas:
+            if c['width'] < 44 or c['height'] < 44:
+                raise AssertionError(f'Alvo de toque pequeno na barra da Home: {c}')
 
-    def foco_no_item_do_menu_do_perfil_tem_anel(self):
-        item = self.page.locator('.cl-perfil__item').first
-        self.page.keyboard.press('Shift')  # modo teclado/controle: sem isso o :focus-visible não vale depois de um clique
-        item.focus()
-        anel = item.evaluate("el => getComputedStyle(el).outlineStyle + '|' + getComputedStyle(el).outlineWidth")
-        self.evidencias.provar('Prova: item do menu em foco com contorno ' + anel)
-        if anel.startswith('none'):
-            raise AssertionError('Sem anel de foco no item do menu do Perfil')
+    def logo_minimalista_da_coluna_fechada(self):
+        """Coluna fechada: o logo minimalista está visível no topo e o completo está escondido (sem buraco em branco)."""
+        self.page.locator('.cl-menu__mini').wait_for(state='visible')
+        op = self.page.evaluate("() => [getComputedStyle(document.querySelector('.cl-menu__mini')).opacity, getComputedStyle(document.querySelector('.cl-menu__logo')).opacity]")
+        self.evidencias.marcar(self.page.locator('.cl-menu__marca'))
+        self.evidencias.provar(f'Prova: opacidade do logo mínimo={op[0]}, do completo={op[1]} (coluna fechada)')
+        if float(op[0]) < 0.9 or float(op[1]) > 0.1:
+            raise AssertionError(f'Fechada, devia aparecer só o logo minimalista: {op}')
+
+    def logo_completo_ao_abrir_a_coluna(self):
+        """Aberta (mouse em cima): o logo minimalista some e o completo aparece."""
+        self.page.locator('.cl-menu').hover()
+        self.page.wait_for_function("() => getComputedStyle(document.querySelector('.cl-menu__logo')).opacity > 0.9")
+        op = self.page.evaluate("() => getComputedStyle(document.querySelector('.cl-menu__mini')).opacity")
+        self.evidencias.marcar(self.page.locator('.cl-menu__marca'))
+        self.evidencias.provar(f'Prova: aberta, logo minimalista com opacidade {op} e logo completo visível')
+        if float(op) > 0.1:
+            raise AssertionError(f'Aberta, o logo minimalista devia sumir: {op}')
+
+    def todas_as_telas_tem_menu_lateral(self, *paginas):
+        """Cada tela (aberta vindo da Home) tem a coluna lateral de altura toda e nenhuma barra no topo."""
+        for p in paginas:
+            self.page.goto(self.app + '/home.html')
+            self.page.wait_for_selector('.page')
+            self.page.goto(self.app + p)
+            try:
+                self.ver_menu_lateral_sem_barra()
+            except Exception as erro:  # diz qual tela falhou (a mensagem do Playwright não traz o endereço)
+                raise AssertionError(f'{p} (aberta em {self.page.url}) sem o menu lateral certo: {str(erro)[:200]}') from erro
+            self.evidencias.foto_extra(self.page, 'Menu lateral em ' + p)
 
     def blocos_da_home_juntos_e_separados(self):
         """Atalhos, carrossel de filmes e de séries ficam próximos (vão pequeno) e cada bloco tem borda e fundo próprios."""

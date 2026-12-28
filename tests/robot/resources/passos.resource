@@ -190,9 +190,8 @@ Toco no jogo em andamento
     App.Clicar No Elemento    button.match:has-text("Ao vivo")
 
 Toco no meu perfil
-    [Documentation]    Desde 20/dez (#180) o nome do perfil fica na barra: abre o menu do Perfil e toca no item "Perfil".
-    App.Abrir Menu Do Perfil
-    App.Clicar No Elemento    .cl-perfil__menu >> text=Perfil
+    [Documentation]    O ícone Perfil fica no menu lateral (e na barra da Home, com o mesmo id).
+    App.Clicar No Elemento    \#cl-menu-perfil
 
 Deslizo o dedo no carrossel "${titulo}"
     App.Deslizar Carrossel    ${titulo}
@@ -1354,31 +1353,18 @@ A barra mostra o selo de demonstração
 A barra mostra o nome "${nome}"
     App.A Barra Mostra O Nome Do Perfil    ${nome}
 
-Não existe o botão Voltar e o Início aparece grande e destacado
-    App.Home Sem Voltar E Com Inicio Grande
+Não existe o botão Voltar nem os botões de seção na barra da Home
+    App.Home Sem Voltar E Sem Botoes De Secao
 
-Em "${pagina}" o Voltar e o Início aparecem normais
-    App.Inicio Normal Com Voltar Na    ${pagina}
+A barra da Home tem os ícones "${ids}" à direita, o logo à esquerda e não há coluna lateral
+    App.Barra Da Home Tem Os Icones    ${ids}
 
-Abro o menu do Perfil
-    App.Abrir Menu Do Perfil
+Os ícones da barra da Home têm alvo de toque de 44 px
+    App.Icones Da Barra Da Home Com Alvo De Toque
 
-Cada item do menu do Perfil tem o seu ícone
-    @{itens}=    App.Itens Do Menu Do Perfil Com Icone
-    ${nomes}=    Evaluate    [i[0] for i in $itens]
-    Should Be Equal    ${nomes}    ${{['Perfil', 'Configurações', 'Sair']}}
-    FOR    ${i}    IN    @{itens}
-        Should Be True    ${i}[1]    ${i}[0] está sem ícone
-    END
-
-Os itens do menu do Perfil têm alvo de toque de 44 px
-    @{itens}=    App.Itens Do Menu Do Perfil Com Icone
-    FOR    ${i}    IN    @{itens}
-        Should Be True    ${i}[2] >= 40    ${i}[0] tem só ${i}[2] px
-    END
-
-O foco do controle remoto aparece no item do menu do Perfil
-    App.Foco No Item Do Menu Do Perfil Tem Anel
+Todas as telas têm o menu lateral e nenhuma tem barra no topo: ${lista}
+    @{paginas}=    Split String    ${lista}    ,${SPACE}
+    App.Todas As Telas Tem Menu Lateral    @{paginas}
 
 Atalhos e carrosséis ficam próximos e separados
     @{titulos}=    App.Blocos Da Home Juntos E Separados
@@ -1597,3 +1583,8 @@ Não há caixa do app aberta
 
 Nenhuma caixa nativa do navegador apareceu
     App.Nenhuma Caixa Nativa
+Vejo o logo minimalista no topo da coluna fechada
+    App.Logo Minimalista Da Coluna Fechada
+
+Ao abrir a coluna o logo minimalista some e aparece o logo completo
+    App.Logo Completo Ao Abrir A Coluna
