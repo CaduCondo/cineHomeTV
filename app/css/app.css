@@ -6,6 +6,8 @@ h1, h2, h3 { margin: 0; }
 .h-title { font: 700 40px/44px var(--font-display); }
 .h-xl { font: 700 56px/60px var(--font-display); }
 .h-sec { font: 600 28px/34px var(--font-display); margin: 24px 0 8px; }
+/* #291: Elenco e "Você também pode gostar:" com letra um pouco menor que os outros títulos de seção */
+.h-sec--menor { font-size: 22px; line-height: 28px; }
 .muted { color: var(--ink-muted); }
 .row { display: flex; gap: 8px; }
 .btns { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -198,6 +200,7 @@ html[data-layout="phone"] .page { padding: 16px; }
 html[data-layout="phone"] .h-title { font-size: 28px; line-height: 34px; }
 html[data-layout="phone"] .h-xl { font-size: 32px; line-height: 38px; }
 html[data-layout="phone"] .h-sec { font-size: 22px; line-height: 28px; }
+html[data-layout="phone"] .h-sec--menor { font-size: 18px; line-height: 24px; }
 html[data-layout="phone"] .plot { font-size: 17px; line-height: 26px; }
 html[data-layout="phone"] .brand-mark { font-size: 24px; line-height: 28px; }
 html[data-layout="phone"] .grid5 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; }
