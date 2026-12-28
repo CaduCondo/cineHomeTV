@@ -450,7 +450,7 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - Série: três colunas imagem, texto e vídeo (empilham no celular); temporadas e episódios abaixo.
 - Prévia: o 1º toque toca no próprio lugar; o 2º toque (ou duplo toque) abre em tela cheia (player) retomando de onde estava. Regra pura em `CLDetalhe.acaoDoCliqueNaPrevia`.
 - Tela do filme/série: abaixo da prévia só o crédito (imagem TMDB + "Dados e imagens: TMDB"), sem título repetido nem dica de toque (#201). O aviso completo do TMDB fica em Versão do sistema.
-- "Você também pode gostar:" mostra capas menores: 9 por vez na TV, 6 no tablet e 3 no celular (#203).
+- "Você também pode gostar:" mostra 7 capas por vez na TV, 5 no tablet e 2 no celular (#203 deixou 9/6/3, pequeno demais; #290, 28/dez/2026). Os títulos "Elenco" e "Você também pode gostar:" têm letra menor que os outros títulos de seção: 22 px (18 px no celular) (#291).
 - Botão da nota na tela do filme/série: a estrela fica **amarela e preenchida** depois que o perfil dá nota ("Minha nota: X,XX"); antes disso fica na cor normal (#204).
 - Tela do filme/série (#205): a barra do topo continua e marca **Filmes** (filme) ou **Séries** (série) como a seção atual, igual às listagens (#182).
 - Filmes e Séries: o botão **Minhas notas (N)** é o primeiro do menu, acima de Continuar assistindo; lista os títulos a que o perfil deu nota (as estrelas de "Dar nota"). Sem nenhuma nota: "(0)" e o aviso "Você ainda não deu nota a nenhum título" (#207).

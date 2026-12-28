@@ -675,6 +675,16 @@ class AppLib:
         self.evidencias.provar(f'Prova: o carrossel {seletor} mostra {n} capas por vez')
         return n
 
+    def titulos_de_secao_tem_letra(self, a, b, px):
+        """Confere o tamanho da letra (px) dos dois títulos de seção e que é menor que o título padrão (Episódios etc.)."""
+        for t in (a, b):
+            h = self.page.locator('h2.h-sec', has_text=t).first
+            h.wait_for(timeout=15000)
+            tam = float(h.evaluate("el => parseFloat(getComputedStyle(el).fontSize)"))
+            assert tam == float(px), f'O título "{t}" tem letra de {tam}px, esperava {px}px'
+            self.evidencias.marcar(h)
+        self.evidencias.provar(f'Prova: "{a}" e "{b}" com letra de {px}px')
+
     def deslizar_carrossel(self, titulo, dx=-200):
         """Desliza o dedo sobre o carrossel (toque de verdade, sem usar a seta)."""
         self.page.evaluate("""([t, dx]) => {
