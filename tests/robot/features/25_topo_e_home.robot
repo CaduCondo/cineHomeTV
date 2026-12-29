@@ -46,10 +46,11 @@ Cenário: A Home tem um único cabeçalho, com o nome do site e a saudação den
     Então vejo um único cabeçalho com o nome do site e a saudação
     E a barra mostra o nome "CaDu"
 
-Cenário: Na demonstração o selo Demonstração fica dentro da barra (#180)
+Cenário: Na Home o logo fica à esquerda e não há selo Demonstração (#338)
+    [Tags]    sanity
     Dado que entrei pela demonstração com o perfil "CaDu"
     Quando abro a página "/home.html"
-    Então a barra mostra o selo de demonstração
+    Então a barra da Home não tem o selo Demonstração e o logo fica à esquerda
     E vejo um único cabeçalho com o nome do site e a saudação
 
 Cenário: No celular a Home também tem um único cabeçalho e não passa da largura (#180)

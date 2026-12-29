@@ -2208,6 +2208,19 @@ class AppLib:
         self.page.locator('.cl-barra .badge-demo').wait_for(state='visible')
         self.evidencias.marcar(self.page.locator('.cl-barra .badge-demo'))
 
+    def a_barra_da_home_nao_tem_selo_e_o_logo_fica_a_esquerda(self):
+        """#338: sem selo Demonstração na Home; logo e saudação começam na mesma coluna, no canto esquerdo."""
+        self.page.locator('.cl-barra-home .brand-mark').wait_for(state='visible')
+        selos = self.page.locator('.cl-barra-home .badge-demo').count()
+        logo = self.page.locator('.cl-barra-home .brand-mark').bounding_box()
+        saud = self.page.locator('.cl-barra-home .cl-barra__saudacao').bounding_box()
+        self.evidencias.marcar(self.page.locator('.cl-barra-home__marca'))
+        self.evidencias.provar(f'Prova: {selos} selo(s); logo começa em x={logo["x"]:.0f}, saudação em x={saud["x"]:.0f}')
+        if selos != 0:
+            raise AssertionError('A Home ainda mostra o selo Demonstração')
+        if logo['x'] > 40 or abs(logo['x'] - saud['x']) > 2:
+            raise AssertionError(f'Logo não está alinhado à esquerda: logo x={logo["x"]}, saudação x={saud["x"]}')
+
     def a_barra_mostra_o_nome_do_perfil(self, nome):
         marca = self.page.locator('.cl-barra .cl-barra__marca').inner_text()
         if nome not in marca:

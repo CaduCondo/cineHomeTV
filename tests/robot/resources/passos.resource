@@ -1377,6 +1377,9 @@ Vejo um único cabeçalho com o nome do site e a saudação
 A barra mostra o selo de demonstração
     App.A Barra Mostra O Selo De Demonstracao
 
+A barra da Home não tem o selo Demonstração e o logo fica à esquerda
+    App.A Barra Da Home Nao Tem Selo E O Logo Fica A Esquerda
+
 A barra mostra o nome "${nome}"
     App.A Barra Mostra O Nome Do Perfil    ${nome}
 

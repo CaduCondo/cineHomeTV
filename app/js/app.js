@@ -813,7 +813,7 @@
     var cf = React.useState(false), confirmando = cf[0], setConfirmando = cf[1];
     var rl = React.useState(Date.now()), agora = rl[0], setAgora = rl[1];
     var itens = R.itensDoMenuLateral('home.html', {});
-    var prof = CL.profile(), demo = !!CL.meta() && CL.meta().kind === 'demo';
+    var prof = CL.profile(); // Home sem selo "Demonstração" (#338): o topo fica só com logo, saudação e os ícones
     React.useEffect(function () { var i = setInterval(function () { setAgora(Date.now()); }, 15000); return function () { clearInterval(i); }; }, []);
     function fecharAlerta() { setConfirmando(false); var b = document.querySelector('#cl-menu-sair'); if (b) b.focus(); }
     function item(i) {
@@ -831,8 +831,7 @@
       h('div', { className: 'cl-barra__miolo cl-barra-home' },
         h('div', { className: 'cl-barra__marca cl-barra-home__marca', 'aria-label': 'CineHomeTV' },
           h('span', { className: 'brand-mark' }, 'CineHome', h('b', null, 'TV')),
-          h('small', { className: 'cl-barra__saudacao' }, CL.greeting() + ', ' + (prof ? prof.name : '') + ' · ' + dataTxt + ' · ' + hora),
-          demo && h('span', { className: 'badge-demo' }, 'Demonstração')),
+          h('small', { className: 'cl-barra__saudacao' }, CL.greeting() + ', ' + (prof ? prof.name : '') + ' · ' + dataTxt + ' · ' + hora)),
         h('div', { className: 'cl-barra-home__grupo cl-barra-home__grupo--dir' }, grupo(['perfil', 'configuracoes', 'sair']))),
       confirmando && h(AlertaDeSair, { aoCancelar: fecharAlerta }));
   }
