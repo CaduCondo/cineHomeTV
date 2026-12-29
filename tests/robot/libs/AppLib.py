@@ -1039,11 +1039,15 @@ class AppLib:
         # carregar e, se não houver, procura nas outras abas de data em vez de falhar por causa da hora.
         self.page.locator('.tvc__programa').first.wait_for(timeout=15000)
         if alvo.count() == 0:
-            abas = self.page.locator('.tvc__dia')
-            for i in range(abas.count()):
-                abas.nth(i).click()
+            for seta in ('Dia anterior', 'Próximo dia'):  # procura nos dias vizinhos andando com as setas
+                botao = self.page.get_by_role('button', name=seta)
+                for _ in range(8):
+                    if self.page.locator(f'.tvc__programa.is-{quando}').count() > 0 or not botao.is_enabled():
+                        break
+                    botao.click()
                 if self.page.locator(f'.tvc__programa.is-{quando}').count() > 0:
                     break
+                self.page.get_by_role('button', name='Hoje').click() if self.page.get_by_role('button', name='Hoje').count() else None
         alvo.wait_for(timeout=15000)
         alvo.click()
 
@@ -1934,13 +1938,85 @@ class AppLib:
         self.evidencias.provar('Prova: ' + txt)
 
     def aba_de_hoje_marcada(self):
-        aba = self.page.locator('.tvc__dia.is-on')
-        aba.first.wait_for(state='visible', timeout=15000)
-        txt = aba.first.inner_text()
-        if not re.match(r'^\d\d/\d\d/\d\d \S+', txt):
-            raise AssertionError(f'Aba de data fora do formato "12/12/26 Sábado": {txt!r}')
-        self.evidencias.marcar(aba.first)
-        self.evidencias.provar('Prova: aba de hoje marcada: ' + txt)
+        """O controle de data mostra UM dia só ("Hoje · 29/12 Terça"), com poucos botões (#346)."""
+        dia = self.page.locator('.tvc__dia-atual')
+        dia.first.wait_for(state='visible', timeout=15000)
+        txt = dia.first.inner_text()
+        if not re.match(r'^Hoje · \d\d/\d\d \S+', txt):
+            raise AssertionError(f'Controle de data fora do formato "Hoje · 29/12 Terça": {txt!r}')
+        n = self.page.locator('.tvc__dias button').count()
+        if n > 4:
+            raise AssertionError(f'Controle de data com {n} botões: o combinado é no máximo 4 (setas, dia e Hoje)')
+        self.evidencias.marcar(self.page.locator('.tvc__dias').first)
+        self.evidencias.provar(f'Prova: controle de data com {n} botões, mostrando: {txt}')
+
+    def andar_no_controle_de_data(self, botao):
+        """botao: 'Próximo dia' | 'Dia anterior' | 'Hoje'."""
+        self.page.get_by_role('button', name=botao).first.click()
+        self.page.wait_for_timeout(150)
+
+    def controle_de_data_mostra(self, comeco):
+        alvo = self.page.locator('.tvc__dia-atual').first
+        alvo.wait_for(state='visible', timeout=15000)
+        txt = alvo.inner_text()
+        if not txt.startswith(comeco):
+            raise AssertionError(f'O controle de data devia começar com {comeco!r} e mostra {txt!r}')
+        self.evidencias.marcar(self.page.locator('.tvc__dias').first)
+        self.evidencias.provar(f'Prova: controle de data mostra "{txt}"')
+
+    def a_lista_de_programas_mostra(self, titulo):
+        alvo = self.page.locator('.tvc__ptitulo', has_text=titulo).first
+        alvo.wait_for(state='visible', timeout=15000)
+        self.evidencias.marcar(alvo)
+
+    def clicar_no_botao_por_rotulo(self, nome):
+        self.page.get_by_role('button', name=nome).first.click()
+        self.page.wait_for_timeout(200)
+
+    def esperar_programacao_completa(self):
+        """A Programação aparece em dois tempos (#348): primeiro os próximos programas, depois a tabela completa."""
+        self.page.locator('.tvc__programa').first.wait_for(timeout=15000)
+        self.page.locator('.tvc__parcial', has_text='carregando o resto').wait_for(state='detached', timeout=15000)
+
+    def clicar_fora_da_camada(self):
+        """Clica no canto direito da tela, onde não há nada da camada da Programação (só o fundo escuro)."""
+        t = self.page.viewport_size
+        self.page.mouse.click(t['width'] - 20, t['height'] / 2)
+        self.page.wait_for_timeout(300)
+
+    def a_camada_da_programacao_esta(self, estado):
+        """estado: aberta | fechada."""
+        n = self.page.locator('[data-camada="programacao"]').count()
+        if (estado == 'aberta') != (n > 0):
+            raise AssertionError(f'A camada da Programação devia estar {estado}, mas {"está" if n else "não está"} na tela')
+        self.evidencias.provar(f'Prova: camada da Programação {estado}')
+
+    def pedidos_de_programa_de_agora(self):
+        """Quantos pedidos de 'programa de agora' (get_short_epg) a tela já fez ao provedor."""
+        return self.page.evaluate("() => performance.getEntriesByType('resource').filter(r => r.name.includes('get_short_epg')).length")
+
+    def so_os_canais_da_tela_pedem_programa(self):
+        """#348: com 30 canais na lista, só os que aparecem na tela (e uma folga) pedem o programa de agora."""
+        self.page.locator('.tvc__prog-barra').first.wait_for(timeout=15000)
+        self.page.wait_for_timeout(1500)
+        total = self.page.locator('.tvc__canais .tvc__canal').count()
+        pedidos = self.pedidos_de_programa_de_agora()
+        if pedidos >= total:
+            raise AssertionError(f'{pedidos} pedidos para {total} canais: devia pedir só dos que aparecem na tela')
+        self.evidencias.provar(f'Prova: {pedidos} pedidos de programa para {total} canais na lista (só os visíveis)')
+
+    def recarregar_a_tela(self):
+        self.page.reload()
+        self.page.locator('.tvc__canal').first.wait_for(timeout=15000)
+
+    def o_programa_de_agora_veio_do_guardado(self):
+        """#348: depois de recarregar, o programa de agora aparece sem perguntar de novo ao provedor (no máximo 2, na virada do programa)."""
+        self.page.locator('.tvc__prog-barra').first.wait_for(timeout=15000)
+        self.page.wait_for_timeout(1200)
+        n = self.pedidos_de_programa_de_agora()
+        if n > 2:
+            raise AssertionError(f'Depois de recarregar a tela foram {n} pedidos ao provedor: o guardado não funcionou')
+        self.evidencias.provar(f'Prova: {n} pedidos ao provedor depois de recarregar (programa de agora guardado)')
 
     def tocar_inicio(self):
         # TV, Filmes e Séries têm o Início no menu lateral (#241); nas outras telas ele fica na barra do topo

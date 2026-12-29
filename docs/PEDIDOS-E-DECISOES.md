@@ -245,3 +245,8 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 ## 28/dez/2026 — Configurações em modais
 - **Pedido do Cadu:** cada botão de Configurações abre uma modal, para tirar exageros (botões muito grandes). Uma issue por item: #293 (modal padrão), #294 a #299.
 - **Leitura do Claude:** Minhas informações e Lista ficam como página (o PR #279 mexe nelas).
+
+## 29/dez/2026 — Programação da TV ao Vivo (#346, #347, #348)
+- Datas: muitas datas na tela; Cadu pediu um controle melhor. Feito: um dia por vez com setas e botão Hoje.
+- Camada da Programação sobre o player travava ao clicar fora: agora fecha ao clicar fora, ✕, Esc/Voltar.
+- Barra de progresso dos canais e Programação demoravam minutos: pedidos só dos canais visíveis, guardado no aparelho, Programação em dois tempos. Medido com provedor lento simulado (1,5 s por pedido, 8 s a tabela completa): Programação 8,6 s → 1,8 s; 7 barras visíveis 4,7 s → 3,3 s; trocar de categoria 3,8 s → 1,6 s.

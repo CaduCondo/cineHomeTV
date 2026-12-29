@@ -415,7 +415,7 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - **Nunca repetir destino:** não mostra o botão da tela em que o usuário já está, nem botão que leva ao mesmo lugar do Voltar (ex.: quando o Voltar leva ao Início, não há botão Início). No menu do Perfil também some o item da tela atual. Regra pura em `CLRules.botoesDaBarra` / `itensDoMenuPerfil`.
 - Sem barra: Entrar, abertura, player e trailer. Sem perfil escolhido só aparece o Voltar quando há para onde voltar (ex.: Esqueci minha senha).
 - **Linha do canal na TV ao Vivo:** logo, nome e, embaixo, "12:00 às 13:00 - Nome do programa" com a barrinha colorida.
-- **Programação do canal:** abas de data entre a prévia e a lista ("12/12/26 Sábado"), só dias com programa, até 7 dias para trás; a aba de hoje começa marcada com o programa de agora no topo. Programa futuro vira lembrete e, na hora, avisa "O programa X começou" com **Acessar canal** (abre em tela cheia) e **Fechar**. Programa passado toca a gravação; sem gravação mostra "Programa indisponível".
+- **Programação do canal:** controle de data com **um dia por vez** (‹ "Hoje · 29/12 Terça" ›, mais o botão Hoje quando está em outro dia; Ontem/Amanhã com o nome; #346), só dias com programa, até 7 dias para trás; começa em hoje com o programa de agora no topo. Aparece em dois tempos (#348): os próximos programas chegam primeiro (resposta pequena) e a semana completa entra depois, avisando "carregando o resto…". Programa futuro vira lembrete e, na hora, avisa "O programa X começou" com **Acessar canal** (abre em tela cheia) e **Fechar**. Programa passado toca a gravação; sem gravação mostra "Programa indisponível".
 
 ## Ficha do filme/série completada pelo TMDB (#160)
 
@@ -523,3 +523,5 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - A caixa tapa a tela, deixa o resto sem foco, funciona com setas/OK do controle remoto e **Esc/Voltar fecha** (equivale a OK no aviso e a "Não" na pergunta). Ao fechar, o foco volta para onde estava.
 - Textos fixos ficam em `CLRules.MENSAGENS` (ex.: `canalExemplo`, `apagarLista`).
 - Teste que impede a volta do problema: `tests/unit/sem-caixas-nativas.test.js` (varre `app/` e `admin/`) e `tests/robot/features/31_mensagens_do_app.robot` (falha se o navegador abrir caixa nativa).
+- **Camada da Programação sobre o player (#347):** fecha ao clicar fora, no ✕, com Esc/Voltar; abre já, sem esperar a lista de canais, e nunca fica sem saída. A TV continua tocando.
+- **Programa de agora na linha do canal (#348):** só os canais que aparecem na tela (mais uma folga) perguntam ao provedor, 5 por vez; a linha que sai da tela cancela o pedido que ainda não saiu. A resposta fica guardada no aparelho até o programa acabar (canal sem programação: 30 min), então reabrir a tela não repete os pedidos.

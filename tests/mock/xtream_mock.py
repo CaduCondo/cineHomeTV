@@ -111,6 +111,10 @@ for _sid, _nome, _cat in [(9040, "Anime Sem Fim", "62"), (9041, "Canal Buenos Ai
 lcats += [{"category_id": "64", "category_name": "⚽ Jogos Do Dia"}]
 LIVE.append({"stream_id": 9042, "name": "Jogo Da Rodada", "stream_icon": "", "category_id": "64", "added": "1700000000"})
 
+# Lista grande (medir performance, issue #348): MOCK_CANAIS_EXTRAS=150 junta 150 canais na categoria do primeiro canal
+for _i in range(int(os.environ.get("MOCK_CANAIS_EXTRAS", "0"))):
+    LIVE.append({"stream_id": 20000 + _i, "name": f"Canal Extra {_i:03d}", "stream_icon": "", "category_id": LIVE[0]["category_id"], "added": "1700000000"})
+
 PROG_MIN = 30  # programação falsa: um programa a cada 30 min, de 3 h atrás até 3 h na frente
 
 
@@ -119,7 +123,7 @@ def b64(t):
     return base64.b64encode(t.encode("utf-8")).decode()
 
 
-def programacao(stream_id, so_futuro=False, limite=None):
+def programacao(stream_id, so_futuro=False, limite=None, dias_extra=False):
     """Programação inventada (mesma para todo canal). Títulos/resumos em base64, como o Xtream manda."""
     agora = int(time.time())
     base = agora - agora % (PROG_MIN * 60)
@@ -134,6 +138,12 @@ def programacao(stream_id, so_futuro=False, limite=None):
         out.append({"id": str(k), "title": b64(nome), "description": b64(f"Resumo do {nome.lower()}."),
                     "start": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(ini)), "start_timestamp": str(ini), "stop_timestamp": str(fim),
                     "has_archive": 1 if (grava and fim <= agora) else 0})
+    if dias_extra:  # a tabela completa traz também um programa de ontem e um de amanhã (controle de data, issue #346)
+        for d, nome in ((-1, "Programa de ontem"), (1, "Programa de amanhã")):
+            ini = base + d * 86400
+            out.append({"id": f"d{d}", "title": b64(nome), "description": b64(f"Resumo do {nome.lower()}."),
+                        "start": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(ini)), "start_timestamp": str(ini), "stop_timestamp": str(ini + PROG_MIN * 60),
+                        "has_archive": 0})
     return {"epg_listings": out[:limite] if limite else out}
 
 
@@ -205,8 +215,10 @@ class H(http.server.BaseHTTPRequestHandler):
             if a == "get_series_info":
                 out = info_serie(q.get("series_id", [""])[0])
             sid = q.get("stream_id", [""])[0]
+            if a in ("get_simple_data_table", "get_short_epg"):  # provedor lento de verdade (medir performance, issue #348); 0 = sem atraso
+                time.sleep(float(os.environ.get("MOCK_ATRASO_" + ("TABELA" if a == "get_simple_data_table" else "EPG") + "_MS", "0")) / 1000)
             if a == "get_simple_data_table":
-                out = programacao(sid)
+                out = programacao(sid, dias_extra=True)
             if a == "get_short_epg":
                 out = programacao(sid, so_futuro=True, limite=int(q.get("limit", ["4"])[0]))
             return self._send(json.dumps(out).encode())
