@@ -200,9 +200,47 @@
     por(agora);
     return dias.sort(function (a, b) { return a.ms - b.ms; }).map(function (d) { return { chave: d.chave, rotulo: d.rotulo, hoje: d.hoje }; });
   }
+  /** Data de uma chave "2026-12-29" ao meio-dia (meio-dia não muda de dia com o horário de verão). */
+  function dataDaChave(chave) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(chave || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3], 12, 0).getTime() : NaN; }
+  /**
+   * Texto do controle de data (#346): "Hoje · 29/12 Terça", "Ontem · 28/12 Segunda", "Amanhã · 30/12 Quarta";
+   * os outros dias só "25/12 Sexta". Um dia por vez na tela, em vez de uma fileira de datas.
+   */
+  function rotuloDoControle(chave, agora) {
+    var ms = dataDaChave(chave), d = new Date(ms);
+    var curto = doisDigitos(d.getDate()) + '/' + doisDigitos(d.getMonth() + 1) + ' ' + SEMANA[d.getDay()];
+    var dif = Math.round((ms - dataDaChave(chaveDoDia(agora))) / 86400000);
+    var rel = dif === 0 ? 'Hoje' : dif === -1 ? 'Ontem' : dif === 1 ? 'Amanhã' : '';
+    return rel ? rel + ' · ' + curto : curto;
+  }
+  /** Chave do dia ao lado (passo -1 ou +1) entre os dias da programação; no primeiro/último dia fica onde está. */
+  function diaVizinho(dias, chave, passo) {
+    var i = -1;
+    (dias || []).forEach(function (d, k) { if (d.chave === chave) i = k; });
+    if (i < 0) return chave;
+    return dias[Math.max(0, Math.min(dias.length - 1, i + passo))].chave;
+  }
   /** Programas que começam no dia da chave, em ordem. */
   function programasDoDia(lista, chave) {
     return (lista || []).filter(function (p) { return chaveDoDia(p.inicio) === chave; }).sort(function (a, b) { return a.inicio - b.inicio; });
+  }
+  /**
+   * Guardado do "programa de agora" (#348): vale até o programa acabar (nunca por mais de 6 h); canal sem programação
+   * guarda o "nada" por 30 min, para não perguntar ao provedor toda vez. Assim recarregar a tela não refaz centenas de pedidos.
+   */
+  var VALE_MAX_MS = 6 * 3600000, VALE_SEM_PROGRAMA_MS = 30 * 60000;
+  function agoraGuardadoVale(entrada, agora) {
+    if (!entrada || typeof entrada.em !== 'number' || entrada.em > agora) return false;
+    if (!entrada.p) return agora - entrada.em < VALE_SEM_PROGRAMA_MS;
+    return entrada.p.fim > agora && agora - entrada.em < VALE_MAX_MS;
+  }
+  /** Tira do guardado o que já venceu e, passando de `max`, os mais antigos. Devolve um objeto novo. */
+  function podarGuardado(guardado, agora, max) {
+    var chaves = Object.keys(guardado || {}).filter(function (k) { return agoraGuardadoVale(guardado[k], agora); });
+    chaves.sort(function (a, b) { return guardado[b].em - guardado[a].em; });
+    var novo = {};
+    chaves.slice(0, max).forEach(function (k) { novo[k] = guardado[k]; });
+    return novo;
   }
   /** Texto da linha do canal: "12:00 às 13:00 - Nome do programa". */
   function linhaDoPrograma(p) { return hora(p.inicio) + (p.fim ? ' às ' + hora(p.fim) : '') + ' - ' + p.titulo; }
@@ -301,7 +339,7 @@
     QUALIDADES: QUALIDADES, qualidadeDoNome: qualidadeDoNome, agruparCanais: agruparCanais, idsDoGrupo: idsDoGrupo,
     filtrarColuna: filtrarColuna, TEMPO_SEGURAR_MS: TEMPO_SEGURAR_MS, ehSegurar: ehSegurar,
     textoDoEpg: textoDoEpg, amostraDeCanais: amostraDeCanais, decodificarPrograma: decodificarPrograma, montarProgramacao: montarProgramacao,
-    chaveDoDia: chaveDoDia, rotuloDoDia: rotuloDoDia, diasDaProgramacao: diasDaProgramacao, programasDoDia: programasDoDia, linhaDoPrograma: linhaDoPrograma, DIAS_PARA_TRAS: DIAS_PARA_TRAS,
+    chaveDoDia: chaveDoDia, rotuloDoDia: rotuloDoDia, diasDaProgramacao: diasDaProgramacao, rotuloDoControle: rotuloDoControle, agoraGuardadoVale: agoraGuardadoVale, podarGuardado: podarGuardado, diaVizinho: diaVizinho, programasDoDia: programasDoDia, linhaDoPrograma: linhaDoPrograma, DIAS_PARA_TRAS: DIAS_PARA_TRAS,
     quando: quando, programaDeAgora: programaDeAgora, acaoDoPrograma: acaoDoPrograma, urlDaGravacao: urlDaGravacao, hora: hora,
     agendar: agendar, desagendar: desagendar, chaveDoLembrete: chaveDoLembrete, lembretesNaHora: lembretesNaHora, marcarAvisado: marcarAvisado,
     BANDA_KBPS: BANDA_KBPS, qualidadeInicial: qualidadeInicial, qualidadeAbaixo: qualidadeAbaixo,

@@ -1115,30 +1115,80 @@
     return p;
   };
 
-  /** Programa de agora de um canal, para a linha da lista. Fila de 3 pedidos por vez: não derruba o provedor. */
-  var fila = [], rodando = 0, cacheAgora = {};
+  /**
+   * Programa de agora de um canal, para a linha da lista (issue #348: era lento, levava minutos).
+   *  - Guardado no aparelho (localStorage) até o programa acabar: reabrir a tela não pergunta de novo ao provedor.
+   *  - Fila de 5 pedidos por vez (o navegador aceita 6 por endereço) e só dos canais que a tela está mostrando:
+   *    a linha que sai da vista chama `.cancelar()` e o pedido que ainda não saiu da fila é descartado.
+   */
+  var fila = [], rodando = 0, emVoo = {}, guardadoAgora = null, tSalvar = 0;
+  var SIMULTANEOS = 5, CHAVE_AGORA = 'cinehometv.epg.agora', MAX_GUARDADOS = 600;
   function andarFila() {
-    while (rodando < 3 && fila.length) {
+    while (rodando < SIMULTANEOS && fila.length) {
       var t = fila.shift();
       rodando++;
       t().then(function () { rodando--; andarFila(); }, function () { rodando--; andarFila(); });
     }
   }
+  /** O guardado só vale para a lista atual (servidor + usuário; nunca a senha). */
+  function listaDoGuardado() { var m = CL.meta(); return m ? (m.server || '') + '|' + (m.user || '') : ''; }
+  function lerGuardado() {
+    if (guardadoAgora) return guardadoAgora;
+    guardadoAgora = {};
+    try {
+      var j = JSON.parse(localStorage.getItem(CHAVE_AGORA) || 'null');
+      if (j && j.lista === listaDoGuardado() && j.itens) guardadoAgora = j.itens;
+    } catch (e) { console.warn('Guardado da programação ilegível, começando vazio.', e); }
+    return guardadoAgora;
+  }
+  function guardarAgora(id, p) {
+    lerGuardado()[id] = { p: p, em: Date.now() };
+    clearTimeout(tSalvar);
+    tSalvar = setTimeout(function () { // junta várias respostas numa só gravação
+      guardadoAgora = TV().podarGuardado(guardadoAgora, Date.now(), MAX_GUARDADOS);
+      try { localStorage.setItem(CHAVE_AGORA, JSON.stringify({ lista: listaDoGuardado(), itens: guardadoAgora })); }
+      catch (e) { console.warn('Sem espaço para guardar a programação; segue sem o guardado.', e); }
+    }, 1500);
+  }
   CL.programaAgora = function (canal) {
     var base = apiDaLista();
     if (!base) return Promise.resolve(null);
-    var c = cacheAgora[canal.id];
-    if (c && Date.now() - c.em < 300000) return c.p;
-    var p = new Promise(function (res, rej) {
-      fila.push(function () {
-        return getJson(base + '&action=get_short_epg&stream_id=' + enc(canal.id) + '&limit=2')
-          .then(function (d) { return TV().programaDeAgora(TV().montarProgramacao(d), Date.now()); })
-          .then(res, rej);
+    var g = lerGuardado()[canal.id];
+    if (TV().agoraGuardadoVale(g, Date.now())) return Promise.resolve(g.p); // sem rede: ainda é o programa de agora
+    var e = emVoo[canal.id];
+    if (!e) {
+      e = emVoo[canal.id] = { donos: 0, cancelado: false, comecou: false };
+      e.p = new Promise(function (res, rej) {
+        fila.push(function () {
+          if (e.cancelado) { delete emVoo[canal.id]; var c = new Error('cancelado'); c.cancelado = true; rej(c); return Promise.resolve(); }
+          e.comecou = true;
+          return getJson(base + '&action=get_short_epg&stream_id=' + enc(canal.id) + '&limit=2')
+            .then(function (d) { return TV().programaDeAgora(TV().montarProgramacao(d), Date.now()); })
+            .then(function (p) { delete emVoo[canal.id]; guardarAgora(canal.id, p); res(p); }, function (er) { delete emVoo[canal.id]; rej(er); });
+        });
+        andarFila();
       });
-      andarFila();
-    });
-    cacheAgora[canal.id] = { em: Date.now(), p: p };
-    p.catch(function () { delete cacheAgora[canal.id]; });
+    }
+    e.donos++; e.cancelado = false; // voltou para a tela antes de o pedido sair da fila: segue valendo
+    var feito = false, q = e.p.then(function (x) { feito = true; return x; }, function (er) { feito = true; throw er; });
+    /** A linha saiu da tela: se ninguém mais quer esta resposta e o pedido ainda não saiu, descarta. */
+    q.cancelar = function () { if (feito) return; feito = true; e.donos--; if (e.donos <= 0 && !e.comecou) e.cancelado = true; };
+    return q;
+  };
+
+  /**
+   * Primeiras linhas da programação (próximos programas): resposta pequena e rápida, para a tela já mostrar algo
+   * enquanto a tabela completa (a semana inteira, grande e lenta) ainda baixa (issue #348).
+   */
+  var cacheRapida = {};
+  CL.programacaoRapida = function (canal) {
+    var base = apiDaLista();
+    if (!base) return Promise.resolve([]);
+    var c = cacheRapida[canal.id];
+    if (c && Date.now() - c.em < 300000) return c.p;
+    var p = getJson(base + '&action=get_short_epg&stream_id=' + enc(canal.id) + '&limit=12').then(TV().montarProgramacao);
+    cacheRapida[canal.id] = { em: Date.now(), p: p };
+    p.catch(function () { delete cacheRapida[canal.id]; });
     return p;
   };
 
