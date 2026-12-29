@@ -173,6 +173,9 @@ Que estou num aparelho de ${l}x${a}
 Que estou num celular de ${l}x${a}
     App.Abrir Contexto    ${l}    ${a}    ${True}
 
+O usuário de 13 números cabe inteiro no campo
+    App.Usuario Cabe Inteiro No Campo
+
 Que estou num computador
     App.Abrir Contexto    1280    720    ${False}    ${False}    ${False}
 

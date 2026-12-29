@@ -1545,6 +1545,26 @@ class AppLib:
         alvo.wait_for(state='visible')
         self.evidencias.marcar(alvo)
 
+    def usuario_cabe_inteiro_no_campo(self):
+        """Com os 13 números digitados, o valor cabe inteiro, numa linha só, dentro do campo Usuário (issue #308):
+        nenhum número cortado (o valor não é mais largo que o campo) e a altura não cresce (nada quebrou de linha)."""
+        TelaEntrar(self.page).esperar_pronta()
+        self.page.keyboard.type('5511982069969', delay=20)
+        campo = self.page.locator('.cl-digits').first
+        medidas = self.page.evaluate("""() => {
+          const c = document.querySelector('.cl-digits'), v = c.querySelector('.cl-digits__value');
+          const lh = parseFloat(getComputedStyle(v).lineHeight);
+          return { texto: v.innerText.replace(/\\s/g, ''), rolagem: v.scrollWidth, visivel: v.clientWidth, altura: v.getBoundingClientRect().height, linha: lh,
+                   dentro: v.getBoundingClientRect().right <= c.getBoundingClientRect().right + 1 };
+        }""")
+        self.evidencias.marcar(campo)
+        if not medidas['texto'].startswith('5511982069969'):
+            raise AssertionError(f"O campo mostra {medidas['texto']!r}; esperado 5511982069969.")
+        if medidas['rolagem'] > medidas['visivel'] + 1:
+            raise AssertionError(f"O usuário é mais largo ({medidas['rolagem']}px) que o campo ({medidas['visivel']}px): números cortados.")
+        if medidas['altura'] > medidas['linha'] * 1.5 or not medidas['dentro']:
+            raise AssertionError(f'O usuário quebrou de linha ou saiu do campo: {medidas}')
+
     def conferir_texto_de_exemplo(self, rotulo, estado):
         """estado: "aparece" (campo sem foco) ou "não aparece" (o foco entrou no campo)."""
         tela = TelaEntrar(self.page)

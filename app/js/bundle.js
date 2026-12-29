@@ -431,7 +431,9 @@
   function DigitField(props) {
     var v = String(props.value || ''), shown;
     /* Senha: cada número digitado vira uma bolinha cheia (●); o olho mostra os números de verdade. */
-    var texto = props.masked && !props.reveal ? v.replace(/./g, '\u25CF').split('').join(' ') : v.split('').join(' ');
+    /* Valor longo (ex.: celular de 13 números): letras menores e espaço fino entre elas, tudo numa linha só (issue #308). */
+    var longo = v.length > 10;
+    var texto = props.masked && !props.reveal ? v.replace(/./g, '\u25CF').split('').join(longo ? '\u2009' : ' ') : v.split('').join(longo ? '\u2009' : ' ');
     var cursor = props.active ? h('span', { className: 'cl-digits__caret', 'aria-hidden': 'true' }) : null;
     /* O texto de exemplo (placeholder) some quando o foco entra no campo; só o cursor fica (pedido do Cadu, 27/dez/2026). */
     if (!v) shown = h('span', { className: 'cl-digits__empty' }, !props.active && h('span', { className: 'cl-digits__ph' }, props.placeholder || ''), cursor);
@@ -450,7 +452,7 @@
       'div',
       /* 2) Quando o foco chega ao campo (Tab, Shift+Tab, setas do controle ou toque), ele passa a receber os
             números: antes o Tab mudava só a borda e os números continuavam indo para o campo anterior. */
-      { ref: el, className: cx('cl-digits', props.active && 'is-active', props.error && 'has-error', props.disabled && 'is-disabled'), tabIndex: props.disabled ? -1 : 0, role: 'button', 'aria-label': props.label, 'aria-disabled': props.disabled || undefined, onClick: props.disabled ? undefined : props.onClick, onFocus: props.disabled ? undefined : props.onClick },
+      { ref: el, className: cx('cl-digits', longo && 'is-long', props.active && 'is-active', props.error && 'has-error', props.disabled && 'is-disabled'), tabIndex: props.disabled ? -1 : 0, role: 'button', 'aria-label': props.label, 'aria-disabled': props.disabled || undefined, onClick: props.disabled ? undefined : props.onClick, onFocus: props.disabled ? undefined : props.onClick },
       h('span', { className: 'cl-digits__label' }, props.label),
       h('span', { className: 'cl-digits__value' }, shown),
       props.masked && props.onToggleReveal && h('button', { type: 'button', className: 'cl-digits__eye', disabled: props.disabled || undefined, 'aria-label': props.reveal ? 'Esconder senha' : 'Mostrar senha', 'aria-pressed': !!props.reveal, onClick: function (e) { e.stopPropagation(); props.onToggleReveal(); } }, h(Icon, { name: props.reveal ? 'eyeoff' : 'eye', size: 24 }))
