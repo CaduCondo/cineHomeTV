@@ -258,7 +258,10 @@
       { className: cx('cl-meta', props.className) },
       // Pedido do Cadu (14/dez/2026): ano/data, nota e gêneros levam à listagem já filtrada.
       // Com onYear/onRating/onGenre o chip vira <button> (focável no controle remoto); sem eles continua texto.
-      (props.date || props.year) && h(chipTag(props.onYear), chipProps(props.onYear, 'cl-chip', props.onYear ? 'Ver títulos de ' + props.year : undefined), props.date || props.year),
+      // dateLabel (#344): escreve "Data de Lançamento:" antes da data completa; só a data, solta, ficava estranho
+      (props.date || props.year) && (props.dateLabel && props.date
+        ? h('span', { className: 'cl-meta__data' }, h('span', { className: 'cl-meta__rotulo' }, props.dateLabel), h(chipTag(props.onYear), chipProps(props.onYear, 'cl-chip', props.onYear ? 'Ver títulos de ' + props.year : undefined), props.date))
+        : h(chipTag(props.onYear), chipProps(props.onYear, 'cl-chip', props.onYear ? 'Ver títulos de ' + props.year : undefined), props.date || props.year)),
       props.rating != null &&
         h(
           chipTag(props.onRating),
