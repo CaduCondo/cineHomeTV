@@ -11,7 +11,8 @@ var ext = { 'tears-of-steel': 'png', 'haters-back-off': 'png', 'venom': 'png' };
 document.getElementById('wall').innerHTML = shots.concat(shots).map(function (s) { return '<img alt="" src="assets/Demo/' + s + '.' + (ext[s] || 'jpg') + '">'; }).join('');
 if (CL.auth.sessao()) location.replace('index.html');
 
-var MAX = { u: 11, s: 6 };
+/* Usuário = celular com 13 números (55 + DDD + número); senha de 6 a 10 caracteres com letras, número e símbolo (issues #308 e #310). */
+var MAX = { u: R.TAM_USUARIO, s: R.SENHA_MAX };
 var NA_TV = CL.aparelhoEhTv(); // TV: teclado flutuante (o mesmo da busca). Celular e computador: teclado do próprio aparelho.
 function App() {
   var s = React.useState({ campo: 'u', u: '', s: '', erro: '', msg: CL.q('derrubado') ? 'Esta tela foi desconectada. Entre de novo.' : '', busy: false }), st = s[0];
@@ -32,7 +33,8 @@ function App() {
 
   function entrar(usuario, senha) {
     if (ref.current.busy) return;
-    if (!usuario || senha.length < 6) return set({ erro: R.MENSAGENS.credenciais, msg: '' });
+    /* Formato errado nem vai ao servidor; a mensagem é a mesma de usuário/senha errados (não revela qual dos dois falhou). */
+    if (!R.validarUsuario(usuario).ok || senha.length < R.SENHA_MIN) return set({ erro: R.MENSAGENS.credenciais, msg: '' });
     set({ busy: true, erro: '', msg: '' });
     CL.auth.entrar(usuario, senha, CL.deviceId()).then(function (r) {
       if (!r.ok) return set({ busy: false, s: '', campo: 's', erro: R.mensagemDeErro(r.codigo, r) });
@@ -47,10 +49,10 @@ function App() {
       });
     }).catch(function () { set({ busy: false, erro: R.MENSAGENS.semRede }); });
   }
-  /* Texto vindo do teclado flutuante: só números, até o tamanho do campo. */
+  /* Texto vindo do teclado flutuante: usuário só com números; senha com qualquer caractere; até o tamanho do campo. */
   function numeros(texto) {
     if (ref.current.busy) return;
-    var c = ref.current.campo, novo = String(texto).replace(/\D/g, '').slice(0, MAX[c]);
+    var c = ref.current.campo, novo = (c === 'u' ? String(texto).replace(/\D/g, '') : String(texto)).slice(0, MAX[c]);
     if (novo === ref.current[c]) return;
     var p = { erro: '', msg: '' }; p[c] = novo; set(p);
     if (c === 'u' && novo.length === MAX.u) set({ campo: 's' });
@@ -58,6 +60,7 @@ function App() {
   function digito(d) {
     if (ref.current.busy) return; // entrando: campos travados
     var c = ref.current.campo, v = ref.current[c];
+    if (c === 'u' && !/^\d$/.test(d)) return; // o usuário (celular) só aceita números
     if (v.length >= MAX[c]) return;
     var novo = v + d, p = { erro: '', msg: '' }; p[c] = novo; set(p);
     if (c === 'u' && novo.length === MAX.u) set({ campo: 's' });
@@ -86,7 +89,9 @@ function App() {
   }
   React.useEffect(function () {
     function onKey(e) {
-      if (/^\d$/.test(e.key)) { e.preventDefault(); digito(e.key); }
+      var campoSenha = ref.current.campo === 's';
+      /* Senha aceita letra e símbolo (uma tecla = um caractere, sem Ctrl/Alt); usuário só número. */
+      if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && (campoSenha ? e.key !== ' ' : /^\d$/.test(e.key))) { e.preventDefault(); digito(e.key); }
       else if (e.key === 'Backspace') { e.preventDefault(); e.stopImmediatePropagation(); apagar(); }
       else if (e.key === 'Enter' && enterConfirma(document.activeElement)) { e.preventDefault(); e.stopPropagation(); confirmar(); }
     }
@@ -96,16 +101,16 @@ function App() {
 
   return h('div', null,
     h('h1', null, 'Entrar'),
-    h(C.DigitField, { label: 'Usuário', value: st.u, placeholder: 'Digite o usuário', disabled: st.busy, active: st.campo === 'u', error: !!st.erro, onClick: function (ev) { tocouNoCampo('u', ev); } }),
+    h(C.DigitField, { label: 'Usuário', value: st.u, placeholder: 'Celular com 55 e DDD (13 números)', disabled: st.busy, active: st.campo === 'u', error: !!st.erro, onClick: function (ev) { tocouNoCampo('u', ev); } }),
     h(C.DigitField, { label: 'Senha', value: st.s, masked: true, reveal: !!st.ver, onToggleReveal: function () { set({ ver: !ref.current.ver }); }, placeholder: 'Digite a senha', disabled: st.busy, active: st.campo === 's', error: !!st.erro, onClick: function (ev) { tocouNoCampo('s', ev); } }),
     st.erro && h('div', { className: 'msg err', role: 'alert' }, st.erro),
     st.msg && h('div', { className: 'msg', role: 'status' }, st.msg),
     /* Celular e computador: campo escondido que chama o teclado numérico do aparelho (o teclado da tela embutido saiu). */
-    !NA_TV && h('input', { ref: entradaNativa, className: 'entrar__nativo', type: 'text', inputMode: 'numeric', pattern: '[0-9]*', autoComplete: 'off', 'aria-hidden': 'true', tabIndex: -1,
-      onInput: function (e) { String(e.target.value).replace(/\D/g, '').split('').forEach(digito); e.target.value = ''; } }),
+    !NA_TV && h('input', { ref: entradaNativa, className: 'entrar__nativo', type: 'text', inputMode: st.campo === 'u' ? 'numeric' : 'text', autoComplete: 'off', autoCapitalize: 'off', autoCorrect: 'off', spellCheck: false, 'aria-hidden': 'true', tabIndex: -1,
+      onInput: function (e) { String(e.target.value).replace(st.campo === 'u' ? /\D/g : /\s/g, '').split('').forEach(digito); e.target.value = ''; } }),
     /* TV: o mesmo teclado flutuante da busca, só com números, por cima da tela e com o foco no campo que está sendo digitado. */
     teclado && h('div', { className: 'teclado-flutuante' }, h(C.TextKeyboard, {
-      soNumeros: true, value: st[st.campo], onChange: numeros, rotuloAvancar: st.campo === 'u' ? 'Próximo' : 'Entrar',
+      soNumeros: st.campo === 'u', value: st[st.campo], onChange: numeros, rotuloAvancar: st.campo === 'u' ? 'Próximo' : 'Entrar',
       onClose: fecharTeclado, onDone: confirmar })),
     /* Botão Entrar sempre visível (clique, toque ou OK do controle). Enquanto entra: campos e botão travados e o
        "loading" fica DENTRO do botão, sem linha nova que empurre a tela. */
@@ -113,7 +118,7 @@ function App() {
       h(C.ActionButton, { variant: 'primary', icon: 'check', loading: st.busy, onClick: function () { setTeclado(false); entrar(ref.current.u, ref.current.s); } }, st.busy ? 'Entrando' : 'Entrar'),
       h(C.ActionButton, { icon: 'settings', disabled: st.busy, onClick: function () { location.href = 'recuperar.html'; } }, 'Esqueci minha senha')),
     /* As contas de exemplo só aparecem no modo de teste (computador local); no login de verdade não há dica nenhuma. */
-    CL.modoLogin === 'teste' && h('div', { className: 'entrar__aviso' }, 'Modo de teste: administrador 010101 / 123456, cliente 111111 / 222222 (contas de exemplo).'));
+    CL.modoLogin === 'teste' && h('div', { className: 'entrar__aviso' }, 'Modo de teste: administrador 5511982069969 / Teste@123, cliente 5511911111111 / Teste@222 (contas de exemplo).'));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));
 CL.initNav();

@@ -223,11 +223,11 @@ class AppLib:
     # ---------- Firebase falso (login de verdade sem internet nem conta real) ----------
     def usar_firebase_falso(self):
         """Responde no lugar do Google (login, banco) e da função /api/criar-usuario, como eles responderiam.
-        Contas: administrador 010101/123456 e cliente 111111/222222. Guarda o que a tela mandou para a API."""
+        Contas: administrador 5511982069969/123456 e cliente 5511911111111/Teste@222. Guarda o que a tela mandou para a API."""
         import json
         contas = {
-            '010101': {'senha': '123456', 'uid': 'uid-adm', 'papel': 'admin', 'periodo': {'plano': 'gratis', 'telas': 1, 'fim': None}},
-            '111111': {'senha': '222222', 'uid': 'uid-cli', 'papel': 'cliente', 'periodo': {'plano': 'mensal', 'telas': 2, 'fim': '2099-01-01T00:00:00Z'}},
+            '5511982069969': {'senha': 'Teste@123', 'uid': 'uid-adm', 'papel': 'admin', 'periodo': {'plano': 'gratis', 'telas': 1, 'fim': None}},
+            '5511911111111': {'senha': 'Teste@222', 'uid': 'uid-cli', 'papel': 'cliente', 'periodo': {'plano': 'mensal', 'telas': 2, 'fim': '2099-01-01T00:00:00Z'}},
         }
         por_uid = {c['uid']: (u, c) for u, c in contas.items()}
         self.pedidos_api = []
@@ -259,7 +259,7 @@ class AppLib:
         def api(route):
             self.pedidos_api.append({'auth': route.request.headers.get('authorization'), 'corpo': json.loads(route.request.post_data or '{}')})
             d = self.pedidos_api[-1]['corpo']
-            responder(route, 200, {'ok': True, 'usuario': d.get('usuario') or '654321', 'senha': '987654', 'periodo': {'plano': d['plano'], 'telas': d['telas'], 'inicio': '2026-12-03T12:00:00Z', 'fim': '2027-01-03T12:00:00Z'}})
+            responder(route, 200, {'ok': True, 'usuario': d.get('usuario') or '5511999995555', 'senha': 'Ab@98765', 'periodo': {'plano': d['plano'], 'telas': d['telas'], 'inicio': '2026-12-03T12:00:00Z', 'fim': '2027-01-03T12:00:00Z'}})
 
         self._ctx.route('**/identitytoolkit.googleapis.com/**', login)
         self._ctx.route('**/firestore.googleapis.com/**', banco)
@@ -584,10 +584,22 @@ class AppLib:
     def pressionar(self, tecla):
         self.page.keyboard.press(tecla)
 
-    def tocar_teclas(self, digitos):
-        """Toca nas teclas do teclado flutuante (só números), uma a uma."""
-        for d in digitos:
-            self.page.locator(f'button[aria-label="{d}"]').first.click()
+    def tocar_teclas(self, texto):
+        """Toca nas teclas do teclado flutuante, uma a uma. No teclado só de números (usuário) a tecla já está na tela;
+        no teclado completo (senha) troca sozinho entre letras, maiúsculas (⇧ Aa) e números/símbolos (123)."""
+        for c in texto:
+            tecla = self.page.locator(f'.cl-kb button[aria-label="{c}"]')
+            for _ in range(3):
+                if tecla.count() > 0:
+                    break
+                if c.isalpha():
+                    if self.page.locator('.cl-kb button[aria-label="Letras"]').count() > 0:
+                        self.page.locator('.cl-kb button[aria-label="Letras"]').first.click()
+                    else:
+                        self.page.locator('.cl-kb button[aria-label="Maiúsculas"]').first.click()  # liga/desliga o ⇧
+                elif self.page.locator('.cl-kb button[aria-label="Números e símbolos"]').count() > 0:
+                    self.page.locator('.cl-kb button[aria-label="Números e símbolos"]').first.click()
+            tecla.first.click()
 
     def tocar_no_botao_do_teclado(self, nome):
         self.page.locator(f'button[aria-label="{nome}"]').first.click()
@@ -1533,6 +1545,26 @@ class AppLib:
         alvo.wait_for(state='visible')
         self.evidencias.marcar(alvo)
 
+    def usuario_cabe_inteiro_no_campo(self):
+        """Com os 13 números digitados, o valor cabe inteiro, numa linha só, dentro do campo Usuário (issue #308):
+        nenhum número cortado (o valor não é mais largo que o campo) e a altura não cresce (nada quebrou de linha)."""
+        TelaEntrar(self.page).esperar_pronta()
+        self.page.keyboard.type('5511982069969', delay=20)
+        campo = self.page.locator('.cl-digits').first
+        medidas = self.page.evaluate("""() => {
+          const c = document.querySelector('.cl-digits'), v = c.querySelector('.cl-digits__value');
+          const lh = parseFloat(getComputedStyle(v).lineHeight);
+          return { texto: v.innerText.replace(/\\s/g, ''), rolagem: v.scrollWidth, visivel: v.clientWidth, altura: v.getBoundingClientRect().height, linha: lh,
+                   dentro: v.getBoundingClientRect().right <= c.getBoundingClientRect().right + 1 };
+        }""")
+        self.evidencias.marcar(campo)
+        if not medidas['texto'].startswith('5511982069969'):
+            raise AssertionError(f"O campo mostra {medidas['texto']!r}; esperado 5511982069969.")
+        if medidas['rolagem'] > medidas['visivel'] + 1:
+            raise AssertionError(f"O usuário é mais largo ({medidas['rolagem']}px) que o campo ({medidas['visivel']}px): números cortados.")
+        if medidas['altura'] > medidas['linha'] * 1.5 or not medidas['dentro']:
+            raise AssertionError(f'O usuário quebrou de linha ou saiu do campo: {medidas}')
+
     def conferir_texto_de_exemplo(self, rotulo, estado):
         """estado: "aparece" (campo sem foco) ou "não aparece" (o foco entrou no campo)."""
         tela = TelaEntrar(self.page)
@@ -1558,11 +1590,10 @@ class AppLib:
         tela = TelaEntrar(self.page)
         tela.esperar_pronta()
         self.page.evaluate("() => { const o = CL.auth.entrar; CL.auth.entrar = function () { const a = arguments; return new Promise(r => setTimeout(() => r(o.apply(CL.auth, a)), 1500)); }; }")
-        for n in '111111':
+        for n in '5511911111111':
             self.page.keyboard.press(n)
         self.page.keyboard.press('Enter')
-        for n in '222222':
-            self.page.keyboard.press(n)
+        self.page.keyboard.type('Teste@222')
         medir = "() => [...document.querySelectorAll('.entrar__card h1, .cl-digits, .btns--entrar .cl-btn')].map(e => Math.round(e.getBoundingClientRect().top) + ':' + Math.round(e.getBoundingClientRect().height)).join('|')"
         antes = self.page.evaluate(medir)
         botao = self.page.locator('.btns--entrar .cl-btn--primary')

@@ -142,32 +142,33 @@ test('batimento mantém o aparelho online; aparelho derrubado é avisado', async
 });
 
 // ---------- criar usuário (só administrador) ----------
-test('administrador cria usuário automático com 6 números e senha de 6 números', async () => {
+test('administrador cria usuário com o celular de 13 números e senha que cumpre a regra', async () => {
   const { s } = criar();
   await s.entrar(ADM.usuario, ADM.senha, 'a');
-  const r = await s.criarUsuario({ modo: 'auto', plano: 'mensal', telas: 2 });
+  const r = await s.criarUsuario({ usuario: '5511999998888', plano: 'mensal', telas: 2 });
   assert.equal(r.ok, true);
-  assert.match(r.usuario, /^\d{6}$/);
-  assert.match(r.senha, /^\d{6}$/);
+  assert.equal(r.usuario, '5511999998888');
+  assert.equal(R.validarSenha(r.senha).ok, true);
   // o usuário criado consegue entrar
-  const { s: s2 } = [{ s }][0];
   const e = await s.entrar(r.usuario, r.senha, 'novo');
   assert.equal(e.ok, true);
 });
 
-test('criação manual exige 11 números e recusa usuário repetido', async () => {
+test('criação exige 13 números e recusa usuário repetido', async () => {
   const { s } = criar();
   await s.entrar(ADM.usuario, ADM.senha, 'a');
-  assert.equal((await s.criarUsuario({ modo: 'manual', usuario: '123', plano: 'mensal', telas: 1 })).codigo, 'usuario_invalido');
-  const ok = await s.criarUsuario({ modo: 'manual', usuario: '11999998888', plano: 'mensal', telas: 1 });
+  assert.equal((await s.criarUsuario({ usuario: '123', plano: 'mensal', telas: 1 })).codigo, 'usuario_invalido');
+  assert.equal((await s.criarUsuario({ usuario: '11999998888', plano: 'mensal', telas: 1 })).codigo, 'usuario_invalido'); // 11 números não vale mais
+  assert.equal((await s.criarUsuario({ plano: 'mensal', telas: 1 })).codigo, 'usuario_invalido'); // sem usuário: não há mais sorteio
+  const ok = await s.criarUsuario({ usuario: '5511999998888', plano: 'mensal', telas: 1 });
   assert.equal(ok.ok, true);
-  assert.equal((await s.criarUsuario({ modo: 'manual', usuario: '11999998888', plano: 'mensal', telas: 1 })).codigo, 'usuario_existente');
+  assert.equal((await s.criarUsuario({ usuario: '5511999998888', plano: 'mensal', telas: 1 })).codigo, 'usuario_existente');
 });
 
 test('degustação cria usuário com 1 tela e 2 horas', async () => {
   const { s } = criar();
   await s.entrar(ADM.usuario, ADM.senha, 'a');
-  const r = await s.criarUsuario({ modo: 'auto', plano: 'degustacao' });
+  const r = await s.criarUsuario({ usuario: '5511999997777', plano: 'degustacao' });
   assert.equal(r.ok, true);
   assert.equal(r.periodo.telas, 1);
   assert.equal(r.periodo.fim.getTime() - r.periodo.inicio.getTime(), 2 * 3600 * 1000);
@@ -176,12 +177,12 @@ test('degustação cria usuário com 1 tela e 2 horas', async () => {
 test('quem não é administrador não cria usuário (o servidor confere, não a tela)', async () => {
   const { s } = criar();
   await s.entrar(CLI.usuario, CLI.senha, 'a');
-  assert.equal((await s.criarUsuario({ modo: 'auto', plano: 'gratis', telas: 1 })).codigo, 'nao_autorizado');
+  assert.equal((await s.criarUsuario({ usuario: '5511999995555', plano: 'gratis', telas: 1 })).codigo, 'nao_autorizado');
 });
 
 test('sem login ninguém cria usuário', async () => {
   const { s } = criar();
-  assert.equal((await s.criarUsuario({ modo: 'auto', plano: 'mensal', telas: 1 })).codigo, 'nao_autorizado');
+  assert.equal((await s.criarUsuario({ usuario: '5511999995555', plano: 'mensal', telas: 1 })).codigo, 'nao_autorizado');
 });
 
 test('senhas não ficam guardadas em texto', async () => {

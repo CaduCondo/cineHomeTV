@@ -18,11 +18,11 @@ function Escolha(props) {
 }
 
 function App() {
-  var s = React.useState({ modo: null, usuario: '', plano: null, telas: null, erro: '', busy: false, resultado: null }), st = s[0];
+  var s = React.useState({ modo: 'manual', usuario: '', plano: null, telas: null, erro: '', busy: false, resultado: null }), st = s[0];
   var ref = React.useRef(st); ref.current = st;
   function set(p) { s[1](function (o) { return Object.assign({}, o, p); }); }
 
-  /* Usuário manual (11 números): na TV o teclado FLUTUANTE padrão (o mesmo da busca e do login, só números); no celular
+  /* Usuário = celular com 13 números (55 + DDD + número; issue #308): na TV o teclado FLUTUANTE padrão (o mesmo da busca e do login, só números); no celular
      e no computador o teclado do próprio aparelho (campo escondido que o chama). O teclado embutido na tela saiu. */
   var tecladoAberto = React.useState(false), teclado = tecladoAberto[0], setTeclado = tecladoAberto[1];
   var nativa = React.useRef(null), semReabrir = React.useRef(false);
@@ -32,8 +32,8 @@ function App() {
       if (ev && ev.type === 'click') setTeclado(true);
     } else if (ev && ev.type === 'click' && nativa.current) nativa.current.focus();
   }
-  function numeros(texto) { if (ref.current.modo === 'manual' && !ref.current.plano) set({ usuario: String(texto).replace(/\D/g, '').slice(0, 11), erro: '' }); }
-  function digito(d) { if (ref.current.modo === 'manual' && !ref.current.plano && ref.current.usuario.length < 11) set({ usuario: ref.current.usuario + d, erro: '' }); }
+  function numeros(texto) { if (ref.current.modo === 'manual' && !ref.current.plano) set({ usuario: String(texto).replace(/\D/g, '').slice(0, R.TAM_USUARIO), erro: '' }); }
+  function digito(d) { if (ref.current.modo === 'manual' && !ref.current.plano && ref.current.usuario.length < R.TAM_USUARIO) set({ usuario: ref.current.usuario + d, erro: '' }); }
   function apagar() { set({ usuario: ref.current.usuario.slice(0, -1), erro: '' }); }
   React.useEffect(function () {
     function onKey(e) {
@@ -56,7 +56,7 @@ function App() {
     var x = ref.current;
     if (x.busy) return; // evita criar dois usuários com dois cliques
     set({ busy: true, erro: '' });
-    CL.auth.criarUsuario({ modo: x.modo, usuario: x.usuario, plano: x.plano, telas: x.telas }).then(function (r) {
+    CL.auth.criarUsuario({ modo: 'manual', usuario: x.usuario, plano: x.plano, telas: x.telas }).then(function (r) {
       if (!r.ok) {
         var msg = r.codigo === 'usuario_existente' ? 'Esse usuário já existe.' : r.codigo === 'nao_autorizado' ? 'Você não tem permissão para criar usuários.' : (r.erro || 'Não foi possível criar o usuário.');
         return set({ busy: false, erro: msg });
@@ -67,12 +67,12 @@ function App() {
       set({ busy: false, erro: R.MENSAGENS.semRede });
     });
   }
-  function reiniciar() { set({ modo: null, usuario: '', plano: null, telas: null, erro: '', resultado: null, manualOk: false }); }
+  function reiniciar() { set({ modo: 'manual', usuario: '', plano: null, telas: null, erro: '', resultado: null, manualOk: false }); }
 
-  var x = st, passo = x.resultado ? 4 : (x.plano && (x.plano === 'degustacao' || x.telas)) ? 3 : x.plano ? 3 : (x.modo === 'auto' || x.manualOk) ? 2 : 1;
+  var x = st, passo = x.resultado ? 4 : (x.plano && (x.plano === 'degustacao' || x.telas)) ? 3 : x.plano ? 3 : x.manualOk ? 2 : 1;
   var cab = h('div', null,
     h('div', { className: 'topbar' }, h('h1', { className: 'h-title' }, 'Criar usuário')),
-    h('div', { className: 'stepper' }, ['1 Como criar', '2 Tempo de acesso', '3 Telas', '4 Pronto'].map(function (t, i) { return h('span', { key: i, className: i + 1 <= passo ? 'on' : '' }, t); })));
+    h('div', { className: 'stepper' }, ['1 Celular', '2 Tempo de acesso', '3 Telas', '4 Pronto'].map(function (t, i) { return h('span', { key: i, className: i + 1 <= passo ? 'on' : '' }, t); })));
 
   if (x.resultado) {
     var r = x.resultado, texto = R.textoBoasVindas({ app: APP, plano: x.plano, telas: r.periodo.telas, ate: r.periodo.fim, usuario: r.usuario, senha: r.senha });
@@ -88,14 +88,11 @@ function App() {
 
   /* passo 1: como criar */
   var blocos = [cab];
-  blocos.push(h('h2', { key: 'p1', className: 'h-sec' }, '1. Como criar o usuário?'),
-    h('div', { key: 'm', className: 'choices two' },
-      h(Escolha, { titulo: 'Criar usuário automaticamente', sub: 'Usuário e senha de 6 números sorteados', on: x.modo === 'auto', onClick: function () { set({ modo: 'auto', manualOk: false, plano: null, telas: null, erro: '' }); } }),
-      h(Escolha, { titulo: 'Criar usuário manualmente', sub: 'Você digita o usuário (11 números); a senha é sorteada', on: x.modo === 'manual', onClick: function () { set({ modo: 'manual', manualOk: false, plano: null, telas: null, erro: '' }); } })));
+  blocos.push(h('h2', { key: 'p1', className: 'h-sec' }, '1. Qual o celular do cliente?'));
 
   if (x.modo === 'manual' && !x.manualOk) {
     blocos.push(h('div', { key: 'man', style: { maxWidth: 420, margin: '16px 0', display: 'flex', flexDirection: 'column', gap: 10 } },
-      h(C.DigitField, { label: 'Usuário (11 números, telefone com DDD)', value: x.usuario, placeholder: '00000000000', active: true, error: !!x.erro, onClick: tocouNoCampo }),
+      h(C.DigitField, { label: 'Usuário (13 números: 55 + DDD + celular)', value: x.usuario, placeholder: '5511999998888', active: true, error: !!x.erro, onClick: tocouNoCampo }),
       x.erro && h('div', { className: 'msg err', role: 'alert' }, x.erro),
       /* No celular: copie o telefone do cliente e cole aqui (aceita (11) 99999-8888 e +55) */
       h(C.Field, { label: 'Ou cole o telefone aqui', value: x.usuario, placeholder: 'Cole o telefone', type: 'tel', name: 'colar-usuario', onChange: function (v) { set({ usuario: R.limparTelefone(v), erro: '' }); } }),
@@ -109,7 +106,7 @@ function App() {
   }
 
   /* passo 2: plano */
-  if (x.modo === 'auto' || x.manualOk) {
+  if (x.manualOk) {
     blocos.push(h('h2', { key: 'p2', className: 'h-sec' }, '2. Quanto tempo de acesso?'),
       h('div', { key: 'pl', className: 'choices' }, PLANOS.map(function (p) {
         return h(Escolha, { key: p.id, titulo: p.nome, sub: DUR[p.id], on: x.plano === p.id, onClick: function () { set({ plano: p.id, telas: p.id === 'degustacao' ? 1 : null, erro: '' }); } });
