@@ -267,3 +267,6 @@ html[data-layout="phone"] .cl-stars__star svg { width: 24px; height: 24px; }
 .cl-poster__topo .cl-poster__fav { margin: 0 auto; position: static; width: 22px; height: 22px; flex: none; }
 /* etiquetas "Filme"/"Série"/"Canal" saem do topo (que agora é da nota, do coração e da data) e vão para baixo, à esquerda */
 .cl-poster .cl-flag, .cl-poster .cl-tag { top: auto; right: auto; left: 4px; bottom: 10px; }
+/* "Data de Lançamento:" antes do botão da data (tela do filme/série); rótulo e data nunca se separam numa quebra de linha */
+.cl-meta__data { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.cl-meta__rotulo { font: 600 16px/20px var(--font-sans); color: var(--ink); }

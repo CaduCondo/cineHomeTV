@@ -92,25 +92,36 @@ function Creditos(props) {
 }
 
 function App() {
-  var s = React.useState({ tmdb: null, item: undefined, info: null, season: null, fav: false, msg: '', related: [], cats: [], lista: [], fotos: {}, nota: CL.minhaNota(T, ID), dandoNota: false });
+  var s = React.useState({ esperaInfo: true, esperaTmdb: true, tmdb: null, item: undefined, info: null, season: null, fav: false, msg: '', related: [], cats: [], lista: [], fotos: {}, nota: CL.minhaNota(T, ID), dandoNota: false });
   var st = s[0];
   function set(p) { s[1](function (o) { return Object.assign({}, o, p); }); }
 
   React.useEffect(function () {
+    // Cronômetro (#340): o console mostra quanto cada etapa levou. Se a tela demorar de novo, o número diz quem foi o lento.
+    var t0 = performance.now();
+    function marca(etapa) { console.info('[detalhe] ' + etapa + ': ' + ((performance.now() - t0) / 1000).toFixed(1).replace('.', ',') + ' s'); }
+    // 1) O provedor é o mais lento (pode levar dezenas de segundos), e só precisa do código do título, que já está na
+    //    página: o pedido sai AGORA, em paralelo com a leitura da lista, em vez de esperar por ela (#340).
+    var pedidoInfo = CL.fetchInfo(T, { id: ID }).then(function (i) { marca('detalhes do provedor'); return i; })
+      .catch(function (e) { console.warn('Detalhes do provedor: ' + e.message); return null; });
+    // 2) A lista e as categorias vêm do próprio aparelho: rápido.
     Promise.all([CL.loadKind(T), CL.loadCats()]).then(function (r) {
+      marca('lista lida');
       var list = r[0], cats = (r[1] || {})[T] || [];
       var item = list.filter(function (x) { return x.id === ID; })[0] || null;
       // outras versões do mesmo filme (4K, HD...): o player escolhe pela Qualidade da imagem e desce se travar (issue #119)
       if (item && T === 'movie') item.versoes = window.CLAssistir.versoesDoFilme(list, item);
-      set({ item: item, fav: item ? CL.isFav(T, ID) : false, lista: list, cats: cats, related: K.vocePodeGostar(list, item, cats) });
+      var guardado = item ? CL.dadosTmdbGuardados(T, ID) : null; // ficha do TMDB já vista neste aparelho: aparece na hora
+      set({ item: item, fav: item ? CL.isFav(T, ID) : false, lista: list, cats: cats, related: K.vocePodeGostar(list, item, cats), tmdb: guardado, esperaInfo: !!item && !item.info, esperaTmdb: !!item && !guardado });
       if (item) {
         document.title = item.n + ' · CineHomeTV';
         // TMDB (#160/#168): streaming e créditos; sem servidor/sem dados a tela segue igual (erro não é engolido: fica no console)
         var nomeLimpo = item.n.replace(/\s*\((\d{4})\)\s*$/, ''), anoDoNome = (/\((\d{4})\)\s*$/.exec(item.n) || [])[1] || item.y;
-        if (CL.auth && CL.auth.tmdbTitulo) CL.auth.tmdbTitulo(T === 'series' ? 'serie' : 'filme', nomeLimpo, anoDoNome).then(function (d) { if (d) { CL.guardarFichaTmdb(T, ID, d); set({ tmdb: d }); } })
-          .catch(function (e) { console.warn('TMDB: ' + e.message); });
-        if (item.info) set({ info: item.info });
-        else CL.fetchInfo(T, item).then(function (info) { if (info) set({ info: info }); }).catch(function () {});
+        if (!guardado && CL.auth && CL.auth.tmdbTitulo) CL.auth.tmdbTitulo(T === 'series' ? 'serie' : 'filme', nomeLimpo, anoDoNome).then(function (d) { marca('TMDB'); if (d) { CL.guardarFichaTmdb(T, ID, d); set({ tmdb: d, esperaTmdb: false }); } else set({ esperaTmdb: false }); })
+          .catch(function (e) { console.warn('TMDB: ' + e.message); set({ esperaTmdb: false }); });
+        else set({ esperaTmdb: false });
+        if (item.info) set({ info: item.info, esperaInfo: false });
+        else pedidoInfo.then(function (info) { set({ info: info || null, esperaInfo: false }); });
       }
     });
   }, []);
@@ -179,10 +190,13 @@ function App() {
   function irPara(url) { if (url) location.href = url; }
   function salvarNota(n) { CL.darNota(T, item.id, n); set({ nota: n, dandoNota: false }); }
 
+  var carregando = st.esperaInfo || st.esperaTmdb; // enquanto algo ainda está chegando, não diz "Sem …" (#340)
   var fundo = D.fundoPromocional(info, st.tmdb); // foto promocional: fundo da tela (#193); sem foto, o fundo escuro de sempre
   var colunas = D.colunasDoDetalhe(T);            // filme e série: texto + vídeo, sem pôster ao lado da sinopse (#255)
 
   return h('div', null,
+    // enquanto a foto promocional não chega, o próprio pôster (que já está na lista) borrado serve de fundo provisório (#340)
+    !fundo && item.p && ReactDOM.createPortal(h('div', { className: 'detalhe-fundo detalhe-fundo--provisorio', 'data-testid': 'fundo-provisorio', style: { backgroundImage: 'url("' + item.p.replace(/["\\]/g, '') + '")' }, 'aria-hidden': 'true' }), document.body),
     fundo && ReactDOM.createPortal(h('div', { className: 'detalhe-fundo', 'data-testid': 'fundo-promocional', style: { backgroundImage: 'url("' + fundo.replace(/["\\]/g, '') + '")' }, 'aria-hidden': 'true' }), document.body),
     h('div', { className: 'detail-top detail-top--previa detail-top--' + (T === 'series' ? 'serie' : 'filme') + (fundo ? ' detail-top--com-fundo' : '') },
       colunas.indexOf('imagem') >= 0 && h('div', { className: 'detail-poster' },
@@ -191,7 +205,7 @@ function App() {
         h('h1', { className: 'h-xl', style: { marginBottom: 12 } }, item.n),
         // data (DD/MM/AAAA, ou o ano), nota e gêneros: cada um abre a listagem já filtrada
         h(C.MetaChips, {
-          year: ano || undefined, date: data || undefined, rating: rating || undefined, source: 'Nota', semFonte: true, /* #200: só o número X,XX */ genres: genres,
+          year: ano || undefined, date: data || undefined, dateLabel: 'Data de Lançamento:', rating: rating || undefined, source: 'Nota', semFonte: true, /* #200: só o número X,XX */ genres: genres,
           onYear: ano ? function () { irPara(D.linkDoAno(T, ano)); } : undefined,
           onRating: rating ? function () { irPara(D.linkDaNota(T, rating)); } : undefined,
           onGenre: function (g) { irPara(D.linkDoGenero(T, g)); }, genreOk: function (g) { return !!D.linkDoGenero(T, g); },
@@ -199,7 +213,7 @@ function App() {
           extra: K.marcasDoTitulo(item, st.cats).map(function (m) { return h(C.StreamingMark, { key: m.chave, marca: m, className: 'cl-stream--grande' }); })
         }),
         pais.length > 0 && h('p', { className: 'pais' }, 'País: ' + pais.join(', ')),
-        plot ? h('p', { className: 'plot' }, plot) : h('p', { className: 'plot muted' }, 'Sem sinopse nesta lista.'),
+        plot ? h('p', { className: 'plot' }, plot) : h('p', { className: 'plot muted', 'data-testid': 'sinopse-carregando' }, carregando ? 'Carregando sinopse…' : 'Sem sinopse nesta lista.'),
         st.msg && h('div', { className: 'msg', role: 'status', style: { marginBottom: 12 } }, st.msg),
         h('div', { className: 'btns' },
           // "Continuar de 12:34": diz de onde volta (série: e qual episódio). Terminado (95% ou mais): Assistir.
@@ -215,7 +229,7 @@ function App() {
 
     /* Elenco: personagem ACIMA da foto, nome real do ator ABAIXO (#202); cada ator abre a página dele */
     h('div', { className: 'elenco' }, h('h2', { className: 'h-sec h-sec--menor' }, 'Elenco'),
-      cast.length === 0 && h('p', { className: 'muted', 'data-testid': 'sem-elenco' }, 'Sem elenco nesta lista.'), // o bloco nunca some (#255)
+      cast.length === 0 && h('p', { className: 'muted', 'data-testid': 'sem-elenco' }, carregando ? 'Carregando elenco…' : 'Sem elenco nesta lista.'), // o bloco nunca some (#255)
       cast.length > 0 && h(C.Carousel, { perPage: { tv: 8, tablet: 5, phone: 3 } }, cast.map(function (c, i) {
         return h(C.CastAvatar, { key: i, name: c.name, character: c.character, src: c.img || st.fotos[c.name] || undefined,
           onClick: function () { location.href = 'ator.html?' + new URLSearchParams({ nome: c.name, t: T }); } });
