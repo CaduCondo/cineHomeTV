@@ -523,3 +523,13 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - A caixa tapa a tela, deixa o resto sem foco, funciona com setas/OK do controle remoto e **Esc/Voltar fecha** (equivale a OK no aviso e a "Não" na pergunta). Ao fechar, o foco volta para onde estava.
 - Textos fixos ficam em `CLRules.MENSAGENS` (ex.: `canalExemplo`, `apagarLista`).
 - Teste que impede a volta do problema: `tests/unit/sem-caixas-nativas.test.js` (varre `app/` e `admin/`) e `tests/robot/features/31_mensagens_do_app.robot` (falha se o navegador abrir caixa nativa).
+
+## Tela do filme/série rápida e arrumada (#340 a #343; pedido do CaDu, 29/dez/2026)
+
+- **Nada espera pelo provedor para aparecer.** Ao abrir o título, o pedido dos detalhes ao provedor sai na hora (só precisa do código do título), em paralelo com a leitura da lista. A tela já mostra título, data, nota, botões, pôster e, como fundo provisório, o pôster borrado; onde ainda falta dado aparece "Carregando sinopse…" / "Carregando elenco…" (nunca "Sem …" enquanto algo ainda está chegando). Quando chega a foto promocional, ela substitui o fundo provisório.
+- **Ficha do TMDB guardada no aparelho** (7 dias, os 30 últimos títulos): na segunda vez a sinopse, o elenco com personagem, os gêneros e o fundo aparecem na hora. As chamadas ao TMDB no servidor têm limite de 8 s.
+- **Cronômetro no console** (`[detalhe] … s`): se demorar de novo, mostra qual etapa foi a lenta (provedor, lista ou TMDB).
+- **Cache do TMDB no servidor tem versão** (`v: 2`): o que foi gravado antes do personagem existir é buscado de novo, senão o elenco ficava sem o nome do personagem por até 30 dias.
+- **Botões de ação numa linha só** (Assistir, trailer, lista, nota) na TV e no computador, inclusive "Minha nota: X,XX"; só no tablet e no celular eles podem descer de linha.
+- **Espaços:** as setas do carrossel de Elenco e de "Você também pode gostar:" ficam na linha do título; a linha do personagem (acima da foto) mantém 36 px reservados.
+- Testes: `tests/robot/features/33_tela_do_filme_rapida.robot` e `tests/unit/tmdb.test.js`.
