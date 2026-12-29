@@ -568,7 +568,21 @@
     var m = CL.get('tmdbfichas', {});
     m[t + ':' + id] = { pais: d.pais || [], classificacao: d.classificacao || '', duracao: d.duracao || 0, idioma: d.idioma || '' };
     CL.set('tmdbfichas', m);
+    guardarDadosTmdb(t, id, d);
   };
+  /* Dados completos do TMDB guardados neste aparelho (#340): na segunda vez que a pessoa abre o título, sinopse, elenco
+     com personagem, gêneros e fundo aparecem na hora, sem esperar o servidor. Vale 7 dias; guarda só os 30 últimos. */
+  var VALE_TMDB_MS = 7 * 24 * 3600 * 1000, MAX_TMDB = 30;
+  CL.dadosTmdbGuardados = function (t, id) {
+    var r = CL.get('tmdbcompleto', {})[t + ':' + id];
+    return r && r.d && Date.now() - r.em < VALE_TMDB_MS ? r.d : null;
+  };
+  function guardarDadosTmdb(t, id, d) {
+    var m = CL.get('tmdbcompleto', {});
+    m[t + ':' + id] = { d: d, em: Date.now() };
+    Object.keys(m).sort(function (a, b) { return m[b].em - m[a].em; }).slice(MAX_TMDB).forEach(function (k) { delete m[k]; });
+    CL.set('tmdbcompleto', m);
+  }
   /** Fichas de um tipo ('movie' | 'series') como { id: ficha }. */
   CL.fichasTmdb = function (t) {
     var m = CL.get('tmdbfichas', {}), out = {};

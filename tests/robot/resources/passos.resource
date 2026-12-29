@@ -1138,6 +1138,18 @@ O elenco aparece acima das temporadas
     ${ok}=    App.Elenco Fica Acima Das Temporadas
     Should Be True    ${ok}    O elenco não está acima das abas de temporada
 
+Título, fundo e "Carregando sinopse…" de "${titulo}" aparecem antes dos detalhes do provedor
+    App.Tela Mostra O Que Ja Tem    ${titulo}
+
+A sinopse "${texto}" chega depois
+    App.Sinopse Chega Depois    ${texto}
+
+Os botões de ação ficam todos na mesma linha
+    App.Botoes Na Mesma Linha
+
+Os espaços entre os blocos são curtos e o personagem tem o seu lugar acima da foto
+    App.Espacos Do Detalhe Curtos
+
 O personagem "${papel}" aparece acima da foto
     ${ok}=    App.Personagem Abaixo Da Foto    ${papel}
     Should Be True    ${ok}    O personagem não está acima da foto

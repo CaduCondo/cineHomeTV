@@ -525,3 +525,14 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - Teste que impede a volta do problema: `tests/unit/sem-caixas-nativas.test.js` (varre `app/` e `admin/`) e `tests/robot/features/31_mensagens_do_app.robot` (falha se o navegador abrir caixa nativa).
 - **Camada da Programação sobre o player (#347):** fecha ao clicar fora, no ✕, com Esc/Voltar; abre já, sem esperar a lista de canais, e nunca fica sem saída. A TV continua tocando.
 - **Programa de agora na linha do canal (#348):** só os canais que aparecem na tela (mais uma folga) perguntam ao provedor, 5 por vez; a linha que sai da tela cancela o pedido que ainda não saiu. A resposta fica guardada no aparelho até o programa acabar (canal sem programação: 30 min), então reabrir a tela não repete os pedidos.
+
+## Tela do filme/série rápida e arrumada (#340 a #343; pedido do CaDu, 29/dez/2026)
+
+- **Nada espera pelo provedor para aparecer.** Ao abrir o título, o pedido dos detalhes ao provedor sai na hora (só precisa do código do título), em paralelo com a leitura da lista. A tela já mostra título, data, nota, botões, pôster e, como fundo provisório, o pôster borrado; onde ainda falta dado aparece "Carregando sinopse…" / "Carregando elenco…" (nunca "Sem …" enquanto algo ainda está chegando). Quando chega a foto promocional, ela substitui o fundo provisório.
+- **Ficha do TMDB guardada no aparelho** (7 dias, os 30 últimos títulos): na segunda vez a sinopse, o elenco com personagem, os gêneros e o fundo aparecem na hora. As chamadas ao TMDB no servidor têm limite de 8 s.
+- **Cronômetro no console** (`[detalhe] … s`): se demorar de novo, mostra qual etapa foi a lenta (provedor, lista ou TMDB).
+- **Cache do TMDB no servidor tem versão** (`v: 2`): o que foi gravado antes do personagem existir é buscado de novo, senão o elenco ficava sem o nome do personagem por até 30 dias.
+- **Botões de ação numa linha só** (Assistir, trailer, lista, nota) na TV e no computador, inclusive "Minha nota: X,XX"; só no tablet e no celular eles podem descer de linha.
+- **Espaços:** as setas do carrossel de Elenco e de "Você também pode gostar:" ficam na linha do título; a linha do personagem (acima da foto) mantém 36 px reservados.
+- Testes: `tests/robot/features/33_tela_do_filme_rapida.robot` e `tests/unit/tmdb.test.js`.
+- **Data de Lançamento (#345):** na tela do filme/série a data completa vem escrita "Data de Lançamento: dd/mm/aaaa" (a data continua sendo o botão que abre a listagem do ano). Só o ano, sem data completa, aparece sem o rótulo.

@@ -40,6 +40,14 @@ test('Dado cache com mais de 30 dias, quando abro, então renova no TMDB', async
   assert.equal(r.origem, 'tmdb'); assert.equal(c.n, 4);
 });
 
+test('Dado cache gravado antes do personagem existir (sem versão), quando abro, então busca de novo e o elenco vem com papel (#342)', async () => {
+  const db = bancoFalso(), c = { n: 0 };
+  db.m[T.chaveDoCache('filme', 'Filme Teste')] = { dados: { titulo: 'Filme Teste', elenco: [{ nome: 'Ator', papel: '' }] }, atualizadoEm: 1000 };
+  const r = await T.obterTitulo({ db, fetch: fetchFalso(c), token: 't', tipo: 'filme', titulo: 'Filme Teste', agora: 2000 });
+  assert.equal(r.origem, 'tmdb'); assert.equal(c.n, 2);
+  assert.equal(r.dados.v, T.VERSAO_DO_FORMATO);
+});
+
 test('Dado TMDB fora do ar ou sem token, então não dá erro: devolve o cache velho ou semDados', async () => {
   const db = bancoFalso(), caiu = async () => { throw new Error('rede'); };
   assert.deepEqual(await T.obterTitulo({ db, fetch: caiu, token: 't', tipo: 'serie', titulo: 'X' }), { semDados: true });

@@ -154,6 +154,7 @@ scats.append({"category_id": "24", "category_name": "Max"})
 SER[2]["name"], SER[2]["category_id"] = "Série Streaming Max (2020)", "24"
 # série com datas de episódio e de temporada (issue #254): o TMDB de teste dá a data da série e de cada temporada
 SER[0]["name"] = "Série Datada (2022)"
+SER[4]["name"] = "Série Lenta (2020)"  # o provedor demora a mandar os detalhes (#340): a tela não pode esperar por ele para aparecer
 SER[3]["name"] = "Série Sem Elenco (2019)"  # sem nenhum ator na lista: o bloco Elenco continua na tela (#255)
 
 
@@ -213,6 +214,8 @@ class H(http.server.BaseHTTPRequestHandler):
                 if q.get("vod_id", [""])[0] == "1000":  # só o "Título Único" tem trailer (cenários do botão Assistir trailer)
                     out["info"]["youtube_trailer"] = "aqz-KE-bpKQ"
             if a == "get_series_info":
+                if q.get("series_id", [""])[0] == str(SER[4]["series_id"]):
+                    time.sleep(float(os.environ.get("MOCK_ATRASO_DETALHE", 4)))  # provedor lento de verdade (#340)
                 out = info_serie(q.get("series_id", [""])[0])
             sid = q.get("stream_id", [""])[0]
             if a in ("get_simple_data_table", "get_short_epg"):  # provedor lento de verdade (medir performance, issue #348); 0 = sem atraso
