@@ -19,25 +19,26 @@ Cenário: No login de verdade a tela não mostra as contas de exemplo
 Cenário: Entrar pelo Firebase leva à escolha de perfil
     [Tags]    smoke
     Dado que estou na tela de entrar
-    Quando entro com o usuário "111111" e a senha "222222"
+    Quando entro com o usuário "5511911111111" e a senha "Teste@222"
     Então estou na página "perfis.html"
 
 Cenário: Senha errada no Firebase mostra a mensagem única
     Dado que estou na tela de entrar
-    Quando entro com o usuário "111111" e a senha "000000"
+    Quando entro com o usuário "5511911111111" e a senha "Zz@00000"
     Então vejo o texto "Usuário ou senha incorretos."
     E estou na página "entrar.html"
 
 Cenário: Administrador cria usuário chamando a função do servidor com o seu token
     [Tags]    sanity
     Dado que estou na tela de entrar
-    Quando entro com o usuário "010101" e a senha "123456"
+    Quando entro com o usuário "5511982069969" e a senha "Teste@123"
     E estou na página "perfis.html"
     E abro a página "/criar-usuario.html"
-    E escolho "Criar usuário automaticamente"
+    E digito o usuário "5511999995555" no campo manual
+    E toco em "Continuar"
     E escolho "Mensal"
     E escolho "2 Telas"
     E toco exatamente em "Criar usuário"
-    Então o usuário criado tem 6 números
-    E a senha criada tem 6 números
+    Então o usuário criado tem 13 números
+    E a senha criada cumpre a regra da senha
     E a função do servidor recebeu o token do administrador

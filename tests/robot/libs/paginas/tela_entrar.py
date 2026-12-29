@@ -24,13 +24,18 @@ class TelaEntrar:
         c = self.campo(rotulo)
         if c.locator('.cl-digits__ph').count():
             return 0
-        return len(c.locator('.cl-digits__value').inner_text().replace(' ', '').strip())
+        return len(self._sem_espacos(c.locator('.cl-digits__value').inner_text()))
+
+    @staticmethod
+    def _sem_espacos(texto):
+        """Tira o espaço comum e o espaço fino (usado em valor longo, como o celular de 13 números) entre os caracteres."""
+        return texto.translate({ord(x): None for x in ' \u2009\u00a0'}).strip()
 
     def texto_do_campo(self, rotulo):
         c = self.campo(rotulo)
         if c.locator('.cl-digits__ph').count():
             return ''
-        return c.locator('.cl-digits__value').inner_text().replace(' ', '').strip()
+        return self._sem_espacos(c.locator('.cl-digits__value').inner_text())
 
     def campo_que_recebe(self):
         """Rótulo do campo que está recebendo os números (o que tem o cursor)."""

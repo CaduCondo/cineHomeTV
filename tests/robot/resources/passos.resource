@@ -32,11 +32,11 @@ Que estou na tela de entrar
     App.Abrir Pagina    /entrar.html
 
 Que entrei como administrador
-    Entro com o usuário "010101" e a senha "123456"
+    Entro com o usuário "5511982069969" e a senha "Teste@123"
     App.Esperar Pagina    perfis.html
 
 Que entrei como cliente
-    Entro com o usuário "111111" e a senha "222222"
+    Entro com o usuário "5511911111111" e a senha "Teste@222"
     App.Esperar Pagina    perfis.html
 
 Que estou na tela de importar a lista
@@ -69,7 +69,7 @@ Que entrei como cliente com o perfil "${nome}"
     App.Esperar Pagina    home.html
 
 Que entrei como pagante de 4 telas com o perfil "${nome}"
-    Entro com o usuário "777777" e a senha "888888"
+    Entro com o usuário "5511977777777" e a senha "Teste@888"
     App.Esperar Pagina    perfis.html
     App.Preencher Campo    0    ${nome}
     App.Clicar No Botao    Salvar
@@ -172,6 +172,9 @@ Que estou num aparelho de ${l}x${a}
 
 Que estou num celular de ${l}x${a}
     App.Abrir Contexto    ${l}    ${a}    ${True}
+
+O usuário de 13 números cabe inteiro no campo
+    App.Usuario Cabe Inteiro No Campo
 
 Que estou num computador
     App.Abrir Contexto    1280    720    ${False}    ${False}    ${False}
@@ -408,7 +411,7 @@ Toco no título "${texto}"
 Percorro todas as telas e nada passa da largura
     App.Abrir Pagina    /entrar.html
     App.Conferir Sem Estouro
-    Entro com o usuário "010101" e a senha "123456"
+    Entro com o usuário "5511982069969" e a senha "Teste@123"
     App.Esperar Pagina    perfis.html
     App.Conferir Sem Estouro
     App.Preencher Campo    0    CaDu
@@ -496,9 +499,10 @@ O usuário criado tem ${n} números
     Should Match Regexp    ${u}    ^\\d{${n}}$
     Set Test Variable    ${USUARIO_CRIADO}    ${u}
 
-A senha criada tem ${n} números
+A senha criada cumpre a regra da senha
+    [Documentation]    6 a 10 caracteres, com maiúscula, minúscula, número e caractere especial (issue #310).
     ${s}=    App.Ler Texto    \#res-senha
-    Should Match Regexp    ${s}    ^\\d{${n}}$
+    Should Match Regexp    ${s}    ^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{6,10}$
     Set Test Variable    ${SENHA_CRIADA}    ${s}
 
 O usuário criado consegue entrar
@@ -1133,6 +1137,18 @@ Nenhum episódio mostra nota
 O elenco aparece acima das temporadas
     ${ok}=    App.Elenco Fica Acima Das Temporadas
     Should Be True    ${ok}    O elenco não está acima das abas de temporada
+
+Título, fundo e "Carregando sinopse…" de "${titulo}" aparecem antes dos detalhes do provedor
+    App.Tela Mostra O Que Ja Tem    ${titulo}
+
+A sinopse "${texto}" chega depois
+    App.Sinopse Chega Depois    ${texto}
+
+Os botões de ação ficam todos na mesma linha
+    App.Botoes Na Mesma Linha
+
+Os espaços entre os blocos são curtos e o personagem tem o seu lugar acima da foto
+    App.Espacos Do Detalhe Curtos
 
 O personagem "${papel}" aparece acima da foto
     ${ok}=    App.Personagem Abaixo Da Foto    ${papel}

@@ -6,7 +6,7 @@ Meta: o sistema **não pode ser invadido**. Nenhum sistema é 100% invulnerável
 
 | O que | Risco | Defesa |
 |---|---|---|
-| Usuários e senhas do app | Vazar banco; adivinhar senha de 6 números | Senha guardada só como hash forte (nunca texto), limite de tentativas e bloqueio, mensagem igual para qualquer erro |
+| Usuários e senhas do app | Vazar banco; adivinhar senha (agora de 6 a 10 caracteres com maiúscula, minúscula, número e símbolo) | Senha guardada só como hash forte (nunca texto), limite de tentativas e bloqueio, mensagem igual para qualquer erro |
 | Lista do provedor (usuário/senha do IPTV) | Vazar para quem não é dono | Fica só no aparelho do usuário; nunca no repositório, nunca em URL, nunca em log |
 | Painel do administrador (criar usuário, liberar telas) | Alguém se passar por admin | Papel `admin` verificado **no servidor** em toda chamada, nunca só na tela |
 | Dados de um usuário vistos por outro | Falha de permissão | **RLS** (regras de linha) em todas as tabelas: cada um só enxerga o que é seu |

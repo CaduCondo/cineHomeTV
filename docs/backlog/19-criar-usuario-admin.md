@@ -3,7 +3,7 @@ titulo: Criar usuário (administrador) com plano, telas e compartilhar por Whats
 labels: tipo:feature, prioridade:p1, estado:todo, area:login
 ---
 ## Contexto
-O administrador (`010101`) cria usuários: automático (6 números) ou manual (11 números), escolhe o plano e as telas e compartilha usuário e senha por WhatsApp.
+O administrador (`5511982069969`, antes `010101`) cria usuários: automático (6 números) ou manual (11 números), escolhe o plano e as telas e compartilha usuário e senha por WhatsApp.
 
 ## Critérios de aceitação (BDD)
 - **Dado** o administrador na home, **quando** toca em Criar usuário e escolhe automático, **então** vê um usuário e uma senha de 6 números.

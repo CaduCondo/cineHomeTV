@@ -21,7 +21,7 @@ Cenário: Todas as telas têm a seta Voltar no topo esquerdo
 Cenário: Home e Entrar não têm seta Voltar
     Dado que estou na tela de entrar
     Então não vejo a seta Voltar
-    Quando entro com o usuário "010101" e a senha "123456"
+    Quando entro com o usuário "5511982069969" e a senha "Teste@123"
     E estou na página "perfis.html"
     Então não vejo a seta Voltar
     Quando crio o perfil "CaDu"

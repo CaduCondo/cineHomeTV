@@ -28,11 +28,11 @@
    * A senha do administrador de verdade nunca entra no código.
    */
   var CONTAS_DE_TESTE = {
-    admin: { usuario: '010101', senha: '123456', papel: 'admin', descricao: 'Administrador de teste (plano Grátis, sem limite de telas)' },
-    cliente: { usuario: '111111', senha: '222222', papel: 'cliente', descricao: 'Cliente de teste (plano Mensal, 2 telas)' },
-    vencido: { usuario: '333333', senha: '444444', papel: 'cliente', descricao: 'Cliente de teste com plano vencido' },
-    pagante4: { usuario: '777777', senha: '888888', papel: 'cliente', descricao: 'Pagante de teste: Trimestral com 4 telas, e um plano Mensal de 2 telas na fila' },
-    lotado: { usuario: '555555', senha: '666666', papel: 'cliente', descricao: 'Cliente de teste (1 tela) com a tela em uso por outro aparelho' }
+    admin: { usuario: '5511982069969', senha: 'Teste@123', papel: 'admin', descricao: 'Administrador de teste (plano Grátis, sem limite de telas)' },
+    cliente: { usuario: '5511911111111', senha: 'Teste@222', papel: 'cliente', descricao: 'Cliente de teste (plano Mensal, 2 telas)' },
+    vencido: { usuario: '5511933333333', senha: 'Teste@444', papel: 'cliente', descricao: 'Cliente de teste com plano vencido' },
+    pagante4: { usuario: '5511977777777', senha: 'Teste@888', papel: 'cliente', descricao: 'Pagante de teste: Trimestral com 4 telas, e um plano Mensal de 2 telas na fila' },
+    lotado: { usuario: '5511955555555', senha: 'Teste@666', papel: 'cliente', descricao: 'Cliente de teste (1 tela) com a tela em uso por outro aparelho' }
   };
 
   /** Hash SHA-256 com sal (no navegador e no Node). Em contexto sem SubtleCrypto cai num hash simples (só no modo de teste). */
@@ -242,7 +242,7 @@
 
   /**
    * Cria usuário. SÓ administrador (conferido aqui, não na tela).
-   * dados: { modo:'auto'|'manual', usuario (manual), plano, telas }
+   * dados: { usuario (celular, 13 números), plano, telas }
    * Resultado: { ok:true, usuario, senha, periodo } ou { ok:false, codigo }
    */
   ServicoAuth.prototype.criarUsuario = function (dados) {
@@ -253,15 +253,11 @@
       if (!adm || adm.papel !== 'admin') return { ok: false, codigo: 'nao_autorizado' };
       if (!R.PLANOS[dados.plano]) return { ok: false, codigo: 'plano_invalido' };
 
-      var usuario;
-      if (dados.modo === 'manual') {
-        var v = R.validarUsuarioManual(dados.usuario);
-        if (!v.ok) return { ok: false, codigo: 'usuario_invalido', erro: v.erro };
-        if (db.usuarios[dados.usuario]) return { ok: false, codigo: 'usuario_existente' };
-        usuario = dados.usuario;
-      } else {
-        usuario = R.gerarUsuarioAutomatico(function (x) { return !!db.usuarios[x]; });
-      }
+      // O usuário é sempre o celular com 13 números; não há mais usuário sorteado.
+      var v = R.validarUsuario(dados.usuario);
+      if (!v.ok) return { ok: false, codigo: 'usuario_invalido', erro: v.erro };
+      if (db.usuarios[dados.usuario]) return { ok: false, codigo: 'usuario_existente' };
+      var usuario = dados.usuario;
       var periodo;
       try { periodo = R.novoPeriodo([], dados.plano, dados.telas, new Date(self.agora())); } catch (e) { return { ok: false, codigo: 'telas_invalidas' }; }
 

@@ -40,9 +40,29 @@ Cenário: TV 4K (3840x2160) — nada passa da largura
     Dado que estou num aparelho de 3840x2160
     Então percorro todas as telas e nada passa da largura
 
+Cenário: Celular pequeno (360x740) — os 13 números do usuário cabem no campo
+    Dado que estou num celular de 360x740
+    E que estou na tela de entrar
+    Então o usuário de 13 números cabe inteiro no campo
+
+Cenário: Celular deitado (844x390) — os 13 números do usuário cabem no campo
+    Dado que estou num celular de 844x390
+    E que estou na tela de entrar
+    Então o usuário de 13 números cabe inteiro no campo
+
+Cenário: Computador (1280x720) — os 13 números do usuário cabem no campo
+    Dado que estou num computador
+    E que estou na tela de entrar
+    Então o usuário de 13 números cabe inteiro no campo
+
+Cenário: TV Full HD (1920x1080) — os 13 números do usuário cabem no campo
+    Dado que estou num aparelho de 1920x1080
+    E que estou na tela de entrar
+    Então o usuário de 13 números cabe inteiro no campo
+
 Cenário: No celular o texto fica legível
     Dado que estou num celular de 390x844
-    Quando entro com o usuário "111111" e a senha "222222"
+    Quando entro com o usuário "5511911111111" e a senha "Teste@222"
     E crio o perfil "Ana"
     Então estou na página "home.html"
     E o texto não é menor que 12 pixels

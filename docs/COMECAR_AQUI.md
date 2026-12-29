@@ -32,7 +32,7 @@ O app entra pelas **contas de verdade** (Firebase). No seu computador ele usa o 
 **Primeira vez: criar o administrador no Firebase** (uma vez por projeto, a senha só você sabe):
 
 1. Abra o [console do Firebase](https://console.firebase.google.com) → projeto **cinehometv-dev** → **Authentication** (o login por **E-mail/senha** já está ligado nos dois projetos).
-2. Aba **Users** → **Add user**: e-mail `SEU_USUARIO@cinehometv.app` (ex.: `010101@cinehometv.app`) e a sua senha de 6 números. Copie o **User UID** que aparece na lista.
+2. Aba **Users** → **Add user**: e-mail `SEU_USUARIO@cinehometv.app` (ex.: `5511982069969@cinehometv.app`, o seu celular com 55 e DDD) e a sua senha (6 a 10 caracteres com maiúscula, minúscula, número e símbolo, ex.: `Abc@1234`). Copie o **User UID** que aparece na lista.
 3. **Firestore Database** → **Iniciar coleção** `usuarios` → ID do documento = o **User UID** copiado → campos `papel` (string) = `admin` e `usuario` (string) = o seu usuário.
 4. No **cinehometv-prod** o banco (Firestore) ainda não foi criado: crie em **Firestore Database → Criar banco** antes de repetir os passos lá.
 5. Pronto: entre no app com o seu usuário e a senha. Os clientes você cria pela tela **Criar usuário** (ela funciona no site publicado na Vercel).
@@ -45,17 +45,17 @@ O app entra pelas **contas de verdade** (Firebase). No seu computador ele usa o 
 
 | Conta | Usuário | Senha | O que testa |
 |---|---|---|---|
-| Administrador | 010101 | 123456 | vê "Criar usuário" e a importação de lista |
-| Cliente pagante | 111111 | 222222 | plano Mensal, 2 telas |
-| Plano vencido | 333333 | 444444 | mensagem de plano vencido |
-| Tela em uso | 555555 | 666666 | mensagem de limite de telas |
-| Pagante de 4 telas | 777777 | 888888 | Trimestral com 4 telas e um Mensal de 2 telas na fila (testa a troca de 4 para 2 telas) |
+| Administrador | 5511982069969 | Teste@123 | vê "Criar usuário" e a importação de lista |
+| Cliente pagante | 5511911111111 | Teste@222 | plano Mensal, 2 telas |
+| Plano vencido | 5511933333333 | Teste@444 | mensagem de plano vencido |
+| Tela em uso | 5511955555555 | Teste@666 | mensagem de limite de telas |
+| Pagante de 4 telas | 5511977777777 | Teste@888 | Trimestral com 4 telas e um Mensal de 2 telas na fila (testa a troca de 4 para 2 telas) |
 
 Depois escolha ou crie o seu **perfil**. No menu **Perfil → Configurações** ficam Minhas informações e Lista (agora na página Perfil), Versão do sistema, Planos, **Qualidade da imagem** (Automática, 4K, Full HD, HD ou SD), **Teclado na tela** (se a sua TV não abrir o teclado na busca, escolha "Sempre") e **Senha de Bloqueio** (a categoria Adultos pede uma senha de 4 números; a senha que vem de fábrica é **0000**: entre em Senha de Bloqueio, digite 0000, toque em **Trocar senha** e escolha quais categorias ficam bloqueadas). Favoritos e "continuar assistindo" são de cada perfil: a capa do filme ganha uma barrinha colorida com quanto já foi assistido e o botão diz "Continuar de 12:34".
 Depois escolha ou crie o seu **perfil**. No menu **Perfil → Configurações** ficam Minhas informações e Lista (agora na página Perfil), Versão do sistema, Planos, **Qualidade da imagem** (Automática, 4K, Full HD, HD ou SD) e **Teclado na tela** (se a sua TV não abrir o teclado na busca, escolha "Sempre"). Favoritos e "continuar assistindo" são de cada perfil: a capa do filme ganha uma barrinha colorida com quanto já foi assistido e o botão diz "Continuar de 12:34".
 Depois escolha ou crie o seu **perfil**. No menu **Perfil → Configurações** ficam Minhas informações e Lista (agora na página Perfil), Versão do sistema, Planos e **Senha de Bloqueio** (a categoria Adultos pede uma senha de 4 números; a senha que vem de fábrica é **0000**: entre em Senha de Bloqueio, digite 0000, toque em **Trocar senha** e escolha quais categorias ficam bloqueadas). Favoritos e "continuar assistindo" são de cada perfil.
 
-**Administrador** (010101): na home, **Criar usuário** → automático ou manual → tempo de acesso → telas → **Criar usuário** → **Compartilhar por WhatsApp**. A lista do provedor só o administrador importa (Contas → Trocar lista). Categoria sobrando ou no lugar errado: **Contas → Categorias da lista**, escolha a aba (TV ao Vivo, Filmes, Séries) e aperte **Mostrar**, **Esconder** ou **Adulto** na linha dela (**Automático** volta ao que o app decide sozinho).
+**Administrador** (5511982069969): em Perfil, **Criar usuário** → digite o celular do cliente (55 + DDD + número, 13 números) → tempo de acesso → telas → **Criar usuário** → **Compartilhar por WhatsApp**. A lista do provedor só o administrador importa (Contas → Trocar lista). Categoria sobrando ou no lugar errado: **Contas → Categorias da lista**, escolha a aba (TV ao Vivo, Filmes, Séries) e aperte **Mostrar**, **Esconder** ou **Adulto** na linha dela (**Automático** volta ao que o app decide sozinho).
 
 Teclas: setas navegam, **Enter** abre, **Esc** volta. No player de filme/série: ← → pulam 10 segundos, OK/espaço pausa, ↑ ↓ mostram os botões (Reportar, Reiniciar, Configurações, Episódios, Proporção da tela, Velocidade, Próximo episódio).
 
