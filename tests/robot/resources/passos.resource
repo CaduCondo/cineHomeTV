@@ -1364,6 +1364,39 @@ A linha do canal "${nome}" mostra horário "às" e o nome do programa
 A programação tem a aba de hoje marcada
     App.Aba De Hoje Marcada
 
+A programação mostra um dia só, "Hoje", com poucos botões
+    App.Aba De Hoje Marcada
+
+Toco em "${botao}" no controle de data
+    App.Andar No Controle De Data    ${botao}
+
+O controle de data mostra "${comeco}"
+    App.Controle De Data Mostra    ${comeco}
+
+A lista de programas mostra "${titulo}"
+    App.A Lista De Programas Mostra    ${titulo}
+
+Toco no botão "${nome}"
+    App.Clicar No Botao Por Rotulo    ${nome}
+
+Espero a programação completa
+    App.Esperar Programacao Completa
+
+Clico fora da camada da programação
+    App.Clicar Fora Da Camada
+
+A camada da programação está ${estado}
+    App.A Camada Da Programacao Esta    ${estado}
+
+Só os canais que aparecem na tela pedem o programa de agora
+    App.So Os Canais Da Tela Pedem Programa
+
+Recarrego a tela
+    App.Recarregar A Tela
+
+O programa de agora vem do guardado sem perguntar de novo ao provedor
+    App.O Programa De Agora Veio Do Guardado
+
 # ---------- Rodada de 20/dez/2026 (issues #179 a #195) ----------
 O botão destacado da barra é "${rotulo}"
     ${d}=    App.Botoes Destacados Da Barra
