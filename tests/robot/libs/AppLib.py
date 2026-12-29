@@ -2026,6 +2026,55 @@ class AppLib:
         self.evidencias.marcar(el)
         return el.inner_text().strip()
 
+    # ---------- tela do filme/série: velocidade, botões numa linha e espaços (#340 a #343) ----------
+    def tela_mostra_o_que_ja_tem(self, titulo):
+        """Com o provedor lento: título, fundo provisório e "Carregando…" já estão na tela, e a sinopse real ainda NÃO."""
+        h1 = self.page.locator('.detail-info h1', has_text=titulo)
+        h1.wait_for(timeout=3000)  # bem antes dos 4 s do provedor lento
+        self.page.locator('[data-testid="fundo-provisorio"]').wait_for(state='attached', timeout=3000)
+        carregando = self.page.get_by_text('Carregando sinopse…')
+        carregando.wait_for(timeout=3000)
+        self.evidencias.marcar(h1)
+        self.evidencias.provar('Prova: título, fundo e "Carregando sinopse…" na tela; a sinopse do provedor ainda não chegou')
+        if self.page.get_by_text('Sinopse da série vinda do provedor.').count():
+            raise AssertionError('A sinopse já chegou: o provedor não estava lento, o teste não provou nada')
+
+    def sinopse_chega_depois(self, texto):
+        alvo = self.page.get_by_text(texto)
+        alvo.wait_for(timeout=15000)
+        self.evidencias.marcar(alvo)
+        self.evidencias.provar('Prova: a sinopse chegou depois, sem travar a tela')
+
+    def botoes_na_mesma_linha(self):
+        """Todos os botões de ação (Assistir, trailer, lista, nota) têm o mesmo topo: nenhum desceu para outra linha (#341)."""
+        botoes = self.page.locator('.detail-info .btns .cl-btn')
+        botoes.first.wait_for()
+        topos = botoes.evaluate_all('els => els.map(e => [e.innerText.trim(), Math.round(e.getBoundingClientRect().top)])')
+        self.evidencias.marcar(self.page.locator('.detail-info .btns'))
+        self.evidencias.provar('Prova: topos dos botões = ' + ', '.join('%s:%s' % (t, y) for t, y in topos))
+        if len({y for _, y in topos}) != 1 or len(topos) < 4:
+            raise AssertionError(f'Botões em mais de uma linha (ou faltando): {topos}')
+
+    def espacos_do_detalhe_curtos(self):
+        """Elenco e dicas colados nos blocos de cima, mas com a linha do personagem reservada acima da foto (#343)."""
+        medidas = self.page.evaluate("""() => {
+          const r = (s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect() : null; };
+          const topo = r('.detail-top'), titulo = r('.elenco > .h-sec'), papel = r('.elenco .cl-cast__role'),
+                foto = r('.elenco .cl-cast__photo'), elenco = r('.elenco'), dicas = r('.dicas > .h-sec');
+          return { topo, titulo, papel, foto, elenco, dicas };
+        }""")
+        m = medidas
+        antes_elenco = m['titulo']['top'] - m['topo']['bottom']
+        titulo_ate_papel = m['papel']['top'] - m['titulo']['bottom']
+        altura_papel = m['papel']['height']
+        antes_dicas = (m['dicas']['top'] - m['elenco']['bottom']) if m['dicas'] else 0
+        self.evidencias.marcar(self.page.locator('.elenco'))
+        self.evidencias.provar(f'Prova: antes do Elenco {antes_elenco:.0f}px, título→personagem {titulo_ate_papel:.0f}px, linha do personagem {altura_papel:.0f}px, antes das dicas {antes_dicas:.0f}px')
+        if antes_elenco > 18 or titulo_ate_papel > 14 or antes_dicas > 12:
+            raise AssertionError(f'Espaço vazio demais: {antes_elenco=} {titulo_ate_papel=} {antes_dicas=}')
+        if altura_papel < 30 or m['papel']['bottom'] > m['foto']['top'] + 1:
+            raise AssertionError(f'Sem espaço para o personagem acima da foto: {altura_papel=}')
+
     def dar_nota(self, n):
         self.page.locator('.detail-info .cl-btn', has_text=re.compile('Dar nota|Minha nota')).click()
         self.page.locator('.cl-stars__star[data-n="%s"]' % n).click()

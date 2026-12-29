@@ -815,3 +815,17 @@ html[data-layout="phone"] .cl-modal__corpo { padding: 14px; }
 
 /* Home (#338): topo fixo, continua visível ao rolar a página (fundo sólido para o conteúdo não aparecer por trás) */
 .cl-barra.cl-barra--home { position: sticky; top: 0; z-index: 50; background: var(--surface-100); padding-bottom: 8px; margin-bottom: 8px; }
+
+/* ---------- Tela do filme/série: acabamento (#340-#343) ---------- */
+/* #340: fundo provisório = o próprio pôster borrado, até chegar a foto promocional */
+.detalhe-fundo--provisorio { filter: blur(22px) saturate(.9); clip-path: inset(0); opacity: .55; background-position: center; } /* clip-path: a borra não vaza para fora da tela (sem rolagem lateral) */
+/* #341: os botões ficam numa linha só ("Minha nota: 6,00" não desce). Mais compactos e sem quebrar o texto; só o celular, onde
+   não cabe mesmo, deixa descer. */
+.detail-info .btns { flex-wrap: nowrap; gap: 8px; }
+.detail-info .btns .cl-btn { flex: 0 0 auto; white-space: nowrap; padding-left: 14px; padding-right: 14px; }
+html[data-layout="phone"] .detail-info .btns, html[data-layout="tablet"] .detail-info .btns { flex-wrap: wrap; }
+/* #343: "Elenco" e "Você também pode gostar:" — as setas do carrossel sobem para a linha do título (antes ocupavam uma linha
+   vazia de 40 px abaixo dele) e a distância entre os blocos diminui. O nome do personagem (acima da foto) continua com o seu espaço. */
+.elenco, .dicas { position: relative; margin-top: 4px; }
+.elenco > .h-sec, .dicas > .h-sec { min-height: 40px; margin: 12px 0 4px; display: flex; align-items: center; }
+.elenco .cl-carousel__head, .dicas .cl-carousel__head { position: absolute; top: 0; right: 0; margin: 0; }
