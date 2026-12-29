@@ -812,3 +812,6 @@ html[data-layout="phone"] .cl-modal { padding: 12px; align-items: flex-end; }
 html[data-layout="phone"] .cl-modal__caixa { max-height: calc(100vh - 24px); }
 html[data-layout="phone"] .cl-modal__topo { padding: 10px 14px; }
 html[data-layout="phone"] .cl-modal__corpo { padding: 14px; }
+
+/* Home (#338): topo fixo, continua visível ao rolar a página (fundo sólido para o conteúdo não aparecer por trás) */
+.cl-barra.cl-barra--home { position: sticky; top: 0; z-index: 50; background: var(--surface-100); padding-bottom: 8px; margin-bottom: 8px; }

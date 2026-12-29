@@ -108,3 +108,9 @@ Cenário: Na Home não há Voltar nem os botões de seção à esquerda (#183)
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a página "/home.html"
     Então não existe o botão Voltar nem os botões de seção na barra da Home
+
+Cenário: O topo da Home fica fixo ao rolar a página (#338)
+    Dado que entrei pela demonstração com o perfil "CaDu"
+    Quando abro a página "/home.html"
+    E rolo a Home até o fim
+    Então o topo da Home continua visível no alto da tela

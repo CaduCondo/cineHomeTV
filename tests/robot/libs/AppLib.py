@@ -2221,6 +2221,21 @@ class AppLib:
         if logo['x'] > 40 or abs(logo['x'] - saud['x']) > 2:
             raise AssertionError(f'Logo não está alinhado à esquerda: logo x={logo["x"]}, saudação x={saud["x"]}')
 
+    def rolar_ate_o_fim(self):
+        self.page.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)')
+        self.page.wait_for_timeout(300)
+
+    def topo_da_home_fica_no_alto(self):
+        """#338: depois de rolar, a barra continua colada no alto da janela e visível."""
+        y = self.page.evaluate('window.scrollY')
+        caixa = self.page.locator('.cl-barra--home').bounding_box()
+        self.evidencias.marcar(self.page.locator('.cl-barra--home'))
+        self.evidencias.provar(f'Prova: página rolada {y:.0f}px e a barra está em y={caixa["y"]:.0f}')
+        if y < 50:
+            raise AssertionError('A página não rolou: o teste não provou nada')
+        if abs(caixa['y']) > 2:
+            raise AssertionError(f'A barra saiu do alto ao rolar: y={caixa["y"]}')
+
     def a_barra_mostra_o_nome_do_perfil(self, nome):
         marca = self.page.locator('.cl-barra .cl-barra__marca').inner_text()
         if nome not in marca:

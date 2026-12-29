@@ -247,3 +247,4 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - **Leitura do Claude:** Minhas informações e Lista ficam como página (o PR #279 mexe nelas).
 ## 29/dez/2026 — topo da Home
 - **Pedido do Cadu:** arrumar o topo da Home: logo CineHomeTV alinhado à esquerda (com a saudação e a data) e sem o selo "Demonstração". Perfil, Configurações e Sair seguem à direita. Issue #338.
+- **Pedido seguinte (29/dez):** fixar o topo da Home ao rolar. Feito no PR #339 (leitura do Claude: a mensagem veio cortada, só o topo fixo foi feito).

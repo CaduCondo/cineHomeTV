@@ -1618,3 +1618,9 @@ Vejo o logo minimalista no topo da coluna fechada
 
 Ao abrir a coluna o logo minimalista some e aparece o logo completo
     App.Logo Completo Ao Abrir A Coluna
+
+Rolo a Home até o fim
+    App.Rolar Ate O Fim
+
+O topo da Home continua visível no alto da tela
+    App.Topo Da Home Fica No Alto
