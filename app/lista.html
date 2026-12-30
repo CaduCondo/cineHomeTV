@@ -52,7 +52,7 @@ function App() {
       run(function (say) { return CL.importUrl(st.url, say); });
     } else {
       if (st.text.indexOf('#EXTINF') < 0) return set({ error: 'Escolha um arquivo .m3u ou cole o conteúdo da lista.' });
-      run(function (say) { say('Lendo a lista…'); return Promise.resolve(CL.parseM3U(st.text, 'Lista importada')); });
+      run(function (say) { say('Lendo a lista…'); return CL.parseM3UAsync(st.text, 'Lista importada', say); });
     }
   }
   /* Confere usuário e senha no provedor SEM baixar o catálogo (rápido; bom para ver se os dados novos funcionam). */
