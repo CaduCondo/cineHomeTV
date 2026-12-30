@@ -65,16 +65,30 @@
     var c = props.canal;
     var pa = React.useState(null), agora = pa[0], setAgora = pa[1];
     var cr = React.useState(false), carregado = cr[0], setCarregado = cr[1];
+    var ref = React.useRef(null);
+    // Só pede o programa de agora enquanto a linha está na tela (ou quase): rolar rápido ou trocar de categoria
+    // não deixa 80 pedidos na fila do provedor (issue #348).
     React.useEffect(function () {
-      var vivo = true;
-      CL.programaAgora(c).then(function (p) { if (vivo) { setAgora(p); setCarregado(true); } }, function (e) {
-        console.warn('Programa de agora indisponível para ' + c.n, e); // a linha fica sem o programa; a coluna Programação mostra o erro
-      });
-      return function () { vivo = false; };
+      var vivo = true, pedido = null, el = ref.current, io = null;
+      function pedir() {
+        if (pedido || !vivo) return;
+        pedido = CL.programaAgora(c);
+        pedido.then(function (p) { if (vivo) { setAgora(p); setCarregado(true); } }, function (e) {
+          if (e && e.cancelado) return; // saiu da tela antes de pedir: normal
+          console.warn('Programa de agora indisponível para ' + c.n, e); // a linha fica sem o programa; a coluna Programação mostra o erro
+        });
+      }
+      function largar() { if (pedido && pedido.cancelar) pedido.cancelar(); pedido = null; }
+      if (el && 'IntersectionObserver' in window) {
+        // root = a lista que rola: a folga de 160 px vale a partir da borda DELA (com root vazio a folga não passa do recorte da lista)
+        io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) pedir(); else largar(); }); }, { root: el.closest('.tvc__lista'), rootMargin: '160px' });
+        io.observe(el);
+      } else pedir();
+      return function () { vivo = false; if (io) io.disconnect(); largar(); };
     }, [c.id]);
     var seg = useSegurar(props.aoTocar, props.aoSegurar);
     return h('button', Object.assign({
-      type: 'button', 'data-id': c.id,
+      type: 'button', 'data-id': c.id, ref: ref,
       className: 'tvc__canal' + (props.selecionado ? ' is-sel' : '') + (props.atual ? ' is-atual' : ''),
       'aria-current': props.atual ? 'true' : undefined,
       'aria-label': c.n + (props.fav ? ', favorito' : '') + (agora ? ', agora: ' + agora.titulo : ''),
@@ -133,31 +147,48 @@
   /* ------------------------------------------------------------------ */
   function Programacao(props) {
     var c = props.canal;
-    var s = React.useState({ estado: 'carregando', lista: [] }), st = s[0], set = s[1];
+    var s = React.useState({ estado: 'carregando', lista: [], parcial: false }), st = s[0], set = s[1];
     var ag = React.useState(CL.agenda()), agenda = ag[0], setAgenda = ag[1];
     var av = React.useState(''), aviso = av[0], setAviso = av[1];
     var dd = React.useState(T.chaveDoDia(Date.now())), dia = dd[0], setDia = dd[1];
     var lista = React.useRef(null);
+    var geracao = React.useRef(0);
     function carregar() {
-      set({ estado: 'carregando', lista: [] });
-      CL.programacao(c).then(function (l) {
-        // sem janela fixa: as abas de data separam os dias (até 7 dias para trás, como pediu o Cadu, #173)
-        var vis = l.filter(function (p) { return p.fim > Date.now() - T.DIAS_PARA_TRAS * 86400000; });
-        set({ estado: vis.length ? 'ok' : 'vazia', lista: vis });
+      // Mostra o que chegar primeiro (issue #348): os próximos programas (resposta pequena) aparecem na hora e a
+      // tabela completa (semana inteira, lenta) entra no lugar quando chegar, sem a tela ficar esperando.
+      var minha = ++geracao.current, cheiaChegou = false, rapidaMostrou = false;
+      set({ estado: 'carregando', lista: [], parcial: false });
+      function visiveis(l) { return l.filter(function (p) { return p.fim > Date.now() - T.DIAS_PARA_TRAS * 86400000; }); }
+      CL.programacaoRapida(c).then(function (l) {
+        var vis = visiveis(l);
+        if (minha !== geracao.current || cheiaChegou || !vis.length) return;
+        rapidaMostrou = true;
+        set({ estado: 'ok', lista: vis, parcial: true });
         setDia(T.chaveDoDia(Date.now()));
+      }, function (e) { console.warn('Programação rápida indisponível; espero a completa.', e); });
+      CL.programacao(c).then(function (l) {
+        if (minha !== geracao.current) return;
+        cheiaChegou = true;
+        // sem janela fixa: o controle de data separa os dias (até 7 dias para trás, como pediu o Cadu, #173)
+        var vis = visiveis(l);
+        set({ estado: vis.length ? 'ok' : 'vazia', lista: vis, parcial: false });
+        if (!rapidaMostrou) setDia(T.chaveDoDia(Date.now()));
       }, function (e) {
+        if (minha !== geracao.current) return;
         console.warn('Programação indisponível', e);
-        set({ estado: 'erro', lista: [] });
+        // se a parte rápida já está na tela, fica com ela (e avisa que a completa não veio); senão mostra o erro
+        if (rapidaMostrou) set(function (a) { return Object.assign({}, a, { parcial: false, incompleta: true }); });
+        else set({ estado: 'erro', lista: [], parcial: false });
       });
     }
-    React.useEffect(carregar, [c.id]);
+    React.useEffect(function () { carregar(); return function () { geracao.current++; }; }, [c.id]);
     // começa mostrando o programa de agora (os que já passaram ficam para cima)
     React.useEffect(function () {
       if (st.estado !== 'ok' || !lista.current) return;
       var el = lista.current.querySelector('.is-agora') || lista.current.firstChild;
       // rola só a coluna (scrollIntoView rolaria a tela inteira junto)
       if (el) { lista.current.scrollTop = el.offsetTop - lista.current.offsetTop; if (props.autoFoco) el.focus({ preventScroll: true }); }
-    }, [st.estado, dia]);
+    }, [st.estado, st.parcial, dia]);
     function avisar(t) { setAviso(t); clearTimeout(avisar.t); avisar.t = setTimeout(function () { setAviso(''); }, 4000); }
     function escolher(p) {
       var acao = T.acaoDoPrograma(p, Date.now(), c.arq > 0);
@@ -179,14 +210,25 @@
     }
     var agora = Date.now();
     return h('section', { className: 'tvc__prog', 'aria-label': 'Programação de ' + c.n },
-      h('div', { className: 'tvc__titulo' }, 'Programação · ' + c.n),
+      h('div', { className: 'tvc__titulo tvc__titulo--fecha' }, h('span', null, 'Programação · ' + c.n),
+        // ✕ sempre visível quando a Programação é uma camada sobre o player: nunca fica sem saída (#347)
+        props.aoFechar ? h('button', { type: 'button', className: 'tvc__fechar', 'aria-label': 'Fechar a programação', onClick: props.aoFechar }, '✕') : null),
       aviso && h('div', { className: 'tvc__aviso', role: 'status' }, aviso),
       st.estado === 'carregando' && h('div', { className: 'msg' }, 'Carregando a programação…'),
       st.estado === 'vazia' && h('div', { className: 'msg' }, 'Este canal não tem programação na lista.'),
       st.estado === 'erro' && h('div', { className: 'msg err', role: 'alert' }, 'Não consegui baixar a programação.', h('button', { type: 'button', className: 'cl-btn', style: { marginTop: 8 }, onClick: carregar }, 'Tentar de novo')),
-      st.estado === 'ok' && h('div', { className: 'tvc__dias', role: 'tablist', 'aria-label': 'Dia da programação' }, T.diasDaProgramacao(st.lista, agora).map(function (d) {
-        return h('button', { key: d.chave, type: 'button', role: 'tab', 'aria-selected': d.chave === dia, className: 'tvc__dia' + (d.chave === dia ? ' is-on' : ''), onClick: function () { setDia(d.chave); } }, d.rotulo);
-      })),
+      st.estado === 'ok' && st.parcial && h('div', { className: 'tvc__parcial', role: 'status' }, 'Mostrando os próximos programas; carregando o resto…'),
+      st.estado === 'ok' && st.incompleta && h('div', { className: 'tvc__parcial', role: 'status' }, 'Só consegui os próximos programas. ', h('button', { type: 'button', className: 'tvc__dia-hoje', onClick: carregar }, 'Tentar de novo')),
+      // Controle de data (#346): um dia por vez com setas, em vez de uma fileira de datas
+      st.estado === 'ok' && (function () {
+        var dias = T.diasDaProgramacao(st.lista, agora), hoje = T.chaveDoDia(agora);
+        var ant = T.diaVizinho(dias, dia, -1), prox = T.diaVizinho(dias, dia, 1);
+        return h('div', { className: 'tvc__dias', role: 'group', 'aria-label': 'Dia da programação' },
+          h('button', { type: 'button', className: 'tvc__dia tvc__dia-seta', 'aria-label': 'Dia anterior', disabled: ant === dia, onClick: function () { setDia(ant); } }, '←' + (ant === dia ? '' : ' ' + T.rotuloLateral(ant, agora))),
+          h('span', { className: 'tvc__dia tvc__dia-atual is-on', 'aria-live': 'polite' }, T.rotuloDoControle(dia, agora)),
+          h('button', { type: 'button', className: 'tvc__dia tvc__dia-seta', 'aria-label': 'Próximo dia', disabled: prox === dia, onClick: function () { setDia(prox); } }, (prox === dia ? '' : T.rotuloLateral(prox, agora) + ' ') + '→'),
+          dia !== hoje && ant !== hoje && prox !== hoje ? h('button', { type: 'button', className: 'tvc__dia tvc__dia-hoje', onClick: function () { setDia(hoje); } }, 'Hoje') : null);
+      })(),
       st.estado === 'ok' && h('div', { className: 'tvc__lista', ref: lista }, T.programasDoDia(st.lista, dia).map(function (p) {
         var q = T.quando(p, agora), marcado = agenda.some(function (x) { return x.chave === T.chaveDoLembrete(c, p); });
         var etiqueta = q === 'agora' ? 'Agora' : q === 'futuro' ? (marcado ? '⏰ Lembrete marcado' : '⏰ Lembrar') : (p.gravado || c.arq > 0 ? '▶ Assistir gravado' : 'Já passou');
@@ -232,6 +274,7 @@
     React.useEffect(function () { return function () { clearTimeout(espera.current); }; }, []);
 
     React.useEffect(function () {
+      if (props.programacaoDe) return; // só a Programação do canal que toca: não espera (nem baixa) a lista inteira de canais (#347/#348)
       CL.canaisAoVivo().then(function (g) {
         var atual = props.canalAtual ? (g.grupoDe[props.canalAtual] || props.canalAtual) : CL.get('tv.ultimoCanal', null);
         setDados({ canais: g.canais, grupoDe: g.grupoDe, cats: g.cats, atual: atual }); // cats já limpas (issue #116)
@@ -320,6 +363,15 @@
       }, 0);
     }, [ctx]);
 
+    // Programação sobre o player (#347): desenha já, sem esperar a lista de canais, e SEMPRE dá para fechar:
+    // clicar fora, ✕ e Esc/Voltar (a tecla é tratada pelo player, que ouve o documento todo: funciona mesmo sem foco na camada).
+    if (props.programacaoDe) {
+      return h('div', {
+        className: 'tvc tvc--player tvc--so-prog', ref: raiz, 'data-camada': 'programacao',
+        onClick: function (ev) { if (ev.target === ev.currentTarget) props.aoFechar(); }
+      }, h('section', { className: 'tvc__col tvc__direita' },
+        h(Programacao, { canal: props.programacaoDe, autoFoco: true, aoFechar: props.aoFechar, aoAoVivo: function (c) { if (!ehAtual(c)) props.aoTrocar(c); props.aoFechar(); } })));
+    }
     if (!dados) return h('div', { className: 'msg' }, 'Carregando…');
     if (dados.erro) return h('div', { className: 'msg err', role: 'alert' }, 'Não consegui abrir os canais desta lista.');
 
@@ -353,7 +405,7 @@
       CL.set('tv.ultimoCanal', c.id); CL.lembrarOrigemDoCanal(c.id, catEf); // issue #119
       props.aoTrocar(c); setAtualId(c.id); setProg(c);
     }
-    function ehAtual(c) { return !!atualId && (c.id === atualId || c.id === dados.grupoDe[atualId]); }
+    function ehAtual(c) { return !!atualId && (c.id === atualId || (!!dados && !!dados.grupoDe && c.id === dados.grupoDe[atualId])); }
     function focarCanal(c) {
       if (noPlayer) return;
       clearTimeout(espera.current);
@@ -407,11 +459,9 @@
         h(Previa, { canal: sel, aoAssistir: assistir }),
         sel ? h(Programacao, { canal: sel, aoAoVivo: assistir }) : null) : null);
 
-    if (props.programacaoDe) {
-      // Botão "Programação" do player: só a coluna da programação, à esquerda (imagem 5 do Cadu)
-      return h('div', { className: 'tvc tvc--player tvc--so-prog', ref: raiz }, direita);
-    }
-    return h('div', { className: 'tvc tvc--' + modo, ref: raiz },
+    return h('div', { className: 'tvc tvc--' + modo, ref: raiz,
+      // no player, clicar no vazio (fora das colunas) fecha e volta para a TV (#347)
+      onClick: noPlayer ? function (ev) { if (ev.target === ev.currentTarget || /\btvc__colunas\b/.test(ev.target.className || '')) props.aoFechar(); } : undefined },
       !noPlayer && h(BarraTopo, { aoVoltar: function () { history.length > 1 ? history.back() : (location.href = 'home.html'); } }),
       h('div', { className: 'tvc__colunas' + (direita ? ' tem-direita' : '') }, colCats, colCanais, direita));
   }

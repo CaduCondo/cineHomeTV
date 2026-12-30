@@ -1364,6 +1364,39 @@ A linha do canal "${nome}" mostra horário "às" e o nome do programa
 A programação tem a aba de hoje marcada
     App.Aba De Hoje Marcada
 
+A programação mostra um dia só, "Hoje", com poucos botões
+    App.Aba De Hoje Marcada
+
+Toco em "${botao}" no controle de data
+    App.Andar No Controle De Data    ${botao}
+
+O controle de data mostra "${comeco}"
+    App.Controle De Data Mostra    ${comeco}
+
+A lista de programas mostra "${titulo}"
+    App.A Lista De Programas Mostra    ${titulo}
+
+Toco no botão "${nome}"
+    App.Clicar No Botao Por Rotulo    ${nome}
+
+Espero a programação completa
+    App.Esperar Programacao Completa
+
+Clico fora da camada da programação
+    App.Clicar Fora Da Camada
+
+A camada da programação está ${estado}
+    App.A Camada Da Programacao Esta    ${estado}
+
+Só os canais que aparecem na tela pedem o programa de agora
+    App.So Os Canais Da Tela Pedem Programa
+
+Recarrego a tela
+    App.Recarregar A Tela
+
+O programa de agora vem do guardado sem perguntar de novo ao provedor
+    App.O Programa De Agora Veio Do Guardado
+
 # ---------- Rodada de 20/dez/2026 (issues #179 a #195) ----------
 O botão destacado da barra é "${rotulo}"
     ${d}=    App.Botoes Destacados Da Barra
@@ -1388,6 +1421,9 @@ Vejo um único cabeçalho com o nome do site e a saudação
 
 A barra mostra o selo de demonstração
     App.A Barra Mostra O Selo De Demonstracao
+
+A barra da Home não tem o selo Demonstração e o logo fica à esquerda
+    App.A Barra Da Home Nao Tem Selo E O Logo Fica A Esquerda
 
 A barra mostra o nome "${nome}"
     App.A Barra Mostra O Nome Do Perfil    ${nome}
@@ -1627,3 +1663,9 @@ Vejo o logo minimalista no topo da coluna fechada
 
 Ao abrir a coluna o logo minimalista some e aparece o logo completo
     App.Logo Completo Ao Abrir A Coluna
+
+Rolo a Home até o fim
+    App.Rolar Ate O Fim
+
+O topo da Home continua visível no alto da tela
+    App.Topo Da Home Fica No Alto

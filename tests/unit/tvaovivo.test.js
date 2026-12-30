@@ -222,6 +222,36 @@ test('abas de data: rótulo "dd/mm/aa Dia da semana", só dias com programa, at�
   assert.equal(T.rotuloDoDia(agora), '12/12/26 Sábado');
 });
 
+// ---- Controle de data com setas (#346) ----
+test('#346 controle de data: "Hoje 29/12/2026", Ontem/Amanhã com a data e o dia da semana nos outros dias', () => {
+  const T = require('../../app/js/tvaovivo.js');
+  const agora = new Date(2026, 11, 29, 12, 0).getTime(); // terça
+  assert.equal(T.rotuloDoControle('2026-12-29', agora), 'Hoje 29/12/2026');
+  assert.equal(T.rotuloDoControle('2026-12-28', agora), 'Ontem 28/12/2026');
+  assert.equal(T.rotuloDoControle('2026-12-30', agora), 'Amanhã 30/12/2026');
+  assert.equal(T.rotuloDoControle('2026-12-25', agora), 'Sexta 25/12/2026');
+});
+
+test('#346 botões laterais do controle de data: Ontem/Hoje/Amanhã ou só dd/mm', () => {
+  const T = require('../../app/js/tvaovivo.js');
+  const agora = new Date(2026, 11, 29, 12, 0).getTime();
+  assert.equal(T.rotuloLateral('2026-12-28', agora), 'Ontem');
+  assert.equal(T.rotuloLateral('2026-12-29', agora), 'Hoje');
+  assert.equal(T.rotuloLateral('2026-12-30', agora), 'Amanhã');
+  assert.equal(T.rotuloLateral('2026-12-27', agora), '27/12');
+  assert.equal(T.rotuloLateral('2027-01-02', agora), '02/01');
+});
+
+test('#346 dia vizinho: anda de um em um pelos dias da programação e para nas pontas', () => {
+  const T = require('../../app/js/tvaovivo.js');
+  const dias = [{ chave: '2026-12-28' }, { chave: '2026-12-29' }, { chave: '2026-12-30' }];
+  assert.equal(T.diaVizinho(dias, '2026-12-29', 1), '2026-12-30');
+  assert.equal(T.diaVizinho(dias, '2026-12-29', -1), '2026-12-28');
+  assert.equal(T.diaVizinho(dias, '2026-12-30', 1), '2026-12-30');
+  assert.equal(T.diaVizinho(dias, '2026-12-28', -1), '2026-12-28');
+  assert.equal(T.diaVizinho(dias, 'xx', 1), 'xx');
+});
+
 test('linha do canal: "12:00 às 13:00 - Nome do programa"', () => {
   const T = require('../../app/js/tvaovivo.js');
   const i = new Date(2026, 11, 12, 12, 0).getTime();
@@ -253,4 +283,35 @@ test('#190 Canal HD, Canal FHD [BR] e Canal [BR] SD: o prefixo e o sufixo do pa�
   assert.equal(g.canais.length, 2);
   assert.equal(g.canais[0].variantes.length, 2);
   assert.equal(g.canais[0].n, 'Canal [BR]');
+});
+
+test('Dado muitos canais, quando pede uma amostra, então devolve só a quantidade pedida, espalhada do começo ao fim', () => {
+  const TV = require('../../app/js/tvaovivo.js');
+  const canais = Array.from({ length: 100 }, (_, i) => ({ id: String(i + 1), n: 'C' + i }));
+  const a = TV.amostraDeCanais(canais, 20);
+  assert.equal(a.length, 20);
+  assert.equal(a[0].id, '1');
+  assert.ok(Number(a[19].id) > 90);
+  assert.equal(TV.amostraDeCanais(canais.slice(0, 5), 20).length, 5);
+});
+
+// ---- Guardado do programa de agora (#348) ----
+test('#348 programa de agora guardado vale até acabar; canal sem programa vale 30 min; futuro/estranho não vale', () => {
+  const T = require('../../app/js/tvaovivo.js');
+  const t = 1000000000000, min = 60000;
+  const prog = { titulo: 'Jornal', inicio: t - 10 * min, fim: t + 20 * min };
+  assert.equal(T.agoraGuardadoVale({ p: prog, em: t - 5 * min }, t), true);
+  assert.equal(T.agoraGuardadoVale({ p: prog, em: t - 5 * min }, t + 21 * min), false); // o programa acabou
+  assert.equal(T.agoraGuardadoVale({ p: null, em: t - 29 * min }, t), true);
+  assert.equal(T.agoraGuardadoVale({ p: null, em: t - 31 * min }, t), false);
+  assert.equal(T.agoraGuardadoVale({ p: prog, em: t + 5 * min }, t), false); // relógio mudou: não confia
+  assert.equal(T.agoraGuardadoVale(null, t), false);
+});
+
+test('#348 podar o guardado: tira o vencido e mantém só os mais novos até o limite', () => {
+  const T = require('../../app/js/tvaovivo.js');
+  const t = 1000000000000, min = 60000, p = (fim) => ({ titulo: 'x', inicio: t - min, fim });
+  const g = { a: { p: p(t + min), em: t - 3 * min }, b: { p: p(t + min), em: t - 1 * min }, c: { p: p(t - 1), em: t - 2 * min }, d: { p: p(t + min), em: t - 2 * min } };
+  assert.deepEqual(Object.keys(T.podarGuardado(g, t, 10)).sort(), ['a', 'b', 'd']);
+  assert.deepEqual(Object.keys(T.podarGuardado(g, t, 2)).sort(), ['b', 'd']);
 });

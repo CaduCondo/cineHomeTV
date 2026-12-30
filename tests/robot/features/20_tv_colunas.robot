@@ -197,3 +197,53 @@ Cenário: A programação tem abas de data e o canal mostra horário e programa 
     E paro o foco no canal "Canal 3 HD"
     Então a linha do canal "Canal 3 HD" mostra horário "às" e o nome do programa
     E a programação tem a aba de hoje marcada
+
+Cenário: O controle de data mostra um dia por vez, com setas, e não uma fileira de datas (#346)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    E paro o foco no canal "Canal 3 HD"
+    Então a programação mostra um dia só, "Hoje", com poucos botões
+    Quando espero a programação completa
+    E toco em "Próximo dia" no controle de data
+    Então o controle de data mostra "Amanhã"
+    E a lista de programas mostra "Programa de amanhã"
+    Quando toco em "Dia anterior" no controle de data
+    Então o controle de data mostra "Hoje"
+    Quando toco em "Dia anterior" no controle de data
+    Então o controle de data mostra "Ontem"
+    E a lista de programas mostra "Programa de ontem"
+
+Cenário: Clicar fora da camada da Programação fecha e a TV continua tocando (#347)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    E abro o canal "Canal 1 HD"
+    E o vídeo está tocando há 1 segundos
+    E pressiono a seta "ArrowDown"
+    E toco no ícone "Programação"
+    Então a camada da programação está aberta
+    Quando clico fora da camada da programação
+    Então a camada da programação está fechada
+    E o vídeo está tocando há 1 segundos
+
+Cenário: Esc e o botão ✕ também fecham a camada da Programação (#347)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    E abro o canal "Canal 1 HD"
+    E o vídeo está tocando há 1 segundos
+    E pressiono a seta "ArrowDown"
+    E toco no ícone "Programação"
+    Então a camada da programação está aberta
+    Quando aperto Voltar no controle
+    Então a camada da programação está fechada
+    Quando pressiono a seta "ArrowDown"
+    Então os ícones da barra do player são "Programação, Favorito, Filmes, Séries, Buscar, Faixa de legenda, Faixa de áudio"
+    Quando toco no ícone "Programação"
+    E toco no botão "Fechar a programação"
+    Então a camada da programação está fechada
+
+Cenário: Só os canais que aparecem na tela pedem o programa de agora, e recarregar usa o guardado (#348)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    Então só os canais que aparecem na tela pedem o programa de agora
+    Quando recarrego a tela
+    Então o programa de agora vem do guardado sem perguntar de novo ao provedor

@@ -248,3 +248,14 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 
 ## 29/dez/2026 — Dados pessoais só no aparelho
 CaDu pediu que tudo o que o usuário salva ou altera fique gravado no aparelho, não no banco (planos grátis). Já era assim; ficou como regra, com backup em arquivo (#350), pedido de proteção ao navegador (#351), menos gravações do controle de telas e do "Em Alta" (#352) e regras do banco sem perfis/favoritos (#353). Ver `docs/REGRAS_DE_NEGOCIO.md`.
+
+## 29/dez/2026 — topo da Home
+- **Pedido do Cadu:** arrumar o topo da Home: logo CineHomeTV alinhado à esquerda (com a saudação e a data) e sem o selo "Demonstração". Perfil, Configurações e Sair seguem à direita. Issue #338.
+- **Pedido seguinte (29/dez):** fixar o topo da Home ao rolar. Feito no PR #339 (leitura do Claude: a mensagem veio cortada, só o topo fixo foi feito).
+
+
+## 29/dez/2026 — Programação da TV ao Vivo (#346, #347, #348)
+- Datas: muitas datas na tela; Cadu pediu um controle melhor. Feito: um dia por vez com setas e botão Hoje.
+- Camada da Programação sobre o player travava ao clicar fora: agora fecha ao clicar fora, ✕, Esc/Voltar.
+- Barra de progresso dos canais e Programação demoravam minutos: pedidos só dos canais visíveis, guardado no aparelho, Programação em dois tempos. Medido com provedor lento simulado (1,5 s por pedido, 8 s a tabela completa): Programação 8,6 s → 1,8 s; 7 barras visíveis 4,7 s → 3,3 s; trocar de categoria 3,8 s → 1,6 s.
+- 30/dez/2026: Cadu quer o controle de data ainda mais simples: `Dia anterior ← Hoje 29/12/2026 → Amanhã`. Feito: lados com Ontem/Hoje/Amanhã (ou dd/mm), meio com o dia e a data completa.
