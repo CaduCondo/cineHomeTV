@@ -2,11 +2,21 @@
 
 Regra de ouro: **o link e a senha do provedor ficam só no seu computador/navegador.** Nunca cole em chat, issue ou código.
 
-## Como a lista chega aos usuários
-1. **Você importa** a lista no **seu computador** (servidor local, `iniciar.bat`). O site da Vercel não consegue importar sozinho: ele é `https` e o provedor é `http` (o navegador bloqueia). O servidor local faz a ponte.
-2. **Você publica**: no painel `Minha lista` > **Publicar para todos**. A lista vai para o banco (Firebase) em pedaços.
+## Jeito simples (site publicado, sem computador)
+1. Entre no site (DEV ou oficial) com o administrador e abra **Importar lista** (Contas > Atualizar lista).
+2. Cole a mensagem do provedor (ou o link M3U) e toque **Importar e publicar**.
+3. Deixe a tela aberta: o **servidor** baixa a lista do provedor e já publica para todos (passos: categorias, filmes, séries, canais, publicar). Leva alguns minutos. Se faltar alguma parte (ex.: séries), aparece um aviso e o resto fica publicado.
+4. Pronto: cada usuário recebe ao entrar e a cada 6 horas. **Testar conexão** também roda no servidor.
+
+Se aparecer "os servidores do CineHomeTV não conseguiram falar com o servidor do provedor", o provedor está fora do ar ou bloqueia a nuvem: use o jeito do computador abaixo.
+
+## Jeito do computador (alternativa)
+1. **Você importa** a lista no **seu computador** (servidor local, `iniciar.bat`).
+2. **Você publica**: painel `Minha lista` > **Publicar para todos**.
 3. **Cada usuário recebe** ao entrar e a cada 6 horas.
 4. **Programação (EPG) não é importada**: cada canal pergunta ao provedor na hora. Ela aparece no app Android/TV e no localhost; no site `https` o navegador bloqueia (mesmo motivo).
+
+Regras do jeito simples: só administrador; usuário e senha do provedor só passam pela chamada (https) e não ficam em log; lista que vem vazia (assinatura vencida) nunca substitui a publicada; gasta ~30 gravações no banco por importação (plano grátis).
 
 ## A) Criar a chave do Firebase (uma por ambiente)
 Só é preciso se o painel disser "sem permissão" ou "Conferir servidor" mostrar projeto diferente.

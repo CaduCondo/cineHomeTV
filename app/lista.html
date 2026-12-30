@@ -38,8 +38,28 @@ function App() {
       })
       .catch(function (e) { patch({ busy: false, status: '', error: CL.netError(e) }); });
   }
+  /* Site publicado (sem servidor local): o SERVIDOR baixa a lista e publica para todos; este aparelho só recebe o resultado. */
+  var noServidor = CL.importaNoServidor() && st.tab !== 'file';
+  React.useEffect(function () { CL.ready.then(function () { patch({}); }); }, []); // descobre se há servidor local e redesenha
+  function runServidor(fn) {
+    patch({ busy: true, error: '', status: 'Conectando…', teste: null });
+    fn(function (m) { patch({ status: m }); })
+      .then(function () {
+        var avisos = (CL.meta() && CL.meta().avisos) || [];
+        if (avisos.length) patch({ busy: false, status: '', avisos: avisos }); else seguir();
+      })
+      .catch(function (e) { patch({ busy: false, status: '', error: CL.netError(e) }); });
+  }
+  function submitServidor() {
+    var d = dadosDaAba();
+    if (st.tab === 'mensagem' && (!d.user || !d.pass || !d.servidores.length)) return set({ error: 'Não achei usuário, senha e servidor na mensagem. Cole a mensagem inteira do provedor.' });
+    if (st.tab === 'xtream' && (!st.server.trim() || !st.user.trim() || !st.pass)) return set({ error: 'Preencha servidor, usuário e senha.' });
+    if (st.tab === 'url' && !st.url.trim()) return set({ error: 'Cole o link da lista.' });
+    runServidor(function (say) { return CL.importarNoServidor(d || { url: String(st.url).trim().split(/[\s,;]+/)[0] }, say); });
+  }
   function submit() {
     if (st.busy) return;
+    if (noServidor) return submitServidor();
     if (st.tab === 'mensagem') {
       var d = CL.K.lerMensagemDoProvedor(st.msg);
       if (!d.user || !d.pass || !d.servidores.length) return set({ error: 'Não achei usuário, senha e servidor na mensagem. Cole a mensagem inteira do provedor.' });
@@ -67,6 +87,11 @@ function App() {
     var d = dadosDaAba();
     if (!d || !d.user || !d.pass || !CL.K.listaDeServidores(d.servidores).length) return set({ error: st.tab === 'mensagem' ? 'Não achei usuário, senha e servidor na mensagem. Cole a mensagem inteira do provedor.' : 'Para testar, informe servidor, usuário e senha (ou um link get.php com usuário e senha).', teste: null });
     patch({ busy: true, error: '', teste: null, status: 'Testando…' });
+    if (noServidor) {
+      CL.auth.adminImportar({ acao: 'testar', servidores: d.servidores, user: d.user, pass: d.pass })
+        .then(function (r) { r.ok ? patch({ busy: false, status: '', teste: r }) : patch({ busy: false, status: '', error: r.erro || 'Não consegui testar.' }); });
+      return;
+    }
     CL.testarXtream(d.servidores, d.user, d.pass, function (m) { patch({ status: m }); })
       .then(function (r) { patch({ busy: false, status: '', teste: r }); })
       .catch(function (e) { patch({ busy: false, status: '', error: CL.netError(e) }); });
@@ -103,6 +128,7 @@ function App() {
     h('div', { className: 'brand-mark' }, 'CineHome', h('b', null, 'TV')),
     h('h1', { className: 'h-title', style: { marginTop: 40 } }, (CL.hasList() ? 'Atualizar lista' : 'Importar lista')),
     h('p', { className: 'muted', style: { font: '500 18px/26px var(--font-sans)', maxWidth: 460 } }, 'Cole a mensagem que o provedor mandou (ou preencha os dados), teste a conexão e importe. Só o administrador faz isso.'),
+    noServidor && h('p', { className: 'muted', 'data-testid': 'importar-no-servidor', style: { font: '500 16px/24px var(--font-sans)', maxWidth: 460 } }, 'Aqui o servidor do CineHomeTV baixa a lista e já publica para todos: não precisa do computador. Pode levar alguns minutos, deixe esta tela aberta.'),
     h('div', { className: 'tabs' }, tab('mensagem', 'Colar mensagem'), tab('xtream', 'Usuário e senha'), tab('url', 'Link M3U'), tab('file', 'Arquivo')),
     h('div', { className: 'form' },
       form,
@@ -115,7 +141,7 @@ function App() {
         'A lista foi importada, mas faltou uma parte: ', st.avisos.join(' '), ' Você pode tentar de novo depois em Contas → Atualizar lista.'),
       st.avisos ? h('div', { className: 'btns' }, h(C.ActionButton, { variant: 'primary', icon: 'check', onClick: seguir, autoFocus: true }, 'Continuar')) :
       h('div', { className: 'btns' },
-        h(C.ActionButton, { variant: 'primary', icon: 'check', onClick: submit }, st.busy ? 'Aguarde…' : 'Importar'),
+        h(C.ActionButton, { variant: 'primary', icon: 'check', onClick: submit }, st.busy ? 'Aguarde…' : (noServidor ? 'Importar e publicar' : 'Importar')),
         st.tab !== 'file' && h(C.ActionButton, { icon: 'refresh', onClick: testar }, 'Testar conexão'),
         h(C.ActionButton, { icon: 'play', onClick: function () { if (st.busy) return; run(function (say) { say('Preparando a demonstração…'); return Promise.resolve(CL.demoCatalog()); }); } }, 'Usar demonstração')
       )

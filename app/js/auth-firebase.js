@@ -296,6 +296,26 @@
     return this._admin({ acao: bloquear ? 'bloquear' : 'liberar', uid: uid });
   };
 
+  /**
+   * Importar a lista no SERVIDOR e publicar para todos (função /api/importar). Uma etapa por chamada
+   * (a função da Vercel tem tempo limite). Resultado { ok, ... } ou { ok:false, codigo, erro } com erro em português.
+   */
+  ServicoAuthFirebase.prototype.adminImportar = function (corpo) {
+    var self = this;
+    if (!this.sessao()) return Promise.resolve({ ok: false, codigo: 'nao_autorizado', erro: 'Entre de novo para importar.' });
+    return this._token().then(function (idToken) {
+      if (!idToken) return { ok: false, codigo: 'nao_autorizado', erro: 'Entre de novo para importar.' };
+      return self._post(self.apiBase + '/api/importar', corpo, { Authorization: 'Bearer ' + idToken }).then(function (r) {
+        if (!r.corpo) return { ok: false, codigo: 'servidor_indisponivel', erro: r.status === 504 || r.status === 408 ? 'O servidor demorou demais nesta etapa. Tente de novo.' : 'A importação pelo servidor só funciona no site publicado (Vercel).' };
+        if (!r.ok || !r.corpo.ok) {
+          var c = r.corpo.codigo || 'erro_interno';
+          return { ok: false, codigo: c, erro: r.corpo.erro || (c === 'nao_autorizado' ? 'Só o administrador importa a lista.' : c === 'sessao_invalida' ? 'Sua sessão expirou. Saia e entre de novo.' : 'Não foi possível importar. Tente de novo.') };
+        }
+        return r.corpo;
+      });
+    }).catch(function () { return { ok: false, codigo: 'sem_rede', erro: R.MENSAGENS.semRede }; });
+  };
+
   /* ---------- Conteúdos em Alta (issue #126): função /api/em-alta ---------- */
   /** Avisa o servidor que o canal foi aberto. Sem rede/servidor: segue em silêncio (é só estatística). */
   ServicoAuthFirebase.prototype.emAltaRegistrar = function (nome) {

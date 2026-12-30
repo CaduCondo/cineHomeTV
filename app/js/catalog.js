@@ -204,29 +204,37 @@
     return o;
   }
 
+  /**
+   * Itens de UM tipo (movie/series/live) -> lista de pedaços brutos { k, i }, cada um com no máximo `limite` bytes.
+   * Separado para o servidor (api/importar) fatiar uma parte por vez, sem segurar a lista inteira na memória.
+   */
+  function fatiarParte(k, itens, limite) {
+    limite = limite || LIMITE_PEDACO;
+    var brutos = [], atual = [], tam = 0, folga = 120; // cabeçalho {"n":..,"t":..,"k":"series","i":[]}
+    (itens || []).forEach(function (item) {
+      var t = bytes(JSON.stringify(item)) + 1;
+      if (t + folga > limite) throw new Error('Um item da lista é grande demais para publicar: ' + (item.n || item.id));
+      if (tam + t + folga > limite && atual.length) { brutos.push({ k: k, i: atual }); atual = []; tam = 0; }
+      atual.push(item); tam += t;
+    });
+    if (atual.length) brutos.push({ k: k, i: atual });
+    return brutos;
+  }
+
   /** Catálogo -> lista de textos JSON, cada um com no máximo `limite` bytes. */
   function fatiarCatalogo(data, limite) {
-    limite = limite || LIMITE_PEDACO;
     var brutos = [];
     // As categorias vão num pedaço só (são poucas).
     brutos.push({ k: 'cats', i: data.cats || { movie: [], series: [], live: [] } });
-    ['movie', 'series', 'live'].forEach(function (k) {
-      var atual = [], tam = 0, folga = 120; // cabeçalho {"n":..,"t":..,"k":"series","i":[]}
-      (data[k] || []).forEach(function (item) {
-        var t = bytes(JSON.stringify(item)) + 1;
-        if (t + folga > limite) throw new Error('Um item da lista é grande demais para publicar: ' + (item.n || item.id));
-        if (tam + t + folga > limite && atual.length) { brutos.push({ k: k, i: atual }); atual = []; tam = 0; }
-        atual.push(item); tam += t;
-      });
-      if (atual.length) brutos.push({ k: k, i: atual });
-    });
+    ['movie', 'series', 'live'].forEach(function (k) { brutos = brutos.concat(fatiarParte(k, data[k], limite)); });
     return brutos.map(function (b, n) { return JSON.stringify({ n: n, t: brutos.length, k: b.k, i: b.i }); });
   }
 
   /** Pedaços (em qualquer ordem) + meta publicado -> catálogo pronto para CL.saveCatalog. */
-  function juntarCatalogo(meta, pedacos) {
+  function juntarCatalogo(meta, pedacos, esperado) {
     var lidos = (pedacos || []).map(function (p) { return typeof p === 'string' ? JSON.parse(p) : p; });
-    var total = lidos.length ? lidos[0].t : 0, vistos = {};
+    // Pedaços feitos pelo servidor (importar na nuvem) não sabem o total na hora de gravar: vale o tamanho da lista publicada (esperado).
+    var total = lidos.length ? (lidos[0].t || esperado || lidos.length) : 0, vistos = {};
     lidos.forEach(function (p) { vistos[p.n] = true; });
     for (var n = 0; n < total; n++) if (!vistos[n]) total = -1;
     if (!lidos.length || total !== lidos.length) throw new Error('A lista publicada está incompleta. Tente de novo em alguns minutos.');
@@ -239,6 +247,6 @@
     return data;
   }
 
-  var K = { parseM3UAsync: parseM3UAsync, listaDeServidores: listaDeServidores, lerMensagemDoProvedor: lerMensagemDoProvedor, credenciaisDoLink: credenciaisDoLink, formatoAoVivo: formatoAoVivo, extensao: extensao, yearOf: yearOf, cleanName: cleanName, rate: rate, normServer: normServer, normalizeXtream: normalizeXtream, parseM3U: parseM3U , fatiarCatalogo: fatiarCatalogo, juntarCatalogo: juntarCatalogo, metaParaPublicar: metaParaPublicar, LIMITE_PEDACO: LIMITE_PEDACO }; // lista para todos (#97)
+  var K = { parseM3UAsync: parseM3UAsync, listaDeServidores: listaDeServidores, lerMensagemDoProvedor: lerMensagemDoProvedor, credenciaisDoLink: credenciaisDoLink, formatoAoVivo: formatoAoVivo, extensao: extensao, yearOf: yearOf, cleanName: cleanName, rate: rate, normServer: normServer, normalizeXtream: normalizeXtream, parseM3U: parseM3U , fatiarCatalogo: fatiarCatalogo, fatiarParte: fatiarParte, juntarCatalogo: juntarCatalogo, metaParaPublicar: metaParaPublicar, LIMITE_PEDACO: LIMITE_PEDACO }; // lista para todos (#97)
   if (typeof module !== 'undefined' && module.exports) module.exports = K; else root.CLCatalog = K;
 })(typeof window !== 'undefined' ? window : globalThis);

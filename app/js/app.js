@@ -280,6 +280,45 @@
     });
   };
 
+  /* ---------- importar NO SERVIDOR e publicar (site publicado, sem iniciar.bat) ----------
+   * O site é https e o provedor é http: o navegador bloqueia. O servidor (api/importar) baixa a lista e publica;
+   * este aparelho só recebe o resultado pelo caminho normal (CL.receberListaPublicada). */
+  CL.importaNoServidor = function () { return !CL.hasProxy && !!(CL.auth && CL.auth.adminImportar); };
+
+  /** dados: { servidores, user, pass } (painel Xtream) ou { url } (link M3U comum). Devolve { counts } ao terminar. */
+  CL.importarNoServidor = function (dados, progress) {
+    var say = progress || function () {}, versao = String(Date.now());
+    function chamar(corpo) {
+      return CL.auth.adminImportar(corpo).then(function (r) {
+        if (!r.ok) throw new Error('inválida: ' + (r.erro || 'Não foi possível importar.'));
+        return r;
+      });
+    }
+    function receber(r) {
+      say('Baixando a lista para este aparelho…');
+      return CL.receberListaPublicada(say).then(function () { return r; });
+    }
+    if (dados.url) { say('O servidor está baixando a lista… (pode levar alguns minutos)'); return chamar({ acao: 'm3u', url: dados.url, versao: versao }).then(receber); }
+    var base = { servidores: dados.servidores, user: dados.user, pass: dados.pass, versao: versao };
+    var etapas = [['categorias', 'Baixando categorias…'], ['filmes', 'Baixando filmes… (pode levar 1 minuto)'], ['series', 'Baixando séries…'], ['canais', 'Baixando canais…']];
+    var ids = [], qtd = { movie: 0, series: 0, live: 0 }, avisos = [], chave = { filmes: 'movie', series: 'series', canais: 'live' };
+    var cadeia = Promise.resolve();
+    etapas.forEach(function (e) {
+      cadeia = cadeia.then(function () {
+        say(e[1]);
+        return chamar(Object.assign({ acao: 'parte', parte: e[0], inicio: ids.length }, base)).then(function (r) {
+          ids = ids.concat(r.ids || []);
+          if (chave[e[0]]) qtd[chave[e[0]]] = r.qtd || 0;
+          if (r.aviso) avisos.push(r.aviso);
+        });
+      });
+    });
+    return cadeia.then(function () {
+      say('Publicando para todos…');
+      return chamar(Object.assign({ acao: 'concluir', ids: ids, qtd: qtd, avisos: avisos }, base));
+    }).then(receber);
+  };
+
   /**
    * Cliente: baixa a lista publicada quando a versão mudou (ou quando o aparelho não tem lista).
    * Resultado { mudou:true|false }. Falha de rede ou lista pela metade: a promessa é rejeitada (quem chamou avisa).
@@ -294,7 +333,7 @@
       var partes = [], cadeia = Promise.resolve();
       v.pedacos.forEach(function (id) { cadeia = cadeia.then(function () { return CL.auth.baixarPedaco(id).then(function (t) { partes.push(t); }); }); });
       return cadeia.then(function () {
-        return CL.saveCatalog(K.juntarCatalogo(v.meta, partes));
+        return CL.saveCatalog(K.juntarCatalogo(v.meta, partes, v.pedacos.length));
       }).then(function () { CL.set('versaoPublicada', v.versao); return { mudou: true }; });
     });
   };
