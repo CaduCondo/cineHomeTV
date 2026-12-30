@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/regras-banner.js"></script><script src="js/rules.js"></script><script src="js/tvaovivo.js"></script><script src="js/regras-assistir.js"></script><script src="js/listagem.js"></script><script src="js/categorias.js"></script><script src="js/bloqueio.js"></script><script src="js/exibicao.js"></script><script src="js/regras-catalogo.js"></script><script src="js/regras-detalhe.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><script src="js/hls.min.js"></script><script src="js/fonte-video.js"></script><script src="js/ator.js"></script><title>Detalhe · CineHomeTV</title></head>
+<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/regras-banner.js"></script><script src="js/rules.js"></script><script src="js/tvaovivo.js"></script><script src="js/regras-assistir.js"></script><script src="js/listagem.js"></script><script src="js/categorias.js"></script><script src="js/bloqueio.js"></script><script src="js/exibicao.js"></script><script src="js/regras-catalogo.js"></script><script src="js/regras-detalhe.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><script src="js/hls.min.js"></script><script src="js/fonte-video.js"></script><script src="js/ator.js"></script><script src="js/regras-fontes.js"></script><script src="js/fontes.js"></script><title>Detalhe · CineHomeTV</title></head>
 <body><div class="page"><div id="root"></div></div>
 <script src="js/regras-serie.js"></script><!-- regras da tela da série (issue #106) -->
 <script>
@@ -92,7 +92,7 @@ function Creditos(props) {
 }
 
 function App() {
-  var s = React.useState({ esperaInfo: true, esperaTmdb: true, tmdb: null, item: undefined, info: null, season: null, fav: false, msg: '', related: [], cats: [], lista: [], fotos: {}, nota: CL.minhaNota(T, ID), dandoNota: false });
+  var s = React.useState({ esperaInfo: true, esperaTmdb: true, tmdb: null, item: undefined, info: null, season: null, fav: false, msg: '', related: [], cats: [], lista: [], fotos: {}, extra: { plot: '', cast: [], eps: {} }, nota: CL.minhaNota(T, ID), dandoNota: false });
   var st = s[0];
   function set(p) { s[1](function (o) { return Object.assign({}, o, p); }); }
 
@@ -116,7 +116,7 @@ function App() {
       if (item) {
         document.title = item.n + ' · CineHomeTV';
         // TMDB (#160/#168): streaming e créditos; sem servidor/sem dados a tela segue igual (erro não é engolido: fica no console)
-        var nomeLimpo = item.n.replace(/\s*\((\d{4})\)\s*$/, ''), anoDoNome = (/\((\d{4})\)\s*$/.exec(item.n) || [])[1] || item.y;
+        var busca = CLFontesRegras.tituloParaBusca(item.n), nomeLimpo = busca.titulo, anoDoNome = busca.ano || item.y; // tira "(2019)", " - 2026", [4K]... que faziam o TMDB não achar o título
         if (!guardado && CL.auth && CL.auth.tmdbTitulo) CL.auth.tmdbTitulo(T === 'series' ? 'serie' : 'filme', nomeLimpo, anoDoNome).then(function (d) { marca('TMDB'); if (d) { CL.guardarFichaTmdb(T, ID, d); set({ tmdb: d, esperaTmdb: false }); } else set({ esperaTmdb: false }); })
           .catch(function (e) { console.warn('TMDB: ' + e.message); set({ esperaTmdb: false }); });
         else set({ esperaTmdb: false });
@@ -132,8 +132,28 @@ function App() {
     set({ related: K.vocePodeGostar(st.lista, Object.assign({}, st.item, { g: st.info.genre }), st.cats) });
   }, [st.info]);
 
+  // Outras fontes (Wikipédia, TVmaze, Wikidata — js/fontes.js): só entram para o que o provedor E o TMDB não trouxeram.
+  // Esperamos os dois responderem para não gastar chamada à toa; o resultado fica guardado no aparelho.
+  var prontoParaFontes = !!st.item && !st.esperaInfo && !st.esperaTmdb;
+  function mexerExtra(p) { s[1](function (o) { return Object.assign({}, o, { extra: Object.assign({}, o.extra, p) }); }); }
+  React.useEffect(function () {
+    if (!prontoParaFontes) return;
+    if (!window.CLFontes) { mexerExtra({ fim: true }); return; }
+    var item = st.item, info = st.info || {}, tmdb = st.tmdb && !st.tmdb.semDados ? st.tmdb : {}, pedidos = [];
+    var tipo = T === 'series' ? 'serie' : 'filme', falhou = function (o) { return function (e) { console.warn('Outras fontes (' + o + '): ' + e.message); }; };
+    if (!(info.plot || item.plot || tmdb.sinopse))
+      pedidos.push(CLFontes.sinopse(tipo, item.n).then(function (r) { if (r) mexerExtra({ plot: r.texto }); }).catch(falhou('sinopse')));
+    if (!(info.cast || '').toString().trim() && !(tmdb.elenco || []).length)
+      pedidos.push(CLFontes.elenco(tipo, item.n).then(function (c) { if (c.length) mexerExtra({ cast: c }); }).catch(falhou('elenco')));
+    var epsPorTemp = item.eps || info.eps || {};
+    var faltaEp = Object.keys(epsPorTemp).some(function (k) { return (epsPorTemp[k] || []).some(function (e) { return !e.plot; }); });
+    if (T === 'series' && faltaEp)
+      pedidos.push(CLFontes.episodios(item.n).then(function (m) { mexerExtra({ eps: m }); }).catch(falhou('episódios')));
+    Promise.all(pedidos).then(function () { mexerExtra({ fim: true }); }); // só agora a tela pode dizer "Sem sinopse"
+  }, [prontoParaFontes, st.info]);
+
   // fotos do elenco (Wikidata): o provedor só manda os nomes
-  var elencoNomes = st.info ? S.elencoDaSerie(st.info.cast).map(function (c) { return c.name; }).join('|') : '';
+  var elencoNomes = (st.info ? S.elencoDaSerie(st.info.cast) : []).concat(st.extra.cast).map(function (c) { return c.name; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join('|');
   React.useEffect(function () {
     if (!elencoNomes || !window.CLAtor) return;
     CLAtor.fotosDoElenco(elencoNomes.split('|')).then(function (f) { set({ fotos: f }); })
@@ -156,7 +176,7 @@ function App() {
     rating: item.r || info.r || null,
     cast: S.elencoDaSerie(info.cast) // o provedor manda só nomes; foto pelo TMDB ou Wikidata, personagem quando houver
   }, st.tmdb);
-  var plot = completo.plot, genres = completo.genres, cast = completo.cast, rating = completo.rating, pais = completo.pais;
+  var plot = completo.plot || st.extra.plot, genres = completo.genres, cast = completo.cast.length ? completo.cast : st.extra.cast, rating = completo.rating, pais = completo.pais;
   var data = D.dataDoTitulo(info, item, st.tmdb), ano = item.y || D.anoDe(data) || null; // o filtro Ano usa o ano da lista
   var SEM_VIDEO = 'Este título é só uma vitrine de demonstração e não tem vídeo. Experimente os títulos da categoria "Cinema livre".';
 
@@ -190,7 +210,7 @@ function App() {
   function irPara(url) { if (url) location.href = url; }
   function salvarNota(n) { CL.darNota(T, item.id, n); set({ nota: n, dandoNota: false }); }
 
-  var carregando = st.esperaInfo || st.esperaTmdb; // enquanto algo ainda está chegando, não diz "Sem …" (#340)
+  var carregando = st.esperaInfo || st.esperaTmdb || !st.extra.fim; // enquanto algo ainda está chegando, não diz "Sem …" (#340)
   var fundo = D.fundoPromocional(info, st.tmdb); // foto promocional: fundo da tela (#193); sem foto, o fundo escuro de sempre
   var colunas = D.colunasDoDetalhe(T);            // filme e série: texto + vídeo, sem pôster ao lado da sinopse (#255)
 
@@ -242,7 +262,7 @@ function App() {
       dataTemp && h('div', { className: 'temporada-data' }, h('span', null, 'Lançamento da temporada: '),
         h('button', { type: 'button', className: 'cl-chip cl-chip--link', 'data-testid': 'data-temporada', title: 'Ver séries de ' + D.anoDe(dataTemp), onClick: function () { irPara(D.linkDoAno(T, D.anoDe(dataTemp))); } }, dataTemp)),
       h('div', { className: 'ep-grid', key: 'ep' + sk }, window.CLRules.episodiosDaTemporada(eps, sk).map(function (e) {
-        return h(C.EpisodeCard, { key: e.id, season: Number(sk), number: e.num, code: S.codigoDoEpisodio(sk, e.num), date: D.dataDoEpisodio(e) || undefined, title: e.title, synopsis: e.plot, still: e.img || undefined, rating: S.notaDoEpisodio(e) || undefined, progress: CL.progressOf('series:' + item.id + ':' + e.id) || undefined, onClick: function () { play(e, sk); } });
+        return h(C.EpisodeCard, { key: e.id, season: Number(sk), number: e.num, code: S.codigoDoEpisodio(sk, e.num), date: D.dataDoEpisodio(e) || undefined, title: e.title, synopsis: e.plot || st.extra.eps[sk + ':' + e.num], still: e.img || undefined, rating: S.notaDoEpisodio(e) || undefined, progress: CL.progressOf('series:' + item.id + ':' + e.id) || undefined, onClick: function () { play(e, sk); } });
       }))),
     T === 'series' && keys.length === 0 && h('div', { className: 'msg', style: { marginTop: 16 } }, 'Carregando episódios…'),
 
