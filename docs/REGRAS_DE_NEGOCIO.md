@@ -541,3 +541,11 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - **Espaços:** as setas do carrossel de Elenco e de "Você também pode gostar:" ficam na linha do título; a linha do personagem (acima da foto) mantém 36 px reservados.
 - Testes: `tests/robot/features/33_tela_do_filme_rapida.robot` e `tests/unit/tmdb.test.js`.
 - **Data de Lançamento (#345):** na tela do filme/série a data completa vem escrita "Data de Lançamento: dd/mm/aaaa" (a data continua sendo o botão que abre a listagem do ano). Só o ano, sem data completa, aparece sem o rótulo.
+
+## Lista guardada no aparelho (issue #357)
+- A lista é gravada no banco do navegador numa transação só: se falhar, a lista anterior continua.
+- Lista nova **vazia** nunca substitui uma lista existente (ex.: assinatura vencida do provedor).
+- O app pede ao navegador para não apagar o armazenamento sozinho; se a lista guardada sumir, o app esquece a marca de lista e baixa/oferece importar de novo.
+- Administrador sem lista no aparelho recebe a lista publicada ao entrar.
+- Arquivo .m3u grande é lido em fatias, com andamento na tela. Dica: não baixe o .m3u (o Chrome bloqueia); use **Colar mensagem** ou **Usuário e senha**, que baixam sem criar arquivo.
+- Onde importar uma vez para todos: Painel > Minha lista > **Publicar para todos** (Firestore, plano grátis: 1 GiB, 50 mil leituras/dia; cada aparelho baixa ao entrar e a cada 6 h).

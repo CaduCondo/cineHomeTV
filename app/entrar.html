@@ -11,7 +11,7 @@ var ext = { 'tears-of-steel': 'png', 'haters-back-off': 'png', 'venom': 'png' };
 document.getElementById('wall').innerHTML = shots.concat(shots).map(function (s) { return '<img alt="" src="assets/Demo/' + s + '.' + (ext[s] || 'jpg') + '">'; }).join('');
 if (CL.auth.sessao()) location.replace('index.html');
 
-/* Usuário = celular com 13 números (55 + DDD + número); senha de 6 a 10 caracteres com letras, número e símbolo (issues #308 e #310). */
+/* Usuário = celular com 13 números (55 + DDD + número); senha de 6 a 10 caracteres com letras, número e símbolo (issues #357 e #310). */
 var MAX = { u: R.TAM_USUARIO, s: R.SENHA_MAX };
 var NA_TV = CL.aparelhoEhTv(); // TV: teclado flutuante (o mesmo da busca). Celular e computador: teclado do próprio aparelho.
 function App() {
@@ -42,7 +42,8 @@ function App() {
       // aparelho: catálogo de exemplo. Falhou o download: avisa na tela e segue com o que tiver.
       var seguir = function () { location.href = CL.profile() ? 'home.html' : 'perfis.html'; };
       var exemplo = function () { return CL.hasList() ? Promise.resolve() : CL.saveCatalog(CL.demoCatalog()); };
-      var lista = r.papel === 'admin' ? Promise.resolve() : CL.receberListaPublicada(function (t) { set({ msg: t }); });
+      var lista = r.papel === 'admin' && CL.hasList() ? Promise.resolve() : // administrador SEM lista no aparelho também recebe a publicada (#357)
+         CL.receberListaPublicada(function (t) { set({ msg: t }); });
       lista.then(exemplo).then(seguir, function (e) {
         set({ msg: '', erro: (e && e.message) || 'Não foi possível baixar a lista.' });
         exemplo().then(function () { setTimeout(seguir, 2500); });
