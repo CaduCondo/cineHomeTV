@@ -1570,8 +1570,8 @@ Abro a tela "${pagina}"
     App.Abrir Pagina    /${pagina}
     App.Esperar Pagina    ${pagina}
 
-Vejo o menu lateral fechado com os 7 ícones
-    App.Menu Lateral Fechado Com Sete Icones
+Vejo o menu lateral fechado com os 8 ícones
+    App.Menu Lateral Fechado Com Oito Icones
 
 Só o ícone "${id}" do menu lateral está habilitado
     App.So Este Icone Do Menu Lateral Esta Habilitado    ${id}
@@ -1669,3 +1669,13 @@ Rolo a Home até o fim
 
 O topo da Home continua visível no alto da tela
     App.Topo Da Home Fica No Alto
+
+# ---------- Área Kids (30/dez/2026) ----------
+Vejo na Home 4 cards com o Kids colorido e o texto centralizado
+    App.Home Tem Quatro Cards Com Kids Colorido E Texto Centralizado
+
+Vejo no menu lateral o item Kids colorido
+    App.Menu Lateral Tem Kids Colorido
+
+Na aba "${aba}" do Kids vejo só "${titulos}"
+    App.Kids Mostra So Titulos Infantis    ${aba}    ${titulos}

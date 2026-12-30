@@ -2746,14 +2746,14 @@ class AppLib:
             [str(filme_id), int(pct), tipo])
 
     # ---------- Menu lateral de ícones (#241 a #246) ----------
-    def menu_lateral_fechado_com_sete_icones(self):
+    def menu_lateral_fechado_com_oito_icones(self):
         self.page.locator('.cl-menu').wait_for(state='visible')
         itens = self.page.locator('.cl-menu__item')
-        assert itens.count() == 7, f'esperava 7 ícones, achei {itens.count()}'
+        assert itens.count() == 8, f'esperava 8 ícones, achei {itens.count()}'
         larg = self.page.locator('.cl-menu').bounding_box()['width']
         assert larg < 100, f'a coluna devia estar fechada (fina), mede {larg}px'
         self.evidencias.marcar(self.page.locator('.cl-menu'))
-        self.evidencias.provar('Prova: coluna fechada com 7 ícones, largura ' + str(round(larg)) + ' px')
+        self.evidencias.provar('Prova: coluna fechada com 8 ícones, largura ' + str(round(larg)) + ' px')
 
     def so_este_icone_do_menu_lateral_esta_habilitado(self, id_):
         ativos = self.page.eval_on_selector_all('.cl-menu__item.is-atual', 'els => els.map(e => e.dataset.menu)')
@@ -2775,7 +2775,7 @@ class AppLib:
     def menu_lateral_mostra_os_nomes(self):
         nomes = self.page.eval_on_selector_all('.cl-menu__rotulo', 'els => els.map(e => e.textContent)')
         nomes = [n for n in nomes if n != 'Voltar']  # o Voltar só aparece onde não repete o Início
-        assert nomes == ['Início', 'TV ao Vivo', 'Filmes', 'Séries', 'Perfil', 'Configurações', 'Sair'], nomes
+        assert nomes == ['Início', 'TV ao Vivo', 'Filmes', 'Séries', 'Kids', 'Perfil', 'Configurações', 'Sair'], nomes
         visivel = self.page.evaluate("() => getComputedStyle(document.querySelector('.cl-menu__rotulo')).opacity")
         self.page.wait_for_timeout(300)
         self.evidencias.marcar(self.page.locator('.cl-menu'))
@@ -2869,3 +2869,40 @@ class AppLib:
         if self.dialogos_nativos:
             raise AssertionError(f'O navegador abriu caixa nativa: {self.dialogos_nativos}')
         self.evidencias.provar('Nenhum alert/confirm nativo do navegador apareceu')
+
+    # ---------- Área Kids (30/dez/2026) ----------
+    def home_tem_quatro_cards_com_kids_colorido_e_texto_centralizado(self):
+        """Home: 4 cards (TV, Filmes, Séries, Kids); o Kids é colorido; o texto de todos fica centralizado no card."""
+        self.page.locator('.hub3 .cl-hub').first.wait_for(state='visible', timeout=15000)
+        cards = self.page.locator('.hub3 .cl-hub')
+        titulos = [t.strip() for t in cards.locator('.cl-hub__title').all_inner_texts()]
+        assert titulos == ['TV ao Vivo', 'Filmes', 'Séries', 'Kids'], f'cards da Home: {titulos}'
+        fundo = self.page.locator('.cl-hub--kids').evaluate('e => getComputedStyle(e).backgroundImage')
+        assert 'gradient' in fundo, f'o card Kids devia ser colorido (degradê), veio: {fundo}'
+        # centralizado: o meio do texto cai no meio do card (tolerância de 6 px)
+        desvios = self.page.evaluate("""() => [...document.querySelectorAll('.hub3 .cl-hub')].map(c => {
+            const t = c.querySelector('.cl-hub__title').getBoundingClientRect(), r = c.getBoundingClientRect();
+            return Math.abs((t.left + t.width / 2) - (r.left + r.width / 2)); })""")
+        self.evidencias.marcar(self.page.locator('.hub3'))
+        self.evidencias.provar(f'Prova: cards = {titulos}; Kids colorido; desvio do texto ao meio = {[round(d) for d in desvios]} px')
+        assert max(desvios) <= 6, f'texto dos cards fora do meio: {desvios}'
+
+    def menu_lateral_tem_kids_colorido(self):
+        item = self.page.locator('.cl-menu #cl-menu-kids')
+        item.wait_for(state='visible', timeout=15000)
+        assert 'cl-menu__item--kids' in (item.get_attribute('class') or ''), 'o item Kids devia ter o estilo colorido'
+        self.evidencias.marcar(item)
+        self.evidencias.provar('Prova: o menu lateral tem o item Kids (colorido) depois de Séries')
+
+    def kids_mostra_so_titulos_infantis(self, aba, esperados):
+        """Na aba escolhida da tela Kids só aparecem os títulos infantis combinados (e nenhum de outras categorias)."""
+        esperado = sorted(x.strip() for x in esperados.split(','))
+        self.page.locator(f'[data-aba="{aba}"]').click()
+        self.page.locator('.grid5 .cl-poster').first.wait_for(state='visible', timeout=15000)
+        achados = sorted(t.strip() for t in self.page.locator('.grid5 .cl-poster').evaluate_all(
+            "els => els.map(e => (e.getAttribute('aria-label') || e.innerText || '').split('\\n')[0])"))
+        self.evidencias.marcar(self.page.locator('.grid5'))
+        self.evidencias.provar(f'Prova: aba {aba} do Kids mostra {achados}')
+        for e in esperado:
+            assert any(e in a for a in achados), f'faltou "{e}" no Kids ({aba}): {achados}'
+        assert len(achados) == len(esperado), f'Kids ({aba}) devia ter {len(esperado)} títulos, veio {len(achados)}: {achados}'

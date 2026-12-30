@@ -551,3 +551,10 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - Administrador sem lista no aparelho recebe a lista publicada ao entrar.
 - Arquivo .m3u grande é lido em fatias, com andamento na tela. Dica: não baixe o .m3u (o Chrome bloqueia); use **Colar mensagem** ou **Usuário e senha**, que baixam sem criar arquivo.
 - Onde importar uma vez para todos: Painel > Minha lista > **Publicar para todos** (Firestore, plano grátis: 1 GiB, 50 mil leituras/dia; cada aparelho baixa ao entrar e a cada 6 h).
+
+## Área Kids (30/dez/2026, pedido do Cadu)
+
+- Novo item **Kids** no menu lateral (depois de Séries), colorido, e um 4º card colorido na Home. Os textos dos cards da Home ficam **centralizados**.
+- A tela `kids.html` tem duas abas, **Filmes** e **Séries**, com os títulos mais recentes primeiro.
+- **O que é infantil:** o título está numa categoria do provedor cujo nome indica criança (Kids, Infantil, Desenhos, Crianças, Cartoon, Pixar, Nickelodeon, Junior, Baby...). Categorias de streaming (Disney+, Netflix) não contam, pois misturam adulto. Não usamos o gênero "Animação" sozinho, porque há animação para adultos. Nomes com "adulto", "+18", "XXX" ou "anime" nunca contam. Regra em `app/js/kids.js`.
+- **Segurança:** conteúdo adulto nunca aparece em Kids. Categoria trancada pela Senha de Bloqueio (e ainda não liberada) também fica de fora.

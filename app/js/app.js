@@ -877,7 +877,7 @@
     var h = React.createElement, C = window.CinemaLivre;
     if (i.arte) return h('img', { className: 'cl-menu__arte', src: 'assets/menu/' + i.arte + (azul ? '-on' : '-off') + '.png', alt: '', draggable: false });
     // TV ao Vivo e Voltar não têm arte própria na imagem do Cadu: usam o ícone padrão do app, na mesma cor de estado
-    return h('span', { className: 'cl-menu__arte cl-menu__arte--svg' + (azul ? ' is-azul' : '') }, h(C.Icon, { name: i.icone, size: 30 }));
+    return h('span', { className: 'cl-menu__arte cl-menu__arte--svg' + (azul ? ' is-azul' : '') + (i.colorido ? ' cl-menu__arte--kids' : '') }, h(C.Icon, { name: i.icone, size: 30 }));
   }
   /** Alerta "Deseja sair?" (#245), o mesmo na coluna lateral e na barra da Home. `aoCancelar` fecha o alerta. */
   function AlertaDeSair(props) {
@@ -911,7 +911,7 @@
     function fecharAlerta() { setConfirmando(false); var b = document.querySelector('#cl-menu-sair'); if (b) b.focus(); }
     function item(i) {
       var azul = i.atual || (i.id === 'sair' && confirmando);
-      return h('button', { key: i.id, id: 'cl-menu-' + i.id, type: 'button', className: 'cl-menu__item cl-barra-home__item' + (azul ? ' is-atual' : ''),
+      return h('button', { key: i.id, id: 'cl-menu-' + i.id, type: 'button', className: 'cl-menu__item cl-barra-home__item' + (i.colorido ? ' cl-menu__item--kids' : '') + (azul ? ' is-atual' : ''),
         'aria-label': i.rotulo, 'aria-current': i.atual ? 'page' : undefined, 'data-menu': i.id,
         onClick: function () { if (i.id === 'sair') setConfirmando(true); else if (!i.atual) location.href = i.url; } },
         iconeDoMenu(i, azul), h('span', { className: 'cl-menu__rotulo cl-barra-home__rotulo' }, i.rotulo));
@@ -944,7 +944,7 @@
     function fecharAlerta() { setConfirmando(false); var b = document.querySelector('#cl-menu-sair'); if (b) b.focus(); }
     function item(i) {
       var azul = i.atual || (i.id === 'sair' && confirmando);
-      return h('button', { key: i.id, id: 'cl-menu-' + i.id, type: 'button', className: 'cl-menu__item' + (azul ? ' is-atual' : ''),
+      return h('button', { key: i.id, id: 'cl-menu-' + i.id, type: 'button', className: 'cl-menu__item' + (i.colorido ? ' cl-menu__item--kids' : '') + (azul ? ' is-atual' : ''),
         'aria-label': i.rotulo, 'aria-current': i.atual ? 'page' : undefined, 'data-menu': i.id,
         onClick: function () { if (i.id === 'sair') setConfirmando(true); else if (i.id === 'voltar') CL.voltar(); else if (!i.atual) location.href = i.url; } },
         icone(i, azul), h('span', { className: 'cl-menu__rotulo' }, i.rotulo));
@@ -968,7 +968,7 @@
           demo && h('span', { className: 'badge-demo' }, 'Demonstração')),
         h('div', { className: 'cl-menu__grupo cl-menu__grupo--topo' },
           mostraVoltar && item({ id: 'voltar', rotulo: 'Voltar', icone: 'back' }), grupo(['inicio'])),
-        h('div', { className: 'cl-menu__grupo cl-menu__grupo--secoes' }, grupo(['tv', 'filmes', 'series'])),
+        h('div', { className: 'cl-menu__grupo cl-menu__grupo--secoes' }, grupo(['tv', 'filmes', 'series', 'kids'])),
         h('div', { className: 'cl-menu__grupo cl-menu__grupo--rodape' }, grupo(['perfil', 'configuracoes', 'sair']))),
       confirmando && h(AlertaDeSair, { aoCancelar: fecharAlerta }));
   }
