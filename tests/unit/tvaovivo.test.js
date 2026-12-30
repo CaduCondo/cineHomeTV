@@ -223,13 +223,23 @@ test('abas de data: rótulo "dd/mm/aa Dia da semana", só dias com programa, at�
 });
 
 // ---- Controle de data com setas (#346) ----
-test('#346 controle de data: Hoje/Ontem/Amanhã com a data, e os outros dias só "dd/mm Dia"', () => {
+test('#346 controle de data: "Hoje 29/12/2026", Ontem/Amanhã com a data e o dia da semana nos outros dias', () => {
   const T = require('../../app/js/tvaovivo.js');
   const agora = new Date(2026, 11, 29, 12, 0).getTime(); // terça
-  assert.equal(T.rotuloDoControle('2026-12-29', agora), 'Hoje · 29/12 Terça');
-  assert.equal(T.rotuloDoControle('2026-12-28', agora), 'Ontem · 28/12 Segunda');
-  assert.equal(T.rotuloDoControle('2026-12-30', agora), 'Amanhã · 30/12 Quarta');
-  assert.equal(T.rotuloDoControle('2026-12-25', agora), '25/12 Sexta');
+  assert.equal(T.rotuloDoControle('2026-12-29', agora), 'Hoje 29/12/2026');
+  assert.equal(T.rotuloDoControle('2026-12-28', agora), 'Ontem 28/12/2026');
+  assert.equal(T.rotuloDoControle('2026-12-30', agora), 'Amanhã 30/12/2026');
+  assert.equal(T.rotuloDoControle('2026-12-25', agora), 'Sexta 25/12/2026');
+});
+
+test('#346 botões laterais do controle de data: Ontem/Hoje/Amanhã ou só dd/mm', () => {
+  const T = require('../../app/js/tvaovivo.js');
+  const agora = new Date(2026, 11, 29, 12, 0).getTime();
+  assert.equal(T.rotuloLateral('2026-12-28', agora), 'Ontem');
+  assert.equal(T.rotuloLateral('2026-12-29', agora), 'Hoje');
+  assert.equal(T.rotuloLateral('2026-12-30', agora), 'Amanhã');
+  assert.equal(T.rotuloLateral('2026-12-27', agora), '27/12');
+  assert.equal(T.rotuloLateral('2027-01-02', agora), '02/01');
 });
 
 test('#346 dia vizinho: anda de um em um pelos dias da programação e para nas pontas', () => {
