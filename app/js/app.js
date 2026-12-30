@@ -1173,6 +1173,11 @@
     var m = CL.meta();
     return m && m.kind === 'xtream' ? m.server + '/player_api.php?username=' + enc(m.user) + '&password=' + enc(m.pass) : '';
   }
+  /** true quando o navegador vai bloquear este endereço do provedor (site https + provedor http, sem proxy nem app). */
+  CL.bloqueadoPeloNavegador = function (endereco) {
+    var cap = window.Capacitor, noApp = !!(cap && (cap.isNativePlatform ? cap.isNativePlatform() : cap.getPlatform && cap.getPlatform() !== 'web'));
+    return window.CLRules.bloqueadoPeloNavegador(location.protocol, endereco, CL.hasProxy, noApp);
+  };
   CL.programacao = function (canal) {
     var base = apiDaLista();
     if (!base) return Promise.resolve([]);
