@@ -184,3 +184,15 @@ test('lerMensagemDoProvedor sem dados devolve tudo vazio', () => {
   const r = K.lerMensagemDoProvedor('oi, tudo bem?');
   assert.deepEqual([r.user, r.pass, r.servidores, r.vence], ['', '', [], null]);
 });
+
+test('#357 parseM3UAsync dá o mesmo resultado que parseM3U e lê em fatias (não trava a aba)', async () => {
+  const d1 = K.parseM3U(M3U, 'Teste');
+  const d2 = await K.parseM3UAsync(M3U, 'Teste');
+  assert.deepEqual(d2, d1);
+  // lista grande: 60 mil linhas passam por várias fatias e o andamento é informado
+  const grande = '#EXTM3U\n' + Array.from({ length: 30000 }, (_, i) => `#EXTINF:-1 group-title="Canais",Canal ${i}\nhttp://x/live/u/p/${i}.ts`).join('\n');
+  const avisos = [];
+  const d3 = await K.parseM3UAsync(grande, 'Grande', (t) => avisos.push(t));
+  assert.equal(d3.live.length, 30000);
+  assert.ok(avisos.length >= 3, 'informa o andamento em mais de uma fatia');
+});

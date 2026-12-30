@@ -552,3 +552,11 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - O app pede ao navegador para **não apagar** os dados sozinho; se o navegador negar, a tela de backup avisa.
 - O banco **não tem regra** liberando perfis, favoritos ou histórico; um teste falha se o app tentar gravar isso lá.
 - **Menos gravações (#352):** o aparelho avisa que está aberto a cada **2 minutos** (e fica "online" por até **5 minutos** sem aviso); aberturas de canal para o "Em Alta" são juntadas no aparelho e enviadas **em lote a cada 10 minutos** (a primeira vai na hora).
+
+## Lista guardada no aparelho (issue #357)
+- A lista é gravada no banco do navegador numa transação só: se falhar, a lista anterior continua.
+- Lista nova **vazia** nunca substitui uma lista existente (ex.: assinatura vencida do provedor).
+- O app pede ao navegador para não apagar o armazenamento sozinho; se a lista guardada sumir, o app esquece a marca de lista e baixa/oferece importar de novo.
+- Administrador sem lista no aparelho recebe a lista publicada ao entrar.
+- Arquivo .m3u grande é lido em fatias, com andamento na tela. Dica: não baixe o .m3u (o Chrome bloqueia); use **Colar mensagem** ou **Usuário e senha**, que baixam sem criar arquivo.
+- Onde importar uma vez para todos: Painel > Minha lista > **Publicar para todos** (Firestore, plano grátis: 1 GiB, 50 mil leituras/dia; cada aparelho baixa ao entrar e a cada 6 h).

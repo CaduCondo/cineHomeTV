@@ -114,13 +114,44 @@
   }
 
   function parseM3U(text, name) {
-    var lines = String(text).split(/\r?\n/), movie = [], tv = [], shows = {}, cats = { movie: {}, series: {}, live: {} };
+    var leitor = novoLeitorM3U(name), lines = String(text).split(/\r?\n/);
+    for (var i = 0; i < lines.length; i++) leitor.linha(lines[i]);
+    return leitor.fim();
+  }
+
+  /**
+   * Mesma leitura, mas em fatias: lê um pouco, devolve o controle ao navegador e continua (#357). Arquivo .m3u de
+   * provedor grande (100 MB, centenas de milhares de linhas) lido de uma vez trava a aba; assim a tela segue viva e mostra o andamento.
+   * `progress(texto)` é opcional. Devolve uma Promise com o mesmo resultado de parseM3U.
+   */
+  function parseM3UAsync(text, name, progress) {
+    var leitor = novoLeitorM3U(name), t = String(text), pos = 0, FATIA = 20000; // linhas por fatia
+    return new Promise(function (resolve, reject) {
+      function passo() {
+        try {
+          for (var n = 0; n < FATIA && pos < t.length; n++) {
+            var fim = t.indexOf('\n', pos);
+            if (fim < 0) fim = t.length;
+            leitor.linha(t.slice(pos, fim));
+            pos = fim + 1;
+          }
+          if (progress) progress('Lendo a lista… ' + Math.min(99, Math.floor(pos * 100 / (t.length || 1))) + '%');
+          if (pos < t.length) setTimeout(passo, 0); else resolve(leitor.fim());
+        } catch (e) { reject(e); }
+      }
+      passo();
+    });
+  }
+
+  /** Leitor de M3U linha a linha (usado por parseM3U e parseM3UAsync). */
+  function novoLeitorM3U(name) {
+    var movie = [], tv = [], shows = {}, cats = { movie: {}, series: {}, live: {} };
     var cur = null, n = 0;
     function attr(s, k) { var m = new RegExp(k + '="([^"]*)"', 'i').exec(s); return m ? m[1] : ''; }
     function cat(type, g) { g = g || 'Sem categoria'; cats[type][g] = true; return g; }
-    for (var i = 0; i < lines.length; i++) {
-      var l = lines[i].trim();
-      if (!l) continue;
+    function linha(bruta) {
+      var l = bruta.trim();
+      if (!l) return;
       if (l.indexOf('#EXTINF') === 0) {
         var comma = l.lastIndexOf(',');
         cur = { name: (comma >= 0 ? l.slice(comma + 1) : '').trim() || attr(l, 'tvg-name'), logo: attr(l, 'tvg-logo'), group: attr(l, 'group-title') };
@@ -145,11 +176,14 @@
       }
     }
     function toCats(o) { return Object.keys(o).map(function (k) { return { id: k, name: k }; }); }
-    return {
-      meta: { kind: 'm3u', name: name || 'Lista M3U', status: '', exp: 0 },
-      movie: movie, series: Object.keys(shows).map(function (k) { return shows[k]; }), live: tv,
-      cats: { movie: toCats(cats.movie), series: toCats(cats.series), live: toCats(cats.live) }
-    };
+    function fim() {
+      return {
+        meta: { kind: 'm3u', name: name || 'Lista M3U', status: '', exp: 0 },
+        movie: movie, series: Object.keys(shows).map(function (k) { return shows[k]; }), live: tv,
+        cats: { movie: toCats(cats.movie), series: toCats(cats.series), live: toCats(cats.live) }
+      };
+    }
+    return { linha: linha, fim: fim };
   }
 
   /* =====================================================================
@@ -205,6 +239,6 @@
     return data;
   }
 
-  var K = { listaDeServidores: listaDeServidores, lerMensagemDoProvedor: lerMensagemDoProvedor, credenciaisDoLink: credenciaisDoLink, formatoAoVivo: formatoAoVivo, extensao: extensao, yearOf: yearOf, cleanName: cleanName, rate: rate, normServer: normServer, normalizeXtream: normalizeXtream, parseM3U: parseM3U , fatiarCatalogo: fatiarCatalogo, juntarCatalogo: juntarCatalogo, metaParaPublicar: metaParaPublicar, LIMITE_PEDACO: LIMITE_PEDACO }; // lista para todos (#97)
+  var K = { parseM3UAsync: parseM3UAsync, listaDeServidores: listaDeServidores, lerMensagemDoProvedor: lerMensagemDoProvedor, credenciaisDoLink: credenciaisDoLink, formatoAoVivo: formatoAoVivo, extensao: extensao, yearOf: yearOf, cleanName: cleanName, rate: rate, normServer: normServer, normalizeXtream: normalizeXtream, parseM3U: parseM3U , fatiarCatalogo: fatiarCatalogo, juntarCatalogo: juntarCatalogo, metaParaPublicar: metaParaPublicar, LIMITE_PEDACO: LIMITE_PEDACO }; // lista para todos (#97)
   if (typeof module !== 'undefined' && module.exports) module.exports = K; else root.CLCatalog = K;
 })(typeof window !== 'undefined' ? window : globalThis);

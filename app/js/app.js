@@ -37,6 +37,8 @@
       });
     });
   }
+  // Pede ao navegador para NÃO apagar a lista sozinho quando faltar espaço no computador (#357).
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* sem suporte: segue normal */ }
   CL.idbGet = function (k) { return tx('readonly', function (s) { return s.get(k); }); };
   CL.idbSet = function (k, v) { return tx('readwrite', function (s) { return s.put(v, k); }); };
   CL.idbClear = function () { return tx('readwrite', function (s) { return s.clear(); }); };
@@ -52,7 +54,10 @@
     return CL.ready.then(function () {
       var target = CL.hasProxy ? '/proxy?url=' + encodeURIComponent(url) : url;
       return fetch(target).then(function (r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
+        if (!r.ok) {
+          // O servidor local explica o motivo ("timed out", "Name or service not known"...): mostra junto (#357).
+          return r.text().then(function (t) { throw new Error('HTTP ' + r.status + (CL.hasProxy && r.status >= 500 && t ? ' ' + String(t).slice(0, 120) : '')); });
+        }
         return r.text();
       });
     });
@@ -160,13 +165,14 @@
 
   /* ---------- importar: M3U (texto) ---------- */
   CL.parseM3U = K.parseM3U;
+  CL.parseM3UAsync = K.parseM3UAsync; // leitura em fatias: não trava a aba com lista grande (#357)
 
   /**
    * Aceita link M3U. Se for get.php com usuário e senha, usa o fluxo Xtream (mais completo: episódios,
    * elenco, notas). Várias linhas = link principal + alternativos do mesmo login (issue #88).
    */
   CL.importUrl = function (url, progress) {
-    var linhas = String(url || '').split(/[\s,;]+/).filter(Boolean);
+    var linhas = String(url || '').replace(/&amp;/g, '&').split(/[\s,;]+/).filter(Boolean); // &amp; vem de texto copiado de página/chat
     var cred = K.credenciaisDoLink(linhas[0]);
     if (cred) {
       var mesmos = linhas.map(K.credenciaisDoLink).filter(function (c) { return c && c.user === cred.user && c.pass === cred.pass; });
@@ -176,7 +182,7 @@
     if (progress) progress('Baixando a lista…');
     return getText(url).then(function (t) {
       if (t.indexOf('#EXTM3U') < 0 && t.indexOf('#EXTINF') < 0) throw new Error('inválida: O link não devolveu uma lista M3U.');
-      return K.parseM3U(t, 'Lista M3U');
+      return K.parseM3UAsync(t, 'Lista M3U', progress);
     });
   };
 
@@ -207,18 +213,46 @@
     });
   };
   CL.saveCatalog = function (data) {
+    // Lista nova vazia (ex.: lista vencida do provedor responde vazio) NUNCA substitui uma lista que já está no aparelho (#357).
+    if (!data.movie.length && !data.series.length && !data.live.length && CL.hasList()) {
+      return Promise.reject(new Error('inválida: A lista nova veio vazia (a assinatura pode ter vencido). Mantive a lista que já estava aqui.'));
+    }
     data.meta.updated = Date.now();
     var resumo = CL.resumoDoCatalogo(data);
     data.meta.counts = resumo.counts;
     data.meta.recent = resumo.recent;
-    return CL.idbClear().then(function () {
-      return Promise.all([CL.idbSet('movie', data.movie), CL.idbSet('series', data.series), CL.idbSet('live', data.live), CL.idbSet('cats', data.cats)]);
-    }).then(function () { CL.set('meta', data.meta); CL.set('detail', {}); });
+    // Uma transação só (#357): limpa e grava tudo junto. Se algo falhar no meio (cota cheia, aba fechada), o banco
+    // volta ao que era e a lista antiga continua lá. Antes eram 5 passos separados e um erro deixava o banco VAZIO.
+    return CL.idbSubstituirTudo({ movie: data.movie, series: data.series, live: data.live, cats: data.cats })
+      .then(function () { CL.set('meta', data.meta); CL.set('detail', {}); });
+  };
+  /** Troca todo o conteúdo do banco numa transação só: ou grava tudo ou não muda nada. */
+  CL.idbSubstituirTudo = function (itens) {
+    return db().then(function (d) {
+      return new Promise(function (res, rej) {
+        var t = d.transaction('kv', 'readwrite'), store = t.objectStore('kv');
+        store.clear();
+        Object.keys(itens).forEach(function (k) { store.put(itens[k], k); });
+        t.oncomplete = function () { res(); };
+        t.onerror = t.onabort = function () { rej(t.error || new Error('inválida: Não consegui guardar a lista neste aparelho (falta espaço?). A lista anterior foi mantida.')); };
+      });
+    });
   };
   CL.meta = function () { return CL.get('meta', null); };
   CL.hasList = function () { return !!CL.meta(); };
   CL.loadKind = function (kind) { return CL.idbGet(kind).then(function (v) { return v || []; }); };
   CL.loadCats = function () { return CL.idbGet('cats').then(function (v) { return v || { movie: [], series: [], live: [] }; }); };
+  /**
+   * Autocura (#357): se o aparelho diz que tem lista (meta) mas o banco do navegador está vazio (limpeza do Chrome,
+   * outra porta/endereço, gravação interrompida), esquece a meta. Assim o app oferece importar/baixar de novo em vez de
+   * mostrar "0 canais" e parecer quebrado. Roda uma vez por página, em segundo plano.
+   */
+  CL.conferirListaGuardada = function () {
+    if (!CL.meta() || CL.meta().kind === 'demo') return Promise.resolve();
+    return Promise.all([CL.idbGet('movie'), CL.idbGet('series'), CL.idbGet('live')]).then(function (r) {
+      if (!(r[0] && r[0].length) && !(r[1] && r[1].length) && !(r[2] && r[2].length)) { CL.del('meta'); CL.del('versaoPublicada'); }
+    }).catch(function (e) { console.warn('Não consegui conferir a lista guardada.', e && e.message); });
+  };
   CL.reload = function (progress) {
     var m = CL.meta();
     if (!m) return Promise.reject(new Error('inválida: Nenhuma lista importada.'));
@@ -1277,4 +1311,5 @@
     setTimeout(conferir, 500);
     CL.conferirLembretes = conferir; // os testes chamam direto, sem esperar 15 s
   };
+  CL.conferirListaGuardada(); // autocura da lista guardada (#357)
 })();
