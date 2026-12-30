@@ -39,18 +39,21 @@ def data_do_filme(vod_id):
 
 
 _USADOS = set()
+_EXTRA = random.Random(12345)  # só para refazer nomes repetidos: não mexe na sequência do random principal (categorias, notas, pôsteres)
 
 
 def nome():
     """Nome aleatório, mas nunca repetido: o app junta títulos de mesmo nome e ano (dublado/legendado), então
     repetir por sorte faria a contagem do teste (300 filmes) diminuir sem ser defeito.
-    Só há 15 palavras (210 pares), por isso passa para 3 palavras e, no fim, para um número."""
+    A 1ª tentativa usa o random de sempre (os dados dos outros cenários não mudam); só nomes repetidos são refeitos,
+    com 3 palavras e, no fim, um número (são só 15 palavras)."""
+    n = " ".join(random.sample(W, 2))
     for tentativa in range(200):
-        n = " ".join(random.sample(W, 2 if tentativa < 20 else 3))
         if n not in _USADOS:
-            _USADOS.add(n)
-            return n
-    n = f"Filme {len(_USADOS) + 1}"
+            break
+        n = " ".join(_EXTRA.sample(W, 3))
+    else:
+        n = f"Filme {len(_USADOS) + 1}"
     _USADOS.add(n)
     return n
 
