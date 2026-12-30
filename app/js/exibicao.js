@@ -79,6 +79,7 @@
    * montarMenu(ctx) e itensDoMenu(id, ctx) são as funções da tela (Filmes/Séries: CLCatalogo; TV ao Vivo: CLListagem).
    */
   function semOcultos(estado, tipo, ctx, montarMenu, itensDoMenu, B) {
+    if (!normalizar(estado)[tipo].length) return ctx; // nada oculto: nem monta o menu (montar o menu de 43 mil títulos é a parte cara)
     var ids = idsOcultos(estado, tipo, montarMenu(ctx), B);
     if (!ids.length) return ctx;
     var fora = {};

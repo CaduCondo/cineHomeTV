@@ -459,7 +459,7 @@
       if (this.auto && this._variantes() && this._descerQualidade('a versão ' + ((this.versao && this.versao.qualidade) || '') + ' não abriu')) return;
       var verFormato = codigo === 'formato_nao_suportado' || codigo === 'decodificacao';
       // Resposta imediata. "Formato" quase sempre esconde outro motivo: espera a conferência para não dizer errado.
-      if (verFormato) this._mostrarAviso('Conferindo por que o vídeo não abriu…'); else this._mostrar(R.mensagemDeErro(codigo), true);
+      if (verFormato) this._mostrarAviso('Conferindo por que o vídeo não abriu…'); else this._mostrar(R.mensagemDeErro(codigo === 'rede_falhou' && CL.bloqueadoPeloNavegador(this.url) ? 'bloqueado_pelo_navegador' : codigo), true);
       // Antes de culpar o vídeo, confere se a lista do provedor venceu: vencida, ele recusa ou troca o vídeo
       // por um aviso, e o navegador só diz "formato" ou "fora do ar" (pedido do Cadu, 13/dez/2026).
       this._conferirLista().then(function (vencida) {

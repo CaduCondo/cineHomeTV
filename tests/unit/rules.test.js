@@ -627,3 +627,14 @@ test('lista vencida: avisa com a data quando o provedor diz que venceu; lista em
   assert.equal(R.avisoListaVencida({ kind: 'm3u' }, agora), '');
   assert.equal(R.avisoListaVencida(null, agora), '');
 });
+
+// ---- Canal que não abre no site (30/dez/2026) ----
+test('bloqueadoPeloNavegador: site https com provedor http é bloqueado, a não ser com proxy ou no app', () => {
+  const R = require('../../app/js/rules.js');
+  assert.equal(R.bloqueadoPeloNavegador('https:', 'http://provedor.exemplo:8080/live/u/p/1.m3u8', false, false), true);
+  assert.equal(R.bloqueadoPeloNavegador('https:', 'https://provedor.exemplo/live/1.m3u8', false, false), false);
+  assert.equal(R.bloqueadoPeloNavegador('http:', 'http://provedor.exemplo/live/1.m3u8', false, false), false); // localhost
+  assert.equal(R.bloqueadoPeloNavegador('https:', 'http://provedor.exemplo/x', true, false), false);          // com proxy
+  assert.equal(R.bloqueadoPeloNavegador('https:', 'http://provedor.exemplo/x', false, true), false);          // no app instalado
+  assert.match(R.mensagemDeErro('bloqueado_pelo_navegador'), /navegador bloqueia/);
+});
