@@ -38,8 +38,21 @@ def data_do_filme(vod_id):
     return f"{m.group(1)}-10-05" if m else ""
 
 
+_USADOS = set()
+
+
 def nome():
-    return " ".join(random.sample(W, 2))
+    """Nome aleatório, mas nunca repetido: o app junta títulos de mesmo nome e ano (dublado/legendado), então
+    repetir por sorte faria a contagem do teste (300 filmes) diminuir sem ser defeito.
+    Só há 15 palavras (210 pares), por isso passa para 3 palavras e, no fim, para um número."""
+    for tentativa in range(200):
+        n = " ".join(random.sample(W, 2 if tentativa < 20 else 3))
+        if n not in _USADOS:
+            _USADOS.add(n)
+            return n
+    n = f"Filme {len(_USADOS) + 1}"
+    _USADOS.add(n)
+    return n
 
 
 VOD = [{"stream_id": 1000 + i, "name": f"{nome()} ({random.randint(1995, 2025)})", "stream_icon": f"{BASE}/img/{random.choice(POSTERS)}", "rating": str(round(random.uniform(4, 9.4), 1)), "rating_5based": 3, "added": str(1700000000 + i * 1000), "category_id": str(random.randint(1, 7)), "container_extension": "mp4"} for i in range(int(os.environ.get("MOCK_FILMES", 300)))]
