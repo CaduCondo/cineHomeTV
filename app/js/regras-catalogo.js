@@ -91,9 +91,16 @@
   }
 
   /** Gêneros fixos de um nome ("Sci-Fi & Fantasy" → Ficção + Fantasia). */
+  var cacheGeneros = {}, nCacheGeneros = 0;
   function generosDoNome(n) {
+    // Lembra a resposta de cada nome (poucas categorias, perguntadas milhares de vezes na montagem do menu)
+    var chave = String(n);
+    if (Object.prototype.hasOwnProperty.call(cacheGeneros, chave)) return cacheGeneros[chave];
     var k = norm(n);
-    return GENEROS.filter(function (g) { return g.bate.some(function (re) { return re.test(k); }); });
+    var r = GENEROS.filter(function (g) { return g.bate.some(function (re) { return re.test(k); }); });
+    if (nCacheGeneros++ > 5000) { cacheGeneros = {}; nCacheGeneros = 0; }
+    cacheGeneros[chave] = r;
+    return r;
   }
 
   /** Categorias do título (a principal e as outras, se o título estiver em várias). */
@@ -268,13 +275,54 @@
   function porNome(a, b) { return norm(a.rotulo).localeCompare(norm(b.rotulo), 'pt-BR'); }
 
   /**
+   * Contagens do menu em UMA passada pela lista (Filmes/Séries com 43 mil títulos levavam 15 s porque cada botão
+   * refazia a conta inteira). Cada título é examinado uma vez; botões que não são desse tipo (Continuar, Minha lista...)
+   * seguem pelo caminho normal (contaLenta), que é barato. O resultado é igual ao de itensDoMenu(id).length.
+   */
+  function contagemRapida(ctx, cats, contaLenta) {
+    var n = { gen: 0, outros: 0, str: 0 }, porGenero = {}, porOutro = {}, porStreaming = {}, porAno = {}, adultos = 0, porCatAdulta = {};
+    (ctx.itens || []).forEach(function (x) {
+      if (x.adulto) {
+        adultos++;
+        idsDoItem(x).forEach(function (c) { porCatAdulta[c] = (porCatAdulta[c] || 0) + 1; });
+        return;
+      }
+      var g = generosDoItem(x, cats), o = outrosDoItem(x, cats), st = streamingDoItem(x, cats);
+      if (g.length || o.length) n.gen++;
+      g.forEach(function (i) { porGenero[i.chave] = (porGenero[i.chave] || 0) + 1; });
+      if (o.length) n.outros++;
+      o.forEach(function (i) { porOutro[i.chave] = (porOutro[i.chave] || 0) + 1; });
+      if (st.length) n.str++;
+      st.forEach(function (i) { porStreaming[i.chave] = (porStreaming[i.chave] || 0) + 1; });
+      var a = String(x.y); porAno[a] = (porAno[a] || 0) + 1;
+    });
+    return function (id) {
+      id = idDoMenu(id);
+      if (id === 'gen') return n.gen;
+      if (id === 'str') return n.str;
+      if (id === 'g:outros') return n.outros;
+      if (id === ID_ADULTO) return adultos;
+      if (id.indexOf('a:') === 0) return porCatAdulta[id.slice(2)] || 0;
+      if (id.indexOf('o:') === 0) return porOutro[id.slice(2)] || 0;
+      if (id.indexOf('s:') === 0) return porStreaming[id.slice(2)] || 0;
+      if (id.indexOf('ano:') === 0) return porAno[id.slice(4)] || 0;
+      if (id.indexOf('g:') === 0 && id !== 'g:outros') {
+        var chave = id.slice(2), porCat = cats[chave] ? (generosDoNome(cats[chave])[0] || {}).chave : chave;
+        return porGenero[porCat] || 0;
+      }
+      return contaLenta(id);
+    };
+  }
+
+  /**
    * Menu da esquerda de Filmes/Séries, na ordem da árvore do Cadu (14/dez/2026). Cada botão:
    * { id, rotulo, n, nivel, pai?, temFilhas?, adulto? }. Gêneros fixos aparecem mesmo com (0)
    * (é a lista do Cadu); "Outros" só lista as categorias que têm título; Adultos só existe se a lista tiver adulto.
    */
   function montarMenu(ctx) {
     var cats = mapaCategorias(ctx.categorias);
-    var conta = function (id) { return itensDoMenu(id, ctx).length; };
+    var contaLenta = function (id) { return itensDoMenu(id, ctx).length; };
+    var conta = contagemRapida(ctx, cats, contaLenta);
     var menu = [];
     fixos(ctx.tipo).forEach(function (f) {
       // os botões de ano ficam entre "Adicionados recentemente" e "Todos" (#186)
