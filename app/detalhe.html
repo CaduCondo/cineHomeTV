@@ -110,6 +110,8 @@ function App() {
       var list = r[0], cats = (r[1] || {})[T] || [];
       var item = list.filter(function (x) { return x.id === ID; })[0] || null;
       // outras versões do mesmo filme (4K, HD...): o player escolhe pela Qualidade da imagem e desce se travar (issue #119)
+      // nome sem ano nem etiqueta de idioma; dublado/legendado do mesmo título viram opção dentro do vídeo
+      if (item) item = Object.assign({}, item, { n: window.CLCatalog.nomeDoTitulo(item.n), idiomas: window.CLCatalog.idiomasDe(list, item) });
       if (item && T === 'movie') item.versoes = window.CLAssistir.versoesDoFilme(list, item);
       var guardado = item ? CL.dadosTmdbGuardados(T, ID) : null; // ficha do TMDB já vista neste aparelho: aparece na hora
       set({ item: item, fav: item ? CL.isFav(T, ID) : false, lista: list, cats: cats, related: K.vocePodeGostar(list, item, cats), tmdb: guardado, esperaInfo: !!item && !item.info, esperaTmdb: !!item && !guardado });

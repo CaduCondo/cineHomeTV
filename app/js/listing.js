@@ -109,8 +109,10 @@
       Promise.all([CL.loadKind(KIND), CL.loadCats()]).then(function (r) {
         // categorias limpas e conteúdo adulto separado (issue #116); a lista guardada continua como veio
         // Filmes/Séries: a subcategoria adulta fica com o nome do provedor ("Club Do Desejo - Adultos"), issue #118
-        var o = CL.organizarCategorias(r[1][KIND] || [], r[0], window.CLCategorias && CLCategorias.ROTULO_ADULTO, true);
-        set({ items: o.itens, cats: o.categorias });
+        // Dublado e legendado do mesmo título viram um card só; o ano some do nome (já aparece sobre a capa). A lista guardada não muda.
+        var juntos = window.CLCatalog.agruparTitulos(r[0]);
+        var o = CL.organizarCategorias(r[1][KIND] || [], juntos.itens, window.CLCategorias && CLCategorias.ROTULO_ADULTO, true);
+        set({ items: o.itens, cats: o.categorias, grupoDe: juntos.grupoDe });
       });
     }, []);
 
@@ -124,15 +126,16 @@
       if (!st.items) return null;
       return CL.exibicao.semOcultos(KIND, {
         tipo: KIND, itens: K.comFichasDoTmdb(st.items, CL.fichasTmdb(KIND)), categorias: st.cats, hoje: new Date(),
-        minhaLista: CL.favs().filter(function (k) { return k.indexOf(KIND + ':') === 0; }).map(function (k) { return k.slice(KIND.length + 1); }),
+        // ids antigos (de quando dublado e legendado eram dois cards) apontam para o card que ficou
+        minhaLista: window.CLCatalog.idsDoGrupoTitulos(CL.favs().filter(function (k) { return k.indexOf(KIND + ':') === 0; }).map(function (k) { return k.slice(KIND.length + 1); }), st.grupoDe || {}),
         // Minhas notas (#207): ids dos títulos (deste tipo) a que o perfil deu nota
-        minhasNotas: CL.idsComNota(KIND),
+        minhasNotas: window.CLCatalog.idsDoGrupoTitulos(CL.idsComNota(KIND), st.grupoDe || {}),
         // Continuar assistindo (#185): só o que foi começado e NÃO terminou, o mais recente primeiro (série = vários episódios, conta um)
-        historico: A.idsParaContinuar(CL.history(), KIND),
+        historico: window.CLCatalog.idsDoGrupoTitulos(A.idsParaContinuar(CL.history(), KIND), st.grupoDe || {}),
         // Configurações › Senha de Bloqueio › "Mostrar Adultos" desligado: o botão Adultos some do menu (#189)
         mostrarAdulto: B.mostraAdulto(CL.bloqueio.estado(), KIND)
       }, K.montarMenu, K.itensDoMenu); // categorias ocultas em Configurações somem também de Todos (#258)
-    }, [st.items, st.cats, versaoLista]);
+    }, [st.items, st.cats, st.grupoDe, versaoLista]);
     var menuTodo = React.useMemo(function () { return ctx ? CL.exibicao.filtrar(KIND, K.montarMenu(ctx)) : []; }, [ctx]); // sem as categorias ocultas em Configurações (#258)
     // Senha de Bloqueio (#118): categorias bloqueadas e, enquanto não digitar a senha, os títulos delas ficam
     // fora também da Minha lista e do Continuar assistindo.
