@@ -77,6 +77,8 @@ VOD[7].update(name="Filme Recusado (2010)", container_extension="mp4")
 # Troca o nome de dois filmes já existentes: a contagem de "Todos" (300) não muda.
 VOD[3]["name"], VOD[3]["category_id"] = "Duas Versões (2010)", "1"
 VOD[4]["name"], VOD[4]["category_id"] = "Duas Versões 4K (2010)", "1"
+# Filme sem sinopse nem elenco no provedor (outras fontes, 30/dez/2026): o nome traz " - 2026", como o "Jean-Michel Basquiat - 2026" real
+VOD[20].update(name="Filme Sem Sinopse - 2026", category_id="1", container_extension="mp4")  # reaproveita um existente: a contagem de filmes da lista não muda
 FILME_FORA_DO_AR = {"1004.mp4"}
 for _c in LIVE[:3]:
     _c["category_id"] = "40"  # os 3 primeiros canais ficam na mesma categoria (cenário de trocar de canal)
@@ -227,6 +229,8 @@ class H(http.server.BaseHTTPRequestHandler):
                         out["user_info"].update(status="Expired", exp_date=str(int(time.time()) - 60))
             if a == "get_vod_info":
                 out = {"info": {"plot": "Sinopse do filme vinda do provedor.", "cast": "Ana Souza, Bruno Lima, Clara Reis", "genre": "Ação, Drama", "rating": "7.4", "releasedate": data_do_filme(q.get("vod_id", [""])[0])}}
+                if q.get("vod_id", [""])[0] == "1020":  # provedor sem sinopse e sem elenco
+                    out["info"].update(plot="", cast="")
                 if q.get("vod_id", [""])[0] == "1000":  # só o "Título Único" tem trailer (cenários do botão Assistir trailer)
                     out["info"]["youtube_trailer"] = "aqz-KE-bpKQ"
             if a == "get_series_info":
