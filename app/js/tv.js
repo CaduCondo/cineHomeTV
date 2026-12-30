@@ -224,10 +224,10 @@
         var dias = T.diasDaProgramacao(st.lista, agora), hoje = T.chaveDoDia(agora);
         var ant = T.diaVizinho(dias, dia, -1), prox = T.diaVizinho(dias, dia, 1);
         return h('div', { className: 'tvc__dias', role: 'group', 'aria-label': 'Dia da programação' },
-          h('button', { type: 'button', className: 'tvc__dia tvc__dia-seta', 'aria-label': 'Dia anterior', disabled: ant === dia, onClick: function () { setDia(ant); } }, '‹'),
+          h('button', { type: 'button', className: 'tvc__dia tvc__dia-seta', 'aria-label': 'Dia anterior', disabled: ant === dia, onClick: function () { setDia(ant); } }, '←' + (ant === dia ? '' : ' ' + T.rotuloLateral(ant, agora))),
           h('span', { className: 'tvc__dia tvc__dia-atual is-on', 'aria-live': 'polite' }, T.rotuloDoControle(dia, agora)),
-          h('button', { type: 'button', className: 'tvc__dia tvc__dia-seta', 'aria-label': 'Próximo dia', disabled: prox === dia, onClick: function () { setDia(prox); } }, '›'),
-          dia !== hoje ? h('button', { type: 'button', className: 'tvc__dia tvc__dia-hoje', onClick: function () { setDia(hoje); } }, 'Hoje') : null);
+          h('button', { type: 'button', className: 'tvc__dia tvc__dia-seta', 'aria-label': 'Próximo dia', disabled: prox === dia, onClick: function () { setDia(prox); } }, (prox === dia ? '' : T.rotuloLateral(prox, agora) + ' ') + '→'),
+          dia !== hoje && ant !== hoje && prox !== hoje ? h('button', { type: 'button', className: 'tvc__dia tvc__dia-hoje', onClick: function () { setDia(hoje); } }, 'Hoje') : null);
       })(),
       st.estado === 'ok' && h('div', { className: 'tvc__lista', ref: lista }, T.programasDoDia(st.lista, dia).map(function (p) {
         var q = T.quando(p, agora), marcado = agenda.some(function (x) { return x.chave === T.chaveDoLembrete(c, p); });

@@ -1942,8 +1942,8 @@ class AppLib:
         dia = self.page.locator('.tvc__dia-atual')
         dia.first.wait_for(state='visible', timeout=15000)
         txt = dia.first.inner_text()
-        if not re.match(r'^Hoje · \d\d/\d\d \S+', txt):
-            raise AssertionError(f'Controle de data fora do formato "Hoje · 29/12 Terça": {txt!r}')
+        if not re.match(r'^Hoje \d\d/\d\d/\d{4}$', txt):
+            raise AssertionError(f'Controle de data fora do formato "Hoje 29/12/2026": {txt!r}')
         n = self.page.locator('.tvc__dias button').count()
         if n > 4:
             raise AssertionError(f'Controle de data com {n} botões: o combinado é no máximo 4 (setas, dia e Hoje)')

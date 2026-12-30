@@ -193,16 +193,24 @@
   }
   /** Data de uma chave "2026-12-29" ao meio-dia (meio-dia não muda de dia com o horário de verão). */
   function dataDaChave(chave) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(chave || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3], 12, 0).getTime() : NaN; }
+  /** "Hoje", "Ontem", "Amanhã" ou '' (outros dias) para uma chave de dia. */
+  function nomeRelativoDoDia(chave, agora) {
+    var dif = Math.round((dataDaChave(chave) - dataDaChave(chaveDoDia(agora))) / 86400000);
+    return dif === 0 ? 'Hoje' : dif === -1 ? 'Ontem' : dif === 1 ? 'Amanhã' : '';
+  }
   /**
-   * Texto do controle de data (#346): "Hoje · 29/12 Terça", "Ontem · 28/12 Segunda", "Amanhã · 30/12 Quarta";
-   * os outros dias só "25/12 Sexta". Um dia por vez na tela, em vez de uma fileira de datas.
+   * Texto do meio do controle de data (#346): "Hoje 29/12/2026", "Ontem 28/12/2026", "Amanhã 30/12/2026";
+   * nos outros dias o dia da semana: "Sexta 25/12/2026". Um dia por vez na tela, em vez de uma fileira de datas.
    */
   function rotuloDoControle(chave, agora) {
     var ms = dataDaChave(chave), d = new Date(ms);
-    var curto = doisDigitos(d.getDate()) + '/' + doisDigitos(d.getMonth() + 1) + ' ' + SEMANA[d.getDay()];
-    var dif = Math.round((ms - dataDaChave(chaveDoDia(agora))) / 86400000);
-    var rel = dif === 0 ? 'Hoje' : dif === -1 ? 'Ontem' : dif === 1 ? 'Amanhã' : '';
-    return rel ? rel + ' · ' + curto : curto;
+    var data = doisDigitos(d.getDate()) + '/' + doisDigitos(d.getMonth() + 1) + '/' + d.getFullYear();
+    return (nomeRelativoDoDia(chave, agora) || SEMANA[d.getDay()]) + ' ' + data;
+  }
+  /** Texto de cada botão lateral: Ontem/Hoje/Amanhã quando o dia vizinho é um deles, senão só "dd/mm". */
+  function rotuloLateral(chave, agora) {
+    var d = new Date(dataDaChave(chave));
+    return nomeRelativoDoDia(chave, agora) || doisDigitos(d.getDate()) + '/' + doisDigitos(d.getMonth() + 1);
   }
   /** Chave do dia ao lado (passo -1 ou +1) entre os dias da programação; no primeiro/último dia fica onde está. */
   function diaVizinho(dias, chave, passo) {
@@ -330,7 +338,7 @@
     QUALIDADES: QUALIDADES, qualidadeDoNome: qualidadeDoNome, agruparCanais: agruparCanais, idsDoGrupo: idsDoGrupo,
     filtrarColuna: filtrarColuna, TEMPO_SEGURAR_MS: TEMPO_SEGURAR_MS, ehSegurar: ehSegurar,
     textoDoEpg: textoDoEpg, decodificarPrograma: decodificarPrograma, montarProgramacao: montarProgramacao,
-    chaveDoDia: chaveDoDia, rotuloDoDia: rotuloDoDia, diasDaProgramacao: diasDaProgramacao, rotuloDoControle: rotuloDoControle, agoraGuardadoVale: agoraGuardadoVale, podarGuardado: podarGuardado, diaVizinho: diaVizinho, programasDoDia: programasDoDia, linhaDoPrograma: linhaDoPrograma, DIAS_PARA_TRAS: DIAS_PARA_TRAS,
+    chaveDoDia: chaveDoDia, rotuloDoDia: rotuloDoDia, diasDaProgramacao: diasDaProgramacao, rotuloDoControle: rotuloDoControle, rotuloLateral: rotuloLateral, agoraGuardadoVale: agoraGuardadoVale, podarGuardado: podarGuardado, diaVizinho: diaVizinho, programasDoDia: programasDoDia, linhaDoPrograma: linhaDoPrograma, DIAS_PARA_TRAS: DIAS_PARA_TRAS,
     quando: quando, programaDeAgora: programaDeAgora, acaoDoPrograma: acaoDoPrograma, urlDaGravacao: urlDaGravacao, hora: hora,
     agendar: agendar, desagendar: desagendar, chaveDoLembrete: chaveDoLembrete, lembretesNaHora: lembretesNaHora, marcarAvisado: marcarAvisado,
     BANDA_KBPS: BANDA_KBPS, qualidadeInicial: qualidadeInicial, qualidadeAbaixo: qualidadeAbaixo,
