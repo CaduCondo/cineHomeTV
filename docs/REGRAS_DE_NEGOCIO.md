@@ -359,6 +359,8 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - A barrinha do programa de agora (linha do canal) muda de cor (vermelho → verde) conforme o programa passa, igual à dos filmes.
 
 ## 23. Importar lista do provedor (issue #88) — pronto
+
+- **Importar e publicar pelo servidor:** no site publicado (sem servidor local) o botão é **Importar e publicar**: a função `/api/importar` (só administrador) baixa a lista do provedor em etapas e publica para todos. Lista vazia nunca substitui a publicada; usuário e senha do provedor não ficam em log. Passo a passo em `docs/IMPORTAR-LISTA.md`.
 - O administrador importa por **usuário e senha** (painel Xtream), por **link M3U** ou por **arquivo**. Link M3U com usuário e senha (`get.php?username=…&password=…`) usa o modo completo do painel (filmes, séries com episódios, canais, categorias, capas).
 - **Servidores alternativos:** o provedor costuma mandar um link principal e links reserva (outro endereço, mesmo usuário e senha). O administrador cola todos (no campo Servidor separados por vírgula, ou no campo Link separados por espaço). O app tenta em ordem e usa o primeiro que aceitar o login; "Atualizar lista" tenta todos de novo.
 - **Senha errada** não tenta os outros endereços (o login é o mesmo): mostra "Usuário ou senha incorretos."

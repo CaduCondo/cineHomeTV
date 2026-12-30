@@ -1,6 +1,15 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
-    { "source": "/:tela([a-z0-9-]+\\.html)", "destination": "/app/:tela", "permanent": false }
-  ]
+    {
+      "source": "/:tela([a-z0-9-]+\\.html)",
+      "destination": "/app/:tela",
+      "permanent": false
+    }
+  ],
+  "functions": {
+    "api/importar.js": {
+      "maxDuration": 60
+    }
+  }
 }
