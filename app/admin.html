@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/regras-banner.js"></script><script src="js/rules.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><title>Administração · CineHomeTV</title></head>
+<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/regras-banner.js"></script><script src="js/rules.js"></script><script src="js/tvaovivo.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><title>Administração · CineHomeTV</title></head>
 <body><div class="page"><div id="root"></div></div>
 <script>
 /* Painel do administrador (issue #95). Endereço próprio: /admin/ (redireciona para cá).
@@ -79,7 +79,7 @@ function Indicacoes(props) {
 }
 
 function App() {
-  var s = React.useState({ aba: 'usuarios', carregando: true, erro: '', aviso: '', dados: null, busca: '', filtro: 'todos', ocupado: null }), st = s[0];
+  var s = React.useState({ conf: null, prog: null, aba: 'usuarios', carregando: true, erro: '', aviso: '', dados: null, busca: '', filtro: 'todos', ocupado: null }), st = s[0];
   function set(p) { s[1](function (o) { return Object.assign({}, o, p); }); }
 
   function carregar() {
@@ -111,6 +111,20 @@ function App() {
     }).catch(function (e) { set({ publicando: '', erro: (e && e.message) || R.MENSAGENS.semRede }); });
   }
 
+  /** Conferir ambiente (#304): projeto do site x projeto da chave do servidor, e variáveis que faltam. */
+  function conferirAmbiente() {
+    set({ conf: { carregando: true } });
+    CL.diagnosticarServidor().then(function (d) { set({ conf: d }); })
+      .catch(function () { set({ conf: { erro: 'Não consegui falar com o servidor (/api/saude). Isso só funciona no site da Vercel, não no localhost.' } }); });
+  }
+  /** Conferir programação (#305): amostra de 20 canais. */
+  function conferirProgramacao() {
+    set({ prog: { andamento: 'Preparando…' } });
+    CL.conferirProgramacao(20, function (t) { set({ prog: { andamento: t } }); })
+      .then(function (r) { set({ prog: r }); })
+      .catch(function (e) { set({ prog: { ok: false, erro: (e && e.message) || R.MENSAGENS.semRede } }); });
+  }
+
   var topo = h('div', { className: 'topbar' },
     h('h1', { className: 'h-title' }, 'Administração'),
     h('div', { className: 'btns' },
@@ -136,10 +150,22 @@ function App() {
         ? h('div', { className: 'msg', id: 'lista-local' }, 'Lista neste aparelho: ' + (cont.movie || 0) + ' filmes, ' + (cont.series || 0) + ' séries, ' + (cont.live || 0) + ' canais' + (meta.updated ? ' · atualizada em ' + R.dataHoraBR(new Date(meta.updated)) : ''))
         : h('div', { className: 'msg' }, 'Nenhuma lista neste aparelho ainda.'),
       h('div', { className: 'muted', id: 'lista-publicada' }, pub ? 'Última publicação deste aparelho: ' + R.dataHoraBR(new Date(Number(pub))) : 'Esta lista ainda não foi publicada daqui.'),
+      h('div', { className: 'msg', id: 'ambiente-do-site' }, 'Este aparelho usa o banco: ' + (CL.ambiente === 'prod' ? 'PRODUÇÃO' : 'DEV') + ' (' + CL.projetoFirebase + '). A lista só vai para quem usa o mesmo banco.'),
+      st.conf && (st.conf.carregando ? h('div', { className: 'msg', role: 'status' }, 'Conferindo o servidor…')
+        : st.conf.erro ? h('div', { className: 'msg err', role: 'alert', id: 'conf-ambiente' }, st.conf.erro)
+        : h('div', { className: 'msg' + (st.conf.combina ? ' ok' : ' err'), id: 'conf-ambiente', role: 'status' },
+            (st.conf.combina ? 'Servidor e site usam o mesmo banco (' + st.conf.siteProjeto + '). ' : 'ATENÇÃO: o site usa ' + st.conf.siteProjeto + ', mas a chave do servidor é de ' + (st.conf.projetoDaChave || '(chave ausente ou inválida)') + '. Troque a chave na Vercel. ')
+            + 'TMDB: ' + (st.conf.tmdbConfigurado ? 'ok' : 'FALTA TMDB_READ_TOKEN') + '.')),
+      st.prog && (st.prog.andamento ? h('div', { className: 'msg', role: 'status' }, st.prog.andamento)
+        : !st.prog.ok ? h('div', { className: 'msg err', role: 'alert', id: 'conf-programacao' }, st.prog.erro)
+        : h('div', { className: 'msg' + (st.prog.comProgramacao ? ' ok' : ' err'), id: 'conf-programacao', role: 'status' },
+            'Programação: ' + st.prog.comProgramacao + ' de ' + st.prog.testados + ' canais testados têm programa (' + st.prog.semProgramacao + ' sem programação, ' + st.prog.falharam + ' falharam).' + (st.prog.exemplo ? ' Exemplo: ' + st.prog.exemplo : ''))),
       st.publicando && h('div', { className: 'msg', role: 'status' }, st.publicando),
       h('div', { className: 'btns' },
         h(C.ActionButton, { variant: 'primary', icon: 'related', onClick: publicar }, st.publicando ? 'Publicando…' : 'Publicar para todos'),
         h(C.ActionButton, { icon: 'refresh', onClick: function () { location.href = 'lista.html?trocar=1'; } }, 'Atualizar minha lista'),
+        h(C.ActionButton, { icon: 'check', onClick: conferirProgramacao }, 'Conferir programação'),
+        h(C.ActionButton, { icon: 'settings', onClick: conferirAmbiente }, 'Conferir servidor'),
         h(C.ActionButton, { icon: 'settings', onClick: function () { location.href = 'perfil.html'; } }, 'Conta e lista')));
   } else if (st.carregando && !st.dados) {
     corpo = h('p', { className: 'muted', style: { marginTop: 16 } }, 'Carregando…');

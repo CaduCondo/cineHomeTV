@@ -113,6 +113,15 @@
   var TEMPO_SEGURAR_MS = 700;
   function ehSegurar(ms) { return ms >= TEMPO_SEGURAR_MS; }
 
+  /** Escolhe até `n` canais espalhados pela lista (do começo ao fim), para conferir a programação sem pedir tudo. */
+  function amostraDeCanais(canais, n) {
+    var l = (canais || []).filter(function (c) { return c && c.id; });
+    if (l.length <= n) return l;
+    var passo = l.length / n, out = [];
+    for (var i = 0; i < n; i++) out.push(l[Math.floor(i * passo)]);
+    return out;
+  }
+
   /* ===================== #99 programação (EPG) ===================== */
 
   /** O Xtream manda título e resumo em base64; alguns provedores mandam texto puro. Aceita os dois. */
@@ -337,7 +346,7 @@
     normalizar: normalizar,
     QUALIDADES: QUALIDADES, qualidadeDoNome: qualidadeDoNome, agruparCanais: agruparCanais, idsDoGrupo: idsDoGrupo,
     filtrarColuna: filtrarColuna, TEMPO_SEGURAR_MS: TEMPO_SEGURAR_MS, ehSegurar: ehSegurar,
-    textoDoEpg: textoDoEpg, decodificarPrograma: decodificarPrograma, montarProgramacao: montarProgramacao,
+    textoDoEpg: textoDoEpg, amostraDeCanais: amostraDeCanais, decodificarPrograma: decodificarPrograma, montarProgramacao: montarProgramacao,
     chaveDoDia: chaveDoDia, rotuloDoDia: rotuloDoDia, diasDaProgramacao: diasDaProgramacao, rotuloDoControle: rotuloDoControle, rotuloLateral: rotuloLateral, agoraGuardadoVale: agoraGuardadoVale, podarGuardado: podarGuardado, diaVizinho: diaVizinho, programasDoDia: programasDoDia, linhaDoPrograma: linhaDoPrograma, DIAS_PARA_TRAS: DIAS_PARA_TRAS,
     quando: quando, programaDeAgora: programaDeAgora, acaoDoPrograma: acaoDoPrograma, urlDaGravacao: urlDaGravacao, hora: hora,
     agendar: agendar, desagendar: desagendar, chaveDoLembrete: chaveDoLembrete, lembretesNaHora: lembretesNaHora, marcarAvisado: marcarAvisado,

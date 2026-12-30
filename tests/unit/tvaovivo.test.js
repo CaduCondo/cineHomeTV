@@ -285,6 +285,16 @@ test('#190 Canal HD, Canal FHD [BR] e Canal [BR] SD: o prefixo e o sufixo do pa�
   assert.equal(g.canais[0].n, 'Canal [BR]');
 });
 
+test('Dado muitos canais, quando pede uma amostra, então devolve só a quantidade pedida, espalhada do começo ao fim', () => {
+  const TV = require('../../app/js/tvaovivo.js');
+  const canais = Array.from({ length: 100 }, (_, i) => ({ id: String(i + 1), n: 'C' + i }));
+  const a = TV.amostraDeCanais(canais, 20);
+  assert.equal(a.length, 20);
+  assert.equal(a[0].id, '1');
+  assert.ok(Number(a[19].id) > 90);
+  assert.equal(TV.amostraDeCanais(canais.slice(0, 5), 20).length, 5);
+});
+
 // ---- Guardado do programa de agora (#348) ----
 test('#348 programa de agora guardado vale até acabar; canal sem programa vale 30 min; futuro/estranho não vale', () => {
   const T = require('../../app/js/tvaovivo.js');

@@ -526,6 +526,11 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - **Camada da Programação sobre o player (#347):** fecha ao clicar fora, no ✕, com Esc/Voltar; abre já, sem esperar a lista de canais, e nunca fica sem saída. A TV continua tocando.
 - **Programa de agora na linha do canal (#348):** só os canais que aparecem na tela (mais uma folga) perguntam ao provedor, 5 por vez; a linha que sai da tela cancela o pedido que ainda não saiu. A resposta fica guardada no aparelho até o programa acabar (canal sem programação: 30 min), então reabrir a tela não repete os pedidos.
 
+## Conferência da importação e do ambiente (issues #304, #305, #306)
+- O painel do administrador (Minha lista) mostra qual banco o aparelho usa (DEV ou PRODUÇÃO), conta filmes/séries/canais da lista local e confere a programação de uma **amostra de 20 canais** espalhados pela lista.
+- "Conferir servidor" compara o projeto Firebase do site com o da chave do servidor (`/api/saude`, sem segredo) e avisa se `TMDB_READ_TOKEN` falta.
+- Só no localhost: `?ambiente=prod|dev` escolhe o banco (fica lembrado; `?ambiente=padrao` desfaz). No site publicado o pedido é ignorado.
+- Passo a passo em `docs/IMPORTAR-LISTA.md`.
 ## Tela do filme/série rápida e arrumada (#340 a #343; pedido do CaDu, 29/dez/2026)
 
 - **Nada espera pelo provedor para aparecer.** Ao abrir o título, o pedido dos detalhes ao provedor sai na hora (só precisa do código do título), em paralelo com a leitura da lista. A tela já mostra título, data, nota, botões, pôster e, como fundo provisório, o pôster borrado; onde ainda falta dado aparece "Carregando sinopse…" / "Carregando elenco…" (nunca "Sem …" enquanto algo ainda está chegando). Quando chega a foto promocional, ela substitui o fundo provisório.
