@@ -207,8 +207,9 @@ Cenário: O controle de data mostra um dia por vez, com setas, e não uma fileir
     E toco em "Próximo dia" no controle de data
     Então o controle de data mostra "Amanhã"
     E a lista de programas mostra "Programa de amanhã"
-    Quando toco em "Hoje" no controle de data
-    E toco em "Dia anterior" no controle de data
+    Quando toco em "Dia anterior" no controle de data
+    Então o controle de data mostra "Hoje"
+    Quando toco em "Dia anterior" no controle de data
     Então o controle de data mostra "Ontem"
     E a lista de programas mostra "Programa de ontem"
 

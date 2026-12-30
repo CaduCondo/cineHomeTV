@@ -250,3 +250,4 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - Datas: muitas datas na tela; Cadu pediu um controle melhor. Feito: um dia por vez com setas e botão Hoje.
 - Camada da Programação sobre o player travava ao clicar fora: agora fecha ao clicar fora, ✕, Esc/Voltar.
 - Barra de progresso dos canais e Programação demoravam minutos: pedidos só dos canais visíveis, guardado no aparelho, Programação em dois tempos. Medido com provedor lento simulado (1,5 s por pedido, 8 s a tabela completa): Programação 8,6 s → 1,8 s; 7 barras visíveis 4,7 s → 3,3 s; trocar de categoria 3,8 s → 1,6 s.
+- 30/dez/2026: Cadu quer o controle de data ainda mais simples: `Dia anterior ← Hoje 29/12/2026 → Amanhã`. Feito: lados com Ontem/Hoje/Amanhã (ou dd/mm), meio com o dia e a data completa.
