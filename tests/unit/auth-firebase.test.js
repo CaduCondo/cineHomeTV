@@ -387,3 +387,15 @@ test('Dado a conta bloqueada pelo painel, quando o batimento volta 401, então o
   assert.equal(s.batimento(), false);
   assert.equal(s.motivoDaQueda(), 'invalida');
 });
+
+/* ---------- #352: Conteúdos em Alta em lote (menos gravações no plano grátis) ---------- */
+test('Dado vários canais abertos em sequência, quando passam menos de 10 min, então só a primeira abertura vai ao servidor e as outras esperam o lote', async () => {
+  const { s, fb, relogio } = await entrarComo('cliente');
+  const envios = () => fb.chamadas.filter((c) => c.url.endsWith('/api/em-alta')).map((c) => JSON.parse(c.init.body));
+  await s.emAltaRegistrar('Globo'); await esperar();
+  await s.emAltaRegistrar('SBT'); await s.emAltaRegistrar('SBT'); await esperar();
+  assert.deepEqual(envios(), [{ nome: 'Globo', n: 1 }]);
+  relogio.agora += 11 * 60000;
+  await s.emAltaRegistrar('SBT'); await esperar();
+  assert.deepEqual(envios().slice(1), [{ nome: 'SBT', n: 3 }]);
+});

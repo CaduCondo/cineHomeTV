@@ -388,11 +388,11 @@
   /** Intervalo do batimento. Só em localhost os testes podem encurtar (localStorage cl.batimentoMs). */
   CL.batimentoMs = function () {
     var t = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? Number(LS.getItem('cl.batimentoMs')) : 0;
-    return t >= 200 ? t : 30000;
+    return t >= 200 ? t : 120000; // #352: a cada 2 min (era 30 s) para gastar menos do plano grátis do banco
   };
 
   /**
-   * Mantém o aparelho "online" (batimento a cada 30 s). Se outro aparelho entrou e tomou a tela (plano com limite de telas),
+   * Mantém o aparelho "online" (batimento a cada 2 min). Se outro aparelho entrou e tomou a tela (plano com limite de telas),
    * mostra o aviso com Login e Fechar. Se a conta foi bloqueada, volta ao login sem aviso.
    */
   CL.startHeartbeat = function () {
@@ -638,6 +638,17 @@
   CL.q = function (k) { return new URLSearchParams(location.search).get(k); };
   CL.go = function (page) { location.href = page; };
   /**
+   * Dados pessoais só no aparelho (#351): pede ao navegador para NÃO apagar o armazenamento sozinho quando faltar espaço.
+   * Sem suporte ou sem permissão: segue em silêncio (o backup em Configurações › Dados deste aparelho cobre esse caso).
+   * O resultado fica em CL.dadosProtegidos (true/false/null = ainda não sabe).
+   */
+  CL.dadosProtegidos = null;
+  CL.protegerDados = function () {
+    var sg = navigator.storage;
+    if (!sg || !sg.persist) return;
+    sg.persisted().then(function (ja) { return ja || sg.persist(); }).then(function (ok) { CL.dadosProtegidos = !!ok; }).catch(function () { CL.dadosProtegidos = false; });
+  };
+  /**
    * Protege a página: exige login, lista carregada e (opcionalmente) perfil escolhido.
    * A conferência de verdade é do servidor; aqui é só para levar a pessoa ao lugar certo.
    */
@@ -646,6 +657,7 @@
     if (!CL.hasList()) { location.replace(CL.isAdmin() ? 'lista.html' : 'entrar.html'); return false; }
     if (needProfile && !CL.profile()) { location.replace('perfis.html'); return false; }
     CL.startHeartbeat();
+    CL.protegerDados();
     CL.autoAtualizar();
     CL.conferirListaPublicada();
     CL.vigiarLembretes();

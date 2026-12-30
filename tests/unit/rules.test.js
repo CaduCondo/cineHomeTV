@@ -135,9 +135,9 @@ test('o mesmo aparelho pode voltar a entrar mesmo com o limite cheio', () => {
   assert.equal(R.podeEntrar([{ id: 'a', ultimoSinal: agora - 10_000 }], 'a', 1, agora).ok, true);
 });
 
-test('aparelho sem sinal há mais de 2 minutos deixa de contar como online', () => {
+test('aparelho sem sinal há mais de 5 minutos deixa de contar como online', () => {
   const agora = 1_000_000;
-  const online = [{ id: 'a', ultimoSinal: agora - 121_000 }];
+  const online = [{ id: 'a', ultimoSinal: agora - 301_000 }];
   assert.equal(R.podeEntrar(online, 'b', 1, agora).ok, true);
 });
 
@@ -432,7 +432,7 @@ test('telas: o mesmo aparelho entrando de novo não conta duas vezes nem se derr
   assert.deepEqual(R.decidirEntrada([ap('a', 100, { derrubado: true })], 'a', 1, agoraT), { ok: true, derrubar: [] });
 });
 
-test('telas: aparelho sem sinal há mais de 2 minutos ou já derrubado não ocupa vaga', () => {
+test('telas: aparelho sem sinal há mais de 5 minutos ou já derrubado não ocupa vaga', () => {
   const parado = ap('p', 100, { ultimoSinal: agoraT - R.JANELA_ONLINE_MS - 1 });
   assert.deepEqual(R.decidirEntrada([parado, ap('d', 50, { derrubado: true })], 'b', 1, agoraT), { ok: true, derrubar: [] });
 });

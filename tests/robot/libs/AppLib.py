@@ -437,7 +437,7 @@ class AppLib:
 
     # ---------- Telas ao mesmo tempo: aviso de aparelho derrubado ----------
     def conferir_a_cada(self, ms):
-        """Encurta o batimento do aparelho (em produção é de 30 s). Só vale em localhost; ver CL.batimentoMs."""
+        """Encurta o batimento do aparelho (em produção é de 2 min). Só vale em localhost; ver CL.batimentoMs."""
         self._ctx.add_init_script(f"try {{ localStorage.setItem('cl.batimentoMs', '{int(ms)}'); }} catch (e) {{}}")
 
     def outro_aparelho_entra(self, usuario, senha):

@@ -245,3 +245,6 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 ## 28/dez/2026 — Configurações em modais
 - **Pedido do Cadu:** cada botão de Configurações abre uma modal, para tirar exageros (botões muito grandes). Uma issue por item: #293 (modal padrão), #294 a #299.
 - **Leitura do Claude:** Minhas informações e Lista ficam como página (o PR #279 mexe nelas).
+
+## 29/dez/2026 — Dados pessoais só no aparelho
+CaDu pediu que tudo o que o usuário salva ou altera fique gravado no aparelho, não no banco (planos grátis). Já era assim; ficou como regra, com backup em arquivo (#350), pedido de proteção ao navegador (#351), menos gravações do controle de telas e do "Em Alta" (#352) e regras do banco sem perfis/favoritos (#353). Ver `docs/REGRAS_DE_NEGOCIO.md`.
