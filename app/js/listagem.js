@@ -62,9 +62,16 @@
   var STREAMINGS = [/netflix/, /disney/, /amazon/, /prime\s*video/, /hbo/, /\bmax\b/, /apple/, /globoplay/, /paramount/, /star\s*\+|starplus|\bstar\b/, /\bamc\b/, /discovery/, /telecine/, /claro\s*video/, /crunchyroll/, /hulu/, /peacock/, /mubi/, /looke/, /pluto/, /tubi/, /youtube/, /play\s*plus|playplus/, /rakuten/, /univer/];
 
   /** Categoria de streaming (Netflix, Disney+...) em vez de gênero (Ação, Drama...). */
+  var cacheStreaming = {}, nCacheStreaming = 0;
   function ehStreaming(nome) {
+    // Lembra a resposta de cada nome: são poucas categorias, mas esta pergunta era repetida por título (43 mil filmes x centenas de botões = 15 s)
+    var chave = String(nome);
+    if (Object.prototype.hasOwnProperty.call(cacheStreaming, chave)) return cacheStreaming[chave];
     var n = normalizarTexto(limparNomeCategoria(nome));
-    return STREAMINGS.some(function (re) { return re.test(n); });
+    var r = STREAMINGS.some(function (re) { return re.test(n); });
+    if (nCacheStreaming++ > 5000) { cacheStreaming = {}; nCacheStreaming = 0; }
+    cacheStreaming[chave] = r;
+    return r;
   }
 
   /** Gêneros em ordem alfabética e, depois, os streamings também em ordem alfabética. */

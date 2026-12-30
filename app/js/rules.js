@@ -284,6 +284,17 @@
     generico: 'Algo deu errado. Tente de novo.'
   };
 
+  /**
+   * O navegador deixa o site buscar/tocar este endereço? Site https NÃO pode usar endereço http (conteúdo misto) e o
+   * provedor costuma bloquear o site por CORS. Só passa onde há proxy (localhost/servidor.py) ou no app instalado
+   * (chamadas pelo lado nativo). Devolve true quando vai ser BLOQUEADO — para a tela explicar o motivo certo em vez de
+   * "a conexão falhou" (pedido do Cadu, 30/dez/2026).
+   */
+  function bloqueadoPeloNavegador(protocoloDaPagina, endereco, temProxy, noApp) {
+    if (temProxy || noApp) return false;
+    return /^https:/i.test(String(protocoloDaPagina || '')) && /^http:\/\//i.test(String(endereco || '').trim());
+  }
+
   function mensagemDeErro(codigo, dados) {
     switch (codigo) {
       case 'credenciais':
@@ -304,6 +315,8 @@
         return 'O provedor da lista recusou este vídeo agora. A assinatura pode ter vencido ou outra tela já está usando a conexão. Feche o vídeo nos outros aparelhos e tente de novo.';
       case 'video_nao_encontrado':
         return 'Este vídeo não está mais disponível no provedor. Escolha outro título.';
+      case 'bloqueado_pelo_navegador':
+        return 'O navegador bloqueia este canal: o site é seguro (https) e o provedor da lista usa endereço http, que o navegador não deixa tocar. Abra pelo app (Android, Android TV, Firestick) ou pelo localhost (iniciar.bat), onde isso funciona.';
       case 'rede_falhou':
         return 'A conexão com o servidor falhou. Verifique a internet e tente de novo.';
       case 'canal_fora_do_ar':
@@ -960,7 +973,7 @@
     planosDisponiveis: planosDisponiveis, adicionarMeses: adicionarMeses, novoPeriodo: novoPeriodo, planoAtivo: planoAtivo,
     telasPermitidas: telasPermitidas, gerarSenha: gerarSenha, validarUsuario: validarUsuario, validarSenha: validarSenha, TAM_USUARIO: TAM_USUARIO, SENHA_MIN: SENHA_MIN, SENHA_MAX: SENHA_MAX, MSG_SENHA: MSG_SENHA, MSG_USUARIO: MSG_USUARIO,
     validarUsuarioManual: validarUsuarioManual, limparTelefone: limparTelefone, podeEntrar: podeEntrar, BloqueioTentativas: BloqueioTentativas,
-    mensagemDeErro: mensagemDeErro, textoBoasVindas: textoBoasVindas, linkWhatsApp: linkWhatsApp, dataBR: dataBR, dataHoraBR: dataHoraBR, avisoListaVencida: avisoListaVencida
+    mensagemDeErro: mensagemDeErro, bloqueadoPeloNavegador: bloqueadoPeloNavegador, textoBoasVindas: textoBoasVindas, linkWhatsApp: linkWhatsApp, dataBR: dataBR, dataHoraBR: dataHoraBR, avisoListaVencida: avisoListaVencida
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLRules = API;
 })(typeof window !== 'undefined' ? window : globalThis);
