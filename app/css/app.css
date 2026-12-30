@@ -799,8 +799,9 @@ html[data-layout="phone"] .cl-barra__miolo.cl-barra-home { grid-template-columns
 html[data-layout="phone"] .cl-barra-home .cl-barra-home__item { min-height: 44px; min-width: 44px; padding: 0 3px; }
 html[data-layout="phone"] .cl-barra-home__grupo { gap: 0; }
 html[data-layout="phone"] .cl-barra-home__marca { display: flex; order: 3; flex: 1 0 100%; margin: 0; align-items: flex-start; }
-html[data-layout="phone"] .cl-barra-home .badge-demo { display: inline-block; }
 
+/* Home (#338): logo e saudação alinhados à ESQUERDA, um embaixo do outro (antes ficavam alinhados à direita, no meio da barra) */
+.cl-barra-home .cl-barra-home__marca { align-items: flex-start; text-align: left; }
 /* Home: logo à esquerda, ícones só à direita; coluna fechada: logo minimalista no topo, que dá lugar ao completo ao abrir */
 .cl-barra-home .cl-barra-home__marca { margin: 0 auto 0 0; }
 .cl-menu__marca { position: relative; }
@@ -822,6 +823,9 @@ html[data-layout="phone"] .cl-modal { padding: 12px; align-items: flex-end; }
 html[data-layout="phone"] .cl-modal__caixa { max-height: calc(100vh - 24px); }
 html[data-layout="phone"] .cl-modal__topo { padding: 10px 14px; }
 html[data-layout="phone"] .cl-modal__corpo { padding: 14px; }
+
+/* Home (#338): topo fixo, continua visível ao rolar a página (fundo sólido para o conteúdo não aparecer por trás) */
+.cl-barra.cl-barra--home { position: sticky; top: 0; z-index: 50; background: var(--surface-100); padding-bottom: 8px; margin-bottom: 8px; }
 
 /* ---------- Tela do filme/série: acabamento (#340-#343) ---------- */
 /* #340: fundo provisório = o próprio pôster borrado, até chegar a foto promocional */

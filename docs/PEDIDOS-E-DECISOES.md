@@ -245,6 +245,10 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 ## 28/dez/2026 — Configurações em modais
 - **Pedido do Cadu:** cada botão de Configurações abre uma modal, para tirar exageros (botões muito grandes). Uma issue por item: #293 (modal padrão), #294 a #299.
 - **Leitura do Claude:** Minhas informações e Lista ficam como página (o PR #279 mexe nelas).
+## 29/dez/2026 — topo da Home
+- **Pedido do Cadu:** arrumar o topo da Home: logo CineHomeTV alinhado à esquerda (com a saudação e a data) e sem o selo "Demonstração". Perfil, Configurações e Sair seguem à direita. Issue #338.
+- **Pedido seguinte (29/dez):** fixar o topo da Home ao rolar. Feito no PR #339 (leitura do Claude: a mensagem veio cortada, só o topo fixo foi feito).
+
 
 ## 29/dez/2026 — Programação da TV ao Vivo (#346, #347, #348)
 - Datas: muitas datas na tela; Cadu pediu um controle melhor. Feito: um dia por vez com setas e botão Hoje.

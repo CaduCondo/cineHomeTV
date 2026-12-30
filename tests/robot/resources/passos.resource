@@ -1422,6 +1422,9 @@ Vejo um único cabeçalho com o nome do site e a saudação
 A barra mostra o selo de demonstração
     App.A Barra Mostra O Selo De Demonstracao
 
+A barra da Home não tem o selo Demonstração e o logo fica à esquerda
+    App.A Barra Da Home Nao Tem Selo E O Logo Fica A Esquerda
+
 A barra mostra o nome "${nome}"
     App.A Barra Mostra O Nome Do Perfil    ${nome}
 
@@ -1660,3 +1663,9 @@ Vejo o logo minimalista no topo da coluna fechada
 
 Ao abrir a coluna o logo minimalista some e aparece o logo completo
     App.Logo Completo Ao Abrir A Coluna
+
+Rolo a Home até o fim
+    App.Rolar Ate O Fim
+
+O topo da Home continua visível no alto da tela
+    App.Topo Da Home Fica No Alto
