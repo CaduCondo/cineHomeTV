@@ -170,6 +170,8 @@ class AppLib:
         # Wikidata/Wikipédia (fotos e página do ator): fora do ar por padrão nos testes, para o resultado não depender
         # da internet nem de homônimos reais. O cenário que precisa usa "o Wikidata conhece ..." (simular_wikidata).
         self._ctx.route(re.compile(r'https://([a-z]+\.)?(wikidata|wikipedia|wikimedia)\.org/.*'), lambda r: r.abort())
+        # TVmaze (outras fontes de sinopse/elenco/episódios): também fora do ar por padrão; o cenário que precisa usa simular_tvmaze
+        self._ctx.route(re.compile(r'https://api\.tvmaze\.com/.*'), lambda r: r.abort())
         # APP_CPU_LENTA=N: simula um aparelho N vezes mais lento (para reproduzir falha que só aparece no CI)
         if os.environ.get('APP_CPU_LENTA'):
             self._ctx.new_cdp_session(self.page).send('Emulation.setCPUThrottlingRate', {'rate': float(os.environ['APP_CPU_LENTA'])})
@@ -2234,6 +2236,39 @@ class AppLib:
             route.fulfill(status=200, body=json.dumps(corpo), headers={'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*'})
         self._ctx.unroute(re.compile(r'https://([a-z]+\.)?(wikidata|wikipedia|wikimedia)\.org/.*'))
         self._ctx.route(re.compile(r'https://([a-z]+\.)?(wikidata|wikipedia|wikimedia)\.org/.*'), resposta)
+
+    def simular_wikipedia(self, idioma, consulta, titulo, extrato):
+        """Responde no lugar da Wikipédia (`idioma`) quando a busca tem `consulta`: devolve a página `titulo` com o texto `extrato`.
+        Vale por cima do bloqueio padrão; o resto (Wikidata, foto) continua como estava."""
+        import json
+
+        def resposta(route):
+            u = route.request.url
+            if u.startswith(f'https://{idioma}.wikipedia.org/') and 'generator=search' in u and consulta.lower() in urllib.parse.unquote(u).lower():
+                corpo = {'query': {'pages': {'1': {'title': titulo, 'index': 1, 'extract': extrato}}}}
+                return route.fulfill(status=200, body=json.dumps(corpo), headers={'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*'})
+            return route.fallback()
+        self._ctx.route(re.compile(r'https://([a-z]+\.)?wikipedia\.org/.*'), resposta)
+
+    def simular_tvmaze(self, serie, ano, sinopse, ator, personagem, episodio, texto_do_episodio):
+        """Responde no lugar do TVmaze: a série `serie` com elenco (ator/personagem) e a sinopse de UM episódio (T1E<episodio>)."""
+        import json
+        corpo = {'name': serie, 'premiered': f'{ano}-01-01', 'summary': f'<p>{sinopse}</p>',
+                 '_embedded': {'cast': [{'person': {'name': ator, 'image': None}, 'character': {'name': personagem}}],
+                               'episodes': [{'season': 1, 'number': int(episodio), 'summary': f'<p>{texto_do_episodio}</p>'}]}}
+        self._ctx.route(re.compile(r'https://api\.tvmaze\.com/.*'), lambda r: r.fulfill(status=200, body=json.dumps(corpo), headers={'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*'}))
+
+    def texto_na_tela(self, seletor, esperado):
+        """O texto do elemento `seletor` contém `esperado` (espera chegar) e fica marcado na foto."""
+        alvo = self.page.locator(seletor, has_text=esperado).first
+        alvo.wait_for(state='visible', timeout=15000)
+        self.evidencias.marcar(alvo)
+        self.evidencias.provar(f'Prova: "{esperado}" aparece na tela')
+
+    def sem_mensagem_de_falta(self, texto):
+        """A mensagem "Sem ..." NÃO está na tela (depois de esperar a busca nas outras fontes terminar)."""
+        self.page.wait_for_function("() => !document.body.innerText.includes('Carregando')", timeout=15000)
+        self.nao_ver_texto(texto)
 
     def simular_tmdb_ator(self, ator, titulo, papel, nota, data):
         """Ficha pronta do TMDB para a página do ator: nascimento, local, bio e UMA obra com papel, nota e data."""

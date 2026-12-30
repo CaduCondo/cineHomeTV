@@ -1679,3 +1679,12 @@ Vejo no menu lateral o item Kids colorido
 
 Na aba "${aba}" do Kids vejo só "${titulos}"
     App.Kids Mostra So Titulos Infantis    ${aba}    ${titulos}
+# ---------- Outras fontes de sinopse, elenco, episódio e biografia (34_outras_fontes.robot, pedido do Cadu de 30/dez/2026) ----------
+A Wikipédia em "${idioma}" conhece "${titulo}" e diz "${texto}"
+    App.Simular Wikipedia    ${idioma}    ${titulo}    ${titulo}    ${texto}
+
+O TVmaze conhece a série "${serie}" de ${ano} com o ator "${ator}" no papel de "${personagem}" e o episódio ${episodio} dizendo "${texto}"
+    App.Simular Tvmaze    ${serie}    ${ano}    Sinopse da série vinda do TVmaze.    ${ator}    ${personagem}    ${episodio}    ${texto}
+
+Aguardo as outras fontes terminarem e a mensagem "${texto}" não aparece
+    App.Sem Mensagem De Falta    ${texto}
