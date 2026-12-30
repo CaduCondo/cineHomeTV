@@ -258,3 +258,18 @@ test('#208 Dado títulos com ficha, quando filtro por classificação, duração
   const vazio = K.opcoesDosFiltros([it(1, 'A')], {}, []);
   assert.equal(vazio.classificacao.length + vazio.duracao.length + vazio.idioma.length, 0);
 });
+
+// ---- Tela Filmes lenta com lista grande (30/dez/2026) ----
+// BDD: Dado uma lista de 43 mil filmes, Quando o menu é montado, Então leva menos de 2 s e as contagens são as mesmas de antes.
+test('menu: a contagem rápida dá o mesmo número que contar botão por botão, e é rápida com 43 mil filmes', () => {
+  const cats = [{ id: 'drama', name: 'Filmes - Drama' }, { id: 'acao', name: 'Ação' }, { id: 'nf', name: 'Netflix' }, { id: 'marvel', name: 'Marvel' }, { id: 'ad', name: 'Adultos', adulto: true, pai: 'x' }];
+  const ids = ['drama', 'acao', 'nf', 'marvel', 'ad'];
+  const itens = [];
+  for (let i = 0; i < 43000; i++) itens.push({ id: String(i), n: 'Filme ' + i, y: 2025 + (i % 2), r: 5, a: i, c: ids[i % 5], adulto: ids[i % 5] === 'ad' });
+  const ctx = { tipo: 'movie', itens, categorias: cats, hoje: new Date(2026, 5, 1), minhaLista: [], historico: [], minhasNotas: [], mostrarAdulto: true };
+  const t0 = Date.now();
+  const menu = K.montarMenu(ctx);
+  assert.ok(Date.now() - t0 < 2000, 'montar o menu levou ' + (Date.now() - t0) + ' ms');
+  // cada botão tem de contar exatamente o que a tela mostra ao clicar nele
+  menu.forEach((m) => assert.equal(m.n, K.itensDoMenu(m.id, ctx).length, 'contagem do botão ' + m.id));
+});
