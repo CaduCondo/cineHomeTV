@@ -584,6 +584,12 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - O **nome mostrado não leva ano, qualidade (4K, HDR, 1080p, HEVC...) nem [L]/[D]**, com ou sem hífen separando. Código: `app/js/catalog.js` (`agruparTitulos`, `nomeDoTitulo`, `idiomasDe`); testes em `tests/unit/titulos-repetidos.test.js`.
 - Limite conhecido: versões com nomes diferentes (tradução diferente) não são juntadas.
 
+**Complemento (31/dez/2026, séries, Home e Kids):**
+- Ano solto no fim do nome ("(Des)encanto 2018", "DC Super Hero Girls 2019") também sai do nome mostrado, desde que seja um ano plausível (não passa do ano que vem), sobre um nome de verdade na frente, e a ficha não diga outro ano. "2012", "Blade Runner 2049" e "Wonder Woman 1984" (ficha 2020) ficam como estão.
+- Esse ano solto conta como o ano do título para juntar: "(Des)encanto" (ficha 2018) e "(Des)encanto 2018" viram um card. Anos diferentes continuam separados.
+- Sem ano: junta com o único grupo de mesmo nome se o pôster for o mesmo, mesmo que o endereço mude de servidor (compara o nome do arquivo).
+- A Home limpa o nome na hora de mostrar (os "recentes" guardados antes da regra tinham ano) e o Kids junta os repetidos como Filmes e Séries.
+
 ## Área Kids (30/dez/2026, pedido do Cadu)
 
 - Novo item **Kids** no menu lateral (depois de Séries), colorido, e um 4º card colorido na Home. Os textos dos cards da Home ficam **centralizados**.

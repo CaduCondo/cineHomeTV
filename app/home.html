@@ -69,7 +69,10 @@ function App() {
   var hist = CL.history().slice(0, 12);
   var progFilmes = CL.mapaDeProgresso('movie'), progSeries = CL.mapaDeProgresso('series'); // barrinha nas capas (issue #119)
   var rec = meta.recent || {};
-  var filmes = (rec.movie || []).slice(0, 20), series = (rec.series || []).slice(0, 20);
+  // meta.recent pode ter sido gravado antes da regra de nomes: limpa ano/qualidade/[L] na hora de mostrar
+  var limpo = function (x) { return Object.assign({}, x, { n: window.CLCatalog.nomeDoTitulo(x.n, x.y) }); };
+  rec = { movie: (rec.movie || []).map(limpo), series: (rec.series || []).map(limpo) };
+  var filmes = rec.movie.slice(0, 20), series = rec.series.slice(0, 20);
   var destaques = CLRules.destaquesDaHome(rec, 6);
   var jogos = DEMO ? jogosDeExemplo() : [];
 
