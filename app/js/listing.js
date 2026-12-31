@@ -111,6 +111,9 @@
         // Filmes/Séries: a subcategoria adulta fica com o nome do provedor ("Club Do Desejo - Adultos"), issue #118
         var o = CL.organizarCategorias(r[1][KIND] || [], r[0], window.CLCategorias && CLCategorias.ROTULO_ADULTO, true);
         set({ items: o.itens, cats: o.categorias });
+        // preenche País e Idioma do catálogo inteiro aos poucos (a tela atualiza os combos a cada 5 lotes, para não pesar)
+        var lotes = 0;
+        CL.completarPaises(KIND, o.itens, function (fim) { if (fim || ++lotes % 5 === 0) setVersaoLista(function (v) { return v + 1; }); });
       });
     }, []);
 

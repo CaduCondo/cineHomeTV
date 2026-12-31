@@ -343,6 +343,14 @@
     return Promise.resolve(d || null);
   };
 
+  /** País em lote, modo de teste: o teste põe as fichas prontas em cl.mock.tmdbPaises (título → ficha). */
+  ServicoAuth.prototype.tmdbPaises = function (tipo, itens) {
+    var m = this.sessao() ? (this._ler('cl.mock.tmdbPaises', null)) : null, out = {};
+    if (!m) return Promise.resolve(null);
+    itens.forEach(function (it) { out[it.id] = m[it.titulo] || { pais: [], idioma: '', semFicha: true }; });
+    return Promise.resolve(out);
+  };
+
   /** Página do ator, modo de teste: o teste põe a ficha pronta em cl.mock.tmdbAtor (nome → ficha). */
   ServicoAuth.prototype.tmdbAtor = function (nome) {
     var d = this.sessao() ? (this._ler('cl.mock.tmdbAtor', {}) || {})[nome] : null;
