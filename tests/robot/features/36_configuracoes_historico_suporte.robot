@@ -1,0 +1,46 @@
+Language: pt-BR
+
+*** Settings ***
+Documentation     Funcionalidade: novas opções de Configurações inspiradas em outro app (issues #408, #413, #414, pedido do CaDu de 31/dez/2026).
+Resource          ../resources/passos.resource
+Suite Setup       Preparar Ambiente
+Suite Teardown    Desligar Ambiente
+Test Setup        Abrir Aparelho Novo
+Test Teardown     Fechar Aparelho
+Force Tags        configuracoes    modal
+
+*** Test Cases ***
+Cenário: Limpar histórico pede confirmação e depois avisa que limpou (#413)
+    [Tags]    sanity
+    Dado que entrei como cliente com o perfil "Ana"
+    Quando abro a página "/configuracoes.html"
+    E toco em "Perfil e histórico"
+    Então vejo a modal "Perfil e histórico"
+    E vejo o texto "Minha Lista e suas notas continuam como estão"
+    Quando toco em "Limpar histórico" na modal
+    Então vejo o texto "Não dá para desfazer"
+    Quando toco em "Sim, apagar" na modal
+    Então vejo o texto "Histórico limpo."
+
+Cenário: Cancelar a limpeza não apaga nada (#413)
+    Dado que entrei como cliente com o perfil "Ana"
+    Quando abro a página "/configuracoes.html"
+    E toco em "Perfil e histórico"
+    E toco em "Limpar histórico" na modal
+    E toco em "Cancelar" na modal
+    Então não vejo o texto "Histórico limpo."
+
+Cenário: Sobre e suporte mostra versão e código do aparelho e não tem link (#414)
+    [Tags]    sanity
+    Dado que entrei como cliente com o perfil "Ana"
+    Quando abro a página "/configuracoes.html"
+    E toco em "Sobre e suporte"
+    Então vejo a modal "Sobre e suporte"
+    E vejo o texto "CÓDIGO DESTE APARELHO"
+    E vejo o texto "Nenhum vídeo visto neste aparelho ainda."
+    E não vejo o texto "http"
+
+Cenário: Minhas informações mostra a barra de validade do plano (#408)
+    Dado que entrei como cliente com o perfil "Ana"
+    Quando abro a página "/perfil.html"
+    Então vejo o texto "A barra mostra os últimos 30 dias da validade."
