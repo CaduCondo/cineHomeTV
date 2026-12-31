@@ -533,6 +533,19 @@
   }
 
   /** Chave do gênero fixo de um nome ("Mistério" → "terror"); '' quando não é gênero do menu. */
+  /** Chave do país no filtro (a mesma de paisDoItem): o nome sem acento/maiúscula. */
+  function chaveDoPais(nome) { return nome ? norm(nome) : ''; }
+
+  /**
+   * Chave do botão "Streaming" do menu que corresponde a um nome (ex.: o "Netflix" do logo do TMDB), ou '' se a lista
+   * não tem esse streaming (aí o logo fica sem link, nunca leva a uma lista vazia). Compara pela marca (Netflix = "Filmes - Netflix").
+   */
+  function chaveDoStreaming(nome, itens, cats) {
+    var alvo = marcaDoStreaming(nome); if (!alvo) return '';
+    var achou = streamingsDaLista(itens || [], mapaCategorias(cats || [])).filter(function (s) { var m = marcaDoStreaming(s.nome); return m && m.chave === alvo.chave; })[0];
+    return achou ? achou.chave : '';
+  }
+
   function chaveDoGenero(nome) { var g = generosDoNome(nome)[0]; return g ? g.chave : ''; }
 
   /**
@@ -565,7 +578,7 @@
     idDoMenu: idDoMenu, montarMenu: montarMenu, itensDoMenu: itensDoMenu, ordemPadrao: ordemPadrao,
     aplicarFiltros: aplicarFiltros, opcoesDosFiltros: opcoesDosFiltros, mensagemVazia: mensagemVazia,
     generosDoItem: generosDoItem, outrosDoItem: outrosDoItem, rotuloLista: rotuloLista,
-    marcaDoStreaming: marcaDoStreaming, marcasDoTitulo: marcasDoTitulo, vocePodeGostar: vocePodeGostar, chaveDoGenero: chaveDoGenero, pedidoDoEndereco: pedidoDoEndereco // detalhe refeito (14/dez/2026)
+    marcaDoStreaming: marcaDoStreaming, marcasDoTitulo: marcasDoTitulo, vocePodeGostar: vocePodeGostar, chaveDoGenero: chaveDoGenero, chaveDoPais: chaveDoPais, chaveDoStreaming: chaveDoStreaming, pedidoDoEndereco: pedidoDoEndereco // detalhe refeito (14/dez/2026)
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLCatalogo = API;
 })(typeof window !== 'undefined' ? window : globalThis);

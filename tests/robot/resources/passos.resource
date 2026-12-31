@@ -1347,6 +1347,9 @@ A ficha mostra "${texto}"
 O símbolo da "${nome}" aparece bem pequeno abaixo da prévia
     App.Streaming Abaixo Da Previa    ${nome}
 
+Toco no logo da "${nome}" abaixo da prévia
+    App.Tocar No Logo Do Streaming    ${nome}
+
 O crédito ao TMDB aparece abaixo da prévia
     App.Credito Tmdb Abaixo Da Previa
 

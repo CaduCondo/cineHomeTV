@@ -47,12 +47,12 @@ Cenário: Add Lista vira Remover da Lista e não existem os botões Relacionadas
 Cenário: Data no formato DD/MM/AAAA e gêneros viram botões
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro o filme "Título Único"
-    Então os botões embaixo do título trazem "05/10/1996, Ação, Drama"
+    Então os botões embaixo do título trazem "Data Lançamento: 05/10/1996, Ação, Drama"
 
 Cenário: Tocar na data abre Todos filtrado pelo ano
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro o filme "Título Único"
-    E toco no botão "05/10/1996" embaixo do título
+    E toco no botão "Data Lançamento: 05/10/1996" embaixo do título
     Então estou na página "filmes.html"
     E a categoria escolhida no menu é "Todos"
     E o filtro "Ano de lançamento" está em "1996"
@@ -198,7 +198,8 @@ Cenário: O TMDB completa a ficha com o país e o personagem do elenco (#160)
     Dado que entrei com a lista de teste e o perfil "CaDu"
     E o TMDB diz que "Título Único" é de "Brasil e Portugal" e que "Ana Souza" faz "Dona Ana"
     Quando abro o filme "Título Único"
-    Então a ficha mostra "País: Brasil, Portugal"
+    Então a ficha mostra "País origem: Brasil"
+    E a ficha mostra "Portugal"
     E a ficha mostra "Dona Ana"
 
 Cenário: Sem dados do TMDB o crédito continua e nada quebra (#167)
@@ -211,3 +212,18 @@ Cenário: Em Versão do sistema aparece o aviso do TMDB (#167)
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a página "/versao.html"
     Então vejo o texto "Dados e imagens de filmes e séries: TMDB"
+
+Cenário: Tocar no país de origem abre a lista filtrada pelo país (#401)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    E o TMDB diz que "Título Único" é de "Brasil" e que "Ana Souza" faz "Dona Ana"
+    Quando abro o filme "Título Único"
+    E toco no botão "País origem: Brasil" embaixo do título
+    Então estou na página "filmes.html"
+    E o filtro "País" mostra "Brasil"
+
+Cenário: Tocar no logo do streaming abaixo da prévia abre a lista filtrada (#403)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    E o TMDB diz que "Filme Streaming 10" está na "Netflix"
+    Quando abro o filme "Filme Streaming 10"
+    E toco no logo da "Netflix" abaixo da prévia
+    Então estou na página "filmes.html"

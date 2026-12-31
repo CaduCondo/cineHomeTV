@@ -21,7 +21,7 @@ Cenário: A data completa do TMDB aparece e leva à listagem filtrada pelo ano (
     E busco por "Série Datada"
     E abro o primeiro título
     Então o botão da data mostra "15/02/2022"
-    Quando toco no botão "15/02/2022" embaixo do título
+    Quando toco no botão "Data Lançamento: 15/02/2022" embaixo do título
     Então estou na página "series.html"
     E o filtro "Ano de lançamento" está em "2022"
 

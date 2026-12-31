@@ -88,7 +88,9 @@ function App() {
   var carregando = st.pessoa === undefined;
   function linha(rotulo, valor) { return valor && h('span', { className: 'cl-chip', 'data-campo': rotulo }, rotulo + ': ' + valor); }
   return h('div', null,
-    h('div', { className: 'detail-top ator' },
+    // #398: fundo de foto também na página do ator (a foto dele, bem borrada e clara); sem foto, o fundo liso de sempre
+    p.foto && ReactDOM.createPortal(h('div', { className: 'detalhe-fundo detalhe-fundo--provisorio', 'data-testid': 'fundo-ator', style: { backgroundImage: 'url("' + String(p.foto).replace(/["\\]/g, '') + '")' }, 'aria-hidden': 'true' }), document.body),
+    h('div', { className: 'detail-top ator' + (p.foto ? ' detail-top--com-fundo' : '') },
       h('div', { className: 'detail-poster ator__foto' },
         p.foto ? h('img', { className: 'cl-art', src: p.foto, alt: 'Foto de ' + NOME, onError: function (e) { e.target.style.display = 'none'; } })
           : h('div', { className: 'cl-art cl-ph cl-ph-0 ator__inicial' }, NOME.split(/\s+/).map(function (x) { return x[0]; }).slice(0, 2).join(''))),

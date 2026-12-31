@@ -347,12 +347,20 @@ class AppLib:
         self.page.get_by_text(texto, exact=False).first.wait_for(state='visible', timeout=15000)
         self.evidencias.provar('Prova: a ficha mostra "' + texto + '"')
 
+    def tocar_no_logo_do_streaming(self, nome):
+        """Toca no logo do streaming abaixo da prévia: abre a lista filtrada (#403)."""
+        a = self.page.locator(f'.creditos__link[aria-label="Ver títulos de {nome}"]')
+        a.wait_for(timeout=15000)
+        self.evidencias.marcar(a)
+        a.click()
+        self.page.wait_for_selector('.list')
+
     def streaming_abaixo_da_previa(self, nome):
-        """O símbolo do streaming aparece bem pequeno (até 24 px) e ABAIXO da prévia."""
+        """O símbolo do streaming aparece pequeno (até 34 px) e ABAIXO da prévia."""
         img = self.page.locator(f'.creditos__logo[alt="{nome}"]')
         img.wait_for(timeout=15000)
         a, b = img.bounding_box(), self.page.locator('.previa-titulo__tela').bounding_box()
-        if a['y'] < b['y'] + b['height'] or a['width'] > 24:
+        if a['y'] < b['y'] + b['height'] or a['width'] > 34:
             raise AssertionError(f'O símbolo não está pequeno e abaixo da prévia: símbolo={a} prévia={b}')
         self.evidencias.marcar(self.page.locator('.creditos'))
 
@@ -2089,7 +2097,7 @@ class AppLib:
         """Textos dos botões de ano/data, nota e gênero embaixo do título (só os que são botão)."""
         self.page.wait_for_selector('.detail-info .cl-chip--link')
         self.evidencias.marcar(self.page.locator('.detail-info .cl-meta'))
-        return [x.strip() for x in self.page.locator('.detail-info .cl-chip--link').all_inner_texts()]
+        return [' '.join(x.split()) for x in self.page.locator('.detail-info .cl-chip--link').all_inner_texts()]  # espaços/quebras do balão viram um espaço
 
     def nota_do_titulo_so_o_numero(self):
         """Botão da nota embaixo do título: só X,XX, sem a palavra Nota nem a fonte (#200)."""

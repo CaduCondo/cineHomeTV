@@ -423,7 +423,7 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 
 - O **provedor da lista manda primeiro**; o TMDB só preenche o que faltou: sinopse, gêneros e nota (X,XX) quando o provedor não mandou.
 - **Elenco:** com os mesmos nomes do provedor, o TMDB acrescenta foto e personagem; sem elenco do provedor, usa o do TMDB.
-- **País** (ex.: "País: Brasil, Portugal") só vem do TMDB e aparece abaixo dos botões de data/nota/gênero. Sem dados do TMDB a tela abre igual a antes.
+- **País de origem (#401)** só vem do TMDB. Cada país é um balão ("País origem: Brasil"; o primeiro leva o rótulo) junto dos botões de data/nota/gênero; tocar abre Filmes/Séries filtrado pelo país. Sem dados do TMDB a tela abre igual a antes.
 - Regra pura em `CLSerie.completarComTmdb` (`app/js/regras-serie.js`).
 
 ## Rodada de telas de 20/dez/2026 (issues #179 a #195, pedido do Cadu)
@@ -542,7 +542,7 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - **Botões de ação numa linha só** (Assistir, trailer, lista, nota) na TV e no computador, inclusive "Minha nota: X,XX"; só no tablet e no celular eles podem descer de linha.
 - **Espaços:** as setas do carrossel de Elenco e de "Você também pode gostar:" ficam na linha do título; a linha do personagem (acima da foto) mantém 36 px reservados.
 - Testes: `tests/robot/features/33_tela_do_filme_rapida.robot` e `tests/unit/tmdb.test.js`.
-- **Data de Lançamento (#345):** na tela do filme/série a data completa vem escrita "Data de Lançamento: dd/mm/aaaa" (a data continua sendo o botão que abre a listagem do ano). Só o ano, sem data completa, aparece sem o rótulo.
+- **Data de Lançamento (#345):** na tela do filme/série a data completa vem num único balão "Data Lançamento: dd/mm/aaaa" (#400; o balão abre a listagem do ano). Só o ano, sem data completa, aparece sem o rótulo.
 
 ## Dados pessoais só no aparelho (#350 a #353; pedido do CaDu, 29/dez/2026)
 
@@ -601,3 +601,9 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - EPG = guia de programação: o que passa em cada canal e a que horas. No site `https` com provedor `http` o navegador bloqueia a consulta, então ela passa pelo servidor (`/api/epg`).
 - Segurança: exige login; o servidor usa SEMPRE o provedor da lista publicada (quem chama não escolhe o endereço); só `curta` (get_short_epg) e `tabela` (get_simple_data_table); canal tem de ser número; 120 pedidos/min por usuário; resposta guardada 5 min.
 - O **vídeo não passa pelo servidor** (issue #2). No site https o app usa o endereço https do provedor se a lista tiver um entre os reservas; senão, o aviso de bloqueio explica o motivo. No app Android/TV e no localhost nada muda.
+
+## Tela do filme, série e ator: fundo, balões e streaming (#398, #402, #403, 31/dez/2026)
+- **Fundo (#398):** a foto promocional fica bem visível (degradês e painel do texto leves); a legibilidade vem da sombra das letras. A página do ator usa a foto dele, borrada, como fundo.
+- **Balões (#402):** letra menor e sem quebra dentro do balão; a estrela da nota é amarela.
+- **Streaming (#403):** o logo só aparece abaixo da prévia (acima do TMDB), com 28 px; tocar abre a listagem já no botão da plataforma. Plataforma que a lista do usuário não tem fica sem link (nunca abre lista vazia). Sem logos do TMDB, usa as marcas que a própria lista conhece.
+- **Futuro (#404, não implementado):** nota final juntando TMDB e usuários, com peso maior para os daqui.

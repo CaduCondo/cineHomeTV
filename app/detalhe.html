@@ -84,9 +84,18 @@ function PreviaDoTitulo(props) {
  */
 function Creditos(props) {
   var logos = (props.tmdb && props.tmdb.plataformasLogos) || [];
+  // sem logos do TMDB (ex.: demonstração), usa as marcas que a própria lista conhece; cada uma abre a lista filtrada (#403)
+  var marcas = logos.length ? [] : (props.marcas || []);
+  function link(nome) { return window.CLDetalhe.linkDoStreaming(props.tipo, nome, props.lista, props.cats); }
+  function envolve(nome, filho) {
+    var url = link(nome);
+    return url ? h('a', { key: nome, className: 'creditos__link', href: url, 'aria-label': 'Ver títulos de ' + nome, title: nome }, filho)
+               : h('span', { key: nome, className: 'creditos__link', title: nome }, filho);
+  }
   return h('div', { className: 'creditos', id: 'creditos' },
-    logos.length > 0 && h('div', { className: 'creditos__streaming', 'aria-label': 'Disponível em' },
-      logos.slice(0, 4).map(function (l) { return h('img', { key: l.nome, className: 'creditos__logo', src: l.logo, alt: l.nome, title: l.nome }); })),
+    (logos.length > 0 || marcas.length > 0) && h('div', { className: 'creditos__streaming', 'aria-label': 'Disponível em' },
+      logos.slice(0, 4).map(function (l) { return envolve(l.nome, h('img', { className: 'creditos__logo', src: l.logo, alt: l.nome })); }),
+      marcas.slice(0, 4).map(function (m) { return envolve(m.nome, h(C.StreamingMark, { marca: m, className: 'cl-stream--grande' })); })),
     h('a', { className: 'creditos__tmdb', href: 'https://www.themoviedb.org', target: '_blank', rel: 'noopener noreferrer' },
       h('b', null, 'TMDB'), ' Dados e imagens: TMDB'));
 }
@@ -227,14 +236,13 @@ function App() {
         h('h1', { className: 'h-xl', style: { marginBottom: 12 } }, item.n),
         // data (DD/MM/AAAA, ou o ano), nota e gêneros: cada um abre a listagem já filtrada
         h(C.MetaChips, {
-          year: ano || undefined, date: data || undefined, dateLabel: 'Data de Lançamento:', rating: rating || undefined, source: 'Nota', semFonte: true, /* #200: só o número X,XX */ genres: genres,
+          year: ano || undefined, date: data || undefined, dateLabel: 'Data Lançamento:', rating: rating || undefined, source: 'Nota', semFonte: true, /* #200: só o número X,XX */ genres: genres,
           onYear: ano ? function () { irPara(D.linkDoAno(T, ano)); } : undefined,
           onRating: rating ? function () { irPara(D.linkDaNota(T, rating)); } : undefined,
           onGenre: function (g) { irPara(D.linkDoGenero(T, g)); }, genreOk: function (g) { return !!D.linkDoGenero(T, g); },
-          // marca do streaming de origem (#237/#239)
-          extra: K.marcasDoTitulo(item, st.cats).map(function (m) { return h(C.StreamingMark, { key: m.chave, marca: m, className: 'cl-stream--grande' }); })
+          // país de origem: balão que abre a lista filtrada (#401); a marca do streaming saiu daqui e vive abaixo da prévia (#403)
+          countries: pais, countryLabel: 'País origem:', onCountry: function (c) { irPara(D.linkDoPais(T, c)); }
         }),
-        pais.length > 0 && h('p', { className: 'pais' }, 'País: ' + pais.join(', ')),
         plot ? h('p', { className: 'plot' }, plot) : h('p', { className: 'plot muted', 'data-testid': 'sinopse-carregando' }, carregando ? 'Carregando sinopse…' : 'Sem sinopse nesta lista.'),
         st.msg && h('div', { className: 'msg', role: 'status', style: { marginBottom: 12 } }, st.msg),
         h('div', { className: 'btns' },
@@ -245,7 +253,7 @@ function App() {
           h(C.ActionButton, { icon: st.fav ? 'check' : 'plus', onClick: function () { set({ fav: CL.toggleFav(T, item.id) }); } }, st.fav ? 'Remover da Lista' : 'Add Lista'),
           // Dar nota → janelinha com 10 estrelas; depois vira "Minha nota"
           h(C.ActionButton, { icon: 'star', iconeAmarelo: !!st.nota, onClick: function () { set({ dandoNota: true }); } }, st.nota ? 'Minha nota: ' + Number(st.nota).toFixed(2).replace('.', ',') : 'Dar nota'))),
-      h(PreviaDoTitulo, { aoAbrirTelaCheia: playMain, creditos: h(Creditos, { tmdb: st.tmdb }), item: item, info: info, alvo: alvoPrevia, semVideo: SEM_VIDEO, rotulo: alvoPrevia ? alvoPrevia.titulo : item.n })),
+      h(PreviaDoTitulo, { aoAbrirTelaCheia: playMain, creditos: h(Creditos, { tmdb: st.tmdb, tipo: T, lista: st.lista, cats: st.cats, marcas: K.marcasDoTitulo(item, st.cats) }), item: item, info: info, alvo: alvoPrevia, semVideo: SEM_VIDEO, rotulo: alvoPrevia ? alvoPrevia.titulo : item.n })),
 
     st.dandoNota && h(C.StarRating, { value: st.nota, onSave: salvarNota, onRemove: function () { salvarNota(0); }, onClose: function () { set({ dandoNota: false }); } }),
 

@@ -260,8 +260,9 @@
       // Pedido do Cadu (14/dez/2026): ano/data, nota e gêneros levam à listagem já filtrada.
       // Com onYear/onRating/onGenre o chip vira <button> (focável no controle remoto); sem eles continua texto.
       // dateLabel (#344): escreve "Data de Lançamento:" antes da data completa; só a data, solta, ficava estranho
+      // dateLabel (#344/#400): "Data Lançamento: 05/10/2007" tudo dentro do mesmo balão (antes o rótulo ficava solto fora dele)
       (props.date || props.year) && (props.dateLabel && props.date
-        ? h('span', { className: 'cl-meta__data' }, h('span', { className: 'cl-meta__rotulo' }, props.dateLabel), h(chipTag(props.onYear), chipProps(props.onYear, 'cl-chip', props.onYear ? 'Ver títulos de ' + props.year : undefined), props.date))
+        ? h(chipTag(props.onYear), chipProps(props.onYear, 'cl-chip', props.onYear ? 'Ver títulos de ' + props.year : undefined), h('span', { className: 'cl-meta__rotulo' }, props.dateLabel), ' ' + props.date)
         : h(chipTag(props.onYear), chipProps(props.onYear, 'cl-chip', props.onYear ? 'Ver títulos de ' + props.year : undefined), props.date || props.year)),
       props.rating != null &&
         h(
@@ -277,6 +278,11 @@
       genres.map(function (g) {
         var ir = props.onGenre && (!props.genreOk || props.genreOk(g)) ? function () { props.onGenre(g); } : null;
         return h(chipTag(ir), Object.assign({ key: g }, chipProps(ir, 'cl-chip', ir ? 'Ver títulos de ' + g : undefined)), g);
+      }),
+      // países de origem (#401): cada um é um balão; o primeiro leva o rótulo (countryLabel); clicar abre a lista filtrada
+      (props.countries || []).map(function (c, i) {
+        var ir = props.onCountry ? function () { props.onCountry(c); } : null;
+        return h(chipTag(ir), Object.assign({ key: 'pais-' + c }, chipProps(ir, 'cl-chip cl-chip--pais', ir ? 'Ver títulos do país ' + c : undefined)), (i === 0 && props.countryLabel ? props.countryLabel + ' ' : '') + c);
       }),
       props.extra
     );
