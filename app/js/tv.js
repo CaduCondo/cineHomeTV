@@ -409,8 +409,15 @@
         return setSel(c);
       }
       if (ehAtual(c)) return props.aoFechar(); // OK no canal que já está tocando: volta à tela cheia
+      // Sobre o player (#405): 1º clique em outro canal só abre a prévia + programação à direita; o 2º clique no mesmo canal
+      // (ou na prévia, ou no programa de agora) é que abre em tela cheia.
+      if (!prog || prog.id !== c.id) return setProg(c);
+      abrirTelaCheia(c);
+    }
+    function abrirTelaCheia(c) {
       CL.set('tv.ultimoCanal', c.id); CL.lembrarOrigemDoCanal(c.id, catEf); // issue #119
-      props.aoTrocar(c); setAtualId(c.id); setProg(c);
+      if (!ehAtual(c)) props.aoTrocar(c);
+      setAtualId(c.id); props.aoFechar();
     }
     function ehAtual(c) { return !!atualId && (c.id === atualId || (!!dados && !!dados.grupoDe && c.id === dados.grupoDe[atualId])); }
     function focarCanal(c) {
@@ -461,7 +468,9 @@
           })));
 
     var direita = noPlayer
-      ? (prog ? h('section', { className: 'tvc__col tvc__direita' }, h(Programacao, { canal: prog, autoFoco: !!props.programacaoDe, aoAoVivo: function (c) { if (!ehAtual(c)) props.aoTrocar(c); props.aoFechar(); } })) : null)
+      ? (prog ? h('section', { className: 'tvc__col tvc__direita' },
+        h(Previa, { canal: prog, aoAssistir: abrirTelaCheia }),
+        h(Programacao, { canal: prog, aoAoVivo: abrirTelaCheia })) : null)
       : (regime === 'tv' || sel ? h('section', { className: 'tvc__col tvc__direita' },
         h(Previa, { canal: sel, aoAssistir: assistir }),
         sel ? h(Programacao, { canal: sel, aoAoVivo: assistir }) : null) : null);
