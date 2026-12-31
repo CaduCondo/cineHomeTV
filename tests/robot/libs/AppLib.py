@@ -3025,8 +3025,8 @@ class AppLib:
 
     def clicar_num_espaco_vazio(self):
         """Clica no banner (qualquer lugar fora da coluna) para provar que o primeiro clique fecha a coluna."""
-        self.page.mouse.move(700, 400)
-        self.page.mouse.click(700, 400)
+        # no título do banner (texto parado): clicar num ponto qualquer podia cair num cartão e mudar de tela
+        self.page.locator('[data-testid="home-banner-titulo"]').click()
 
     def home_com_coluna_fechada(self):
         self.page.wait_for_function("() => !document.querySelector('.cl-menu').classList.contains('is-aberto')", timeout=5000)
