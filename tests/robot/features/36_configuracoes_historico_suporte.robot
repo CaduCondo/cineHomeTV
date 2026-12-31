@@ -60,7 +60,7 @@ Cenário: Só o administrador vê a Lista em Configurações (#409, #359)
     E não vejo o texto "Atualizar e conferir a lista"
 
 Cenário: O administrador vê o resumo da lista sem usuário nem senha (#409)
-    Dado que entrei como administrador
+    Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a página "/configuracoes.html"
     E toco em "Atualizar e conferir a lista"
     Então vejo a modal "Lista"
