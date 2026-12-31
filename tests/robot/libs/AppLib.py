@@ -1873,7 +1873,7 @@ class AppLib:
         if capa is not None:
             capa.click()  # 2º clique na mesma capa abre a página (não rola a tela, como a pessoa faria)
         else:
-            resumo.locator('.resumo__acoes button').click()
+            resumo.locator(".cl-btn").click()
 
     # ---------- resumo do título na listagem (#399) ----------
     def _capa(self, nome):
@@ -1902,6 +1902,10 @@ class AppLib:
             .filter(e => Math.abs(e.getBoundingClientRect().top - topo) < 4 && e.getBoundingClientRect().top > document.querySelector('[data-testid="resumo"]').getBoundingClientRect().top).length""", capa['y'])
         if depois:
             raise AssertionError('Há capa da mesma fileira depois do resumo')
+        iw = self.page.evaluate('window.innerWidth')
+        teto = 175 if iw > 800 else 230  # resumo fino: não pode esconder a fileira de baixo (pedido de 31/dez)
+        if r['height'] > teto:
+            raise AssertionError(f"Resumo com {r['height']:.0f}px de altura: passa de {teto}px e esconde a fileira de baixo")
         if '/detalhe.html' in self.page.url:
             raise AssertionError('Um clique já abriu a página do título: deveria abrir só o resumo')
         self.evidencias.marcar(resumo)
