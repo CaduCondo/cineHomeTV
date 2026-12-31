@@ -388,6 +388,7 @@
       var fav = !!this.canal && T.idsDoGrupo(CL.favs().filter(function (k) { return k.indexOf('live:') === 0; }).map(function (k) { return k.slice(5); }), this._grupoDe()).indexOf(this.canal.id) >= 0;
       var itens = [
         // A cor embaixo de cada botão é a tecla colorida do controle remoto (imagem do Cadu): amarela, vermelha, verde, azul
+        { id: 'categorias', icone: 'list', rotulo: 'Categorias' }, // #428: abre a coluna de categorias e canais
         { id: 'programacao', icone: 'guide', rotulo: 'Programação' },
         { id: 'favorito', icone: 'heart', rotulo: 'Favorito', ativo: fav, cor: '#fbbf24', corNome: 'amarela' },
         { id: 'filmes', icone: 'film', rotulo: 'Filmes', cor: '#ef4444', corNome: 'vermelha' },
@@ -442,6 +443,7 @@
     }
     _acaoDaBarra(id) {
       var self = this, f = this.fonte;
+      if (id === 'categorias') return this.abrirCanais();
       if (id === 'programacao') return this.abrirCanais({ programacao: true });
       if (id === 'diagnostico') return this._diagnostico();
       if (id === 'buscar') return this.abrirCanais({ busca: true });
@@ -450,7 +452,7 @@
       if (id === 'favorito') {
         if (!this.canal) return;
         var chaves = (this.canal.variantes || [this.canal]).map(function (v) { return 'live:' + v.id; }).concat(['live:' + this.canal.id]);
-        var era = this._itensDaBarra()[1].ativo, fs = CL.favs().filter(function (k) { return chaves.indexOf(k) < 0; });
+        var era = this._itensDaBarra().filter(function (i) { return i.id === 'favorito'; })[0].ativo, fs = CL.favs().filter(function (k) { return chaves.indexOf(k) < 0; });
         if (!era) fs.push('live:' + this.canal.id);
         CL.setFavs(fs);
         this._aviso(era ? 'Tirado dos favoritos.' : 'Adicionado aos favoritos.');
