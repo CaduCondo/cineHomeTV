@@ -21,5 +21,5 @@ Cenário: Kids é uma vitrine com destaque e fileiras de canais, filmes e série
     Quando abro a tela "kids.html"
     Então vejo no Kids o destaque e as fileiras de canais, filmes e séries
     E na fileira "live" do Kids vejo só "Mundo Kids, Desenhos 24h"
-    E na fileira "movie" do Kids vejo só "Super Bichinhos, A Turma do Quintal"
+    E na fileira "movie" do Kids vejo só "Super Bichinhos, A Turma do Quintal, Big Buck Bunny, Elephant's Dream, Sintel"
     E na fileira "series" do Kids vejo só "Amigos da Floresta, Pequenos Exploradores"
