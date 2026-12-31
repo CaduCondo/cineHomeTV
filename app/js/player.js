@@ -63,8 +63,8 @@
       // idiomas de áudio e legenda que o vídeo tem de verdade: a tela do título passa a mostrá-los (31/dez/2026)
       this.v.addEventListener('loadedmetadata', function () { self._guardarFaixas(); });
       this.fonte.aoVerFaixas = function () { self._guardarFaixas(); };
-      this.v.addEventListener('timeupdate', function () { var n = Date.now(); if (n - self.ultimoSalvo > 5000) { self.ultimoSalvo = n; self._salvar(); self._guardarBanda(); } self._contagem(); });
-      this.v.addEventListener('waiting', function () { self._travou(); self._vigiarTravadaLonga(); });
+      this.v.addEventListener('timeupdate', function () { var n = Date.now(); if (n - self.ultimoSalvo > 5000) { self.ultimoSalvo = n; self._salvar(); self._guardarBanda(); self._registrarParaSuporte(); } self._contagem(); });
+      this.v.addEventListener('waiting', function () { self.nTravadas = (self.nTravadas || 0) + 1; self._travou(); self._vigiarTravadaLonga(); });
       // voltou a andar: a travada longa acabou (issue #141)
       ['playing', 'timeupdate', 'seeked', 'pause'].forEach(function (ev) { self.v.addEventListener(ev, function () { clearTimeout(self.timerTravada); }); });
       this.v.addEventListener('ended', function () { if (self.proximo && !self.cancelado) self.irParaProximo(); });
@@ -303,6 +303,11 @@
 
     /** Versão que começa a tocar: a de Configurações › Qualidade da imagem (Automática = a melhor que a internet aguenta). #119 */
     _versaoInicial(variantes) { return window.CLAssistir.escolherVersao(variantes, CL.qualidadePreferida(), Number(CL.get('bandaKbps', 0))); }
+
+    /** Sobre e suporte (#414): guarda nome, tipo, resolução e travamentos do que está passando (sem o endereço do vídeo). */
+    _registrarParaSuporte() {
+      CL.registrarVideo({ nome: this.titulo, tipo: this.tipo, resolucao: this.v.videoWidth ? this.v.videoWidth + 'x' + this.v.videoHeight : '', travamentos: this.nTravadas || 0 });
+    }
 
     /** Guarda a velocidade da internet medida, para o próximo canal já começar na qualidade certa. */
     _guardarBanda() {

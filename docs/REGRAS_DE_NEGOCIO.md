@@ -649,6 +649,11 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - **Cota**: buscar lista não gasta download. Baixar: primeiro o cache no banco (`cache_legendas`, grátis para todos), depois o contador do dia (`cota_legendas`); se o serviço disser que acabou (remaining 0, 406, 429) o dia fecha. Mensagens em português (`CLIdiomas.mensagemDeLegenda`).
 - Legenda baixada vira WebVTT no servidor (`lib/legendas.js`). Testes: `tests/unit/legendas.test.js`, `21_player_novo.robot`. Não testado contra o serviço real (a nuvem não alcança o host); conferir no preview com a chave.
 - **Banner e logo da Home (#390, #391; 31/dez/2026):** a arte do destaque ocupa o lado direito do banner (sem área vazia, com degradê para o texto); o logotipo da coluna cresce (30 px aberto, "CH" de 30 px fechado) e a data aparece curta ("qui., 31 de dez. · 05:29") numa linha só, sem ser cortada.
+## Novas opções de Configurações (31/dez/2026, pedido do CaDu; #408, #413, #414)
+- **Validade (#408):** em Perfil › Minhas informações, o cliente vê "Ativo · faltam N dias" (ou "Vencido"), a data e uma barra que mostra os **últimos 30 dias** da validade (30 dias ou mais = cheia). Administrador e plano sem vencimento não têm barra. Regra: `CLConfigRegras.validade`.
+- **Limpar histórico (#413):** Configurações › Perfil e histórico, com confirmação na tela. Apaga só o **Continuar assistindo** do perfil (e a barrinha de progresso) e o último canal visto. **Nunca** apaga Minha Lista, notas nem lembretes de programas. O app não guarda histórico de buscas, então não há o que limpar nelas.
+- **Sobre e suporte (#414):** versão, código do aparelho (gerado e guardado no aparelho; o navegador não deixa ler o MAC) e dados do último vídeo (nome, tipo, resolução, travamentos). O botão Copiar dados gera um texto **sem nenhum link** (o endereço do vídeo tem usuário e senha da lista).
+- Ficaram no backlog: #409 a #412, #415 e #416.
 ## Temporadas e episódios no site https
 - Site https com provedor http: o navegador bloqueia a consulta dos detalhes. Série e filme pedem então ao servidor (`/api/epg?acao=serie|filme&id=`), com login, só para o provedor da lista publicada. O vídeo continua direto do provedor.
 ## Menu de categorias do tamanho do maior botão (31/dez/2026; #395, #396)
