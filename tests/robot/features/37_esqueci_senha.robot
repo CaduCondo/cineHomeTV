@@ -2,7 +2,7 @@ Language: pt-BR
 
 *** Settings ***
 Documentation     Funcionalidade: Esqueci minha senha (issues #439, #440, #441). O usuário (13 números) ou o e-mail recebem um código
-...               de 6 números que vale 1 minuto; com o código certo o app já entra. No modo de teste o código é sempre 123456.
+...               de 6 números que vale 1 minuto; com o código certo o app oferece criar uma senha nova (pode pular) e entra. No modo de teste o código é sempre 123456.
 Resource          ../resources/passos.resource
 Suite Setup       Preparar Ambiente
 Suite Teardown    Desligar Ambiente
@@ -30,6 +30,8 @@ Cenário: Com o usuário certo recebe o código e, digitando-o, já entra
     E vejo o texto "O código vale por mais"
     Quando digito o usuário "123456"
     E aperto a tecla "Enter"
+    Então vejo o texto "Quer criar uma senha nova"
+    Quando toco em "Pular e entrar"
     Então estou na página "perfis.html"
 
 Cenário: Com o e-mail certo recebe o código e, digitando-o, já entra
@@ -38,6 +40,22 @@ Cenário: Com o e-mail certo recebe o código e, digitando-o, já entra
     E toco em "Enviar código"
     E digito o usuário "123456"
     E aperto a tecla "Enter"
+    Então vejo o texto "Quer criar uma senha nova"
+    Quando toco em "Pular e entrar"
+    Então estou na página "perfis.html"
+
+Cenário: Depois do código, senha nova fraca é recusada e a forte é salva e entra
+    Dado que estou na tela Esqueci minha senha
+    Quando digito o usuário "5511911111111"
+    E toco em "Enviar código"
+    E digito o usuário "123456"
+    E aperto a tecla "Enter"
+    E digito o usuário "abc"
+    E toco em "Salvar senha e entrar"
+    Então vejo o texto "A senha precisa ter de 6 a 10 caracteres"
+    E estou na página "recuperar.html"
+    Quando digito o usuário "Nova@1234"
+    E toco em "Salvar senha e entrar"
     Então estou na página "perfis.html"
 
 Cenário: Código errado não entra e a mensagem é única

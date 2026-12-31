@@ -578,6 +578,27 @@
     }).catch(function () { return { ok: false, codigo: 'sem_rede', erro: R.MENSAGENS.semRede }; });
   };
 
+  /**
+   * Troca a senha da própria conta (depois do código do "Esqueci minha senha"). Vale a mesma regra da senha do login.
+   * { ok:true } | { ok:false, codigo:'senha_fraca'|'nao_autorizado'|'login_recente'|'sem_rede'|'servidor_indisponivel', erro }.
+   * O Firebase troca os tokens ao mudar a senha: guardamos os novos para o aparelho continuar logado.
+   */
+  ServicoAuthFirebase.prototype.trocarSenha = function (nova) {
+    var self = this, v = R.validarSenha(nova);
+    if (!v.ok) return Promise.resolve({ ok: false, codigo: 'senha_fraca', erro: v.erro, faltando: v.faltando });
+    if (!this.sessao()) return Promise.resolve({ ok: false, codigo: 'nao_autorizado' });
+    return this._token().then(function (idToken) {
+      if (!idToken) return { ok: false, codigo: 'nao_autorizado' };
+      var url = self.urls.auth + '/v1/accounts:update?key=' + encodeURIComponent(self.config.apiKey);
+      return self._post(url, { idToken: idToken, password: String(nova), returnSecureToken: true }).then(function (r) {
+        if (!r.corpo) return { ok: false, codigo: 'servidor_indisponivel', erro: 'O servidor não respondeu. Tente de novo.' };
+        if (!r.ok || !r.corpo.idToken) return { ok: false, codigo: 'servidor_indisponivel', erro: 'Não foi possível trocar a senha agora. Você pode tentar de novo em Perfil.' };
+        self._gravar(CHAVE_TOKEN, { idToken: r.corpo.idToken, refreshToken: r.corpo.refreshToken, expiraEm: self.agora() + Number(r.corpo.expiresIn) * 1000 });
+        return { ok: true };
+      });
+    }).catch(function () { return { ok: false, codigo: 'sem_rede', erro: R.MENSAGENS.semRede }; });
+  };
+
   var API = { ServicoAuthFirebase: ServicoAuthFirebase, DOMINIO: DOMINIO };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLAuthFirebase = API;
 })(typeof window !== 'undefined' ? window : globalThis);

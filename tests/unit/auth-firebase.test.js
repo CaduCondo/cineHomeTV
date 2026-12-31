@@ -54,6 +54,13 @@ function firebaseFalso(opcoes = {}) {
       porToken[jwt] = c;
       return resposta(200, { idToken: jwt, refreshToken: 'rf-' + uid, expiresIn: '3600' });
     }
+    if (url.includes('accounts:update')) {
+      const b = JSON.parse(init.body), c = porToken[b.idToken];
+      if (!c) return resposta(400, { error: { message: 'INVALID_ID_TOKEN' } });
+      c.senha = b.password;
+      porToken['novo-' + c.uid] = c;
+      return resposta(200, { idToken: 'novo-' + c.uid, refreshToken: 'rf-' + c.uid, expiresIn: '3600' });
+    }
     if (url.includes('securetoken')) {
       const uid = String(init.body).match(/refresh_token=rf-([^&]+)/)[1];
       const c = Object.values(contas).find((x) => x.uid === uid);
@@ -304,6 +311,21 @@ test('Dado o usuário logado, quando salva o e-mail, então o servidor recebe co
   assert.deepEqual(await s.salvarEmail('cliente@exemplo.com'), { ok: true, email: 'cliente@exemplo.com' });
   assert.equal(await s.meuEmail(), 'cliente@exemplo.com');
   assert.match(fb.chamadas.filter((c) => c.url.endsWith('/api/recuperar')).pop().init.headers.Authorization, /^Bearer /);
+});
+
+test('Dado o código certo, quando troca a senha, então a nova vale no login e a fraca é recusada sem chamar o servidor', async () => {
+  const { s, fb } = criar();
+  await s.confirmarRecuperacao('5511911111111', '123456', 'ap-1');
+  const fraca = await s.trocarSenha('abc');
+  assert.equal(fraca.codigo, 'senha_fraca');
+  assert.equal(fb.chamadas.some((c) => c.url.includes('accounts:update')), false);
+  assert.deepEqual(await s.trocarSenha('Nova@1234'), { ok: true });
+  await s.sair();
+  assert.equal((await s.entrar('5511911111111', 'Nova@1234', 'ap-2')).ok, true);
+});
+
+test('Dado ninguém logado, quando tenta trocar a senha, então é negado', async () => {
+  assert.equal((await criar().s.trocarSenha('Nova@1234')).codigo, 'nao_autorizado');
 });
 
 test('Dado ninguém logado, quando tenta salvar e-mail, então é negado', async () => {

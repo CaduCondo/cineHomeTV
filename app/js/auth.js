@@ -421,6 +421,16 @@
       return self._abrirSessao(db, u, usuario, aparelhoId, agora);
     });
   };
+  /** Troca a senha da própria conta (modo de teste). Mesma regra da senha do login. */
+  ServicoAuth.prototype.trocarSenha = function (nova) {
+    var s = this.sessao(), self = this, v = R.validarSenha(nova);
+    if (!v.ok) return Promise.resolve({ ok: false, codigo: 'senha_fraca', erro: v.erro, faltando: v.faltando });
+    if (!s) return Promise.resolve({ ok: false, codigo: 'nao_autorizado' });
+    return this._db().then(function (db) {
+      var u = db.usuarios[s.usuario];
+      return hash(u.sal + ':' + String(nova)).then(function (h) { u.senhaHash = h; self._salvarDb(db); return { ok: true }; });
+    });
+  };
   /** E-mail da própria conta (para a recuperação). */
   ServicoAuth.prototype.meuEmail = function () {
     var s = this.sessao();

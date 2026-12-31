@@ -55,7 +55,7 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 ## 6. Esqueci minha senha (issues #439, #440, #441)
 
 - A pessoa digita o **usuário (13 números) ou o e-mail** cadastrado. Se a conta existe e tem e-mail, o sistema envia um **código de 6 números** por e-mail.
-- O código **vale 1 minuto**, é de **uso único** e tem **5 tentativas**. Com o código certo o app **já entra** (mesmo caminho do login: confere plano e telas, depois perfis/home). A senha esquecida **não é trocada** nesse caminho.
+- O código **vale 1 minuto**, é de **uso único** e tem **5 tentativas**. Com o código certo a pessoa **já está dentro** e o app oferece **criar uma senha nova** (mesma regra da senha do login) ou **pular e entrar** (a senha antiga continua). Depois segue o caminho do login: confere plano e telas, depois perfis/home (decisão do CaDu, 31/dez/2026).
 - O e-mail pode demorar: a tela mostra a contagem do minuto e o botão **Enviar outro código** (liberado 20 segundos depois do envio, ou quando o código vence). Limite de **5 envios por hora** por conta.
 - A resposta na tela é **a mesma** exista ou não a conta (ou o e-mail): "Se houver um cadastro com e-mail, enviamos um código." Código errado, vencido ou conta bloqueada: sempre "Código inválido ou vencido".
 - **Cadastrar o e-mail:** em **Perfil → Minhas informações → E-mail**. Um e-mail só pode estar em uma conta. Sem e-mail cadastrado não há como receber o código: peça uma senha nova ao administrador.

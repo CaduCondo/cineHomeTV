@@ -320,3 +320,14 @@ test('Dado nenhuma publicação no modo de teste, quando confere, então a vers�
   await s.entrar(CLI.usuario, CLI.senha, 'b');
   assert.deepEqual(await s.versaoPublicada(), { ok: true, versao: null });
 });
+
+test('Dado o código certo, quando troca a senha, então a nova vale no login e a fraca é recusada', async () => {
+  const { s } = criar();
+  await s.pedirRecuperacao('5511911111111');
+  await s.confirmarRecuperacao('5511911111111', '123456', 'ap-1');
+  assert.equal((await s.trocarSenha('abc')).codigo, 'senha_fraca');
+  assert.deepEqual(await s.trocarSenha('Nova@1234'), { ok: true });
+  await s.sair();
+  assert.equal((await s.entrar('5511911111111', 'Nova@1234', 'ap-2')).ok, true);
+  assert.equal((await s.entrar('5511911111111', 'Teste@222', 'ap-3')).ok, false);
+});
