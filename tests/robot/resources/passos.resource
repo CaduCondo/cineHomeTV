@@ -1098,6 +1098,10 @@ A capa de "${nome}" tem a barrinha de quanto foi assistido
     ${p}=    App.Progresso Da Capa    ${nome}
     Should Be True    ${p} > 0    A capa de "${nome}" não mostra a barrinha de progresso
 
+A prévia do título mostra a barrinha de quanto foi assistido
+    ${p}=    App.Progresso Da Previa
+    Should Be True    ${p} > 0    A prévia da página do título não mostra a barrinha de progresso
+
 O título em foco é "${nome}"
     ${t}=    App.Titulo Em Foco
     Should Be Equal    ${t}    ${nome}

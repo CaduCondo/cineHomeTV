@@ -601,3 +601,6 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - EPG = guia de programação: o que passa em cada canal e a que horas. No site `https` com provedor `http` o navegador bloqueia a consulta, então ela passa pelo servidor (`/api/epg`).
 - Segurança: exige login; o servidor usa SEMPRE o provedor da lista publicada (quem chama não escolhe o endereço); só `curta` (get_short_epg) e `tabela` (get_simple_data_table); canal tem de ser número; 120 pedidos/min por usuário; resposta guardada 5 min.
 - O **vídeo não passa pelo servidor** (issue #2). No site https o app usa o endereço https do provedor se a lista tiver um entre os reservas; senão, o aviso de bloqueio explica o motivo. No app Android/TV e no localhost nada muda.
+
+### Barra de tempo assistido na prévia do título (#397)
+A página do filme/série mostra a barra de quanto já foi assistido embaixo da prévia (filme: o filme; série: o episódio em que parou). Ela cresce enquanto a prévia toca. As capas da listagem e cada episódio já mostravam a barra (#119); o botão vira "Continuar de MM:SS" quando o título foi começado e não terminou.
