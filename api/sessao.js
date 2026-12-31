@@ -7,12 +7,16 @@
  */
 const { iniciar } = require('../lib/firebaseAdmin');
 const { entrar, batimento, sair, ErroDeAparelho } = require('../lib/aparelhos');
+// Esqueci minha senha vive aqui para não passar de 12 funções na Vercel (plano Hobby); /api/recuperar é reescrito para cá.
+const recuperar = require('../lib/recuperarHandler');
 
 const ACOES = { entrar, batimento, sair };
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ codigo: 'metodo_invalido' });
+  // pedir/confirmar não têm login (é justamente quem esqueceu a senha); salvar-email confere o token dentro do handler
+  if (req.body && recuperar.ACOES_RECUPERAR.includes(req.body.acao)) return recuperar.handler(req, res);
   const m = /^Bearer (.+)$/.exec(req.headers.authorization || '');
   if (!m) return res.status(401).json({ codigo: 'nao_autorizado' });
   const corpo = req.body || {};

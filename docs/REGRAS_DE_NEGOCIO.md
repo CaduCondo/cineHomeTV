@@ -59,7 +59,7 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 - O e-mail pode demorar: a tela mostra a contagem do minuto e o botão **Enviar outro código** (liberado 20 segundos depois do envio, ou quando o código vence). Limite de **5 envios por hora** por conta.
 - A resposta na tela é **a mesma** exista ou não a conta (ou o e-mail): "Se houver um cadastro com e-mail, enviamos um código." Código errado, vencido ou conta bloqueada: sempre "Código inválido ou vencido".
 - **Cadastrar o e-mail:** em **Perfil → Minhas informações → E-mail**. Um e-mail só pode estar em uma conta. Sem e-mail cadastrado não há como receber o código: peça uma senha nova ao administrador.
-- No servidor: `lib/recuperarSenha.js` (função `/api/recuperar`). O código nunca é guardado em texto (só um resumo) e o documento `recuperacoes/{uid}` é só do servidor. O envio usa o Resend (`RESEND_API_KEY` e, para outro remetente, `EMAIL_DE`, na Vercel). No modo de teste (computador, `?modoLogin=teste`) não há e-mail: o código é sempre `123456` e a conta de teste `5511911111111` já tem e-mail.
+- No servidor: `lib/recuperarSenha.js` (função `/api/recuperar` (na Vercel ela roda dentro de `api/sessao.js`, porque o plano Hobby só aceita 12 funções)). O código nunca é guardado em texto (só um resumo) e o documento `recuperacoes/{uid}` é só do servidor. O envio usa o Resend (`RESEND_API_KEY` e, para outro remetente, `EMAIL_DE`, na Vercel). No modo de teste (computador, `?modoLogin=teste`) não há e-mail: o código é sempre `123456` e a conta de teste `5511911111111` já tem e-mail.
 
 ## 7. Perfis
 
