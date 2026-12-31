@@ -258,6 +258,7 @@ test('regime de tela: TV/computador, tablet e celular', () => {
   assert.equal(R.regimeDeTela(1920, 1080), 'tv');
   assert.equal(R.regimeDeTela(3840, 2160), 'tv');
   assert.equal(R.regimeDeTela(1024, 768), 'tv');
+  assert.equal(R.regimeDeTela(1400, 490), 'tv');      // janela baixa (DevTools aberto) continua TV (#378)
   assert.equal(R.regimeDeTela(960, 540), 'tablet');   // TV Full HD com tela "dobrada" (960 px de CSS)
   assert.equal(R.regimeDeTela(768, 1024), 'tablet');
   assert.equal(R.regimeDeTela(844, 390), 'tablet');   // celular deitado

@@ -592,12 +592,12 @@
 
   /**
    * Qual "regime" de layout usar:
-   *  - tv: tela grande (>= 1000 px de largura e >= 500 de altura): desenho de 1280 px ampliado para a tela;
+   *  - tv: tela grande (>= 1000 px de largura e >= 300 de altura): desenho de 1280 px ampliado para a tela;
    *  - tablet: de 600 a 999 px (ou celular deitado): layout fluido com mais colunas;
    *  - phone: abaixo de 600 px: layout fluido de uma/duas colunas.
    */
   function regimeDeTela(largura, altura) {
-    if (largura >= 1000 && altura >= 500) return 'tv';
+    if (largura >= 1000 && altura >= 300) return 'tv'; // 300: com o DevTools aberto a janela fica baixa e não pode virar "tablet" (#378)
     return largura >= 600 ? 'tablet' : 'phone';
   }
 

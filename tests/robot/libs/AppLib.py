@@ -885,6 +885,24 @@ class AppLib:
         self.evidencias.marcar(pin)
         self.evidencias.provar('Prova: tela de senha aberta e 0 títulos/canais à vista')
 
+    def senha_esta_em_modal(self):
+        """#375: a senha flutua por cima da tela (fundo escuro, aria-modal) e o resto da página fica inerte."""
+        fundo = self.page.locator('.cl-pin-fundo')
+        fundo.wait_for(timeout=10000)
+        caixa = fundo.locator('.cl-pin[aria-modal="true"]')
+        if caixa.count() != 1:
+            raise AssertionError('A senha deveria ser uma modal (aria-modal)')
+        if fundo.evaluate("(el) => getComputedStyle(el).position") != 'fixed':
+            raise AssertionError('A modal da senha deveria cobrir a tela (position: fixed)')
+        if not self.page.evaluate("() => document.getElementById('root').parentElement.inert || document.querySelector('.page, #root').closest('[inert]') !== null"):
+            raise AssertionError('Com a modal aberta o resto da tela deveria ficar inerte')
+        self.evidencias.marcar(caixa)
+        self.evidencias.provar('Prova: senha numa modal por cima da tela')
+
+    def regime_da_tela_e(self, esperado):
+        self.page.wait_for_function("(r) => document.documentElement.getAttribute('data-layout') === r", arg=esperado, timeout=5000)
+        self.evidencias.provar('Prova: regime da tela = ' + esperado)
+
     def tela_de_senha_nao_aparece(self):
         self.page.wait_for_timeout(300)
         if self.page.locator('.cl-pin').count() > 0:

@@ -433,7 +433,7 @@
     var colCanais = h('section', { className: 'tvc__col tvc__canais', 'aria-label': 'Canais' },
       h('div', { className: 'tvc__titulo sec-label' }, (ativo ? ativo.rotulo : 'Todos') + (pedeSenha ? '' : ' · ' + CL.num(canais.length) + ' canais')),
       pedeSenha ? h(C.PinPrompt, {
-        titulo: 'Categoria bloqueada', texto: 'Digite a senha de bloqueio para ver "' + (ativo ? ativo.rotulo : '') + '".',
+        titulo: 'Categoria bloqueada', modal: true, texto: 'Digite a senha de bloqueio para ver "' + (ativo ? ativo.rotulo : '') + '".',
         erro: pinErro.erro, tentativa: pinErro.n, bloqueadoAte: CL.bloqueio.esperaAte(), aoConfirmar: conferirSenha,
         aoCancelar: function () { escolherCat('all'); setPinErro({ erro: '', n: 0 }); }, rotuloCancelar: 'Voltar para Todos'
       }) : null,

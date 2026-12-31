@@ -315,10 +315,11 @@ html[data-layout="phone"] .perfis-linha .cl-profile__avatar { width: 76px; heigh
 .tvc__teclado, .teclado-flutuante { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 30; width: min(760px, 96vw); padding: 12px; border-radius: var(--radius-lg); background: var(--surface-200); border: 2px solid var(--line-strong); box-shadow: var(--shadow-poster); }
 .tvc__lista { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 6px; padding: 4px; scrollbar-width: thin; }
 .tvc__cat { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; font-size: 16px; line-height: 20px; flex: none; }
-/* Subcategorias (issue #116): recuadas embaixo da mãe; a mãe mostra a setinha ▸ / ▾ */
+/* Subcategorias (issue #116): recuadas embaixo da mãe, com a seta ⤷ (#377); a mãe mostra ▼ / ▲ como no menu de Filmes */
 .tvc__cat--sub { padding-left: 28px; font-size: 15px; opacity: .92; }
-.tvc__cat--mae > span:first-child::after { content: ' ▸'; opacity: .6; }
-.tvc__cat--mae.is-aberta > span:first-child::after { content: ' ▾'; }
+.tvc__cat--sub > span:first-child::before { content: '⤷ '; opacity: .85; }
+.tvc__cat--mae > span:first-child::after { content: ' ▼'; opacity: .6; font-size: .75em; }
+.tvc__cat--mae.is-aberta > span:first-child::after { content: ' ▲'; }
 .tvc__n { opacity: .75; font-weight: 500; }
 /* Árvore da TV ao Vivo (#118): 3º nível (ex.: Todos › GLOBOS › SUDESTE) e o cadeado da Senha de Bloqueio */
 .tvc__cat--n2 { padding-left: 44px; font-size: 14px; }
