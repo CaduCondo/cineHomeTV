@@ -28,7 +28,7 @@ function buscar(aoChegar) {
 }
 
 function App() {
-  var s = React.useState({ entradas: [], carregando: true, total: null, falhas: 0, esporte: 'todos', aviso: '' }), st = s[0];
+  var s = React.useState({ entradas: [], carregando: true, total: null, falhas: 0, esporte: 'todos', aviso: '', aberto: '' }), st = s[0];
   var ag = React.useState(CL.agenda()), agenda = ag[0], setAgenda = ag[1];
   var rel = React.useState(Date.now()), agora = rel[0], setAgora = rel[1];
   var canais = React.useRef({});
@@ -71,6 +71,7 @@ function App() {
       h('div', { className: 'esp-jogo__canal' }, '📺 ' + j.canais.map(function (x) { return x.n; }).join(' · ')),
       h('div', { className: 'esp-jogo__acoes' },
         h('button', { type: 'button', className: 'cl-btn cl-btn--primary', 'data-acao': 'canal', onClick: function () { irParaCanal(j); } }, '▶ Ir para o canal'),
+        j.modalidade === 'futebol' && j.casa && h('button', { type: 'button', className: 'cl-btn', 'data-acao': 'escalacao', onClick: function () { set({ aberto: j.id }); } }, '📋 Escalação'),
         j.situacao === 'depois' && h('button', { type: 'button', className: 'cl-btn', 'data-acao': 'lembrar', onClick: function () { lembrar(j); } }, marcado ? '⏰ Lembrete marcado' : '⏰ Lembrar')));
   }
 
@@ -87,7 +88,45 @@ function App() {
     !st.carregando && st.total === 0 && h('div', { className: 'msg', 'data-testid': 'esp-sem-canais' }, 'Sua lista não tem canais de esporte. Importe uma lista com canais de esporte para ver os jogos aqui.'),
     !st.carregando && st.total > 0 && mostrados.length === 0 && h('div', { className: 'msg', 'data-testid': 'esp-vazio' },
       st.falhas >= st.total ? 'Não consegui ler a programação dos canais agora. Tente de novo daqui a pouco.' : 'Não achei jogos de hoje na programação dos canais de esporte.'),
-    h('div', { className: 'esp__lista' }, mostrados.map(function (j) { return h(Cartao, { key: j.id, jogo: j }); })));
+    h('div', { className: 'esp__lista' }, mostrados.map(function (j) { return h(Cartao, { key: j.id, jogo: j }); })),
+    st.aberto && h(Escalacao, { jogo: jogos.filter(function (j) { return j.id === st.aberto; })[0], aoFechar: function () { set({ aberto: '' }); } }));
+}
+
+/** Camada com o campo e a escalação dos dois times (issue #368). Fecha no ✕, clicando fora ou com Esc. */
+function Escalacao(props) {
+  var j = props.jogo, e = React.useState({ carregando: true, r: null }), st = e[0];
+  React.useEffect(function () {
+    var vivo = true;
+    if (!j) return;
+    CL.auth.escalacao(j.casa, j.fora, j.inicio).then(function (r) { if (vivo) e[1]({ carregando: false, r: r }); });
+    function tecla(ev) { if (ev.key === 'Escape') props.aoFechar(); }
+    document.addEventListener('keydown', tecla);
+    return function () { vivo = false; document.removeEventListener('keydown', tecla); };
+  }, [j && j.id]);
+  if (!j) return null;
+  var d = st.r && st.r.dados;
+  function lista(time) {
+    return h('div', { className: 'esc__lista' }, h('b', null, time.nome + (time.formacao ? ' · ' + time.formacao : '')),
+      h('ol', null, time.titulares.map(function (p) { return h('li', { key: p.id || p.nome }, (p.numero !== '' ? p.numero + ' ' : '') + p.nome); })),
+      time.tecnico && h('small', null, 'Técnico: ' + time.tecnico),
+      time.reservas.length > 0 && h('small', null, 'Reservas: ' + time.reservas.map(function (p) { return p.nome; }).join(', ')));
+  }
+  function jogadores(time, lado) {
+    return ES.posicoesNoCampo(time, lado).map(function (p) {
+      return h('div', { key: lado + (p.id || p.nome), className: 'esc__jogador esc__jogador--' + lado, 'data-jogador': p.nome, style: { left: p.x + '%', top: p.y + '%' } },
+        h('span', { className: 'esc__foto' }, p.foto ? h('img', { src: p.foto, alt: '', loading: 'lazy', onError: function (ev) { ev.target.style.display = 'none'; } }) : null, h('i', null, p.numero)),
+        h('span', { className: 'esc__nome' }, p.nome.split(' ').slice(-1)[0]));
+    });
+  }
+  return h('div', { className: 'esc', role: 'dialog', 'aria-label': 'Escalação', 'data-testid': 'escalacao', onClick: function (ev) { if (ev.target === ev.currentTarget) props.aoFechar(); } },
+    h('div', { className: 'esc__caixa' },
+      h('button', { type: 'button', className: 'esc__fechar cl-btn', 'aria-label': 'Fechar', onClick: props.aoFechar }, '✕'),
+      h('div', { className: 'esc__placar' }, h('b', null, j.casa), h('span', null, d && d.placar && d.placar.casa != null ? d.placar.casa + ' : ' + d.placar.fora : 'x'), h('b', null, j.fora)),
+      st.carregando ? h('div', { className: 'msg' }, 'Buscando a escalação…')
+        : !d ? h('div', { className: 'msg', 'data-testid': 'escalacao-vazia' }, ES.textoSemEscalacao(st.r && st.r.motivo))
+        : h('div', null,
+          h('div', { className: 'esc__campo', 'data-testid': 'campo' }, h('div', { className: 'esc__meio' }), h('div', { className: 'esc__circulo' }), jogadores(d.casa, 'casa'), jogadores(d.fora, 'fora')),
+          h('div', { className: 'esc__listas' }, lista(d.casa), lista(d.fora)))));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));
 CL.initNav();

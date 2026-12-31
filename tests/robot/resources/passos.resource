@@ -1712,3 +1712,18 @@ O lembrete do jogo "${titulo}" está marcado
 
 O jogo "${titulo}" tem o botão de ir para o canal
     App.Jogo Tem Botao De Canal    ${titulo}
+# ---------- Escalação no campo (35_esportes.robot, issue #368) ----------
+A fonte de dados tem a escalação de "${casa}" x "${fora}"
+    App.Simular Escalacao    ${casa}    ${fora}    ${True}
+
+A fonte de dados diz que a escalação de "${casa}" x "${fora}" ainda não saiu
+    App.Simular Escalacao    ${casa}    ${fora}    ${False}
+
+Abro a escalação do jogo "${titulo}"
+    App.Abrir Escalacao Do Jogo    ${titulo}
+
+Vejo o campo com 11 jogadores de "${casa}" e 11 de "${fora}"
+    App.Campo Mostra Os Dois Times    ${casa}    ${fora}
+
+A escalação avisa "${texto}"
+    App.Escalacao Avisa    ${texto}

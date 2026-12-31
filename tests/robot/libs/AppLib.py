@@ -2966,6 +2966,44 @@ class AppLib:
         self.evidencias.marcar(botao)
         self.evidencias.provar(f'Prova: "{titulo}" tem o botão "{botao.inner_text().strip()}"')
 
+    def simular_escalacao(self, casa, fora, saiu):
+        """Resposta pronta da fonte de escalação (só no modo de teste): 4-3-3 de cada time, ou 'ainda não saiu'."""
+        import json
+        def time(nome, base):
+            grade = [(1, 1, 'G')] + [(2, c, 'D') for c in range(1, 5)] + [(3, c, 'M') for c in range(1, 4)] + [(4, c, 'F') for c in range(1, 4)]
+            tit = [{'id': base + i, 'nome': f'{nome} Jogador {i + 1}', 'numero': i + 1, 'pos': pos, 'linha': l, 'coluna': c, 'foto': ''} for i, (l, c, pos) in enumerate(grade)]
+            return {'nome': nome, 'logo': '', 'formacao': '4-3-3', 'tecnico': 'Técnico ' + nome, 'titulares': tit, 'reservas': []}
+        resp = {'dados': {'casa': time(casa, 100), 'fora': time(fora, 200), 'placar': {'casa': None, 'fora': None}, 'status': 'NS', 'terminou': False}} if saiu else {'semDados': True, 'motivo': 'nao_saiu'}
+        self.page.evaluate("([k, v]) => localStorage.setItem('cl.mock.escalacao', JSON.stringify({[k]: v}))", [f'{casa}|{fora}', resp])
+
+    def abrir_escalacao_do_jogo(self, titulo):
+        self._cartao_do_jogo(titulo).locator('[data-acao="escalacao"]').click()
+        self.page.locator('[data-testid="escalacao"]').wait_for(state='visible', timeout=10000)
+
+    def campo_mostra_os_dois_times(self, casa, fora):
+        self.page.locator('[data-testid="campo"]').wait_for(state='visible', timeout=10000)
+        n_casa = self.page.locator('.esc__jogador--casa').count()
+        n_fora = self.page.locator('.esc__jogador--fora').count()
+        assert (n_casa, n_fora) == (11, 11), f'esperava 11 e 11 jogadores, vieram {n_casa} e {n_fora}'
+        # ninguém fora do campo e cada time na sua metade
+        caixa = self.page.locator('[data-testid="campo"]').bounding_box()
+        for lado, metade in (('casa', 'esquerda'), ('fora', 'direita')):
+            for caixa_j in self.page.locator(f'.esc__jogador--{lado}').evaluate_all("els => els.map(e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })"):
+                x, y = caixa_j
+                assert caixa['x'] <= x <= caixa['x'] + caixa['width'] and caixa['y'] <= y <= caixa['y'] + caixa['height'], 'jogador fora do campo'
+                meio = caixa['x'] + caixa['width'] / 2
+                assert (x < meio) if lado == 'casa' else (x > meio), f'{lado} devia ficar na metade {metade}'
+        self.evidencias.marcar(self.page.locator('[data-testid="campo"]'))
+        self.evidencias.provar(f'Prova: campo com 11 de {casa} (esquerda) e 11 de {fora} (direita), cada um no seu lugar')
+
+    def escalacao_avisa(self, texto):
+        aviso = self.page.locator('[data-testid="escalacao-vazia"]')
+        aviso.wait_for(state='visible', timeout=10000)
+        assert texto in aviso.inner_text(), aviso.inner_text()
+        assert self.page.locator('[data-testid="campo"]').count() == 0, 'não devia mostrar campo vazio'
+        self.evidencias.marcar(aviso)
+        self.evidencias.provar(f'Prova: a tela diz "{aviso.inner_text().strip()}" e não mostra campo vazio')
+
     # ---------- Área Kids (30/dez/2026) ----------
     def home_tem_quatro_cards_com_kids_colorido_e_texto_centralizado(self):
         """Home: 4 cards (TV, Filmes, Séries, Kids); o Kids é colorido; o texto de todos fica centralizado no card."""

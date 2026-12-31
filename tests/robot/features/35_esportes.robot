@@ -38,3 +38,17 @@ Cenário: Jogo que ainda não começou pode ser lembrado e tem o botão de ir ao
     E marco o lembrete do jogo "Tigres x Leões"
     Então o lembrete do jogo "Tigres x Leões" está marcado
     E o jogo "Tigres x Leões" tem o botão de ir para o canal
+
+Cenário: Jogo de futebol com escalação publicada mostra o campo com os dois times
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    E a fonte de dados tem a escalação de "Flamengo" x "Palmeiras"
+    Quando abro a tela "esportes.html"
+    E abro a escalação do jogo "Flamengo x Palmeiras"
+    Então vejo o campo com 11 jogadores de "Flamengo" e 11 de "Palmeiras"
+
+Cenário: Escalação que ainda não saiu explica em vez de mostrar campo vazio
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    E a fonte de dados diz que a escalação de "Flamengo" x "Palmeiras" ainda não saiu
+    Quando abro a tela "esportes.html"
+    E abro a escalação do jogo "Flamengo x Palmeiras"
+    Então a escalação avisa "ainda não saiu"

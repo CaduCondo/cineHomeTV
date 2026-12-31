@@ -154,7 +154,40 @@
     }).filter(function (g) { return g.jogos.length > 0; });
   }
 
+  /**
+   * Onde cada titular fica no campo (horizontal, como na TV): em % da largura (x) e da altura (y).
+   * A API dá a posição como "linha:coluna" (linha 1 = goleiro, a última = ataque). O time da CASA ocupa a metade
+   * esquerda (ataca para a direita); o de FORA, a direita, espelhado. Sem grid (0:0) o jogador não entra no campo.
+   */
+  function posicoesNoCampo(time, ladoDoTime) {
+    var tit = (time && time.titulares || []).filter(function (p) { return p.linha > 0; });
+    var linhas = {}, max = 0;
+    tit.forEach(function (p) { (linhas[p.linha] = linhas[p.linha] || []).push(p); if (p.linha > max) max = p.linha; });
+    var out = [];
+    Object.keys(linhas).forEach(function (k) {
+      var linha = linhas[k].slice().sort(function (a, b) { return a.coluna - b.coluna; }), n = linha.length;
+      var x = 6 + (Number(k) - 1) * (36 / Math.max(max - 1, 1)); // goleiro ~6%, ataque ~42% (nunca encosta no meio)
+      linha.forEach(function (p, i) {
+        var y = n === 1 ? 50 : 12 + i * (76 / (n - 1));
+        out.push(Object.assign({}, p, ladoDoTime === 'fora' ? { x: 100 - x, y: 100 - y } : { x: x, y: y }));
+      });
+    });
+    return out;
+  }
+
+  /** Frase para quando a escalação não pode ser mostrada (cada motivo, uma explicação simples). */
+  function textoSemEscalacao(motivo) {
+    return ({
+      nao_saiu: 'A escalação ainda não saiu. Ela costuma sair cerca de 1 hora antes do jogo.',
+      nao_achei: 'Não encontrei este jogo na base de escalações.',
+      sem_chave: 'A escalação ainda não está ligada neste ambiente.',
+      plano: 'O plano atual da fonte de dados não libera a escalação deste jogo.',
+      limite: 'Muitos pedidos hoje. Tente de novo mais tarde.'
+    })[motivo] || 'Não consegui buscar a escalação agora. Tente de novo daqui a pouco.';
+  }
+
   var API = {
+    posicoesNoCampo: posicoesNoCampo, textoSemEscalacao: textoSemEscalacao,
     MODALIDADES: MODALIDADES, modalidadePorId: modalidadePorId, modalidadeDe: modalidadeDe, separarTimes: separarTimes, ehEvento: ehEvento,
     canalEhDeEsporte: canalEhDeEsporte, canaisDeEsporte: canaisDeEsporte, montarJogos: montarJogos, agruparPorModalidade: agruparPorModalidade, situacao: situacao
   };
