@@ -56,6 +56,18 @@
     return l.join('\n');
   }
 
-  var API = { validade: validade, chavesDoHistorico: chavesDoHistorico, textoDeSuporte: textoDeSuporte, semLinks: semLinks, JANELA_DIAS: JANELA_DIAS };
+  /**
+   * Buffer do player HLS (#410): quantos segundos o app baixa à frente. Mínimo abre rápido e usa pouca internet;
+   * Alto aguenta internet instável. Normal = o que o app já usava. Vale a partir do próximo vídeo.
+   * Qualquer valor estranho vira Normal (nunca quebra o player).
+   */
+  var BUFFERS = [
+    { id: 'minimo', rotulo: 'Mínimo', explica: 'Abre mais rápido e usa menos internet, mas pode travar se a rede oscilar.', hls: { maxBufferLength: 15, maxMaxBufferLength: 30, backBufferLength: 10 } },
+    { id: 'normal', rotulo: 'Normal', explica: 'Equilíbrio entre abrir rápido e não travar (padrão do app).', hls: { maxBufferLength: 40, maxMaxBufferLength: 90, backBufferLength: 30 } },
+    { id: 'alto', rotulo: 'Alto', explica: 'Demora um pouco mais para abrir, mas aguenta melhor internet instável.', hls: { maxBufferLength: 90, maxMaxBufferLength: 180, backBufferLength: 60 } }
+  ];
+  function bufferPorId(id) { return BUFFERS.filter(function (b) { return b.id === id; })[0] || BUFFERS[1]; }
+
+  var API = { BUFFERS: BUFFERS, bufferPorId: bufferPorId, validade: validade, chavesDoHistorico: chavesDoHistorico, textoDeSuporte: textoDeSuporte, semLinks: semLinks, JANELA_DIAS: JANELA_DIAS };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLConfigRegras = API;
 })(typeof window !== 'undefined' ? window : globalThis);

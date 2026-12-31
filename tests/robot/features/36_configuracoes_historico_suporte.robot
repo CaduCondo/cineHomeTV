@@ -44,3 +44,11 @@ Cenário: Minhas informações mostra a barra de validade do plano (#408)
     Dado que entrei como cliente com o perfil "Ana"
     Quando abro a página "/perfil.html"
     Então vejo o texto "A barra mostra os últimos 30 dias da validade."
+
+Cenário: Reprodução guarda o tamanho do buffer (#410)
+    Dado que entrei como cliente com o perfil "Ana"
+    Quando abro a página "/configuracoes.html"
+    E toco em "Reprodução"
+    Então vejo a modal "Reprodução"
+    Quando toco em "Alto"
+    Então vejo o texto "Guardado: buffer Alto"
