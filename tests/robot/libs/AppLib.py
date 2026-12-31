@@ -693,6 +693,45 @@ class AppLib:
         self.evidencias.provar(prova)
         self.evidencias.foto_extra(self.page, prova)  # passo que percorre várias telas: uma foto por tela
 
+    def a_tela_vira_um_aparelho_de(self, largura, altura):
+        """Troca o tamanho da tela SEM recarregar a página (como trocar de aparelho no simulador de celular do
+        navegador). O app tem de reavaliar o layout sozinho (issue #442)."""
+        self.page.set_viewport_size({'width': int(largura), 'height': int(altura)})
+        self.page.wait_for_timeout(800)
+
+    def nenhum_item_passa_da_tela(self):
+        """Nenhum elemento visível pode passar da largura da tela, nem escondido por overflow (como a busca
+        cortada do print do CaDu, issue #442). Ignora carrossel (rola de propósito) e imagens de fundo."""
+        self.page.wait_for_timeout(500)
+        r = self.page.evaluate("""() => {
+          const iw = document.documentElement.clientWidth, fora = [];
+          document.querySelectorAll('body *').forEach(e => {
+            const cs = getComputedStyle(e);
+            if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position === 'fixed' || e.closest('.cl-carousel__track, svg, .stage__bg')) return;
+            const b = e.getBoundingClientRect();
+            if (!b.width || !b.height) return;
+            if (b.right > iw + 2 || b.left < -2) fora.push((e.className || e.tagName) + ' ' + Math.round(b.left) + '→' + Math.round(b.right));
+          });
+          return { iw, fora: [...new Set(fora)].slice(0, 6) };
+        }""")
+        if r['fora']:
+            raise AssertionError(f"itens passam da tela de {r['iw']}px: {r['fora']}")
+        prova = f"Prova: nenhum item passa da tela de {r['iw']}px"
+        self.evidencias.provar(prova)
+        self.evidencias.foto_extra(self.page, prova)
+
+    def botoes_e_links_tem_44px(self):
+        """Fora da TV, todo botão e link visível tem pelo menos 44 px de altura (alvo de toque)."""
+        self.page.wait_for_timeout(400)
+        pequenos = self.page.evaluate("""() => [...document.querySelectorAll('button, a[href], select')]
+          .filter(e => { const b = e.getBoundingClientRect(), cs = getComputedStyle(e); return b.width > 0 && cs.display !== 'none' && cs.visibility !== 'hidden' && b.height < 43.5 && !e.closest('.cl-carousel__track'); })
+          .map(e => (e.className || e.tagName) + ' ' + Math.round(e.getBoundingClientRect().height) + 'px').slice(0, 6)""")
+        if pequenos:
+            raise AssertionError(f'alvos de toque menores que 44px: {pequenos}')
+        prova = 'Prova: todos os botões e links têm 44 px ou mais'
+        self.evidencias.provar(prova)
+        self.evidencias.foto_extra(self.page, prova)
+
     def colunas_da_grade(self):
         """Quantas colunas de pôsteres a grade mostra."""
         self.page.wait_for_selector('.grid5 .cl-poster')

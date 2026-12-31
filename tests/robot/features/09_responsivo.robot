@@ -100,3 +100,33 @@ Cenário: Janela baixa (DevTools aberto) continua com o desenho de TV e o menu d
     Quando abro a página "/filmes.html"
     Então o regime da tela é "tv"
     E vejo o texto "Últimos adicionados"
+
+Cenário: Trocar o computador por um celular sem recarregar refaz o layout (#442)
+    [Tags]    sanity
+    Dado que estou num aparelho de 1280x720
+    E que entrei como cliente com o perfil "Ana"
+    Quando abro a seção "Filmes"
+    E a tela vira um aparelho de 440x956
+    Então vejo o botão "Categorias"
+    E a grade mostra 2 colunas
+    E nenhum item passa da tela
+
+Cenário: Celular pequeno (360x740) — Séries e Filmes não cortam busca, ordenar nem filtros (#442)
+    Dado que estou num celular de 360x740
+    E que entrei como cliente com o perfil "Ana"
+    Quando abro a seção "Séries"
+    Então nenhum item passa da tela
+    Quando abro a seção "Filmes"
+    Então nenhum item passa da tela
+
+Cenário: Celular (390x844) — botões e links da Home e da lista têm alvo de toque de 44 pixels (#442)
+    Dado que estou num celular de 390x844
+    E que entrei como cliente com o perfil "Ana"
+    Então todos os botões e links têm 44 pixels ou mais
+    Quando abro a seção "Filmes"
+    Então todos os botões e links têm 44 pixels ou mais
+
+Cenário: Tablet (768x1024) — botões e links têm alvo de toque de 44 pixels (#442)
+    Dado que estou num aparelho de 768x1024
+    E que entrei como cliente com o perfil "Ana"
+    Então todos os botões e links têm 44 pixels ou mais
