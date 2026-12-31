@@ -59,3 +59,13 @@ test('lista sem Xtream (M3U) não tem programação', async () => {
   E._zerar();
   await assert.rejects(E.programacao({ acao: 'curta', id: '1' }, 'ana', { meta: { kind: 'm3u' }, buscar: async () => resposta(200, '') }), (e) => e.codigo === 'sem_lista');
 });
+
+test('detalhes de série e filme (temporadas e episódios) pelo mesmo caminho seguro', async () => {
+  E._zerar();
+  const vistos = [];
+  const b = async (u) => { vistos.push(u); return resposta(200, '{"episodes":{}}'); };
+  await E.programacao({ acao: 'serie', id: '77' }, 'ana', { meta, buscar: b });
+  await E.programacao({ acao: 'filme', id: '88' }, 'ana', { meta, buscar: b });
+  assert.equal(vistos[0], 'http://prov.exemplo:8080/player_api.php?username=u1&password=p1&action=get_series_info&series_id=77');
+  assert.equal(vistos[1], 'http://prov.exemplo:8080/player_api.php?username=u1&password=p1&action=get_vod_info&vod_id=88');
+});

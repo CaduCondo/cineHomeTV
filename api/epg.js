@@ -1,5 +1,5 @@
 /**
- * GET /api/epg?acao=curta|tabela&id=NUMERO_DO_CANAL[&limite=12]  (função da Vercel). Exige login.
+ * GET /api/epg?acao=curta|tabela|serie|filme&id=NUMERO_DO_CANAL[&limite=12]  (função da Vercel). Exige login.
  * Busca a programação do canal no provedor da lista publicada (o aparelho não escolhe o endereço).
  * Regras e segurança em lib/epgProxy.js. Resposta: o JSON do provedor, como veio.
  */
