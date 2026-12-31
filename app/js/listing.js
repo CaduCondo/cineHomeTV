@@ -102,14 +102,12 @@
     var ficha = R.fichaDoResumo(est.info, CL.dadosTmdbGuardados(KIND, x.id));
     var generos = ficha.generos.length ? ficha.generos : K.generosDoItem(x, props.mapaCats).map(function (g) { return g.nome; });
     var linha = R.detalhes(x, { generos: generos });
-    var marcas = K.marcasDoTitulo(x, props.cats);
     var sinopse = R.cortarSinopse(ficha.sinopse, regimeCurto(props.regime) ? 220 : 380);
     return h('div', { className: 'resumo', 'data-testid': 'resumo', role: 'region', 'aria-label': 'Resumo de ' + x.n },
       h('div', { className: 'resumo__topo' },
         h('h2', { className: 'resumo__nome' }, x.n),
         h('button', { type: 'button', className: 'resumo__fechar', 'data-testid': 'resumo-fechar', 'aria-label': 'Fechar resumo', onClick: props.onFechar }, '×')),
-      linha.length > 0 && h('div', { className: 'resumo__linha' }, linha.map(function (t, i) { return h('span', { key: i, className: 'resumo__chip' }, t); }),
-        marcas.map(function (m) { return h(C.StreamingMark, { key: m.chave, marca: m }); })),
+      linha.length > 0 && h('div', { className: 'resumo__linha' }, linha.map(function (t, i) { return h('span', { key: i, className: 'resumo__chip' }, t); })),
       sinopse
         ? h('p', { className: 'resumo__sinopse' }, sinopse)
         : h('p', { className: 'resumo__sinopse muted' }, est.carregando ? 'Carregando sinopse…' : est.erro ? 'Não foi possível carregar a sinopse agora.' : 'Sem sinopse nesta lista.'),
@@ -316,7 +314,7 @@
       lista.forEach(function (x, i) {
         // segurar a capa põe/tira da Minha lista (#118); o coração mostra quem já está nela; barrinha = quanto já assistiu (#119)
         out.push(h(C.PosterCard, {
-          key: x.id, dataId: x.id, title: x.n, date: CL.dataBanner(x) || undefined, rating: x.r || undefined, src: x.p, progress: progresso[x.id], streaming: K.marcasDoTitulo(x, st.cats), fav: ctx.minhaLista.indexOf(String(x.id)) >= 0,
+          key: x.id, dataId: x.id, title: x.n, date: CL.dataBanner(x) || undefined, rating: x.r || undefined, src: x.p, progress: progresso[x.id], fav: ctx.minhaLista.indexOf(String(x.id)) >= 0,
           focused: idx === i ? true : undefined,
           // 1º toque abre o resumo; o 2º, no mesmo título, abre a página (#399)
           onClick: function () { if (R.aoTocar(x.id, sel) === 'abrir') open(x); else { clearTimeout(timerFoco.current); setSel(String(x.id)); } },
