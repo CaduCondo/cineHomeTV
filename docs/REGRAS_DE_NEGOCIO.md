@@ -607,3 +607,6 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - **Limpar histórico (#413):** Configurações › Perfil e histórico, com confirmação na tela. Apaga só o **Continuar assistindo** do perfil (e a barrinha de progresso) e o último canal visto. **Nunca** apaga Minha Lista, notas nem lembretes de programas. O app não guarda histórico de buscas, então não há o que limpar nelas.
 - **Sobre e suporte (#414):** versão, código do aparelho (gerado e guardado no aparelho; o navegador não deixa ler o MAC) e dados do último vídeo (nome, tipo, resolução, travamentos). O botão Copiar dados gera um texto **sem nenhum link** (o endereço do vídeo tem usuário e senha da lista).
 - Ficaram no backlog: #409 a #412, #415 e #416.
+## Menu de categorias do tamanho do maior botão (31/dez/2026; #395, #396)
+- Em Filmes e Séries (TV/computador) a coluna do menu tem a **largura do maior texto** (no máximo 340 px) e todos os botões ficam dessa largura; o campo de busca acompanha, sem alargar a coluna.
+- O botão "Adicionados recentemente" passou a **"Últimos adicionados"** (continua com os 100 mais novos).

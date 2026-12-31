@@ -45,16 +45,16 @@ Cenário: O combo Ordenar reorganiza a lista exibida (#184)
     E escolho a ordem "De Z até A"
     Então os títulos estão em ordem za
 
-Cenário: O menu de Filmes tem Minhas notas, Continuar assistindo, Minha Lista, Adicionados recentemente e Todos, nesta ordem (#185)
+Cenário: O menu de Filmes tem Minhas notas, Continuar assistindo, Minha Lista, Últimos adicionados e Todos, nesta ordem (#185)
     [Tags]    sanity
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Filmes"
     Então o menu de Filmes segue a ordem pedida
 
-Cenário: Adicionados recentemente nunca passa de 100 filmes (#185)
+Cenário: Últimos adicionados nunca passa de 100 filmes (#185)
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Filmes"
-    Então o botão "Adicionados recentemente" não passa de 100 títulos
+    Então o botão "Últimos adicionados" não passa de 100 títulos
     E o botão "Todos" mostra uma contagem de pelo menos 200
 
 Cenário: Minhas notas fica no topo do menu e lista os filmes que o perfil avaliou (#207)
@@ -88,7 +88,7 @@ Cenário: Hoje é 20/12/2026 e o menu tem só o botão 2026 (#186)
     Quando hoje é 20/12/2026
     E abro a seção "Filmes"
     Então os botões de ano do menu são "2026"
-    E o menu mostra, nesta ordem, "Minhas notas, Continuar assistindo, Minha Lista de Filmes, Adicionados recentemente, 2026, Todos, Gênero"
+    E o menu mostra, nesta ordem, "Minhas notas, Continuar assistindo, Minha Lista de Filmes, Últimos adicionados, 2026, Todos, Gênero"
 
 Cenário: Em fevereiro de 2027 o menu tem 2027 e o ano anterior, 2026 (#186)
     Dado que entrei com a lista de teste e o perfil "CaDu"
@@ -186,3 +186,10 @@ Cenário: Ano e Nota combinados mostram só o que atende aos dois (#192)
     E escolho no filtro "Nota" a opção "9,00 ou mais"
     Então vejo o texto "Todos ·"
     E as notas das capas estão no formato X,XX
+
+Cenário: Menu de Filmes e de Séries segue o tamanho do maior botão, sem sobra (#395)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a seção "Filmes"
+    Então o menu de categorias segue o tamanho do maior botão
+    Quando abro a seção "Séries"
+    Então o menu de categorias segue o tamanho do maior botão

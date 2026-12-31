@@ -22,10 +22,10 @@ function base(tipo) {
 }
 
 test('menu de Filmes na ordem da árvore do Cadu (issue #118), com contagem em cada botão', () => {
-  // #186: depois de Adicionados recentemente vem o botão do ano atual (hoje fixo em 2026 nestes testes)
+  // #186: depois de Últimos adicionados vem o botão do ano atual (hoje fixo em 2026 nestes testes)
   const m = K.montarMenu(Object.assign(base(), { hoje: new Date(2026, 11, 20) }));
   // #207: "Minhas notas" vem acima de todas, antes de Continuar assistindo
-  assert.deepEqual(m.slice(0, 7).map((x) => x.rotulo), ['Minhas notas', 'Continuar assistindo', 'Minha Lista de Filmes', 'Adicionados recentemente', '2026', 'Todos', 'Gênero']);
+  assert.deepEqual(m.slice(0, 7).map((x) => x.rotulo), ['Minhas notas', 'Continuar assistindo', 'Minha Lista de Filmes', 'Últimos adicionados', '2026', 'Todos', 'Gênero']);
   assert.deepEqual(m.slice(0, 7).map((x) => x.id), ['notas', 'cont', 'lista', 'new', 'ano:2026', 'all', 'gen']);
   const n = (id) => m.find((x) => x.id === id).n;
   assert.equal(n('all'), 5);
