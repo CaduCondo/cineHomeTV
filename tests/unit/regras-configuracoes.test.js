@@ -41,3 +41,10 @@ test('Texto de suporte nunca leva endereço do vídeo nem da lista', () => {
 test('Sem nenhum vídeo visto, o texto diz isso', () => {
   assert.match(R.textoDeSuporte({ versao: '1', aparelho: '2', video: null }), /nenhum visto/);
 });
+
+test('Buffer (#410): Mínimo < Normal < Alto, e valor desconhecido vira Normal', () => {
+  const b = (id) => R.bufferPorId(id).hls.maxBufferLength;
+  assert.ok(b('minimo') < b('normal') && b('normal') < b('alto'));
+  assert.equal(b('normal'), 40); // o que o app já usava
+  assert.equal(R.bufferPorId('lixo').id, 'normal'); assert.equal(R.bufferPorId(undefined).id, 'normal');
+});

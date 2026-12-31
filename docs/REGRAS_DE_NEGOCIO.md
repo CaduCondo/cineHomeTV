@@ -659,3 +659,5 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 ## Menu de categorias do tamanho do maior botão (31/dez/2026; #395, #396)
 - Em Filmes e Séries (TV/computador) a coluna do menu tem a **largura do maior texto** (no máximo 340 px) e todos os botões ficam dessa largura; o campo de busca acompanha, sem alargar a coluna.
 - O botão "Adicionados recentemente" passou a **"Últimos adicionados"** (continua com os 100 mais novos).
+- **Buffer (#410):** Configurações › Reprodução: Mínimo, Normal (padrão, o que o app já usava) ou Alto. Guardado no aparelho, vale a partir do próximo vídeo e só nos vídeos em HLS (filmes em arquivo MP4 o navegador controla sozinho).
+- **Lista em Configurações (#409):** só o administrador vê o item. Mostra tipo, situação, vencimento, última atualização e contagens (canais, filmes, séries) com Atualizar lista e Trocar lista. Nunca mostra usuário, senha nem servidor da lista. Quem não é administrador e abre a tela direto vê só "Esta opção é só do administrador."

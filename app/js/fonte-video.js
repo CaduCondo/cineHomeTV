@@ -43,10 +43,11 @@
         var src = window.CL && CL.hasProxy ? '/proxy?url=' + encodeURIComponent(url) : url;
         var banda = window.CL ? Number(CL.get('bandaKbps', 0)) : 0;
         var cfg = {
-          maxBufferLength: 40, maxMaxBufferLength: 90, backBufferLength: 30,
+          maxBufferLength: 40, maxMaxBufferLength: 90, backBufferLength: 30, // Normal; Configurações › Reprodução pode trocar (#410)
           fragLoadingMaxRetry: 6, levelLoadingMaxRetry: 4, manifestLoadingMaxRetry: 1,
           capLevelToPlayerSize: false, startLevel: -1
         };
+        if (window.CL && window.CLConfigRegras) Object.assign(cfg, CLConfigRegras.bufferPorId(CL.get('player.buffer', 'normal')).hls);
         if (banda > 0) cfg.abrEwmaDefaultEstimate = banda * 1000; // começa já na qualidade que a internet aguenta
         this.hls = new Hls(cfg);
         this.tentativas = 0;
