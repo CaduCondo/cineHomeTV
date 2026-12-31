@@ -354,7 +354,8 @@
     if (ep && ep.u) return ep.u;
     if (item && item.u) return item.u;
     if (m.kind !== 'xtream') return '';
-    var b = m.server + '/', cred = enc(m.user) + '/' + enc(m.pass) + '/';
+    // site https: usa o endereço https do provedor, se a lista tiver um (o http seria bloqueado pelo navegador)
+    var b = window.CLRules.servidorDoVideo(m, location.protocol, CL.hasProxy, noAppInstalado()) + '/', cred = enc(m.user) + '/' + enc(m.pass) + '/';
     if (type === 'movie') return b + 'movie/' + cred + item.id + '.' + (item.e || 'mp4');
     if (type === 'live') return b + 'live/' + cred + item.id + '.' + (m.liveExt || 'm3u8'); // formato liberado pelo provedor (#88)
     if (type === 'series' && ep) return b + 'series/' + cred + ep.id + '.' + (ep.ext || 'mp4');
@@ -1194,19 +1195,29 @@
     var m = CL.meta();
     return m && m.kind === 'xtream' ? m.server + '/player_api.php?username=' + enc(m.user) + '&password=' + enc(m.pass) : '';
   }
+  /**
+   * Consulta de programação de um canal. Site https com provedor http: o navegador bloqueia, então pede ao servidor
+   * (/api/epg, com login). No localhost e no app instalado segue direto no provedor, como sempre.
+   */
+  function epgJson(acao, id, limite) {
+    var m = CL.meta() || {};
+    if (CL.bloqueadoPeloNavegador(m.server) && CL.auth && CL.auth.epg) return CL.auth.epg(acao, id, limite);
+    var base = apiDaLista();
+    return getJson(base + '&action=' + (acao === 'curta' ? 'get_short_epg' : 'get_simple_data_table') + '&stream_id=' + enc(id) + (acao === 'curta' ? '&limit=' + (limite || 12) : ''));
+  }
   /** true quando o navegador vai bloquear este endereço do provedor (site https + provedor http, sem proxy nem app). */
+  function noAppInstalado() { var cap = window.Capacitor; return !!(cap && (cap.isNativePlatform ? cap.isNativePlatform() : cap.getPlatform && cap.getPlatform() !== 'web')); }
   CL.bloqueadoPeloNavegador = function (endereco) {
-    var cap = window.Capacitor, noApp = !!(cap && (cap.isNativePlatform ? cap.isNativePlatform() : cap.getPlatform && cap.getPlatform() !== 'web'));
-    return window.CLRules.bloqueadoPeloNavegador(location.protocol, endereco, CL.hasProxy, noApp);
+    return window.CLRules.bloqueadoPeloNavegador(location.protocol, endereco, CL.hasProxy, noAppInstalado());
   };
   CL.programacao = function (canal) {
     var base = apiDaLista();
     if (!base) return Promise.resolve([]);
     var c = cacheProg[canal.id];
     if (c && Date.now() - c.em < 600000) return c.p;
-    var p = getJson(base + '&action=get_simple_data_table&stream_id=' + enc(canal.id)).then(function (d) {
+    var p = epgJson('tabela', canal.id).then(function (d) {
       var l = TV().montarProgramacao(d);
-      return l.length ? l : getJson(base + '&action=get_short_epg&stream_id=' + enc(canal.id) + '&limit=12').then(TV().montarProgramacao);
+      return l.length ? l : epgJson('curta', canal.id, 12).then(TV().montarProgramacao);
     });
     cacheProg[canal.id] = { em: Date.now(), p: p };
     p.catch(function () { delete cacheProg[canal.id]; });
@@ -1260,7 +1271,7 @@
         fila.push(function () {
           if (e.cancelado) { delete emVoo[canal.id]; var c = new Error('cancelado'); c.cancelado = true; rej(c); return Promise.resolve(); }
           e.comecou = true;
-          return getJson(base + '&action=get_short_epg&stream_id=' + enc(canal.id) + '&limit=2')
+          return epgJson('curta', canal.id, 2)
             .then(function (d) { return TV().programaDeAgora(TV().montarProgramacao(d), Date.now()); })
             .then(function (p) { delete emVoo[canal.id]; guardarAgora(canal.id, p); res(p); }, function (er) { delete emVoo[canal.id]; rej(er); });
         });
@@ -1284,7 +1295,7 @@
     if (!base) return Promise.resolve([]);
     var c = cacheRapida[canal.id];
     if (c && Date.now() - c.em < 300000) return c.p;
-    var p = getJson(base + '&action=get_short_epg&stream_id=' + enc(canal.id) + '&limit=12').then(TV().montarProgramacao);
+    var p = epgJson('curta', canal.id, 12).then(TV().montarProgramacao);
     cacheRapida[canal.id] = { em: Date.now(), p: p };
     p.catch(function () { delete cacheRapida[canal.id]; });
     return p;
@@ -1305,7 +1316,7 @@
         if (i >= amostra.length) return Promise.resolve(r);
         var canal = amostra[i++];
         say('Conferindo programação… ' + i + ' de ' + amostra.length);
-        return getJson(base + '&action=get_short_epg&stream_id=' + enc(canal.id) + '&limit=2').then(function (d) {
+        return epgJson('curta', canal.id, 2).then(function (d) {
           var l = TV().montarProgramacao(d);
           if (l.length) { r.comProgramacao++; if (!r.exemplo) r.exemplo = canal.n + ': ' + l[0].titulo; } else r.semProgramacao++;
         }, function () { r.falharam++; }).then(proximo);

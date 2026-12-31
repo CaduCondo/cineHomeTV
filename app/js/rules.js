@@ -295,6 +295,18 @@
     return /^https:/i.test(String(protocoloDaPagina || '')) && /^http:\/\//i.test(String(endereco || '').trim());
   }
 
+  /**
+   * Servidor do provedor a usar para tocar o vídeo. Site https só toca endereço https: se o provedor tem um endereço
+   * https entre os reservas da lista, usa ele (o vídeo vai direto do provedor, sem passar pela nossa nuvem). Fora do
+   * site https, com proxy ou no app, vale sempre o servidor principal.
+   */
+  function servidorDoVideo(meta, protocoloDaPagina, temProxy, noApp) {
+    var principal = (meta && meta.server) || '';
+    if (!bloqueadoPeloNavegador(protocoloDaPagina, principal, temProxy, noApp)) return principal;
+    var https = ((meta && meta.servers) || []).filter(function (x) { return /^https:\/\//i.test(String(x || '')); })[0];
+    return https ? String(https).replace(/\/+$/, '') : principal;
+  }
+
   function mensagemDeErro(codigo, dados) {
     switch (codigo) {
       case 'credenciais':
@@ -989,7 +1001,7 @@
     planosDisponiveis: planosDisponiveis, adicionarMeses: adicionarMeses, novoPeriodo: novoPeriodo, planoAtivo: planoAtivo,
     telasPermitidas: telasPermitidas, gerarSenha: gerarSenha, validarUsuario: validarUsuario, validarSenha: validarSenha, TAM_USUARIO: TAM_USUARIO, SENHA_MIN: SENHA_MIN, SENHA_MAX: SENHA_MAX, MSG_SENHA: MSG_SENHA, MSG_USUARIO: MSG_USUARIO,
     validarUsuarioManual: validarUsuarioManual, limparTelefone: limparTelefone, podeEntrar: podeEntrar, BloqueioTentativas: BloqueioTentativas,
-    mensagemDeErro: mensagemDeErro, bloqueadoPeloNavegador: bloqueadoPeloNavegador, textoBoasVindas: textoBoasVindas, linkWhatsApp: linkWhatsApp, dataBR: dataBR, dataHoraBR: dataHoraBR, avisoListaVencida: avisoListaVencida
+    mensagemDeErro: mensagemDeErro, bloqueadoPeloNavegador: bloqueadoPeloNavegador, servidorDoVideo: servidorDoVideo, textoBoasVindas: textoBoasVindas, linkWhatsApp: linkWhatsApp, dataBR: dataBR, dataHoraBR: dataHoraBR, avisoListaVencida: avisoListaVencida
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLRules = API;
 })(typeof window !== 'undefined' ? window : globalThis);
