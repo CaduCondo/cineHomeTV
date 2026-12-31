@@ -5,8 +5,8 @@ const K = require('../../app/js/kids.js');
 const R = require('../../app/js/rules.js');
 
 test('Dado nomes de categoria, Quando pergunto se são infantis, Então Kids/Infantil/Desenhos sim e Ação/Animação adulta não', () => {
-  for (const n of ['KIDS', 'Filmes | Infantil', 'Desenhos Animados', 'Crianças', 'Pixar', 'Cartoon']) assert.equal(K.categoriaEhInfantil(n), true, n);
-  for (const n of ['Ação', 'Drama', 'Animação', 'Animação Adulta', 'Desenhos Adultos', 'XXX', 'Anime', 'Disney+', 'Netflix', '']) assert.equal(K.categoriaEhInfantil(n), false, n);
+  for (const n of ['KIDS', 'Filmes | Infantil', 'Desenhos Animados', 'Crianças', 'Pixar', 'Cartoon', 'Animação', 'FILMES | ANIMAÇÃO', 'Família']) assert.equal(K.categoriaEhInfantil(n), true, n);
+  for (const n of ['Ação', 'Drama', 'Animação Adulta', 'Desenhos Adultos', 'XXX', 'Anime', 'Disney+', 'Netflix', '']) assert.equal(K.categoriaEhInfantil(n), false, n);
 });
 
 const cats = [{ id: 1, name: 'Kids' }, { id: 2, name: 'Ação' }, { id: 3, name: 'Infantil' }];
@@ -29,4 +29,9 @@ test('Dado o menu lateral, Então tem o item Kids colorido depois de Séries, e 
   const kids = R.itensDoMenuLateral('kids.html').filter((i) => i.atual);
   assert.deepEqual(kids.map((i) => i.id), ['kids']);
   assert.equal(R.itensDoMenuLateral('kids.html').find((i) => i.id === 'kids').colorido, true);
+});
+
+test('Dado filme sem categoria infantil mas com gênero Animação/Família, Então entra no Kids; com gênero comum, não', () => {
+  const itens = [{ id: 'a', c: 2, g: 'Animação, Aventura' }, { id: 'b', c: 2, info: { genre: 'Família' } }, { id: 'c', c: 2, g: 'Ação, Drama' }, { id: 'd', c: 2, g: 'Animação', adulto: true }];
+  assert.deepEqual(K.itensInfantis(itens, cats).map((x) => x.id), ['a', 'b']);
 });

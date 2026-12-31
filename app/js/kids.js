@@ -15,7 +15,10 @@
   /** Nome de categoria (sem acento, minúsculo) que indica conteúdo para crianças. Uma linha por padrão, fácil de mudar. */
   var INFANTIL = [
     /\bkids?\b/, /infantil/, /infantis/, /crianc/, /desenhos?/, /cartoons?/, /\btoons?\b/, /\bturma d[ao]\b/,
-    /\bnickelodeon\b/, /\bpixar\b/, /\bjunior\b/, /\bbaby\b/, /\bbebe\b/
+    /\bnickelodeon\b/, /\bpixar\b/, /\bjunior\b/, /\bbaby\b/, /\bbebe\b/,
+    // Animação e Família (31/dez/2026): o Cadu quer as animações e os desenhos, e os filmes infantis da lista dele
+    // costumam estar em categorias com esses nomes. Animação adulta sai pela lista NAO_INFANTIL abaixo.
+    /animac/, /animation/, /\bfamilia\b/, /\bfamily\b/
   ];
   /** Nomes que parecem infantis mas não são (ex.: "Desenhos Adultos", "Animação Adulta"). */
   var NAO_INFANTIL = [/adult/, /\+\s*18/, /\bxxx\b/, /hentai/, /anime/];
@@ -25,6 +28,12 @@
     var k = norm(nome);
     if (!k || NAO_INFANTIL.some(function (re) { return re.test(k); })) return false;
     return INFANTIL.some(function (re) { return re.test(k); });
+  }
+
+  /** Gêneros que o próprio título traz (campo `g` ou `info.genre`): Animação/Família contam como infantil. */
+  function generoEhInfantil(x) {
+    var g = x.g || (x.info && x.info.genre) || '';
+    return String(g).split(/[,/|]/).some(function (t) { return categoriaEhInfantil(t); });
   }
 
   /** Categorias do título (a principal e as outras, se estiver em várias). */
@@ -44,12 +53,12 @@
     return (itens || []).filter(function (x) {
       if (!x || x.adulto) return false;                       // adulto nunca entra
       var cats = idsDoItem(x).map(function (i) { return nomes[i]; }).filter(Boolean);
-      if (!cats.some(categoriaEhInfantil)) return false;
+      if (!cats.some(categoriaEhInfantil) && !generoEhInfantil(x)) return false;
       if (!o.liberado && cats.some(function (n) { return bloq[chave(n)]; })) return false; // categoria com senha, ainda trancada
       return true;
     });
   }
 
-  var API = { categoriaEhInfantil: categoriaEhInfantil, itensInfantis: itensInfantis, ABAS: [{ id: 'movie', rotulo: 'Filmes' }, { id: 'series', rotulo: 'Séries' }] };
+  var API = { categoriaEhInfantil: categoriaEhInfantil, generoEhInfantil: generoEhInfantil, itensInfantis: itensInfantis, ABAS: [{ id: 'movie', rotulo: 'Filmes' }, { id: 'series', rotulo: 'Séries' }] };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLKids = API;
 })(typeof window !== 'undefined' ? window : globalThis);
