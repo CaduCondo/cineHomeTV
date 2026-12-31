@@ -25,7 +25,7 @@
   function filtrarPorBusca(itens, termo) {
     var t = normalizarTexto(termo);
     if (t.length < MIN_LETRAS_BUSCA) return { ativo: false, itens: itens };
-    return { ativo: true, itens: itens.filter(function (x) { return normalizarTexto(x.n).indexOf(t) >= 0; }) };
+    return { ativo: true, itens: itens.filter(function (x) { return normalizarTexto(x.n + ' ' + (x.nb || '')).indexOf(t) >= 0; }) }; // nb = nomes originais dos títulos juntados ("4K", "[L]"...): a busca ainda acha por eles
   }
 
   function porNome(a, b) { return normalizarTexto(a.n).localeCompare(normalizarTexto(b.n), 'pt-BR'); }

@@ -196,10 +196,10 @@
 .cl-cat { display: flex; align-items: center; gap: 8px; }
 .cl-cat--n1 { margin-left: 18px; width: calc(100% - 18px); font-size: 16px; padding: 9px 14px; }
 .cl-cat--n2 { margin-left: 36px; width: calc(100% - 36px); font-size: 15px; padding: 8px 12px; }
-/* Botão que expande (#187): seta ▼ fechado, ▲ aberto; os subbotões vêm recuados com ↳ */
+/* Botão que expande (#187): seta ▼ fechado, ▲ aberto; os subbotões vêm recuados com ⤷ (#377) */
 .cl-cat--mae::after { content: '▼'; margin-left: auto; opacity: .8; font-size: .75em; }
 .cl-cat--mae.is-aberta::after { content: '▲'; }
-.cl-cat--n1::before, .cl-cat--n2::before { content: '↳'; opacity: .75; margin-right: 2px; }
+.cl-cat--n1::before, .cl-cat--n2::before { content: '⤷'; opacity: .85; margin-right: 2px; }
 .cl-cat__lock { flex: none; opacity: .85; }
 .cl-pin { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 360px; width: 100%; margin: 8px auto; padding: 16px 20px; border-radius: var(--radius-lg); background: var(--surface-100, var(--surface-200)); border: 2px solid var(--line-strong); text-align: center; }
 .cl-pin__icone { color: var(--brand); }
@@ -270,3 +270,11 @@ html[data-layout="phone"] .cl-stars__star svg { width: 24px; height: 24px; }
 /* "Data de Lançamento:" antes do botão da data (tela do filme/série); rótulo e data nunca se separam numa quebra de linha */
 .cl-meta__data { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 .cl-meta__rotulo { font: 600 16px/20px var(--font-sans); color: var(--ink); }
+
+/* Senha de Bloqueio como modal (#375): caixa por cima da tela, com fundo escuro */
+.cl-pin-fundo { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 12px; box-sizing: border-box; background: rgba(0, 0, 0, .75); overflow-y: auto; }
+.cl-pin-fundo .cl-pin { margin: auto; background: var(--surface-200); max-height: calc(100vh - 24px); overflow-y: auto; }
+/* Menu de categorias de Filmes e Séries com letra menor (#379) */
+.list__side .cl-cat { font-size: 15px; line-height: 20px; padding: 9px 14px; }
+.list__side .cl-cat--n1 { font-size: 14px; line-height: 19px; padding: 7px 12px; }
+.list__side .cl-cat--n2 { font-size: 13px; line-height: 18px; padding: 6px 10px; }

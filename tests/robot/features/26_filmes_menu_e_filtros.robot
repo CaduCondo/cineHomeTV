@@ -5,7 +5,7 @@ Documentation     Funcionalidade: menu e filtros de Filmes e Séries da rodada d
 ...               Busca de categoria na coluna da esquerda; busca por título e Ordenar no bloco dos filmes; botões fixos;
 ...               botão do ano (e o anterior de janeiro a março); Gênero e Streaming que expandem com seta e subbotões recuados;
 ...               combos só de Ano, Nota e País.
-...               Provedor falso: 300 filmes; "Netflix" e "Disney+" têm filmes (dois de 2026) para o botão Streaming.
+...               Provedor falso: 300 filmes (299 cards: "Duas Versões" e "Duas Versões 4K" viram um só); "Netflix" e "Disney+" têm filmes (dois de 2026) para o botão Streaming.
 Resource          ../resources/passos.resource
 Suite Setup       Preparar Ambiente
 Suite Teardown    Desligar Ambiente
