@@ -395,7 +395,10 @@
     if (cache[key] && cache[key].v === 3) return Promise.resolve(cache[key]);
     var base = m.server + '/player_api.php?username=' + enc(m.user) + '&password=' + enc(m.pass);
     var url = type === 'movie' ? base + '&action=get_vod_info&vod_id=' + item.id : base + '&action=get_series_info&series_id=' + item.id;
-    return getJson(url).then(function (d) {
+    // site https com provedor http: o navegador bloqueia; pede ao servidor (/api/epg, com login), como a programação
+    var viaServidor = CL.bloqueadoPeloNavegador(m.server) && CL.auth && CL.auth.epg;
+    var pedido = viaServidor ? CL.auth.epg(type === 'movie' ? 'filme' : 'serie', item.id) : getJson(url);
+    return pedido.then(function (d) {
       var info = d.info || {}, out = {
         v: 3,
         plot: info.plot || info.description || '', cast: info.cast || info.actors || '', genre: info.genre || '',
