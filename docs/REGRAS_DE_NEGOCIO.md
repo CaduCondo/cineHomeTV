@@ -94,6 +94,14 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 - **Teclado na tela (issue #64):** na TV, o foco no campo **Buscar** abre um teclado com letras em ordem alfabética (a–z e ç), **123** (números e símbolos), **áã** (acentos), **⇧ Aa** (maiúsculas), Espaço, Apagar, Limpar, **‹ Voltar** (fecha e o texto fica; Esc faz o mesmo) e **Avançar ›** (vai para os resultados). ↓ no campo leva à tecla "a". No celular e no tablet vale o teclado do próprio aparelho.
 - **Continuar assistindo** mostra do **mais recente para o mais antigo** (não em A–Z), até a pessoa escolher outra ordem no combo.
 
+### Resumo do título na listagem (issue #399, pedido do CaDu de 31/dez/2026) — pronto
+- Em **Filmes** e **Séries**, **1 clique/toque** numa capa (ou o **foco pelas setas**, depois de uma pausa de 0,4 s, para passar rápido não abrir nada) abre um **resumo logo abaixo da fileira** do título destacado, ocupando a largura da grade. A lista não muda de página.
+- O resumo traz: nome, ano, nota **X,XX**, duração, classificação, país, gêneros (dados do TMDB só quando já guardados), marcas de streaming, **sinopse** (do provedor; se faltar, do TMDB guardado) e elenco principal. Sem sinopse, o bloco avisa ("Sem sinopse nesta lista." / "Carregando sinopse…" / erro claro); nunca fica vazio nem some.
+- **2º clique/OK no mesmo título** ou o botão **Ver mais informações** abre a página completa. Segurar a capa continua pondo/tirando da **Minha lista**.
+- O resumo **fecha** ao trocar de categoria, busca, ordem ou filtro, e pelo botão **×** (44 px no celular). Ao **voltar** da página de um título o foco volta à capa, mas o resumo **não** reabre sozinho.
+- Celular/tablet: mesmo comportamento; o bloco usa a largura toda e o botão de ação ocupa a linha inteira.
+- Código: regras puras em `app/js/regras-resumo.js` (testes `tests/unit/regras-resumo.test.js`); tela em `app/js/listing.js`.
+
 ### Minha lista, categorias e filtros de Filmes e Séries (issue #110) — pronto
 - **Filmes e séries não têm "Favorito":** o detalhe tem **Add lista**, que vira **Tirar lista** quando o título já está na lista. Favoritos continuam só nos canais da TV ao Vivo. A Minha lista é do perfil e usa o mesmo lugar dos favoritos antigos (quem já tinha favoritado não perde nada).
 - **Menu, nesta ordem, com "(N)":** Todos · Minha lista (o último adicionado primeiro) · Últimos Incluídos (os 100 mais novos) · Top Semanal · Top Mensal · Nos Cinemas (**só filmes**) · Oscar 2026 (séries: **Emmy Awards**) · **gêneros A–Z** (Ação, Aventura, Comédia, Drama, Ficção científica...). Gênero sem título não aparece; um título com dois gêneros aparece nos dois.
@@ -617,6 +625,8 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - O **vídeo não passa pelo servidor** (issue #2). No site https o app usa o endereço https do provedor se a lista tiver um entre os reservas; senão, o aviso de bloqueio explica o motivo. No app Android/TV e no localhost nada muda.
 - **Programas que já passaram (#393, #394):** o canal que guarda gravação (Xtream `tv_archive` + `tv_archive_duration`) mostra o selo "⏪ 3d" na linha e a Programação diz antes do clique "Você pode assistir programas dos últimos N dias."; canal sem gravação diz "Este canal não guarda programas que já passaram." Cada programa passado mostra "▶ Assistir gravado", "Fora do limite (N dias)" ou "Sem gravação". Canal com várias qualidades vale o maior prazo e toca pela melhor versão que realmente guarda. Programa marcado pelo provedor como gravado (`has_archive`) sempre toca.
 
+## Temporadas e episódios no site https
+- Site https com provedor http: o navegador bloqueia a consulta dos detalhes. Série e filme pedem então ao servidor (`/api/epg?acao=serie|filme&id=`), com login, só para o provedor da lista publicada. O vídeo continua direto do provedor.
 ## Menu de categorias do tamanho do maior botão (31/dez/2026; #395, #396)
 - Em Filmes e Séries (TV/computador) a coluna do menu tem a **largura do maior texto** (no máximo 340 px) e todos os botões ficam dessa largura; o campo de busca acompanha, sem alargar a coluna.
 - O botão "Adicionados recentemente" passou a **"Últimos adicionados"** (continua com os 100 mais novos).
