@@ -602,4 +602,4 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - Segurança: exige login; o servidor usa SEMPRE o provedor da lista publicada (quem chama não escolhe o endereço); só `curta` (get_short_epg) e `tabela` (get_simple_data_table); canal tem de ser número; 120 pedidos/min por usuário; resposta guardada 5 min.
 - O **vídeo não passa pelo servidor** (issue #2). No site https o app usa o endereço https do provedor se a lista tiver um entre os reservas; senão, o aviso de bloqueio explica o motivo. No app Android/TV e no localhost nada muda.
 
-- **Banner e logo da Home (#390, #391; 31/dez/2026):** a arte do destaque ocupa o lado direito do banner (sem área vazia, com degradê para o texto); o logotipo da coluna cresce (30 px aberto, "CH" de 30 px fechado) e a data e a hora quebram em duas linhas em vez de serem cortadas.
+- **Banner e logo da Home (#390, #391; 31/dez/2026):** a arte do destaque ocupa o lado direito do banner (sem área vazia, com degradê para o texto); o logotipo da coluna cresce (30 px aberto, "CH" de 30 px fechado) e a data aparece curta ("qui., 31 de dez. · 05:29") numa linha só, sem ser cortada.

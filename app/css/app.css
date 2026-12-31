@@ -751,7 +751,7 @@ body.cl-menu-aberto-inicio .page { padding-left: 236px; } /* Home com a coluna a
 .cl-menu__marca { display: flex; flex-direction: column; gap: 2px; min-height: 64px; padding: 0 6px 8px; white-space: nowrap; overflow: hidden; }
 .cl-menu__logo, .cl-menu__data, .cl-menu__marca .badge-demo { opacity: 0; transition: opacity .08s ease; } /* fechando: some rápido, antes do "CH" voltar (#302) */
 .cl-menu.is-aberto .cl-menu__logo, .cl-menu.is-aberto .cl-menu__data, .cl-menu.is-aberto .cl-menu__marca .badge-demo { opacity: 1; transition: opacity .15s ease .14s; } /* abrindo: entra só depois do "CH" sumir (#302) */
-.cl-menu__marca .brand-mark { font-size: 30px; } .cl-menu__data { color: var(--ink-muted); font-size: 13px; white-space: normal; line-height: 1.25; } /* logo cresce até o espaço da coluna; data e hora quebram em vez de cortar */
+.cl-menu__marca .brand-mark { font-size: 30px; line-height: 1.05; } .cl-menu__data { color: var(--ink-muted); font-size: 13px; white-space: nowrap; } /* logo cresce até o espaço da coluna; data curta numa linha só, sem cortar */
 .cl-menu__marca .badge-demo { align-self: flex-start; }
 .cl-menu__grupo { display: flex; flex-direction: column; gap: 6px; }
 .cl-menu__grupo--secoes { margin: auto 0; } /* centraliza as 3 seções no espaço entre o Início e o rodapé */
