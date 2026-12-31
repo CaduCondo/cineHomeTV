@@ -1013,7 +1013,7 @@ class AppLib:
 
     def abrir_canal(self, nome):
         """Na lista da TV ao Vivo (#118) o 1º clique abre a prévia e o 2º no mesmo canal abre em tela cheia;
-        dentro do player (colunas por cima do vídeo) um clique já troca de canal."""
+        dentro do player (colunas por cima do vídeo) é igual: 1º clique abre a prévia + programação, o 2º troca e fecha (#405)."""
         self._abrir(self._canal(nome))
 
     def abrir_primeiro_canal(self):
@@ -1027,6 +1027,27 @@ class AppLib:
         # canal que já estava na prévia (a TV já abre com o 1º canal em prévia) abre no 1º clique
         if not no_player and 'tv.html' in self.page.url:
             linha.click()
+        # no player, outro canal pede o 2º clique; se as colunas já fecharam (era o canal que toca), não há o que clicar
+        elif no_player and self.page.locator('#colunas').count() > 0:
+            linha.click()
+            self.page.wait_for_timeout(300)
+
+    def as_colunas_estao(self, estado):
+        """estado: abertas | fechadas (as colunas de canais por cima do vídeo do player)."""
+        n = self.page.locator('#colunas').count()
+        if (estado == 'abertas') != (n > 0):
+            raise AssertionError(f'As colunas deviam estar {estado}, mas {"estão" if n else "não estão"} na tela')
+        self.evidencias.provar(f'Prova: colunas {estado}')
+
+    def fundo_das_colunas_e_transparente(self):
+        """#405: o fundo da camada de canais sobre o vídeo deixa ver o canal (alfa médio abaixo de 0,7)."""
+        bg = self.page.evaluate("() => getComputedStyle(document.querySelector('#colunas .tvc--player')).backgroundImage")
+        import re
+        alfas = [float(a) for a in re.findall(r'rgba\([^)]*,\s*([0-9.]+)\)', bg)]
+        if not alfas or max(alfas) > 0.7:
+            raise AssertionError(f'O fundo devia ser transparente (alfa até 0,7), mas está assim: {bg}')
+        self.evidencias.marcar(self.page.locator('#colunas .tvc--player'))
+        self.evidencias.provar(f'Prova: fundo transparente, alfa máximo {max(alfas):.2f}'.replace('.', ','))
 
     def clicar_uma_vez_no_canal(self, nome):
         self._canal(nome).click()
@@ -2775,14 +2796,14 @@ class AppLib:
             [str(filme_id), int(pct), tipo])
 
     # ---------- Menu lateral de ícones (#241 a #246) ----------
-    def menu_lateral_fechado_com_oito_icones(self):
+    def menu_lateral_fechado_com_nove_icones(self):
         self.page.locator('.cl-menu').wait_for(state='visible')
         itens = self.page.locator('.cl-menu__item')
-        assert itens.count() == 8, f'esperava 8 ícones, achei {itens.count()}'
+        assert itens.count() == 9, f'esperava 9 ícones, achei {itens.count()}'
         larg = self.page.locator('.cl-menu').bounding_box()['width']
         assert larg < 100, f'a coluna devia estar fechada (fina), mede {larg}px'
         self.evidencias.marcar(self.page.locator('.cl-menu'))
-        self.evidencias.provar('Prova: coluna fechada com 8 ícones, largura ' + str(round(larg)) + ' px')
+        self.evidencias.provar('Prova: coluna fechada com 9 ícones, largura ' + str(round(larg)) + ' px')
 
     def so_este_icone_do_menu_lateral_esta_habilitado(self, id_):
         ativos = self.page.eval_on_selector_all('.cl-menu__item.is-atual', 'els => els.map(e => e.dataset.menu)')
@@ -2804,7 +2825,7 @@ class AppLib:
     def menu_lateral_mostra_os_nomes(self):
         nomes = self.page.eval_on_selector_all('.cl-menu__rotulo', 'els => els.map(e => e.textContent)')
         nomes = [n for n in nomes if n != 'Voltar']  # o Voltar só aparece onde não repete o Início
-        assert nomes == ['Início', 'TV ao Vivo', 'Filmes', 'Séries', 'Kids', 'Perfil', 'Configurações', 'Sair'], nomes
+        assert nomes == ['Início', 'TV ao Vivo', 'Filmes', 'Séries', 'Kids', 'Esportes', 'Perfil', 'Configurações', 'Sair'], nomes
         visivel = self.page.evaluate("() => getComputedStyle(document.querySelector('.cl-menu__rotulo')).opacity")
         self.page.wait_for_timeout(300)
         self.evidencias.marcar(self.page.locator('.cl-menu'))
@@ -2898,6 +2919,105 @@ class AppLib:
         if self.dialogos_nativos:
             raise AssertionError(f'O navegador abriu caixa nativa: {self.dialogos_nativos}')
         self.evidencias.provar('Nenhum alert/confirm nativo do navegador apareceu')
+
+    # ---------- Esportes do dia (31/dez/2026, #367) ----------
+    def _cartao_do_jogo(self, titulo):
+        """Cartão do jogo pelo título (espera a programação dos canais chegar)."""
+        cartao = self.page.locator('.esp-jogo').filter(has_text=titulo.split(': ')[-1].split(' x ')[0]).first
+        cartao.wait_for(state='visible', timeout=20000)
+        return cartao
+
+    def menu_lateral_tem_esportes_depois_de_kids(self):
+        nomes = [t.strip() for t in self.page.locator('.cl-menu .cl-menu__rotulo').all_inner_texts()]
+        assert nomes.index('Esportes') == nomes.index('Kids') + 1, f'Esportes devia vir logo depois de Kids: {nomes}'
+        self.evidencias.marcar(self.page.locator('.cl-menu #cl-menu-esportes'))
+        self.evidencias.provar(f'Prova: menu lateral = {nomes}')
+        self.page.locator('.cl-menu #cl-menu-esportes').click()
+        self.page.wait_for_url('**/esportes.html', timeout=15000)
+
+    def jogo_esta_no_esporte_com_fundo(self, titulo, esporte):
+        """O cartão do jogo tem o esporte certo E o fundo (degradê/listras) daquele esporte, nunca o de outro."""
+        cartao = self._cartao_do_jogo(titulo)
+        achado = cartao.get_attribute('data-esporte')
+        assert achado == esporte, f'"{titulo}" devia estar em {esporte}, veio {achado}'
+        assert f'esp-fundo--{esporte}' in (cartao.get_attribute('class') or ''), 'o cartão não tem o fundo do esporte dele'
+        fundo = cartao.evaluate('e => getComputedStyle(e).backgroundImage')
+        assert 'gradient' in fundo, f'o fundo do esporte devia ser um degradê, veio: {fundo}'
+        self.evidencias.marcar(cartao)
+        self.evidencias.provar(f'Prova: "{titulo}" está em {esporte}, com o fundo de {esporte}')
+
+    def programa_nao_aparece_nos_esportes(self, titulo):
+        self.page.locator('.esp-jogo').first.wait_for(state='visible', timeout=20000)
+        self.page.wait_for_timeout(1500)  # deixa chegarem os demais canais
+        assert self.page.locator('.esp-jogo').filter(has_text=titulo).count() == 0, f'"{titulo}" não é jogo e não devia aparecer'
+        self.evidencias.provar(f'Prova: "{titulo}" (programa de estúdio) não virou jogo')
+
+    def escolher_esporte(self, esporte):
+        self.page.locator('.esp-jogo').first.wait_for(state='visible', timeout=20000)
+        self.page.locator(f'[data-esporte-aba="{esporte}"]').click()
+
+    def esportes_mostra_so_os_jogos(self, titulos):
+        esperado = [x.strip() for x in titulos.split(',')]
+        self.page.locator('.esp-jogo').first.wait_for(state='visible', timeout=15000)
+        achados = [t.strip() for t in self.page.locator('.esp-jogo').evaluate_all("els => els.map(e => e.innerText)")]
+        assert len(achados) == len(esperado) and all(e.split(': ')[-1].split(' x ')[0] in a for e, a in zip(esperado, achados)), f'esperava {esperado}, veio {achados}'
+        self.evidencias.marcar(self.page.locator('.esp__lista'))
+        self.evidencias.provar(f'Prova: com o filtro só aparecem {esperado}')
+
+    def marcar_lembrete_do_jogo(self, titulo):
+        self._cartao_do_jogo(titulo).locator('[data-acao="lembrar"]').click()
+
+    def lembrete_do_jogo_esta_marcado(self, titulo):
+        cartao = self._cartao_do_jogo(titulo)
+        assert 'Lembrete marcado' in cartao.locator('[data-acao="lembrar"]').inner_text(), 'o botão devia virar "Lembrete marcado"'
+        guardados = self.page.evaluate("() => Object.keys(localStorage).filter(k => k.indexOf('agenda') >= 0).map(k => localStorage.getItem(k))")
+        assert any(titulo in g for g in guardados), 'o lembrete não foi guardado na agenda do aparelho'
+        self.evidencias.marcar(cartao)
+        self.evidencias.provar(f'Prova: lembrete de "{titulo}" marcado e guardado na agenda')
+
+    def jogo_tem_botao_de_canal(self, titulo):
+        botao = self._cartao_do_jogo(titulo).locator('[data-acao="canal"]')
+        assert botao.is_visible(), 'faltou o botão Ir para o canal'
+        self.evidencias.marcar(botao)
+        self.evidencias.provar(f'Prova: "{titulo}" tem o botão "{botao.inner_text().strip()}"')
+
+    def simular_escalacao(self, casa, fora, saiu):
+        """Resposta pronta da fonte de escalação (só no modo de teste): 4-3-3 de cada time, ou 'ainda não saiu'."""
+        import json
+        def time(nome, base):
+            grade = [(1, 1, 'G')] + [(2, c, 'D') for c in range(1, 5)] + [(3, c, 'M') for c in range(1, 4)] + [(4, c, 'F') for c in range(1, 4)]
+            tit = [{'id': base + i, 'nome': f'{nome} Jogador {i + 1}', 'numero': i + 1, 'pos': pos, 'linha': l, 'coluna': c, 'foto': ''} for i, (l, c, pos) in enumerate(grade)]
+            return {'nome': nome, 'logo': '', 'formacao': '4-3-3', 'tecnico': 'Técnico ' + nome, 'titulares': tit, 'reservas': []}
+        resp = {'dados': {'casa': time(casa, 100), 'fora': time(fora, 200), 'placar': {'casa': None, 'fora': None}, 'status': 'NS', 'terminou': False}} if saiu else {'semDados': True, 'motivo': 'nao_saiu'}
+        self.page.evaluate("([k, v]) => localStorage.setItem('cl.mock.escalacao', JSON.stringify({[k]: v}))", [f'{casa}|{fora}', resp])
+
+    def abrir_escalacao_do_jogo(self, titulo):
+        self._cartao_do_jogo(titulo).locator('[data-acao="escalacao"]').click()
+        self.page.locator('[data-testid="escalacao"]').wait_for(state='visible', timeout=10000)
+
+    def campo_mostra_os_dois_times(self, casa, fora):
+        self.page.locator('[data-testid="campo"]').wait_for(state='visible', timeout=10000)
+        n_casa = self.page.locator('.esc__jogador--casa').count()
+        n_fora = self.page.locator('.esc__jogador--fora').count()
+        assert (n_casa, n_fora) == (11, 11), f'esperava 11 e 11 jogadores, vieram {n_casa} e {n_fora}'
+        # ninguém fora do campo e cada time na sua metade
+        caixa = self.page.locator('[data-testid="campo"]').bounding_box()
+        for lado, metade in (('casa', 'esquerda'), ('fora', 'direita')):
+            for caixa_j in self.page.locator(f'.esc__jogador--{lado}').evaluate_all("els => els.map(e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })"):
+                x, y = caixa_j
+                assert caixa['x'] <= x <= caixa['x'] + caixa['width'] and caixa['y'] <= y <= caixa['y'] + caixa['height'], 'jogador fora do campo'
+                meio = caixa['x'] + caixa['width'] / 2
+                assert (x < meio) if lado == 'casa' else (x > meio), f'{lado} devia ficar na metade {metade}'
+        self.evidencias.marcar(self.page.locator('[data-testid="campo"]'))
+        self.evidencias.provar(f'Prova: campo com 11 de {casa} (esquerda) e 11 de {fora} (direita), cada um no seu lugar')
+
+    def escalacao_avisa(self, texto):
+        aviso = self.page.locator('[data-testid="escalacao-vazia"]')
+        aviso.wait_for(state='visible', timeout=10000)
+        assert texto in aviso.inner_text(), aviso.inner_text()
+        assert self.page.locator('[data-testid="campo"]').count() == 0, 'não devia mostrar campo vazio'
+        self.evidencias.marcar(aviso)
+        self.evidencias.provar(f'Prova: a tela diz "{aviso.inner_text().strip()}" e não mostra campo vazio')
 
     # ---------- Área Kids (30/dez/2026) ----------
     # ---------- Home com coluna lateral e banner (31/dez/2026) ----------

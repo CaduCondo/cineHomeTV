@@ -1006,7 +1006,7 @@
           demo && h('span', { className: 'badge-demo' }, 'Demonstração')),
         h('div', { className: 'cl-menu__grupo cl-menu__grupo--topo' },
           mostraVoltar && item({ id: 'voltar', rotulo: 'Voltar', icone: 'back' }), grupo(['inicio'])),
-        h('div', { className: 'cl-menu__grupo cl-menu__grupo--secoes' }, grupo(['tv', 'filmes', 'series', 'kids'])),
+        h('div', { className: 'cl-menu__grupo cl-menu__grupo--secoes' }, grupo(['tv', 'filmes', 'series', 'kids', 'esportes'])),
         h('div', { className: 'cl-menu__grupo cl-menu__grupo--rodape' }, grupo(['perfil', 'configuracoes', 'sair']))),
       confirmando && h(AlertaDeSair, { aoCancelar: fecharAlerta }));
   }
