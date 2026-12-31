@@ -712,7 +712,7 @@ html[data-layout="phone"] .tvc__fechar { width: 44px; height: 44px; border-radiu
 .idiomas__linha { margin: 2px 0 0; font: 500 16px/22px var(--font-sans); color: var(--ink-muted); }
 .idiomas__linha strong { color: var(--ink); font-weight: 600; }
 .idiomas__origem { font-size: 13px; opacity: .8; }
-.idiomas__aviso { margin: 4px 0 0; font: 400 13px/18px var(--font-sans); color: var(--ink-muted); opacity: .85; }
+.idiomas__aviso { margin: 4px 0 0; font: 400 13px/18px var(--font-sans); color: var(--ink); }
 
 /* celular: o título do bloco e os botões do carrossel não podem estourar a largura do painel (#181) */
 html[data-layout="phone"] .bloco { padding: 10px 12px 4px; }
@@ -743,14 +743,14 @@ body { position: relative; }
 .detalhe-fundo::after { content: ''; position: absolute; inset: 0;
   /* #398: degradês bem mais leves para a foto aparecer (antes quase preto); o texto lê pelo painel e pela sombra das letras */
   background: linear-gradient(0deg, var(--surface-100) 0%, rgba(10, 12, 16, 0) 30%),            /* embaixo some no fundo da tela: elenco e episódios ficam em fundo liso */
-              linear-gradient(180deg, rgba(10, 12, 16, .45) 0%, rgba(10, 12, 16, 0) 16%),         /* em cima escurece só um pouco: a barra do topo lê bem em foto clara */
+              linear-gradient(180deg, rgba(10, 12, 16, .6) 0%, rgba(10, 12, 16, 0) 18%),         /* em cima escurece só um pouco: a barra do topo lê bem em foto clara */
               linear-gradient(90deg, rgba(10, 12, 16, .62) 0%, rgba(10, 12, 16, .38) 42%, rgba(10, 12, 16, .05) 100%); }
 body:has(.detalhe-fundo) .page { position: relative; z-index: 1; }
 body:has(.detalhe-fundo) .cl-barra { position: relative; z-index: 2; }
 /* #199: o nome do site e a saudação ficam sobre um painel próprio escuro (qualquer foto: clara, escura ou colorida) e a saudação usa a cor de texto cheia */
 body:has(.detalhe-fundo) .cl-barra__marca { padding: 6px 12px; border-radius: 12px; background: rgba(10, 12, 16, .78); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 body:has(.detalhe-fundo) .cl-barra__saudacao { color: var(--ink); }
-.detail-top--com-fundo .detail-info { padding: 20px 24px; border-radius: 18px; background: rgba(10, 12, 16, .34); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.detail-top--com-fundo .detail-info { padding: 20px 24px; border-radius: 18px; background: rgba(10, 12, 16, .6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); } /* painel só atrás do texto: a foto fica clara em volta, e o texto segue com contraste mínimo 4,5:1 (#199) */
 .detail-top--com-fundo .plot, .detail-top--com-fundo .muted { text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
 .detail-top--com-fundo .h-xl { text-shadow: 0 2px 10px rgba(0, 0, 0, .7); }
 .detail-top--com-fundo .previa-titulo__tela { box-shadow: 0 12px 32px rgba(0, 0, 0, .6); }
