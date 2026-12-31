@@ -115,3 +115,31 @@ Cenário: Segurar a capa põe o filme na Minha Lista de Filmes e mostra o coraç
     E vejo o texto "Minha Lista de Filmes (1)"
     Quando seguro a capa "Título Único"
     Então a capa "Título Único" não mostra o coração
+
+Cenário: Um clique na capa abre o resumo logo abaixo; o segundo clique abre a página (#399)
+    [Tags]    sanity
+    Dado que entrei pela demonstração com o perfil "CaDu"
+    Quando abro a seção "Filmes"
+    E clico na capa de "Casamento por Engano"
+    Então vejo o resumo de "Casamento por Engano" logo abaixo da capa
+    Quando clico na capa de "Casamento por Engano"
+    Então estou na página "detalhe.html"
+
+Cenário: O resumo fecha ao trocar de categoria ou pelo botão Fechar (#399)
+    Dado que entrei pela demonstração com o perfil "CaDu"
+    Quando abro a seção "Filmes"
+    E clico na capa de "Casamento por Engano"
+    Então vejo o resumo de "Casamento por Engano" logo abaixo da capa
+    Quando fecho o resumo
+    Então não vejo o resumo do título
+    Quando clico na capa de "Casamento por Engano"
+    E escolho a ordem "De Z até A"
+    Então não vejo o resumo do título
+
+Cenário: No celular o resumo abre abaixo da capa, cabe na tela e o Fechar tem 44 px (#399)
+    Dado que estou num celular de 390x844
+    E que entrei pela demonstração com o perfil "CaDu"
+    Quando abro a seção "Filmes"
+    E clico na capa de "Casamento por Engano"
+    Então vejo o resumo de "Casamento por Engano" logo abaixo da capa
+    E o resumo cabe na tela do celular
