@@ -316,6 +316,19 @@
     }).catch(function () { return { ok: false, codigo: 'sem_rede', erro: R.MENSAGENS.semRede }; });
   };
 
+  /* ---------- Programação pelo servidor (EPG): função /api/epg ---------- */
+  /** Programação de um canal pelo servidor da Vercel (o site https não alcança provedor http). Erro = Promise rejeitada. */
+  ServicoAuthFirebase.prototype.epg = function (acao, id, limite) {
+    var self = this;
+    return this._token().then(function (t) {
+      if (!t) throw new Error('sem login');
+      return self.fetch(self.apiBase + '/api/epg?acao=' + acao + '&id=' + encodeURIComponent(id) + (limite ? '&limite=' + limite : ''), { headers: { Authorization: 'Bearer ' + t } });
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  };
+
   /* ---------- Conteúdos em Alta (issue #126): função /api/em-alta ---------- */
   /**
    * Avisa o servidor que o canal foi aberto. Sem rede/servidor: segue em silêncio (é só estatística).
