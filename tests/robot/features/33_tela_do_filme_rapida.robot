@@ -47,9 +47,9 @@ Cenário: No celular o personagem tem o seu lugar e os espaços também são cur
     Então o personagem "Capitã Lúcia" aparece acima da foto
     E os espaços entre os blocos são curtos e o personagem tem o seu lugar acima da foto
 
-Cenário: A data de lançamento vem escrita "Data de Lançamento:" antes da data (#344)
+Cenário: A data de lançamento vem escrita "Data Lançamento:" dentro do balão da data (#344)
     [Tags]    sanity
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro o filme "Título Único"
-    Então vejo o texto "Data de Lançamento:"
+    Então vejo o texto "Data Lançamento:"
     E o botão da data mostra "05/10/1996"

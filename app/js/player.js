@@ -60,6 +60,9 @@
       if (this.tipo !== 'live') { this.controles = new ControlesDoPlayer(this); this.controles.montar(); }
       if (this.tipo === 'series') this._prepararProximo();
       this.v.addEventListener('loadedmetadata', function () { self._retomar(); self._desconfiarDoAviso(); });
+      // idiomas de áudio e legenda que o vídeo tem de verdade: a tela do título passa a mostrá-los (31/dez/2026)
+      this.v.addEventListener('loadedmetadata', function () { self._guardarFaixas(); });
+      this.fonte.aoVerFaixas = function () { self._guardarFaixas(); };
       this.v.addEventListener('timeupdate', function () { var n = Date.now(); if (n - self.ultimoSalvo > 5000) { self.ultimoSalvo = n; self._salvar(); self._guardarBanda(); self._registrarParaSuporte(); } self._contagem(); });
       this.v.addEventListener('waiting', function () { self.nTravadas = (self.nTravadas || 0) + 1; self._travou(); self._vigiarTravadaLonga(); });
       // voltou a andar: a travada longa acabou (issue #141)
@@ -116,6 +119,13 @@
         return true;
       });
       return this.conferindo;
+    }
+
+    /** Guarda, para a tela do filme/série, os idiomas de áudio e legenda que o vídeo trouxe. Canal ao vivo não entra. */
+    _guardarFaixas() {
+      var I = window.CLIdiomas, id = this.q.get('id');
+      if (!I || !id || this.tipo === 'live') return;
+      CL.guardarFaixasVistas(this.tipo, id, { audio: I.idiomasDasFaixas(this.fonte.faixasDeAudio()), legenda: I.idiomasDasFaixas(this.fonte.faixasDeLegenda()) });
     }
 
     _mostrarListaVencida(codigo, exp) {

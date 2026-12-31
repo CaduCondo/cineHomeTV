@@ -1036,6 +1036,12 @@ A seção "${secao}" tem a opção "${opcao}"
     @{o}=    App.Opcoes Da Secao    ${secao}
     Should Contain    ${o}    ${opcao}
 
+A internet tem legendas de teste "${cenario}"
+    App.Simular Legendas Da Internet    ${cenario}
+
+A legenda da internet está ligada no vídeo
+    App.Legenda Da Internet Ligada
+
 Escolho "${opcao}" nas configurações
     App.Escolher Nas Configuracoes    ${opcao}
 
@@ -1374,6 +1380,9 @@ A ficha mostra "${texto}"
 
 O símbolo da "${nome}" aparece bem pequeno abaixo da prévia
     App.Streaming Abaixo Da Previa    ${nome}
+
+Toco no logo da "${nome}" abaixo da prévia
+    App.Tocar No Logo Do Streaming    ${nome}
 
 O crédito ao TMDB aparece abaixo da prévia
     App.Credito Tmdb Abaixo Da Previa
@@ -1783,3 +1792,6 @@ Vejo o banner de destaques com título e botão Assistir
 
 Toco em Assistir no banner
     App.Clicar No Elemento    .home-banner .cl-btn
+
+O banner preenche o topo e a marca da coluna aparece inteira
+    App.Banner Sem Espaco Vazio E Logo Inteiro

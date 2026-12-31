@@ -26,6 +26,7 @@ Cenário: O banner de destaques aparece no topo da Home com o botão Assistir
     Dado que entrei pela demonstração com o perfil "CaDu"
     Quando abro a tela "home.html"
     Então vejo o banner de destaques com título e botão Assistir
+    E o banner preenche o topo e a marca da coluna aparece inteira
     Quando toco em Assistir no banner
     Então estou na página "detalhe.html"
 

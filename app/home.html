@@ -46,10 +46,10 @@ function Banner(props) {
   return h('section', { className: 'home-banner', 'aria-label': 'Destaques', 'data-testid': 'home-banner',
     onMouseEnter: function () { setPausa(true); }, onMouseLeave: function () { setPausa(false); },
     onFocus: function () { setPausa(true); }, onBlur: function () { setPausa(false); } },
-    h('div', { className: 'home-banner__fundo', style: { backgroundImage: 'url("' + x.p + '")' } }),
+    // Arte grande preenchendo o lado direito (no lugar do pôster pequeno + fundo borrado, que deixava o topo vazio)
+    h('img', { className: 'home-banner__arte', src: x.p, alt: '', onError: function (e) { e.target.style.display = 'none'; } }),
     h('div', { className: 'home-banner__degrade' }),
     h('div', { className: 'home-banner__corpo' },
-      h('img', { className: 'home-banner__capa', src: x.p, alt: '', onError: function (e) { e.target.style.display = 'none'; } }),
       h('div', { className: 'home-banner__texto' },
         h('span', { className: 'home-banner__tipo' }, serie ? 'Série em destaque' : 'Filme em destaque'),
         h('h2', { className: 'home-banner__titulo', 'data-testid': 'home-banner-titulo' }, x.n),

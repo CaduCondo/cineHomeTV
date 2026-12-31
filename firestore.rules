@@ -65,6 +65,10 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Legendas do OpenSubtitles (#392): cache do arquivo e contador de downloads do dia. Só a função de servidor lê e grava.
+    match /cache_legendas/{id} { allow read, write: if false; }
+    match /cota_legendas/{id} { allow read, write: if false; }
+
     // Contagem de canais abertos (Conteúdos em Alta, #126): só a função de servidor lê e grava.
     match /em_alta/{id} {
       allow read, write: if false;

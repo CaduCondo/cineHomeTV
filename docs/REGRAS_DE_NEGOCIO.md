@@ -107,7 +107,7 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 - **Menu, nesta ordem, com "(N)":** Todos · Minha lista (o último adicionado primeiro) · Últimos Incluídos (os 100 mais novos) · Top Semanal · Top Mensal · Nos Cinemas (**só filmes**) · Oscar 2026 (séries: **Emmy Awards**) · **gêneros A–Z** (Ação, Aventura, Comédia, Drama, Ficção científica...). Gênero sem título não aparece; um título com dois gêneros aparece nos dois.
 - Saíram do menu: **Continuar assistindo** (fica na home), os **anos** (viraram o filtro Ano) e os **streamings** (viraram o filtro Streaming). A categoria antiga guardada no aparelho é convertida (Favoritos → Minha lista).
 - **Filtros em Todos:** combos **Ano, País, Streaming, Gênero, Nota**. Cada escolha restringe mais a lista; cada combo **sempre oferece o catálogo completo** (todas as opções e contagens, não encolhem com os outros filtros; combinação sem título mostra a mensagem de lista vazia). Nota = "X,XX ou mais". **Limpar filtros** volta tudo.
-- **Dados que a lista do provedor não traz:** País, Top Semanal, Top Mensal, Nos Cinemas e Oscar/Emmy. Nada é inventado: o combo País não aparece (#209) e essas categorias mostram (0) com o aviso do motivo, até ligarmos uma fonte de fora (catálogo de filmes e séries, ex.: TMDB).
+- **Dados que a lista do provedor não traz:** País (hoje preenchido pelo TMDB, ver "Filtro País" abaixo), Top Semanal, Top Mensal, Nos Cinemas e Oscar/Emmy. Nada é inventado: o combo País não aparece (#209) e essas categorias mostram (0) com o aviso do motivo, até ligarmos uma fonte de fora (catálogo de filmes e séries, ex.: TMDB).
 
 ### TV ao Vivo: prévia e Canais vistos recentemente (issue #61) — pronto
 - Continua valendo na TV ao Vivo em colunas (seção 16): a prévia toca **sem som** quando o foco **para** num canal (0,7 s), OK abre a tela cheia, canal fora do ar avisa dentro da janelinha e **Canais vistos recentemente** guarda no máximo 20 canais, do mais recente para o mais antigo.
@@ -434,7 +434,7 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 
 - O **provedor da lista manda primeiro**; o TMDB só preenche o que faltou: sinopse, gêneros e nota (X,XX) quando o provedor não mandou.
 - **Elenco:** com os mesmos nomes do provedor, o TMDB acrescenta foto e personagem; sem elenco do provedor, usa o do TMDB.
-- **País** (ex.: "País: Brasil, Portugal") só vem do TMDB e aparece abaixo dos botões de data/nota/gênero. Sem dados do TMDB a tela abre igual a antes.
+- **País de origem (#401)** só vem do TMDB. Cada país é um balão ("País origem: Brasil"; o primeiro leva o rótulo) junto dos botões de data/nota/gênero; tocar abre Filmes/Séries filtrado pelo país. Sem dados do TMDB a tela abre igual a antes.
 - Regra pura em `CLSerie.completarComTmdb` (`app/js/regras-serie.js`).
 
 ## Rodada de telas de 20/dez/2026 (issues #179 a #195, pedido do Cadu)
@@ -553,7 +553,7 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - **Botões de ação numa linha só** (Assistir, trailer, lista, nota) na TV e no computador, inclusive "Minha nota: X,XX"; só no tablet e no celular eles podem descer de linha.
 - **Espaços:** as setas do carrossel de Elenco e de "Você também pode gostar:" ficam na linha do título; a linha do personagem (acima da foto) mantém 36 px reservados.
 - Testes: `tests/robot/features/33_tela_do_filme_rapida.robot` e `tests/unit/tmdb.test.js`.
-- **Data de Lançamento (#345):** na tela do filme/série a data completa vem escrita "Data de Lançamento: dd/mm/aaaa" (a data continua sendo o botão que abre a listagem do ano). Só o ano, sem data completa, aparece sem o rótulo.
+- **Data de Lançamento (#345):** na tela do filme/série a data completa vem num único balão "Data Lançamento: dd/mm/aaaa" (#400; o balão abre a listagem do ano). Só o ano, sem data completa, aparece sem o rótulo.
 
 ## Dados pessoais só no aparelho (#350 a #353; pedido do CaDu, 29/dez/2026)
 
@@ -626,6 +626,29 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - O **vídeo não passa pelo servidor** (issue #2). No site https o app usa o endereço https do provedor se a lista tiver um entre os reservas; senão, o aviso de bloqueio explica o motivo. No app Android/TV e no localhost nada muda.
 - **Programas que já passaram (#393, #394):** o canal que guarda gravação (Xtream `tv_archive` + `tv_archive_duration`) mostra o selo "⏪ 3d" na linha e a Programação diz antes do clique "Você pode assistir programas dos últimos N dias."; canal sem gravação diz "Este canal não guarda programas que já passaram." Cada programa passado mostra "▶ Assistir gravado", "Fora do limite (N dias)" ou "Sem gravação". Canal com várias qualidades vale o maior prazo e toca pela melhor versão que realmente guarda. Programa marcado pelo provedor como gravado (`has_archive`) sempre toca.
 
+## Tela do filme, série e ator: fundo, balões e streaming (#398, #402, #403, 31/dez/2026)
+- **Fundo (#398):** a foto promocional fica bem visível (degradês e painel do texto leves); a legibilidade vem da sombra das letras. A página do ator usa a foto dele, borrada, como fundo.
+- **Balões (#402):** letra menor e sem quebra dentro do balão; a estrela da nota é amarela.
+- **Streaming (#403):** o logo só aparece abaixo da prévia (acima do TMDB), com 28 px; tocar abre a listagem já no botão da plataforma. Plataforma que a lista do usuário não tem fica sem link (nunca abre lista vazia). Sem logos do TMDB, usa as marcas que a própria lista conhece.
+- **Futuro (#404, não implementado):** nota final juntando TMDB e usuários, com peso maior para os daqui.
+## Filtro País e Idioma preenchidos para o catálogo inteiro (31/dez/2026)
+- **Um país, um nome, em português.** O TMDB manda o país como nome em inglês ("United States of America") e como sigla ("US"); antes o combo País mostrava os dois como se fossem países diferentes. Agora tudo vira o nome em português ("Estados Unidos"), sem repetir (`app/js/regras-paises.js`). Vale para o servidor (`lib/tmdb.js`, cache subiu para a versão 4) e para fichas já guardadas no aparelho (`paisDoItem`).
+- **Preenchimento aos poucos.** O provedor não manda país, e o país só era guardado quando alguém abria o título (por isso o combo tinha quase nada). Agora, com Filmes ou Séries aberta, o app pede ao servidor (`/api/paises`, exige login) lotes de 24 títulos sem ficha, um por vez, e guarda país e idioma original no aparelho. Os mais bem avaliados e com capa vêm primeiro; adulto fica de fora. Não grava no banco (o plano grátis do Firestore não aguenta). Título que o TMDB não acha é marcado e não é perguntado de novo.
+- **Classificação e Duração** continuam vindo só da ficha aberta (a busca em lote não traz esses dados para séries).
+## Áudio e legenda na tela do título (31/dez/2026)
+- A tela do filme/série mostra linhas **Áudio:** e **Legenda:** e **nunca inventa idioma**. O provedor não informa isso por título; as únicas fontes são: (1) **confirmado ao abrir o vídeo** (faixas que o player enxergou; guardadas no aparelho, últimas 200); (2) **segundo a lista**: etiqueta no nome (`[L]`, Legendado, Dub, Dual) ou categoria (Legendados, Dub, Leg, Dublagem Não Oficial), o nome vale mais que a categoria; (3) **TMDB**: idioma original.
+- Confirmado ao abrir sempre vence a lista. Legendado pela lista **não diz o idioma da legenda** (só "Legendado"). Sem nenhuma informação a tela mostra só o aviso de que os idiomas aparecem depois de abrir o vídeo uma vez. Faixa de nome técnico, sem idioma reconhecível, não aparece.
+- Limite: navegadores como o Chrome não listam faixas de arquivos MP4/MKV diretos; nesses aparelhos a linha "confirmado" pode nunca aparecer (HLS e Safari/WebViews que listam, sim).
+- Regras em `app/js/regras-idiomas.js`; testes `tests/unit/regras-idiomas.test.js` e `24_tela_do_filme.robot`.
+
+
+## Legendas da internet no player (#392, 31/dez/2026)
+- Configurações › **Legendas da internet** (só filme e série, nunca canal ao vivo): "Buscar legendas na internet" lista as opções por idioma (Português Brasil/Portugal, Inglês, Espanhol; até 3 por idioma, a comum antes da "para surdos", a mais baixada primeiro). Escolher uma liga a legenda sobre o vídeo; "Tirar a legenda da internet" desliga.
+- A busca usa o id do TMDB guardado no aparelho (episódio: id da série + temporada + episódio); sem ele, cai no nome do título.
+- **Chave só no servidor**: variável `API_TRADUCTION_KEY` (Vercel), função `/api/legendas` com login. Opcionais: `OPENSUBTITLES_USER` e `OPENSUBTITLES_PASSWORD` (cota maior do serviço), `LEGENDAS_LIMITE_DIARIO` (padrão 4, abaixo dos 5 downloads/dia do plano sem conta).
+- **Cota**: buscar lista não gasta download. Baixar: primeiro o cache no banco (`cache_legendas`, grátis para todos), depois o contador do dia (`cota_legendas`); se o serviço disser que acabou (remaining 0, 406, 429) o dia fecha. Mensagens em português (`CLIdiomas.mensagemDeLegenda`).
+- Legenda baixada vira WebVTT no servidor (`lib/legendas.js`). Testes: `tests/unit/legendas.test.js`, `21_player_novo.robot`. Não testado contra o serviço real (a nuvem não alcança o host); conferir no preview com a chave.
+- **Banner e logo da Home (#390, #391; 31/dez/2026):** a arte do destaque ocupa o lado direito do banner (sem área vazia, com degradê para o texto); o logotipo da coluna cresce (30 px aberto, "CH" de 30 px fechado) e a data aparece curta ("qui., 31 de dez. · 05:29") numa linha só, sem ser cortada.
 ## Novas opções de Configurações (31/dez/2026, pedido do CaDu; #408, #413, #414)
 - **Validade (#408):** em Perfil › Minhas informações, o cliente vê "Ativo · faltam N dias" (ou "Vencido"), a data e uma barra que mostra os **últimos 30 dias** da validade (30 dias ou mais = cheia). Administrador e plano sem vencimento não têm barra. Regra: `CLConfigRegras.validade`.
 - **Limpar histórico (#413):** Configurações › Perfil e histórico, com confirmação na tela. Apaga só o **Continuar assistindo** do perfil (e a barrinha de progresso) e o último canal visto. **Nunca** apaga Minha Lista, notas nem lembretes de programas. O app não guarda histórico de buscas, então não há o que limpar nelas.

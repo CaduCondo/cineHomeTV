@@ -208,3 +208,18 @@ test('Dado filmografia do TMDB, quando procuro filmes do ator, então ela també
   const r = D.filmesDoAtor('Ana', itens, { filmografia: [{ titulo: 'Filme A', ano: 2020 }] });
   assert.deepEqual(r.map((x) => x.id), ['1']);
 });
+
+/* ---------- país e streaming levam à listagem filtrada (#401, #403) ---------- */
+test('país de origem abre Todos com o filtro País (nome sem acento e minúsculo)', () => {
+  assert.equal(D.linkDoPais('movie', 'Brasil'), 'filmes.html?c=all&pais=brasil');
+  assert.equal(D.linkDoPais('series', 'Estados Unidos'), 'series.html?c=all&pais=estados%20unidos');
+  assert.equal(D.linkDoPais('movie', ''), '');
+});
+
+test('logo do streaming abre a listagem com o botão da plataforma; plataforma que a lista não tem fica sem link', () => {
+  const itens = [{ id: '1', c: '62', n: 'Filme A' }];
+  const cats = [{ id: '62', name: 'Netflix' }];
+  const link = D.linkDoStreaming('movie', 'Netflix', itens, cats);
+  assert.ok(/^filmes\.html\?c=s%3A/.test(link), link);
+  assert.equal(D.linkDoStreaming('movie', 'Disney Plus', itens, cats), '');
+});
