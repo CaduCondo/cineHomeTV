@@ -253,6 +253,7 @@ Regras puras em `app/js/regras-assistir.js` (testes em `tests/unit/regras-assist
   - **Filmes e Séries:** voltando do detalhe ou do player (seta Voltar ou Voltar do controle), a lista volta com a mesma categoria, busca, ordem, filtros e rolagem e **com o foco no título que foi aberto**. Entrando pelo Início, começa do topo. A série abre na **temporada do último episódio assistido**.
 - **Continuar assistindo:** o player guarda o minuto a cada 5 s, ao pausar e ao sair. Ao abrir de novo, continua de onde parou (menos de 2 s ou os últimos 10 s: começa do zero). O botão do detalhe diz **"Continuar de 12:34"** (série: e o episódio, "· T2 E3"); terminado (95% ou mais), volta a "Assistir".
   - **Barrinha:** capa de filme e série (listagem, Home, Minha lista/Histórico, Relacionadas) e episódio mostram uma **barrinha fina embaixo** com quanto já foi assistido. A **cor muda** conforme avança: vermelho no começo → amarelo → verde no fim. Série usa o último episódio assistido.
+  - **Prévia do título (#397):** a página do filme/série também mostra a barrinha embaixo da prévia (filme: o filme; série: o episódio em que parou) e ela cresce enquanto a prévia toca.
 
 ## 17. Configurações (todos os usuários) — pronto em parte (issue #61)
 

@@ -41,6 +41,15 @@ function PreviaDoTitulo(props) {
     window.addEventListener('pagehide', guardarOnde);
     return function () { if (v) v.removeEventListener('timeupdate', aoAndar); window.removeEventListener('pagehide', guardarOnde); guardarOnde(); if (fonte.current) fonte.current.parar(); };
   }, [alvo && alvo.url]);
+  // Barra de tempo assistido embaixo da prévia (#397): começa no que já foi visto e cresce enquanto toca
+  var pc = React.useState(alvo ? CL.progressOf(alvo.chave) : 0), pctVisto = pc[0], setPct = pc[1];
+  React.useEffect(function () { setPct(alvo ? CL.progressOf(alvo.chave) : 0); }, [alvo && alvo.chave]);
+  React.useEffect(function () {
+    var v = video.current, ult = 0;
+    function andou() { var n = Date.now(); if (n - ult < 1000 || !(v.duration > 0)) return; ult = n; setPct(Math.min(100, Math.round(v.currentTime / v.duration * 100))); }
+    if (v) v.addEventListener('timeupdate', andou);
+    return function () { if (v) v.removeEventListener('timeupdate', andou); };
+  }, []);
   var ultimoClique = React.useRef(0);
   function clicar() {
     if (!alvo) return setSt({ estado: 'pronto', erro: props.semVideo });
@@ -73,7 +82,8 @@ function PreviaDoTitulo(props) {
     },
       h('video', { ref: video, className: 'previa__video', playsInline: true, preload: 'none', poster: capa || undefined, 'aria-hidden': 'true' }),
       st.estado !== 'tocando' && h('span', { className: 'previa-titulo__play', 'aria-hidden': 'true' }, h(C.Icon, { name: 'play', size: 40, fill: true })),
-      st.erro && h('span', { className: 'previa__erro', role: 'alert' }, st.erro)),
+      st.erro && h('span', { className: 'previa__erro', role: 'alert' }, st.erro),
+      pctVisto > 0 && h(C.ProgressBar, { value: pctVisto })),
     // #201: abaixo da prévia só o crédito (sem o título repetido nem a dica de toque; a dica fica no aria-label do botão)
     props.creditos);
 }
