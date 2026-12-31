@@ -82,6 +82,20 @@
     return { linhas: linhas, aviso: AVISO };
   }
 
-  var API = { versaoDaLista: versaoDaLista, idiomasDasFaixas: idiomasDasFaixas, idiomaOriginal: idiomaOriginal, linhasDeIdioma: linhasDeIdioma };
+  /** Códigos da função /api/legendas (OpenSubtitles) → frase clara para a pessoa. */
+  var MSG_LEGENDA = {
+    sem_chave: 'A busca de legendas ainda não está ligada neste site.',
+    cota_esgotada: 'O limite de legendas da internet de hoje foi atingido. Tente de novo amanhã.',
+    precisa_login: 'O serviço de legendas pediu login para baixar. Avise o administrador.',
+    nao_autorizado: 'Entre na sua conta para buscar legendas.',
+    indisponivel: 'Não foi possível buscar legendas agora. Tente de novo em instantes.',
+    sem_resultado: 'Nenhuma legenda encontrada para este título.'
+  };
+  function mensagemDeLegenda(codigo) { return MSG_LEGENDA[codigo] || MSG_LEGENDA.indisponivel; }
+
+  /** Rótulo de uma opção da busca: "Português (Brasil) · nome da versão". */
+  function rotuloDaLegendaNet(l) { return l.nomeIdioma + (l.nome ? ' · ' + String(l.nome).slice(0, 40) : ''); }
+
+  var API = { versaoDaLista: versaoDaLista, idiomasDasFaixas: idiomasDasFaixas, idiomaOriginal: idiomaOriginal, linhasDeIdioma: linhasDeIdioma, mensagemDeLegenda: mensagemDeLegenda, rotuloDaLegendaNet: rotuloDaLegendaNet };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLIdiomas = API;
 })(typeof window !== 'undefined' ? window : globalThis);

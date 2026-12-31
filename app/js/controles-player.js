@@ -572,6 +572,9 @@
       ls.forEach(function (x, i) { itensL.push({ id: 'l:' + x.i, rotulo: nomesL[i], ativo: x.ativa, acao: function () { f.escolherLegenda(x.i); } }); });
       this._secao('legendas', 'Faixas de legendas', itensL, ls.length ? '' : 'Este vídeo não tem legendas.');
 
+      // Legendas da internet (issue #392): busca opcional no OpenSubtitles pelo servidor; só filme e série
+      if (this.r.tipo !== 'live') this._legendasDaInternet();
+
       // Configurações de legendas: tamanho, cor e fundo (guardadas no aparelho)
       var pref = P.preferenciaDeLegenda(CL.get('player.legenda', null)), L = P.LEGENDA;
       function grupo(chave, lista) {
@@ -586,6 +589,35 @@
       });
 
       if (foco) { var alvo = this.corpo.querySelector('[data-item="' + foco + '"]'); if (alvo) alvo.focus(); }
+    }
+
+    /** Seção "Legendas da internet": buscar → escolher o idioma → baixar → ligar sobre o vídeo. Resultados e erros em português. */
+    _legendasDaInternet() {
+      var self = this, r = this.r, f = this.f, I = window.CLIdiomas, net = this.net = this.net || { fase: 'inicio', legendas: [], msg: '' }, itens = [];
+      function pedirBusca() {
+        var ficha = CL.dadosTmdbGuardados(r.tipo, r.q.get('id')) || {};
+        var p = { acao: 'buscar', tipo: r.tipo === 'series' ? 'episodio' : 'filme', titulo: ficha.titulo || (r.titulo || '').split(' · ')[0] };
+        if (ficha.tmdb_id) p.tmdb = ficha.tmdb_id;
+        if (r.tipo === 'series') { p.temporada = r.q.get('s') || 1; p.episodio = r.q.get('n') || 1; }
+        net.fase = 'buscando'; net.msg = 'Buscando legendas…';
+        CL.auth.legendas(p).then(function (j) {
+          if (j && j.ok && j.legendas && j.legendas.length) { net.fase = 'lista'; net.legendas = j.legendas; net.msg = ''; }
+          else { net.fase = 'inicio'; net.msg = I.mensagemDeLegenda(j && j.ok ? 'sem_resultado' : j && j.codigo); }
+          if (self.c.painel === self) self.desenhar();
+        });
+      }
+      function baixar(l) {
+        net.msg = 'Baixando legenda…';
+        CL.auth.legendas({ acao: 'baixar', id: l.id }).then(function (j) {
+          if (j && j.ok && j.vtt) { f.legendaExterna(j.vtt, I.rotuloDaLegendaNet(l)); net.msg = 'Legenda ligada: ' + I.rotuloDaLegendaNet(l); }
+          else net.msg = I.mensagemDeLegenda(j && j.codigo);
+          if (self.c.painel === self) self.desenhar();
+        });
+      }
+      if (net.fase === 'lista') net.legendas.forEach(function (l) { itens.push({ id: 'n:' + l.id, rotulo: I.rotuloDaLegendaNet(l), ativo: false, acao: function () { baixar(l); } }); });
+      else if (net.fase !== 'buscando') itens.push({ id: 'n:buscar', rotulo: 'Buscar legendas na internet', ativo: false, acao: pedirBusca });
+      if (f.temLegendaExterna()) itens.push({ id: 'n:tirar', rotulo: 'Tirar a legenda da internet', ativo: false, acao: function () { f.tirarLegendaExterna(); net.msg = ''; } });
+      this._secao('legendas', 'Legendas da internet', itens, net.msg);
     }
 
     _secao(nomeIcone, titulo, itens, aviso) {

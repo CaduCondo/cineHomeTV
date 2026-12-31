@@ -111,6 +111,23 @@
     /** i = -1 volta para a automática. Arquivo direto só tem uma qualidade: nada a fazer. */
     escolherVideo(i) { if (this.hls) this.hls.currentLevel = i; }
 
+    /** Legenda baixada da internet (issue #392): WebVTT já pronto, ligada sobre o vídeo. Só uma por vez. */
+    legendaExterna(vtt, rotulo) {
+      this.tirarLegendaExterna();
+      var url = URL.createObjectURL(new Blob([vtt], { type: 'text/vtt' }));
+      var t = document.createElement('track');
+      t.kind = 'subtitles'; t.label = rotulo; t.src = url; t.default = true; t.dataset.externa = '1';
+      this.v.appendChild(t);
+      this._urlExterna = url;
+      t.addEventListener('load', function () { t.track.mode = 'showing'; });
+      t.track.mode = 'showing';
+    }
+    tirarLegendaExterna() {
+      Array.prototype.forEach.call(this.v.querySelectorAll('track[data-externa]'), function (t) { t.track.mode = 'disabled'; t.remove(); });
+      if (this._urlExterna) { URL.revokeObjectURL(this._urlExterna); this._urlExterna = null; }
+    }
+    temLegendaExterna() { return !!this.v.querySelector('track[data-externa]'); }
+
     /** Legendas; i = -1 desliga. */
     faixasDeLegenda() {
       if (this.hls) {

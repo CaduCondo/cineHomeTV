@@ -343,6 +343,12 @@
     return Promise.resolve(d || null);
   };
 
+  /** Legendas da internet, modo de teste: o teste põe a resposta pronta em cl.mock.legendas ({ buscar: {...}, baixar: {...} }). */
+  ServicoAuth.prototype.legendas = function (params) {
+    var m = this.sessao() ? (this._ler('cl.mock.legendas', {}) || {})[params.acao] : null;
+    return Promise.resolve(m || { ok: false, codigo: 'indisponivel' });
+  };
+
   /** Página do ator, modo de teste: o teste põe a ficha pronta em cl.mock.tmdbAtor (nome → ficha). */
   ServicoAuth.prototype.tmdbAtor = function (nome) {
     var d = this.sessao() ? (this._ler('cl.mock.tmdbAtor', {}) || {})[nome] : null;

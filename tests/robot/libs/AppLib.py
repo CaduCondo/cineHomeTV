@@ -285,6 +285,24 @@ class AppLib:
         dados = {titulo: {'plataformas': [streaming], 'plataformasLogos': [{'nome': streaming, 'logo': svg}]}}
         self.page.evaluate("(d) => localStorage.setItem('cl.mock.tmdb', JSON.stringify(d))", dados)
 
+    def simular_legendas_da_internet(self, cenario):
+        """Põe a resposta pronta do /api/legendas (só no modo de teste, issue #392). cenario: 'achou' ou 'cota'."""
+        import json
+        if cenario == 'cota':
+            m = {'buscar': {'ok': True, 'legendas': [{'id': 9, 'idioma': 'en', 'nomeIdioma': 'Inglês', 'nome': 'Rls', 'baixados': 1}]},
+                 'baixar': {'ok': False, 'codigo': 'cota_esgotada'}}
+        else:
+            vtt = 'WEBVTT\n\n00:00:00.000 --> 00:00:30.000\nLegenda de teste\n'
+            m = {'buscar': {'ok': True, 'legendas': [{'id': 9, 'idioma': 'pt-br', 'nomeIdioma': 'Português (Brasil)', 'nome': 'Rls', 'baixados': 5}]},
+                 'baixar': {'ok': True, 'vtt': vtt}}
+        self.page.evaluate("(d) => localStorage.setItem('cl.mock.legendas', JSON.stringify(d))", m)
+
+    def legenda_da_internet_ligada(self):
+        """Confere que o vídeo tem uma legenda baixada da internet ligada (showing)."""
+        ok = self.page.evaluate("() => { const t = document.querySelector('track[data-externa]'); return !!t && t.track.mode === 'showing'; }")
+        if not ok:
+            raise AssertionError('Nenhuma legenda da internet está ligada no vídeo.')
+
     def simular_tmdb_datas(self, titulo, data, temp1, temp2):
         """Resposta pronta do TMDB só com a data de lançamento da série e a de cada temporada (#253/#254), sem elenco."""
         dados = {titulo: {'dataLancamento': data, 'temporadas': [{'numero': 1, 'data': temp1}, {'numero': 2, 'data': temp2}], 'elenco': [], 'plataformas': [], 'plataformasLogos': []}}

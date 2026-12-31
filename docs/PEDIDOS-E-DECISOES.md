@@ -268,3 +268,4 @@ CaDu pediu que tudo o que o usuário salva ou altera fique gravado no aparelho, 
 ## 31/dez/2026 — Senha, Adultos, setas e menus (#375 a #379)
 - Cadu pediu: senha de Adultos em modal; Adultos em subcategorias (carregava muita coisa); seta ⤷ para subcategorias; menu sumia com DevTools aberto (janela baixa); letra menor nos menus de Filmes/Séries. Detalhe em `docs/REGRAS_DE_NEGOCIO.md`.
 - Decisão do Claude (avisada): faixas por letra porque a lista tem um grupo adulto só; mãe continua ▼/▲; TV ao Vivo adulto fica para depois.
+- 31/dez/2026: sobre legendas que faltam o CaDu deixou a escolha com o Claude e cadastrou a chave do OpenSubtitles na Vercel (`API_TRADUCTION_KEY`). Feito a busca opcional no player (#392), com cache e limite diário próprio.
