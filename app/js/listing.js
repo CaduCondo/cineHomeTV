@@ -282,7 +282,7 @@
           comFiltros && barraDeFiltros(),
           pedeSenha
             ? h(C.PinPrompt, {
-              titulo: 'Categoria bloqueada', texto: 'Digite a senha de bloqueio para ver "' + rotuloAtivo + '".',
+              titulo: 'Categoria bloqueada', modal: true, texto: 'Digite a senha de bloqueio para ver "' + rotuloAtivo + '".',
               erro: pinErro.erro, tentativa: pinErro.n, bloqueadoAte: CL.bloqueio.esperaAte(), aoConfirmar: conferirSenha,
               aoCancelar: function () { CL.set('cat.' + KIND, 'all'); set({ cat: 'all', q: '', limit: PAGE }); setPinErro({ erro: '', n: 0 }); }, rotuloCancelar: 'Voltar para Todos'
             })

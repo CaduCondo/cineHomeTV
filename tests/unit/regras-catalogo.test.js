@@ -273,3 +273,34 @@ test('menu: a contagem rápida dá o mesmo número que contar botão por botão,
   // cada botão tem de contar exatamente o que a tela mostra ao clicar nele
   menu.forEach((m) => assert.equal(m.n, K.itensDoMenu(m.id, ctx).length, 'contagem do botão ' + m.id));
 });
+
+/* ---------- #376: Adultos grande é repartido em faixas do alfabeto (⤷ A–C, D–F...) ---------- */
+test('#376 Dado uma categoria adulta enorme, Então o menu ganha faixas A–C, D–F... sem misturar títulos e sem perder nenhum', () => {
+  const G = require('../../app/js/categorias.js');
+  const nomes = ['Álamo', 'Bela', 'Casa', 'Dado', 'Eva', 'Foco', 'Gol', 'Zebra', '7 Dias', '"Zorro"'];
+  const cats = [{ id: '1', name: 'Ação' }, { id: 'x', name: 'Filmes I Adultos +18' }];
+  const itens = [it(1, 'Normal', { c: '1' })];
+  for (let i = 0; i < 700; i++) itens.push(it('a' + i, nomes[i % nomes.length] + ' ' + i, { c: 'x' }));
+  const r = G.organizar(cats, itens, { rotuloAdulto: G.ROTULO_ADULTO, nomeAdultoCompleto: true });
+  const ctx = { tipo: 'movie', itens: r.itens, categorias: r.categorias, minhaLista: [] };
+  const m = K.montarMenu(ctx);
+  const sub = m.find((x) => x.pai === 'adulto');
+  assert.equal(sub.temFilhas, true);
+  const faixas = m.filter((x) => x.pai === sub.id);
+  assert.ok(faixas.length >= 4 && faixas.every((f) => f.nivel === 2));
+  assert.equal(faixas.reduce((t, f) => t + f.n, 0), 700, 'a soma das faixas é a categoria inteira');
+  assert.deepEqual(faixas.map((f) => f.n), faixas.map((f) => K.itensDoMenu(f.id, ctx).length), 'contagem do menu = itens da faixa');
+  const ac = K.itensDoMenu(sub.id + '|AC', ctx).map((x) => x.n[0]);
+  assert.ok(ac.every((l) => 'ÁBC'.includes(l)), 'A–C só tem A, B, C (com acento também)');
+  assert.ok(K.itensDoMenu(sub.id + '|VZ', ctx).every((x) => /^"?Z/.test(x.n)), 'aspas na frente do nome não contam');
+  assert.ok(K.itensDoMenu(sub.id + '|09', ctx).every((x) => /^7/.test(x.n)));
+});
+
+test('#376 Dado uma categoria adulta pequena, Então não ganha faixas', () => {
+  const G = require('../../app/js/categorias.js');
+  const cats = [{ id: 'x', name: 'Filmes I Adultos +18' }];
+  const itens = [it('a1', 'Bela', { c: 'x' }), it('a2', 'Zeca', { c: 'x' })];
+  const r = G.organizar(cats, itens, { rotuloAdulto: G.ROTULO_ADULTO, nomeAdultoCompleto: true });
+  const m = K.montarMenu({ tipo: 'movie', itens: r.itens, categorias: r.categorias, minhaLista: [] });
+  assert.equal(m.filter((x) => x.nivel === 2).length, 0);
+});

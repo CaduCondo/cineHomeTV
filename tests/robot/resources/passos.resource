@@ -650,6 +650,12 @@ Escolho a categoria de canais "${nome}"
 Aparece a tela pedindo a senha de bloqueio
     App.Tela De Senha Aparece
 
+A senha de bloqueio é uma modal por cima da tela
+    App.Senha Esta Em Modal
+
+O regime da tela é "${regime}"
+    App.Regime Da Tela E    ${regime}
+
 A tela de senha de bloqueio não aparece
     App.Tela De Senha Nao Aparece
 
@@ -1677,8 +1683,11 @@ Vejo na Home 4 cards com o Kids colorido e o texto centralizado
 Vejo no menu lateral o item Kids colorido
     App.Menu Lateral Tem Kids Colorido
 
-Na aba "${aba}" do Kids vejo só "${titulos}"
-    App.Kids Mostra So Titulos Infantis    ${aba}    ${titulos}
+Vejo no Kids o destaque e as fileiras de canais, filmes e séries
+    App.Kids Tem Destaque E Tres Fileiras
+
+Na fileira "${secao}" do Kids vejo só "${titulos}"
+    App.Kids Mostra So Titulos Infantis    ${secao}    ${titulos}
 # ---------- Outras fontes de sinopse, elenco, episódio e biografia (34_outras_fontes.robot, pedido do Cadu de 30/dez/2026) ----------
 A Wikipédia em "${idioma}" conhece "${titulo}" e diz "${texto}"
     App.Simular Wikipedia    ${idioma}    ${titulo}    ${titulo}    ${texto}
