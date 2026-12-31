@@ -157,6 +157,9 @@
         var juntos = window.CLCatalog.agruparTitulos(r[0]);
         var o = CL.organizarCategorias(r[1][KIND] || [], juntos.itens, window.CLCategorias && CLCategorias.ROTULO_ADULTO, true);
         set({ items: o.itens, cats: o.categorias, grupoDe: juntos.grupoDe });
+        // preenche País e Idioma do catálogo inteiro aos poucos (a tela atualiza os combos a cada 5 lotes, para não pesar)
+        var lotes = 0;
+        CL.completarPaises(KIND, o.itens, function (fim) { if (fim || ++lotes % 5 === 0) setVersaoLista(function (v) { return v + 1; }); });
       });
     }, []);
 

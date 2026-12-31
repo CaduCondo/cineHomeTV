@@ -672,6 +672,35 @@
     Object.keys(m).sort(function (a, b) { return m[b].em - m[a].em; }).slice(MAX_TMDB).forEach(function (k) { delete m[k]; });
     CL.set('tmdbcompleto', m);
   }
+  /* PREENCHER O FILTRO PAÍS (e Idioma) DO CATÁLOGO INTEIRO: o provedor não manda país, e a ficha do TMDB só era guardada
+     quando alguém abria o título (por isso o combo mostrava quase nada). Agora, com a listagem aberta, pede ao servidor
+     lotes de 24 títulos sem ficha, um lote por vez e devagar, e guarda aqui. Título que o TMDB não acha fica marcado (semFicha)
+     para não perguntar de novo. Para sozinho ao fechar a tela, sem servidor/token ou quando já está tudo preenchido. */
+  var MAX_FICHAS = 20000; // trava de segurança: o armazenamento do navegador é limitado
+  CL.guardarFichasEmLote = function (t, mapa) {
+    var m = CL.get('tmdbfichas', {});
+    Object.keys(mapa).forEach(function (id) {
+      var n = mapa[id], a = m[t + ':' + id] || {};
+      m[t + ':' + id] = { pais: a.pais && a.pais.length ? a.pais : (n.pais || []), classificacao: a.classificacao || '', duracao: a.duracao || n.duracao || 0, idioma: a.idioma || n.idioma || '', semFicha: n.semFicha ? 1 : undefined };
+    });
+    CL.set('tmdbfichas', m);
+  };
+  CL.completarPaises = function (t, itens, aoAtualizar) {
+    if (CL._paisesRodando || !CL.auth || !CL.auth.tmdbPaises || !window.CLCatalogo) return;
+    CL._paisesRodando = true;
+    var tipo = t === 'series' ? 'serie' : 'filme', falhas = 0;
+    (function proximo() {
+      var fichas = CL.fichasTmdb(t), total = Object.keys(fichas).length;
+      var lote = total >= MAX_FICHAS ? [] : window.CLCatalogo.proximoLote(itens, fichas, 24);
+      if (!lote.length || falhas >= 3) { CL._paisesRodando = false; if (aoAtualizar) aoAtualizar(true); return; }
+      CL.auth.tmdbPaises(tipo, lote).then(function (r) {
+        if (!r) { CL._paisesRodando = false; if (aoAtualizar) aoAtualizar(true); return; } // sem servidor/login: para
+        if (Object.keys(r).length) { falhas = 0; CL.guardarFichasEmLote(t, r); } else falhas++; // lote em que o TMDB falhou: tenta de novo, até 3 vezes
+        if (aoAtualizar) aoAtualizar();
+        setTimeout(proximo, 1500);
+      }).catch(function () { CL._paisesRodando = false; });
+    })();
+  };
   /** Fichas de um tipo ('movie' | 'series') como { id: ficha }. */
   CL.fichasTmdb = function (t) {
     var m = CL.get('tmdbfichas', {}), out = {};

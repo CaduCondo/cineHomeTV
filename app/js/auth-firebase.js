@@ -374,6 +374,17 @@
     }).catch(function () { return null; });
   };
 
+  /** País e idioma de vários títulos de uma vez (preenche o filtro País): { tipo, itens:[{id,titulo,ano}] } → { id: ficha } ou null. */
+  ServicoAuthFirebase.prototype.tmdbPaises = function (tipo, itens) {
+    var self = this;
+    if (!this.sessao()) return Promise.resolve(null);
+    return this._token().then(function (t) {
+      if (!t) return null;
+      return self.fetch(self.apiBase + '/api/paises', { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo: tipo, itens: itens }) })
+        .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return j && j.fichas ? j.fichas : null; });
+    }).catch(function () { return null; });
+  };
+
   /** Página do ator: nome → { foto, nascimento, local, bio, filmografia[{titulo, ano, papel, nota, data}] } do TMDB, ou null. */
   ServicoAuthFirebase.prototype.tmdbAtor = function (nome) {
     var self = this;

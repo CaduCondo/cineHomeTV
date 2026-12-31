@@ -18,6 +18,8 @@
   var L = typeof module !== 'undefined' && module.exports ? require('./listagem.js') : root.CLListagem;
   // Limpeza de categorias (issue #116). Opcional: sem o módulo, os nomes vêm como antes.
   var G = typeof module !== 'undefined' && module.exports ? require('./categorias.js') : root.CLCategorias;
+  // Nome do país em português, uma vez só ("US" e "United States" viram "Estados Unidos"). Sem o módulo, os nomes seguem como vieram.
+  var P = typeof module !== 'undefined' && module.exports ? require('./regras-paises.js') : root.CLPaises;
   var norm = L.normalizarTexto;
 
   var NOTAS = [9, 8, 7, 6, 5];         // faixas do combo Nota: "9,00 ou mais"... "5,00 ou mais"
@@ -197,7 +199,8 @@
 
   /** País (não vem do provedor: vem da ficha do TMDB já guardada neste aparelho, campo `pais`). */
   function paisDoItem(x) {
-    return (x.pais || []).map(function (p) { return { chave: norm(p), nome: p }; });
+    // fichas guardadas antes da correção podem ter sigla ou nome em inglês: normaliza aqui também, e junta os repetidos
+    return (P ? P.nomesDosPaises(x.pais) : (x.pais || [])).map(function (p) { return { chave: norm(p), nome: p }; });
   }
 
   /**
@@ -435,6 +438,18 @@
     });
   }
 
+  /**
+   * Quais títulos pedir ao TMDB para preencher País e Idioma (aos poucos, em segundo plano): os que ainda NÃO têm ficha
+   * neste aparelho (nem a que o detalhe guardou, nem a que o lote já tentou), sem adulto, os com capa e nota primeiro
+   * (são os que a pessoa mais vê). Devolve até `max` como { id, titulo, ano }.
+   */
+  function proximoLote(itens, fichas, max) {
+    var f = fichas || {};
+    return (itens || []).filter(function (x) { return x && x.id != null && x.n && !x.adulto && !f[x.id]; })
+      .sort(function (a, b) { return (b.p ? 1 : 0) - (a.p ? 1 : 0) || (b.r || 0) - (a.r || 0); })
+      .slice(0, max || 24).map(function (x) { return { id: String(x.id), titulo: x.n, ano: x.y || undefined }; });
+  }
+
   /* ---------- filtros de "Todos" ---------- */
 
   // Ordem da árvore do Cadu: Ano de lançamento, Gênero, Nota, País, Plataforma de streaming
@@ -574,7 +589,7 @@
   }
 
   var API = {
-    CAMPOS: CAMPOS, CAMPOS_DOS_COMBOS: CAMPOS_DOS_COMBOS, comFichasDoTmdb: comFichasDoTmdb, anosDoMenu: anosDoMenu, GENEROS: GENEROS, ID_ADULTO: ID_ADULTO, LIMITE_CONTINUAR: LIMITE_CONTINUAR,
+    CAMPOS: CAMPOS, CAMPOS_DOS_COMBOS: CAMPOS_DOS_COMBOS, comFichasDoTmdb: comFichasDoTmdb, proximoLote: proximoLote, anosDoMenu: anosDoMenu, GENEROS: GENEROS, ID_ADULTO: ID_ADULTO, LIMITE_CONTINUAR: LIMITE_CONTINUAR,
     idDoMenu: idDoMenu, montarMenu: montarMenu, itensDoMenu: itensDoMenu, ordemPadrao: ordemPadrao,
     aplicarFiltros: aplicarFiltros, opcoesDosFiltros: opcoesDosFiltros, mensagemVazia: mensagemVazia,
     generosDoItem: generosDoItem, outrosDoItem: outrosDoItem, rotuloLista: rotuloLista,
