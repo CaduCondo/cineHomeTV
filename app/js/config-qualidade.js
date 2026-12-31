@@ -19,12 +19,19 @@
     }
   };
   var TELA = TELAS.qualidade;
+  /* Filmes e séries que a lista tem dublado E legendado: por qual começam (#372). Dentro do player dá para trocar. */
+  var IDIOMA = {
+    titulo: 'Filmes e séries começam em', opcoes: [{ id: 'dublado', rotulo: 'Dublado' }, { id: 'legendado', rotulo: 'Legendado' }],
+    ler: function () { return CL.prefGet('idiomaInicial', 'dublado'); }, gravar: function (v) { CL.prefSet('idiomaInicial', v); }
+  };
   
   function Qualidade(p) {
     var s = React.useState(TELA.ler()), atual = s[0], setAtual = s[1];
     var m = React.useState(''), aviso = m[0], setAviso = m[1];
     function escolher(op) { TELA.gravar(op.id); setAtual(op.id); setAviso('Guardado: ' + op.rotulo + '.'); }
     var detectado = '';
+    var si = React.useState(IDIOMA.ler()), idioma = si[0], setIdioma = si[1];
+    function escolherIdioma(op) { IDIOMA.gravar(op.id); setIdioma(op.id); setAviso('Guardado: começar ' + op.rotulo.toLowerCase() + '.'); }
     // foco na opção marcada, para o controle remoto já poder dar OK/mudar
     React.useEffect(function () { var b = document.querySelector('.opcoes__item.is-on') || document.querySelector('.opcoes__item'); if (b) b.focus(); }, []);
     return h('div', null,
@@ -37,7 +44,15 @@
             h('span', { className: 'opcoes__bola', 'aria-hidden': 'true' }), h('span', null, op.rotulo));
         })),
       aviso && h('div', { className: 'msg ok', role: 'status', style: { maxWidth: 720 } }, aviso),
-      h('p', { className: 'muted opcoes__explica' }, TELA.explica, detectado ? ' ' + detectado : ''));
+      h('p', { className: 'muted opcoes__explica' }, TELA.explica, detectado ? ' ' + detectado : ''),
+      h('h2', { className: 'h-md', style: { marginTop: 24 } }, IDIOMA.titulo),
+      h('div', { className: 'opcoes', role: 'radiogroup', 'aria-label': IDIOMA.titulo, 'data-testid': 'idioma-inicial' },
+        IDIOMA.opcoes.map(function (op) {
+          var on = op.id === idioma;
+          return h('button', { key: op.id, type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false', 'data-id': 'idioma-' + op.id, className: 'opcoes__item' + (on ? ' is-on' : ''), onClick: function () { escolherIdioma(op); } },
+            h('span', { className: 'opcoes__bola', 'aria-hidden': 'true' }), h('span', null, op.rotulo));
+        })),
+      h('p', { className: 'muted opcoes__explica' }, 'Vale para os filmes e séries que a lista tem nas duas versões. Dentro do player dá para trocar só para o vídeo que está passando.'));
   }
   window.CLConfig.qualidade = Qualidade; window.CLConfig.titulos.qualidade = 'Qualidade da imagem';
 })();

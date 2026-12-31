@@ -563,6 +563,15 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - Arquivo .m3u grande é lido em fatias, com andamento na tela. Dica: não baixe o .m3u (o Chrome bloqueia); use **Colar mensagem** ou **Usuário e senha**, que baixam sem criar arquivo.
 - Onde importar uma vez para todos: Painel > Minha lista > **Publicar para todos** (Firestore, plano grátis: 1 GiB, 50 mil leituras/dia; cada aparelho baixa ao entrar e a cada 6 h).
 
+## Títulos repetidos (dublado/legendado/4K) e ano no nome (pedidos do CaDu, 30 e 31/dez/2026; issues #369 a #372)
+
+- Filmes e séries repetidos na lista (dublado, legendado [L], 4K/HDR) viram **um card só**. Dentro do vídeo, em Configurações do player, a pessoa escolhe **Idioma** (Dublado/Legendado) e **Qualidade do filme** (4K, HDR...), continuando do mesmo ponto. Na série a troca de idioma vai para o mesmo episódio (temporada e número) da outra versão.
+- **Quando juntar (regra segura):** mesmo nome (sem ano, qualidade, etiqueta de idioma, acento e pontuação) **e** mesmo ano. Mesmo nome com anos diferentes (refilmagem, ex.: Duna 1984 e 2021) **nunca** se junta. Sem ano: só junta com o único título de mesmo nome que tenha o **mesmo pôster**. Na dúvida, fica separado.
+- O card que abre é o **dublado** (nome sem etiqueta conta como dublado quando existe um [L]) e, no mesmo idioma, a versão **mais leve** (sem 4K). Favoritos, notas e "continuar assistindo" antigos dos códigos juntados continuam valendo. A lista guardada no aparelho não muda: o agrupamento é só na hora de mostrar.
+- **Preferência** (Configurações › Qualidade da imagem › "Filmes e séries começam em"): Dublado (padrão) ou Legendado. Vale quando o título tem as duas versões.
+- O **nome mostrado não leva ano, qualidade (4K, HDR, 1080p, HEVC...) nem [L]/[D]**, com ou sem hífen separando. Código: `app/js/catalog.js` (`agruparTitulos`, `nomeDoTitulo`, `idiomasDe`); testes em `tests/unit/titulos-repetidos.test.js`.
+- Limite conhecido: versões com nomes diferentes (tradução diferente) não são juntadas.
+
 ## Área Kids (30/dez/2026, pedido do Cadu)
 
 - Novo item **Kids** no menu lateral (depois de Séries), colorido, e um 4º card colorido na Home. Os textos dos cards da Home ficam **centralizados**.
@@ -573,6 +582,13 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 ## Tela Filmes/Séries rápida e canal bloqueado no site (30/dez/2026)
 - O menu da esquerda conta todos os botões (gêneros, streamings, anos, adultos) em **uma passada** pela lista. Com 43 mil filmes a tela passou de ~30 s em "Carregando…" para menos de 1 s de cálculo. A contagem de cada botão continua igual ao que a tela mostra ao clicar nele (teste em `tests/unit/regras-catalogo.test.js`).
 - Site `https` (DEV/produção) **não toca nem consulta** provedor com endereço `http` (conteúdo misto + CORS). Nesse caso o canal e a programação mostram o motivo ("O navegador bloqueia…") em vez de "A conexão com o servidor falhou". Funciona no app Android/TV/Firestick e no localhost (`iniciar.bat`). Regra: `CLRules.bloqueadoPeloNavegador`.
+
+## Home com menu lateral e banner de destaques (pedido do CaDu, 31/dez/2026)
+
+- A Home **não tem mais barra no topo nem os 4 cards** (TV ao Vivo, Filmes, Séries, Kids): usa a **mesma coluna lateral** das outras telas, e Kids/Esportes ficam só no menu.
+- A coluna **carrega aberta** na Home e fecha no **primeiro clique** em qualquer lugar; depois só abre ao apontar o mouse ou focar com o controle. Enquanto está aberta no início, o conteúdo reserva o espaço dela (não fica por baixo).
+- No topo da Home entra um **banner grande de destaques** (regra `destaquesDaHome` em `rules.js`): filmes e séries recentes intercalados, só os que têm pôster, no máximo 6; troca sozinho a cada 8 s (pausa ao apontar/focar), tem pontinhos para escolher e o botão **Assistir** (abre a tela do filme/série).
+- Saiu da Home a contagem "N títulos/séries/canais" que ficava nos cards.
 
 ## Senha, Adultos, setas e menus (31/dez/2026, pedido do CaDu; #375 a #379)
 
