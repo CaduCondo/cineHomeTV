@@ -1721,7 +1721,7 @@ class AppLib:
         self.page.locator('.cl-hub', has_text=tela).first.click()
         self.page.wait_for_selector('.opcoes__item')
         self.page.locator('.opcoes__item', has=self.page.locator('span', has_text=re.compile('^' + re.escape(opcao)))).first.click()
-        alvo = self.page.locator('.opcoes__item.is-on')
+        alvo = self.page.locator('.opcoes__item.is-on').first  # a Qualidade vem antes de "Filmes e séries começam em" na mesma tela
         self.evidencias.marcar(alvo)
         return (alvo.inner_text() or '').strip()
 

@@ -351,6 +351,7 @@
         if (!vqs[vk]) { vqs[vk] = true; variantes.push({ id: o.x.id, e: o.x.e, idioma: o.idioma, rotulo: rot(o.idioma), qualidade: o.q.nome, peso: o.q.peso }); }
       });
       var item = Object.assign({}, p, { n: nomeDoTitulo(p.n) });
+      item.nb = g.itens.map(function (x) { return x.n; }).join(' '); // nomes originais, só para a busca
       if (g.itens.length > 1) {
         item.cs = cs; item.ids = ids;
         item.p = p.p || (g.itens.filter(function (x) { return x.p; })[0] || {}).p || '';
