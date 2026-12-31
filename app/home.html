@@ -58,10 +58,12 @@ function App() {
       h('span', { style: { flex: '1 1 260px' } }, CL.avisoDaLista().texto),
       h(C.ActionButton, { variant: 'primary', icon: 'refresh', onClick: function () { location.href = 'lista.html?trocar=1'; } }, 'Atualizar lista')),
 
-    h('div', { className: 'hub3' },
+    h('div', { className: 'hub3 hub4 hub-home' },
       h(C.HubTile, { icon: 'live', title: 'TV ao Vivo', subtitle: CL.num(counts.live) + ' canais', onClick: function () { location.href = 'tv.html'; } }),
       h(C.HubTile, { icon: 'film', title: 'Filmes', subtitle: CL.num(counts.movie) + ' títulos', onClick: function () { location.href = 'filmes.html'; } }),
-      h(C.HubTile, { icon: 'series', title: 'Séries', subtitle: CL.num(counts.series) + ' séries', onClick: function () { location.href = 'series.html'; } })),
+      h(C.HubTile, { icon: 'series', title: 'Séries', subtitle: CL.num(counts.series) + ' séries', onClick: function () { location.href = 'series.html'; } }),
+      // 4º card, colorido e com cara de criança (pedido do Cadu, 30/dez/2026); abre a área Kids
+      h(C.HubTile, { kids: true, icon: 'kids', title: 'Kids', subtitle: 'Desenhos e diversão', onClick: function () { location.href = 'kids.html'; } })),
 
     filmes.length > 0 && h('div', { className: 'bloco' },
       h(C.Carousel, { titulo: 'Últimos filmes adicionados', tituloHref: 'filmes.html?c=new', perPage: 6 }, filmes.map(function (x) {

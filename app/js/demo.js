@@ -1,8 +1,8 @@
 /* Catálogo de demonstração: filmes abertos da Blender com vídeo de verdade + vitrine com pôsteres reais + títulos de exemplo. */
 CL.demoCatalog = function () {
   var A = 'assets/Demo/', G = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/', P = 'assets/Pessoas/';
-  var CATS = [['free', 'Cinema livre (com vídeo)'], ['lanc', 'Lançamentos'], ['acao', 'Ação'], ['comedia', 'Comédia'], ['drama', 'Drama'], ['ficcao', 'Ficção científica'], ['terror', 'Terror'], ['doc', 'Documentários'], ['nf', 'Netflix'], ['ds', 'Disney+'], ['ap', 'Apple TV+']];
-  var GENRE = { free: 'Animação', lanc: 'Drama', acao: 'Ação, Aventura', comedia: 'Comédia', drama: 'Drama', ficcao: 'Ficção científica', terror: 'Terror, Suspense', doc: 'Documentário', nf: 'Drama', ds: 'Aventura', ap: 'Drama' };
+  var CATS = [['free', 'Cinema livre (com vídeo)'], ['lanc', 'Lançamentos'], ['acao', 'Ação'], ['comedia', 'Comédia'], ['drama', 'Drama'], ['ficcao', 'Ficção científica'], ['terror', 'Terror'], ['doc', 'Documentários'], ['nf', 'Netflix'], ['ds', 'Disney+'], ['ap', 'Apple TV+'], ['kids', 'Kids | Infantil']];
+  var GENRE = { free: 'Animação', lanc: 'Drama', acao: 'Ação, Aventura', comedia: 'Comédia', drama: 'Drama', ficcao: 'Ficção científica', terror: 'Terror, Suspense', doc: 'Documentário', nf: 'Drama', ds: 'Aventura', ap: 'Drama', kids: 'Animação, Família' };
   var CAST = ['Ana Souza', 'Bruno Lima', 'Clara Reis', 'Diego Rocha', 'Elisa Prado', 'Fábio Dias', 'Gabriela Melo', 'Hugo Neves'];
   var n = 100;
   // personagens de exemplo (#287): na lista real eles vêm do TMDB; na demonstração aparecem para mostrar o layout (personagem em cima da foto, ator embaixo)
@@ -37,7 +37,7 @@ CL.demoCatalog = function () {
     ['Cartas para Ninguém', 2023, 8.1, 'drama'], ['A Margem do Rio', 2022, 7.7, 'drama'], ['Silêncio de Inverno', 2020, 8.3, 'drama'], ['O Peso do Nome', 2018, 7.5, 'drama'],
     ['Órbita Zero', 2024, 7.6, 'ficcao'], ['Planeta Esquecido', 2021, 6.9, 'ficcao'], ['Código Delta', 2019, 7.2, 'ficcao'],
     ['A Casa dos Ecos', 2023, 6.5, 'terror'], ['Noite sem Fim', 2022, 6.0, 'terror'], ['O Porão', 2020, 6.8, 'terror'],
-    ['Noites de Vidro', 2024, 7.9, 'nf'], ['Ilha Sem Mapa', 2023, 7.2, 'nf'], ['O Jogo da Casa', 2025, 6.8, 'nf'], ['Reino das Marés', 2022, 8.1, 'ds'], ['Cavaleiros do Vale', 2021, 7.0, 'ds'], ['Órbita 9', 2024, 7.7, 'ap'], ['Planeta Azul Profundo', 2022, 8.0, 'doc'], ['Vozes da Floresta', 2021, 7.8, 'doc'], ['Cidades Invisíveis', 2019, 7.4, 'doc']
+    ['Super Bichinhos', 2024, 7.0, 'kids'], ['A Turma do Quintal', 2023, 7.4, 'kids'], ['Noites de Vidro', 2024, 7.9, 'nf'], ['Ilha Sem Mapa', 2023, 7.2, 'nf'], ['O Jogo da Casa', 2025, 6.8, 'nf'], ['Reino das Marés', 2022, 8.1, 'ds'], ['Cavaleiros do Vale', 2021, 7.0, 'ds'], ['Órbita 9', 2024, 7.7, 'ap'], ['Planeta Azul Profundo', 2022, 8.0, 'doc'], ['Vozes da Floresta', 2021, 7.8, 'doc'], ['Cidades Invisíveis', 2019, 7.4, 'doc']
   ].forEach(function (m) { movie.push(mock(m[0], m[1], m[2], m[3])); });
 
   /* séries */
@@ -68,10 +68,10 @@ CL.demoCatalog = function () {
     ['Farol do Sul', 2021, 7.8, 'drama', [8, 8]], ['Noite no Mercado', 2019, 8.2, 'drama', [10, 10, 8]], ['Rio Acima', 2023, 6.9, 'drama', [6]],
     ['Linha de Frente', 2022, 7.5, 'crime', [8, 8]], ['Fronteira Fria', 2020, 8.0, 'crime', [10, 6]], ['Casa de Vidro', 2016, 8.4, 'crime', [10, 10, 10]],
     ['Vizinhos', 2018, 7.0, 'comedia', [12, 12]], ['O Escritório do Zé', 2017, 7.3, 'comedia', [10, 8]],
-    ['Mundo Selvagem', 2022, 8.3, 'doc', [6, 6]]
+    ['Mundo Selvagem', 2022, 8.3, 'doc', [6, 6]], ['Amigos da Floresta', 2023, 7.6, 'kids', [8]], ['Pequenos Exploradores', 2022, 7.2, 'kids', [6, 6]]
   ].forEach(function (s, i) {
     n--;
-    series.push({ id: 'sx' + n, n: s[0], y: s[1], r: s[2], p: '', c: s[3], a: 90 - i, eps: episodes(s[4], 'x' + n), info: { plot: 'Sinopse de exemplo de "' + s[0] + '". Em uma lista real, este texto vem do provedor ou do catálogo.', genre: s[3] === 'crime' ? 'Crime, Drama' : s[3] === 'doc' ? 'Documentário' : s[3] === 'comedia' ? 'Comédia' : 'Drama', cast: cast(n) } });
+    series.push({ id: 'sx' + n, n: s[0], y: s[1], r: s[2], p: '', c: s[3], a: 90 - i, eps: episodes(s[4], 'x' + n), info: { plot: 'Sinopse de exemplo de "' + s[0] + '". Em uma lista real, este texto vem do provedor ou do catálogo.', genre: s[3] === 'crime' ? 'Crime, Drama' : s[3] === 'doc' ? 'Documentário' : s[3] === 'comedia' ? 'Comédia' : s[3] === 'kids' ? 'Animação, Família' : 'Drama', cast: cast(n) } });
   });
 
   /* canais */
@@ -88,7 +88,7 @@ CL.demoCatalog = function () {
     movie: movie, series: series, live: live,
     cats: {
       movie: CATS.map(function (c) { return { id: c[0], name: c[1] }; }),
-      series: [{ id: 'drama', name: 'Drama' }, { id: 'crime', name: 'Crime' }, { id: 'comedia', name: 'Comédia' }, { id: 'doc', name: 'Documentários' }],
+      series: [{ id: 'drama', name: 'Drama' }, { id: 'crime', name: 'Crime' }, { id: 'comedia', name: 'Comédia' }, { id: 'doc', name: 'Documentários' }, { id: 'kids', name: 'Kids' }],
       live: [{ id: 'test', name: 'Canais de teste (tocam)' }, { id: 'abertos', name: 'Abertos' }, { id: 'noticias', name: 'Notícias' }, { id: 'esportes', name: 'Esportes' }, { id: 'filmes', name: 'Filmes' }, { id: 'infantil', name: 'Infantil' }]
     }
   };
