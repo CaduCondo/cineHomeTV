@@ -262,3 +262,7 @@ CaDu pediu que tudo o que o usuário salva ou altera fique gravado no aparelho, 
 
 ## 30/dez/2026 — Área Kids
 - Cadu pediu um item **Kids** no menu (colorido, com cara de criança), com filmes e séries infantis separados, e um 4º card colorido na Home. Texto dos cards da Home passa a ficar centralizado. Detalhe em `docs/REGRAS_DE_NEGOCIO.md` (Área Kids).
+
+## 31/dez/2026 — Senha, Adultos, setas e menus (#375 a #379)
+- Cadu pediu: senha de Adultos em modal; Adultos em subcategorias (carregava muita coisa); seta ⤷ para subcategorias; menu sumia com DevTools aberto (janela baixa); letra menor nos menus de Filmes/Séries. Detalhe em `docs/REGRAS_DE_NEGOCIO.md`.
+- Decisão do Claude (avisada): faixas por letra porque a lista tem um grupo adulto só; mãe continua ▼/▲; TV ao Vivo adulto fica para depois.

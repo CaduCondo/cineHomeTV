@@ -574,6 +574,13 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - O menu da esquerda conta todos os botões (gêneros, streamings, anos, adultos) em **uma passada** pela lista. Com 43 mil filmes a tela passou de ~30 s em "Carregando…" para menos de 1 s de cálculo. A contagem de cada botão continua igual ao que a tela mostra ao clicar nele (teste em `tests/unit/regras-catalogo.test.js`).
 - Site `https` (DEV/produção) **não toca nem consulta** provedor com endereço `http` (conteúdo misto + CORS). Nesse caso o canal e a programação mostram o motivo ("O navegador bloqueia…") em vez de "A conexão com o servidor falhou". Funciona no app Android/TV/Firestick e no localhost (`iniciar.bat`). Regra: `CLRules.bloqueadoPeloNavegador`.
 
+## Senha, Adultos, setas e menus (31/dez/2026, pedido do CaDu; #375 a #379)
+
+- **Senha de Bloqueio em modal (#375):** em Filmes, Séries e TV ao Vivo a senha abre numa **modal** por cima da tela (fundo escuro, resto da página inerte). Senha certa: a modal fecha e os títulos/canais carregam. Esc, clicar fora ou "Voltar para Todos" fecham e voltam para Todos.
+- **Adultos em faixas (#376):** subcategoria adulta com **mais de 600 títulos** ganha subcategorias fixas pela 1ª letra do nome (sem acento, ignorando aspas/símbolos): 0–9, A–C, D–F, G–I, J–L, M–O, P–R, S–U, V–Z (só as que têm título). Cada título cai em uma faixa só. Categoria menor não é dividida. TV ao Vivo ainda não.
+- **Seta de subcategoria (#377):** todo botão filho usa `⤷` (Filmes, Séries, TV ao Vivo). A mãe mostra ▼ (fechada) e ▲ (aberta) em todas as telas.
+- **Janela baixa (#378):** o regime "tv" vale com largura ≥ 1000 px e altura ≥ 300 px (antes 500). Com o DevTools aberto a janela fica baixa e não vira "tablet" (menu some, capas gigantes).
+- **Letra do menu (#379):** menu de categorias de Filmes/Séries com letra menor (15 px; subcategorias 14 e 13 px).
 ## Programação (EPG) no site https (#366)
 - EPG = guia de programação: o que passa em cada canal e a que horas. No site `https` com provedor `http` o navegador bloqueia a consulta, então ela passa pelo servidor (`/api/epg`).
 - Segurança: exige login; o servidor usa SEMPRE o provedor da lista publicada (quem chama não escolhe o endereço); só `curta` (get_short_epg) e `tabela` (get_simple_data_table); canal tem de ser número; 120 pedidos/min por usuário; resposta guardada 5 min.

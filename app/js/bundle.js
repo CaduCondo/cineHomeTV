@@ -480,6 +480,7 @@
 
   /**
    * PinPrompt: pede uma senha de 4 números (Senha de Bloqueio, issue #118).
+   * Com modal:true ela flutua por cima da tela (issue #375).
    * Bolinhas no lugar dos números, teclado numérico na tela (controle remoto e toque) e também
    * as teclas 0–9, Apagar e Enter do teclado de verdade. Ao completar os 4 números e confirmar,
    * chama aoConfirmar(senha); quem usa responde com a mensagem de erro (ou '' se deu certo).
@@ -509,9 +510,27 @@
       else if (e.key === 'Enter' && e.target.classList && !e.target.classList.contains('cl-key')) { e.preventDefault(); confirmar(); }
     }
     var falta = esperando ? Math.ceil((props.bloqueadoAte - Date.now()) / 1000) : 0;
-    return h(
+    // Modal (#375): a caixa da senha flutua por cima da tela; o resto da página fica "inerte" (foco e setas só na caixa).
+    // Ela vive num elemento próprio no <body> e some junto quando a senha certa libera a categoria.
+    var ancora = React.useMemo(function () {
+      if (!props.modal) return null;
+      var el = document.createElement('div'); el.className = 'cl-pin-raiz'; return el;
+    }, [props.modal]);
+    React.useEffect(function () {
+      if (!ancora) return;
+      var travados = [];
+      Array.prototype.forEach.call(document.body.children, function (el) { if (!el.inert) { el.inert = true; travados.push(el); } });
+      document.body.appendChild(ancora);
+      var k = ancora.querySelector('.cl-key'); if (k) k.focus();
+      return function () { travados.forEach(function (el) { el.inert = false; }); if (ancora.parentNode) ancora.parentNode.removeChild(ancora); };
+    }, [ancora]);
+    function teclaModal(e) {
+      if (e.key === 'Escape' && props.aoCancelar) { e.preventDefault(); e.stopPropagation(); props.aoCancelar(); return; }
+      tecla(e);
+    }
+    var caixa = h(
       'div',
-      { className: 'cl-pin', role: 'dialog', 'aria-label': props.titulo, ref: raiz, onKeyDown: tecla },
+      { className: 'cl-pin', role: 'dialog', 'aria-modal': props.modal ? 'true' : undefined, 'aria-label': props.titulo, ref: raiz, onKeyDown: props.modal ? teclaModal : tecla },
       h(Icon, { name: 'lock', size: 40, className: 'cl-pin__icone' }),
       h('h2', { className: 'cl-pin__titulo' }, props.titulo),
       props.texto && h('p', { className: 'cl-pin__texto' }, props.texto),
@@ -521,6 +540,8 @@
       h(NumericKeypad, { onDigit: digito, onBackspace: apagar, onEnter: confirmar, enterLabel: 'OK' }),
       props.aoCancelar && h('button', { type: 'button', className: 'cl-pin__cancelar', onClick: props.aoCancelar }, props.rotuloCancelar || 'Cancelar')
     );
+    if (!ancora) return caixa;
+    return ReactDOM.createPortal(h('div', { className: 'cl-pin-fundo', onMouseDown: function (e) { if (e.target === e.currentTarget && props.aoCancelar) props.aoCancelar(); } }, caixa), ancora);
   }
 
   /**

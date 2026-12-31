@@ -650,6 +650,12 @@ Escolho a categoria de canais "${nome}"
 Aparece a tela pedindo a senha de bloqueio
     App.Tela De Senha Aparece
 
+A senha de bloqueio é uma modal por cima da tela
+    App.Senha Esta Em Modal
+
+O regime da tela é "${regime}"
+    App.Regime Da Tela E    ${regime}
+
 A tela de senha de bloqueio não aparece
     App.Tela De Senha Nao Aparece
 
