@@ -363,11 +363,11 @@ html[data-layout="phone"] .perfis-linha .cl-profile__avatar { width: 76px; heigh
 .tvc__programa.is-agora .tvc__etiqueta { color: var(--accent); }
 .tvc__aviso { padding: 8px 12px; border-radius: var(--radius-md); background: var(--accent); color: var(--on-accent); font: 600 15px/20px var(--font-sans); }
 /* no player: as colunas ficam por cima do vídeo, à esquerda (o vídeo continua aparecendo à direita) */
-.tvc--player { position: fixed; inset: 0; z-index: 15; padding: 24px; box-sizing: border-box; background: linear-gradient(90deg, rgba(10, 12, 16, .96) 0%, rgba(10, 12, 16, .9) 55%, rgba(10, 12, 16, .25) 100%); --tvc-alt: calc(100vh / var(--z, 1) - 48px); }
+.tvc--player { position: fixed; inset: 0; z-index: 15; padding: 24px; box-sizing: border-box; background: linear-gradient(90deg, rgba(10, 12, 16, .62) 0%, rgba(10, 12, 16, .45) 55%, rgba(10, 12, 16, .12) 100%); --tvc-alt: calc(100vh / var(--z, 1) - 48px); }
 html[data-layout="tv"] .tvc--player { zoom: var(--z, 1); width: calc(100vw / var(--z, 1)); height: calc(100vh / var(--z, 1)); }
 .tvc--player .tvc__colunas { grid-template-columns: 250px 340px; }
 .tvc--player .tvc__colunas.tem-direita { grid-template-columns: 250px 340px 380px; }
-.tvc--so-prog { background: linear-gradient(90deg, rgba(10, 12, 16, .95) 0%, rgba(10, 12, 16, .85) 420px, transparent 70%); }
+.tvc--so-prog { background: linear-gradient(90deg, rgba(10, 12, 16, .5) 0%, rgba(10, 12, 16, .35) 420px, transparent 70%); }
 .tvc--so-prog .tvc__direita { width: 400px; max-width: 100%; height: var(--tvc-alt); }
 /* aviso de lembrete (qualquer tela) */
 .lembrete { position: fixed; right: 24px; bottom: 24px; z-index: 50; width: min(420px, calc(100vw - 32px)); box-sizing: border-box; padding: 18px 20px; border-radius: var(--radius-lg); background: var(--surface-200); border: 2px solid var(--accent); box-shadow: var(--shadow-poster); color: var(--ink); display: flex; flex-direction: column; gap: 8px; }
@@ -389,7 +389,7 @@ html[data-layout="phone"] .tvc__lista { overflow: visible; flex: none; }
 html[data-layout="phone"] .tvc__prog .tvc__lista { max-height: 50vh; overflow-y: auto; }
 html[data-layout="phone"] .tvc__direita .previa { flex-direction: column; align-items: stretch; }
 html:not([data-layout="tv"]) .tvc--player .tvc__colunas, html:not([data-layout="tv"]) .tvc--player .tvc__colunas.tem-direita { display: flex; flex-direction: column; height: auto; }
-html:not([data-layout="tv"]) .tvc--player { overflow-y: auto; background: rgba(10, 12, 16, .95); }
+html:not([data-layout="tv"]) .tvc--player { overflow-y: auto; background: rgba(10, 12, 16, .62); }
 html:not([data-layout="tv"]) .tvc--player .tvc__lista { max-height: 45vh; }
 /* player ao vivo: barra de ícones embaixo (#100), menu de Áudio/Legendas/Qualidade e aviso rápido */
 .player .barra-tv__lugar { position: fixed; left: 0; right: 0; bottom: 56px; z-index: 6; display: flex; justify-content: center; padding: 0 16px; transition: opacity .3s; pointer-events: none; }
@@ -909,3 +909,13 @@ html[data-layout="phone"] .kids__destaque-fundo { width: 70%; opacity: .35; }
 .creditos__logo { height: 28px; width: 28px; border-radius: 6px; object-fit: cover; display: block; }
 a.creditos__link, .creditos__link { display: inline-flex; border-radius: 8px; line-height: 0; }
 .creditos__link:focus-visible, .creditos__link:hover { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* TV ao Vivo sobre o player (#405/#406): cartões translucentes com leve desfoque, o canal que toca continua visível por trás */
+.tvc--player .tvc__canal, .tvc--player .tvc__programa, .tvc--player .tvc__cat, .tvc--player .previa { background: rgba(20, 24, 32, .42); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.tvc--player .tvc__canal.is-atual, .tvc--player .tvc__cat.is-active { background: var(--brand); }
+.tvc--player .tvc__titulo, .tvc--player .tvc__agora, .tvc--player .tvc__hora, .tvc--player .tvc__resumo { text-shadow: 0 1px 3px rgba(0, 0, 0, .85); }
+/* Barra de rolagem fina e discreta nas listas da TV ao Vivo (#407) */
+.tvc__lista { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .28) transparent; }
+.tvc__lista::-webkit-scrollbar { width: 6px; }
+.tvc__lista::-webkit-scrollbar-track { background: transparent; }
+.tvc__lista::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .28); border-radius: 999px; }
+.tvc__lista:hover::-webkit-scrollbar-thumb, .tvc__lista::-webkit-scrollbar-thumb:hover { background: var(--brand); }

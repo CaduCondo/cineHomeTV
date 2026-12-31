@@ -611,6 +611,12 @@ Abro o primeiro canal
 Clico uma vez no canal "${nome}"
     App.Clicar Uma Vez No Canal    ${nome}
 
+As colunas de canais estão ${estado}
+    App.As Colunas Estao    ${estado}
+
+O fundo das colunas deixa ver o canal que está tocando
+    App.Fundo Das Colunas E Transparente
+
 Seguro a capa "${titulo}"
     App.Segurar Poster    ${titulo}
 
