@@ -653,6 +653,16 @@
   /* Dados completos do TMDB guardados neste aparelho (#340): na segunda vez que a pessoa abre o título, sinopse, elenco
      com personagem, gêneros e fundo aparecem na hora, sem esperar o servidor. Vale 7 dias; guarda só os 30 últimos. */
   var VALE_TMDB_MS = 7 * 24 * 3600 * 1000, MAX_TMDB = 30;
+  /* Faixas de áudio e legenda que o player enxergou ao abrir o título (31/dez/2026): são as únicas informações de idioma
+     CONFIRMADAS, porque o provedor não informa isso por título. Guardadas no aparelho; só os 200 últimos títulos. */
+  CL.faixasVistas = function (t, id) { return CL.get('faixasvistas', {})[t + ':' + id] || null; };
+  CL.guardarFaixasVistas = function (t, id, faixas) {
+    if (!id || !faixas || !((faixas.audio || []).length || (faixas.legenda || []).length)) return;
+    var m = CL.get('faixasvistas', {}), k = t + ':' + id;
+    delete m[k]; m[k] = { audio: faixas.audio || [], legenda: faixas.legenda || [] }; // apaga e põe de novo: o mais recente fica por último
+    Object.keys(m).slice(0, Math.max(0, Object.keys(m).length - 200)).forEach(function (x) { delete m[x]; });
+    CL.set('faixasvistas', m);
+  };
   CL.dadosTmdbGuardados = function (t, id) {
     var r = CL.get('tmdbcompleto', {})[t + ':' + id];
     return r && r.d && Date.now() - r.em < VALE_TMDB_MS ? r.d : null;

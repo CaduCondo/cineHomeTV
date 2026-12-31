@@ -262,3 +262,6 @@ CaDu pediu que tudo o que o usuário salva ou altera fique gravado no aparelho, 
 
 ## 30/dez/2026 — Área Kids
 - Cadu pediu um item **Kids** no menu (colorido, com cara de criança), com filmes e séries infantis separados, e um 4º card colorido na Home. Texto dos cards da Home passa a ficar centralizado. Detalhe em `docs/REGRAS_DE_NEGOCIO.md` (Área Kids).
+
+## 31/dez/2026 — Áudio e legenda na tela do filme/série
+- Cadu pediu, ao entrar num filme ou série, ver os idiomas de áudio e de legenda (ex.: "Áudio: Português, Inglês / Legenda: Português, Inglês, Francês") e perguntou onde achar sinopse e legendas. Medido na amostra real do provedor (08/dez): `get_vod_info` vem com `subtitles: []` e sem dado de áudio; só há etiquetas no nome/categoria ("[L]", "Legendados", "Dub"). Decisão do Claude (pode mudar): mostrar só o que é real e dizer de onde vem (confirmado ao abrir o vídeo, segundo a lista, TMDB). OpenSubtitles (legendas que faltam): plano grátis = 5 downloads/dia sem conta e 20/dia com conta; pendente decisão do Cadu.

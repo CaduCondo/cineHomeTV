@@ -578,3 +578,10 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - EPG = guia de programação: o que passa em cada canal e a que horas. No site `https` com provedor `http` o navegador bloqueia a consulta, então ela passa pelo servidor (`/api/epg`).
 - Segurança: exige login; o servidor usa SEMPRE o provedor da lista publicada (quem chama não escolhe o endereço); só `curta` (get_short_epg) e `tabela` (get_simple_data_table); canal tem de ser número; 120 pedidos/min por usuário; resposta guardada 5 min.
 - O **vídeo não passa pelo servidor** (issue #2). No site https o app usa o endereço https do provedor se a lista tiver um entre os reservas; senão, o aviso de bloqueio explica o motivo. No app Android/TV e no localhost nada muda.
+
+## Áudio e legenda na tela do título (31/dez/2026)
+- A tela do filme/série mostra linhas **Áudio:** e **Legenda:** e **nunca inventa idioma**. O provedor não informa isso por título; as únicas fontes são: (1) **confirmado ao abrir o vídeo** (faixas que o player enxergou; guardadas no aparelho, últimas 200); (2) **segundo a lista**: etiqueta no nome (`[L]`, Legendado, Dub, Dual) ou categoria (Legendados, Dub, Leg, Dublagem Não Oficial), o nome vale mais que a categoria; (3) **TMDB**: idioma original.
+- Confirmado ao abrir sempre vence a lista. Legendado pela lista **não diz o idioma da legenda** (só "Legendado"). Sem nenhuma informação a tela mostra só o aviso de que os idiomas aparecem depois de abrir o vídeo uma vez. Faixa de nome técnico, sem idioma reconhecível, não aparece.
+- Limite: navegadores como o Chrome não listam faixas de arquivos MP4/MKV diretos; nesses aparelhos a linha "confirmado" pode nunca aparecer (HLS e Safari/WebViews que listam, sim).
+- Regras em `app/js/regras-idiomas.js`; testes `tests/unit/regras-idiomas.test.js` e `24_tela_do_filme.robot`.
+

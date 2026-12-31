@@ -63,7 +63,7 @@
           self.aoErrar({ tipo: 'hls', hlsTipo: d.type, status: d.response ? d.response.code : 0, detalhe: d.details });
         });
         ['AUDIO_TRACKS_UPDATED', 'SUBTITLE_TRACKS_UPDATED', 'MANIFEST_PARSED'].forEach(function (ev) {
-          self.hls.on(Hls.Events[ev], function () { if (self.aoMudarFaixas) self.aoMudarFaixas(); });
+          self.hls.on(Hls.Events[ev], function () { if (self.aoMudarFaixas) self.aoMudarFaixas(); if (self.aoVerFaixas) self.aoVerFaixas(); });
         });
         this.hls.loadSource(src);
         this.hls.attachMedia(this.v);
