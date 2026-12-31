@@ -280,7 +280,22 @@
    * Nome para mostrar: sem o ano ((2022), [2022], "- 2022") e sem a etiqueta de idioma — o ano já aparece sobre a capa
    * e dublado/legendado se escolhe dentro do vídeo. Se sobrar nada, devolve o nome como veio.
    */
-  function nomeDoTitulo(nome) {
+  /**
+   * Ano "solto" no fim do nome, sem parênteses nem hífen ("(Des)encanto 2018", "DC Super Hero Girls 2019").
+   * Só conta como ano de lançamento quando é plausível (não é "Blade Runner 2049"), sobra um nome de verdade na frente
+   * ("2012" sozinho fica) e a ficha não diz outro ano ("Wonder Woman 1984" com ficha 2020 fica como está).
+   * Devolve o ano (número) ou null.
+   */
+  function anoSolto(nome, y) {
+    var m = new RegExp('^(.{3,}?)\\s+(' + ANO + ')$').exec(String(nome || '').trim());
+    if (!m) return null;
+    var ano = Number(m[2]);
+    if (ano > new Date().getFullYear() + 1) return null;
+    if (y && Number(y) !== ano) return null;
+    return ano;
+  }
+  /** Tira ano entre parênteses, etiquetas de idioma/qualidade e hífens soltos (o ano solto fica para nomeDoTitulo). */
+  function nomeSemMarcas(nome) {
     var n = String(nome || '')
       .replace(new RegExp('\\s*[\\(\\[]\\s*' + ANO + '\\s*[\\)\\]]', 'g'), ' ')
       .replace(new RegExp('\\s+[-–]\\s*' + ANO + '\\s*$'), '')
@@ -293,8 +308,21 @@
       .replace(/\s+/g, ' ').replace(/^[\s\-–|:]+|[\s\-–|:]+$/g, '');
     return n || String(nome || '').trim();
   }
+  function nomeDoTitulo(nome, y) {
+    var n = nomeSemMarcas(nome);
+    if (anoSolto(n, y)) n = n.replace(new RegExp('\\s+' + ANO + '$'), '');
+    return n;
+  }
   /** Chave de comparação: o nome para mostrar, sem acento, sem pontuação. */
-  function chaveDoTitulo(nome) { return semAcento(nomeDoTitulo(nome)).replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function chaveDoTitulo(nome, y) { return semAcento(nomeDoTitulo(nome, y)).replace(/[^a-z0-9]+/g, ' ').trim(); }
+
+  /** Mesmo pôster mesmo que o provedor mude o servidor/parâmetros do endereço: compara só o nome do arquivo. */
+  function mesmoPosterUrl(a, b) {
+    if (!a || !b) return false;
+    if (a === b) return true;
+    var arq = function (u) { return String(u).split('#')[0].split('?')[0].split('/').pop().toLowerCase(); };
+    return arq(a).length > 6 && arq(a) === arq(b);
+  }
 
   var ORDEM_IDIOMA = { dublado: 0, padrao: 1, legendado: 2 };
 
@@ -310,9 +338,9 @@
   function agruparTitulos(itens) {
     var grupos = [], porChave = {}, porNome = {};
     (itens || []).forEach(function (x) {
-      var base = chaveDoTitulo(x.n);
+      var base = chaveDoTitulo(x.n, x.y);
       if (!base) { grupos.push({ itens: [x] }); return; } // sem nome legível: nunca junta
-      var ano = x.y ? String(x.y) : '', chave = base + '|' + ano, g = porChave[chave];
+      var ano = x.y ? String(x.y) : (anoSolto(nomeSemMarcas(x.n), null) || ''), chave = base + '|' + ano, g = porChave[chave];
       if (!g) {
         g = porChave[chave] = { base: base, ano: ano, itens: [] }; grupos.push(g);
         (porNome[base] = porNome[base] || []).push(g);
@@ -324,7 +352,7 @@
       var gs = porNome[base], comAno = gs.filter(function (g) { return g.ano; });
       var semAno = gs.filter(function (g) { return !g.ano; })[0];
       if (!semAno || comAno.length !== 1) return;
-      var alvo = comAno[0], mesmoPoster = semAno.itens.every(function (x) { return x.p && alvo.itens.some(function (y) { return y.p === x.p; }); });
+      var alvo = comAno[0], mesmoPoster = semAno.itens.every(function (x) { return x.p && alvo.itens.some(function (y) { return mesmoPosterUrl(y.p, x.p); }); });
       if (!mesmoPoster) return;
       alvo.itens = alvo.itens.concat(semAno.itens); semAno.itens = [];
     });
@@ -350,7 +378,7 @@
         var vk = o.idioma + '|' + o.q.nome; // mesma combinação (idioma + qualidade) só uma vez
         if (!vqs[vk]) { vqs[vk] = true; variantes.push({ id: o.x.id, e: o.x.e, idioma: o.idioma, rotulo: rot(o.idioma), qualidade: o.q.nome, peso: o.q.peso, nome: o.x.n }); }
       });
-      var item = Object.assign({}, p, { n: nomeDoTitulo(p.n) });
+      var item = Object.assign({}, p, { n: nomeDoTitulo(p.n, p.y) });
       item.nb = g.itens.map(function (x) { return x.n; }).join(' '); // nomes originais, só para a busca
       if (g.itens.length > 1) {
         item.cs = cs; item.ids = ids;
@@ -385,6 +413,6 @@
     return out;
   }
 
-  var K = { agruparTitulos: agruparTitulos, idiomasDe: idiomasDe, idsDoGrupoTitulos: idsDoGrupoTitulos, nomeDoTitulo: nomeDoTitulo, chaveDoTitulo: chaveDoTitulo, idiomaDoNome: idiomaDoNome, qualidadeDoTitulo: qualidadeDoTitulo, parseM3UAsync: parseM3UAsync, listaDeServidores: listaDeServidores, lerMensagemDoProvedor: lerMensagemDoProvedor, credenciaisDoLink: credenciaisDoLink, formatoAoVivo: formatoAoVivo, extensao: extensao, yearOf: yearOf, cleanName: cleanName, rate: rate, normServer: normServer, normalizeXtream: normalizeXtream, parseM3U: parseM3U , fatiarCatalogo: fatiarCatalogo, fatiarParte: fatiarParte, juntarCatalogo: juntarCatalogo, metaParaPublicar: metaParaPublicar, LIMITE_PEDACO: LIMITE_PEDACO }; // lista para todos (#97)
+  var K = { agruparTitulos: agruparTitulos, idiomasDe: idiomasDe, idsDoGrupoTitulos: idsDoGrupoTitulos, nomeDoTitulo: nomeDoTitulo, anoSolto: anoSolto, chaveDoTitulo: chaveDoTitulo, idiomaDoNome: idiomaDoNome, qualidadeDoTitulo: qualidadeDoTitulo, parseM3UAsync: parseM3UAsync, listaDeServidores: listaDeServidores, lerMensagemDoProvedor: lerMensagemDoProvedor, credenciaisDoLink: credenciaisDoLink, formatoAoVivo: formatoAoVivo, extensao: extensao, yearOf: yearOf, cleanName: cleanName, rate: rate, normServer: normServer, normalizeXtream: normalizeXtream, parseM3U: parseM3U , fatiarCatalogo: fatiarCatalogo, fatiarParte: fatiarParte, juntarCatalogo: juntarCatalogo, metaParaPublicar: metaParaPublicar, LIMITE_PEDACO: LIMITE_PEDACO }; // lista para todos (#97)
   if (typeof module !== 'undefined' && module.exports) module.exports = K; else root.CLCatalog = K;
 })(typeof window !== 'undefined' ? window : globalThis);

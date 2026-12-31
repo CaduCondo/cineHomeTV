@@ -84,3 +84,40 @@ test('Quando o nome tem qualidade, ano e etiquetas, Então só o título sobra (
 test('Filmes 4K de nomes iguais mas anos diferentes continuam separados', () => {
   assert.equal(K.agruparTitulos([{ id: '1', n: 'Duna 4K - 1984', y: 1984 }, { id: '2', n: 'Duna 4K - 2021', y: 2021 }]).itens.length, 2);
 });
+
+// ---- Ano solto no fim do nome (série "(Des)encanto 2018", "DC Super Hero Girls 2019") ----
+test('ano solto no fim do nome sai do título quando a ficha confere ou não existe', () => {
+  assert.equal(K.nomeDoTitulo('(Des)encanto 2018', null), '(Des)encanto');
+  assert.equal(K.nomeDoTitulo('DC Super Hero Girls 2019', 2019), 'DC Super Hero Girls');
+});
+
+test('ano solto NÃO sai quando faz parte do nome ou a ficha diz outro ano', () => {
+  assert.equal(K.nomeDoTitulo('2012', null), '2012');
+  assert.equal(K.nomeDoTitulo('Blade Runner 2049', null), 'Blade Runner 2049');
+  assert.equal(K.nomeDoTitulo('Wonder Woman 1984', 2020), 'Wonder Woman 1984');
+});
+
+test('"(Des)encanto" com data e "(Des)encanto 2018" sem data viram um card só', () => {
+  const r = K.agruparTitulos([
+    { id: '1', n: '(Des)encanto', y: 2018, p: 'http://a/x.jpg', a: 1 },
+    { id: '2', n: '(Des)encanto 2018', y: null, p: 'http://b/y.jpg', a: 2 }
+  ]);
+  assert.equal(r.itens.length, 1);
+  assert.equal(r.itens[0].n, '(Des)encanto');
+});
+
+test('mesmo nome com ano solto diferente continua separado', () => {
+  const r = K.agruparTitulos([
+    { id: '1', n: 'Duna', y: 1984, p: 'http://a/1.jpg', a: 1 },
+    { id: '2', n: 'Duna 2021', y: null, p: 'http://a/2.jpg', a: 2 }
+  ]);
+  assert.equal(r.itens.length, 2);
+});
+
+test('sem ano, o mesmo pôster com endereço de servidor diferente ainda junta', () => {
+  const r = K.agruparTitulos([
+    { id: '1', n: '100% Lobo', y: 2020, p: 'http://s1.com/img/lobo_capa.jpg?x=1', a: 1 },
+    { id: '2', n: '100% Lobo', y: null, p: 'http://s2.com/outra/lobo_capa.jpg', a: 2 }
+  ]);
+  assert.equal(r.itens.length, 1);
+});

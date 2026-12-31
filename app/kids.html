@@ -15,6 +15,7 @@ function carregar(tipo) {
   return Promise.all([CL.loadKind(tipo), CL.loadCats()]).then(function (r) {
     var cats = r[1][tipo] || [];
     var itens = tipo === 'live' && window.CLTvAoVivo ? window.CLTvAoVivo.agruparCanais(r[0]).canais : r[0];
+    if (tipo !== 'live') itens = window.CLCatalog.agruparTitulos(itens).itens; // mesmo título dublado/legendado vira um card, sem ano no nome
     var o = CL.organizarCategorias(cats, itens, window.CLCategorias && CLCategorias.ROTULO_ADULTO, true);
     var estado = CL.bloqueio.estado();
     // Senha de Bloqueio: categoria trancada (e ainda não liberada) não aparece aqui; adulto nunca aparece
