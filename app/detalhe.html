@@ -113,7 +113,7 @@ function App() {
     // 1) O provedor é o mais lento (pode levar dezenas de segundos), e só precisa do código do título, que já está na
     //    página: o pedido sai AGORA, em paralelo com a leitura da lista, em vez de esperar por ela (#340).
     var pedidoInfo = CL.fetchInfo(T, { id: ID }).then(function (i) { marca('detalhes do provedor'); return i; })
-      .catch(function (e) { console.warn('Detalhes do provedor: ' + e.message); return null; });
+      .catch(function (e) { console.warn('Detalhes do provedor: ' + e.message); set({ erroInfo: true }); return null; });
     // 2) A lista e as categorias vêm do próprio aparelho: rápido.
     Promise.all([CL.loadKind(T), CL.loadCats()]).then(function (r) {
       marca('lista lida');
@@ -276,7 +276,7 @@ function App() {
       h('div', { className: 'ep-grid', key: 'ep' + sk }, window.CLRules.episodiosDaTemporada(eps, sk).map(function (e) {
         return h(C.EpisodeCard, { key: e.id, season: Number(sk), number: e.num, code: S.codigoDoEpisodio(sk, e.num), date: D.dataDoEpisodio(e) || undefined, title: e.title, synopsis: e.plot || st.extra.eps[sk + ':' + e.num], still: e.img || undefined, rating: S.notaDoEpisodio(e) || undefined, progress: CL.progressOf('series:' + item.id + ':' + e.id) || undefined, onClick: function () { play(e, sk); } });
       }))),
-    T === 'series' && keys.length === 0 && h('div', { className: 'msg', style: { marginTop: 16 } }, 'Carregando episódios…'),
+    T === 'series' && keys.length === 0 && h('div', { className: 'msg', style: { marginTop: 16 } }, st.erroInfo && !st.esperaInfo ? 'Não consegui carregar os episódios agora. Tente de novo em instantes.' : 'Carregando episódios…'),
 
     /* "Você também pode gostar:" sempre aberto, no fim da tela: mesmo tipo (filme ou série) e mesmo gênero */
     st.related.length > 0 && h('div', { className: 'dicas' }, h('h2', { className: 'h-sec h-sec--menor' }, 'Você também pode gostar:'),
