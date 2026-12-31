@@ -1086,11 +1086,15 @@ class AppLib:
         return chave
 
     def marca_do_streaming_na_tela_do_titulo(self):
-        """Chave da marca de streaming nos chips da tela do filme/série, ou '' se não tiver."""
+        """Chave da marca de streaming abaixo da prévia (#403: saiu de perto dos balões), ou '' se não tiver."""
         self.page.wait_for_selector('.detail-info .cl-meta')
-        marca = self.page.locator('.detail-info .cl-meta .cl-stream')
+        if self.page.locator('.detail-info .cl-meta .cl-stream').count() > 0:
+            raise AssertionError('A marca do streaming não deve ficar ao lado dos balões (#403)')
+        marca = self.page.locator('.creditos .cl-stream')
+        if marca.count() == 0:
+            self.page.wait_for_selector('.creditos .cl-stream', timeout=5000)
         chave = marca.first.get_attribute('data-streaming') if marca.count() > 0 else ''
-        self.evidencias.marcar(marca.first if marca.count() > 0 else self.page.locator('.detail-info .cl-meta').first)
+        self.evidencias.marcar(marca.first if marca.count() > 0 else self.page.locator('.creditos').first)
         return chave
 
     def categoria_e_canal_selecionados(self):
