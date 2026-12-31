@@ -19,6 +19,7 @@ Cenário: Perfil leva à tela Configurações com os botões simplificados
     E vejo o texto "Linguagem do sistema"
     E vejo o texto "Mensagens"
     E vejo o texto "Versão do sistema"
+    E vejo o texto "Dados deste aparelho"
     E vejo o texto "Ajustes"
     E vejo o texto "Plano"
     E não vejo o texto "Minhas informações"
@@ -45,6 +46,14 @@ Cenário: Perfil (Minhas informações) do pagante de 4 telas mostra o próximo 
     Quando abro a página "/perfil.html"
     Então vejo o texto "Trimestral"
     E vejo o texto "Próximos planos"
+
+Cenário: Dados deste aparelho oferece exportar e importar o backup (#350)
+    Dado que entrei como cliente com o perfil "Ana"
+    Quando abro a página "/configuracoes.html"
+    E toco em "Dados deste aparelho"
+    Então vejo o texto "ficam só neste aparelho"
+    E vejo o botão "Exportar meus dados"
+    E vejo o botão "Importar backup"
 
 Cenário: Versão do sistema mostra a versão e confirma que está atualizada
     Dado que entrei como cliente com o perfil "Ana"

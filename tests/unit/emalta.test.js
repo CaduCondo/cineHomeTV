@@ -5,7 +5,7 @@ const E = require('../../lib/emAlta.js');
 
 function bancoFalso() {
   const m = {};
-  return { m, somar: async (id, d) => { m[id] = Object.assign({ n: 0 }, m[id], d, { n: ((m[id] || {}).n || 0) + 1 }); }, listarDesde: async (h) => Object.values(m).filter((x) => x.hora >= h) };
+  return { m, somar: async (id, d, n) => { m[id] = Object.assign({ n: 0 }, m[id], d, { n: ((m[id] || {}).n || 0) + (n || 1) }); }, listarDesde: async (h) => Object.values(m).filter((x) => x.hora >= h) };
 }
 const H = 3600000;
 
@@ -29,4 +29,12 @@ test('Dado aberturas antigas (mais de 3 horas), então não contam; nome vazio n
   await E.registrar({ db, nome: 'Novo', agora: t0 });
   assert.deepEqual((await E.top10({ db, agora: t0 })).map((x) => x.nome), ['Novo']);
   assert.equal(await E.registrar({ db, nome: '  ', agora: t0 }), false);
+});
+
+test('#352: um envio pode somar várias aberturas de uma vez (lote), com teto, e conta como uma gravação só', async () => {
+  const db = bancoFalso(), t0 = 100 * H;
+  await E.registrar({ db, nome: 'Globo', agora: t0, n: 7 });
+  await E.registrar({ db, nome: 'Globo', agora: t0, n: 9999 });
+  await E.registrar({ db, nome: 'Globo', agora: t0, n: 'abc' });
+  assert.equal((await E.top10({ db, agora: t0 }))[0].n, 7 + E.MAX_LOTE + 1);
 });

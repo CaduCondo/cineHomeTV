@@ -57,9 +57,9 @@ test('Dado um cliente, quando tenta dar plano a si mesmo, então é negado', asy
   await assertSucceeds(getDoc(doc(como('ana'), 'usuarios/ana/periodos/p1')));
 });
 
-test('Dado um cliente, quando cria perfil e favorito na própria conta, então consegue; na de outro, não', async () => {
-  await assertSucceeds(setDoc(doc(como('ana'), 'usuarios/ana/perfis/p1'), { nome: 'Ana' }));
-  await assertSucceeds(setDoc(doc(como('ana'), 'usuarios/ana/perfis/p1/favoritos/f1'), { chave: 'movie:1' }));
+test('#353: dados pessoais (perfil, favorito) não vão para o banco: nem na própria conta nem na de outro', async () => {
+  await assertFails(setDoc(doc(como('ana'), 'usuarios/ana/perfis/p1'), { nome: 'Ana' }));
+  await assertFails(setDoc(doc(como('ana'), 'usuarios/ana/perfis/p1/favoritos/f1'), { chave: 'movie:1' }));
   await assertFails(setDoc(doc(como('ana'), 'usuarios/bia/perfis/p1'), { nome: 'X' }));
 });
 

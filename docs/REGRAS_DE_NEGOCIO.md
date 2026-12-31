@@ -27,7 +27,7 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 ## 3. Telas (dispositivos online ao mesmo tempo)
 
 - Cada plano vem com **1 a 5 telas**: é quantos aparelhos podem estar **online ao mesmo tempo**. Degustação é sempre 1 tela.
-- Um aparelho está **online** enquanto o app avisa o sistema que está aberto (a cada ~30 segundos). Sem aviso por ~2 minutos, o aparelho sai de online.
+- Um aparelho está **online** enquanto o app avisa o sistema que está aberto (a cada ~2 minutos). Sem aviso por ~5 minutos, o aparelho sai de online.
 - Se o usuário tentar abrir o app com o limite de telas cheio, o app **não entra** e mostra: "Seu plano permite N tela(s) ao mesmo tempo e já estão em uso." O administrador pode liberar mais telas.
 - **Ninguém é deslogado por falha nossa (25/dez/2026):** o aparelho só vê o aviso "derrubado" quando OUTRO aparelho tomou a vaga. Se o registro do aparelho não existe (servidor fora do ar no login) ou o aparelho ficou parado além da janela de online (TV em espera), o próximo batimento registra de novo pela mesma regra do login: o limite de telas do plano continua valendo (cai o mais antigo) e administrador não tem limite. Erro passageiro do servidor ou token vencido não manda para o login; só conta bloqueada/removida manda.
 - O sistema identifica o aparelho por um **código do aparelho** gerado na instalação (não é possível ler o MAC em navegador nem em Android atual). Esse código não aparece na tela de login.
@@ -307,7 +307,7 @@ Decisão do Cadu (09/dez/2026).
 - Cada plano tem um número de telas. Logar em vários aparelhos é permitido; **o que passa do limite derruba o mais antigo**.
 - Exemplo (plano de 1 tela): entrou no aparelho A; entrou no B → **A é derrubado**, B segue. Se A entrar de novo, derruba o B ("faça o login novamente e derrube ele").
 - O aparelho novo **sempre entra**; quem cai é o que entrou primeiro. Administrador não tem limite. Plano vencido não entra.
-- Ocupa vaga só quem deu sinal nos últimos 2 minutos e não foi derrubado. Sair da conta libera a vaga na hora.
+- Ocupa vaga só quem deu sinal nos últimos 5 minutos e não foi derrubado. Sair da conta libera a vaga na hora.
 - O aparelho derrubado descobre no próximo batimento (a cada 30 s) e mostra um aviso com o texto exato:
   > Foi detectado que um sangue suga acessou o sistema e por isso fomos obrigados a te deslogar.
   > Faça o login novamente e derrube ele !!!!!
@@ -543,6 +543,17 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - **Espaços:** as setas do carrossel de Elenco e de "Você também pode gostar:" ficam na linha do título; a linha do personagem (acima da foto) mantém 36 px reservados.
 - Testes: `tests/robot/features/33_tela_do_filme_rapida.robot` e `tests/unit/tmdb.test.js`.
 - **Data de Lançamento (#345):** na tela do filme/série a data completa vem escrita "Data de Lançamento: dd/mm/aaaa" (a data continua sendo o botão que abre a listagem do ano). Só o ano, sem data completa, aparece sem o rótulo.
+
+## Dados pessoais só no aparelho (#350 a #353; pedido do CaDu, 29/dez/2026)
+
+Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava no banco, mais gente cabe.
+
+- **No aparelho (navegador):** perfis, minha lista, favoritos, notas, histórico, "continuar assistindo", preferências, categorias ocultas, Senha de Bloqueio, tema. Nada disso vai para o banco.
+- **No servidor:** login, usuários, senha, plano, controle de telas ao mesmo tempo, a lista publicada pelo administrador, o ranking "Em Alta" e o cache de dados dos títulos.
+- **Custo aceito:** não sincroniza entre aparelhos e some se a pessoa limpar o navegador. Por isso: **Configurações › Dados deste aparelho** exporta um arquivo `.json` com os dados da pessoa e importa de volta (a importação troca os dados atuais e nunca aceita sessão, token ou bloqueio vindos do arquivo).
+- O app pede ao navegador para **não apagar** os dados sozinho; se o navegador negar, a tela de backup avisa.
+- O banco **não tem regra** liberando perfis, favoritos ou histórico; um teste falha se o app tentar gravar isso lá.
+- **Menos gravações (#352):** o aparelho avisa que está aberto a cada **2 minutos** (e fica "online" por até **5 minutos** sem aviso); aberturas de canal para o "Em Alta" são juntadas no aparelho e enviadas **em lote a cada 10 minutos** (a primeira vai na hora).
 
 ## Lista guardada no aparelho (issue #357)
 - A lista é gravada no banco do navegador numa transação só: se falhar, a lista anterior continua.

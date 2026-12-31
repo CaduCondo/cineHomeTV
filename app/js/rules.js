@@ -181,7 +181,7 @@
    * ===================================================================== */
 
   /** Sem sinal por mais que isso => o aparelho deixa de contar como online. */
-  var JANELA_ONLINE_MS = 120000;
+  var JANELA_ONLINE_MS = 300000; // 5 min (#352: o aparelho avisa a cada 2 min; menos gravações no banco grátis)
 
   /**
    * Decide se o aparelho pode entrar.
@@ -202,7 +202,7 @@
   /**
    * Entrada de um aparelho quando o plano tem limite de telas: o NOVO sempre entra e o MAIS ANTIGO sai
    * (decisão do Cadu, 09/dez/2026: "se um estiver logado e o outro entrar, deslogar o que estava logado").
-   * Só conta como ocupando vaga quem está online (sinal nos últimos 2 min) e não foi derrubado, fora o próprio aparelho.
+   * Só conta como ocupando vaga quem está online (sinal nos últimos 5 min) e não foi derrubado, fora o próprio aparelho.
    * @param {Array} aparelhos lista de { id, entrouEm(ms), ultimoSinal(ms), derrubado? } da conta
    * @returns {{ok:boolean, derrubar:string[], motivo?:string}} ids a derrubar (do mais antigo para o mais novo)
    */
