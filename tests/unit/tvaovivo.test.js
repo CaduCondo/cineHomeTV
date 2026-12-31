@@ -315,3 +315,39 @@ test('#348 podar o guardado: tira o vencido e mantém só os mais novos até o l
   assert.deepEqual(Object.keys(T.podarGuardado(g, t, 10)).sort(), ['a', 'b', 'd']);
   assert.deepEqual(Object.keys(T.podarGuardado(g, t, 2)).sort(), ['b', 'd']);
 });
+
+// ---- Programas que já passaram: quem grava e por quantos dias (#393, #394) ----
+test('#393 selo e frase: canal que grava mostra os dias; canal que não grava avisa', () => {
+  assert.equal(T.seloDeGravacao({ arq: 7 }), '⏪ 7d');
+  assert.equal(T.seloDeGravacao({ arq: 0 }), '');
+  assert.equal(T.seloDeGravacao({}), '');
+  assert.equal(T.fraseDeGravacao({ arq: 7 }), 'Você pode assistir programas dos últimos 7 dias.');
+  assert.equal(T.fraseDeGravacao({ arq: 1 }), 'Você pode assistir programas dos últimos 1 dia.');
+  assert.equal(T.fraseDeGravacao({ arq: 0 }), 'Este canal não guarda programas que já passaram.');
+});
+
+test('#394 programa passado: dentro do limite toca; mais antigo que o limite avisa; canal sem gravação avisa', () => {
+  const dia = 86400000, ag = 100 * dia;
+  const ontem = { inicio: ag - dia, fim: ag - dia + 1800000 };
+  const cincoDias = { inicio: ag - 5 * dia, fim: ag - 5 * dia + 1800000 };
+  assert.equal(T.acaoDoPrograma(ontem, ag, true, 3), 'gravado');
+  assert.equal(T.acaoDoPrograma(cincoDias, ag, true, 3), 'fora-do-limite');
+  assert.equal(T.acaoDoPrograma(cincoDias, ag, false, 0), 'sem-gravacao');
+  assert.equal(T.acaoDoPrograma(Object.assign({ gravado: true }, cincoDias), ag, true, 3), 'gravado'); // o provedor diz que tem
+  assert.equal(T.etiquetaDoPrograma(ontem, ag, false, { arq: 3 }), '▶ Assistir gravado');
+  assert.equal(T.etiquetaDoPrograma(cincoDias, ag, false, { arq: 3 }), 'Fora do limite (3 dias)');
+  assert.equal(T.etiquetaDoPrograma(ontem, ag, false, { arq: 0 }), 'Sem gravação');
+  assert.equal(T.etiquetaDoPrograma({ inicio: ag + 1000, fim: ag + 2000 }, ag, true, { arq: 0 }), '⏰ Lembrete marcado');
+});
+
+test('#394 canais agrupados: grava pela melhor versão que realmente guarda e vale o maior prazo', () => {
+  const g = T.agruparCanais([
+    canal(1, 'Globo FHD', 5, { arq: 0 }), canal(2, 'Globo HD', 5, { arq: 7 }), canal(3, 'Globo SD', 5, { arq: 3 })
+  ]).canais[0];
+  assert.equal(g.id, '1');
+  assert.equal(g.arq, 7);
+  assert.equal(g.idGravacao, '2');
+  const sem = T.agruparCanais([canal(1, 'SBT HD', 5), canal(2, 'SBT SD', 5)]).canais[0];
+  assert.equal(sem.arq, 0);
+  assert.equal(sem.idGravacao, '1');
+});

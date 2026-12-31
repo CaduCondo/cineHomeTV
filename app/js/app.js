@@ -1197,7 +1197,7 @@
 
   /** Endereço do player para a gravação de um programa que já passou (issue #99). '' = sem gravação. */
   CL.urlDaGravacao = function (canal, prog) {
-    var u = TV().urlDaGravacao(CL.meta(), canal.id, prog);
+    var u = TV().urlDaGravacao(CL.meta(), canal.idGravacao || canal.id, prog); // a versão do canal que realmente grava (#394)
     if (!u) return '';
     return 'player.html?' + new URLSearchParams({ u: u, title: canal.n + ' · ' + prog.titulo + ' (' + TV().hora(prog.inicio) + ')', p: canal.p || '', t: 'gravacao', id: canal.id });
   };

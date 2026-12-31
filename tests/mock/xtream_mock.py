@@ -180,7 +180,7 @@ def programacao(stream_id, so_futuro=False, limite=None, dias_extra=False):
                     "start": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(ini)), "start_timestamp": str(ini), "stop_timestamp": str(fim),
                     "has_archive": 1 if (grava and fim <= agora) else 0})
     if dias_extra:  # a tabela completa traz também um programa de ontem e um de amanhã (controle de data, issue #346)
-        for d, nome in ((-1, "Programa de ontem"), (1, "Programa de amanhã")):
+        for d, nome in ((-5, "Programa de 5 dias atrás"), (-1, "Programa de ontem"), (1, "Programa de amanhã")):
             ini = base + d * 86400
             out.append({"id": f"d{d}", "title": b64(nome), "description": b64(f"Resumo do {nome.lower()}."),
                         "start": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(ini)), "start_timestamp": str(ini), "stop_timestamp": str(ini + PROG_MIN * 60),

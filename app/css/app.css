@@ -363,6 +363,9 @@ html[data-layout="phone"] .perfis-linha .cl-profile__avatar { width: 76px; heigh
 .tvc__textos { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .tvc__nome { font: 600 17px/22px var(--font-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tvc__agora { font: 500 14px/18px var(--font-sans); color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 18px; }
+.tvc__grav { flex: none; padding: 1px 6px; border-radius: var(--radius-sm); background: var(--surface-200); font: 700 11px/16px var(--font-sans); color: var(--ink-muted); white-space: nowrap; }
+.tvc__grav-frase { margin: 2px 0 4px; font: 500 12px/16px var(--font-sans); color: var(--ink-muted); }
+.tvc__grav-frase.is-sim { color: var(--ink); }
 .tvc__qual { flex: none; padding: 1px 6px; border-radius: var(--radius-sm); border: 1px solid currentColor; font: 700 11px/16px var(--font-sans); opacity: .8; }
 .tvc__fav { flex: none; color: #ff5c7a; display: flex; }
 .tvc__direita { gap: 12px; }

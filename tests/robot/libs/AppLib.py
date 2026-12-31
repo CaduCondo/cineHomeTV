@@ -2096,6 +2096,38 @@ class AppLib:
         self.evidencias.marcar(self.page.locator('.tvc__dias').first)
         self.evidencias.provar(f'Prova: controle de data com {n} botões, mostrando: {txt}')
 
+    def linha_do_canal_tem_selo(self, nome, selo):
+        """Selo de gravação na linha do canal (#393). selo vazio = a linha NÃO pode ter o selo."""
+        alvo = self._canal(nome).locator('.tvc__grav')
+        if selo:
+            alvo.first.wait_for(state='visible', timeout=15000)
+            txt = alvo.first.inner_text()
+            if txt != selo:
+                raise AssertionError(f'Selo do canal {nome!r} devia ser {selo!r} e é {txt!r}')
+            self.evidencias.marcar(alvo.first)
+            self.evidencias.provar(f'Prova: {nome} mostra o selo "{txt}"')
+        else:
+            self._canal(nome).wait_for(state='visible', timeout=15000)
+            self.page.wait_for_timeout(500)
+            if alvo.count() > 0:
+                raise AssertionError(f'O canal {nome!r} não guarda programas passados e não podia ter selo')
+            self.evidencias.marcar(self._canal(nome))
+            self.evidencias.provar(f'Prova: {nome} não tem selo de gravação')
+
+    def o_programa_mostra_etiqueta(self, titulo, etiqueta):
+        """Etiqueta embaixo de um programa da lista da Programação (#394)."""
+        linha = self.page.locator('.tvc__programa', has=self.page.locator('.tvc__ptitulo', has_text=titulo)).first
+        linha.wait_for(state='visible', timeout=15000)
+        txt = linha.locator('.tvc__etiqueta').inner_text()
+        if txt != etiqueta:
+            raise AssertionError(f'O programa {titulo!r} devia mostrar {etiqueta!r} e mostra {txt!r}')
+        self.evidencias.marcar(linha)
+        self.evidencias.provar(f'Prova: "{titulo}" mostra "{txt}"')
+
+    def escolher_programa_pelo_titulo(self, titulo):
+        self.page.locator('.tvc__programa', has=self.page.locator('.tvc__ptitulo', has_text=titulo)).first.click()
+        self.page.wait_for_timeout(300)
+
     def andar_no_controle_de_data(self, botao):
         """botao: 'Próximo dia' | 'Dia anterior' | 'Hoje'."""
         self.page.get_by_role('button', name=botao).first.click()
