@@ -1914,6 +1914,15 @@ class AppLib:
         self.evidencias.marcar(barra)
         return int(barra.get_attribute('aria-valuenow'))
 
+    def progresso_da_previa(self):
+        """% da barrinha embaixo da prévia na página do título (0 = sem barrinha) (#397)."""
+        self.page.locator('.previa-titulo__tela').wait_for()
+        barra = self.page.locator('.previa-titulo__tela .cl-progress')
+        if barra.count() == 0:
+            return 0
+        self.evidencias.marcar(barra)
+        return int(barra.get_attribute('aria-valuenow'))
+
     def titulo_em_foco(self):
         """Nome do título (capa) que está com o foco do controle remoto."""
         self.page.wait_for_function("() => document.activeElement && document.activeElement.classList.contains('cl-poster')", timeout=10000)
