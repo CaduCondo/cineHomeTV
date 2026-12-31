@@ -942,7 +942,7 @@
   }
   function MenuLateral() {
     var R = window.CLRules, C = window.CinemaLivre, h = React.createElement, pagina = CL.paginaAtual();
-    var ab = React.useState(false), aberto = ab[0], setAberto = ab[1];
+    var ab = React.useState(R.menuComecaAberto(pagina)), aberto = ab[0], setAberto = ab[1]; // Home: já abre aberta
     var cf = React.useState(false), confirmando = cf[0], setConfirmando = cf[1];
     var rl = React.useState(Date.now()), agora = rl[0], setAgora = rl[1];
     var q = new URLSearchParams(location.search);
@@ -952,6 +952,15 @@
     var mostraVoltar = !!volta && !(volta.acao === 'ir' && volta.url === 'home.html');
     var demo = !!CL.meta() && CL.meta().kind === 'demo';
     React.useEffect(function () { var i = setInterval(function () { setAgora(Date.now()); }, 15000); return function () { clearInterval(i); }; }, []);
+    // Home: a coluna nasce aberta e fecha no PRIMEIRO clique em qualquer lugar; depois só abre ao apontar/focar (31/dez/2026)
+    React.useEffect(function () {
+      if (!R.menuComecaAberto(pagina)) return;
+      function fechar() { setAberto(false); document.removeEventListener('click', fechar, true); }
+      document.addEventListener('click', fechar, true);
+      return function () { document.removeEventListener('click', fechar, true); };
+    }, []);
+    // Enquanto aberta no início, a Home reserva o espaço da coluna aberta para ela não cobrir o banner
+    React.useEffect(function () { document.body.classList.toggle('cl-menu-aberto-inicio', aberto && R.menuComecaAberto(pagina)); }, [aberto]);
     var icone = iconeDoMenu;
     function fecharAlerta() { setConfirmando(false); var b = document.querySelector('#cl-menu-sair'); if (b) b.focus(); }
     function item(i) {
@@ -997,7 +1006,7 @@
     if (ehTelaDePlayer() || document.querySelector('.cl-barra') || !window.React || !window.ReactDOM) return;
     if (window.CLRules.mostraMenuLateral(CL.paginaAtual(), { temPerfil: !!CL.profile() })) { colocarMenuLateral(); return; } // sem barra no topo (#253)
     if (!window.CLRules.mostraBarra(CL.paginaAtual(), { temPerfil: !!CL.profile(), temLista: CL.hasList(), anterior: '' })) return;
-    var daHome = window.CLRules.mostraBarraDaHome(CL.paginaAtual(), { temPerfil: !!CL.profile() });
+    var daHome = false; // a Home usa a coluna lateral (31/dez/2026)
     var caixa = document.createElement('header');
     caixa.className = 'cl-barra' + (CL.paginaAtual() === 'home.html' ? ' cl-barra--home' : '');
     document.body.insertBefore(caixa, document.body.firstChild);

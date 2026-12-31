@@ -302,7 +302,7 @@ Crio o perfil "${nome}"
     App.Clicar No Botao    Salvar
 
 Abro a seção "${secao}"
-    App.Clicar No Elemento    .cl-hub:has-text("${secao}")
+    App.Clicar No Elemento    .cl-menu__item[aria-label="${secao}"]
 
 Escolho a categoria "${categoria}"
     App.Clicar No Elemento    .cl-cat:has-text("${categoria}")
@@ -838,7 +838,7 @@ Não há contagem do próximo episódio
     Should Not Be True    ${c}
 
 Abro a primeira série
-    App.Clicar No Elemento    .cl-hub:has-text("Séries")
+    App.Clicar No Elemento    .cl-menu__item[aria-label="Séries"]
     App.Esperar Elementos    .cl-poster
     App.Clicar No Elemento    .cl-poster    0
 
@@ -1414,28 +1414,14 @@ O destaque da página atual é igual em: ${lista}
 O destaque tem contraste suficiente
     App.Contraste Do Destaque
 
-Vejo um único cabeçalho com o nome do site e a saudação
-    ${marca}=    App.Home Tem Um Unico Cabecalho
-    Should Contain    ${marca}    CineHome
-    Should Match Regexp    ${marca}    (Bom dia|Boa tarde|Boa noite)
 
-A barra mostra o selo de demonstração
-    App.A Barra Mostra O Selo De Demonstracao
 
-A barra da Home não tem o selo Demonstração e o logo fica à esquerda
-    App.A Barra Da Home Nao Tem Selo E O Logo Fica A Esquerda
 
 A barra mostra o nome "${nome}"
     App.A Barra Mostra O Nome Do Perfil    ${nome}
 
-Não existe o botão Voltar nem os botões de seção na barra da Home
-    App.Home Sem Voltar E Sem Botoes De Secao
 
-A barra da Home tem os ícones "${ids}" à direita, o logo à esquerda e não há coluna lateral
-    App.Barra Da Home Tem Os Icones    ${ids}
 
-Os ícones da barra da Home têm alvo de toque de 44 px
-    App.Icones Da Barra Da Home Com Alvo De Toque
 
 Todas as telas têm o menu lateral e nenhuma tem barra no topo: ${lista}
     @{paginas}=    Split String    ${lista}    ,${SPACE}
@@ -1671,8 +1657,6 @@ O topo da Home continua visível no alto da tela
     App.Topo Da Home Fica No Alto
 
 # ---------- Área Kids (30/dez/2026) ----------
-Vejo na Home 4 cards com o Kids colorido e o texto centralizado
-    App.Home Tem Quatro Cards Com Kids Colorido E Texto Centralizado
 
 Vejo no menu lateral o item Kids colorido
     App.Menu Lateral Tem Kids Colorido
@@ -1688,3 +1672,25 @@ O TVmaze conhece a série "${serie}" de ${ano} com o ator "${ator}" no papel de 
 
 Aguardo as outras fontes terminarem e a mensagem "${texto}" não aparece
     App.Sem Mensagem De Falta    ${texto}
+
+# ---------- Home com menu lateral e banner (31/dez/2026) ----------
+Vejo a coluna lateral aberta na Home, sem barra no topo
+    App.Home Com Coluna Aberta
+
+Clico num espaço vazio da página
+    App.Clicar Num Espaco Vazio
+
+Vejo a coluna lateral fechada na Home
+    App.Home Com Coluna Fechada
+
+Aponto o mouse para a coluna lateral
+    App.Apontar Para A Coluna
+
+Vejo a coluna lateral aberta de novo
+    App.Home Com Coluna Aberta
+
+Vejo o banner de destaques com título e botão Assistir
+    App.Banner Da Home Com Assistir
+
+Toco em Assistir no banner
+    App.Clicar No Elemento    .home-banner .cl-btn

@@ -915,7 +915,7 @@
    * Telas SEM a coluna lateral (pedido do Cadu, 27/dez/2026: TODAS as telas têm o menu lateral, menos estas):
    * a Home (tem os mesmos ícones na barra de cima), as telas de antes de entrar, o player e o trailer (tela cheia).
    */
-  var SEM_MENU_LATERAL = ['', 'home.html', 'entrar.html', 'index.html', 'recuperar.html', 'perfis.html', 'player.html', 'trailer.html'];
+  var SEM_MENU_LATERAL = ['', 'entrar.html', 'index.html', 'recuperar.html', 'perfis.html', 'player.html', 'trailer.html'];
   /** Itens da coluna, de cima para baixo. `ativoEm` = telas em que o ícone fica azul (habilitado). `arte` = nome do arquivo em assets/menu. */
   var ITENS_DO_MENU_LATERAL = [
     { id: 'inicio', rotulo: 'Início', url: 'home.html', arte: 'home', ativoEm: ['home.html'] },
@@ -942,9 +942,24 @@
       return { id: i.id, rotulo: i.rotulo, url: i.url, arte: i.arte, icone: i.icone, colorido: !!i.colorido, atual: !!i.ativoEm && i.ativoEm.indexOf(secao) >= 0 };
     });
   }
-  /** A Home usa a barra de cima com os mesmos ícones da coluna lateral (no lugar da coluna). */
-  function mostraBarraDaHome(pagina, ctx) {
-    return pagina === 'home.html' && !!(ctx && ctx.temPerfil);
+  /** A Home já não tem barra de cima: usa a mesma coluna lateral das outras telas (pedido do Cadu, 31/dez/2026). */
+  function mostraBarraDaHome() { return false; }
+  /** Só a Home carrega com a coluna ABERTA; ela fecha no primeiro clique e depois abre ao apontar/focar. */
+  function menuComecaAberto(pagina) { return pagina === 'home.html'; }
+  /**
+   * Destaques do banner grande da Home: intercala filmes e séries recentes (só os que têm pôster), no máximo `max`.
+   * recent: { movie: [...], series: [...] } como vem da lista importada.
+   */
+  function destaquesDaHome(recent, max) {
+    var f = ((recent && recent.movie) || []).filter(function (x) { return x && x.p; });
+    var s = ((recent && recent.series) || []).filter(function (x) { return x && x.p; });
+    var out = [], i = 0;
+    while (out.length < (max || 6) && (i < f.length || i < s.length)) {
+      if (i < f.length && out.length < (max || 6)) out.push({ tipo: 'movie', item: f[i] });
+      if (i < s.length && out.length < (max || 6)) out.push({ tipo: 'series', item: s[i] });
+      i++;
+    }
+    return out;
   }
 
   /** Nome da tela (ex.: 'detalhe.html') a partir de um endereço; '' se for de outro site ou vazio. */
@@ -955,7 +970,7 @@
   }
 
   var API = {
-    mostraMenuLateral: mostraMenuLateral, itensDoMenuLateral: itensDoMenuLateral, mostraBarraDaHome: mostraBarraDaHome, // menu lateral de ícones (#241-#246)
+    mostraMenuLateral: mostraMenuLateral, itensDoMenuLateral: itensDoMenuLateral, mostraBarraDaHome: mostraBarraDaHome, menuComecaAberto: menuComecaAberto, destaquesDaHome: destaquesDaHome, // menu lateral de ícones (#241-#246)
     avisoDeVencimento: avisoDeVencimento, // vencimento da lista do provedor (issue #112)
     compararVersoes: compararVersoes, resumoDoUsuario: resumoDoUsuario,
     situacaoDoUsuario: situacaoDoUsuario, relatorioDeUsuarios: relatorioDeUsuarios, podeAlterarBloqueio: podeAlterarBloqueio, // painel admin (#95)
