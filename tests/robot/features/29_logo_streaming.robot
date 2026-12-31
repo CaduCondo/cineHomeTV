@@ -12,12 +12,12 @@ Test Teardown     Fechar Aparelho
 Force Tags        catalogo    streaming
 
 *** Test Cases ***
-Cenário: A capa do filme da Netflix mostra a marca da Netflix (#237)
+Cenário: A capa do filme da Netflix NÃO mostra a marca; ela vive só na tela do título (#237, #429)
     Dado que entrei pela demonstração com o perfil "CaDu"
     Quando abro a seção "Filmes"
     E escolho a categoria "Streaming"
     E escolho a categoria "Netflix"
-    Então a capa "Noites de Vidro" mostra a marca do streaming "netflix"
+    Então a capa "Noites de Vidro" não mostra marca de streaming
 
 Cenário: Filme sem streaming não mostra marca (#237)
     Dado que entrei pela demonstração com o perfil "CaDu"
@@ -25,10 +25,10 @@ Cenário: Filme sem streaming não mostra marca (#237)
     E escolho a categoria "Todos"
     Então a capa "Silêncio de Inverno" não mostra marca de streaming
 
-Cenário: A capa da série da Max mostra a marca da Max (#239)
+Cenário: A capa da série da Max também não mostra a marca (#239, #429)
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Séries"
-    Então a capa "Série Streaming Max" mostra a marca do streaming "max"
+    Então a capa "Série Streaming Max" não mostra marca de streaming
 
 Cenário: A tela do filme mostra a marca do streaming só abaixo da prévia (#237, #403)
     Dado que entrei com a lista de teste e o perfil "CaDu"

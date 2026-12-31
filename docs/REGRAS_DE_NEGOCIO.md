@@ -675,3 +675,4 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - **Zoom do ao vivo (#412):** Configurações › Reprodução, 100% a 150% (padrão 100%). Amplia só o canal em tela cheia do player; vale a partir do próximo canal.
 - **Formato do ao vivo (#411):** HLS (.m3u8, padrão) ou TS direto, **só aparece quando o painel do provedor informa os dois**. Listas importadas antes desta versão não guardam essa informação e só mostram a opção depois de importar de novo. O TS pode não abrir em alguns aparelhos; é só voltar para HLS.
 - **Diagnóstico (#415):** botão na barra do canal (↓ no player) com resolução, buffer à frente, travamentos e internet medida. Nunca mostra o endereço do vídeo. Filmes e séries ficam para depois.
+- **Marca do streaming (#429):** não aparece mais nas capas das listagens nem no resumo do título; só na tela do filme/série, abaixo da prévia (ver #403).
