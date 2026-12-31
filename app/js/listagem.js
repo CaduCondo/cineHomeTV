@@ -8,7 +8,7 @@
 (function (root) {
   'use strict';
 
-  var LIMITE_LISTA = 100; // "Adicionados recentemente" e cada ano mostram no máximo 100 títulos
+  var LIMITE_LISTA = 100; // "Últimos adicionados" e cada ano mostram no máximo 100 títulos
   var MIN_LETRAS_BUSCA = 3;
   var LIMITE_VISTOS = 20;      // "Canais vistos recentemente" guarda só os 20 últimos (issue #61)
   var ATRASO_PREVIA_MS = 700;  // a prévia só carrega quando o foco PARA no canal: passar rápido pelas setas não abre 20 vídeos
@@ -105,7 +105,7 @@
   /**
    * Ordem usada quando a pessoa ainda não escolheu nenhuma no combo:
    * Continuar assistindo / Canais vistos recentemente seguem o histórico (mais recente primeiro),
-   * Adicionados recentemente segue a data, o resto fica de A até Z.
+   * Últimos adicionados segue a data, o resto fica de A até Z.
    */
   function ordemPadrao(idMenu, aoVivo) {
     if (idMenu === 'cont') return 'historico';
@@ -150,14 +150,14 @@
 
   /**
    * Menu da esquerda, na ordem pedida pelo Cadu:
-   * Continuar assistindo, Favoritos, Adicionados recentemente, Todos, ano atual, ano anterior,
+   * Continuar assistindo, Favoritos, Últimos adicionados, Todos, ano atual, ano anterior,
    * gêneros (A–Z) e streamings (A–Z). Cada botão traz a contagem `n`.
    * ctx: { itens, categorias, favoritos, historico, anoAtual, semAnos, aoVivo }
    * Na TV ao Vivo (aoVivo) o primeiro botão se chama "Canais vistos recentemente" (issue #61).
    */
   function montarMenu(ctx) {
     var item = function (id, rotulo) { return { id: id, rotulo: rotulo, n: itensDoMenu(id, ctx).length }; };
-    var menu = [item('cont', ctx.aoVivo ? 'Canais vistos recentemente' : 'Continuar assistindo'), item('fav', 'Favoritos'), item('new', 'Adicionados recentemente'), item('all', 'Todos')];
+    var menu = [item('cont', ctx.aoVivo ? 'Canais vistos recentemente' : 'Continuar assistindo'), item('fav', 'Favoritos'), item('new', 'Últimos adicionados'), item('all', 'Todos')];
     if (!ctx.semAnos) {
       [ctx.anoAtual, ctx.anoAtual - 1].forEach(function (a) {
         var m = item('ano:' + a, String(a));

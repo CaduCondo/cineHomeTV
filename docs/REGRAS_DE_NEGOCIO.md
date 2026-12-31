@@ -604,3 +604,6 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 
 ### Barra de tempo assistido na prévia do título (#397)
 A página do filme/série mostra a barra de quanto já foi assistido embaixo da prévia (filme: o filme; série: o episódio em que parou). Ela cresce enquanto a prévia toca. As capas da listagem e cada episódio já mostravam a barra (#119); o botão vira "Continuar de MM:SS" quando o título foi começado e não terminou.
+## Menu de categorias do tamanho do maior botão (31/dez/2026; #395, #396)
+- Em Filmes e Séries (TV/computador) a coluna do menu tem a **largura do maior texto** (no máximo 340 px) e todos os botões ficam dessa largura; o campo de busca acompanha, sem alargar a coluna.
+- O botão "Adicionados recentemente" passou a **"Últimos adicionados"** (continua com os 100 mais novos).
