@@ -266,3 +266,7 @@ CaDu pediu que tudo o que o usuário salva ou altera fique gravado no aparelho, 
 ## 31/dez/2026 — Esportes do dia
 - Cadu pediu uma tela **Esportes** (item do menu lateral) com todos os esportes ao vivo de hoje, cada jogo com o fundo do SEU esporte (viu campo de futebol atrás de hóquei/NBA em outro app), botão de ir ao canal antes de começar e lembrete. Feito na v1 com a programação dos canais da própria lista (#367).
 - Campo com escalação, fotos e posições (futebol) precisa de fonte externa de dados: #368, aguardando o Cadu escolher (cadastro/chave, possível custo). Opções pesquisadas: API-Football (grátis 100/dia, pago a partir de US$ 16/mês), TheSportsDB (grátis muito limitado), football-data.org (grátis, sem escalação).
+
+## 31/dez/2026 — Senha, Adultos, setas e menus (#375 a #379)
+- Cadu pediu: senha de Adultos em modal; Adultos em subcategorias (carregava muita coisa); seta ⤷ para subcategorias; menu sumia com DevTools aberto (janela baixa); letra menor nos menus de Filmes/Séries. Detalhe em `docs/REGRAS_DE_NEGOCIO.md`.
+- Decisão do Claude (avisada): faixas por letra porque a lista tem um grupo adulto só; mãe continua ▼/▲; TV ao Vivo adulto fica para depois.

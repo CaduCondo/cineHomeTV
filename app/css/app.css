@@ -315,10 +315,11 @@ html[data-layout="phone"] .perfis-linha .cl-profile__avatar { width: 76px; heigh
 .tvc__teclado, .teclado-flutuante { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 30; width: min(760px, 96vw); padding: 12px; border-radius: var(--radius-lg); background: var(--surface-200); border: 2px solid var(--line-strong); box-shadow: var(--shadow-poster); }
 .tvc__lista { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 6px; padding: 4px; scrollbar-width: thin; }
 .tvc__cat { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; font-size: 16px; line-height: 20px; flex: none; }
-/* Subcategorias (issue #116): recuadas embaixo da mãe; a mãe mostra a setinha ▸ / ▾ */
+/* Subcategorias (issue #116): recuadas embaixo da mãe, com a seta ⤷ (#377); a mãe mostra ▼ / ▲ como no menu de Filmes */
 .tvc__cat--sub { padding-left: 28px; font-size: 15px; opacity: .92; }
-.tvc__cat--mae > span:first-child::after { content: ' ▸'; opacity: .6; }
-.tvc__cat--mae.is-aberta > span:first-child::after { content: ' ▾'; }
+.tvc__cat--sub > span:first-child::before { content: '⤷ '; opacity: .85; }
+.tvc__cat--mae > span:first-child::after { content: ' ▼'; opacity: .6; font-size: .75em; }
+.tvc__cat--mae.is-aberta > span:first-child::after { content: ' ▲'; }
 .tvc__n { opacity: .75; font-weight: 500; }
 /* Árvore da TV ao Vivo (#118): 3º nível (ex.: Todos › GLOBOS › SUDESTE) e o cadeado da Senha de Bloqueio */
 .tvc__cat--n2 { padding-left: 44px; font-size: 14px; }
@@ -854,11 +855,6 @@ html[data-layout="phone"] .detail-info .btns, html[data-layout="tablet"] .detail
 .cl-menu__item--kids.is-atual { background: #1e4f9c; }
 /* tela Kids */
 .kids__titulo { background: linear-gradient(90deg, #ff4d6d, #ff9f1c, #ffd60a, #2ec4b6, #4361ee); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 900; letter-spacing: .06em; }
-.kids__abas { display: flex; gap: 12px; margin: 0 0 16px; }
-.kids__aba { flex: 0 1 220px; min-height: 56px; padding: 0 20px; border-radius: 28px; border: 3px solid var(--line-strong); background: var(--surface-200); color: var(--ink); font: 800 20px/1 var(--font-display); cursor: pointer; }
-.kids__aba--movie.is-ativa { background: #ff4d6d; border-color: #fff; color: #fff; }
-.kids__aba--series.is-ativa { background: #2ec4b6; border-color: #fff; color: #10223a; }
-.kids__aba:focus-visible { outline: 4px solid var(--focus); outline-offset: 2px; }
 /* cards da Home: conteúdo centralizado (pedido do Cadu, 30/dez/2026) */
 .hub3 .cl-hub { align-items: center; justify-content: center; text-align: center; }
 .hub3 .cl-hub .cl-icon { margin-bottom: 6px; }
@@ -928,3 +924,17 @@ html[data-layout="phone"] .esp-jogo__times { font-size: 19px; }
 .esc__lista small { opacity: .8; }
 html[data-layout="phone"] .esc__listas { grid-template-columns: 1fr; }
 html[data-layout="phone"] .esc__placar { font-size: 20px; }
+
+
+/* Destaque da tela Kids (issue #365): faixa grande com a capa ao fundo, no estilo vitrine de streaming */
+.kids__destaque { position: relative; overflow: hidden; border-radius: 20px; min-height: 220px; margin: 0 0 6px; padding: 28px 32px; display: flex; align-items: flex-end; background: linear-gradient(135deg, #4361ee, #7b2ff7 55%, #ff4d6d); }
+.kids__destaque-fundo { position: absolute; right: 0; top: 0; height: 100%; width: 42%; object-fit: cover; object-position: top; opacity: .55; -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%); mask-image: linear-gradient(90deg, transparent, #000 45%); }
+.kids__destaque-texto { position: relative; max-width: 58%; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.kids__selo { padding: 2px 12px; border-radius: 999px; background: #ffd60a; color: #1b1b3a; font: 800 13px/20px var(--font-sans); }
+.kids__destaque-titulo { margin: 0; font: 900 34px/40px var(--font-display); color: #fff; }
+.kids__destaque-meta { color: #fff; font: 600 15px/20px var(--font-sans); }
+.kids__destaque-sinopse { margin: 0; color: #fff; font: 500 15px/22px var(--font-sans); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+html[data-layout="phone"] .kids__destaque { padding: 18px; min-height: 190px; }
+html[data-layout="phone"] .kids__destaque-texto { max-width: 100%; }
+html[data-layout="phone"] .kids__destaque-titulo { font-size: 24px; line-height: 30px; }
+html[data-layout="phone"] .kids__destaque-fundo { width: 70%; opacity: .35; }

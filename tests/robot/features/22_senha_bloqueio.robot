@@ -23,6 +23,15 @@ Cenário: A categoria Adultos de Filmes pede a senha antes de mostrar os título
     Então aparece a tela pedindo a senha de bloqueio
     E não vejo o texto "Filme Adulto Teste"
 
+Cenário: A senha de Adultos abre numa modal que fecha sozinha quando a senha está certa (#375)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a página "/filmes.html"
+    E escolho a categoria "Adultos"
+    Então a senha de bloqueio é uma modal por cima da tela
+    Quando digito a senha de bloqueio "0000"
+    Então a tela de senha de bloqueio não aparece
+    E vejo o texto "Filme Adulto Teste"
+
 Cenário: Com a senha padrão 0000 aparecem os títulos e as subcategorias de Adultos
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a página "/filmes.html"
