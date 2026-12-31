@@ -1795,3 +1795,24 @@ Toco em Assistir no banner
 
 O banner preenche o topo e a marca da coluna aparece inteira
     App.Banner Sem Espaco Vazio E Logo Inteiro
+
+A fonte de dados não conhece o jogo de "${casa}" x "${fora}"
+    App.Simular Fonte Sem O Jogo    ${casa}    ${fora}
+
+Abro as informações do jogo "${titulo}" na aba "${aba}"
+    App.Abrir Informacoes Do Jogo    ${titulo}    ${aba}
+
+As informações mostram "${texto}"
+    App.Informacoes Mostram    ${texto}
+
+As informações cabem na tela sem rolagem
+    App.Informacoes Nao Cabem Com Rolagem
+
+Os filtros de esporte ficam em uma linha
+    App.Abas Do Esporte Em Uma Linha
+
+O bloco Jogos do dia da Home mostra "${texto}"
+    App.Bloco Jogos Da Home Mostra    ${texto}
+
+O bloco Jogos do dia da Home não tem o aviso "${texto}"
+    App.Bloco Jogos Da Home Sem Aviso    ${texto}

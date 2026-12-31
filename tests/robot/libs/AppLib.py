@@ -3056,7 +3056,7 @@ class AppLib:
     # ---------- Esportes do dia (31/dez/2026, #367) ----------
     def _cartao_do_jogo(self, titulo):
         """Cartão do jogo pelo título (espera a programação dos canais chegar)."""
-        cartao = self.page.locator('.esp-jogo').filter(has_text=titulo.split(': ')[-1].split(' x ')[0]).first
+        cartao = self.page.locator('.esp-card').filter(has_text=titulo.split(': ')[-1].split(' x ')[0]).first
         cartao.wait_for(state='visible', timeout=20000)
         return cartao
 
@@ -3080,19 +3080,19 @@ class AppLib:
         self.evidencias.provar(f'Prova: "{titulo}" está em {esporte}, com o fundo de {esporte}')
 
     def programa_nao_aparece_nos_esportes(self, titulo):
-        self.page.locator('.esp-jogo').first.wait_for(state='visible', timeout=20000)
+        self.page.locator('.esp-card').first.wait_for(state='visible', timeout=20000)
         self.page.wait_for_timeout(1500)  # deixa chegarem os demais canais
-        assert self.page.locator('.esp-jogo').filter(has_text=titulo).count() == 0, f'"{titulo}" não é jogo e não devia aparecer'
+        assert self.page.locator('.esp-card').filter(has_text=titulo).count() == 0, f'"{titulo}" não é jogo e não devia aparecer'
         self.evidencias.provar(f'Prova: "{titulo}" (programa de estúdio) não virou jogo')
 
     def escolher_esporte(self, esporte):
-        self.page.locator('.esp-jogo').first.wait_for(state='visible', timeout=20000)
+        self.page.locator('.esp-card').first.wait_for(state='visible', timeout=20000)
         self.page.locator(f'[data-esporte-aba="{esporte}"]').click()
 
     def esportes_mostra_so_os_jogos(self, titulos):
         esperado = [x.strip() for x in titulos.split(',')]
-        self.page.locator('.esp-jogo').first.wait_for(state='visible', timeout=15000)
-        achados = [t.strip() for t in self.page.locator('.esp-jogo').evaluate_all("els => els.map(e => e.innerText)")]
+        self.page.locator('.esp-card').first.wait_for(state='visible', timeout=15000)
+        achados = [t.strip() for t in self.page.locator('.esp-card').evaluate_all("els => els.map(e => e.innerText)")]
         assert len(achados) == len(esperado) and all(e.split(': ')[-1].split(' x ')[0] in a for e, a in zip(esperado, achados)), f'esperava {esperado}, veio {achados}'
         self.evidencias.marcar(self.page.locator('.esp__lista'))
         self.evidencias.provar(f'Prova: com o filtro só aparecem {esperado}')
@@ -3102,7 +3102,7 @@ class AppLib:
 
     def lembrete_do_jogo_esta_marcado(self, titulo):
         cartao = self._cartao_do_jogo(titulo)
-        assert 'Lembrete marcado' in cartao.locator('[data-acao="lembrar"]').inner_text(), 'o botão devia virar "Lembrete marcado"'
+        assert cartao.locator('[data-acao="lembrar"]').get_attribute('data-marcado') == '1', 'o botão devia ficar marcado (lembrete marcado)'
         guardados = self.page.evaluate("() => Object.keys(localStorage).filter(k => k.indexOf('agenda') >= 0).map(k => localStorage.getItem(k))")
         assert any(titulo in g for g in guardados), 'o lembrete não foi guardado na agenda do aparelho'
         self.evidencias.marcar(cartao)
@@ -3115,18 +3115,51 @@ class AppLib:
         self.evidencias.provar(f'Prova: "{titulo}" tem o botão "{botao.inner_text().strip()}"')
 
     def simular_escalacao(self, casa, fora, saiu):
-        """Resposta pronta da fonte de escalação (só no modo de teste): 4-3-3 de cada time, ou 'ainda não saiu'."""
-        import json
+        """Resposta pronta da fonte de dados do jogo (só no modo de teste): 4-3-3 de cada time, ou 'ainda não saiu'."""
         def time(nome, base):
             grade = [(1, 1, 'G')] + [(2, c, 'D') for c in range(1, 5)] + [(3, c, 'M') for c in range(1, 4)] + [(4, c, 'F') for c in range(1, 4)]
             tit = [{'id': base + i, 'nome': f'{nome} Jogador {i + 1}', 'numero': i + 1, 'pos': pos, 'linha': l, 'coluna': c, 'foto': ''} for i, (l, c, pos) in enumerate(grade)]
             return {'nome': nome, 'logo': '', 'formacao': '4-3-3', 'tecnico': 'Técnico ' + nome, 'titulares': tit, 'reservas': []}
-        resp = {'dados': {'casa': time(casa, 100), 'fora': time(fora, 200), 'placar': {'casa': None, 'fora': None}, 'status': 'NS', 'terminou': False}} if saiu else {'semDados': True, 'motivo': 'nao_saiu'}
-        self.page.evaluate("([k, v]) => localStorage.setItem('cl.mock.escalacao', JSON.stringify({[k]: v}))", [f'{casa}|{fora}', resp])
+        dados = {'liga': {'nome': 'Copa Teste', 'pais': 'Mundo', 'logo': '', 'rodada': 'Final'}, 'estadio': 'Estádio Teste', 'cidade': 'Cidade', 'arbitro': 'Árbitro Teste',
+                 'status': {'curto': 'NS', 'longo': 'Not Started', 'minuto': 0}, 'placar': {'casa': None, 'fora': None}, 'casa': {'nome': casa, 'logo': ''}, 'fora': {'nome': fora, 'logo': ''},
+                 'eventos': [{'minuto': 12, 'extra': 0, 'lado': 'casa', 'tipo': 'Goal', 'detalhe': 'Normal Goal', 'jogador': 'Artilheiro Teste', 'assistencia': ''}],
+                 'estatisticas': [{'nome': 'Posse de bola', 'casa': '60%', 'fora': '40%'}],
+                 'escalacao': {'casa': time(casa, 100), 'fora': time(fora, 200)} if saiu else None}
+        self.page.evaluate("([k, v]) => localStorage.setItem('cl.mock.jogo', JSON.stringify({[k]: v}))", [f'{casa}|{fora}', {'dados': dados}])
+
+    def simular_fonte_sem_o_jogo(self, casa, fora):
+        resp = {'semDados': True, 'motivo': 'nao_achei', 'detalhe': 'A fonte listou 0 jogos de futebol em 2026-12-31 e nenhum é ' + casa + ' x ' + fora + '.'}
+        self.page.evaluate("([k, v]) => localStorage.setItem('cl.mock.jogo', JSON.stringify({[k]: v}))", [f'{casa}|{fora}', resp])
 
     def abrir_escalacao_do_jogo(self, titulo):
-        self._cartao_do_jogo(titulo).locator('[data-acao="escalacao"]').click()
-        self.page.locator('[data-testid="escalacao"]').wait_for(state='visible', timeout=10000)
+        self.abrir_informacoes_do_jogo(titulo, 'escalacao')
+
+    def abrir_informacoes_do_jogo(self, titulo, aba):
+        if self.page.locator('[data-testid="informacoes"]').count():  # já aberta: fecha antes de abrir de novo
+            self.page.locator('.esc__fechar').click()
+            self.page.locator('[data-testid="informacoes"]').wait_for(state='detached', timeout=5000)
+        self._cartao_do_jogo(titulo).locator('[data-acao="info"]').click()
+        self.page.locator('[data-testid="informacoes"]').wait_for(state='visible', timeout=10000)
+        if aba != 'resumo':
+            self.page.locator(f'[data-info-aba="{aba}"]').click()
+
+    def informacoes_mostram(self, texto):
+        caixa = self.page.locator('[data-testid="informacoes"]')
+        caixa.get_by_text(texto).first.wait_for(state='visible', timeout=10000)
+        self.evidencias.marcar(caixa.get_by_text(texto).first)
+        self.evidencias.provar(f'Prova: em "Mais informações" aparece "{texto}"')
+
+    def informacoes_nao_cabem_com_rolagem(self):
+        """A camada cabe na tela (sem barra de rolagem): o fundo da caixa não passa da janela."""
+        caixa = self.page.locator('.esc__caixa').bounding_box()
+        altura = self.page.evaluate('window.innerHeight')
+        assert caixa['y'] >= -1 and caixa['y'] + caixa['height'] <= altura + 1, f'a camada passou da tela: {caixa} / {altura}'
+
+    def abas_do_esporte_em_uma_linha(self):
+        topos = self.page.locator('.esp__aba').evaluate_all('els => els.map(e => Math.round(e.getBoundingClientRect().top))')
+        assert len(set(topos)) == 1, f'os filtros quebraram linha: {topos}'
+        self.evidencias.marcar(self.page.locator('.esp__abas'))
+        self.evidencias.provar(f'Prova: {len(topos)} filtros de esporte, todos na mesma linha')
 
     def campo_mostra_os_dois_times(self, casa, fora):
         self.page.locator('[data-testid="campo"]').wait_for(state='visible', timeout=10000)
@@ -3151,6 +3184,15 @@ class AppLib:
         assert self.page.locator('[data-testid="campo"]').count() == 0, 'não devia mostrar campo vazio'
         self.evidencias.marcar(aviso)
         self.evidencias.provar(f'Prova: a tela diz "{aviso.inner_text().strip()}" e não mostra campo vazio')
+
+    def bloco_jogos_da_home_mostra(self, texto):
+        cartao = self.page.locator('[data-jogo-home]').filter(has_text=texto).first
+        cartao.wait_for(state='visible', timeout=20000)
+        self.evidencias.marcar(cartao)
+        self.evidencias.provar(f'Prova: o bloco "Jogos do dia" da Home mostra o jogo com "{texto}"')
+
+    def bloco_jogos_da_home_sem_aviso(self, texto):
+        assert self.page.get_by_text(texto).count() == 0, f'a Home ainda mostra "{texto}"'
 
     # ---------- Área Kids (30/dez/2026) ----------
     # ---------- Home com coluna lateral e banner (31/dez/2026) ----------

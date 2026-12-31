@@ -1359,6 +1359,53 @@
   };
 
   /**
+   * Jogos do dia (Esportes e bloco "Jogos do dia" da Home, pedido do CaDu 31/dez/2026): programação dos canais de esporte da lista.
+   *  - Só guarda no aparelho os programas que são jogo (cl.esportes.jogos, 10 min): abrir a Home ou a tela de Esportes de novo não pede tudo outra vez.
+   *  - Sem guardado: vai chamando `aoMudar(entradas)` a cada canal que responde (os jogos vão aparecendo). Com guardado velho:
+   *    mostra o velho na hora e só troca quando terminar (a lista não encolhe no meio).
+   *  - No máximo 40 canais, 5 pedidos por vez (programacaoRapida). Erro de rede conta em `falhas`, nunca some em silêncio.
+   * Devolve uma promessa de { entradas, total, falhas } quando termina.
+   */
+  var VALIDADE_JOGOS_MS = 10 * 60 * 1000;
+  CL.jogosDoDia = function (aoMudar) {
+    var ES = window.CLEsportes, guardado = CL.get('esportes.jogos', null), agora = Date.now();
+    if (!ES) return Promise.resolve({ entradas: [], total: 0, falhas: 0 });
+    var fresco = guardado && agora - guardado.em < VALIDADE_JOGOS_MS && guardado.dia === chaveDeHoje(agora);
+    if (guardado && guardado.dia === chaveDeHoje(agora) && aoMudar) aoMudar(guardado.entradas);
+    if (fresco) return Promise.resolve({ entradas: guardado.entradas, total: guardado.total, falhas: guardado.falhas });
+    return Promise.all([CL.canaisAoVivo(), CL.loadCats()]).then(function (r) {
+      var canais = ES.canaisDeEsporte(r[0].canais, r[1].live || [], 40), i = 0, falhas = 0, acc = [], nomes = {};
+      (r[1].live || []).forEach(function (c) { nomes[String(c.id)] = c.name; });
+      function proximo() {
+        if (i >= canais.length) return Promise.resolve();
+        var c = canais[i++], cat = nomes[String(c.cs && c.cs.length ? c.cs[0] : c.c)] || '';
+        return CL.programacaoRapida(c).then(function (l) {
+          var jogos = l.filter(ES.ehEvento).map(function (p) { return { titulo: p.titulo, resumo: p.resumo, inicio: p.inicio, fim: p.fim }; });
+          if (jogos.length) { acc = acc.concat([{ canal: { id: c.id, n: c.n, p: c.p || '' }, categoria: cat, programas: jogos }]); if (aoMudar && !guardado) aoMudar(acc); }
+        }, function () { falhas++; }).then(proximo);
+      }
+      var fila = [];
+      for (var k = 0; k < 5; k++) fila.push(proximo());
+      return Promise.all(fila).then(function () {
+        // só guarda se deu certo para a maioria: lista vazia por erro de rede não pode valer por 10 min
+        if (canais.length === 0 || falhas < canais.length / 2) CL.set('esportes.jogos', { em: Date.now(), dia: chaveDeHoje(Date.now()), entradas: acc, total: canais.length, falhas: falhas });
+        if (aoMudar) aoMudar(acc);
+        return { entradas: acc, total: canais.length, falhas: falhas };
+      });
+    });
+  };
+  function chaveDeHoje(ms) { return TV().chaveDoDia(ms); }
+
+  /** Abre o player do canal de um jogo (o canal pode ter vindo agrupado). Devolve false se o canal não está mais na lista. */
+  CL.abrirCanalDoJogo = function (idDoCanal) {
+    return CL.canaisAoVivo().then(function (g) {
+      var id = g.grupoDe[idDoCanal] || idDoCanal, canal = g.canais.filter(function (c) { return c.id === id; })[0], u = canal && CL.urlDoCanal(canal);
+      if (!u) return false;
+      location.href = u; return true;
+    });
+  };
+
+  /**
    * Conferência da programação (#305): pede a programação de uma AMOSTRA de canais ao provedor e conta quantos têm.
    * A programação não vem na importação: cada canal é consultado na hora (get_short_epg). Por isso a conferência
    * é uma amostra, não o total. Erro de rede aparece na contagem "falharam", nunca some em silêncio.

@@ -408,13 +408,13 @@
     }).catch(function () { return null; });
   };
 
-  /** Escalação de um jogo de futebol (#368): { dados } ou { semDados, motivo } (o servidor guarda a chave da API-Football). */
-  ServicoAuthFirebase.prototype.escalacao = function (casa, fora, inicio) {
+  /** Tudo sobre um jogo de futebol (#368): { dados } ou { semDados, motivo, detalhe } (o servidor guarda a chave da API-Football). */
+  ServicoAuthFirebase.prototype.jogo = function (casa, fora, inicio) {
     var self = this;
     if (!this.sessao()) return Promise.resolve({ semDados: true, motivo: 'indisponivel' });
     return this._token().then(function (t) {
       if (!t) return { semDados: true, motivo: 'indisponivel' };
-      return self.fetch(self.apiBase + '/api/escalacao?' + new URLSearchParams({ casa: casa, fora: fora, inicio: String(inicio) }), { headers: { Authorization: 'Bearer ' + t } })
+      return self.fetch(self.apiBase + '/api/jogo?' + new URLSearchParams({ casa: casa, fora: fora, inicio: String(inicio) }), { headers: { Authorization: 'Bearer ' + t } })
         .then(function (r) { return r.ok ? r.json() : { semDados: true, motivo: 'indisponivel' }; });
     }).catch(function () { return { semDados: true, motivo: 'indisponivel' }; });
   };

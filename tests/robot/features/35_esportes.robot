@@ -52,3 +52,33 @@ Cenário: Escalação que ainda não saiu explica em vez de mostrar campo vazio
     Quando abro a tela "esportes.html"
     E abro a escalação do jogo "Flamengo x Palmeiras"
     Então a escalação avisa "ainda não saiu"
+
+Cenário: Mais informações mostra campeonato, estádio, árbitro, lances e estatísticas, e cabe na tela
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    E a fonte de dados tem a escalação de "Flamengo" x "Palmeiras"
+    Quando abro a tela "esportes.html"
+    E abro as informações do jogo "Flamengo x Palmeiras" na aba "resumo"
+    Então as informações mostram "Estádio Teste"
+    E as informações mostram "Árbitro Teste"
+    Quando abro as informações do jogo "Flamengo x Palmeiras" na aba "lances"
+    Então as informações mostram "Artilheiro Teste"
+    E as informações cabem na tela sem rolagem
+
+Cenário: Jogo que a fonte não conhece diz o motivo e ainda deixa ir ao canal
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    E a fonte de dados não conhece o jogo de "Flamengo" x "Palmeiras"
+    Quando abro a tela "esportes.html"
+    E abro as informações do jogo "Flamengo x Palmeiras" na aba "resumo"
+    Então as informações mostram "Não encontrei este jogo"
+    E as informações mostram "Ir para o canal"
+
+Cenário: Os filtros de esporte ficam todos em uma linha
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a tela "esportes.html"
+    Então os filtros de esporte ficam em uma linha
+
+Cenário: A Home mostra o bloco Jogos do dia com os jogos de verdade e leva à tela de Esportes
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a tela "home.html"
+    Então o bloco Jogos do dia da Home mostra "Lakers"
+    E o bloco Jogos do dia da Home não tem o aviso "Em breve"

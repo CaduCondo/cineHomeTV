@@ -2,41 +2,20 @@
 <html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/regras-banner.js"></script><script src="js/rules.js"></script><script src="js/tvaovivo.js"></script><script src="js/regras-assistir.js"></script><script src="js/listagem.js"></script><script src="js/categorias.js"></script><script src="js/bloqueio.js"></script><script src="js/exibicao.js"></script><script src="js/regras-catalogo.js"></script><script src="js/esportes.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><title>Esportes · CineHomeTV</title></head>
 <body><div class="page"><div id="root"></div></div>
 <script>
-/* Esportes do dia (31/dez/2026, issue #367): jogos de hoje tirados da programação dos canais de esporte da lista, por esporte.
-   Regras em js/esportes.js (CLEsportes). Escalação/campo: issue #368 (depende de fonte externa). */
+/* Esportes do dia (31/dez/2026, issues #367 e #368): jogos de hoje tirados da programação dos canais de esporte da lista, por esporte.
+   Regras em js/esportes.js (CLEsportes). Cada jogo abre "Mais informações" (resumo, lances, estatísticas e escalação). */
 if (!CL.guard(true)) throw new Error('redirect');
-var h = React.createElement, ES = window.CLEsportes, T = window.CLTvAoVivo, MAX_CANAIS = 40, SIMULTANEOS = 5;
-
-/** Pede a programação dos canais de esporte, 5 por vez, e avisa a tela a cada canal que chega (os jogos vão aparecendo). */
-function buscar(aoChegar) {
-  return Promise.all([CL.canaisAoVivo(), CL.loadCats()]).then(function (r) {
-    var g = r[0], nomes = r[1].live || [];
-    var canais = ES.canaisDeEsporte(g.canais, nomes, MAX_CANAIS), i = 0, falhas = 0, porId = {};
-    canais.forEach(function (c) { porId[c.id] = c; });
-    var nomeDaCat = {};
-    nomes.forEach(function (c) { nomeDaCat[String(c.id)] = c.name; });
-    function categoriaDe(c) { var id = (c.cs && c.cs.length ? c.cs[0] : c.c); return nomeDaCat[String(id)] || ''; }
-    function proximo() {
-      if (i >= canais.length) return Promise.resolve();
-      var c = canais[i++];
-      return CL.programacaoRapida(c).then(function (l) { aoChegar({ canal: c, categoria: categoriaDe(c), programas: l }); }, function () { falhas++; }).then(proximo);
-    }
-    var fila = [];
-    for (var k = 0; k < SIMULTANEOS; k++) fila.push(proximo());
-    return Promise.all(fila).then(function () { return { total: canais.length, falhas: falhas, porId: porId }; });
-  });
-}
+var h = React.createElement, ES = window.CLEsportes, T = window.CLTvAoVivo;
 
 function App() {
-  var s = React.useState({ entradas: [], carregando: true, total: null, falhas: 0, esporte: 'todos', aviso: '', aberto: '' }), st = s[0];
+  var s = React.useState({ entradas: [], carregando: true, total: null, falhas: 0, esporte: 'todos', aviso: '', aberto: CL.q('j') || '' }), st = s[0];
   var ag = React.useState(CL.agenda()), agenda = ag[0], setAgenda = ag[1];
   var rel = React.useState(Date.now()), agora = rel[0], setAgora = rel[1];
-  var canais = React.useRef({});
   function set(p) { s[1](function (o) { return Object.assign({}, o, p); }); }
   React.useEffect(function () {
-    var vivo = true, acc = [];
-    buscar(function (e) { if (!vivo) return; acc = acc.concat([e]); set({ entradas: acc }); }).then(function (r) {
-      if (!vivo) return; canais.current = r.porId; set({ carregando: false, total: r.total, falhas: r.falhas });
+    var vivo = true;
+    CL.jogosDoDia(function (e) { if (vivo) set({ entradas: e }); }).then(function (r) {
+      if (vivo) set({ carregando: false, total: r.total, falhas: r.falhas });
     }, function () { if (vivo) set({ carregando: false, total: 0, falhas: 1 }); });
     var t = setInterval(function () { setAgora(Date.now()); }, 30000);
     return function () { vivo = false; clearInterval(t); };
@@ -46,87 +25,145 @@ function App() {
   var grupos = ES.agruparPorModalidade(jogos);
   var mostrados = st.esporte === 'todos' ? jogos : jogos.filter(function (j) { return j.modalidade === st.esporte; });
   function avisar(t) { set({ aviso: t }); clearTimeout(avisar.t); avisar.t = setTimeout(function () { set({ aviso: '' }); }, 4000); }
-  function irParaCanal(j) {
-    var c = canais.current[j.canais[0].id], u = c && CL.urlDoCanal(c);
-    if (u) location.href = u; else avisar('Não consegui abrir este canal.');
-  }
+  function irParaCanal(j) { CL.abrirCanalDoJogo(j.canais[0].id).then(function (ok) { if (!ok) avisar('Não consegui abrir este canal.'); }); }
   function lembrar(j) {
     var c = j.canais[0], chave = T.chaveDoLembrete(c, j.programa), marcado = agenda.some(function (x) { return x.chave === chave; }), nova;
     if (marcado) { nova = T.desagendar(CL.agenda(), chave); avisar('Lembrete tirado.'); }
     else { nova = T.agendar(CL.agenda(), c, j.programa, Date.now()); avisar('Lembrete marcado: vamos avisar às ' + T.hora(j.inicio) + '.'); }
     CL.salvarAgenda(nova); setAgenda(nova);
   }
+  function lembreteMarcado(j) { var c = j.canais[0]; return agenda.some(function (x) { return x.chave === T.chaveDoLembrete(c, j.programa); }); }
   var dataTxt = new Date(agora).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  var aberto = st.aberto && jogos.filter(function (j) { return j.id === st.aberto; })[0];
 
   function Cartao(p) {
-    var j = p.jogo, m = ES.modalidadePorId(j.modalidade), c = j.canais[0], marcado = agenda.some(function (x) { return x.chave === T.chaveDoLembrete(c, j.programa); });
+    var j = p.jogo, m = ES.modalidadePorId(j.modalidade);
     var selo = j.situacao === 'agora' ? 'AO VIVO' : j.situacao === 'depois' ? T.hora(j.inicio) : 'Encerrado';
-    return h('article', { className: 'esp-jogo esp-fundo--' + j.modalidade + ' esp-jogo--' + j.situacao, 'data-jogo': j.id, 'data-esporte': j.modalidade },
-      h('div', { className: 'esp-jogo__topo' },
-        h('span', { className: 'esp-jogo__esporte' }, m.emoji + ' ' + m.rotulo),
-        h('span', { className: 'esp-jogo__selo' + (j.situacao === 'agora' ? ' is-agora' : '') }, selo)),
+    var sub = [j.competicao, j.fase].filter(Boolean).join(' · ') || m.rotulo;
+    return h('article', { className: 'esp-card esp-fundo--' + j.modalidade + ' esp-card--' + j.situacao, 'data-jogo': j.id, 'data-esporte': j.modalidade },
+      h('span', { className: 'esp-card__marca', 'aria-hidden': 'true' }, m.emoji),
+      h('div', { className: 'esp-card__topo' }, h('span', { className: 'esp-card__comp', title: sub }, m.emoji + ' ' + sub),
+        h('span', { className: 'esp-card__selo' + (j.situacao === 'agora' ? ' is-agora' : '') }, selo)),
       j.casa
-        ? h('div', { className: 'esp-jogo__times' }, h('b', null, j.casa), h('span', { className: 'esp-jogo__x' }, 'x'), h('b', null, j.fora))
-        : h('div', { className: 'esp-jogo__titulo' }, j.titulo),
-      h('div', { className: 'esp-jogo__canal' }, '📺 ' + j.canais.map(function (x) { return x.n; }).join(' · ')),
-      h('div', { className: 'esp-jogo__acoes' },
+        ? h('div', { className: 'esp-card__times' },
+          h('div', { className: 'esp-card__time' }, h('i', null, j.casa.charAt(0)), h('b', null, j.casa)),
+          h('div', { className: 'esp-card__time' }, h('i', null, j.fora.charAt(0)), h('b', null, j.fora)))
+        : h('div', { className: 'esp-card__titulo' }, j.titulo),
+      h('div', { className: 'esp-card__canal' }, '📺 ' + j.canais.map(function (x) { return x.n; }).join(' · ')),
+      h('div', { className: 'esp-card__acoes' },
         h('button', { type: 'button', className: 'cl-btn cl-btn--primary', 'data-acao': 'canal', onClick: function () { irParaCanal(j); } }, '▶ Ir para o canal'),
-        j.modalidade === 'futebol' && j.casa && h('button', { type: 'button', className: 'cl-btn', 'data-acao': 'escalacao', onClick: function () { set({ aberto: j.id }); } }, '📋 Escalação'),
-        j.situacao === 'depois' && h('button', { type: 'button', className: 'cl-btn', 'data-acao': 'lembrar', onClick: function () { lembrar(j); } }, marcado ? '⏰ Lembrete marcado' : '⏰ Lembrar')));
+        h('button', { type: 'button', className: 'cl-btn', 'data-acao': 'info', onClick: function () { set({ aberto: j.id }); } }, 'Mais informações'),
+        j.situacao === 'depois' && h('button', { type: 'button', className: 'cl-btn esp-card__lembrar' + (lembreteMarcado(j) ? ' is-marcado' : ''), 'data-acao': 'lembrar', 'data-marcado': lembreteMarcado(j) ? '1' : '0',
+          'aria-label': lembreteMarcado(j) ? 'Lembrete marcado' : 'Lembrar', title: lembreteMarcado(j) ? 'Lembrete marcado (toque para tirar)' : 'Lembrar quando começar', onClick: function () { lembrar(j); } }, lembreteMarcado(j) ? '⏰ ✓' : '⏰')));
   }
 
   return h('div', { className: 'esp' },
     h('div', { className: 'topbar' }, h('h1', { className: 'h-title' }, 'ESPORTES DE HOJE'), h('span', { className: 'muted esp__data' }, dataTxt)),
     h('div', { className: 'esp__abas', role: 'tablist', 'aria-label': 'Esportes' },
-      [{ id: 'todos', rotulo: 'Todos', emoji: '🏆', total: jogos.length }].concat(grupos.map(function (g) { return { id: g.id, rotulo: g.rotulo, emoji: g.emoji, total: g.jogos.length }; })).map(function (a) {
+      [{ id: 'todos', curto: 'Todos', emoji: '🏆', total: jogos.length }].concat(grupos.map(function (g) { return { id: g.id, curto: g.curto, emoji: g.emoji, total: g.jogos.length }; })).map(function (a) {
         var ativa = a.id === st.esporte;
         return h('button', { key: a.id, type: 'button', role: 'tab', 'aria-selected': ativa, 'data-esporte-aba': a.id, className: 'esp__aba' + (ativa ? ' is-ativa' : ''), onClick: function () { set({ esporte: a.id }); } },
-          a.emoji + ' ' + a.rotulo + ' (' + a.total + ')');
+          a.emoji + ' ' + a.curto + ' ' + a.total);
       })),
     st.aviso && h('div', { className: 'esp__aviso', role: 'status' }, st.aviso),
-    st.carregando && h('div', { className: 'msg' }, 'Buscando os jogos de hoje nos canais de esporte…'),
+    st.carregando && jogos.length === 0 && h('div', { className: 'msg' }, 'Buscando os jogos de hoje nos canais de esporte…'),
     !st.carregando && st.total === 0 && h('div', { className: 'msg', 'data-testid': 'esp-sem-canais' }, 'Sua lista não tem canais de esporte. Importe uma lista com canais de esporte para ver os jogos aqui.'),
     !st.carregando && st.total > 0 && mostrados.length === 0 && h('div', { className: 'msg', 'data-testid': 'esp-vazio' },
       st.falhas >= st.total ? 'Não consegui ler a programação dos canais agora. Tente de novo daqui a pouco.' : 'Não achei jogos de hoje na programação dos canais de esporte.'),
     h('div', { className: 'esp__lista' }, mostrados.map(function (j) { return h(Cartao, { key: j.id, jogo: j }); })),
-    st.aberto && h(Escalacao, { jogo: jogos.filter(function (j) { return j.id === st.aberto; })[0], aoFechar: function () { set({ aberto: '' }); } }));
+    aberto && h(Informacoes, { jogo: aberto, aoFechar: function () { set({ aberto: '' }); }, irParaCanal: irParaCanal, lembrar: lembrar, marcado: lembreteMarcado(aberto), agora: agora }));
 }
 
-/** Camada com o campo e a escalação dos dois times (issue #368). Fecha no ✕, clicando fora ou com Esc. */
-function Escalacao(props) {
-  var j = props.jogo, e = React.useState({ carregando: true, r: null }), st = e[0];
+var ICONE_LANCE = { Goal: '⚽', Card: '🟨', subst: '🔁', Var: '📺' };
+function iconeDoLance(e) { return e.tipo === 'Card' ? (/red/i.test(e.detalhe) ? '🟥' : '🟨') : (ICONE_LANCE[e.tipo] || '•'); }
+
+/** Camada "Mais informações" de um jogo, em abas (nunca barra de rolagem): Resumo, Lances, Estatísticas e Escalação. Fecha no ✕, fora ou Esc. */
+function Informacoes(props) {
+  var j = props.jogo, m = ES.modalidadePorId(j.modalidade), futebol = j.modalidade === 'futebol' && !!j.casa;
+  var e = React.useState({ carregando: futebol, r: null }), st = e[0];
+  var a = React.useState('resumo'), aba = a[0], setAba = a[1];
   React.useEffect(function () {
-    var vivo = true;
-    if (!j) return;
-    CL.auth.escalacao(j.casa, j.fora, j.inicio).then(function (r) { if (vivo) e[1]({ carregando: false, r: r }); });
+    var vivo = true, timer = 0;
+    function buscar() {
+      CL.auth.jogo(j.casa, j.fora, j.inicio).then(function (r) {
+        if (!vivo) return; e[1]({ carregando: false, r: r });
+        // escalação ainda não saiu: pergunta de novo a cada minuto enquanto a camada está aberta (o servidor guarda 10 min, não gasta a cota)
+        if (r && r.dados && !r.dados.escalacao && !/^(FT|AET|PEN)$/.test(r.dados.status.curto)) timer = setTimeout(buscar, 60000);
+      });
+    }
+    if (futebol) buscar();
     function tecla(ev) { if (ev.key === 'Escape') props.aoFechar(); }
     document.addEventListener('keydown', tecla);
-    return function () { vivo = false; document.removeEventListener('keydown', tecla); };
-  }, [j && j.id]);
-  if (!j) return null;
+    return function () { vivo = false; clearTimeout(timer); document.removeEventListener('keydown', tecla); };
+  }, [j.id]);
   var d = st.r && st.r.dados;
-  function lista(time) {
-    return h('div', { className: 'esc__lista' }, h('b', null, time.nome + (time.formacao ? ' · ' + time.formacao : '')),
-      h('ol', null, time.titulares.map(function (p) { return h('li', { key: p.id || p.nome }, (p.numero !== '' ? p.numero + ' ' : '') + p.nome); })),
-      time.tecnico && h('small', null, 'Técnico: ' + time.tecnico),
-      time.reservas.length > 0 && h('small', null, 'Reservas: ' + time.reservas.map(function (p) { return p.nome; }).join(', ')));
+  var abas = [{ id: 'resumo', rotulo: 'Resumo' }].concat(d ? [{ id: 'lances', rotulo: 'Lances' }, { id: 'stats', rotulo: 'Estatísticas' }, { id: 'escalacao', rotulo: 'Escalação' }] : []);
+  var sub = [(d && d.liga.nome) || j.competicao, j.fase || (d && d.liga.rodada)].filter(Boolean).join(' · ') || m.rotulo;
+  var placar = d && d.placar && d.placar.casa != null ? d.placar.casa + ' : ' + d.placar.fora : (j.situacao === 'depois' ? T.hora(j.inicio) : 'x');
+
+  function resumo() {
+    return h('div', { className: 'info__pane', 'data-pane': 'resumo' },
+      h('div', { className: 'info__linhas' },
+        h('div', null, h('small', null, 'Quando'), h('b', null, (j.situacao === 'agora' ? 'Ao vivo · começou às ' : 'Hoje às ') + T.hora(j.inicio) + (j.fim ? ' até ' + T.hora(j.fim) : ''))),
+        d && ES.situacaoEmPortugues(d.status.curto) && h('div', null, h('small', null, 'Situação'), h('b', null, ES.situacaoEmPortugues(d.status.curto) + (d.status.minuto && /^(1H|2H|ET|LIVE)$/.test(d.status.curto) ? ' · ' + d.status.minuto + "'" : ''))),
+        d && d.estadio && h('div', null, h('small', null, 'Estádio'), h('b', null, d.estadio + (d.cidade ? ' · ' + d.cidade : ''))),
+        d && d.arbitro && h('div', null, h('small', null, 'Árbitro'), h('b', null, d.arbitro)),
+        h('div', null, h('small', null, j.canais.length > 1 ? 'Onde assistir' : 'Canal'), h('b', null, j.canais.map(function (c) { return c.n; }).join(' · ')))),
+      j.resumo && h('p', { className: 'info__texto' }, j.resumo),
+      futebol && st.carregando && h('div', { className: 'muted' }, 'Buscando mais detalhes do jogo…'),
+      futebol && !st.carregando && !d && h('div', { className: 'info__aviso', 'data-testid': 'escalacao-vazia' }, ES.textoSemEscalacao(st.r && st.r.motivo),
+        st.r && st.r.detalhe && h('small', { className: 'info__detalhe' }, 'Detalhe técnico: ' + st.r.detalhe)));
   }
-  function jogadores(time, lado) {
-    return ES.posicoesNoCampo(time, lado).map(function (p) {
-      return h('div', { key: lado + (p.id || p.nome), className: 'esc__jogador esc__jogador--' + lado, 'data-jogador': p.nome, style: { left: p.x + '%', top: p.y + '%' } },
-        h('span', { className: 'esc__foto' }, p.foto ? h('img', { src: p.foto, alt: '', loading: 'lazy', onError: function (ev) { ev.target.style.display = 'none'; } }) : null, h('i', null, p.numero)),
-        h('span', { className: 'esc__nome' }, p.nome.split(' ').slice(-1)[0]));
-    });
+  function lances() {
+    var l = (d.eventos || []).slice().reverse().slice(0, 9);
+    return h('div', { className: 'info__pane', 'data-pane': 'lances' }, l.length === 0 ? h('div', { className: 'muted' }, j.situacao === 'depois' ? 'O jogo ainda não começou.' : 'Ainda não teve lances.')
+      : h('ul', { className: 'info__lances' }, l.map(function (x, i) {
+        return h('li', { key: i, className: 'info__lance info__lance--' + x.lado },
+          h('span', { className: 'info__min' }, x.minuto + (x.extra ? '+' + x.extra : '') + "'"), h('span', null, iconeDoLance(x)),
+          h('b', null, x.jogador || x.detalhe), x.assistencia && h('small', null, x.tipo === 'subst' ? 'sai ' + x.assistencia : 'passe de ' + x.assistencia),
+          h('small', null, (x.lado === 'casa' ? d.casa.nome : d.fora.nome)));
+      })));
   }
-  return h('div', { className: 'esc', role: 'dialog', 'aria-label': 'Escalação', 'data-testid': 'escalacao', onClick: function (ev) { if (ev.target === ev.currentTarget) props.aoFechar(); } },
-    h('div', { className: 'esc__caixa' },
+  function stats() {
+    return h('div', { className: 'info__pane', 'data-pane': 'stats' }, !d.estatisticas.length ? h('div', { className: 'muted' }, 'As estatísticas aparecem quando o jogo começa.')
+      : d.estatisticas.map(function (x) {
+        var a1 = parseFloat(x.casa) || 0, b1 = parseFloat(x.fora) || 0, tot = a1 + b1 || 1;
+        return h('div', { key: x.nome, className: 'info__stat' }, h('span', null, x.casa), h('div', null, h('small', null, x.nome),
+          h('div', { className: 'info__barra' }, h('i', { style: { width: (a1 / tot * 100) + '%' } }), h('i', { style: { width: (b1 / tot * 100) + '%' } }))), h('span', null, x.fora));
+      }));
+  }
+  function escalacao() {
+    var esc = d.escalacao;
+    if (!esc) return h('div', { className: 'info__pane', 'data-pane': 'escalacao' }, h('div', { className: 'info__aviso', 'data-testid': 'escalacao-vazia' }, ES.textoSemEscalacao('nao_saiu')));
+    function lista(time) {
+      return h('div', { className: 'esc__lista' }, h('b', null, time.nome + (time.formacao ? ' · ' + time.formacao : '')),
+        h('ol', null, time.titulares.map(function (p) { return h('li', { key: p.id || p.nome }, (p.numero !== '' ? p.numero + ' ' : '') + p.nome); })),
+        time.tecnico && h('small', null, 'Técnico: ' + time.tecnico));
+    }
+    function jogadores(time, lado) {
+      return ES.posicoesNoCampo(time, lado).map(function (p) {
+        return h('div', { key: lado + (p.id || p.nome), className: 'esc__jogador esc__jogador--' + lado, 'data-jogador': p.nome, style: { left: p.x + '%', top: p.y + '%' } },
+          h('span', { className: 'esc__foto' }, p.foto ? h('img', { src: p.foto, alt: '', loading: 'lazy', onError: function (ev) { ev.target.style.display = 'none'; } }) : null, h('i', null, p.numero)),
+          h('span', { className: 'esc__nome' }, p.nome.split(' ').slice(-1)[0]));
+      });
+    }
+    return h('div', { className: 'info__pane', 'data-pane': 'escalacao' },
+      h('div', { className: 'esc__campo', 'data-testid': 'campo' }, h('div', { className: 'esc__meio' }), h('div', { className: 'esc__circulo' }), jogadores(esc.casa, 'casa'), jogadores(esc.fora, 'fora')),
+      h('div', { className: 'esc__listas' }, lista(esc.casa), lista(esc.fora)));
+  }
+
+  return h('div', { className: 'esc', role: 'dialog', 'aria-label': 'Mais informações', 'data-testid': 'informacoes', onClick: function (ev) { if (ev.target === ev.currentTarget) props.aoFechar(); } },
+    h('div', { className: 'esc__caixa info esp-fundo--' + j.modalidade },
       h('button', { type: 'button', className: 'esc__fechar cl-btn', 'aria-label': 'Fechar', onClick: props.aoFechar }, '✕'),
-      h('div', { className: 'esc__placar' }, h('b', null, j.casa), h('span', null, d && d.placar && d.placar.casa != null ? d.placar.casa + ' : ' + d.placar.fora : 'x'), h('b', null, j.fora)),
-      st.carregando ? h('div', { className: 'msg' }, 'Buscando a escalação…')
-        : !d ? h('div', { className: 'msg', 'data-testid': 'escalacao-vazia' }, ES.textoSemEscalacao(st.r && st.r.motivo))
-        : h('div', null,
-          h('div', { className: 'esc__campo', 'data-testid': 'campo' }, h('div', { className: 'esc__meio' }), h('div', { className: 'esc__circulo' }), jogadores(d.casa, 'casa'), jogadores(d.fora, 'fora')),
-          h('div', { className: 'esc__listas' }, lista(d.casa), lista(d.fora)))));
+      h('div', { className: 'info__comp' }, m.emoji + ' ' + sub),
+      h('div', { className: 'esc__placar' }, h('b', null, j.casa || j.titulo), j.casa && h('span', null, placar), j.casa && h('b', null, j.fora)),
+      abas.length > 1 && h('div', { className: 'esp__abas info__abas', role: 'tablist' }, abas.map(function (x) {
+        return h('button', { key: x.id, type: 'button', role: 'tab', 'aria-selected': aba === x.id, 'data-info-aba': x.id, className: 'esp__aba' + (aba === x.id ? ' is-ativa' : ''), onClick: function () { setAba(x.id); } }, x.rotulo);
+      })),
+      aba === 'lances' && d ? lances() : aba === 'stats' && d ? stats() : aba === 'escalacao' && d ? escalacao() : resumo(),
+      h('div', { className: 'info__acoes' },
+        h('button', { type: 'button', className: 'cl-btn cl-btn--primary', onClick: function () { props.irParaCanal(j); } }, '▶ Ir para o canal'),
+        j.situacao === 'depois' && h('button', { type: 'button', className: 'cl-btn', onClick: function () { props.lembrar(j); } }, props.marcado ? '⏰ Lembrete marcado' : '⏰ Lembrar'))));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));
 CL.initNav();
