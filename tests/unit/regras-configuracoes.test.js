@@ -48,3 +48,14 @@ test('Buffer (#410): Mínimo < Normal < Alto, e valor desconhecido vira Normal',
   assert.equal(b('normal'), 40); // o que o app já usava
   assert.equal(R.bufferPorId('lixo').id, 'normal'); assert.equal(R.bufferPorId(undefined).id, 'normal');
 });
+
+test('Estado dos botões (#416): cada item mostra o que está valendo', () => {
+  const e = R.estadoDosItens({ dados: { nota: true, data: false }, bufferRotulo: 'Alto', perfil: 'Ana', versao: '0.5.1', aparelho: '123456', validade: R.validade(em(12), false, agora) });
+  assert.equal(e.apresentacao, 'Nota ligada · Data desligada');
+  assert.equal(e.reproducao, 'Buffer: Alto'); assert.equal(e.historico, 'Perfil: Ana');
+  assert.equal(e.suporte, 'Versão 0.5.1 · aparelho 123456'); assert.equal(e.plano, 'Ativo · faltam 12 dias');
+});
+test('Sem plano ou sem perfil, o estado cai no texto padrão', () => {
+  const e = R.estadoDosItens({ dados: {}, versao: '1', aparelho: '2', validade: R.validade(null, false, agora) });
+  assert.equal(e.plano, 'Seu plano e opções'); assert.equal(e.historico, 'Limpar o que você assistiu');
+});

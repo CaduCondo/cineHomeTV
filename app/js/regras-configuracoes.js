@@ -68,6 +68,22 @@
   ];
   function bufferPorId(id) { return BUFFERS.filter(function (b) { return b.id === id; })[0] || BUFFERS[1]; }
 
-  var API = { BUFFERS: BUFFERS, bufferPorId: bufferPorId, validade: validade, chavesDoHistorico: chavesDoHistorico, textoDeSuporte: textoDeSuporte, semLinks: semLinks, JANELA_DIAS: JANELA_DIAS };
+  /**
+   * Linha de estado de cada botão de Configurações (#416): o que está valendo, sem precisar abrir.
+   * d = { dados:{nota,data}, bufferRotulo, perfil, versao, aparelho, validade:{situacao,texto} }
+   */
+  function estadoDosItens(d) {
+    var dados = d.dados || {};
+    var v = d.validade;
+    return {
+      apresentacao: 'Nota ' + (dados.nota ? 'ligada' : 'desligada') + ' · Data ' + (dados.data ? 'ligada' : 'desligada'),
+      reproducao: 'Buffer: ' + (d.bufferRotulo || 'Normal'),
+      historico: d.perfil ? 'Perfil: ' + d.perfil : 'Limpar o que você assistiu',
+      suporte: 'Versão ' + d.versao + ' · aparelho ' + d.aparelho,
+      plano: v && v.situacao !== 'nenhum' ? v.texto : 'Seu plano e opções'
+    };
+  }
+
+  var API = { estadoDosItens: estadoDosItens, BUFFERS: BUFFERS, bufferPorId: bufferPorId, validade: validade, chavesDoHistorico: chavesDoHistorico, textoDeSuporte: textoDeSuporte, semLinks: semLinks, JANELA_DIAS: JANELA_DIAS };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLConfigRegras = API;
 })(typeof window !== 'undefined' ? window : globalThis);

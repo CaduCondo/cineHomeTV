@@ -14,23 +14,26 @@ function embreve(titulo) {
 }
 var raiz = ReactDOM.createRoot(document.getElementById('root'));
 function desenhar() {
+  var info = CLRules.resumoDoUsuario(CL.auth.periodos(), CL.isAdmin() ? 'admin' : 'cliente', new Date());
+  var perfil = CL.profile();
+  var est = CLConfigRegras.estadoDosItens({ dados: CL.preferenciaDados(), bufferRotulo: CLConfigRegras.bufferPorId(CL.get('player.buffer', 'normal')).rotulo, perfil: perfil && perfil.name, versao: CL.VERSION, aparelho: CL.deviceCode(), validade: CLConfigRegras.validade(info.expiracao, info.semVencimento, new Date()) });
   raiz.render(h('div', null,
   h('div', { className: 'topbar' }, h('h1', { className: 'h-title' }, 'Configurações')),
   h('div', { className: 'hub3 hub4' },
     h(C.HubTile, { icon: 'film', title: 'Linguagem do sistema', subtitle: 'Português, Inglês, Espanhol', onClick: function () { embreve('Linguagem do sistema'); } }),
     h(C.HubTile, { icon: 'related', title: 'Mensagens', subtitle: 'Recebidas e enviadas', onClick: function () { embreve('Mensagens'); } }),
     h(C.HubTile, { icon: 'quality', title: 'Qualidade da imagem', subtitle: (window.CLAssistir.OPCOES_QUALIDADE.filter(function (o) { return o.id === CL.qualidadePreferida(); })[0] || { rotulo: 'Automática' }).rotulo.split(' (')[0], onClick: function () { abrir('qualidade'); } }),
-    h(C.HubTile, { icon: 'star', title: 'Apresentação de dados', subtitle: 'Nota e data nos banners', onClick: function () { abrir('apresentacao'); } }),
+    h(C.HubTile, { icon: 'star', title: 'Apresentação de dados', subtitle: est.apresentacao, onClick: function () { abrir('apresentacao'); } }),
     h(C.HubTile, { icon: 'film', title: 'Categorias', subtitle: 'TV ao Vivo, Filmes e Séries', onClick: function () { abrir('categorias'); } }),
     h(C.HubTile, { icon: 'refresh', title: 'Versão do sistema', subtitle: 'Versão ' + CL.VERSION, onClick: function () { abrir('versao'); } }),
     h(C.HubTile, { icon: 'lock', title: 'Senha de Bloqueio', subtitle: 'Senha, Adultos e categorias', onClick: function () { abrir('senha'); } }),
     h(C.HubTile, { icon: 'refresh', title: 'Dados deste aparelho', subtitle: 'Backup: exportar e importar', onClick: function () { abrir('dados'); } }),
-    h(C.HubTile, { icon: 'film', title: 'Reprodução', subtitle: 'Buffer: ' + window.CLConfigRegras.bufferPorId(CL.get('player.buffer', 'normal')).rotulo, onClick: function () { abrir('reproducao'); } }),
+    h(C.HubTile, { icon: 'film', title: 'Reprodução', subtitle: est.reproducao, onClick: function () { abrir('reproducao'); } }),
     CL.isAdmin() && h(C.HubTile, { icon: 'refresh', title: 'Lista', subtitle: 'Atualizar e conferir a lista', onClick: function () { abrir('lista'); } }),
-    h(C.HubTile, { icon: 'user', title: 'Perfil e histórico', subtitle: 'Limpar o que você assistiu', onClick: function () { abrir('historico'); } }),
-    h(C.HubTile, { icon: 'related', title: 'Sobre e suporte', subtitle: 'Dados para o suporte', onClick: function () { abrir('suporte'); } }),
+    h(C.HubTile, { icon: 'user', title: 'Perfil e histórico', subtitle: est.historico, onClick: function () { abrir('historico'); } }),
+    h(C.HubTile, { icon: 'related', title: 'Sobre e suporte', subtitle: est.suporte, onClick: function () { abrir('suporte'); } }),
     h(C.HubTile, { icon: 'settings', title: 'Ajustes', subtitle: 'Preferências', onClick: function () { embreve('Ajustes'); } }),
-    h(C.HubTile, { icon: 'star', title: 'Plano', subtitle: 'Seu plano e opções', onClick: function () { location.href = 'plano.html'; } }))));
+    h(C.HubTile, { icon: 'star', title: 'Plano', subtitle: est.plano, onClick: function () { location.href = 'plano.html'; } }))));
 }
 desenhar();
 CL.initNav();

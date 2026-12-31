@@ -66,3 +66,10 @@ Cenário: O administrador vê o resumo da lista sem usuário nem senha (#409)
     Então vejo a modal "Lista"
     E vejo o texto "Atualizar lista"
     E não vejo o texto "Usuário da lista"
+
+Cenário: Os botões de Configurações mostram o estado de cada item (#416)
+    Dado que entrei como cliente com o perfil "Ana"
+    Quando abro a página "/configuracoes.html"
+    Então vejo o texto "Buffer: Normal"
+    E vejo o texto "Perfil: Ana"
+    E vejo o texto "Nota ligada"
