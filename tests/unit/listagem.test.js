@@ -324,3 +324,9 @@ test('#184 buscar por categoria: só filtra a partir de 3 letras e ignora acento
   assert.deepEqual(L.filtrarMenuPorTexto(menu, 'com').map((m) => m.id), ['g:comedia']);
   assert.deepEqual(L.filtrarMenuPorTexto(menu, 'zzz'), []);
 });
+
+test('A busca ainda acha o título pelo nome original (4K, [L]) mesmo com o nome mostrado limpo', () => {
+  const L = require('../../app/js/listagem.js');
+  const itens = [{ id: '1', n: 'Morro Teste', nb: 'Morro Teste Morro Teste 4K [HDR] - 2026' }, { id: '2', n: 'Outro' }];
+  assert.deepEqual(L.filtrarPorBusca(itens, 'Morro Teste 4K').itens.map(x => x.id), ['1']);
+});

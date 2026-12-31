@@ -195,7 +195,9 @@
     var cats = data.cats || {};
     var vis = function (tipo, itens) { return CL.organizarCategorias(cats[tipo] || [], itens || []).itens.filter(function (x) { return !x.adulto; }); };
     var live = window.CLTvAoVivo ? window.CLTvAoVivo.agruparCanais(data.live || []).canais : (data.live || []);
-    var movie = vis('movie', data.movie), series = vis('series', data.series);
+    // mesmos números da listagem: dublado e legendado do mesmo título contam como um
+    var junta = function (itens) { return window.CLCatalog ? window.CLCatalog.agruparTitulos(itens || []).itens : (itens || []); };
+    var movie = vis('movie', junta(data.movie)), series = vis('series', junta(data.series));
     return {
       counts: { movie: movie.length, series: series.length, live: vis('live', live).length },
       recent: {
@@ -372,9 +374,13 @@
     var key = tipo === 'movie' ? 'movie:' + item.id : 'series:' + item.id + ':' + ep.id;
     var title = tipo === 'movie' ? item.n : item.n + ' · T' + temporada + ' E' + ep.num;
     var q = { u: url, title: title, p: ep && ep.img ? ep.img : item.p || '', t: tipo, id: item.id, key: key };
+    // o título mostrado é limpo (sem 4K, [L], ano); o nome original ainda diz se o vídeo é 4K/HDR (mensagem de erro do player)
+    if (item.nomeOriginal && item.nomeOriginal !== item.n) q.on = item.nomeOriginal;
     if (tipo === 'series') { q.s = temporada; q.n = ep.num; q.eid = ep.id; q.pp = item.p || ''; }
     // filme com outras versões na lista (4K, HD...): o player escolhe pela Qualidade da imagem e desce se travar (#119)
-    if (tipo === 'movie' && item.versoes && item.versoes.length > 1) q.vs = JSON.stringify(item.versoes);
+    // dublado/legendado/4K do mesmo título: a pessoa troca dentro do vídeo (Configurações › Idioma e Qualidade)
+    if (item.variantes && item.variantes.length > 1) q.ia = JSON.stringify(item.variantes);
+    else if (tipo === 'movie' && item.versoes && item.versoes.length > 1) q.vs = JSON.stringify(item.versoes);
     var pct = CL.progressOf(key);
     return 'player.html?' + new URLSearchParams(q) + (pct > 0 && pct < 95 ? '&resume=1' : '');
   };

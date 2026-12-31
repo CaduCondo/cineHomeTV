@@ -541,6 +541,12 @@
       var self = this, f = this.f, v = this.r.v, foco = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.item : null;
       this.corpo.innerHTML = '';
 
+      // Idioma (Dublado/Legendado), quando a lista tem as duas versões; a qualidade (4K...) fica em Faixas de vídeo
+      var r0 = this.r, ids = r0.idiomasDisponiveis ? r0.idiomasDisponiveis() : null;
+      if (ids) this._secao('audio', 'Idioma', ids.map(function (o) {
+        return { id: 'i:' + o.idioma, rotulo: o.rotulo, ativo: o.ativo, acao: function () { r0.trocarIdioma(o); } };
+      }));
+
       // Faixas de vídeo: Automática (se houver várias qualidades), cada qualidade e Desativar (só o som)
       var semImagem = document.body.classList.contains('so-audio');
       var vs = f.faixasDeVideo(), auto = f.qualidadeAutomatica(), itensV = [];
