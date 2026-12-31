@@ -106,7 +106,7 @@
         // issue #88: endereços reserva, limite de telas ao mesmo tempo, conta de teste, formato do ao vivo e falhas parciais
         servers: raw.servers && raw.servers.length ? raw.servers.slice() : [raw.server],
         conexoes: Number(ui.max_connections) || 0, teste: String(ui.is_trial) === '1',
-        liveExt: formatoAoVivo(ui), avisos: arr(raw.avisos)
+        liveExt: formatoAoVivo(ui), formatos: (ui && Array.isArray(ui.allowed_output_formats)) ? ui.allowed_output_formats.map(function (x) { return String(x).toLowerCase(); }) : [], avisos: arr(raw.avisos)
       },
       movie: movie, series: series, live: live,
       cats: { movie: cats(raw.catMovie), series: cats(raw.catSeries), live: cats(raw.catLive) }

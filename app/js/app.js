@@ -359,7 +359,7 @@
     // site https: usa o endereço https do provedor, se a lista tiver um (o http seria bloqueado pelo navegador)
     var b = window.CLRules.servidorDoVideo(m, location.protocol, CL.hasProxy, noAppInstalado()) + '/', cred = enc(m.user) + '/' + enc(m.pass) + '/';
     if (type === 'movie') return b + 'movie/' + cred + item.id + '.' + (item.e || 'mp4');
-    if (type === 'live') return b + 'live/' + cred + item.id + '.' + (m.liveExt || 'm3u8'); // formato liberado pelo provedor (#88)
+    if (type === 'live') return b + 'live/' + cred + item.id + '.' + (window.CLConfigRegras ? CLConfigRegras.formatoEscolhido(m, CL.get('player.formatoAoVivo', '')) : (m.liveExt || 'm3u8')); // formato liberado pelo provedor (#88); escolha em Configurações › Reprodução (#411)
     if (type === 'series' && ep) return b + 'series/' + cred + ep.id + '.' + (ep.ext || 'mp4');
     return '';
   };

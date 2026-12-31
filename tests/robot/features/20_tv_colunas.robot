@@ -146,7 +146,7 @@ Cenário: Barra de ícones do canal e o botão Programação
     E abro o canal "Canal 1 HD"
     E o vídeo está tocando há 1 segundos
     E pressiono a seta "ArrowDown"
-    Então os ícones da barra do player são "Programação, Favorito, Filmes, Séries, Buscar, Faixa de legenda, Faixa de áudio"
+    Então os ícones da barra do player são "Programação, Favorito, Filmes, Séries, Buscar, Faixa de legenda, Faixa de áudio, Diagnóstico"
     Quando toco no ícone "Programação"
     Então vejo o texto "Programação · Canal 1 HD"
 
@@ -251,7 +251,7 @@ Cenário: Esc e o botão ✕ também fecham a camada da Programação (#347)
     Quando aperto Voltar no controle
     Então a camada da programação está fechada
     Quando pressiono a seta "ArrowDown"
-    Então os ícones da barra do player são "Programação, Favorito, Filmes, Séries, Buscar, Faixa de legenda, Faixa de áudio"
+    Então os ícones da barra do player são "Programação, Favorito, Filmes, Séries, Buscar, Faixa de legenda, Faixa de áudio, Diagnóstico"
     Quando toco no ícone "Programação"
     E toco no botão "Fechar a programação"
     Então a camada da programação está fechada
