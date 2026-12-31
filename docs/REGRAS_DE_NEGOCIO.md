@@ -573,3 +573,8 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 ## Tela Filmes/Séries rápida e canal bloqueado no site (30/dez/2026)
 - O menu da esquerda conta todos os botões (gêneros, streamings, anos, adultos) em **uma passada** pela lista. Com 43 mil filmes a tela passou de ~30 s em "Carregando…" para menos de 1 s de cálculo. A contagem de cada botão continua igual ao que a tela mostra ao clicar nele (teste em `tests/unit/regras-catalogo.test.js`).
 - Site `https` (DEV/produção) **não toca nem consulta** provedor com endereço `http` (conteúdo misto + CORS). Nesse caso o canal e a programação mostram o motivo ("O navegador bloqueia…") em vez de "A conexão com o servidor falhou". Funciona no app Android/TV/Firestick e no localhost (`iniciar.bat`). Regra: `CLRules.bloqueadoPeloNavegador`.
+
+## Programação (EPG) no site https (#366)
+- EPG = guia de programação: o que passa em cada canal e a que horas. No site `https` com provedor `http` o navegador bloqueia a consulta, então ela passa pelo servidor (`/api/epg`).
+- Segurança: exige login; o servidor usa SEMPRE o provedor da lista publicada (quem chama não escolhe o endereço); só `curta` (get_short_epg) e `tabela` (get_simple_data_table); canal tem de ser número; 120 pedidos/min por usuário; resposta guardada 5 min.
+- O **vídeo não passa pelo servidor** (issue #2). No site https o app usa o endereço https do provedor se a lista tiver um entre os reservas; senão, o aviso de bloqueio explica o motivo. No app Android/TV e no localhost nada muda.
