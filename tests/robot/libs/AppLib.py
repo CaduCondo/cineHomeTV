@@ -2929,16 +2929,22 @@ class AppLib:
         self.evidencias.marcar(item)
         self.evidencias.provar('Prova: o menu lateral tem o item Kids (colorido) depois de Séries')
 
-    def kids_mostra_so_titulos_infantis(self, aba, esperados):
-        """Na aba escolhida da tela Kids só aparecem os títulos infantis combinados (e nenhum de outras categorias)."""
+    def kids_mostra_so_titulos_infantis(self, secao, esperados):
+        """Na fileira (live, movie ou series) da tela Kids só aparecem os títulos infantis combinados."""
         esperado = sorted(x.strip() for x in esperados.split(','))
-        self.page.locator(f'[data-aba="{aba}"]').click()
-        # espera a grade da aba nova aparecer (a da aba anterior some enquanto carrega), senão lê título velho
-        self.page.locator('.grid5').get_by_text(esperado[0]).first.wait_for(state='visible', timeout=15000)
-        achados = sorted(t.strip() for t in self.page.locator('.grid5 .cl-poster').evaluate_all(
-            "els => els.map(e => (e.getAttribute('aria-label') || e.innerText || '').split('\\n')[0])"))
-        self.evidencias.marcar(self.page.locator('.grid5'))
-        self.evidencias.provar(f'Prova: aba {aba} do Kids mostra {achados}')
+        fileira = self.page.locator(f'.kids__secao[data-secao="{secao}"]')
+        fileira.get_by_text(esperado[0]).first.wait_for(state='attached', timeout=15000)
+        achados = sorted(t.strip() for t in fileira.locator('.cl-poster, .wide-card').evaluate_all(
+            "els => els.map(e => { const c = e.querySelector('.cap'); return c ? c.innerText : (e.getAttribute('aria-label') || e.innerText || '').split('\\n')[0]; })"))
+        self.evidencias.marcar(fileira)
+        self.evidencias.provar(f'Prova: fileira {secao} do Kids mostra {achados}')
         for e in esperado:
-            assert any(e in a for a in achados), f'faltou "{e}" no Kids ({aba}): {achados}'
-        assert len(achados) == len(esperado), f'Kids ({aba}) devia ter {len(esperado)} títulos, veio {len(achados)}: {achados}'
+            assert any(e in a for a in achados), f'faltou "{e}" no Kids ({secao}): {achados}'
+        assert len(achados) == len(esperado), f'Kids ({secao}) devia ter {len(esperado)} títulos, veio {len(achados)}: {achados}'
+
+    def kids_tem_destaque_e_tres_fileiras(self):
+        self.page.locator('[data-testid="kids-destaque"]').wait_for(state='visible', timeout=15000)
+        secoes = self.page.eval_on_selector_all('.kids__secao', 'els => els.map(e => e.dataset.secao)')
+        self.evidencias.marcar(self.page.locator('[data-testid="kids-destaque"]'))
+        self.evidencias.provar(f'Prova: destaque no topo e fileiras {secoes}')
+        assert secoes == ['live', 'movie', 'series'], f'fileiras do Kids: {secoes}'

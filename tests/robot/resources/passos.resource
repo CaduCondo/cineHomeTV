@@ -1677,8 +1677,11 @@ Vejo na Home 4 cards com o Kids colorido e o texto centralizado
 Vejo no menu lateral o item Kids colorido
     App.Menu Lateral Tem Kids Colorido
 
-Na aba "${aba}" do Kids vejo só "${titulos}"
-    App.Kids Mostra So Titulos Infantis    ${aba}    ${titulos}
+Vejo no Kids o destaque e as fileiras de canais, filmes e séries
+    App.Kids Tem Destaque E Tres Fileiras
+
+Na fileira "${secao}" do Kids vejo só "${titulos}"
+    App.Kids Mostra So Titulos Infantis    ${secao}    ${titulos}
 # ---------- Outras fontes de sinopse, elenco, episódio e biografia (34_outras_fontes.robot, pedido do Cadu de 30/dez/2026) ----------
 A Wikipédia em "${idioma}" conhece "${titulo}" e diz "${texto}"
     App.Simular Wikipedia    ${idioma}    ${titulo}    ${titulo}    ${texto}
