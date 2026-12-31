@@ -510,7 +510,7 @@
         if (vencida || !verFormato) return;
         // O navegador diz "formato" também quando o provedor recusa (403). Descobre o motivo real (issue #94).
         return self._sondar().then(function (sonda) {
-          var motivo = R.classificarSonda(Object.assign({ status: 200 }, sonda, { nome: self.titulo }));
+          var motivo = R.classificarSonda(Object.assign({ status: 200 }, sonda, { nome: self._nomeDoVideo() }));
           if (codigo === 'decodificacao' && /^formato/.test(motivo)) motivo = R.ehAltaQualidade(self._nomeDoVideo()) ? 'formato_4k' : 'decodificacao';
           self._mostrar(R.mensagemDeErro(motivo), true);
           if (/^formato|decodificacao/.test(motivo)) self._oferecerOutraVersao();
