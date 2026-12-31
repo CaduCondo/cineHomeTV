@@ -207,6 +207,8 @@ Regras em `app/js/regras-player.js` (testadas em `tests/unit/regras-player.test.
 - **Favoritar segurando:** segurar **OK** no controle (ou o dedo / o botão do mouse) por **0,7 s** põe o **coração** e o canal entra em **Favoritos**; segurar de novo tira. Toque rápido continua abrindo o canal.
 - Celular: as categorias ficam recolhidas num botão; a prévia e a programação aparecem acima dos canais depois de escolher um. Tablet: categorias e canais lado a lado, prévia e programação embaixo.
 
+**Lista de canais sobre o canal em tela cheia (31/dez, #405/#406):** apertar OK/Voltar assistindo abre categorias e canais por cima do vídeo com **fundo bem transparente** (o canal continua visível). 1 clique em outro canal abre a **prévia + programação** à direita (o canal que toca não muda); 2º clique no mesmo canal, clique na prévia ou no programa de agora abre em **tela cheia**. A camada da Programação (↓ › Programação) também é transparente. Barra de rolagem das listas: fina e discreta (#407).
+
 **Programação do canal (o "EPG"):** horário, nome e breve resumo, começando pelo programa de agora (os que já passaram ficam para cima).
 - Programa **que já passou**: abre a **gravação** daquele programa (quando o canal ou o programa tem gravação no provedor). Canal sem gravação avisa "Este canal não guarda os programas que já passaram".
 - Programa **de agora**: assiste ao vivo.
