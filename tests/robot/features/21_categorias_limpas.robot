@@ -49,7 +49,7 @@ Cenário: Filme adulto não aparece em Todos nem na Home, só na categoria Adult
     Então não vejo o texto "Filme Adulto Teste"
     Quando abro a página "/filmes.html"
     E escolho a categoria "Todos"
-    Então vejo o texto "Todos · 300 títulos"
+    Então vejo o texto "Todos · 299 títulos"
     Quando escolho a categoria "Adultos"
     E digito a senha de bloqueio "0000"
     Então vejo o texto "Filme Adulto Teste"

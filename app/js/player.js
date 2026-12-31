@@ -43,7 +43,8 @@
       try { this.variantes = this.tipo !== 'live' && this.q.get('ia') ? JSON.parse(this.q.get('ia')) : []; } catch (e) { console.warn('Versões do título ilegíveis', e); }
       var idAtual = String(this.q.get('id'));
       this.variante = this.variantes.filter(function (i) { return String(i.id) === idAtual; })[0] || this.variantes[0] || null;
-      if (this.variantes.length > 1) this.versoesFilme = []; // a troca de versão é por aqui, não pela qualidade do nome
+      // filme com versões do mesmo idioma em qualidades diferentes (4K, FHD...): usa a Qualidade da imagem e desce se travar (#119)
+      if (this.tipo === 'movie' && this.variante) this.versoesFilme = this._versoesDoIdioma(this.variante.idioma);
       var self = this;
       this.fonte = new FonteDeVideo(this.v, function (info) { self._erro(info); });
     }
@@ -71,11 +72,14 @@
       if (this.url && this.tipo === 'live') this._botao('recarregar', '↻ Recarregar', function () { self.recarregar(); });
       if (!this.url) return this._mostrar('Este título é só demonstração e não tem vídeo. Os da categoria "Cinema livre" e os canais de teste tocam de verdade.', false);
       if (this.tipo === 'live') return this._iniciarAoVivo();
-      var iniciar = this.versoesFilme.length > 1 ? function () { self._tocarVersao(self._versaoInicial(self.versoesFilme)); } : function () { self._carregar(); };
       // Configurações › "Filmes e séries começam": dublado ou legendado, quando o título tem as duas versões (#372)
       var inicial = this._escolherVarianteInicial();
-      if (inicial && this.tipo === 'movie') { this.url = CL.streamUrl('movie', { id: inicial.id, e: inicial.e }) || this.url; this.variante = inicial; }
-      else if (inicial) { var padrao = iniciar; iniciar = function () { padrao(); self.trocarVariante(inicial); }; }
+      if (inicial && this.tipo === 'movie') {
+        this.url = CL.streamUrl('movie', { id: inicial.id, e: inicial.e }) || this.url; this.variante = inicial;
+        this.versoesFilme = this._versoesDoIdioma(inicial.idioma);
+      }
+      var iniciar = this.versoesFilme.length > 1 ? function () { self._tocarVersao(self._versaoInicial(self.versoesFilme)); } : function () { self._carregar(); };
+      if (inicial && this.tipo !== 'movie') { var padrao = iniciar; iniciar = function () { padrao(); self.trocarVariante(inicial); }; }
       CL.ready.then(function () { return self._conferirAntes(); }).then(function (ok) { if (ok) iniciar(); });
     }
 
@@ -162,6 +166,8 @@
     /** Toca uma versão (qualidade) do canal. Mesmo canal: não mexe no histórico. */
     _tocarVersao(v) {
       this.versao = v;
+      // a versão que está tocando também é a "atual" do idioma/qualidade (Configurações do player)
+      if (this.variantes && this.variantes.length) this.variante = this.variantes.filter(function (x) { return String(x.id) === String(v.id); })[0] || this.variante;
       var u = this.tipo === 'live' ? CL.streamUrl('live', v) : CL.streamUrl('movie', { id: v.id, e: v.e });
       if (u) this.url = u;
       this.travadas = [];
@@ -214,11 +220,12 @@
       return out.length > 1 && atual ? out.map(function (v) { return Object.assign({ ativo: v.idioma === atual.idioma }, v); }) : null;
     }
 
-    /** Qualidades (4K, HDR...) disponíveis no idioma que está tocando, ou null quando só há uma. */
-    qualidadesDisponiveis() {
-      var atual = this.variante;
-      var vs = (this.variantes || []).filter(function (v) { return atual && v.idioma === atual.idioma; });
-      return vs.length > 1 ? vs : null;
+    /** Versões do filme no idioma pedido, no formato da troca de qualidade (nivel: 4 = 4K ... 0 = o nome não diz). Menos de duas: []. */
+    _versoesDoIdioma(idioma) {
+      var NIVEL = { 3: 4, 2: 3, 1: 2, 0: 0 };
+      var vs = (this.variantes || []).filter(function (v) { return v.idioma === idioma; })
+        .map(function (v) { return { id: v.id, e: v.e, qualidade: v.qualidade, nivel: NIVEL[v.peso] || 0 }; });
+      return vs.length > 1 ? vs.sort(function (a, b) { return b.nivel - a.nivel; }) : [];
     }
 
     /** Escolhe, no idioma pedido, a versão com a mesma qualidade da atual (ou a mais leve). */
@@ -250,7 +257,8 @@
       var posicao = R.posicaoAoRecarregar(this.tipo, this.v.currentTime);
       var aplicar = function (url) {
         if (!url) { self._aviso('Não achei essa versão do vídeo.'); return; }
-        self.url = url; self.variante = v; self.versao = null; self.versoesFilme = [];
+        self.url = url; self.variante = v; self.versao = null;
+        if (self.tipo === 'movie') { self.versoesFilme = self._versoesDoIdioma(v.idioma); self.versao = self.versoesFilme.filter(function (x) { return String(x.id) === String(v.id); })[0] || null; }
         self.posRecarregar = posicao; self._carregar();
         self._aviso('Versão: ' + v.rotulo + (v.qualidade ? ' · ' + v.qualidade : '') + '.');
       };
