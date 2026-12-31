@@ -1025,6 +1025,7 @@
     var data = new Date(agora);
     var hora = ('0' + data.getHours()).slice(-2) + ':' + ('0' + data.getMinutes()).slice(-2);
     var dataTxt = data.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+    var dataCurta = data.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' });
     return h(React.Fragment, null,
       h('nav', { className: 'cl-menu' + (aberto ? ' is-aberto' : ''), 'aria-label': 'Menu principal',
         onMouseEnter: function () { setAberto(true); }, onMouseLeave: function () { setAberto(false); },
@@ -1034,7 +1035,7 @@
           // fechada: logo minimalista no lugar do espaço em branco; aberta: some e entra o logo completo
           h('span', { className: 'brand-mark cl-menu__mini', 'aria-hidden': 'true' }, 'C', h('b', null, 'H')),
           h('span', { className: 'brand-mark cl-menu__logo' }, 'CineHome', h('b', null, 'TV')),
-          h('small', { className: 'cl-menu__data' }, dataTxt + ' · ' + hora),
+          h('small', { className: 'cl-menu__data' }, dataCurta + ' · ' + hora), // curta ('qui., 31 de dez.') para caber numa linha sem cortar
           demo && h('span', { className: 'badge-demo' }, 'Demonstração')),
         h('div', { className: 'cl-menu__grupo cl-menu__grupo--topo' },
           mostraVoltar && item({ id: 'voltar', rotulo: 'Voltar', icone: 'back' }), grupo(['inicio'])),

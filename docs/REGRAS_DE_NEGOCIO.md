@@ -648,6 +648,7 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - **Chave só no servidor**: variável `API_TRADUCTION_KEY` (Vercel), função `/api/legendas` com login. Opcionais: `OPENSUBTITLES_USER` e `OPENSUBTITLES_PASSWORD` (cota maior do serviço), `LEGENDAS_LIMITE_DIARIO` (padrão 4, abaixo dos 5 downloads/dia do plano sem conta).
 - **Cota**: buscar lista não gasta download. Baixar: primeiro o cache no banco (`cache_legendas`, grátis para todos), depois o contador do dia (`cota_legendas`); se o serviço disser que acabou (remaining 0, 406, 429) o dia fecha. Mensagens em português (`CLIdiomas.mensagemDeLegenda`).
 - Legenda baixada vira WebVTT no servidor (`lib/legendas.js`). Testes: `tests/unit/legendas.test.js`, `21_player_novo.robot`. Não testado contra o serviço real (a nuvem não alcança o host); conferir no preview com a chave.
+- **Banner e logo da Home (#390, #391; 31/dez/2026):** a arte do destaque ocupa o lado direito do banner (sem área vazia, com degradê para o texto); o logotipo da coluna cresce (30 px aberto, "CH" de 30 px fechado) e a data aparece curta ("qui., 31 de dez. · 05:29") numa linha só, sem ser cortada.
 ## Temporadas e episódios no site https
 - Site https com provedor http: o navegador bloqueia a consulta dos detalhes. Série e filme pedem então ao servidor (`/api/epg?acao=serie|filme&id=`), com login, só para o provedor da lista publicada. O vídeo continua direto do provedor.
 ## Menu de categorias do tamanho do maior botão (31/dez/2026; #395, #396)

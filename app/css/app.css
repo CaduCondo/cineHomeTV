@@ -780,7 +780,7 @@ body.cl-menu-aberto-inicio .page { padding-left: 236px; } /* Home com a coluna a
 .cl-menu__marca { display: flex; flex-direction: column; gap: 2px; min-height: 64px; padding: 0 6px 8px; white-space: nowrap; overflow: hidden; }
 .cl-menu__logo, .cl-menu__data, .cl-menu__marca .badge-demo { opacity: 0; transition: opacity .08s ease; } /* fechando: some rápido, antes do "CH" voltar (#302) */
 .cl-menu.is-aberto .cl-menu__logo, .cl-menu.is-aberto .cl-menu__data, .cl-menu.is-aberto .cl-menu__marca .badge-demo { opacity: 1; transition: opacity .15s ease .14s; } /* abrindo: entra só depois do "CH" sumir (#302) */
-.cl-menu__marca .brand-mark { font-size: 24px; } .cl-menu__data { color: var(--ink-muted); font-size: 12px; }
+.cl-menu__marca .brand-mark { font-size: 30px; line-height: 1.05; } .cl-menu__data { color: var(--ink-muted); font-size: 13px; white-space: nowrap; } /* logo cresce até o espaço da coluna; data curta numa linha só, sem cortar */
 .cl-menu__marca .badge-demo { align-self: flex-start; }
 .cl-menu__grupo { display: flex; flex-direction: column; gap: 6px; }
 .cl-menu__grupo--secoes { margin: auto 0; } /* centraliza as 3 seções no espaço entre o Início e o rodapé */
@@ -836,7 +836,7 @@ html[data-layout="phone"] .cl-barra-home__marca { display: flex; order: 3; flex:
 /* Home: logo à esquerda, ícones só à direita; coluna fechada: logo minimalista no topo, que dá lugar ao completo ao abrir */
 .cl-barra-home .cl-barra-home__marca { margin: 0 auto 0 0; }
 .cl-menu__marca { position: relative; }
-.cl-menu__marca .cl-menu__mini { position: absolute; left: 6px; top: 0; width: 44px; text-align: center; font-size: 26px; opacity: 1; transition: opacity .1s ease .14s; }
+.cl-menu__marca .cl-menu__mini { position: absolute; left: 6px; top: 0; width: 44px; text-align: center; font-size: 30px; opacity: 1; transition: opacity .1s ease .14s; }
 .cl-menu.is-aberto .cl-menu__mini { opacity: 0; transition: opacity .06s ease; } /* o "CH" some na hora ao abrir: os dois logos nunca aparecem juntos (#302) */
 html[data-layout="phone"] .cl-menu__mini { width: 36px; font-size: 22px; }
 html[data-layout="phone"] .cl-barra-home__marca { margin: 0; }
@@ -957,11 +957,10 @@ html[data-layout="phone"] .esc__placar { font-size: 20px; }
 
 
 /* ---------- banner de destaques da Home (31/dez/2026) ---------- */
-.home-banner { position: relative; overflow: hidden; border-radius: 20px; min-height: 300px; margin-bottom: 20px; background: var(--surface-200); display: flex; align-items: flex-end; }
-.home-banner__fundo { position: absolute; inset: -20px; background-size: cover; background-position: center top; filter: blur(22px) brightness(.55); transform: scale(1.1); }
-.home-banner__degrade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,13,20,.92) 0%, rgba(10,13,20,.55) 55%, rgba(10,13,20,.2) 100%); }
+.home-banner { position: relative; overflow: hidden; border-radius: 20px; min-height: 260px; margin-bottom: 20px; background: var(--surface-200); display: flex; align-items: flex-end; }
+.home-banner__arte { position: absolute; right: 0; top: 0; width: 62%; height: 100%; object-fit: cover; object-position: center 18%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%); mask-image: linear-gradient(90deg, transparent, #000 45%); }
+.home-banner__degrade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,13,20,.85) 0%, rgba(10,13,20,.35) 45%, rgba(10,13,20,0) 75%); }
 .home-banner__corpo { position: relative; display: flex; gap: 24px; align-items: flex-end; padding: 24px; width: 100%; box-sizing: border-box; }
-.home-banner__capa { flex: none; width: 150px; aspect-ratio: 2/3; object-fit: cover; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.6); }
 .home-banner__texto { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .home-banner__tipo { font: 700 13px/1 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: #5aaeff; }
 .home-banner__titulo { margin: 0; font: 800 clamp(22px, 3.2vw, 40px)/1.1 var(--font-sans); color: #fff; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
@@ -973,7 +972,7 @@ html[data-layout="phone"] .esc__placar { font-size: 20px; }
 .home-banner__ponto:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 html[data-layout="phone"] .home-banner { min-height: 0; }
 html[data-layout="phone"] .home-banner__corpo { padding: 16px; gap: 14px; }
-html[data-layout="phone"] .home-banner__capa { width: 92px; }
+html[data-layout="phone"] .home-banner__arte { width: 100%; opacity: .45; }
 html[data-layout="phone"] .home-banner__ponto { width: 12px; height: 12px; }
 
 /* Destaque da tela Kids (issue #365): faixa grande com a capa ao fundo, no estilo vitrine de streaming */
