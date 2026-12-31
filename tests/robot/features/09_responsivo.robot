@@ -130,3 +130,9 @@ Cenário: Tablet (768x1024) — botões e links têm alvo de toque de 44 pixels 
     Dado que estou num aparelho de 768x1024
     E que entrei como cliente com o perfil "Ana"
     Então todos os botões e links têm 44 pixels ou mais
+
+Cenário: Celular pequeno (360x740) — TV ao Vivo não corta os botões de dia (#442)
+    Dado que estou num celular de 360x740
+    E que entrei como cliente com o perfil "Ana"
+    Quando abro a seção "TV ao Vivo"
+    Então nenhum item passa da tela

@@ -1076,3 +1076,17 @@ html:not([data-layout="tv"]) .cl-carousel__link { min-height: 44px; }
 html:not([data-layout="tv"]) .home-banner__pontos { gap: 0; }
 html:not([data-layout="tv"]) .home-banner__ponto { box-sizing: content-box; width: 12px; height: 12px; padding: 16px; background-clip: content-box; }
 html:not([data-layout="tv"]) input[type="checkbox"] { width: 24px; height: 24px; }
+/* Player no celular (#442): rótulos flutuantes dos ícones do topo (só aparecem com mouse/foco) saem da tela em 360 px;
+   botões do rodapé ficam compactos para caber dois por linha e não empurrar para fora da tela */
+html[data-layout="phone"] .pc-acao .pc-rotulo { display: none; }
+html[data-layout="phone"] .pc-botoes { gap: 0 6px; }
+html[data-layout="phone"] .pc-botao { padding: 6px 8px; gap: 6px; font-size: 14px; }
+html[data-layout="phone"] .pc-botao .pc-rotulo { max-width: 28vw; }
+/* TV ao Vivo (#442): dia anterior / hoje / próximo quebram de linha em tela estreita; "Hoje" ocupa a linha de cima */
+html:not([data-layout="tv"]) .tvc__dia { min-height: 44px; }
+html[data-layout="phone"] .tvc__dias { flex-wrap: wrap; }
+html[data-layout="phone"] .tvc__dia-atual { order: -1; flex: 1 1 100%; }
+html[data-layout="phone"] .tvc__dia-seta { flex: 1 1 0; }
+/* Chips de gênero/nota/data e crédito TMDB: aparência igual, mas a área de toque chega a 44 px */
+html:not([data-layout="tv"]) .cl-chip--link, html:not([data-layout="tv"]) .creditos__tmdb { position: relative; }
+html:not([data-layout="tv"]) .cl-chip--link::after, html:not([data-layout="tv"]) .creditos__tmdb::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
