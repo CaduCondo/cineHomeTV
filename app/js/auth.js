@@ -357,9 +357,9 @@
     return Promise.resolve(m || { ok: false, codigo: 'indisponivel' });
   };
 
-  /** Escalação do jogo (#368), modo de teste: o teste põe a resposta pronta em cl.mock.escalacao ("casa|fora" → resposta). */
-  ServicoAuth.prototype.escalacao = function (casa, fora) {
-    var r = this.sessao() ? (this._ler('cl.mock.escalacao', {}) || {})[casa + '|' + fora] : null;
+  /** Tudo sobre um jogo de futebol (#368), modo de teste: o teste põe a resposta pronta em cl.mock.jogo ("casa|fora" → resposta). */
+  ServicoAuth.prototype.jogo = function (casa, fora) {
+    var r = this.sessao() ? (this._ler('cl.mock.jogo', {}) || {})[casa + '|' + fora] : null;
     return Promise.resolve(r || { semDados: true, motivo: 'sem_chave' });
   };
 

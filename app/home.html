@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/regras-banner.js"></script><script src="js/rules.js"></script><script src="js/tvaovivo.js"></script><script src="js/regras-assistir.js"></script><script src="js/listagem.js"></script><script src="js/categorias.js"></script><script src="js/bloqueio.js"></script><script src="js/exibicao.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><title>Início · CineHomeTV</title></head>
+<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/regras-banner.js"></script><script src="js/rules.js"></script><script src="js/tvaovivo.js"></script><script src="js/regras-assistir.js"></script><script src="js/listagem.js"></script><script src="js/esportes.js"></script><script src="js/categorias.js"></script><script src="js/bloqueio.js"></script><script src="js/exibicao.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><title>Início · CineHomeTV</title></head>
 <body>
 <div class="page"><div id="root"></div></div>
 <script>
@@ -71,6 +71,10 @@ function App() {
   var rec = meta.recent || {};
   var filmes = (rec.movie || []).slice(0, 20), series = (rec.series || []).slice(0, 20);
   var destaques = CLRules.destaquesDaHome(rec, 6);
+  var entradasJogos = React.useState([]), entradas = entradasJogos[0], carregouJogos = React.useState(false);
+  React.useEffect(function () { if (!DEMO) CL.jogosDoDia(function (e) { entradasJogos[1](e); }).then(function () { carregouJogos[1](true); }, function () { carregouJogos[1](true); }); }, []);
+  // jogos reais (pedido do CaDu, 31/dez/2026): ao vivo primeiro, depois os que vão começar; os já encerrados não aparecem na Home
+  var reais = React.useMemo(function () { return CLEsportes.montarJogos(entradas, Date.now()).filter(function (j) { return j.situacao !== 'encerrado'; }).slice(0, 12); }, [entradas, st.now]);
   var jogos = DEMO ? jogosDeExemplo() : [];
 
   function abrirJogo(j) {
@@ -106,7 +110,19 @@ function App() {
           onClick: function () { location.href = 'player.html?key=' + encodeURIComponent(e.key) + (e.t === 'live' ? '' : '&resume=1'); } });
       }))),
 
-    h('div', { className: 'bloco' },
+    !DEMO && reais.length > 0 && h('div', { className: 'bloco' },
+      h(C.Carousel, { titulo: 'Jogos do dia', tituloHref: 'esportes.html', perPage: 4 }, reais.map(function (j) {
+        var m = CLEsportes.modalidadePorId(j.modalidade), vivo = j.situacao === 'agora';
+        return h('button', { key: j.id, type: 'button', className: 'match', 'data-jogo-home': j.id, style: { width: '100%' }, onClick: function () { location.href = 'esportes.html?j=' + encodeURIComponent(j.id); } },
+          h('span', { className: 'match__league' }, m.emoji + ' ' + ([j.competicao, j.fase].filter(Boolean).join(' · ') || m.rotulo)),
+          j.casa ? h('span', { className: 'match__teams' }, h('b', null, j.casa), h('span', { className: 'match__score' }, 'x'), h('b', null, j.fora)) : h('span', { className: 'match__teams' }, h('b', null, j.titulo)),
+          h('span', { className: 'match__status' }, vivo ? 'AO VIVO · ' + j.canais[0].n : 'Começa às ' + hora(j.inicio) + ' · ' + j.canais[0].n));
+      }))),
+
+    !DEMO && carregouJogos[0] && reais.length === 0 && h('div', { className: 'bloco' },
+      h('div', { className: 'sec-label', style: { marginTop: 0 } }, 'Jogos do dia'), h('div', { className: 'soon' }, h(C.Icon, { name: 'live', size: 24 }), 'Nenhum jogo na programação dos canais de esporte agora.')),
+
+    DEMO && h('div', { className: 'bloco' },
       jogos.length > 0
         ? h('div', null,
           st.aviso && h('div', { className: 'msg', role: 'status', style: { marginBottom: 10 } }, st.aviso),
@@ -117,7 +133,7 @@ function App() {
               h('span', { className: 'match__teams' }, h('b', null, j.a), h('span', { className: 'match__score' }, comecou ? j.placar : 'x'), h('b', null, j.b)),
               h('span', { className: 'match__status' }, comecou ? 'Ao vivo · toque para assistir' : 'Começa às ' + hora(j.inicio)));
           })))
-        : h('div', null, h('div', { className: 'sec-label', style: { marginTop: 0 } }, 'Jogos do dia'), h('div', { className: 'soon' }, h(C.Icon, { name: 'live', size: 24 }), 'Em breve: placares e transmissões dos jogos do dia.'))));
+        : null));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));
 CL.initNav();
