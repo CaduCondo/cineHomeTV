@@ -653,6 +653,9 @@ Aparece a tela pedindo a senha de bloqueio
 A senha de bloqueio é uma modal por cima da tela
     App.Senha Esta Em Modal
 
+O menu de categorias segue o tamanho do maior botão
+    App.Menu De Categorias Segue O Maior Botao
+
 O regime da tela é "${regime}"
     App.Regime Da Tela E    ${regime}
 

@@ -766,14 +766,14 @@ class AppLib:
 
     def conferir_ordem_do_menu(self, tipo='Filmes'):
         """Menu de Filmes/Séries em árvore (issue #118): Minhas notas (#207), Continuar assistindo, Minha Lista de Filmes/Séries,
-        Adicionados recentemente, Todos e Gênero (fechado); sem streaming no menu (é filtro). Todo botão tem (N)."""
+        Últimos adicionados, Todos e Gênero (fechado); sem streaming no menu (é filtro). Todo botão tem (N)."""
         r = self.rotulos_do_menu()
         lista = 'Minha Lista de Séries' if tipo == 'Séries' else 'Minha Lista de Filmes'
-        fixos = ['Minhas notas', 'Continuar assistindo', lista, 'Adicionados recentemente', 'Todos', 'Gênero']
+        fixos = ['Minhas notas', 'Continuar assistindo', lista, 'Últimos adicionados', 'Todos', 'Gênero']
         if not all(re.search(r'\(\d[\d.]*\)$', x) for x in r):
             raise AssertionError(f'Todo botão deve ter a contagem (N): {r}')
         nomes = [re.sub(r'\s*\(\d[\d.]*\)$', '', x) for x in r]
-        # os botões de ano (#186) ficam entre "Adicionados recentemente" e "Todos": o teste olha os fixos sem eles
+        # os botões de ano (#186) ficam entre "Últimos adicionados" e "Todos": o teste olha os fixos sem eles
         nomes = [n for n in nomes if not re.match(r'^(19|20)\d\d$', n)]
         if nomes[:len(fixos)] != fixos:
             raise AssertionError(f'Fixos fora da ordem pedida: esperava {fixos} e achei {nomes[:len(fixos)]}')
@@ -906,6 +906,26 @@ class AppLib:
             raise AssertionError('Com a modal aberta o resto da tela deveria ficar inerte')
         self.evidencias.marcar(caixa)
         self.evidencias.provar('Prova: senha numa modal por cima da tela')
+
+    def menu_de_categorias_segue_o_maior_botao(self):
+        """O menu da esquerda tem a largura do maior texto: o botão de texto mais largo quase não tem sobra à direita
+        e nenhum botão passa de 340 px (pedido do CaDu, 31/dez/2026)."""
+        self.page.wait_for_selector('.list__side .cl-cat')
+        r = self.page.evaluate("""() => {
+            const bs = [...document.querySelectorAll('.list__side .cl-cat')];
+            const largura = document.querySelector('.list__side').getBoundingClientRect().width;
+            const sobras = bs.filter(b => !b.classList.contains('cl-cat--mae')).map(b => {
+                const rg = document.createRange(); rg.selectNodeContents(b);
+                return b.getBoundingClientRect().right - rg.getBoundingClientRect().right;
+            });
+            return { largura, menorSobra: Math.min(...sobras) };
+        }""")
+        self.evidencias.marcar(self.page.locator('.list__side').first)
+        self.evidencias.provar(f"Prova: menu com {r['largura']:.0f} px, menor sobra {r['menorSobra']:.0f} px")
+        if r['largura'] > 360:
+            raise AssertionError(f"Menu largo demais: {r['largura']}")
+        if r['menorSobra'] > 30:
+            raise AssertionError(f"Sobra de {r['menorSobra']} px no botão mais largo do menu")
 
     def regime_da_tela_e(self, esperado):
         self.page.wait_for_function("(r) => document.documentElement.getAttribute('data-layout') === r", arg=esperado, timeout=5000)

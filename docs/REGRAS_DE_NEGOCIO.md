@@ -607,3 +607,6 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - **Balões (#402):** letra menor e sem quebra dentro do balão; a estrela da nota é amarela.
 - **Streaming (#403):** o logo só aparece abaixo da prévia (acima do TMDB), com 28 px; tocar abre a listagem já no botão da plataforma. Plataforma que a lista do usuário não tem fica sem link (nunca abre lista vazia). Sem logos do TMDB, usa as marcas que a própria lista conhece.
 - **Futuro (#404, não implementado):** nota final juntando TMDB e usuários, com peso maior para os daqui.
+## Menu de categorias do tamanho do maior botão (31/dez/2026; #395, #396)
+- Em Filmes e Séries (TV/computador) a coluna do menu tem a **largura do maior texto** (no máximo 340 px) e todos os botões ficam dessa largura; o campo de busca acompanha, sem alargar a coluna.
+- O botão "Adicionados recentemente" passou a **"Últimos adicionados"** (continua com os 100 mais novos).

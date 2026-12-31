@@ -64,8 +64,10 @@ textarea.cl-field__input { min-height: 120px; font: 400 14px/18px monospace; res
 .soon { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-radius: var(--radius-md); border: 2px dashed var(--line-strong); color: var(--ink-muted); font: 500 16px/22px var(--font-sans); }
 
 /* listagem */
-.list { display: grid; grid-template-columns: var(--sidebar-w, 300px) 1fr; column-gap: 32px; align-items: start; }
+.list { display: grid; grid-template-columns: fit-content(var(--sidebar-w, 340px)) minmax(0, 1fr); column-gap: 32px; align-items: start; }
 .list__side { display: flex; flex-direction: column; gap: 8px; padding: 6px; margin: -6px; } /* sem rolagem própria: a página rola uma vez só, as duas colunas juntas */
+/* O campo de busca não manda na largura do menu (#395): a coluna segue o maior botão, o campo estica até ela */
+.list__side .list__buscacat input, .list__side .list__buscacat .cl-field__input { width: 0; min-width: 100%; box-sizing: border-box; }
 .grid5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 16px; align-content: start; }
 .more { text-align: center; padding: 24px; }
 /* TV ao Vivo: prévia do canal em foco (issue #61). Na TV é uma 3ª coluna que acompanha a rolagem. */
