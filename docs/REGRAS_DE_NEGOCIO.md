@@ -563,10 +563,19 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - Arquivo .m3u grande é lido em fatias, com andamento na tela. Dica: não baixe o .m3u (o Chrome bloqueia); use **Colar mensagem** ou **Usuário e senha**, que baixam sem criar arquivo.
 - Onde importar uma vez para todos: Painel > Minha lista > **Publicar para todos** (Firestore, plano grátis: 1 GiB, 50 mil leituras/dia; cada aparelho baixa ao entrar e a cada 6 h).
 
+## Títulos repetidos (dublado/legendado/4K) e ano no nome (pedidos do CaDu, 30 e 31/dez/2026; issues #369 a #372)
+
+- Filmes e séries repetidos na lista (dublado, legendado [L], 4K/HDR) viram **um card só**. Dentro do vídeo, em Configurações do player, a pessoa escolhe **Idioma** (Dublado/Legendado) e **Qualidade do filme** (4K, HDR...), continuando do mesmo ponto. Na série a troca de idioma vai para o mesmo episódio (temporada e número) da outra versão.
+- **Quando juntar (regra segura):** mesmo nome (sem ano, qualidade, etiqueta de idioma, acento e pontuação) **e** mesmo ano. Mesmo nome com anos diferentes (refilmagem, ex.: Duna 1984 e 2021) **nunca** se junta. Sem ano: só junta com o único título de mesmo nome que tenha o **mesmo pôster**. Na dúvida, fica separado.
+- O card que abre é o **dublado** (nome sem etiqueta conta como dublado quando existe um [L]) e, no mesmo idioma, a versão **mais leve** (sem 4K). Favoritos, notas e "continuar assistindo" antigos dos códigos juntados continuam valendo. A lista guardada no aparelho não muda: o agrupamento é só na hora de mostrar.
+- **Preferência** (Configurações › Qualidade da imagem › "Filmes e séries começam em"): Dublado (padrão) ou Legendado. Vale quando o título tem as duas versões.
+- O **nome mostrado não leva ano, qualidade (4K, HDR, 1080p, HEVC...) nem [L]/[D]**, com ou sem hífen separando. Código: `app/js/catalog.js` (`agruparTitulos`, `nomeDoTitulo`, `idiomasDe`); testes em `tests/unit/titulos-repetidos.test.js`.
+- Limite conhecido: versões com nomes diferentes (tradução diferente) não são juntadas.
+
 ## Área Kids (30/dez/2026, pedido do Cadu)
 
 - Novo item **Kids** no menu lateral (depois de Séries), colorido, e um 4º card colorido na Home. Os textos dos cards da Home ficam **centralizados**.
-- A tela `kids.html` tem duas abas, **Filmes** e **Séries**, com os títulos mais recentes primeiro.
+- A tela `kids.html` é uma vitrine (issue #365): destaque no topo (título infantil mais recente) e fileiras de **Canais**, **Filmes** e **Séries** infantis, cada uma com "Ver todos" (grade completa, `?t=live|movie|series`).
 - **O que é infantil:** o título está numa categoria do provedor cujo nome indica criança (Kids, Infantil, Desenhos, Crianças, Cartoon, Pixar, Nickelodeon, Junior, Baby...). Categorias de streaming (Disney+, Netflix) não contam, pois misturam adulto. Não usamos o gênero "Animação" sozinho, porque há animação para adultos. Nomes com "adulto", "+18", "XXX" ou "anime" nunca contam. Regra em `app/js/kids.js`.
 - **Segurança:** conteúdo adulto nunca aparece em Kids. Categoria trancada pela Senha de Bloqueio (e ainda não liberada) também fica de fora.
 - **Outras fontes de sinopse, elenco, episódio e biografia (30/dez/2026):** a mensagem "Sem sinopse nesta lista." / "Sem elenco nesta lista." só aparece depois de tentar todas as fontes, nesta ordem: 1) provedor da lista; 2) TMDB (servidor, com login; agora busca pelo **nome limpo** — sem "(2019)", " - 2026", [4K] —, tenta sem o ano se não achar e completa com **inglês** quando a sinopse/biografia vem vazia em português); 3) fontes abertas, sem chave e sem login (por isso valem também na demonstração): **Wikipédia** pt e depois en (sinopse e biografia; só vale a página cujo título bate e cujo começo fala de filme/série ou de pessoa do meio artístico), **TVmaze** (série: sinopse, elenco **com personagem** e sinopse de cada **episódio**, numa chamada só) e **Wikidata** (elenco de filme, só nomes). OMDb não entrou porque exige chave. Só o **nome** do título/da pessoa vai a esses serviços. **Plano grátis:** o resultado fica guardado no aparelho (`cl.fontes`: 30 dias se achou, 3 dias se não achou; falha de internet nunca é guardada como "não existe"), nada vai para o banco, e uma tela só pede o que falta. O cache do TMDB no banco subiu de versão (3) para refazer fichas antigas sem sinopse. Código: `app/js/regras-fontes.js` (regras puras), `app/js/fontes.js` (busca), `lib/tmdb.js`. Testes: `tests/unit/regras-fontes.test.js`, `tests/unit/fontes.test.js`, `tests/unit/tmdb.test.js`, `tests/robot/features/34_outras_fontes.robot`.
@@ -574,6 +583,20 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - O menu da esquerda conta todos os botões (gêneros, streamings, anos, adultos) em **uma passada** pela lista. Com 43 mil filmes a tela passou de ~30 s em "Carregando…" para menos de 1 s de cálculo. A contagem de cada botão continua igual ao que a tela mostra ao clicar nele (teste em `tests/unit/regras-catalogo.test.js`).
 - Site `https` (DEV/produção) **não toca nem consulta** provedor com endereço `http` (conteúdo misto + CORS). Nesse caso o canal e a programação mostram o motivo ("O navegador bloqueia…") em vez de "A conexão com o servidor falhou". Funciona no app Android/TV/Firestick e no localhost (`iniciar.bat`). Regra: `CLRules.bloqueadoPeloNavegador`.
 
+## Home com menu lateral e banner de destaques (pedido do CaDu, 31/dez/2026)
+
+- A Home **não tem mais barra no topo nem os 4 cards** (TV ao Vivo, Filmes, Séries, Kids): usa a **mesma coluna lateral** das outras telas, e Kids/Esportes ficam só no menu.
+- A coluna **carrega aberta** na Home e fecha no **primeiro clique** em qualquer lugar; depois só abre ao apontar o mouse ou focar com o controle. Enquanto está aberta no início, o conteúdo reserva o espaço dela (não fica por baixo).
+- No topo da Home entra um **banner grande de destaques** (regra `destaquesDaHome` em `rules.js`): filmes e séries recentes intercalados, só os que têm pôster, no máximo 6; troca sozinho a cada 8 s (pausa ao apontar/focar), tem pontinhos para escolher e o botão **Assistir** (abre a tela do filme/série).
+- Saiu da Home a contagem "N títulos/séries/canais" que ficava nos cards.
+
+## Senha, Adultos, setas e menus (31/dez/2026, pedido do CaDu; #375 a #379)
+
+- **Senha de Bloqueio em modal (#375):** em Filmes, Séries e TV ao Vivo a senha abre numa **modal** por cima da tela (fundo escuro, resto da página inerte). Senha certa: a modal fecha e os títulos/canais carregam. Esc, clicar fora ou "Voltar para Todos" fecham e voltam para Todos.
+- **Adultos em faixas (#376):** subcategoria adulta com **mais de 600 títulos** ganha subcategorias fixas pela 1ª letra do nome (sem acento, ignorando aspas/símbolos): 0–9, A–C, D–F, G–I, J–L, M–O, P–R, S–U, V–Z (só as que têm título). Cada título cai em uma faixa só. Categoria menor não é dividida. TV ao Vivo ainda não.
+- **Seta de subcategoria (#377):** todo botão filho usa `⤷` (Filmes, Séries, TV ao Vivo). A mãe mostra ▼ (fechada) e ▲ (aberta) em todas as telas.
+- **Janela baixa (#378):** o regime "tv" vale com largura ≥ 1000 px e altura ≥ 300 px (antes 500). Com o DevTools aberto a janela fica baixa e não vira "tablet" (menu some, capas gigantes).
+- **Letra do menu (#379):** menu de categorias de Filmes/Séries com letra menor (15 px; subcategorias 14 e 13 px).
 ## Programação (EPG) no site https (#366)
 - EPG = guia de programação: o que passa em cada canal e a que horas. No site `https` com provedor `http` o navegador bloqueia a consulta, então ela passa pelo servidor (`/api/epg`).
 - Segurança: exige login; o servidor usa SEMPRE o provedor da lista publicada (quem chama não escolhe o endereço); só `curta` (get_short_epg) e `tabela` (get_simple_data_table); canal tem de ser número; 120 pedidos/min por usuário; resposta guardada 5 min.
@@ -581,3 +604,6 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 
 ## Temporadas e episódios no site https
 - Site https com provedor http: o navegador bloqueia a consulta dos detalhes. Série e filme pedem então ao servidor (`/api/epg?acao=serie|filme&id=`), com login, só para o provedor da lista publicada. O vídeo continua direto do provedor.
+## Menu de categorias do tamanho do maior botão (31/dez/2026; #395, #396)
+- Em Filmes e Séries (TV/computador) a coluna do menu tem a **largura do maior texto** (no máximo 340 px) e todos os botões ficam dessa largura; o campo de busca acompanha, sem alargar a coluna.
+- O botão "Adicionados recentemente" passou a **"Últimos adicionados"** (continua com os 100 mais novos).

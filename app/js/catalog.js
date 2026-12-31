@@ -247,6 +247,144 @@
     return data;
   }
 
-  var K = { parseM3UAsync: parseM3UAsync, listaDeServidores: listaDeServidores, lerMensagemDoProvedor: lerMensagemDoProvedor, credenciaisDoLink: credenciaisDoLink, formatoAoVivo: formatoAoVivo, extensao: extensao, yearOf: yearOf, cleanName: cleanName, rate: rate, normServer: normServer, normalizeXtream: normalizeXtream, parseM3U: parseM3U , fatiarCatalogo: fatiarCatalogo, fatiarParte: fatiarParte, juntarCatalogo: juntarCatalogo, metaParaPublicar: metaParaPublicar, LIMITE_PEDACO: LIMITE_PEDACO }; // lista para todos (#97)
+  /* ===================== Títulos repetidos (dublado/legendado) e ano no nome ===================== */
+
+  var ANO = '(?:19|20)\\d\\d';
+  /** Etiquetas de idioma que os provedores põem no nome: "[L]", "(Dublado)", "- Legendado", "Dub"... */
+  var TAG_IDIOMA_COLCHETE = /[\[\(\{]\s*(?:l|d|leg|dub|legendado|dublado)\s*[\]\)\}]/ig;
+  var TAG_IDIOMA_SOLTA = /(?:^|\s)[-–|:]?\s*(?:legendado|dublado|leg|dub)(?=\s|$)/ig;
+  /* Qualidade que o provedor põe no nome: "4K", "[HDR]", "1080p", "HEVC"... (HD/SD sozinhos só valem entre colchetes: são palavras comuns) */
+  var QUALIDADE_SOLTA = /(?:^|\s)(?:4k|uhd|2160p|1080[pi]|720p|fhd|full\s?hd|hdr10\+?|hdr|hevc|h\.?265|x265|dolby\s?vision)(?=\s|$)/ig;
+  var QUALIDADE_COLCHETE = /[\[\(\{]\s*(?:4k|uhd|2160p|1080[pi]?|720p?|fhd|full\s?hd|hd|sd|hdr10?\+?|hdr|hevc|h\.?265|x265|dolby\s?vision)\s*[\]\)\}]/ig;
+  function semAcento(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+
+  /** 'dublado' | 'legendado' | 'padrao' (o nome não diz). */
+  function idiomaDoNome(nome) {
+    var t = semAcento(nome);
+    if (/[\[\(\{]\s*l\s*[\]\)\}]|(^|[\s\-–|:\[\(])(legendado|leg)([\s\]\)]|$)/.test(t)) return 'legendado';
+    if (/[\[\(\{]\s*d\s*[\]\)\}]|(^|[\s\-–|:\[\(])(dublado|dub)([\s\]\)]|$)/.test(t)) return 'dublado';
+    return 'padrao';
+  }
+  /** Qualidade que o nome diz: { nome:'4K'|'HDR'|'FHD'|'HD'|'', peso } (peso maior = mais pesado para a internet). */
+  function qualidadeDoTitulo(nome) {
+    var t = semAcento(nome);
+    if (/(^|[\s\[\(\-])(4k|uhd|2160p)([\s\]\)]|$)/.test(t)) return { nome: '4K', peso: 3 };
+    if (/(^|[\s\[\(\-])(hdr10?\+?|dolby\s?vision|hevc|h\.?265|x265)([\s\]\)]|$)/.test(t)) return { nome: 'HDR', peso: 3 };
+    if (/(^|[\s\[\(\-])(fhd|full\s?hd|1080[pi]?)([\s\]\)]|$)/.test(t)) return { nome: 'FHD', peso: 2 };
+    if (/[\[\(]\s*hd\s*[\]\)]|(^|\s)720p?(\s|$)/.test(t)) return { nome: 'HD', peso: 1 };
+    return { nome: '', peso: 0 };
+  }
+  var ROTULO_IDIOMA = { dublado: 'Dublado', legendado: 'Legendado', padrao: 'Padrão' };
+
+  /**
+   * Nome para mostrar: sem o ano ((2022), [2022], "- 2022") e sem a etiqueta de idioma — o ano já aparece sobre a capa
+   * e dublado/legendado se escolhe dentro do vídeo. Se sobrar nada, devolve o nome como veio.
+   */
+  function nomeDoTitulo(nome) {
+    var n = String(nome || '')
+      .replace(new RegExp('\\s*[\\(\\[]\\s*' + ANO + '\\s*[\\)\\]]', 'g'), ' ')
+      .replace(new RegExp('\\s+[-–]\\s*' + ANO + '\\s*$'), '')
+      .replace(TAG_IDIOMA_COLCHETE, ' ')
+      .replace(QUALIDADE_COLCHETE, ' ')
+      .replace(TAG_IDIOMA_SOLTA, ' ')
+      .replace(QUALIDADE_SOLTA, ' ')
+      .replace(new RegExp('\\s+[-–]\\s*' + ANO + '\\s*$'), '')          // o ano pode ter ficado por último depois das etiquetas
+      .replace(/\s+[-–|](?:\s+[-–|])+(?=\s|$)/g, ' -')                      // hífens soltos que sobraram: "A - - B"
+      .replace(/\s+/g, ' ').replace(/^[\s\-–|:]+|[\s\-–|:]+$/g, '');
+    return n || String(nome || '').trim();
+  }
+  /** Chave de comparação: o nome para mostrar, sem acento, sem pontuação. */
+  function chaveDoTitulo(nome) { return semAcento(nomeDoTitulo(nome)).replace(/[^a-z0-9]+/g, ' ').trim(); }
+
+  var ORDEM_IDIOMA = { dublado: 0, padrao: 1, legendado: 2 };
+
+  /**
+   * Junta o MESMO título que o provedor repetiu (versão dublada e legendada) num item só.
+   * Regra segura (filmes e séries com o mesmo nome mas diferentes NÃO se juntam):
+   *  - mesmo nome (sem ano, acento, pontuação e etiqueta de idioma) E mesmo ano;
+   *  - sem ano no nome/ficha, só junta com outro também sem ano; ou com o ÚNICO grupo de mesmo nome que tenha o mesmo pôster.
+   * O item que fica é o dublado (senão o padrão, senão o legendado); `idiomas` lista as versões (só se há mais de uma),
+   * `ids` todos os códigos juntados (favoritos e histórico antigos continuam valendo) e `cs` todas as categorias.
+   * Devolve { itens, grupoDe } — grupoDe[codigoDeQualquerVersao] = código do item que ficou.
+   */
+  function agruparTitulos(itens) {
+    var grupos = [], porChave = {}, porNome = {};
+    (itens || []).forEach(function (x) {
+      var base = chaveDoTitulo(x.n);
+      if (!base) { grupos.push({ itens: [x] }); return; } // sem nome legível: nunca junta
+      var ano = x.y ? String(x.y) : '', chave = base + '|' + ano, g = porChave[chave];
+      if (!g) {
+        g = porChave[chave] = { base: base, ano: ano, itens: [] }; grupos.push(g);
+        (porNome[base] = porNome[base] || []).push(g);
+      }
+      g.itens.push(x);
+    });
+    // sem ano: se só existe UM grupo com ano e o pôster é o mesmo, é o mesmo título
+    Object.keys(porNome).forEach(function (base) {
+      var gs = porNome[base], comAno = gs.filter(function (g) { return g.ano; });
+      var semAno = gs.filter(function (g) { return !g.ano; })[0];
+      if (!semAno || comAno.length !== 1) return;
+      var alvo = comAno[0], mesmoPoster = semAno.itens.every(function (x) { return x.p && alvo.itens.some(function (y) { return y.p === x.p; }); });
+      if (!mesmoPoster) return;
+      alvo.itens = alvo.itens.concat(semAno.itens); semAno.itens = [];
+    });
+    var grupoDe = {}, lista = [];
+    grupos.forEach(function (g) {
+      if (!g.itens.length) return;
+      // principal: dublado/padrão primeiro e, no mesmo idioma, a versão mais leve (sem 4K), que toca em qualquer aparelho
+      var ordenados = g.itens.map(function (x, i) { return { x: x, i: i, idioma: idiomaDoNome(x.n), q: qualidadeDoTitulo(x.n) }; })
+        .sort(function (a, b) { return ORDEM_IDIOMA[a.idioma] - ORDEM_IDIOMA[b.idioma] || a.q.peso - b.q.peso || a.i - b.i; });
+      var p = ordenados[0].x, cs = [], ids = [], vistos = {}, idiomas = [];
+      g.itens.forEach(function (x) {
+        ids.push(x.id);
+        (x.cs && x.cs.length ? x.cs : (x.c ? [x.c] : [])).forEach(function (c) { if (cs.indexOf(c) < 0) cs.push(c); });
+      });
+      // sem etiqueta ao lado de um [L]: é a versão dublada (é assim que os provedores brasileiros escrevem)
+      var temLeg = ordenados.some(function (o) { return o.idioma === 'legendado'; });
+      var rot = function (idioma) { return idioma === 'padrao' && temLeg ? 'Dublado' : ROTULO_IDIOMA[idioma]; };
+      var variantes = [], vqs = {};
+      ordenados.forEach(function (o) {
+        if (!vistos[o.idioma]) { // duas cópias do mesmo idioma: só a primeira vira opção de idioma
+          vistos[o.idioma] = true; idiomas.push({ id: o.x.id, e: o.x.e, idioma: o.idioma, rotulo: rot(o.idioma) });
+        }
+        var vk = o.idioma + '|' + o.q.nome; // mesma combinação (idioma + qualidade) só uma vez
+        if (!vqs[vk]) { vqs[vk] = true; variantes.push({ id: o.x.id, e: o.x.e, idioma: o.idioma, rotulo: rot(o.idioma), qualidade: o.q.nome, peso: o.q.peso, nome: o.x.n }); }
+      });
+      var item = Object.assign({}, p, { n: nomeDoTitulo(p.n) });
+      item.nb = g.itens.map(function (x) { return x.n; }).join(' '); // nomes originais, só para a busca
+      if (g.itens.length > 1) {
+        item.cs = cs; item.ids = ids;
+        item.p = p.p || (g.itens.filter(function (x) { return x.p; })[0] || {}).p || '';
+        item.a = Math.max.apply(null, g.itens.map(function (x) { return Number(x.a) || 0; }));
+        if (!item.y) item.y = (g.itens.filter(function (x) { return x.y; })[0] || {}).y || null;
+        if (item.r == null) item.r = (g.itens.filter(function (x) { return x.r != null; })[0] || {}).r;
+        if (idiomas.length > 1) item.idiomas = idiomas;
+        if (variantes.length > 1) item.variantes = variantes; // todas as versões (idioma + qualidade): o player troca
+      }
+      ids.forEach(function (id) { grupoDe[id] = item.id; });
+      lista.push(item);
+    });
+    return { itens: lista, grupoDe: grupoDe };
+  }
+
+  /** Idiomas disponíveis do título `item` dentro da lista crua (para o detalhe/player). [] = só uma versão. */
+  function idiomasDe(lista, item) {
+    if (!item) return [];
+    var chave = chaveDoTitulo(item.n);
+    if (!chave) return [];
+    var candidatos = (lista || []).filter(function (x) { return chaveDoTitulo(x.n) === chave; });
+    var g = agruparTitulos(candidatos), pai = g.grupoDe[item.id];
+    var achado = g.itens.filter(function (x) { return x.id === pai; })[0];
+    return achado && achado.variantes ? achado.variantes : [];
+  }
+
+  /** Troca códigos antigos (favoritos, notas, histórico) pelo código do título agrupado, sem repetir e sem os que sumiram. */
+  function idsDoGrupoTitulos(ids, grupoDe) {
+    var out = [];
+    (ids || []).forEach(function (id) { var g = grupoDe[id]; if (g && out.indexOf(g) < 0) out.push(g); });
+    return out;
+  }
+
+  var K = { agruparTitulos: agruparTitulos, idiomasDe: idiomasDe, idsDoGrupoTitulos: idsDoGrupoTitulos, nomeDoTitulo: nomeDoTitulo, chaveDoTitulo: chaveDoTitulo, idiomaDoNome: idiomaDoNome, qualidadeDoTitulo: qualidadeDoTitulo, parseM3UAsync: parseM3UAsync, listaDeServidores: listaDeServidores, lerMensagemDoProvedor: lerMensagemDoProvedor, credenciaisDoLink: credenciaisDoLink, formatoAoVivo: formatoAoVivo, extensao: extensao, yearOf: yearOf, cleanName: cleanName, rate: rate, normServer: normServer, normalizeXtream: normalizeXtream, parseM3U: parseM3U , fatiarCatalogo: fatiarCatalogo, fatiarParte: fatiarParte, juntarCatalogo: juntarCatalogo, metaParaPublicar: metaParaPublicar, LIMITE_PEDACO: LIMITE_PEDACO }; // lista para todos (#97)
   if (typeof module !== 'undefined' && module.exports) module.exports = K; else root.CLCatalog = K;
 })(typeof window !== 'undefined' ? window : globalThis);

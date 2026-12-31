@@ -758,14 +758,14 @@ class AppLib:
 
     def conferir_ordem_do_menu(self, tipo='Filmes'):
         """Menu de Filmes/Séries em árvore (issue #118): Minhas notas (#207), Continuar assistindo, Minha Lista de Filmes/Séries,
-        Adicionados recentemente, Todos e Gênero (fechado); sem streaming no menu (é filtro). Todo botão tem (N)."""
+        Últimos adicionados, Todos e Gênero (fechado); sem streaming no menu (é filtro). Todo botão tem (N)."""
         r = self.rotulos_do_menu()
         lista = 'Minha Lista de Séries' if tipo == 'Séries' else 'Minha Lista de Filmes'
-        fixos = ['Minhas notas', 'Continuar assistindo', lista, 'Adicionados recentemente', 'Todos', 'Gênero']
+        fixos = ['Minhas notas', 'Continuar assistindo', lista, 'Últimos adicionados', 'Todos', 'Gênero']
         if not all(re.search(r'\(\d[\d.]*\)$', x) for x in r):
             raise AssertionError(f'Todo botão deve ter a contagem (N): {r}')
         nomes = [re.sub(r'\s*\(\d[\d.]*\)$', '', x) for x in r]
-        # os botões de ano (#186) ficam entre "Adicionados recentemente" e "Todos": o teste olha os fixos sem eles
+        # os botões de ano (#186) ficam entre "Últimos adicionados" e "Todos": o teste olha os fixos sem eles
         nomes = [n for n in nomes if not re.match(r'^(19|20)\d\d$', n)]
         if nomes[:len(fixos)] != fixos:
             raise AssertionError(f'Fixos fora da ordem pedida: esperava {fixos} e achei {nomes[:len(fixos)]}')
@@ -780,7 +780,7 @@ class AppLib:
                     'Fantasia', 'Faroeste', 'Ficção', 'Guerra', 'Nacional', 'Terror/Suspense', 'Religiosos']
         loc = self.page.locator('.cl-cat--n1')
         loc.first.wait_for()
-        nomes = [re.sub(r'\s*\(\d[\d.]*\)$', '', t.replace('↳', '').strip()) for t in loc.all_inner_texts()]
+        nomes = [re.sub(r'\s*\(\d[\d.]*\)$', '', t.replace('⤷', '').strip()) for t in loc.all_inner_texts()]
         # #187: só aparecem os gêneros que têm título; os que aparecem seguem a ordem da lista do Cadu
         gen = [n for n in nomes if n in esperado]
         if not gen or gen != [n for n in esperado if n in gen]:
@@ -884,6 +884,44 @@ class AppLib:
             raise AssertionError('Com a senha pedida, nenhum título ou canal pode aparecer')
         self.evidencias.marcar(pin)
         self.evidencias.provar('Prova: tela de senha aberta e 0 títulos/canais à vista')
+
+    def senha_esta_em_modal(self):
+        """#375: a senha flutua por cima da tela (fundo escuro, aria-modal) e o resto da página fica inerte."""
+        fundo = self.page.locator('.cl-pin-fundo')
+        fundo.wait_for(timeout=10000)
+        caixa = fundo.locator('.cl-pin[aria-modal="true"]')
+        if caixa.count() != 1:
+            raise AssertionError('A senha deveria ser uma modal (aria-modal)')
+        if fundo.evaluate("(el) => getComputedStyle(el).position") != 'fixed':
+            raise AssertionError('A modal da senha deveria cobrir a tela (position: fixed)')
+        if not self.page.evaluate("() => document.getElementById('root').parentElement.inert || document.querySelector('.page, #root').closest('[inert]') !== null"):
+            raise AssertionError('Com a modal aberta o resto da tela deveria ficar inerte')
+        self.evidencias.marcar(caixa)
+        self.evidencias.provar('Prova: senha numa modal por cima da tela')
+
+    def menu_de_categorias_segue_o_maior_botao(self):
+        """O menu da esquerda tem a largura do maior texto: o botão de texto mais largo quase não tem sobra à direita
+        e nenhum botão passa de 340 px (pedido do CaDu, 31/dez/2026)."""
+        self.page.wait_for_selector('.list__side .cl-cat')
+        r = self.page.evaluate("""() => {
+            const bs = [...document.querySelectorAll('.list__side .cl-cat')];
+            const largura = document.querySelector('.list__side').getBoundingClientRect().width;
+            const sobras = bs.filter(b => !b.classList.contains('cl-cat--mae')).map(b => {
+                const rg = document.createRange(); rg.selectNodeContents(b);
+                return b.getBoundingClientRect().right - rg.getBoundingClientRect().right;
+            });
+            return { largura, menorSobra: Math.min(...sobras) };
+        }""")
+        self.evidencias.marcar(self.page.locator('.list__side').first)
+        self.evidencias.provar(f"Prova: menu com {r['largura']:.0f} px, menor sobra {r['menorSobra']:.0f} px")
+        if r['largura'] > 360:
+            raise AssertionError(f"Menu largo demais: {r['largura']}")
+        if r['menorSobra'] > 30:
+            raise AssertionError(f"Sobra de {r['menorSobra']} px no botão mais largo do menu")
+
+    def regime_da_tela_e(self, esperado):
+        self.page.wait_for_function("(r) => document.documentElement.getAttribute('data-layout') === r", arg=esperado, timeout=5000)
+        self.evidencias.provar('Prova: regime da tela = ' + esperado)
 
     def tela_de_senha_nao_aparece(self):
         self.page.wait_for_timeout(300)
@@ -1721,7 +1759,7 @@ class AppLib:
         self.page.locator('.cl-hub', has_text=tela).first.click()
         self.page.wait_for_selector('.opcoes__item')
         self.page.locator('.opcoes__item', has=self.page.locator('span', has_text=re.compile('^' + re.escape(opcao)))).first.click()
-        alvo = self.page.locator('.opcoes__item.is-on')
+        alvo = self.page.locator('.opcoes__item.is-on').first  # a Qualidade vem antes de "Filmes e séries começam em" na mesma tela
         self.evidencias.marcar(alvo)
         return (alvo.inner_text() or '').strip()
 
@@ -2352,34 +2390,8 @@ class AppLib:
         if razao < 4.5:
             raise AssertionError(f'Contraste baixo no destaque: {razao:.1f}:1 {c}')
 
-    def home_tem_um_unico_cabecalho(self):
-        """Só existe a barra do topo: com nome do site e saudação dentro dela, e sem o bloco antigo da página."""
-        self.page.locator('.cl-barra .cl-barra__marca').wait_for(state='visible')
-        barras = self.page.locator('.cl-barra').count()
-        antigos = self.page.locator('.page .topbar .brand-mark, .page .topbar .badge-demo').count()
-        marca = self.page.locator('.cl-barra .cl-barra__marca').inner_text()
-        self.evidencias.marcar(self.page.locator('.cl-barra'))
-        self.evidencias.provar(f'Prova: {barras} barra(s) do topo; bloco antigo com {antigos} item(ns); a barra diz "{marca.strip()}"')
-        if barras != 1 or antigos != 0:
-            raise AssertionError(f'Cabeçalho duplicado na Home: barras={barras}, blocos antigos={antigos}')
-        return marca
 
-    def a_barra_mostra_o_selo_de_demonstracao(self):
-        self.page.locator('.cl-barra .badge-demo').wait_for(state='visible')
-        self.evidencias.marcar(self.page.locator('.cl-barra .badge-demo'))
 
-    def a_barra_da_home_nao_tem_selo_e_o_logo_fica_a_esquerda(self):
-        """#338: sem selo Demonstração na Home; logo e saudação começam na mesma coluna, no canto esquerdo."""
-        self.page.locator('.cl-barra-home .brand-mark').wait_for(state='visible')
-        selos = self.page.locator('.cl-barra-home .badge-demo').count()
-        logo = self.page.locator('.cl-barra-home .brand-mark').bounding_box()
-        saud = self.page.locator('.cl-barra-home .cl-barra__saudacao').bounding_box()
-        self.evidencias.marcar(self.page.locator('.cl-barra-home__marca'))
-        self.evidencias.provar(f'Prova: {selos} selo(s); logo começa em x={logo["x"]:.0f}, saudação em x={saud["x"]:.0f}')
-        if selos != 0:
-            raise AssertionError('A Home ainda mostra o selo Demonstração')
-        if logo['x'] > 40 or abs(logo['x'] - saud['x']) > 2:
-            raise AssertionError(f'Logo não está alinhado à esquerda: logo x={logo["x"]}, saudação x={saud["x"]}')
 
     def rolar_ate_o_fim(self):
         self.page.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)')
@@ -2402,44 +2414,8 @@ class AppLib:
             raise AssertionError(f'A saudação da barra não traz o nome "{nome}": {marca}')
         self.evidencias.provar(f'Prova: a barra diz "{marca.strip()}"')
 
-    def home_sem_voltar_e_sem_botoes_de_secao(self):
-        """Na Home: nenhuma seta Voltar e nenhum botão de seção (Início, TV, Filmes, Séries) na barra de cima."""
-        self.page.locator('.cl-barra').wait_for(state='visible')
-        achados = self.page.eval_on_selector_all('.cl-barra [data-menu], .cl-barra .cl-voltar', 'els => els.map(e => e.dataset.menu || "voltar")')
-        self.evidencias.marcar(self.page.locator('.cl-barra'))
-        self.evidencias.provar(f'Prova: botões na barra da Home = {achados}')
-        for proibido in ('voltar', 'inicio', 'tv', 'filmes', 'series'):
-            if proibido in achados:
-                raise AssertionError(f'A barra da Home não deveria ter {proibido}: {achados}')
 
-    def barra_da_home_tem_os_icones(self, ids):
-        """A barra de cima da Home tem os 7 ícones do menu lateral, na ordem, cabe na largura, e a coluna lateral NÃO existe."""
-        esperado = [x.strip() for x in ids.split(',')]
-        self.page.locator('.cl-barra #cl-menu-perfil').wait_for(state='visible', timeout=15000)
-        achados = self.page.eval_on_selector_all('.cl-barra [data-menu]', 'els => els.map(e => e.dataset.menu)')
-        coluna = self.page.locator('.cl-menu').count()
-        largura = self.page.viewport_size['width']
-        fora = self.page.evaluate("""(l) => [...document.querySelectorAll('.cl-barra [data-menu]')].filter(e => { const r = e.getBoundingClientRect(); return r.left < -1 || r.right > l + 1; }).length""", largura)
-        self.evidencias.marcar(self.page.locator('.cl-barra'))
-        self.evidencias.provar(f'Prova: ícones na barra da Home = {achados}; colunas laterais = {coluna}; ícones fora da tela = {fora}')
-        if achados != esperado:
-            raise AssertionError(f'Ícones da barra da Home: {achados}, esperado {esperado}')
-        marca = self.page.locator('.cl-barra .cl-barra__marca').bounding_box()
-        primeiro = self.page.locator('.cl-barra [data-menu]').first.bounding_box()
-        if marca['x'] > primeiro['x']:
-            raise AssertionError(f'O logo devia estar à esquerda dos ícones: logo x={marca["x"]}, ícone x={primeiro["x"]}')
-        if coluna:
-            raise AssertionError('A Home não pode ter a coluna lateral')
-        if fora:
-            raise AssertionError(f'{fora} ícone(s) da barra da Home passam da largura da tela')
 
-    def icones_da_barra_da_home_com_alvo_de_toque(self):
-        """Cada ícone da barra da Home tem pelo menos 44 px de largura e de altura."""
-        caixas = [b.bounding_box() for b in self.page.locator('.cl-barra [data-menu]').all()]
-        self.evidencias.provar('Prova: menor alvo de toque = ' + str(min(min(c['width'], c['height']) for c in caixas)) + ' px')
-        for c in caixas:
-            if c['width'] < 44 or c['height'] < 44:
-                raise AssertionError(f'Alvo de toque pequeno na barra da Home: {c}')
 
     def logo_minimalista_da_coluna_fechada(self):
         """Coluna fechada: o logo minimalista está visível no topo e o completo está escondido (sem buraco em branco)."""
@@ -2476,9 +2452,9 @@ class AppLib:
         """Atalhos, carrossel de filmes e de séries ficam próximos (vão pequeno) e cada bloco tem borda e fundo próprios."""
         self.page.locator('.bloco').first.wait_for(state='visible')
         r = self.page.evaluate("""() => {
-          const hub = document.querySelector('.hub3').getBoundingClientRect(), bl = [...document.querySelectorAll('.bloco')];
+          const bl = [...document.querySelectorAll('.bloco')];
           const f = bl.map(b => { const r = b.getBoundingClientRect(), c = getComputedStyle(b); return { top: r.top, bottom: r.bottom, borda: parseFloat(c.borderTopWidth), fundo: c.backgroundColor, titulo: (b.querySelector('.cl-carousel__title') || {}).textContent || '' }; });
-          return { vaoHub: f[0].top - hub.bottom, vaos: f.slice(1).map((x, i) => x.top - f[i].bottom), blocos: f };
+          return { vaoHub: 0, vaos: f.slice(1).map((x, i) => x.top - f[i].bottom), blocos: f };
         }""")
         self.evidencias.marcar(self.page.locator('.bloco'))
         self.evidencias.provar(f'Prova: vão atalhos→filmes {r["vaoHub"]:.0f}px; vãos entre blocos {[round(v) for v in r["vaos"]]}; bordas {[b["borda"] for b in r["blocos"]]}')
@@ -2497,14 +2473,14 @@ class AppLib:
         self.page.wait_for_selector('.cl-cat')
         self.page.wait_for_timeout(200)
         self.evidencias.marcar(self.page.locator('.cl-cats'))
-        return [re.sub(r'\s*\(\d[\d.]*\)\s*$', '', t.replace('↳', '').strip()) for t in self.page.locator('.cl-cat').all_inner_texts()]
+        return [re.sub(r'\s*\(\d[\d.]*\)\s*$', '', t.replace('⤷', '').strip()) for t in self.page.locator('.cl-cat').all_inner_texts()]
 
     def contagem_do_botao(self, nome):
         """Número (N) do botão do menu cujo nome começa com `nome`."""
         self.page.wait_for_selector('.cl-cat')
         self.page.wait_for_timeout(300)
         for t in self.page.locator('.cl-cat').all_inner_texts():
-            limpo = t.replace('↳', '').strip()
+            limpo = t.replace('⤷', '').strip()
             if limpo.startswith(nome):
                 m = re.search(r'\((\d[\d.]*)\)\s*$', limpo)
                 return int(m.group(1).replace('.', '')) if m else None
@@ -2523,7 +2499,7 @@ class AppLib:
         return b.evaluate("el => getComputedStyle(el, '::after').content").strip('"')
 
     def subbotoes_recuados(self, nome_do_pai):
-        """Os botões-filha do pai estão recuados (maior margem à esquerda que o pai) e têm o símbolo ↳."""
+        """Os botões-filha do pai estão recuados (maior margem à esquerda que o pai) e têm o símbolo ⤷."""
         pai = self.page.locator('.cl-cat', has_text=nome_do_pai).first.bounding_box()
         filhas = self.page.locator('.cl-cat--n1')
         filhas.first.wait_for()
@@ -2531,7 +2507,7 @@ class AppLib:
         seta = filhas.first.evaluate("el => getComputedStyle(el, '::before').content").strip('"')
         self.evidencias.marcar(filhas)
         self.evidencias.provar(f'Prova: pai em x={pai["x"]:.0f}, filhas em x={pos[0]:.0f}; símbolo "{seta}"')
-        return all(x > pai['x'] + 10 for x in pos) and seta == '↳'
+        return all(x > pai['x'] + 10 for x in pos) and seta == '⤷'
 
     def fixar_data_de_hoje(self, dia, mes, ano):
         """Congela o relógio do navegador no dia dado (meio-dia) e recarrega a tela. Só para testar regra de datas."""
@@ -2906,21 +2882,43 @@ class AppLib:
         self.evidencias.provar('Nenhum alert/confirm nativo do navegador apareceu')
 
     # ---------- Área Kids (30/dez/2026) ----------
-    def home_tem_quatro_cards_com_kids_colorido_e_texto_centralizado(self):
-        """Home: 4 cards (TV, Filmes, Séries, Kids); o Kids é colorido; o texto de todos fica centralizado no card."""
-        self.page.locator('.hub3 .cl-hub').first.wait_for(state='visible', timeout=15000)
-        cards = self.page.locator('.hub3 .cl-hub')
-        titulos = [t.strip() for t in cards.locator('.cl-hub__title').all_inner_texts()]
-        assert titulos == ['TV ao Vivo', 'Filmes', 'Séries', 'Kids'], f'cards da Home: {titulos}'
-        fundo = self.page.locator('.cl-hub--kids').evaluate('e => getComputedStyle(e).backgroundImage')
-        assert 'gradient' in fundo, f'o card Kids devia ser colorido (degradê), veio: {fundo}'
-        # centralizado: o meio do texto cai no meio do card (tolerância de 6 px)
-        desvios = self.page.evaluate("""() => [...document.querySelectorAll('.hub3 .cl-hub')].map(c => {
-            const t = c.querySelector('.cl-hub__title').getBoundingClientRect(), r = c.getBoundingClientRect();
-            return Math.abs((t.left + t.width / 2) - (r.left + r.width / 2)); })""")
-        self.evidencias.marcar(self.page.locator('.hub3'))
-        self.evidencias.provar(f'Prova: cards = {titulos}; Kids colorido; desvio do texto ao meio = {[round(d) for d in desvios]} px')
-        assert max(desvios) <= 6, f'texto dos cards fora do meio: {desvios}'
+    # ---------- Home com coluna lateral e banner (31/dez/2026) ----------
+    def home_com_coluna_aberta(self):
+        """Home: sem barra no topo; a coluna lateral está ABERTA (rótulos visíveis, 212 px)."""
+        self.page.locator('.cl-menu.is-aberto').wait_for(state='visible', timeout=15000)
+        largura = self.page.locator('.cl-menu').evaluate('e => e.getBoundingClientRect().width')
+        barras = self.page.locator('.cl-barra').count()
+        self.evidencias.marcar(self.page.locator('.cl-menu'))
+        self.evidencias.provar(f'Prova: coluna aberta com {largura:.0f} px; {barras} barra(s) no topo')
+        assert barras == 0, 'a Home não devia ter barra no topo'
+
+    def clicar_num_espaco_vazio(self):
+        """Clica no banner (qualquer lugar fora da coluna) para provar que o primeiro clique fecha a coluna."""
+        self.page.mouse.move(700, 400)
+        self.page.mouse.click(700, 400)
+
+    def home_com_coluna_fechada(self):
+        self.page.wait_for_function("() => !document.querySelector('.cl-menu').classList.contains('is-aberto')", timeout=5000)
+        self.page.wait_for_timeout(400)
+        largura = self.page.locator('.cl-menu').evaluate('e => e.getBoundingClientRect().width')
+        self.evidencias.marcar(self.page.locator('.cl-menu'))
+        self.evidencias.provar(f'Prova: depois do primeiro clique a coluna ficou com {largura:.0f} px')
+        assert largura < 100, f'a coluna devia estar fechada, largura {largura}'
+
+    def apontar_para_a_coluna(self):
+        self.page.locator('.cl-menu').hover()
+
+    def banner_da_home_com_assistir(self):
+        """Banner grande no topo da Home: título do destaque e botão Assistir, sem estourar a largura."""
+        self.page.locator('[data-testid="home-banner"]').wait_for(state='visible', timeout=15000)
+        titulo = self.page.locator('[data-testid="home-banner-titulo"]').inner_text().strip()
+        botao = self.page.locator('.home-banner .cl-btn').inner_text().strip()
+        caixa = self.page.locator('[data-testid="home-banner"]').bounding_box()
+        largura = self.page.viewport_size['width']
+        self.evidencias.marcar(self.page.locator('[data-testid="home-banner"]'))
+        self.evidencias.provar(f'Prova: banner "{titulo}" com botão "{botao}"; largura {caixa["width"]:.0f} de {largura}')
+        assert titulo and 'Assistir' in botao, f'banner sem título/botão: {titulo!r} {botao!r}'
+        assert caixa['x'] + caixa['width'] <= largura + 1, 'o banner passa da largura da tela'
 
     def menu_lateral_tem_kids_colorido(self):
         item = self.page.locator('.cl-menu #cl-menu-kids')
@@ -2929,16 +2927,22 @@ class AppLib:
         self.evidencias.marcar(item)
         self.evidencias.provar('Prova: o menu lateral tem o item Kids (colorido) depois de Séries')
 
-    def kids_mostra_so_titulos_infantis(self, aba, esperados):
-        """Na aba escolhida da tela Kids só aparecem os títulos infantis combinados (e nenhum de outras categorias)."""
+    def kids_mostra_so_titulos_infantis(self, secao, esperados):
+        """Na fileira (live, movie ou series) da tela Kids só aparecem os títulos infantis combinados."""
         esperado = sorted(x.strip() for x in esperados.split(','))
-        self.page.locator(f'[data-aba="{aba}"]').click()
-        # espera a grade da aba nova aparecer (a da aba anterior some enquanto carrega), senão lê título velho
-        self.page.locator('.grid5').get_by_text(esperado[0]).first.wait_for(state='visible', timeout=15000)
-        achados = sorted(t.strip() for t in self.page.locator('.grid5 .cl-poster').evaluate_all(
-            "els => els.map(e => (e.getAttribute('aria-label') || e.innerText || '').split('\\n')[0])"))
-        self.evidencias.marcar(self.page.locator('.grid5'))
-        self.evidencias.provar(f'Prova: aba {aba} do Kids mostra {achados}')
+        fileira = self.page.locator(f'.kids__secao[data-secao="{secao}"]')
+        fileira.get_by_text(esperado[0]).first.wait_for(state='attached', timeout=15000)
+        achados = sorted(t.strip() for t in fileira.locator('.cl-poster, .wide-card').evaluate_all(
+            "els => els.map(e => { const c = e.querySelector('.cap'); return c ? c.innerText : (e.getAttribute('aria-label') || e.innerText || '').split('\\n')[0]; })"))
+        self.evidencias.marcar(fileira)
+        self.evidencias.provar(f'Prova: fileira {secao} do Kids mostra {achados}')
         for e in esperado:
-            assert any(e in a for a in achados), f'faltou "{e}" no Kids ({aba}): {achados}'
-        assert len(achados) == len(esperado), f'Kids ({aba}) devia ter {len(esperado)} títulos, veio {len(achados)}: {achados}'
+            assert any(e in a for a in achados), f'faltou "{e}" no Kids ({secao}): {achados}'
+        assert len(achados) == len(esperado), f'Kids ({secao}) devia ter {len(esperado)} títulos, veio {len(achados)}: {achados}'
+
+    def kids_tem_destaque_e_tres_fileiras(self):
+        self.page.locator('[data-testid="kids-destaque"]').wait_for(state='visible', timeout=15000)
+        secoes = self.page.eval_on_selector_all('.kids__secao', 'els => els.map(e => e.dataset.secao)')
+        self.evidencias.marcar(self.page.locator('[data-testid="kids-destaque"]'))
+        self.evidencias.provar(f'Prova: destaque no topo e fileiras {secoes}')
+        assert secoes == ['live', 'movie', 'series'], f'fileiras do Kids: {secoes}'

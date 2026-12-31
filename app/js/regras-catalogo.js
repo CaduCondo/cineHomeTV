@@ -6,7 +6,7 @@
  * Regras em linguagem simples: docs/REGRAS_DE_NEGOCIO.md (seção "Menus de Filmes e Séries").
  *
  * Menu pedido pelo Cadu (14/dez/2026, issue #118), em árvore:
- *   Continuar assistindo · Minha Lista de Filmes (de Séries) · Adicionados recentemente · Todos (com os filtros)
+ *   Continuar assistindo · Minha Lista de Filmes (de Séries) · Últimos adicionados · Todos (com os filtros)
  *   Gênero › Ação, Animação | Infantil, Aventura ... Religiosos, Outros › (categorias do provedor que não são gênero)
  *   Adultos › (subcategorias adultas do provedor) — protegida pela Senha de Bloqueio (js/bloqueio.js)
  * Cada botão traz `nivel` (0, 1, 2) e `pai`: a tela mostra as filhas só quando a mãe (ou uma filha) está escolhida
@@ -63,7 +63,7 @@
     return [
       // "Minhas notas" (#207) vem acima de todas: os títulos que o perfil já avaliou com as estrelas
       { id: 'notas', rotulo: 'Minhas notas' }, { id: 'cont', rotulo: 'Continuar assistindo' }, { id: 'lista', rotulo: rotuloLista(tipo) },
-      { id: 'new', rotulo: 'Adicionados recentemente' }, { id: 'all', rotulo: 'Todos' }
+      { id: 'new', rotulo: 'Últimos adicionados' }, { id: 'all', rotulo: 'Todos' }
     ];
   }
 
@@ -227,6 +227,26 @@
   }
 
   /**
+   * Faixas do alfabeto para repartir uma categoria adulta enorme em subcategorias (#376): quem entra em
+   * "Adultos +18" com 11 mil títulos carregava tudo de uma vez. Cada faixa vira um botão com ⤷ embaixo da categoria.
+   * Faixas fixas (e não "tantos por faixa") para o menu ser sempre igual e previsível.
+   */
+  var FAIXAS = [
+    { chave: '09', rotulo: '0–9', re: /^[0-9]/ }, { chave: 'AC', rotulo: 'A–C', re: /^[a-c]/ }, { chave: 'DF', rotulo: 'D–F', re: /^[d-f]/ },
+    { chave: 'GI', rotulo: 'G–I', re: /^[g-i]/ }, { chave: 'JL', rotulo: 'J–L', re: /^[j-l]/ }, { chave: 'MO', rotulo: 'M–O', re: /^[m-o]/ },
+    { chave: 'PR', rotulo: 'P–R', re: /^[p-r]/ }, { chave: 'SU', rotulo: 'S–U', re: /^[s-u]/ }, { chave: 'VZ', rotulo: 'V–Z', re: /^[v-z]/ }
+  ];
+  /** Só divide categorias adultas com mais títulos que isto. */
+  var LIMITE_SEM_FAIXAS = 600;
+  /** Faixa do título pela 1ª letra/número do nome (sem acento, ignorando aspas e símbolos); título sem letra fica em 0–9. */
+  function chaveDaFaixa(x) {
+    var c = norm(x.n || '').replace(/[^a-z0-9]/g, '').charAt(0);
+    if (!c) return '09';
+    for (var i = 0; i < FAIXAS.length; i++) if (FAIXAS[i].re.test(c)) return FAIXAS[i].chave;
+    return '09';
+  }
+
+  /**
    * Itens de um botão do menu.
    * ids: cont | lista | new | ano:AAAA | all | gen | g:CHAVE | g:outros | o:CHAVE | str | s:CHAVE | adulto | a:IDCATEGORIA
    * ctx: { tipo, itens, categorias, minhaLista[ids na ordem em que foram adicionados], minhasNotas[ids dos títulos avaliados], historico[ids, mais recente primeiro] }
@@ -249,6 +269,10 @@
     if (id === 'cont') return porIds(ctx.itens, ctx.historico).slice(0, LIMITE_CONTINUAR[ctx.tipo] || 20);
     if (id === 'new') return L.itensDoMenu('new', ctx);
     if (id === ID_ADULTO) return ctx.itens.filter(function (x) { return x.adulto; });
+    if (id.indexOf('a:') === 0 && id.indexOf('|') > 0) { // faixa do alfabeto dentro de uma subcategoria adulta (#376)
+      var pf = id.slice(2).split('|');
+      return ctx.itens.filter(function (x) { return x.adulto && idsDoItem(x).indexOf(pf[0]) >= 0 && chaveDaFaixa(x) === pf[1]; });
+    }
     if (id.indexOf('a:') === 0) { var c = id.slice(2); return ctx.itens.filter(function (x) { return x.adulto && idsDoItem(x).indexOf(c) >= 0; }); }
     if (id === 'g:outros') return normais.filter(function (x) { return outrosDoItem(x, cats).length > 0; });
     if (id.indexOf('o:') === 0) { var o = id.slice(2); return normais.filter(function (x) { return outrosDoItem(x, cats).some(function (g) { return g.chave === o; }); }); }
@@ -263,7 +287,7 @@
 
   /**
    * Ordem enquanto a pessoa não escolhe outra no combo: Continuar assistindo segue o histórico,
-   * Minha lista segue a ordem em que foi adicionado, Adicionados recentemente segue a data, o resto A–Z.
+   * Minha lista segue a ordem em que foi adicionado, Últimos adicionados segue a data, o resto A–Z.
    */
   function ordemPadrao(id) {
     id = idDoMenu(id);
@@ -280,11 +304,12 @@
    * seguem pelo caminho normal (contaLenta), que é barato. O resultado é igual ao de itensDoMenu(id).length.
    */
   function contagemRapida(ctx, cats, contaLenta) {
-    var n = { gen: 0, outros: 0, str: 0 }, porGenero = {}, porOutro = {}, porStreaming = {}, porAno = {}, adultos = 0, porCatAdulta = {};
+    var n = { gen: 0, outros: 0, str: 0 }, porGenero = {}, porOutro = {}, porStreaming = {}, porAno = {}, adultos = 0, porCatAdulta = {}, porFaixaAdulta = {};
     (ctx.itens || []).forEach(function (x) {
       if (x.adulto) {
         adultos++;
-        idsDoItem(x).forEach(function (c) { porCatAdulta[c] = (porCatAdulta[c] || 0) + 1; });
+        var fx = chaveDaFaixa(x);
+        idsDoItem(x).forEach(function (c) { porCatAdulta[c] = (porCatAdulta[c] || 0) + 1; porFaixaAdulta[c + '|' + fx] = (porFaixaAdulta[c + '|' + fx] || 0) + 1; });
         return;
       }
       var g = generosDoItem(x, cats), o = outrosDoItem(x, cats), st = streamingDoItem(x, cats);
@@ -302,6 +327,7 @@
       if (id === 'str') return n.str;
       if (id === 'g:outros') return n.outros;
       if (id === ID_ADULTO) return adultos;
+      if (id.indexOf('a:') === 0 && id.indexOf('|') > 0) return porFaixaAdulta[id.slice(2)] || 0;
       if (id.indexOf('a:') === 0) return porCatAdulta[id.slice(2)] || 0;
       if (id.indexOf('o:') === 0) return porOutro[id.slice(2)] || 0;
       if (id.indexOf('s:') === 0) return porStreaming[id.slice(2)] || 0;
@@ -325,7 +351,7 @@
     var conta = contagemRapida(ctx, cats, contaLenta);
     var menu = [];
     fixos(ctx.tipo).forEach(function (f) {
-      // os botões de ano ficam entre "Adicionados recentemente" e "Todos" (#186)
+      // os botões de ano ficam entre "Últimos adicionados" e "Todos" (#186)
       if (f.id === 'all') anosDoMenu(ctx.hoje).forEach(function (a) { menu.push({ id: 'ano:' + a, rotulo: String(a), n: conta('ano:' + a), nivel: 0 }); });
       menu.push({ id: f.id, rotulo: f.rotulo, n: conta(f.id), nivel: 0 });
     });
@@ -353,7 +379,12 @@
       menu.push({ id: ID_ADULTO, rotulo: G ? G.ROTULO_ADULTO : 'Adultos', n: nAdulto, nivel: 0, temFilhas: adultos.length > 0, adulto: true, chave: 'adulto' });
       adultos.forEach(function (c) {
         var m = { id: 'a:' + c.id, rotulo: c.name, n: conta('a:' + c.id), nivel: 1, pai: ID_ADULTO, adulto: true };
-        if (m.n > 0) menu.push(m);
+        if (m.n <= 0) return;
+        // categoria adulta enorme: vira mãe de faixas A–C, D–F... (#376), para não carregar 11 mil capas de uma vez
+        var faixas = m.n > LIMITE_SEM_FAIXAS ? FAIXAS.map(function (f) { return { id: 'a:' + c.id + '|' + f.chave, rotulo: f.rotulo, n: conta('a:' + c.id + '|' + f.chave), nivel: 2, pai: m.id, adulto: true }; }).filter(function (f) { return f.n > 0; }) : [];
+        if (faixas.length > 1) m.temFilhas = true; else faixas = [];
+        menu.push(m);
+        faixas.forEach(function (f) { menu.push(f); });
       });
     }
     return menu;

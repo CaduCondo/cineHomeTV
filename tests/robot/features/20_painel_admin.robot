@@ -59,11 +59,11 @@ Cenário: Buscar e filtrar usuários
 Cenário: O administrador publica a lista e o cliente já entra com ela
     [Tags]    sanity    lista
     Dado que o administrador publicou a lista de teste para todos
-    E vejo o texto "300 filmes"
+    E vejo o texto "299 filmes"
     Quando abro outro aparelho sem lista
     E entro com o usuário "5511911111111" e a senha "Teste@222"
     Então estou na página "perfis.html"
-    E a lista deste aparelho tem 300 filmes
+    E a lista deste aparelho tem 299 filmes
 
 Cenário: Sem lista publicada o cliente entra na demonstração
     Dado que entrei como cliente

@@ -11,14 +11,15 @@ test('o menu lateral aparece em TODAS as telas de dentro do app, só com perfil 
   for (const p of dentro) assert.equal(R.mostraMenuLateral(p, { temPerfil: false }), false, p + ' sem perfil');
 });
 
-test('só a Home, o player/trailer e as telas de antes de entrar ficam sem a coluna lateral', () => {
-  for (const p of ['home.html', 'player.html', 'trailer.html', 'entrar.html', 'index.html', 'recuperar.html', 'perfis.html', '']) assert.equal(R.mostraMenuLateral(p, { temPerfil: true }), false, p);
+test('só o player/trailer e as telas de antes de entrar ficam sem a coluna lateral (a Home agora tem)', () => {
+  assert.equal(R.mostraMenuLateral('home.html', { temPerfil: true }), true);
+  for (const p of ['player.html', 'trailer.html', 'entrar.html', 'index.html', 'recuperar.html', 'perfis.html', '']) assert.equal(R.mostraMenuLateral(p, { temPerfil: true }), false, p);
 });
 
-test('a Home tem a barra de cima com os mesmos ícones da coluna, com o Início azul', () => {
-  assert.equal(R.mostraBarraDaHome('home.html', { temPerfil: true }), true);
-  assert.equal(R.mostraBarraDaHome('home.html', { temPerfil: false }), false);
-  assert.equal(R.mostraBarraDaHome('filmes.html', { temPerfil: true }), false);
+test('a Home usa a coluna lateral (sem barra de cima), nasce aberta e tem o Início azul', () => {
+  assert.equal(R.mostraBarraDaHome('home.html', { temPerfil: true }), false);
+  assert.equal(R.menuComecaAberto('home.html'), true);
+  assert.equal(R.menuComecaAberto('filmes.html'), false);
   const itens = R.itensDoMenuLateral('home.html', {});
   assert.deepEqual(itens.map((i) => i.id), ['inicio', 'tv', 'filmes', 'series', 'kids', 'perfil', 'configuracoes', 'sair']);
   assert.deepEqual(itens.filter((i) => i.atual).map((i) => i.id), ['inicio']);
@@ -62,4 +63,12 @@ test('o logo pequeno some na hora ao abrir e o completo entra com atraso (nunca 
   assert.match(aberto, /transition:[^;]*\.1\d?s ease \.1\d?s/, 'o completo entra depois de um atraso');
   const miniAberto = /\.cl-menu\.is-aberto \.cl-menu__mini\s*\{([^}]*)\}/.exec(css)[1];
   assert.match(miniAberto, /opacity: 0/); assert.match(miniAberto, /transition: opacity \.0\ds/, 'o CH some rápido');
+});
+
+test('destaques da Home: intercala filmes e séries, só com pôster, no máximo 6', () => {
+  const f = [1, 2, 3, 4].map((n) => ({ id: 'f' + n, p: 'x' })), sr = [1, 2, 3, 4].map((n) => ({ id: 's' + n, p: 'x' }));
+  f.splice(1, 0, { id: 'semfoto' });
+  const d = R.destaquesDaHome({ movie: f, series: sr }, 6);
+  assert.deepEqual(d.map((x) => x.item.id), ['f1', 's1', 'f2', 's2', 'f3', 's3']);
+  assert.deepEqual(R.destaquesDaHome({}, 6), []);
 });

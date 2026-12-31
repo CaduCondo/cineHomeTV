@@ -14,7 +14,7 @@ Cenário: Filmes lista os pôsteres e a categoria muda a lista
     [Tags]    smoke
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Filmes"
-    Então vejo o texto "Todos · 300 títulos"
+    Então vejo o texto "Todos · 299 títulos"
     Quando escolho a categoria "Gênero"
     E escolho a categoria "Drama/Romance"
     Então vejo o texto "Drama/Romance ·"

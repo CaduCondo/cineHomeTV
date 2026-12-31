@@ -93,3 +93,10 @@ Cenário: Na TV 4K o conteúdo ocupa a tela toda
     Dado que estou num aparelho de 3840x2160
     E que entrei como cliente com o perfil "Ana"
     Então o conteúdo ocupa a largura toda da tela
+
+Cenário: Janela baixa (DevTools aberto) continua com o desenho de TV e o menu de categorias à esquerda (#378)
+    Dado que estou num aparelho de 1400x490
+    E que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a página "/filmes.html"
+    Então o regime da tela é "tv"
+    E vejo o texto "Últimos adicionados"
