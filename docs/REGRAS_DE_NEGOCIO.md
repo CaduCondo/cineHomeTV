@@ -602,3 +602,7 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - Segurança: exige login; o servidor usa SEMPRE o provedor da lista publicada (quem chama não escolhe o endereço); só `curta` (get_short_epg) e `tabela` (get_simple_data_table); canal tem de ser número; 120 pedidos/min por usuário; resposta guardada 5 min.
 - O **vídeo não passa pelo servidor** (issue #2). No site https o app usa o endereço https do provedor se a lista tiver um entre os reservas; senão, o aviso de bloqueio explica o motivo. No app Android/TV e no localhost nada muda.
 - **Programas que já passaram (#393, #394):** o canal que guarda gravação (Xtream `tv_archive` + `tv_archive_duration`) mostra o selo "⏪ 3d" na linha e a Programação diz antes do clique "Você pode assistir programas dos últimos N dias."; canal sem gravação diz "Este canal não guarda programas que já passaram." Cada programa passado mostra "▶ Assistir gravado", "Fora do limite (N dias)" ou "Sem gravação". Canal com várias qualidades vale o maior prazo e toca pela melhor versão que realmente guarda. Programa marcado pelo provedor como gravado (`has_archive`) sempre toca.
+
+## Menu de categorias do tamanho do maior botão (31/dez/2026; #395, #396)
+- Em Filmes e Séries (TV/computador) a coluna do menu tem a **largura do maior texto** (no máximo 340 px) e todos os botões ficam dessa largura; o campo de busca acompanha, sem alargar a coluna.
+- O botão "Adicionados recentemente" passou a **"Últimos adicionados"** (continua com os 100 mais novos).
