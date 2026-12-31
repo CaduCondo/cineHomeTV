@@ -99,4 +99,4 @@ Cenário: Janela baixa (DevTools aberto) continua com o desenho de TV e o menu d
     E que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a página "/filmes.html"
     Então o regime da tela é "tv"
-    E vejo o texto "Adicionados recentemente"
+    E vejo o texto "Últimos adicionados"
