@@ -83,6 +83,41 @@
   var DO_LINK = navTipo === 'back_forward' ? null : K.pedidoDoEndereco(location.search);
   var RESTAURAR = DO_LINK ? null : L.estadoParaRestaurar(lerSalvo(), voltando(), Date.now());
 
+  /**
+   * Resumo do título (#399): bloco logo abaixo da fileira do título destacado. Mostra o que já se sabe da lista
+   * (ano, nota, streaming) e completa com sinopse, gêneros e elenco (provedor, depois TMDB já guardado neste aparelho).
+   * "Ver mais informações" (ou tocar de novo na capa) abre a página completa.
+   */
+  function Resumo(props) {
+    var x = props.x, R = window.CLResumo;
+    var e = React.useState({ carregando: true, erro: false, info: null }), est = e[0], setEst = e[1];
+    React.useEffect(function () {
+      var vivo = true;
+      setEst({ carregando: true, erro: false, info: null });
+      CL.fetchInfo(KIND, x).then(function (info) { if (vivo) setEst({ carregando: false, erro: false, info: info }); })
+        // erro não fica em silêncio: o bloco avisa que a sinopse não veio (o resto do resumo continua)
+        .catch(function (err) { console.warn('Resumo: ' + (err && err.message)); if (vivo) setEst({ carregando: false, erro: true, info: null }); });
+      return function () { vivo = false; };
+    }, [x.id]);
+    var ficha = R.fichaDoResumo(est.info, CL.dadosTmdbGuardados(KIND, x.id));
+    var generos = ficha.generos.length ? ficha.generos : K.generosDoItem(x, props.mapaCats).map(function (g) { return g.nome; });
+    var linha = R.detalhes(x, { generos: generos });
+    var marcas = K.marcasDoTitulo(x, props.cats);
+    var sinopse = R.cortarSinopse(ficha.sinopse, regimeCurto(props.regime) ? 220 : 380);
+    return h('div', { className: 'resumo', 'data-testid': 'resumo', role: 'region', 'aria-label': 'Resumo de ' + x.n },
+      h('div', { className: 'resumo__topo' },
+        h('h2', { className: 'resumo__nome' }, x.n),
+        h('button', { type: 'button', className: 'resumo__fechar', 'data-testid': 'resumo-fechar', 'aria-label': 'Fechar resumo', onClick: props.onFechar }, '×')),
+      linha.length > 0 && h('div', { className: 'resumo__linha' }, linha.map(function (t, i) { return h('span', { key: i, className: 'resumo__chip' }, t); }),
+        marcas.map(function (m) { return h(C.StreamingMark, { key: m.chave, marca: m }); })),
+      sinopse
+        ? h('p', { className: 'resumo__sinopse' }, sinopse)
+        : h('p', { className: 'resumo__sinopse muted' }, est.carregando ? 'Carregando sinopse…' : est.erro ? 'Não foi possível carregar a sinopse agora.' : 'Sem sinopse nesta lista.'),
+      ficha.elenco.length > 0 && h('p', { className: 'resumo__elenco' }, h('b', null, 'Elenco: '), ficha.elenco.join(', ')),
+      h('div', { className: 'resumo__acoes' }, h(C.ActionButton, { variant: 'primary', icon: 'play', onClick: props.onAbrir }, 'Ver mais informações')));
+  }
+  function regimeCurto(r) { return r === 'phone'; }
+
   function open(x) {
     guardar(true, x.id); // foco: ao voltar, o controle remoto já está no título que foi aberto
     location.href = 'detalhe.html?t=' + KIND + '&id=' + encodeURIComponent(x.id);
@@ -104,6 +139,15 @@
     var sentinel = React.useRef(null);
     var regime = C.useRegime();
     var menuAberto = React.useState(false), aberto = menuAberto[0], setAberto = menuAberto[1];
+    // Resumo do título (#399): id do título destacado; o foco pelas setas só conta depois de uma pausa
+    var sl = React.useState(null), sel = sl[0], setSel = sl[1];
+    var gradeRef = React.useRef(null), timerFoco = React.useRef(null);
+    var focoAutomatico = React.useRef(!RESTAURAR); // voltando de um título, o foco devolvido NÃO reabre o resumo
+    React.useEffect(function () {
+      var liga = function () { focoAutomatico.current = true; };
+      window.addEventListener('keydown', liga, true); window.addEventListener('pointerdown', liga, true);
+      return function () { clearTimeout(timerFoco.current); window.removeEventListener('keydown', liga, true); window.removeEventListener('pointerdown', liga, true); };
+    }, []);
 
     React.useEffect(function () {
       Promise.all([CL.loadKind(KIND), CL.loadCats()]).then(function (r) {
@@ -164,6 +208,9 @@
       if (catEf === 'all') itens = K.aplicarFiltros(itens, st.filtros, st.cats); // cada filtro restringe mais
       return L.ordenar(itens, ordemEf);
     }, [ctx, catEf, st.q, ordemEf, st.filtros, pedeSenha, liberado]);
+
+    // mudou a lista (categoria, busca, ordem, filtros): o resumo fecha
+    React.useEffect(function () { setSel(null); }, [catEf, st.q, ordemEf, JSON.stringify(st.filtros)]);
 
     /** Tira os títulos que estão em categoria bloqueada (ex.: filme adulto posto na Minha lista). */
     function semBloqueados(itens) {
@@ -259,6 +306,27 @@
 
     var campoCategoria = h(CampoBusca, { className: 'list__buscacat', label: 'Buscar por categoria', value: st.qCat || '', onChange: function (v) { set({ qCat: v }); }, irPara: '.cl-cat' });
 
+    /** Capas da grade; o resumo entra como um item de largura total logo depois da fileira do título destacado (#399). */
+    function resumoNaGrade(lista) {
+      var R = window.CLResumo, idx = sel == null ? -1 : lista.findIndex(function (x) { return String(x.id) === String(sel); });
+      var colunas = gradeRef.current ? R.colunasDoEstilo(getComputedStyle(gradeRef.current).gridTemplateColumns) : ({ tv: 5, tablet: 3, phone: 2 }[regime] || 5);
+      var depois = idx >= 0 ? R.depoisDoIndice(idx, colunas, lista.length) : -1;
+      var mapaCats = {}; st.cats.forEach(function (c) { mapaCats[c.id] = L.limparNomeCategoria(c.name); });
+      var out = [];
+      lista.forEach(function (x, i) {
+        // segurar a capa põe/tira da Minha lista (#118); o coração mostra quem já está nela; barrinha = quanto já assistiu (#119)
+        out.push(h(C.PosterCard, {
+          key: x.id, dataId: x.id, title: x.n, date: CL.dataBanner(x) || undefined, rating: x.r || undefined, src: x.p, progress: progresso[x.id], streaming: K.marcasDoTitulo(x, st.cats), fav: ctx.minhaLista.indexOf(String(x.id)) >= 0,
+          focused: idx === i ? true : undefined,
+          // 1º toque abre o resumo; o 2º, no mesmo título, abre a página (#399)
+          onClick: function () { if (R.aoTocar(x.id, sel) === 'abrir') open(x); else { clearTimeout(timerFoco.current); setSel(String(x.id)); } },
+          onHold: function () { CL.toggleFav(KIND, x.id); setVersaoLista(function (v) { return v + 1; }); }
+        }));
+        if (i === depois) out.push(h('div', { key: 'resumo', className: 'resumo-linha' }, h(Resumo, { x: lista[idx], cats: st.cats, mapaCats: mapaCats, regime: regime, onAbrir: function () { open(lista[idx]); }, onFechar: function () { setSel(null); } })));
+      });
+      return out;
+    }
+
     return h('div', null,
       h('div', { className: 'list' },
         h('div', { className: 'list__side' },
@@ -291,13 +359,17 @@
             })
             : list.length === 0
             ? h('div', { className: 'msg' }, busca.ativo ? 'Nada encontrado.' : K.mensagemVazia(catEf, ctx))
-            : h('div', { className: 'grid5' }, shown.map(function (x) {
-              // segurar a capa põe/tira da Minha lista (#118); o coração mostra quem já está nela; barrinha = quanto já assistiu (#119)
-              return h(C.PosterCard, {
-                key: x.id, dataId: x.id, title: x.n, date: CL.dataBanner(x) || undefined, rating: x.r || undefined, src: x.p, progress: progresso[x.id], streaming: K.marcasDoTitulo(x, st.cats), fav: ctx.minhaLista.indexOf(String(x.id)) >= 0,
-                onClick: function () { open(x); }, onHold: function () { CL.toggleFav(KIND, x.id); setVersaoLista(function (v) { return v + 1; }); }
-              });
-            })),
+            : h('div', {
+              className: 'grid5', ref: gradeRef,
+              // foco pelas setas: o resumo abre quando a pessoa PARA no título (passar rápido não abre nada)
+              onFocus: function (ev) {
+                var el = ev.target.closest && ev.target.closest('.cl-poster');
+                clearTimeout(timerFoco.current);
+                if (!el || !focoAutomatico.current) return;
+                var id = el.getAttribute('data-id');
+                timerFoco.current = setTimeout(function () { setSel(id); }, window.CLResumo.ATRASO_FOCO_MS);
+              }
+            }, resumoNaGrade(shown)),
           h('div', { ref: sentinel, className: 'more muted' }, shown.length < list.length ? 'Carregando mais…' : ''))));
   }
   ReactDOM.createRoot(document.getElementById('root')).render(h(App));
