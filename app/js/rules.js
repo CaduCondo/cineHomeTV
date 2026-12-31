@@ -181,7 +181,7 @@
    * ===================================================================== */
 
   /** Sem sinal por mais que isso => o aparelho deixa de contar como online. */
-  var JANELA_ONLINE_MS = 120000;
+  var JANELA_ONLINE_MS = 300000; // 5 min (#352: o aparelho avisa a cada 2 min; menos gravações no banco grátis)
 
   /**
    * Decide se o aparelho pode entrar.
@@ -202,7 +202,7 @@
   /**
    * Entrada de um aparelho quando o plano tem limite de telas: o NOVO sempre entra e o MAIS ANTIGO sai
    * (decisão do Cadu, 09/dez/2026: "se um estiver logado e o outro entrar, deslogar o que estava logado").
-   * Só conta como ocupando vaga quem está online (sinal nos últimos 2 min) e não foi derrubado, fora o próprio aparelho.
+   * Só conta como ocupando vaga quem está online (sinal nos últimos 5 min) e não foi derrubado, fora o próprio aparelho.
    * @param {Array} aparelhos lista de { id, entrouEm(ms), ultimoSinal(ms), derrubado? } da conta
    * @returns {{ok:boolean, derrubar:string[], motivo?:string}} ids a derrubar (do mais antigo para o mais novo)
    */
@@ -851,7 +851,7 @@
 
   /** Título centralizado da barra, por tela (telas que não estão aqui ficam sem título no centro). */
   var TITULO_DA_TELA = {
-    'home.html': 'Início', 'tv.html': 'TV ao Vivo', 'filmes.html': 'Filmes', 'series.html': 'Séries', 'favoritos.html': 'Favoritos',
+    'home.html': 'Início', 'tv.html': 'TV ao Vivo', 'filmes.html': 'Filmes', 'series.html': 'Séries', 'kids.html': 'Kids', 'favoritos.html': 'Favoritos',
     'perfil.html': 'Perfil', 'perfis.html': 'Perfis', 'configuracoes.html': 'Configurações', 'versao.html': 'Versão do sistema',
     'plano.html': 'Plano', 'lista.html': 'Importar lista',
     'criar-usuario.html': 'Criar usuário', 'admin.html': 'Painel do administrador', 'categorias.html': 'Categorias da lista',
@@ -922,6 +922,7 @@
     { id: 'tv', rotulo: 'TV ao Vivo', url: 'tv.html', arte: null, icone: 'live', ativoEm: ['tv.html'] },
     { id: 'filmes', rotulo: 'Filmes', url: 'filmes.html', arte: 'filmes', ativoEm: ['filmes.html'] },
     { id: 'series', rotulo: 'Séries', url: 'series.html', arte: 'series', ativoEm: ['series.html'] },
+    { id: 'kids', rotulo: 'Kids', url: 'kids.html', arte: null, icone: 'kids', colorido: true, ativoEm: ['kids.html'] }, // área infantil: botão colorido (30/dez/2026)
     { id: 'perfil', rotulo: 'Perfil', url: 'perfil.html', arte: 'perfil', ativoEm: ['perfil.html'] },
     { id: 'configuracoes', rotulo: 'Configurações', url: 'configuracoes.html', arte: 'config', ativoEm: ['configuracoes.html'] },
     { id: 'sair', rotulo: 'Sair', arte: 'sair' }
@@ -938,7 +939,7 @@
   function itensDoMenuLateral(pagina, ctx) {
     var secao = pagina === 'detalhe.html' ? ((ctx && ctx.tipo === 'series') ? 'series.html' : 'filmes.html') : pagina;
     return ITENS_DO_MENU_LATERAL.map(function (i) {
-      return { id: i.id, rotulo: i.rotulo, url: i.url, arte: i.arte, icone: i.icone, atual: !!i.ativoEm && i.ativoEm.indexOf(secao) >= 0 };
+      return { id: i.id, rotulo: i.rotulo, url: i.url, arte: i.arte, icone: i.icone, colorido: !!i.colorido, atual: !!i.ativoEm && i.ativoEm.indexOf(secao) >= 0 };
     });
   }
   /** A Home usa a barra de cima com os mesmos ícones da coluna lateral (no lugar da coluna). */

@@ -245,6 +245,10 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 ## 28/dez/2026 — Configurações em modais
 - **Pedido do Cadu:** cada botão de Configurações abre uma modal, para tirar exageros (botões muito grandes). Uma issue por item: #293 (modal padrão), #294 a #299.
 - **Leitura do Claude:** Minhas informações e Lista ficam como página (o PR #279 mexe nelas).
+
+## 29/dez/2026 — Dados pessoais só no aparelho
+CaDu pediu que tudo o que o usuário salva ou altera fique gravado no aparelho, não no banco (planos grátis). Já era assim; ficou como regra, com backup em arquivo (#350), pedido de proteção ao navegador (#351), menos gravações do controle de telas e do "Em Alta" (#352) e regras do banco sem perfis/favoritos (#353). Ver `docs/REGRAS_DE_NEGOCIO.md`.
+
 ## 29/dez/2026 — topo da Home
 - **Pedido do Cadu:** arrumar o topo da Home: logo CineHomeTV alinhado à esquerda (com a saudação e a data) e sem o selo "Demonstração". Perfil, Configurações e Sair seguem à direita. Issue #338.
 - **Pedido seguinte (29/dez):** fixar o topo da Home ao rolar. Feito no PR #339 (leitura do Claude: a mensagem veio cortada, só o topo fixo foi feito).
@@ -255,3 +259,6 @@ Registro fiel do que o Cadu pediu; o detalhe e os critérios em BDD estão nas i
 - Camada da Programação sobre o player travava ao clicar fora: agora fecha ao clicar fora, ✕, Esc/Voltar.
 - Barra de progresso dos canais e Programação demoravam minutos: pedidos só dos canais visíveis, guardado no aparelho, Programação em dois tempos. Medido com provedor lento simulado (1,5 s por pedido, 8 s a tabela completa): Programação 8,6 s → 1,8 s; 7 barras visíveis 4,7 s → 3,3 s; trocar de categoria 3,8 s → 1,6 s.
 - 30/dez/2026: Cadu quer o controle de data ainda mais simples: `Dia anterior ← Hoje 29/12/2026 → Amanhã`. Feito: lados com Ontem/Hoje/Amanhã (ou dd/mm), meio com o dia e a data completa.
+
+## 30/dez/2026 — Área Kids
+- Cadu pediu um item **Kids** no menu (colorido, com cara de criança), com filmes e séries infantis separados, e um 4º card colorido na Home. Texto dos cards da Home passa a ficar centralizado. Detalhe em `docs/REGRAS_DE_NEGOCIO.md` (Área Kids).

@@ -53,12 +53,12 @@ test('Dado plano vencido, quando tenta registrar, então é recusado', async () 
   await assert.rejects(entrar({ db, uid: 'vencido', aparelhoId: 'a', agora: T0 }), { codigo: 'plano_vencido' });
 });
 
-test('Dado o batimento, quando passa menos de 1 minuto, então não grava no banco (poupa a cota do Firestore)', async () => {
+test('Dado o batimento, quando passa menos de 2 minutos, então não grava no banco (poupa a cota do Firestore)', async () => {
   await entrar({ db, uid: 'um', aparelhoId: 'tv', agora: T0 });
-  await batimento({ db, uid: 'um', aparelhoId: 'tv', agora: T0 + 30000 });
+  await batimento({ db, uid: 'um', aparelhoId: 'tv', agora: T0 + 60000 });
   assert.equal((await db.doc('usuarios/um/aparelhos/tv').get()).data().ultimoSinal, T0);
-  await batimento({ db, uid: 'um', aparelhoId: 'tv', agora: T0 + 61000 });
-  assert.equal((await db.doc('usuarios/um/aparelhos/tv').get()).data().ultimoSinal, T0 + 61000);
+  await batimento({ db, uid: 'um', aparelhoId: 'tv', agora: T0 + 121000 });
+  assert.equal((await db.doc('usuarios/um/aparelhos/tv').get()).data().ultimoSinal, T0 + 121000);
 });
 
 test('Dado um aparelho que sai, quando sai, então a vaga é liberada e ninguém é derrubado pelo próximo', async () => {

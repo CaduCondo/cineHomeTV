@@ -317,12 +317,25 @@
   };
 
   /* ---------- Conteúdos em Alta (issue #126): função /api/em-alta ---------- */
-  /** Avisa o servidor que o canal foi aberto. Sem rede/servidor: segue em silêncio (é só estatística). */
+  /**
+   * Avisa o servidor que o canal foi aberto. Sem rede/servidor: segue em silêncio (é só estatística).
+   * #352 (plano grátis do banco): as aberturas ficam numa fila NO APARELHO e vão em lote, no máximo a cada EM_ALTA_LOTE_MS.
+   * A primeira abertura da sessão vai na hora (o ranking não fica parado); as seguintes juntam e vão na próxima janela.
+   */
+  var EM_ALTA_LOTE_MS = 10 * 60 * 1000;
   ServicoAuthFirebase.prototype.emAltaRegistrar = function (nome) {
     var self = this;
     if (!this.sessao()) return Promise.resolve(false);
-    return this._token().then(function (t) { return t ? self._post(self.apiBase + '/api/em-alta', { nome: nome }, { Authorization: 'Bearer ' + t }).then(function (r) { return !!r.ok; }) : false; })
-      .catch(function () { return false; });
+    var fila = this._emAltaFila || (this._emAltaFila = {});
+    fila[nome] = (fila[nome] || 0) + 1;
+    var agora = this.agora();
+    if (this._emAltaEnviadoEm && agora - this._emAltaEnviadoEm < EM_ALTA_LOTE_MS) return Promise.resolve(false);
+    this._emAltaEnviadoEm = agora;
+    this._emAltaFila = {};
+    return this._token().then(function (t) {
+      if (!t) return false;
+      return Promise.all(Object.keys(fila).map(function (n) { return self._post(self.apiBase + '/api/em-alta', { nome: n, n: fila[n] }, { Authorization: 'Bearer ' + t }); })).then(function () { return true; });
+    }).catch(function () { return false; });
   };
   /** Os 10 canais mais abertos agora: lista de nomes, ou null quando o servidor não responde (a categoria mostra o aviso). */
   ServicoAuthFirebase.prototype.emAltaTop = function () {

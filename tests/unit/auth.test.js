@@ -111,13 +111,13 @@ test('o motivo da queda é "derrubado" (mostra o aviso); no aparelho que segue o
   assert.equal(s.motivoDaQueda(), 'derrubado');
 });
 
-test('sem sinal por mais de 2 minutos, o aparelho libera a tela', async () => {
+test('sem sinal por mais de 5 minutos, o aparelho libera a tela', async () => {
   const { s, relogio } = criar();
   await s.entrar(LOT.usuario, LOT.senha, 'x').catch(() => {});
   const { s: s2, relogio: r2 } = criar();
   await s2.entrar(CLI.usuario, CLI.senha, 'a1');
   await s2.entrar(CLI.usuario, CLI.senha, 'a2');
-  r2.agora += 3 * 60000;
+  r2.agora += 6 * 60000;
   assert.equal((await s2.entrar(CLI.usuario, CLI.senha, 'a3')).ok, true);
 });
 

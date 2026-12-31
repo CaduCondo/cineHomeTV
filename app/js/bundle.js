@@ -38,6 +38,7 @@
     live: 'M12 12v.01 M8.5 8.5a5 5 0 0 0 0 7 M15.5 8.5a5 5 0 0 1 0 7 M5.5 5.5a9 9 0 0 0 0 13 M18.5 5.5a9 9 0 0 1 0 13',
     film: 'M4 4h16v16H4z M8 4v16 M16 4v16 M4 9h4 M4 15h4 M16 9h4 M16 15h4',
     series: 'M4 7h16v13H4z M9 3l3 4 3-4',
+    kids: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M9 10v.01 M15 10v.01 M8 14a5 5 0 0 0 8 0',
     settings: 'M4 6h10 M18 6h2 M4 12h4 M12 12h8 M4 18h12 M20 18h0 M14 4v4 M8 10v4 M16 16v4',
     refresh: 'M20 12a8 8 0 1 1-2.5-5.8 M20 4v5h-5',
     history: 'M12 7v5l3 2 M4 12a8 8 0 1 0 2.3-5.7 M4 4v4h4',
@@ -423,7 +424,7 @@
   function HubTile(props) {
     return h(
       'button',
-      { type: 'button', className: cx('cl-hub', props.big && 'cl-hub--big', props.focused && 'is-focused'), onClick: props.onClick },
+      { type: 'button', className: cx('cl-hub', props.big && 'cl-hub--big', props.kids && 'cl-hub--kids', props.focused && 'is-focused'), onClick: props.onClick },
       h(Icon, { name: props.icon, size: props.big ? 40 : 28 }),
       h('span', { className: 'cl-hub__title' }, props.title),
       props.subtitle && h('span', { className: 'cl-hub__sub' }, props.subtitle)

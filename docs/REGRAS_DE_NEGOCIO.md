@@ -27,7 +27,7 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 ## 3. Telas (dispositivos online ao mesmo tempo)
 
 - Cada plano vem com **1 a 5 telas**: é quantos aparelhos podem estar **online ao mesmo tempo**. Degustação é sempre 1 tela.
-- Um aparelho está **online** enquanto o app avisa o sistema que está aberto (a cada ~30 segundos). Sem aviso por ~2 minutos, o aparelho sai de online.
+- Um aparelho está **online** enquanto o app avisa o sistema que está aberto (a cada ~2 minutos). Sem aviso por ~5 minutos, o aparelho sai de online.
 - Se o usuário tentar abrir o app com o limite de telas cheio, o app **não entra** e mostra: "Seu plano permite N tela(s) ao mesmo tempo e já estão em uso." O administrador pode liberar mais telas.
 - **Ninguém é deslogado por falha nossa (25/dez/2026):** o aparelho só vê o aviso "derrubado" quando OUTRO aparelho tomou a vaga. Se o registro do aparelho não existe (servidor fora do ar no login) ou o aparelho ficou parado além da janela de online (TV em espera), o próximo batimento registra de novo pela mesma regra do login: o limite de telas do plano continua valendo (cai o mais antigo) e administrador não tem limite. Erro passageiro do servidor ou token vencido não manda para o login; só conta bloqueada/removida manda.
 - O sistema identifica o aparelho por um **código do aparelho** gerado na instalação (não é possível ler o MAC em navegador nem em Android atual). Esse código não aparece na tela de login.
@@ -307,7 +307,7 @@ Decisão do Cadu (09/dez/2026).
 - Cada plano tem um número de telas. Logar em vários aparelhos é permitido; **o que passa do limite derruba o mais antigo**.
 - Exemplo (plano de 1 tela): entrou no aparelho A; entrou no B → **A é derrubado**, B segue. Se A entrar de novo, derruba o B ("faça o login novamente e derrube ele").
 - O aparelho novo **sempre entra**; quem cai é o que entrou primeiro. Administrador não tem limite. Plano vencido não entra.
-- Ocupa vaga só quem deu sinal nos últimos 2 minutos e não foi derrubado. Sair da conta libera a vaga na hora.
+- Ocupa vaga só quem deu sinal nos últimos 5 minutos e não foi derrubado. Sair da conta libera a vaga na hora.
 - O aparelho derrubado descobre no próximo batimento (a cada 30 s) e mostra um aviso com o texto exato:
   > Foi detectado que um sangue suga acessou o sistema e por isso fomos obrigados a te deslogar.
   > Faça o login novamente e derrube ele !!!!!
@@ -544,6 +544,17 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - Testes: `tests/robot/features/33_tela_do_filme_rapida.robot` e `tests/unit/tmdb.test.js`.
 - **Data de Lançamento (#345):** na tela do filme/série a data completa vem escrita "Data de Lançamento: dd/mm/aaaa" (a data continua sendo o botão que abre a listagem do ano). Só o ano, sem data completa, aparece sem o rótulo.
 
+## Dados pessoais só no aparelho (#350 a #353; pedido do CaDu, 29/dez/2026)
+
+Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava no banco, mais gente cabe.
+
+- **No aparelho (navegador):** perfis, minha lista, favoritos, notas, histórico, "continuar assistindo", preferências, categorias ocultas, Senha de Bloqueio, tema. Nada disso vai para o banco.
+- **No servidor:** login, usuários, senha, plano, controle de telas ao mesmo tempo, a lista publicada pelo administrador, o ranking "Em Alta" e o cache de dados dos títulos.
+- **Custo aceito:** não sincroniza entre aparelhos e some se a pessoa limpar o navegador. Por isso: **Configurações › Dados deste aparelho** exporta um arquivo `.json` com os dados da pessoa e importa de volta (a importação troca os dados atuais e nunca aceita sessão, token ou bloqueio vindos do arquivo).
+- O app pede ao navegador para **não apagar** os dados sozinho; se o navegador negar, a tela de backup avisa.
+- O banco **não tem regra** liberando perfis, favoritos ou histórico; um teste falha se o app tentar gravar isso lá.
+- **Menos gravações (#352):** o aparelho avisa que está aberto a cada **2 minutos** (e fica "online" por até **5 minutos** sem aviso); aberturas de canal para o "Em Alta" são juntadas no aparelho e enviadas **em lote a cada 10 minutos** (a primeira vai na hora).
+
 ## Lista guardada no aparelho (issue #357)
 - A lista é gravada no banco do navegador numa transação só: se falhar, a lista anterior continua.
 - Lista nova **vazia** nunca substitui uma lista existente (ex.: assinatura vencida do provedor).
@@ -559,6 +570,12 @@ Pedido do Cadu (12/dez/2026): em **todas as telas**, uma seta para a esquerda no
 - O card que fica é o dublado (senão o padrão, senão o legendado). Favoritos, notas e "continuar assistindo" antigos dos códigos juntados continuam valendo (`grupoDe`). A lista guardada no aparelho não muda: o agrupamento é feito só na hora de mostrar.
 - O **ano e a etiqueta de idioma saem do nome** mostrado (a data já aparece sobre a capa). Código: `app/js/catalog.js` (`agruparTitulos`, `nomeDoTitulo`, `idiomasDe`); testes em `tests/unit/titulos-repetidos.test.js`.
 - Limite conhecido: títulos com nomes diferentes nas duas versões (ex.: tradução diferente) não são juntados.
+## Área Kids (30/dez/2026, pedido do Cadu)
+
+- Novo item **Kids** no menu lateral (depois de Séries), colorido, e um 4º card colorido na Home. Os textos dos cards da Home ficam **centralizados**.
+- A tela `kids.html` tem duas abas, **Filmes** e **Séries**, com os títulos mais recentes primeiro.
+- **O que é infantil:** o título está numa categoria do provedor cujo nome indica criança (Kids, Infantil, Desenhos, Crianças, Cartoon, Pixar, Nickelodeon, Junior, Baby...). Categorias de streaming (Disney+, Netflix) não contam, pois misturam adulto. Não usamos o gênero "Animação" sozinho, porque há animação para adultos. Nomes com "adulto", "+18", "XXX" ou "anime" nunca contam. Regra em `app/js/kids.js`.
+- **Segurança:** conteúdo adulto nunca aparece em Kids. Categoria trancada pela Senha de Bloqueio (e ainda não liberada) também fica de fora.
 - **Outras fontes de sinopse, elenco, episódio e biografia (30/dez/2026):** a mensagem "Sem sinopse nesta lista." / "Sem elenco nesta lista." só aparece depois de tentar todas as fontes, nesta ordem: 1) provedor da lista; 2) TMDB (servidor, com login; agora busca pelo **nome limpo** — sem "(2019)", " - 2026", [4K] —, tenta sem o ano se não achar e completa com **inglês** quando a sinopse/biografia vem vazia em português); 3) fontes abertas, sem chave e sem login (por isso valem também na demonstração): **Wikipédia** pt e depois en (sinopse e biografia; só vale a página cujo título bate e cujo começo fala de filme/série ou de pessoa do meio artístico), **TVmaze** (série: sinopse, elenco **com personagem** e sinopse de cada **episódio**, numa chamada só) e **Wikidata** (elenco de filme, só nomes). OMDb não entrou porque exige chave. Só o **nome** do título/da pessoa vai a esses serviços. **Plano grátis:** o resultado fica guardado no aparelho (`cl.fontes`: 30 dias se achou, 3 dias se não achou; falha de internet nunca é guardada como "não existe"), nada vai para o banco, e uma tela só pede o que falta. O cache do TMDB no banco subiu de versão (3) para refazer fichas antigas sem sinopse. Código: `app/js/regras-fontes.js` (regras puras), `app/js/fontes.js` (busca), `lib/tmdb.js`. Testes: `tests/unit/regras-fontes.test.js`, `tests/unit/fontes.test.js`, `tests/unit/tmdb.test.js`, `tests/robot/features/34_outras_fontes.robot`.
 ## Tela Filmes/Séries rápida e canal bloqueado no site (30/dez/2026)
 - O menu da esquerda conta todos os botões (gêneros, streamings, anos, adultos) em **uma passada** pela lista. Com 43 mil filmes a tela passou de ~30 s em "Carregando…" para menos de 1 s de cálculo. A contagem de cada botão continua igual ao que a tela mostra ao clicar nele (teste em `tests/unit/regras-catalogo.test.js`).

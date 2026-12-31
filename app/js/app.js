@@ -471,11 +471,11 @@
   /** Intervalo do batimento. Só em localhost os testes podem encurtar (localStorage cl.batimentoMs). */
   CL.batimentoMs = function () {
     var t = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? Number(LS.getItem('cl.batimentoMs')) : 0;
-    return t >= 200 ? t : 30000;
+    return t >= 200 ? t : 120000; // #352: a cada 2 min (era 30 s) para gastar menos do plano grátis do banco
   };
 
   /**
-   * Mantém o aparelho "online" (batimento a cada 30 s). Se outro aparelho entrou e tomou a tela (plano com limite de telas),
+   * Mantém o aparelho "online" (batimento a cada 2 min). Se outro aparelho entrou e tomou a tela (plano com limite de telas),
    * mostra o aviso com Login e Fechar. Se a conta foi bloqueada, volta ao login sem aviso.
    */
   CL.startHeartbeat = function () {
@@ -721,6 +721,17 @@
   CL.q = function (k) { return new URLSearchParams(location.search).get(k); };
   CL.go = function (page) { location.href = page; };
   /**
+   * Dados pessoais só no aparelho (#351): pede ao navegador para NÃO apagar o armazenamento sozinho quando faltar espaço.
+   * Sem suporte ou sem permissão: segue em silêncio (o backup em Configurações › Dados deste aparelho cobre esse caso).
+   * O resultado fica em CL.dadosProtegidos (true/false/null = ainda não sabe).
+   */
+  CL.dadosProtegidos = null;
+  CL.protegerDados = function () {
+    var sg = navigator.storage;
+    if (!sg || !sg.persist) return;
+    sg.persisted().then(function (ja) { return ja || sg.persist(); }).then(function (ok) { CL.dadosProtegidos = !!ok; }).catch(function () { CL.dadosProtegidos = false; });
+  };
+  /**
    * Protege a página: exige login, lista carregada e (opcionalmente) perfil escolhido.
    * A conferência de verdade é do servidor; aqui é só para levar a pessoa ao lugar certo.
    */
@@ -729,6 +740,7 @@
     if (!CL.hasList()) { location.replace(CL.isAdmin() ? 'lista.html' : 'entrar.html'); return false; }
     if (needProfile && !CL.profile()) { location.replace('perfis.html'); return false; }
     CL.startHeartbeat();
+    CL.protegerDados();
     CL.autoAtualizar();
     CL.conferirListaPublicada();
     CL.vigiarLembretes();
@@ -881,7 +893,7 @@
     var h = React.createElement, C = window.CinemaLivre;
     if (i.arte) return h('img', { className: 'cl-menu__arte', src: 'assets/menu/' + i.arte + (azul ? '-on' : '-off') + '.png', alt: '', draggable: false });
     // TV ao Vivo e Voltar não têm arte própria na imagem do Cadu: usam o ícone padrão do app, na mesma cor de estado
-    return h('span', { className: 'cl-menu__arte cl-menu__arte--svg' + (azul ? ' is-azul' : '') }, h(C.Icon, { name: i.icone, size: 30 }));
+    return h('span', { className: 'cl-menu__arte cl-menu__arte--svg' + (azul ? ' is-azul' : '') + (i.colorido ? ' cl-menu__arte--kids' : '') }, h(C.Icon, { name: i.icone, size: 30 }));
   }
   /** Alerta "Deseja sair?" (#245), o mesmo na coluna lateral e na barra da Home. `aoCancelar` fecha o alerta. */
   function AlertaDeSair(props) {
@@ -915,7 +927,7 @@
     function fecharAlerta() { setConfirmando(false); var b = document.querySelector('#cl-menu-sair'); if (b) b.focus(); }
     function item(i) {
       var azul = i.atual || (i.id === 'sair' && confirmando);
-      return h('button', { key: i.id, id: 'cl-menu-' + i.id, type: 'button', className: 'cl-menu__item cl-barra-home__item' + (azul ? ' is-atual' : ''),
+      return h('button', { key: i.id, id: 'cl-menu-' + i.id, type: 'button', className: 'cl-menu__item cl-barra-home__item' + (i.colorido ? ' cl-menu__item--kids' : '') + (azul ? ' is-atual' : ''),
         'aria-label': i.rotulo, 'aria-current': i.atual ? 'page' : undefined, 'data-menu': i.id,
         onClick: function () { if (i.id === 'sair') setConfirmando(true); else if (!i.atual) location.href = i.url; } },
         iconeDoMenu(i, azul), h('span', { className: 'cl-menu__rotulo cl-barra-home__rotulo' }, i.rotulo));
@@ -948,7 +960,7 @@
     function fecharAlerta() { setConfirmando(false); var b = document.querySelector('#cl-menu-sair'); if (b) b.focus(); }
     function item(i) {
       var azul = i.atual || (i.id === 'sair' && confirmando);
-      return h('button', { key: i.id, id: 'cl-menu-' + i.id, type: 'button', className: 'cl-menu__item' + (azul ? ' is-atual' : ''),
+      return h('button', { key: i.id, id: 'cl-menu-' + i.id, type: 'button', className: 'cl-menu__item' + (i.colorido ? ' cl-menu__item--kids' : '') + (azul ? ' is-atual' : ''),
         'aria-label': i.rotulo, 'aria-current': i.atual ? 'page' : undefined, 'data-menu': i.id,
         onClick: function () { if (i.id === 'sair') setConfirmando(true); else if (i.id === 'voltar') CL.voltar(); else if (!i.atual) location.href = i.url; } },
         icone(i, azul), h('span', { className: 'cl-menu__rotulo' }, i.rotulo));
@@ -972,7 +984,7 @@
           demo && h('span', { className: 'badge-demo' }, 'Demonstração')),
         h('div', { className: 'cl-menu__grupo cl-menu__grupo--topo' },
           mostraVoltar && item({ id: 'voltar', rotulo: 'Voltar', icone: 'back' }), grupo(['inicio'])),
-        h('div', { className: 'cl-menu__grupo cl-menu__grupo--secoes' }, grupo(['tv', 'filmes', 'series'])),
+        h('div', { className: 'cl-menu__grupo cl-menu__grupo--secoes' }, grupo(['tv', 'filmes', 'series', 'kids'])),
         h('div', { className: 'cl-menu__grupo cl-menu__grupo--rodape' }, grupo(['perfil', 'configuracoes', 'sair']))),
       confirmando && h(AlertaDeSair, { aoCancelar: fecharAlerta }));
   }

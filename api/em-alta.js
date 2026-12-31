@@ -17,10 +17,10 @@ module.exports = async function handler(req, res) {
     const col = admin.firestore().collection('em_alta');
     const FieldValue = admin.firestore.FieldValue;
     const db = {
-      somar: (id, d) => col.doc(id).set({ ...d, n: FieldValue.increment(1) }, { merge: true }),
+      somar: (id, d, n) => col.doc(id).set({ ...d, n: FieldValue.increment(n || 1) }, { merge: true }),
       listarDesde: async (hora) => (await col.where('hora', '>=', hora).get()).docs.map((x) => x.data())
     };
-    if (req.method === 'POST') return res.status(200).json({ ok: await registrar({ db, nome: (req.body || {}).nome }) });
+    if (req.method === 'POST') return res.status(200).json({ ok: await registrar({ db, nome: (req.body || {}).nome, n: (req.body || {}).n }) });
     return res.status(200).json({ canais: await top10({ db }) });
   } catch (e) {
     if (e && (e.code || '').startsWith('auth/')) return res.status(401).json({ codigo: 'nao_autorizado' });

@@ -16,7 +16,7 @@ Cenário: Filmes mostra a coluna de ícones fechada à esquerda
     [Tags]    sanity
     Dado que entrei pela demonstração com o perfil "CaDu"
     Quando abro a tela "filmes.html"
-    Então vejo o menu lateral fechado com os 7 ícones
+    Então vejo o menu lateral fechado com os 8 ícones
 
 Cenário: Só o ícone da seção atual fica habilitado
     Dado que entrei pela demonstração com o perfil "CaDu"
@@ -83,7 +83,7 @@ Cenário: O menu lateral continua na página do ator (#254)
     Dado que entrei pela demonstração com o perfil "CaDu"
     Quando abro a tela "ator.html?n=Tom%20Hardy"
     Então não há barra no topo e a coluna ocupa a altura toda
-    E o menu lateral tem "Início, TV ao Vivo, Filmes, Séries, Perfil, Configurações, Sair" e não há barra no topo
+    E o menu lateral tem "Início, TV ao Vivo, Filmes, Séries, Kids, Perfil, Configurações, Sair" e não há barra no topo
 
 Cenário: Fechada, a coluna mostra o logo minimalista; aberta, mostra o logo completo
     Dado que entrei pela demonstração com o perfil "CaDu"

@@ -20,7 +20,7 @@ test('a Home tem a barra de cima com os mesmos ícones da coluna, com o Início 
   assert.equal(R.mostraBarraDaHome('home.html', { temPerfil: false }), false);
   assert.equal(R.mostraBarraDaHome('filmes.html', { temPerfil: true }), false);
   const itens = R.itensDoMenuLateral('home.html', {});
-  assert.deepEqual(itens.map((i) => i.id), ['inicio', 'tv', 'filmes', 'series', 'perfil', 'configuracoes', 'sair']);
+  assert.deepEqual(itens.map((i) => i.id), ['inicio', 'tv', 'filmes', 'series', 'kids', 'perfil', 'configuracoes', 'sair']);
   assert.deepEqual(itens.filter((i) => i.atual).map((i) => i.id), ['inicio']);
 });
 
@@ -30,8 +30,8 @@ test('em Perfil e Configurações o ícone da própria tela fica azul', () => {
   assert.deepEqual(ativos('configuracoes.html'), ['configuracoes']);
 });
 
-test('a coluna tem Início, TV ao Vivo, Filmes, Séries, Perfil, Configurações e Sair, nessa ordem', () => {
-  assert.deepEqual(R.itensDoMenuLateral('filmes.html').map((i) => i.id), ['inicio', 'tv', 'filmes', 'series', 'perfil', 'configuracoes', 'sair']);
+test('a coluna tem Início, TV ao Vivo, Filmes, Séries, Kids, Perfil, Configurações e Sair, nessa ordem', () => {
+  assert.deepEqual(R.itensDoMenuLateral('filmes.html').map((i) => i.id), ['inicio', 'tv', 'filmes', 'series', 'kids', 'perfil', 'configuracoes', 'sair']);
 });
 
 test('só o ícone da seção atual fica habilitado; os outros ficam apagados', () => {

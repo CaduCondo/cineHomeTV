@@ -32,13 +32,8 @@ service cloud.firestore {
         allow write: if false;
       }
 
-      // Perfis, favoritos e histórico: o dono da conta mexe livremente nos seus.
-      match /perfis/{pid} {
-        allow read, write: if ehDono(uid);
-        match /{sub}/{id} {
-          allow read, write: if ehDono(uid);
-        }
-      }
+      // Perfis, favoritos, histórico, notas e preferências NÃO ficam no banco (#353): são só do aparelho (localStorage),
+      // para caber nos planos grátis. Nenhuma regra libera isso de propósito: se algum dia alguém tentar gravar, o banco recusa.
 
       // Mensagens (caixa de entrada e enviadas): o dono cria e lê; o administrador lê e responde.
       match /mensagens/{id} {
