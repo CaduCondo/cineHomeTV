@@ -125,8 +125,31 @@ def b64(t):
     return base64.b64encode(t.encode("utf-8")).decode()
 
 
+# Jogos do dia (issue #367): canais de esporte têm programação com jogos de vários esportes.
+# (minutos a partir de agora em que começa, duração em minutos, título). Perto de agora para continuar "hoje" quase o dia todo.
+JOGOS_MOCK = {
+    "9038": [(-30, 120, "NBA: Lakers x Celtics"), (-20, 100, "NHL: Bruins x Rangers"), (15, 120, "Reprise: Lakers x Celtics")],
+    "9042": [(10, 120, "Brasileirão: Flamengo x Palmeiras"), (25, 90, "Tigres x Leões"), (-15, 60, "Mesa Redonda")],
+}
+
+
+def programacao_de_jogos(stream_id, so_futuro, limite):
+    agora = int(time.time())
+    out = []
+    for k, (ini_min, dur_min, nome) in enumerate(JOGOS_MOCK[str(stream_id)]):
+        ini = agora + ini_min * 60
+        fim = ini + dur_min * 60
+        if so_futuro and fim <= agora:
+            continue
+        out.append({"id": f"j{k}", "title": b64(nome), "description": b64(""),
+                    "start": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(ini)), "start_timestamp": str(ini), "stop_timestamp": str(fim), "has_archive": 0})
+    return {"epg_listings": out[:limite] if limite else out}
+
+
 def programacao(stream_id, so_futuro=False, limite=None, dias_extra=False):
     """Programação inventada (mesma para todo canal). Títulos/resumos em base64, como o Xtream manda."""
+    if str(stream_id) in JOGOS_MOCK:
+        return programacao_de_jogos(stream_id, so_futuro, limite)
     agora = int(time.time())
     base = agora - agora % (PROG_MIN * 60)
     grava = any(str(c["stream_id"]) == str(stream_id) and c.get("tv_archive") for c in LIVE)

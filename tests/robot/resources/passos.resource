@@ -1688,3 +1688,27 @@ O TVmaze conhece a série "${serie}" de ${ano} com o ator "${ator}" no papel de 
 
 Aguardo as outras fontes terminarem e a mensagem "${texto}" não aparece
     App.Sem Mensagem De Falta    ${texto}
+# ---------- Esportes do dia (35_esportes.robot, pedido do CaDu de 31/dez/2026, issue #367) ----------
+Vejo no menu lateral o item Esportes depois de Kids
+    App.Menu Lateral Tem Esportes Depois De Kids
+
+O jogo "${titulo}" está em "${esporte}" com fundo de ${nome}
+    App.Jogo Esta No Esporte Com Fundo    ${titulo}    ${esporte}
+
+Não vejo o programa "${titulo}" nos Esportes
+    App.Programa Nao Aparece Nos Esportes    ${titulo}
+
+Escolho o esporte "${esporte}" em Esportes
+    App.Escolher Esporte    ${esporte}
+
+Em Esportes vejo só os jogos "${titulos}"
+    App.Esportes Mostra So Os Jogos    ${titulos}
+
+Marco o lembrete do jogo "${titulo}"
+    App.Marcar Lembrete Do Jogo    ${titulo}
+
+O lembrete do jogo "${titulo}" está marcado
+    App.Lembrete Do Jogo Esta Marcado    ${titulo}
+
+O jogo "${titulo}" tem o botão de ir para o canal
+    App.Jogo Tem Botao De Canal    ${titulo}

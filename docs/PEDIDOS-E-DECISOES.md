@@ -262,3 +262,7 @@ CaDu pediu que tudo o que o usuário salva ou altera fique gravado no aparelho, 
 
 ## 30/dez/2026 — Área Kids
 - Cadu pediu um item **Kids** no menu (colorido, com cara de criança), com filmes e séries infantis separados, e um 4º card colorido na Home. Texto dos cards da Home passa a ficar centralizado. Detalhe em `docs/REGRAS_DE_NEGOCIO.md` (Área Kids).
+
+## 31/dez/2026 — Esportes do dia
+- Cadu pediu uma tela **Esportes** (item do menu lateral) com todos os esportes ao vivo de hoje, cada jogo com o fundo do SEU esporte (viu campo de futebol atrás de hóquei/NBA em outro app), botão de ir ao canal antes de começar e lembrete. Feito na v1 com a programação dos canais da própria lista (#367).
+- Campo com escalação, fotos e posições (futebol) precisa de fonte externa de dados: #368, aguardando o Cadu escolher (cadastro/chave, possível custo). Opções pesquisadas: API-Football (grátis 100/dia, pago a partir de US$ 16/mês), TheSportsDB (grátis muito limitado), football-data.org (grátis, sem escalação).

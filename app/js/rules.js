@@ -851,7 +851,7 @@
 
   /** Título centralizado da barra, por tela (telas que não estão aqui ficam sem título no centro). */
   var TITULO_DA_TELA = {
-    'home.html': 'Início', 'tv.html': 'TV ao Vivo', 'filmes.html': 'Filmes', 'series.html': 'Séries', 'kids.html': 'Kids', 'favoritos.html': 'Favoritos',
+    'home.html': 'Início', 'tv.html': 'TV ao Vivo', 'filmes.html': 'Filmes', 'series.html': 'Séries', 'kids.html': 'Kids', 'esportes.html': 'Esportes', 'favoritos.html': 'Favoritos',
     'perfil.html': 'Perfil', 'perfis.html': 'Perfis', 'configuracoes.html': 'Configurações', 'versao.html': 'Versão do sistema',
     'plano.html': 'Plano', 'lista.html': 'Importar lista',
     'criar-usuario.html': 'Criar usuário', 'admin.html': 'Painel do administrador', 'categorias.html': 'Categorias da lista',
@@ -923,6 +923,7 @@
     { id: 'filmes', rotulo: 'Filmes', url: 'filmes.html', arte: 'filmes', ativoEm: ['filmes.html'] },
     { id: 'series', rotulo: 'Séries', url: 'series.html', arte: 'series', ativoEm: ['series.html'] },
     { id: 'kids', rotulo: 'Kids', url: 'kids.html', arte: null, icone: 'kids', colorido: true, ativoEm: ['kids.html'] }, // área infantil: botão colorido (30/dez/2026)
+    { id: 'esportes', rotulo: 'Esportes', url: 'esportes.html', arte: null, icone: 'sports', ativoEm: ['esportes.html'] }, // jogos do dia (31/dez/2026, #367)
     { id: 'perfil', rotulo: 'Perfil', url: 'perfil.html', arte: 'perfil', ativoEm: ['perfil.html'] },
     { id: 'configuracoes', rotulo: 'Configurações', url: 'configuracoes.html', arte: 'config', ativoEm: ['configuracoes.html'] },
     { id: 'sair', rotulo: 'Sair', arte: 'sair' }

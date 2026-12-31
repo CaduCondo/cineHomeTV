@@ -2810,7 +2810,7 @@ class AppLib:
     def menu_lateral_mostra_os_nomes(self):
         nomes = self.page.eval_on_selector_all('.cl-menu__rotulo', 'els => els.map(e => e.textContent)')
         nomes = [n for n in nomes if n != 'Voltar']  # o Voltar só aparece onde não repete o Início
-        assert nomes == ['Início', 'TV ao Vivo', 'Filmes', 'Séries', 'Kids', 'Perfil', 'Configurações', 'Sair'], nomes
+        assert nomes == ['Início', 'TV ao Vivo', 'Filmes', 'Séries', 'Kids', 'Esportes', 'Perfil', 'Configurações', 'Sair'], nomes
         visivel = self.page.evaluate("() => getComputedStyle(document.querySelector('.cl-menu__rotulo')).opacity")
         self.page.wait_for_timeout(300)
         self.evidencias.marcar(self.page.locator('.cl-menu'))
@@ -2904,6 +2904,67 @@ class AppLib:
         if self.dialogos_nativos:
             raise AssertionError(f'O navegador abriu caixa nativa: {self.dialogos_nativos}')
         self.evidencias.provar('Nenhum alert/confirm nativo do navegador apareceu')
+
+    # ---------- Esportes do dia (31/dez/2026, #367) ----------
+    def _cartao_do_jogo(self, titulo):
+        """Cartão do jogo pelo título (espera a programação dos canais chegar)."""
+        cartao = self.page.locator('.esp-jogo').filter(has_text=titulo.split(': ')[-1].split(' x ')[0]).first
+        cartao.wait_for(state='visible', timeout=20000)
+        return cartao
+
+    def menu_lateral_tem_esportes_depois_de_kids(self):
+        nomes = [t.strip() for t in self.page.locator('.cl-menu .cl-menu__rotulo').all_inner_texts()]
+        assert nomes.index('Esportes') == nomes.index('Kids') + 1, f'Esportes devia vir logo depois de Kids: {nomes}'
+        self.evidencias.marcar(self.page.locator('.cl-menu #cl-menu-esportes'))
+        self.evidencias.provar(f'Prova: menu lateral = {nomes}')
+        self.page.locator('.cl-menu #cl-menu-esportes').click()
+        self.page.wait_for_url('**/esportes.html', timeout=15000)
+
+    def jogo_esta_no_esporte_com_fundo(self, titulo, esporte):
+        """O cartão do jogo tem o esporte certo E o fundo (degradê/listras) daquele esporte, nunca o de outro."""
+        cartao = self._cartao_do_jogo(titulo)
+        achado = cartao.get_attribute('data-esporte')
+        assert achado == esporte, f'"{titulo}" devia estar em {esporte}, veio {achado}'
+        assert f'esp-fundo--{esporte}' in (cartao.get_attribute('class') or ''), 'o cartão não tem o fundo do esporte dele'
+        fundo = cartao.evaluate('e => getComputedStyle(e).backgroundImage')
+        assert 'gradient' in fundo, f'o fundo do esporte devia ser um degradê, veio: {fundo}'
+        self.evidencias.marcar(cartao)
+        self.evidencias.provar(f'Prova: "{titulo}" está em {esporte}, com o fundo de {esporte}')
+
+    def programa_nao_aparece_nos_esportes(self, titulo):
+        self.page.locator('.esp-jogo').first.wait_for(state='visible', timeout=20000)
+        self.page.wait_for_timeout(1500)  # deixa chegarem os demais canais
+        assert self.page.locator('.esp-jogo').filter(has_text=titulo).count() == 0, f'"{titulo}" não é jogo e não devia aparecer'
+        self.evidencias.provar(f'Prova: "{titulo}" (programa de estúdio) não virou jogo')
+
+    def escolher_esporte(self, esporte):
+        self.page.locator('.esp-jogo').first.wait_for(state='visible', timeout=20000)
+        self.page.locator(f'[data-esporte-aba="{esporte}"]').click()
+
+    def esportes_mostra_so_os_jogos(self, titulos):
+        esperado = [x.strip() for x in titulos.split(',')]
+        self.page.locator('.esp-jogo').first.wait_for(state='visible', timeout=15000)
+        achados = [t.strip() for t in self.page.locator('.esp-jogo').evaluate_all("els => els.map(e => e.innerText)")]
+        assert len(achados) == len(esperado) and all(e.split(': ')[-1].split(' x ')[0] in a for e, a in zip(esperado, achados)), f'esperava {esperado}, veio {achados}'
+        self.evidencias.marcar(self.page.locator('.esp__lista'))
+        self.evidencias.provar(f'Prova: com o filtro só aparecem {esperado}')
+
+    def marcar_lembrete_do_jogo(self, titulo):
+        self._cartao_do_jogo(titulo).locator('[data-acao="lembrar"]').click()
+
+    def lembrete_do_jogo_esta_marcado(self, titulo):
+        cartao = self._cartao_do_jogo(titulo)
+        assert 'Lembrete marcado' in cartao.locator('[data-acao="lembrar"]').inner_text(), 'o botão devia virar "Lembrete marcado"'
+        guardados = self.page.evaluate("() => Object.keys(localStorage).filter(k => k.indexOf('agenda') >= 0).map(k => localStorage.getItem(k))")
+        assert any(titulo in g for g in guardados), 'o lembrete não foi guardado na agenda do aparelho'
+        self.evidencias.marcar(cartao)
+        self.evidencias.provar(f'Prova: lembrete de "{titulo}" marcado e guardado na agenda')
+
+    def jogo_tem_botao_de_canal(self, titulo):
+        botao = self._cartao_do_jogo(titulo).locator('[data-acao="canal"]')
+        assert botao.is_visible(), 'faltou o botão Ir para o canal'
+        self.evidencias.marcar(botao)
+        self.evidencias.provar(f'Prova: "{titulo}" tem o botão "{botao.inner_text().strip()}"')
 
     # ---------- Área Kids (30/dez/2026) ----------
     def home_tem_quatro_cards_com_kids_colorido_e_texto_centralizado(self):
