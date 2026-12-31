@@ -780,7 +780,7 @@ class AppLib:
                     'Fantasia', 'Faroeste', 'Ficção', 'Guerra', 'Nacional', 'Terror/Suspense', 'Religiosos']
         loc = self.page.locator('.cl-cat--n1')
         loc.first.wait_for()
-        nomes = [re.sub(r'\s*\(\d[\d.]*\)$', '', t.replace('↳', '').strip()) for t in loc.all_inner_texts()]
+        nomes = [re.sub(r'\s*\(\d[\d.]*\)$', '', t.replace('⤷', '').strip()) for t in loc.all_inner_texts()]
         # #187: só aparecem os gêneros que têm título; os que aparecem seguem a ordem da lista do Cadu
         gen = [n for n in nomes if n in esperado]
         if not gen or gen != [n for n in esperado if n in gen]:
@@ -2515,14 +2515,14 @@ class AppLib:
         self.page.wait_for_selector('.cl-cat')
         self.page.wait_for_timeout(200)
         self.evidencias.marcar(self.page.locator('.cl-cats'))
-        return [re.sub(r'\s*\(\d[\d.]*\)\s*$', '', t.replace('↳', '').strip()) for t in self.page.locator('.cl-cat').all_inner_texts()]
+        return [re.sub(r'\s*\(\d[\d.]*\)\s*$', '', t.replace('⤷', '').strip()) for t in self.page.locator('.cl-cat').all_inner_texts()]
 
     def contagem_do_botao(self, nome):
         """Número (N) do botão do menu cujo nome começa com `nome`."""
         self.page.wait_for_selector('.cl-cat')
         self.page.wait_for_timeout(300)
         for t in self.page.locator('.cl-cat').all_inner_texts():
-            limpo = t.replace('↳', '').strip()
+            limpo = t.replace('⤷', '').strip()
             if limpo.startswith(nome):
                 m = re.search(r'\((\d[\d.]*)\)\s*$', limpo)
                 return int(m.group(1).replace('.', '')) if m else None
@@ -2541,7 +2541,7 @@ class AppLib:
         return b.evaluate("el => getComputedStyle(el, '::after').content").strip('"')
 
     def subbotoes_recuados(self, nome_do_pai):
-        """Os botões-filha do pai estão recuados (maior margem à esquerda que o pai) e têm o símbolo ↳."""
+        """Os botões-filha do pai estão recuados (maior margem à esquerda que o pai) e têm o símbolo ⤷."""
         pai = self.page.locator('.cl-cat', has_text=nome_do_pai).first.bounding_box()
         filhas = self.page.locator('.cl-cat--n1')
         filhas.first.wait_for()
@@ -2549,7 +2549,7 @@ class AppLib:
         seta = filhas.first.evaluate("el => getComputedStyle(el, '::before').content").strip('"')
         self.evidencias.marcar(filhas)
         self.evidencias.provar(f'Prova: pai em x={pai["x"]:.0f}, filhas em x={pos[0]:.0f}; símbolo "{seta}"')
-        return all(x > pai['x'] + 10 for x in pos) and seta == '↳'
+        return all(x > pai['x'] + 10 for x in pos) and seta == '⤷'
 
     def fixar_data_de_hoje(self, dia, mes, ano):
         """Congela o relógio do navegador no dia dado (meio-dia) e recarrega a tela. Só para testar regra de datas."""
