@@ -8,7 +8,7 @@ A página escolhe sozinha (`CL.layout` em `app/js/app.js`, regra `regimeDeTela` 
 
 | Regime | Quando | Como se comporta |
 |---|---|---|
-| **tv** | largura ≥ 1000 px e altura ≥ 500 px (TV, computador) | Desenho de 1280 px **ampliado** para a tela (1920 → 1,5x, 4K → 3x). Categorias ao lado, 5 colunas de pôsteres |
+| **tv** | largura ≥ 1000 px e altura ≥ 300 px (TV, computador) | Desenho de 1280 px **ampliado** para a tela (1920 → 1,5x, 4K → 3x). Categorias ao lado, 5 colunas de pôsteres |
 | **tablet** | 600 a 999 px (ou celular deitado, ou TV com 960 px de CSS) | Layout fluido: 3 colunas de pôsteres, categorias viram o botão "Categorias" |
 | **phone** | abaixo de 600 px | Layout fluido: 2 colunas, botões grandes (44 px ou mais), carrosséis com 1 a 2 itens por vez, tela de entrar em uma coluna |
 

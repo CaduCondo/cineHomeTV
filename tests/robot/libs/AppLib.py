@@ -780,7 +780,7 @@ class AppLib:
                     'Fantasia', 'Faroeste', 'Ficção', 'Guerra', 'Nacional', 'Terror/Suspense', 'Religiosos']
         loc = self.page.locator('.cl-cat--n1')
         loc.first.wait_for()
-        nomes = [re.sub(r'\s*\(\d[\d.]*\)$', '', t.replace('↳', '').strip()) for t in loc.all_inner_texts()]
+        nomes = [re.sub(r'\s*\(\d[\d.]*\)$', '', t.replace('⤷', '').strip()) for t in loc.all_inner_texts()]
         # #187: só aparecem os gêneros que têm título; os que aparecem seguem a ordem da lista do Cadu
         gen = [n for n in nomes if n in esperado]
         if not gen or gen != [n for n in esperado if n in gen]:
@@ -884,6 +884,24 @@ class AppLib:
             raise AssertionError('Com a senha pedida, nenhum título ou canal pode aparecer')
         self.evidencias.marcar(pin)
         self.evidencias.provar('Prova: tela de senha aberta e 0 títulos/canais à vista')
+
+    def senha_esta_em_modal(self):
+        """#375: a senha flutua por cima da tela (fundo escuro, aria-modal) e o resto da página fica inerte."""
+        fundo = self.page.locator('.cl-pin-fundo')
+        fundo.wait_for(timeout=10000)
+        caixa = fundo.locator('.cl-pin[aria-modal="true"]')
+        if caixa.count() != 1:
+            raise AssertionError('A senha deveria ser uma modal (aria-modal)')
+        if fundo.evaluate("(el) => getComputedStyle(el).position") != 'fixed':
+            raise AssertionError('A modal da senha deveria cobrir a tela (position: fixed)')
+        if not self.page.evaluate("() => document.getElementById('root').parentElement.inert || document.querySelector('.page, #root').closest('[inert]') !== null"):
+            raise AssertionError('Com a modal aberta o resto da tela deveria ficar inerte')
+        self.evidencias.marcar(caixa)
+        self.evidencias.provar('Prova: senha numa modal por cima da tela')
+
+    def regime_da_tela_e(self, esperado):
+        self.page.wait_for_function("(r) => document.documentElement.getAttribute('data-layout') === r", arg=esperado, timeout=5000)
+        self.evidencias.provar('Prova: regime da tela = ' + esperado)
 
     def tela_de_senha_nao_aparece(self):
         self.page.wait_for_timeout(300)
@@ -2435,14 +2453,14 @@ class AppLib:
         self.page.wait_for_selector('.cl-cat')
         self.page.wait_for_timeout(200)
         self.evidencias.marcar(self.page.locator('.cl-cats'))
-        return [re.sub(r'\s*\(\d[\d.]*\)\s*$', '', t.replace('↳', '').strip()) for t in self.page.locator('.cl-cat').all_inner_texts()]
+        return [re.sub(r'\s*\(\d[\d.]*\)\s*$', '', t.replace('⤷', '').strip()) for t in self.page.locator('.cl-cat').all_inner_texts()]
 
     def contagem_do_botao(self, nome):
         """Número (N) do botão do menu cujo nome começa com `nome`."""
         self.page.wait_for_selector('.cl-cat')
         self.page.wait_for_timeout(300)
         for t in self.page.locator('.cl-cat').all_inner_texts():
-            limpo = t.replace('↳', '').strip()
+            limpo = t.replace('⤷', '').strip()
             if limpo.startswith(nome):
                 m = re.search(r'\((\d[\d.]*)\)\s*$', limpo)
                 return int(m.group(1).replace('.', '')) if m else None
@@ -2461,7 +2479,7 @@ class AppLib:
         return b.evaluate("el => getComputedStyle(el, '::after').content").strip('"')
 
     def subbotoes_recuados(self, nome_do_pai):
-        """Os botões-filha do pai estão recuados (maior margem à esquerda que o pai) e têm o símbolo ↳."""
+        """Os botões-filha do pai estão recuados (maior margem à esquerda que o pai) e têm o símbolo ⤷."""
         pai = self.page.locator('.cl-cat', has_text=nome_do_pai).first.bounding_box()
         filhas = self.page.locator('.cl-cat--n1')
         filhas.first.wait_for()
@@ -2469,7 +2487,7 @@ class AppLib:
         seta = filhas.first.evaluate("el => getComputedStyle(el, '::before').content").strip('"')
         self.evidencias.marcar(filhas)
         self.evidencias.provar(f'Prova: pai em x={pai["x"]:.0f}, filhas em x={pos[0]:.0f}; símbolo "{seta}"')
-        return all(x > pai['x'] + 10 for x in pos) and seta == '↳'
+        return all(x > pai['x'] + 10 for x in pos) and seta == '⤷'
 
     def fixar_data_de_hoje(self, dia, mes, ano):
         """Congela o relógio do navegador no dia dado (meio-dia) e recarrega a tela. Só para testar regra de datas."""
@@ -2889,16 +2907,22 @@ class AppLib:
         self.evidencias.marcar(item)
         self.evidencias.provar('Prova: o menu lateral tem o item Kids (colorido) depois de Séries')
 
-    def kids_mostra_so_titulos_infantis(self, aba, esperados):
-        """Na aba escolhida da tela Kids só aparecem os títulos infantis combinados (e nenhum de outras categorias)."""
+    def kids_mostra_so_titulos_infantis(self, secao, esperados):
+        """Na fileira (live, movie ou series) da tela Kids só aparecem os títulos infantis combinados."""
         esperado = sorted(x.strip() for x in esperados.split(','))
-        self.page.locator(f'[data-aba="{aba}"]').click()
-        # espera a grade da aba nova aparecer (a da aba anterior some enquanto carrega), senão lê título velho
-        self.page.locator('.grid5').get_by_text(esperado[0]).first.wait_for(state='visible', timeout=15000)
-        achados = sorted(t.strip() for t in self.page.locator('.grid5 .cl-poster').evaluate_all(
-            "els => els.map(e => (e.getAttribute('aria-label') || e.innerText || '').split('\\n')[0])"))
-        self.evidencias.marcar(self.page.locator('.grid5'))
-        self.evidencias.provar(f'Prova: aba {aba} do Kids mostra {achados}')
+        fileira = self.page.locator(f'.kids__secao[data-secao="{secao}"]')
+        fileira.get_by_text(esperado[0]).first.wait_for(state='attached', timeout=15000)
+        achados = sorted(t.strip() for t in fileira.locator('.cl-poster, .wide-card').evaluate_all(
+            "els => els.map(e => { const c = e.querySelector('.cap'); return c ? c.innerText : (e.getAttribute('aria-label') || e.innerText || '').split('\\n')[0]; })"))
+        self.evidencias.marcar(fileira)
+        self.evidencias.provar(f'Prova: fileira {secao} do Kids mostra {achados}')
         for e in esperado:
-            assert any(e in a for a in achados), f'faltou "{e}" no Kids ({aba}): {achados}'
-        assert len(achados) == len(esperado), f'Kids ({aba}) devia ter {len(esperado)} títulos, veio {len(achados)}: {achados}'
+            assert any(e in a for a in achados), f'faltou "{e}" no Kids ({secao}): {achados}'
+        assert len(achados) == len(esperado), f'Kids ({secao}) devia ter {len(esperado)} títulos, veio {len(achados)}: {achados}'
+
+    def kids_tem_destaque_e_tres_fileiras(self):
+        self.page.locator('[data-testid="kids-destaque"]').wait_for(state='visible', timeout=15000)
+        secoes = self.page.eval_on_selector_all('.kids__secao', 'els => els.map(e => e.dataset.secao)')
+        self.evidencias.marcar(self.page.locator('[data-testid="kids-destaque"]'))
+        self.evidencias.provar(f'Prova: destaque no topo e fileiras {secoes}')
+        assert secoes == ['live', 'movie', 'series'], f'fileiras do Kids: {secoes}'
