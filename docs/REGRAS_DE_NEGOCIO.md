@@ -601,3 +601,9 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - EPG = guia de programação: o que passa em cada canal e a que horas. No site `https` com provedor `http` o navegador bloqueia a consulta, então ela passa pelo servidor (`/api/epg`).
 - Segurança: exige login; o servidor usa SEMPRE o provedor da lista publicada (quem chama não escolhe o endereço); só `curta` (get_short_epg) e `tabela` (get_simple_data_table); canal tem de ser número; 120 pedidos/min por usuário; resposta guardada 5 min.
 - O **vídeo não passa pelo servidor** (issue #2). No site https o app usa o endereço https do provedor se a lista tiver um entre os reservas; senão, o aviso de bloqueio explica o motivo. No app Android/TV e no localhost nada muda.
+
+## Novas opções de Configurações (31/dez/2026, pedido do CaDu; #408, #413, #414)
+- **Validade (#408):** em Perfil › Minhas informações, o cliente vê "Ativo · faltam N dias" (ou "Vencido"), a data e uma barra que mostra os **últimos 30 dias** da validade (30 dias ou mais = cheia). Administrador e plano sem vencimento não têm barra. Regra: `CLConfigRegras.validade`.
+- **Limpar histórico (#413):** Configurações › Perfil e histórico, com confirmação na tela. Apaga só o **Continuar assistindo** do perfil (e a barrinha de progresso) e o último canal visto. **Nunca** apaga Minha Lista, notas nem lembretes de programas. O app não guarda histórico de buscas, então não há o que limpar nelas.
+- **Sobre e suporte (#414):** versão, código do aparelho (gerado e guardado no aparelho; o navegador não deixa ler o MAC) e dados do último vídeo (nome, tipo, resolução, travamentos). O botão Copiar dados gera um texto **sem nenhum link** (o endereço do vídeo tem usuário e senha da lista).
+- Ficaram no backlog: #409 a #412, #415 e #416.

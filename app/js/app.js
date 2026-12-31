@@ -695,6 +695,14 @@
     }
     CL.set(pk('hist'), h);
   };
+  /** Configurações › Limpar histórico (#413): apaga o Continuar assistindo do perfil e o último canal. Minha Lista e notas ficam. */
+  CL.limparHistorico = function () {
+    var p = CL.profile();
+    window.CLConfigRegras.chavesDoHistorico(p ? p.id : 'x').forEach(function (k) { CL.del(k.replace(/^cl\./, '')); });
+  };
+  /** Sobre e suporte (#414): o player grava aqui o que está vendo (nome, tipo, resolução, travamentos). Nunca o endereço. */
+  CL.registrarVideo = function (v) { CL.set('ultimoVideo', { nome: v.nome, tipo: v.tipo, quando: Date.now(), resolucao: v.resolucao || '', travamentos: v.travamentos || 0 }); };
+  CL.ultimoVideo = function () { return CL.get('ultimoVideo', null); };
   CL.progressOf = function (key) {
     var e = CL.get(pk('hist'), {})[key];
     return e && e.dur ? Math.min(100, Math.round((e.pos / e.dur) * 100)) : 0;
