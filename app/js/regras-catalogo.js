@@ -6,7 +6,7 @@
  * Regras em linguagem simples: docs/REGRAS_DE_NEGOCIO.md (seção "Menus de Filmes e Séries").
  *
  * Menu pedido pelo Cadu (14/dez/2026, issue #118), em árvore:
- *   Continuar assistindo · Minha Lista de Filmes (de Séries) · Adicionados recentemente · Todos (com os filtros)
+ *   Continuar assistindo · Minha Lista de Filmes (de Séries) · Últimos adicionados · Todos (com os filtros)
  *   Gênero › Ação, Animação | Infantil, Aventura ... Religiosos, Outros › (categorias do provedor que não são gênero)
  *   Adultos › (subcategorias adultas do provedor) — protegida pela Senha de Bloqueio (js/bloqueio.js)
  * Cada botão traz `nivel` (0, 1, 2) e `pai`: a tela mostra as filhas só quando a mãe (ou uma filha) está escolhida
@@ -65,7 +65,7 @@
     return [
       // "Minhas notas" (#207) vem acima de todas: os títulos que o perfil já avaliou com as estrelas
       { id: 'notas', rotulo: 'Minhas notas' }, { id: 'cont', rotulo: 'Continuar assistindo' }, { id: 'lista', rotulo: rotuloLista(tipo) },
-      { id: 'new', rotulo: 'Adicionados recentemente' }, { id: 'all', rotulo: 'Todos' }
+      { id: 'new', rotulo: 'Últimos adicionados' }, { id: 'all', rotulo: 'Todos' }
     ];
   }
 
@@ -290,7 +290,7 @@
 
   /**
    * Ordem enquanto a pessoa não escolhe outra no combo: Continuar assistindo segue o histórico,
-   * Minha lista segue a ordem em que foi adicionado, Adicionados recentemente segue a data, o resto A–Z.
+   * Minha lista segue a ordem em que foi adicionado, Últimos adicionados segue a data, o resto A–Z.
    */
   function ordemPadrao(id) {
     id = idDoMenu(id);
@@ -354,7 +354,7 @@
     var conta = contagemRapida(ctx, cats, contaLenta);
     var menu = [];
     fixos(ctx.tipo).forEach(function (f) {
-      // os botões de ano ficam entre "Adicionados recentemente" e "Todos" (#186)
+      // os botões de ano ficam entre "Últimos adicionados" e "Todos" (#186)
       if (f.id === 'all') anosDoMenu(ctx.hoje).forEach(function (a) { menu.push({ id: 'ano:' + a, rotulo: String(a), n: conta('ano:' + a), nivel: 0 }); });
       menu.push({ id: f.id, rotulo: f.rotulo, n: conta(f.id), nivel: 0 });
     });

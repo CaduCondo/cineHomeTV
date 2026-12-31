@@ -611,6 +611,12 @@ Abro o primeiro canal
 Clico uma vez no canal "${nome}"
     App.Clicar Uma Vez No Canal    ${nome}
 
+As colunas de canais estão ${estado}
+    App.As Colunas Estao    ${estado}
+
+O fundo das colunas deixa ver o canal que está tocando
+    App.Fundo Das Colunas E Transparente
+
 Seguro a capa "${titulo}"
     App.Segurar Poster    ${titulo}
 
@@ -652,6 +658,9 @@ Aparece a tela pedindo a senha de bloqueio
 
 A senha de bloqueio é uma modal por cima da tela
     App.Senha Esta Em Modal
+
+O menu de categorias segue o tamanho do maior botão
+    App.Menu De Categorias Segue O Maior Botao
 
 O regime da tela é "${regime}"
     App.Regime Da Tela E    ${regime}

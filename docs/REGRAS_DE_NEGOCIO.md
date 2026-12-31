@@ -207,6 +207,8 @@ Regras em `app/js/regras-player.js` (testadas em `tests/unit/regras-player.test.
 - **Favoritar segurando:** segurar **OK** no controle (ou o dedo / o botão do mouse) por **0,7 s** põe o **coração** e o canal entra em **Favoritos**; segurar de novo tira. Toque rápido continua abrindo o canal.
 - Celular: as categorias ficam recolhidas num botão; a prévia e a programação aparecem acima dos canais depois de escolher um. Tablet: categorias e canais lado a lado, prévia e programação embaixo.
 
+**Lista de canais sobre o canal em tela cheia (31/dez, #405/#406):** apertar OK/Voltar assistindo abre categorias e canais por cima do vídeo com **fundo bem transparente** (o canal continua visível). 1 clique em outro canal abre a **prévia + programação** à direita (o canal que toca não muda); 2º clique no mesmo canal, clique na prévia ou no programa de agora abre em **tela cheia**. A camada da Programação (↓ › Programação) também é transparente. Barra de rolagem das listas: fina e discreta (#407).
+
 **Programação do canal (o "EPG"):** horário, nome e breve resumo, começando pelo programa de agora (os que já passaram ficam para cima).
 - Programa **que já passou**: abre a **gravação** daquele programa (quando o canal ou o programa tem gravação no provedor). Canal sem gravação avisa "Este canal não guarda os programas que já passaram".
 - Programa **de agora**: assiste ao vivo.
@@ -606,3 +608,6 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - **Um país, um nome, em português.** O TMDB manda o país como nome em inglês ("United States of America") e como sigla ("US"); antes o combo País mostrava os dois como se fossem países diferentes. Agora tudo vira o nome em português ("Estados Unidos"), sem repetir (`app/js/regras-paises.js`). Vale para o servidor (`lib/tmdb.js`, cache subiu para a versão 4) e para fichas já guardadas no aparelho (`paisDoItem`).
 - **Preenchimento aos poucos.** O provedor não manda país, e o país só era guardado quando alguém abria o título (por isso o combo tinha quase nada). Agora, com Filmes ou Séries aberta, o app pede ao servidor (`/api/paises`, exige login) lotes de 24 títulos sem ficha, um por vez, e guarda país e idioma original no aparelho. Os mais bem avaliados e com capa vêm primeiro; adulto fica de fora. Não grava no banco (o plano grátis do Firestore não aguenta). Título que o TMDB não acha é marcado e não é perguntado de novo.
 - **Classificação e Duração** continuam vindo só da ficha aberta (a busca em lote não traz esses dados para séries).
+## Menu de categorias do tamanho do maior botão (31/dez/2026; #395, #396)
+- Em Filmes e Séries (TV/computador) a coluna do menu tem a **largura do maior texto** (no máximo 340 px) e todos os botões ficam dessa largura; o campo de busca acompanha, sem alargar a coluna.
+- O botão "Adicionados recentemente" passou a **"Últimos adicionados"** (continua com os 100 mais novos).
