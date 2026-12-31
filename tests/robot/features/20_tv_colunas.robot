@@ -247,3 +247,35 @@ Cenário: Só os canais que aparecem na tela pedem o programa de agora, e recarr
     Então só os canais que aparecem na tela pedem o programa de agora
     Quando recarrego a tela
     Então o programa de agora vem do guardado sem perguntar de novo ao provedor
+
+Cenário: A lista mostra antes do clique quais canais guardam programas que já passaram (#393)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    Então a linha do canal "Canal 1 HD" mostra o selo "⏪ 3d"
+    E a linha do canal "Canal 3 HD" não mostra selo de gravação
+    Quando paro o foco no canal "Canal 1 HD"
+    Então vejo o texto "Você pode assistir programas dos últimos 3 dias."
+    Quando paro o foco no canal "Canal 3 HD"
+    Então vejo o texto "Este canal não guarda programas que já passaram."
+
+Cenário: Programa de dias atrás: dentro do limite toca, fora do limite avisa antes e depois do clique (#394)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    E paro o foco no canal "Canal 1 HD"
+    E espero a programação completa
+    E toco em "Dia anterior" no controle de data
+    Então o programa "Programa de ontem" mostra a etiqueta "▶ Assistir gravado"
+    Quando toco em "Dia anterior" no controle de data
+    Então o programa "Programa de 5 dias atrás" mostra a etiqueta "Fora do limite (3 dias)"
+    Quando escolho o programa "Programa de 5 dias atrás"
+    Então vejo o texto "este canal guarda só os últimos 3 dias"
+
+Cenário: Canal que não guarda programas passados diz "Sem gravação" já na lista (#394)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    E paro o foco no canal "Canal 3 HD"
+    E espero a programação completa
+    E toco em "Dia anterior" no controle de data
+    Então o programa "Programa de ontem" mostra a etiqueta "Sem gravação"
+    Quando escolho o programa "Programa de ontem"
+    Então vejo o texto "não guarda gravação"

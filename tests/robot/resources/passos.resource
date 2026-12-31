@@ -1370,6 +1370,18 @@ A linha do canal "${nome}" mostra horário "às" e o nome do programa
 A programação tem a aba de hoje marcada
     App.Aba De Hoje Marcada
 
+A linha do canal "${nome}" mostra o selo "${selo}"
+    App.Linha Do Canal Tem Selo    ${nome}    ${selo}
+
+A linha do canal "${nome}" não mostra selo de gravação
+    App.Linha Do Canal Tem Selo    ${nome}    ${EMPTY}
+
+O programa "${titulo}" mostra a etiqueta "${etiqueta}"
+    App.O Programa Mostra Etiqueta    ${titulo}    ${etiqueta}
+
+Escolho o programa "${titulo}"
+    App.Escolher Programa Pelo Titulo    ${titulo}
+
 A programação mostra um dia só, "Hoje", com poucos botões
     App.Aba De Hoje Marcada
 
