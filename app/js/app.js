@@ -992,7 +992,7 @@
           // fechada: logo minimalista no lugar do espaço em branco; aberta: some e entra o logo completo
           h('span', { className: 'brand-mark cl-menu__mini', 'aria-hidden': 'true' }, 'C', h('b', null, 'H')),
           h('span', { className: 'brand-mark cl-menu__logo' }, 'CineHome', h('b', null, 'TV')),
-          h('small', { className: 'cl-menu__data' }, dataTxt + ' · ' + hora),
+          h('small', { className: 'cl-menu__data' }, dataTxt, h('br'), hora),
           demo && h('span', { className: 'badge-demo' }, 'Demonstração')),
         h('div', { className: 'cl-menu__grupo cl-menu__grupo--topo' },
           mostraVoltar && item({ id: 'voltar', rotulo: 'Voltar', icone: 'back' }), grupo(['inicio'])),

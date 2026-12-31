@@ -2872,6 +2872,17 @@ class AppLib:
         self.evidencias.provar(f'Prova: coluna aberta com {largura:.0f} px; {barras} barra(s) no topo')
         assert barras == 0, 'a Home não devia ter barra no topo'
 
+    def banner_sem_espaco_vazio_e_logo_inteiro(self):
+        """#390/#391: a arte do banner cobre o lado direito (sem área vazia) e a marca da coluna aberta cabe sem cortar."""
+        self.page.locator('.home-banner__arte').wait_for(state='visible', timeout=15000)
+        r = self.page.evaluate("""() => { const b = document.querySelector('.home-banner').getBoundingClientRect(), a = document.querySelector('.home-banner__arte').getBoundingClientRect(),
+          m = document.querySelector('.cl-menu__marca'), d = document.querySelector('.cl-menu__data');
+          return { cobre: (a.right - a.left) / (b.right - b.left), cortaData: d.scrollWidth > d.clientWidth + 1 || m.scrollWidth > m.clientWidth + 1 }; }""")
+        self.evidencias.marcar(self.page.locator('.home-banner'))
+        self.evidencias.provar(f'Prova: arte cobre {r["cobre"]*100:.0f}% da largura do banner; texto da marca cortado = {r["cortaData"]}')
+        assert r['cobre'] >= 0.5, f'arte do banner pequena: {r}'
+        assert not r['cortaData'], 'a data/hora ou o logo está cortado na coluna'
+
     def clicar_num_espaco_vazio(self):
         """Clica no banner (qualquer lugar fora da coluna) para provar que o primeiro clique fecha a coluna."""
         self.page.mouse.move(700, 400)

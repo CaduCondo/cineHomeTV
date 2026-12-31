@@ -1703,3 +1703,6 @@ Vejo o banner de destaques com título e botão Assistir
 
 Toco em Assistir no banner
     App.Clicar No Elemento    .home-banner .cl-btn
+
+O banner preenche o topo e a marca da coluna aparece inteira
+    App.Banner Sem Espaco Vazio E Logo Inteiro
