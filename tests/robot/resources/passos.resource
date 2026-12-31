@@ -611,6 +611,12 @@ Abro o primeiro canal
 Clico uma vez no canal "${nome}"
     App.Clicar Uma Vez No Canal    ${nome}
 
+As colunas de canais estão ${estado}
+    App.As Colunas Estao    ${estado}
+
+O fundo das colunas deixa ver o canal que está tocando
+    App.Fundo Das Colunas E Transparente
+
 Seguro a capa "${titulo}"
     App.Segurar Poster    ${titulo}
 
@@ -652,6 +658,9 @@ Aparece a tela pedindo a senha de bloqueio
 
 A senha de bloqueio é uma modal por cima da tela
     App.Senha Esta Em Modal
+
+O menu de categorias segue o tamanho do maior botão
+    App.Menu De Categorias Segue O Maior Botao
 
 O regime da tela é "${regime}"
     App.Regime Da Tela E    ${regime}
@@ -1577,8 +1586,8 @@ Abro a tela "${pagina}"
     App.Abrir Pagina    /${pagina}
     App.Esperar Pagina    ${pagina}
 
-Vejo o menu lateral fechado com os 8 ícones
-    App.Menu Lateral Fechado Com Oito Icones
+Vejo o menu lateral fechado com os 9 ícones
+    App.Menu Lateral Fechado Com Nove Icones
 
 Só o ícone "${id}" do menu lateral está habilitado
     App.So Este Icone Do Menu Lateral Esta Habilitado    ${id}
@@ -1696,6 +1705,46 @@ O TVmaze conhece a série "${serie}" de ${ano} com o ator "${ator}" no papel de 
 
 Aguardo as outras fontes terminarem e a mensagem "${texto}" não aparece
     App.Sem Mensagem De Falta    ${texto}
+# ---------- Esportes do dia (35_esportes.robot, pedido do CaDu de 31/dez/2026, issue #367) ----------
+Vejo no menu lateral o item Esportes depois de Kids
+    App.Menu Lateral Tem Esportes Depois De Kids
+
+O jogo "${titulo}" está em "${esporte}" com fundo de ${nome}
+    App.Jogo Esta No Esporte Com Fundo    ${titulo}    ${esporte}
+
+Não vejo o programa "${titulo}" nos Esportes
+    App.Programa Nao Aparece Nos Esportes    ${titulo}
+
+Escolho o esporte "${esporte}" em Esportes
+    App.Escolher Esporte    ${esporte}
+
+Em Esportes vejo só os jogos "${titulos}"
+    App.Esportes Mostra So Os Jogos    ${titulos}
+
+Marco o lembrete do jogo "${titulo}"
+    App.Marcar Lembrete Do Jogo    ${titulo}
+
+O lembrete do jogo "${titulo}" está marcado
+    App.Lembrete Do Jogo Esta Marcado    ${titulo}
+
+O jogo "${titulo}" tem o botão de ir para o canal
+    App.Jogo Tem Botao De Canal    ${titulo}
+# ---------- Escalação no campo (35_esportes.robot, issue #368) ----------
+A fonte de dados tem a escalação de "${casa}" x "${fora}"
+    App.Simular Escalacao    ${casa}    ${fora}    ${True}
+
+A fonte de dados diz que a escalação de "${casa}" x "${fora}" ainda não saiu
+    App.Simular Escalacao    ${casa}    ${fora}    ${False}
+
+Abro a escalação do jogo "${titulo}"
+    App.Abrir Escalacao Do Jogo    ${titulo}
+
+Vejo o campo com 11 jogadores de "${casa}" e 11 de "${fora}"
+    App.Campo Mostra Os Dois Times    ${casa}    ${fora}
+
+A escalação avisa "${texto}"
+    App.Escalacao Avisa    ${texto}
+
 
 # ---------- Home com menu lateral e banner (31/dez/2026) ----------
 Vejo a coluna lateral aberta na Home, sem barra no topo

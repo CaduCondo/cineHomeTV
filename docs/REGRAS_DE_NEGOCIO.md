@@ -215,6 +215,8 @@ Regras em `app/js/regras-player.js` (testadas em `tests/unit/regras-player.test.
 - **Favoritar segurando:** segurar **OK** no controle (ou o dedo / o botão do mouse) por **0,7 s** põe o **coração** e o canal entra em **Favoritos**; segurar de novo tira. Toque rápido continua abrindo o canal.
 - Celular: as categorias ficam recolhidas num botão; a prévia e a programação aparecem acima dos canais depois de escolher um. Tablet: categorias e canais lado a lado, prévia e programação embaixo.
 
+**Lista de canais sobre o canal em tela cheia (31/dez, #405/#406):** apertar OK/Voltar assistindo abre categorias e canais por cima do vídeo com **fundo bem transparente** (o canal continua visível). 1 clique em outro canal abre a **prévia + programação** à direita (o canal que toca não muda); 2º clique no mesmo canal, clique na prévia ou no programa de agora abre em **tela cheia**. A camada da Programação (↓ › Programação) também é transparente. Barra de rolagem das listas: fina e discreta (#407).
+
 **Programação do canal (o "EPG"):** horário, nome e breve resumo, começando pelo programa de agora (os que já passaram ficam para cima).
 - Programa **que já passou**: abre a **gravação** daquele programa (quando o canal ou o programa tem gravação no provedor). Canal sem gravação avisa "Este canal não guarda os programas que já passaram".
 - Programa **de agora**: assiste ao vivo.
@@ -591,6 +593,18 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - O menu da esquerda conta todos os botões (gêneros, streamings, anos, adultos) em **uma passada** pela lista. Com 43 mil filmes a tela passou de ~30 s em "Carregando…" para menos de 1 s de cálculo. A contagem de cada botão continua igual ao que a tela mostra ao clicar nele (teste em `tests/unit/regras-catalogo.test.js`).
 - Site `https` (DEV/produção) **não toca nem consulta** provedor com endereço `http` (conteúdo misto + CORS). Nesse caso o canal e a programação mostram o motivo ("O navegador bloqueia…") em vez de "A conexão com o servidor falhou". Funciona no app Android/TV/Firestick e no localhost (`iniciar.bat`). Regra: `CLRules.bloqueadoPeloNavegador`.
 
+## Esportes do dia (31/dez/2026, pedido do Cadu, issue #367)
+
+- Novo item **Esportes** no menu lateral (depois de Kids), tela `esportes.html`. Não é card da Home.
+- **De onde vêm os jogos:** da programação (EPG) dos canais de esporte da própria lista (categoria ou nome com esporte, futebol, ESPN, Premiere, Combate, NBA, NFL, NHL, UFC, F1, "Jogos do Dia"...). Adulto nunca entra. No máximo 40 canais por consulta, 5 pedidos por vez.
+- **O que é jogo:** programa de hoje com confronto "A x B" (x, vs, ×) ou sinal de evento (ao vivo, rodada, final, GP...). Repetição, melhores momentos, debate e programa de estúdio ficam de fora. O mesmo jogo em vários canais vira um só, com todos os canais.
+- **Esporte certo, sem chute:** o esporte vem do texto do programa (NBA, NHL, NFL, MLB, tênis, vôlei, F1, UFC, rugby, golfe, handebol, futsal, futebol/campeonatos). Só "A x B" sem pista, com clube de futebol conhecido, vira futebol; pelo canal (ex.: NBA TV) vale como dica fraca; sem certeza vai para **Outros**. Nunca campo de futebol atrás de hóquei ou NBA.
+- **Fundo por esporte** (futebol = campo, hóquei = gelo, basquete = quadra, etc.) e filtro por esporte com contagem. Ordem: ao vivo, depois os que vão começar por horário, por último os encerrados.
+- **Cada jogo:** botão **Ir para o canal** (também antes de começar) e, se ainda não começou, **Lembrar** (usa a agenda de lembretes da TV ao Vivo).
+- **Escalação no campo (#368):** jogo de futebol com "A x B" tem o botão **Escalação**: camada com o campo na horizontal (casa à esquerda, fora à direita, cada jogador na posição, com foto e número), placar, formação, técnico e reservas. Fonte: **API-Football** (decisão do Cadu, 31/dez), consultada só pela função de servidor `api/escalacao.js` com a chave na variável `API_FOOTBALL_KEY` da Vercel. Plano grátis = 100 pedidos/dia: os jogos do dia são buscados em 1 pedido e guardados 3 h; cada escalação é guardada 10 min (no Firestore, `cache_titulos`). O jogo da TV é ligado ao da API pelos nomes dos times e pelo horário (±3 h); na dúvida (nenhum ou mais de um) não mostra. Escalação ainda não publicada (sai ~1 h antes), sem chave, plano sem acesso ou limite do dia: a tela explica o motivo, nunca mostra campo vazio.
+- Código: `app/js/esportes.js` (regras puras), `app/esportes.html`. Testes: `tests/unit/esportes.test.js`, `tests/unit/escalacao.test.js`, `tests/robot/features/35_esportes.robot`. Escalação: `lib/esportes.js`, `api/escalacao.js`.
+
+
 ## Home com menu lateral e banner de destaques (pedido do CaDu, 31/dez/2026)
 
 - A Home **não tem mais barra no topo nem os 4 cards** (TV ao Vivo, Filmes, Séries, Kids): usa a **mesma coluna lateral** das outras telas, e Kids/Esportes ficam só no menu.
@@ -609,3 +623,7 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - EPG = guia de programação: o que passa em cada canal e a que horas. No site `https` com provedor `http` o navegador bloqueia a consulta, então ela passa pelo servidor (`/api/epg`).
 - Segurança: exige login; o servidor usa SEMPRE o provedor da lista publicada (quem chama não escolhe o endereço); só `curta` (get_short_epg) e `tabela` (get_simple_data_table); canal tem de ser número; 120 pedidos/min por usuário; resposta guardada 5 min.
 - O **vídeo não passa pelo servidor** (issue #2). No site https o app usa o endereço https do provedor se a lista tiver um entre os reservas; senão, o aviso de bloqueio explica o motivo. No app Android/TV e no localhost nada muda.
+
+## Menu de categorias do tamanho do maior botão (31/dez/2026; #395, #396)
+- Em Filmes e Séries (TV/computador) a coluna do menu tem a **largura do maior texto** (no máximo 340 px) e todos os botões ficam dessa largura; o campo de busca acompanha, sem alargar a coluna.
+- O botão "Adicionados recentemente" passou a **"Últimos adicionados"** (continua com os 100 mais novos).

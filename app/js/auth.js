@@ -343,6 +343,12 @@
     return Promise.resolve(d || null);
   };
 
+  /** Escalação do jogo (#368), modo de teste: o teste põe a resposta pronta em cl.mock.escalacao ("casa|fora" → resposta). */
+  ServicoAuth.prototype.escalacao = function (casa, fora) {
+    var r = this.sessao() ? (this._ler('cl.mock.escalacao', {}) || {})[casa + '|' + fora] : null;
+    return Promise.resolve(r || { semDados: true, motivo: 'sem_chave' });
+  };
+
   /** Página do ator, modo de teste: o teste põe a ficha pronta em cl.mock.tmdbAtor (nome → ficha). */
   ServicoAuth.prototype.tmdbAtor = function (nome) {
     var d = this.sessao() ? (this._ler('cl.mock.tmdbAtor', {}) || {})[nome] : null;

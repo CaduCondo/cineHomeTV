@@ -86,7 +86,7 @@ Cenário: O botão Streaming › Netflix mostra só os títulos daquele streamin
 Cenário: Fora de Todos os filtros não aparecem
     Dado que entrei pela demonstração com o perfil "CaDu"
     Quando abro a seção "Filmes"
-    E escolho a categoria "Adicionados recentemente"
+    E escolho a categoria "Últimos adicionados"
     Então não vejo os filtros
 
 Cenário: O menu não tem barra de rolagem própria
@@ -98,13 +98,13 @@ Cenário: O título do carrossel de filmes da home leva aos adicionados recentem
     Dado que entrei pela demonstração com o perfil "CaDu"
     Quando toco no título "Últimos filmes adicionados"
     Então estou na página "filmes.html"
-    E o botão selecionado do menu é "Adicionados recentemente"
+    E o botão selecionado do menu é "Últimos adicionados"
 
 Cenário: O título do carrossel de séries da home leva aos adicionados recentemente
     Dado que entrei pela demonstração com o perfil "CaDu"
     Quando toco no título "Últimas séries adicionadas"
     Então estou na página "series.html"
-    E o botão selecionado do menu é "Adicionados recentemente"
+    E o botão selecionado do menu é "Últimos adicionados"
 
 Cenário: Segurar a capa põe o filme na Minha Lista de Filmes e mostra o coração
     Dado que entrei com a lista de teste e o perfil "CaDu"

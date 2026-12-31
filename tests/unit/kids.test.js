@@ -25,7 +25,7 @@ test('Dado categoria bloqueada pela senha, Quando não liberada, Então some; li
 
 test('Dado o menu lateral, Então tem o item Kids colorido depois de Séries, e a Home não o repete como atual', () => {
   const ids = R.itensDoMenuLateral('home.html').map((i) => i.id);
-  assert.deepEqual(ids, ['inicio', 'tv', 'filmes', 'series', 'kids', 'perfil', 'configuracoes', 'sair']);
+  assert.deepEqual(ids, ['inicio', 'tv', 'filmes', 'series', 'kids', 'esportes', 'perfil', 'configuracoes', 'sair']);
   const kids = R.itensDoMenuLateral('kids.html').filter((i) => i.atual);
   assert.deepEqual(kids.map((i) => i.id), ['kids']);
   assert.equal(R.itensDoMenuLateral('kids.html').find((i) => i.id === 'kids').colorido, true);
