@@ -615,3 +615,6 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - **Chave só no servidor**: variável `API_TRADUCTION_KEY` (Vercel), função `/api/legendas` com login. Opcionais: `OPENSUBTITLES_USER` e `OPENSUBTITLES_PASSWORD` (cota maior do serviço), `LEGENDAS_LIMITE_DIARIO` (padrão 4, abaixo dos 5 downloads/dia do plano sem conta).
 - **Cota**: buscar lista não gasta download. Baixar: primeiro o cache no banco (`cache_legendas`, grátis para todos), depois o contador do dia (`cota_legendas`); se o serviço disser que acabou (remaining 0, 406, 429) o dia fecha. Mensagens em português (`CLIdiomas.mensagemDeLegenda`).
 - Legenda baixada vira WebVTT no servidor (`lib/legendas.js`). Testes: `tests/unit/legendas.test.js`, `21_player_novo.robot`. Não testado contra o serviço real (a nuvem não alcança o host); conferir no preview com a chave.
+## Menu de categorias do tamanho do maior botão (31/dez/2026; #395, #396)
+- Em Filmes e Séries (TV/computador) a coluna do menu tem a **largura do maior texto** (no máximo 340 px) e todos os botões ficam dessa largura; o campo de busca acompanha, sem alargar a coluna.
+- O botão "Adicionados recentemente" passou a **"Últimos adicionados"** (continua com os 100 mais novos).
