@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/regras-banner.js"></script><script src="js/rules.js"></script><script src="js/tvaovivo.js"></script><script src="js/regras-assistir.js"></script><script src="js/listagem.js"></script><script src="js/categorias.js"></script><script src="js/bloqueio.js"></script><script src="js/exibicao.js"></script><script src="js/regras-paises.js"></script><script src="js/regras-catalogo.js"></script><script src="js/regras-detalhe.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><script src="js/hls.min.js"></script><script src="js/fonte-video.js"></script><script src="js/ator.js"></script><script src="js/regras-fontes.js"></script><script src="js/fontes.js"></script><title>Detalhe · CineHomeTV</title></head>
+<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/regras-banner.js"></script><script src="js/rules.js"></script><script src="js/tvaovivo.js"></script><script src="js/regras-assistir.js"></script><script src="js/listagem.js"></script><script src="js/categorias.js"></script><script src="js/bloqueio.js"></script><script src="js/exibicao.js"></script><script src="js/regras-paises.js"></script><script src="js/regras-catalogo.js"></script><script src="js/regras-player.js"></script><script src="js/regras-idiomas.js"></script><script src="js/regras-detalhe.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><script src="js/hls.min.js"></script><script src="js/fonte-video.js"></script><script src="js/ator.js"></script><script src="js/regras-fontes.js"></script><script src="js/fontes.js"></script><title>Detalhe · CineHomeTV</title></head>
 <body><div class="page"><div id="root"></div></div>
 <script src="js/regras-serie.js"></script><!-- regras da tela da série (issue #106) -->
 <script>
@@ -82,6 +82,22 @@ function PreviaDoTitulo(props) {
  * Créditos bem pequenos abaixo da prévia (pedido do Cadu, 16/dez/2026): o símbolo do streaming (Netflix etc.)
  * vindo do TMDB e o crédito ao TMDB, que aparece sempre (exigência de uso do TMDB).
  */
+/** Linhas "Áudio:" e "Legenda:" do título. Regras em js/regras-idiomas.js (CLIdiomas). */
+function Idiomas(props) {
+  var I = window.CLIdiomas, item = props.item, tmdb = props.tmdb && !props.tmdb.semDados ? props.tmdb : {};
+  var ids = (item.cs && item.cs.length ? item.cs : (item.c != null && item.c !== '' ? [item.c] : [])).map(String);
+  var nomesCats = (props.cats || []).filter(function (c) { return ids.indexOf(String(c.id)) >= 0; }).map(function (c) { return c.name; });
+  var r = I.linhasDeIdioma({ versao: I.versaoDaLista(item.n, nomesCats), original: tmdb.idioma, vistas: CL.faixasVistas(props.tipo, item.id) });
+  var ROTULO_ORIGEM = { confirmado: 'confirmado ao abrir o vídeo', lista: 'segundo a lista', tmdb: 'TMDB' };
+  if (!r.linhas.length && !r.aviso) return null;
+  return h('div', { className: 'idiomas', 'data-testid': 'idiomas' },
+    r.linhas.map(function (l, i) {
+      return h('p', { key: i, className: 'idiomas__linha', 'data-testid': 'idioma-' + l.rotulo.toLowerCase().replace(/\s+/g, '-') },
+        h('strong', null, l.rotulo + ': '), l.valor, h('span', { className: 'idiomas__origem' }, ' (' + ROTULO_ORIGEM[l.origem] + ')'));
+    }),
+    r.aviso && h('p', { className: 'idiomas__aviso', 'data-testid': 'idiomas-aviso' }, r.aviso));
+}
+
 function Creditos(props) {
   var logos = (props.tmdb && props.tmdb.plataformasLogos) || [];
   // sem logos do TMDB (ex.: demonstração), usa as marcas que a própria lista conhece; cada uma abre a lista filtrada (#403)
@@ -243,6 +259,8 @@ function App() {
           // país de origem: balão que abre a lista filtrada (#401); a marca do streaming saiu daqui e vive abaixo da prévia (#403)
           countries: pais, countryLabel: 'País origem:', onCountry: function (c) { irPara(D.linkDoPais(T, c)); }
         }),
+        // Áudio e Legenda (31/dez/2026): só o que é real; de onde vem cada linha aparece entre parênteses
+        h(Idiomas, { item: item, tmdb: st.tmdb, cats: st.cats, tipo: T }),
         plot ? h('p', { className: 'plot' }, plot) : h('p', { className: 'plot muted', 'data-testid': 'sinopse-carregando' }, carregando ? 'Carregando sinopse…' : 'Sem sinopse nesta lista.'),
         st.msg && h('div', { className: 'msg', role: 'status', style: { marginBottom: 12 } }, st.msg),
         h('div', { className: 'btns' },

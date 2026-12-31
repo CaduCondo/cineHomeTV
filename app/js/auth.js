@@ -351,6 +351,12 @@
     return Promise.resolve(out);
   };
 
+  /** Legendas da internet, modo de teste: o teste põe a resposta pronta em cl.mock.legendas ({ buscar: {...}, baixar: {...} }). */
+  ServicoAuth.prototype.legendas = function (params) {
+    var m = this.sessao() ? (this._ler('cl.mock.legendas', {}) || {})[params.acao] : null;
+    return Promise.resolve(m || { ok: false, codigo: 'indisponivel' });
+  };
+
   /** Escalação do jogo (#368), modo de teste: o teste põe a resposta pronta em cl.mock.escalacao ("casa|fora" → resposta). */
   ServicoAuth.prototype.escalacao = function (casa, fora) {
     var r = this.sessao() ? (this._ler('cl.mock.escalacao', {}) || {})[casa + '|' + fora] : null;

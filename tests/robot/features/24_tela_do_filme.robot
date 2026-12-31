@@ -34,6 +34,11 @@ Cenário: Todas as telas têm a seta Voltar no topo esquerdo e a barra do topo
     Então estou na página "home.html"
     E percorro as telas conferindo a seta Voltar e o Início: /filmes.html, /series.html, /tv.html, /detalhe.html?t=movie&id=1000, /ator.html?nome=Ana%20Souza, /favoritos.html, /perfil.html, /configuracoes.html, /versao.html, /plano.html, /senha-bloqueio.html, /preferencia.html?o=qualidade
 
+Cenário: A tela do filme não inventa idiomas que a lista não informa (áudio e legenda, 31/dez/2026)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro o filme "Título Único"
+    Então vejo o texto "A lista não informa os idiomas de cada título"
+
 Cenário: Add Lista vira Remover da Lista e não existem os botões Relacionadas, Ouvir e Favorito
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro o filme "Título Único"

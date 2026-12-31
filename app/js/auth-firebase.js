@@ -385,6 +385,18 @@
     }).catch(function () { return null; });
   };
 
+  /* ---------- legendas da internet (issue #392): função /api/legendas; a chave do OpenSubtitles fica só no servidor ---------- */
+  /** acao 'buscar' ou 'baixar' + parâmetros → { ok, legendas | vtt } ou { ok:false, codigo }. Nunca rejeita: falha de rede vira 'indisponivel'. */
+  ServicoAuthFirebase.prototype.legendas = function (params) {
+    var self = this;
+    if (!this.sessao()) return Promise.resolve({ ok: false, codigo: 'nao_autorizado' });
+    return this._token().then(function (t) {
+      if (!t) return { ok: false, codigo: 'nao_autorizado' };
+      return self.fetch(self.apiBase + '/api/legendas?' + new URLSearchParams(params), { headers: { Authorization: 'Bearer ' + t } })
+        .then(function (r) { return r.json(); });
+    }).catch(function () { return { ok: false, codigo: 'indisponivel' }; });
+  };
+
   /** Página do ator: nome → { foto, nascimento, local, bio, filmografia[{titulo, ano, papel, nota, data}] } do TMDB, ou null. */
   ServicoAuthFirebase.prototype.tmdbAtor = function (nome) {
     var self = this;

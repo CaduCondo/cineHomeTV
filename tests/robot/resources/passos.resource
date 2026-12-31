@@ -1036,6 +1036,12 @@ A seção "${secao}" tem a opção "${opcao}"
     @{o}=    App.Opcoes Da Secao    ${secao}
     Should Contain    ${o}    ${opcao}
 
+A internet tem legendas de teste "${cenario}"
+    App.Simular Legendas Da Internet    ${cenario}
+
+A legenda da internet está ligada no vídeo
+    App.Legenda Da Internet Ligada
+
 Escolho "${opcao}" nas configurações
     App.Escolher Nas Configuracoes    ${opcao}
 

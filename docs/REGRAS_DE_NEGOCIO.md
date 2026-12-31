@@ -633,6 +633,19 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - **Um país, um nome, em português.** O TMDB manda o país como nome em inglês ("United States of America") e como sigla ("US"); antes o combo País mostrava os dois como se fossem países diferentes. Agora tudo vira o nome em português ("Estados Unidos"), sem repetir (`app/js/regras-paises.js`). Vale para o servidor (`lib/tmdb.js`, cache subiu para a versão 4) e para fichas já guardadas no aparelho (`paisDoItem`).
 - **Preenchimento aos poucos.** O provedor não manda país, e o país só era guardado quando alguém abria o título (por isso o combo tinha quase nada). Agora, com Filmes ou Séries aberta, o app pede ao servidor (`/api/paises`, exige login) lotes de 24 títulos sem ficha, um por vez, e guarda país e idioma original no aparelho. Os mais bem avaliados e com capa vêm primeiro; adulto fica de fora. Não grava no banco (o plano grátis do Firestore não aguenta). Título que o TMDB não acha é marcado e não é perguntado de novo.
 - **Classificação e Duração** continuam vindo só da ficha aberta (a busca em lote não traz esses dados para séries).
+## Áudio e legenda na tela do título (31/dez/2026)
+- A tela do filme/série mostra linhas **Áudio:** e **Legenda:** e **nunca inventa idioma**. O provedor não informa isso por título; as únicas fontes são: (1) **confirmado ao abrir o vídeo** (faixas que o player enxergou; guardadas no aparelho, últimas 200); (2) **segundo a lista**: etiqueta no nome (`[L]`, Legendado, Dub, Dual) ou categoria (Legendados, Dub, Leg, Dublagem Não Oficial), o nome vale mais que a categoria; (3) **TMDB**: idioma original.
+- Confirmado ao abrir sempre vence a lista. Legendado pela lista **não diz o idioma da legenda** (só "Legendado"). Sem nenhuma informação a tela mostra só o aviso de que os idiomas aparecem depois de abrir o vídeo uma vez. Faixa de nome técnico, sem idioma reconhecível, não aparece.
+- Limite: navegadores como o Chrome não listam faixas de arquivos MP4/MKV diretos; nesses aparelhos a linha "confirmado" pode nunca aparecer (HLS e Safari/WebViews que listam, sim).
+- Regras em `app/js/regras-idiomas.js`; testes `tests/unit/regras-idiomas.test.js` e `24_tela_do_filme.robot`.
+
+
+## Legendas da internet no player (#392, 31/dez/2026)
+- Configurações › **Legendas da internet** (só filme e série, nunca canal ao vivo): "Buscar legendas na internet" lista as opções por idioma (Português Brasil/Portugal, Inglês, Espanhol; até 3 por idioma, a comum antes da "para surdos", a mais baixada primeiro). Escolher uma liga a legenda sobre o vídeo; "Tirar a legenda da internet" desliga.
+- A busca usa o id do TMDB guardado no aparelho (episódio: id da série + temporada + episódio); sem ele, cai no nome do título.
+- **Chave só no servidor**: variável `API_TRADUCTION_KEY` (Vercel), função `/api/legendas` com login. Opcionais: `OPENSUBTITLES_USER` e `OPENSUBTITLES_PASSWORD` (cota maior do serviço), `LEGENDAS_LIMITE_DIARIO` (padrão 4, abaixo dos 5 downloads/dia do plano sem conta).
+- **Cota**: buscar lista não gasta download. Baixar: primeiro o cache no banco (`cache_legendas`, grátis para todos), depois o contador do dia (`cota_legendas`); se o serviço disser que acabou (remaining 0, 406, 429) o dia fecha. Mensagens em português (`CLIdiomas.mensagemDeLegenda`).
+- Legenda baixada vira WebVTT no servidor (`lib/legendas.js`). Testes: `tests/unit/legendas.test.js`, `21_player_novo.robot`. Não testado contra o serviço real (a nuvem não alcança o host); conferir no preview com a chave.
 ## Temporadas e episódios no site https
 - Site https com provedor http: o navegador bloqueia a consulta dos detalhes. Série e filme pedem então ao servidor (`/api/epg?acao=serie|filme&id=`), com login, só para o provedor da lista publicada. O vídeo continua direto do provedor.
 ## Menu de categorias do tamanho do maior botão (31/dez/2026; #395, #396)
