@@ -1563,6 +1563,9 @@ class AppLib:
             if (!v[i]) return false; v[i].click(); return true; }""", int(indice))
         if not achou:
             raise AssertionError('Nenhum pôster visível para abrir')
+        self.page.wait_for_timeout(300)
+        if self.page.locator('[data-testid="resumo"]').count():  # 1º clique abriu o resumo: o 2º, na mesma capa, abre a página
+            self.page.evaluate("""(i) => { const v = [...document.querySelectorAll('.grid5 .cl-poster')].filter(e => { const r = e.getBoundingClientRect(); return r.top >= 80 && r.bottom <= innerHeight; }); v[i].click(); }""", int(indice))
 
     def marcar_caixa(self, seletor, marcar=True):
         caixa = self.page.locator(seletor)
@@ -1842,9 +1845,82 @@ class AppLib:
         self.page.wait_for_selector('#root > *')
         return self.page.evaluate("(n) => document.documentElement.getAttribute(n) || ''", nome)
 
+    def _abrir_capa(self, capa):
+        """Abre o título de uma capa. Em Filmes/Séries o 1º clique só abre o resumo (#399) e o 2º abre a página;
+        em outras telas (ator, dicas) o 1º clique já abre."""
+        capa.click()
+        self._seguir_do_resumo(capa)
+
+    def _seguir_do_resumo(self, capa=None):
+        """Se o clique abriu o resumo (listagem de Filmes/Séries), segue para a página pelo "Ver mais informações"."""
+        resumo = self.page.locator('[data-testid="resumo"]')
+        try:
+            resumo.wait_for(state='visible', timeout=1500)
+        except Exception:
+            return  # não abriu resumo: esta tela abre direto
+        if capa is not None:
+            capa.click()  # 2º clique na mesma capa abre a página (não rola a tela, como a pessoa faria)
+        else:
+            resumo.locator('.resumo__acoes button').click()
+
+    # ---------- resumo do título na listagem (#399) ----------
+    def _capa(self, nome):
+        return self.page.locator('.grid5 .cl-poster', has=self.page.locator('.cl-poster__title', has_text=re.compile('^' + re.escape(nome) + '$'))).first
+
+    def abrir_primeiro_poster(self):
+        self.page.locator('.cl-poster').first.click()
+        self._seguir_do_resumo()
+
+    def clicar_na_capa(self, nome):
+        """Um clique (ou toque) na capa, sem esperar nada: na listagem isso abre só o resumo."""
+        self._capa(nome).click()
+
+    def resumo_aparece_abaixo_da_capa(self, nome):
+        """O resumo é do título certo, está logo abaixo da fileira da capa e a página continua na lista."""
+        resumo = self.page.locator('[data-testid="resumo"]')
+        resumo.wait_for(state='visible', timeout=10000)
+        if nome not in resumo.locator('.resumo__nome').inner_text():
+            raise AssertionError(f'O resumo não é de "{nome}": {resumo.inner_text()[:80]}')
+        capa = self._capa(nome).bounding_box()
+        r = resumo.bounding_box()
+        if r['y'] < capa['y'] + capa['height'] - 2:
+            raise AssertionError(f"O resumo ({r['y']}) não está abaixo da capa (que termina em {capa['y'] + capa['height']})")
+        # nenhuma capa da MESMA fileira pode vir depois do resumo: ele fecha a fileira
+        depois = self.page.evaluate("""(topo) => [...document.querySelectorAll('.grid5 .cl-poster')]
+            .filter(e => Math.abs(e.getBoundingClientRect().top - topo) < 4 && e.getBoundingClientRect().top > document.querySelector('[data-testid="resumo"]').getBoundingClientRect().top).length""", capa['y'])
+        if depois:
+            raise AssertionError('Há capa da mesma fileira depois do resumo')
+        if '/detalhe.html' in self.page.url:
+            raise AssertionError('Um clique já abriu a página do título: deveria abrir só o resumo')
+        self.evidencias.marcar(resumo)
+        self.evidencias.provar(f'Prova: o resumo de "{nome}" aparece logo abaixo da capa e a lista continua na tela')
+
+    def nao_ha_resumo(self):
+        self.page.wait_for_timeout(500)
+        if self.page.locator('[data-testid="resumo"]').count():
+            raise AssertionError('O resumo continua aberto')
+        self.evidencias.provar('Prova: nenhum resumo aberto na lista')
+
+    def resumo_cabe_na_tela(self):
+        """No celular o resumo cabe na largura da tela e o botão de fechar tem 44 px."""
+        resumo = self.page.locator('[data-testid="resumo"]')
+        resumo.wait_for(state='visible', timeout=10000)
+        r = resumo.bounding_box()
+        iw = self.page.evaluate('window.innerWidth')
+        if r['x'] < -1 or r['x'] + r['width'] > iw + 1:
+            raise AssertionError(f"Resumo ({r['x']}..{r['x'] + r['width']}) passa da tela de {iw}px")
+        f = self.page.locator('[data-testid="resumo-fechar"]').bounding_box()
+        if f['width'] < 44 or f['height'] < 44:
+            raise AssertionError(f"Botão Fechar com {f['width']}x{f['height']}: precisa de 44 px")
+        self.evidencias.marcar(resumo)
+        self.evidencias.provar(f'Prova: resumo cabe nos {iw}px do celular e o Fechar tem {int(f["width"])} px')
+
+    def fechar_o_resumo(self):
+        self.page.locator('[data-testid="resumo-fechar"]').click()
+
     def abrir_titulo(self, nome):
         """Abre na listagem o título com exatamente esse nome."""
-        self.page.locator('.grid5 .cl-poster', has=self.page.locator('.cl-poster__title', has_text=re.compile('^' + re.escape(nome) + '$'))).first.click()
+        self._abrir_capa(self.page.locator('.grid5 .cl-poster', has=self.page.locator('.cl-poster__title', has_text=re.compile('^' + re.escape(nome) + '$'))).first)
 
     def progresso_da_capa(self, nome):
         """% da barrinha embaixo da capa do título (0 = sem barrinha)."""
@@ -2109,12 +2185,12 @@ class AppLib:
         self.page.goto(self.app + '/filmes.html')
         self.page.wait_for_selector('.grid5 .cl-poster')
         self.buscar(nome)  # a lista carrega aos poucos: busca pelo nome, como a pessoa faria
-        self.page.locator('.cl-poster', has=self.page.locator('.cl-poster__title', has_text=nome)).first.click()
+        self._abrir_capa(self.page.locator('.cl-poster', has=self.page.locator('.cl-poster__title', has_text=nome)).first)
         self.page.wait_for_selector('.detail-top')
 
     def abrir_poster_da_lista(self, nome):
         """Abre o pôster com esse nome na lista que já está na tela (sem recarregar a página, sem busca)."""
-        self.page.locator('.cl-poster', has=self.page.locator('.cl-poster__title', has_text=nome)).first.click()
+        self._abrir_capa(self.page.locator('.cl-poster', has=self.page.locator('.cl-poster__title', has_text=nome)).first)
         self.page.wait_for_selector('.detail-top')
 
     def previa_fica_a_direita(self):

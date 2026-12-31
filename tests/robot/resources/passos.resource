@@ -312,7 +312,7 @@ Busco por "${texto}"
 
 Abro o primeiro título
     App.Esperar Elementos    .cl-poster
-    App.Clicar No Elemento    .cl-poster    0
+    App.Abrir Primeiro Poster
 
 Abro a página "${caminho}"
     App.Abrir Pagina    ${caminho}
@@ -855,7 +855,7 @@ Não há contagem do próximo episódio
 Abro a primeira série
     App.Clicar No Elemento    .cl-menu__item[aria-label="Séries"]
     App.Esperar Elementos    .cl-poster
-    App.Clicar No Elemento    .cl-poster    0
+    App.Abrir Primeiro Poster
 
 # ---------- Teclado na tela (issue #64) ----------
 O foco entra no campo de busca
@@ -1108,6 +1108,21 @@ A página está com ${atributo} "${valor}"
 
 Abro o título "${nome}"
     App.Abrir Titulo    ${nome}
+
+Clico na capa de "${nome}"
+    App.Clicar Na Capa    ${nome}
+
+Vejo o resumo de "${nome}" logo abaixo da capa
+    App.Resumo Aparece Abaixo Da Capa    ${nome}
+
+Não vejo o resumo do título
+    App.Nao Ha Resumo
+
+O resumo cabe na tela do celular
+    App.Resumo Cabe Na Tela
+
+Fecho o resumo
+    App.Fechar O Resumo
 
 A capa de "${nome}" tem a barrinha de quanto foi assistido
     ${p}=    App.Progresso Da Capa    ${nome}

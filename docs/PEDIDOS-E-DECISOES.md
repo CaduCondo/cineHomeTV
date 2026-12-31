@@ -260,11 +260,14 @@ CaDu pediu que tudo o que o usuário salva ou altera fique gravado no aparelho, 
 - Barra de progresso dos canais e Programação demoravam minutos: pedidos só dos canais visíveis, guardado no aparelho, Programação em dois tempos. Medido com provedor lento simulado (1,5 s por pedido, 8 s a tabela completa): Programação 8,6 s → 1,8 s; 7 barras visíveis 4,7 s → 3,3 s; trocar de categoria 3,8 s → 1,6 s.
 - 30/dez/2026: Cadu quer o controle de data ainda mais simples: `Dia anterior ← Hoje 29/12/2026 → Amanhã`. Feito: lados com Ontem/Hoje/Amanhã (ou dd/mm), meio com o dia e a data completa.
 
+## 31/dez/2026 — Áudio e legenda na tela do filme/série
+- Cadu pediu, ao entrar num filme ou série, ver os idiomas de áudio e de legenda (ex.: "Áudio: Português, Inglês / Legenda: Português, Inglês, Francês") e perguntou onde achar sinopse e legendas. Medido na amostra real do provedor (08/dez): `get_vod_info` vem com `subtitles: []` e sem dado de áudio; só há etiquetas no nome/categoria ("[L]", "Legendados", "Dub"). Decisão do Claude (pode mudar): mostrar só o que é real e dizer de onde vem (confirmado ao abrir o vídeo, segundo a lista, TMDB). OpenSubtitles (legendas que faltam): plano grátis = 5 downloads/dia sem conta e 20/dia com conta; o CaDu deixou a escolha com o Claude (feito no #392).
+
+- 31/dez/2026: sobre legendas que faltam o CaDu deixou a escolha com o Claude e cadastrou a chave do OpenSubtitles na Vercel (`API_TRADUCTION_KEY`). Feito a busca opcional no player (#392), com cache e limite diário próprio.
+
 ## 30/dez/2026 — Área Kids
 - Cadu pediu um item **Kids** no menu (colorido, com cara de criança), com filmes e séries infantis separados, e um 4º card colorido na Home. Texto dos cards da Home passa a ficar centralizado. Detalhe em `docs/REGRAS_DE_NEGOCIO.md` (Área Kids).
 
-## 31/dez/2026 — Áudio e legenda na tela do filme/série
-- Cadu pediu, ao entrar num filme ou série, ver os idiomas de áudio e de legenda (ex.: "Áudio: Português, Inglês / Legenda: Português, Inglês, Francês") e perguntou onde achar sinopse e legendas. Medido na amostra real do provedor (08/dez): `get_vod_info` vem com `subtitles: []` e sem dado de áudio; só há etiquetas no nome/categoria ("[L]", "Legendados", "Dub"). Decisão do Claude (pode mudar): mostrar só o que é real e dizer de onde vem (confirmado ao abrir o vídeo, segundo a lista, TMDB). OpenSubtitles (legendas que faltam): plano grátis = 5 downloads/dia sem conta e 20/dia com conta; pendente decisão do Cadu.
 ## 31/dez/2026 — Esportes do dia
 - Cadu pediu uma tela **Esportes** (item do menu lateral) com todos os esportes ao vivo de hoje, cada jogo com o fundo do SEU esporte (viu campo de futebol atrás de hóquei/NBA em outro app), botão de ir ao canal antes de começar e lembrete. Feito na v1 com a programação dos canais da própria lista (#367).
 - Campo com escalação, fotos e posições (futebol) precisa de fonte externa de dados: #368, aguardando o Cadu escolher (cadastro/chave, possível custo). Opções pesquisadas: API-Football (grátis 100/dia, pago a partir de US$ 16/mês), TheSportsDB (grátis muito limitado), football-data.org (grátis, sem escalação).
@@ -272,4 +275,6 @@ CaDu pediu que tudo o que o usuário salva ou altera fique gravado no aparelho, 
 ## 31/dez/2026 — Senha, Adultos, setas e menus (#375 a #379)
 - Cadu pediu: senha de Adultos em modal; Adultos em subcategorias (carregava muita coisa); seta ⤷ para subcategorias; menu sumia com DevTools aberto (janela baixa); letra menor nos menus de Filmes/Séries. Detalhe em `docs/REGRAS_DE_NEGOCIO.md`.
 - Decisão do Claude (avisada): faixas por letra porque a lista tem um grupo adulto só; mãe continua ▼/▲; TV ao Vivo adulto fica para depois.
-- 31/dez/2026: sobre legendas que faltam o CaDu deixou a escolha com o Claude e cadastrou a chave do OpenSubtitles na Vercel (`API_TRADUCTION_KEY`). Feito a busca opcional no player (#392), com cache e limite diário próprio.
+
+## 31/dez/2026 — Resumo do título na listagem (#399)
+- Pedido (imagem 14): em Filmes/Séries, ao destacar um título abrir logo abaixo dele um bloco com informações resumidas (não numa barra no topo). Leitura do Claude: 1º clique/foco abre o resumo; 2º clique/OK ou "Ver mais informações" abre a página completa. Regra em `docs/REGRAS_DE_NEGOCIO.md` (seção 11).
