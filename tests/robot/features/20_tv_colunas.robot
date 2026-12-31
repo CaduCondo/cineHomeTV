@@ -99,7 +99,7 @@ Cenário: Voltar dentro do canal abre a lista no canal e na categoria em que eu 
     E aperto Voltar no controle
     Então as colunas abrem por cima do vídeo com "Abertos" e "Canal 3 HD" selecionados
     Quando abro o canal "Canal 1 HD"
-    Então vejo o texto "Programação · Canal 1 HD"
+    Então as colunas de canais estão fechadas
     E o vídeo está tocando há 1 segundos
 
 Cenário: Programa que vai começar vira lembrete e avisa na hora com Acessar canal e Fechar
@@ -190,6 +190,21 @@ Cenário: 1º clique no canal abre a prévia e o 2º clique no mesmo canal abre 
     E a prévia está tocando "Canal 3 HD" sem som
     Quando clico uma vez no canal "Canal 3 HD"
     Então estou na página "player.html"
+
+Cenário: Colunas sobre o canal têm fundo transparente e o 1º clique só abre a prévia, o 2º abre em tela cheia (#405)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    E abro o canal "Canal 3 HD"
+    E o vídeo está tocando há 1 segundos
+    E aperto Voltar no controle
+    Então o fundo das colunas deixa ver o canal que está tocando
+    Quando clico uma vez no canal "Canal 1 HD"
+    Então vejo o texto "Programação · Canal 1 HD"
+    E a prévia está tocando "Canal 1 HD" sem som
+    E as colunas de canais estão abertas
+    Quando clico uma vez no canal "Canal 1 HD"
+    Então as colunas de canais estão fechadas
+    E o vídeo está tocando há 1 segundos
 
 Cenário: A programação tem abas de data e o canal mostra horário e programa (#173)
     Dado que entrei com a lista de teste e o perfil "CaDu"

@@ -975,7 +975,7 @@ class AppLib:
 
     def abrir_canal(self, nome):
         """Na lista da TV ao Vivo (#118) o 1º clique abre a prévia e o 2º no mesmo canal abre em tela cheia;
-        dentro do player (colunas por cima do vídeo) um clique já troca de canal."""
+        dentro do player (colunas por cima do vídeo) é igual: 1º clique abre a prévia + programação, o 2º troca e fecha (#405)."""
         self._abrir(self._canal(nome))
 
     def abrir_primeiro_canal(self):
@@ -989,6 +989,27 @@ class AppLib:
         # canal que já estava na prévia (a TV já abre com o 1º canal em prévia) abre no 1º clique
         if not no_player and 'tv.html' in self.page.url:
             linha.click()
+        # no player, outro canal pede o 2º clique; se as colunas já fecharam (era o canal que toca), não há o que clicar
+        elif no_player and self.page.locator('#colunas').count() > 0:
+            linha.click()
+            self.page.wait_for_timeout(300)
+
+    def as_colunas_estao(self, estado):
+        """estado: abertas | fechadas (as colunas de canais por cima do vídeo do player)."""
+        n = self.page.locator('#colunas').count()
+        if (estado == 'abertas') != (n > 0):
+            raise AssertionError(f'As colunas deviam estar {estado}, mas {"estão" if n else "não estão"} na tela')
+        self.evidencias.provar(f'Prova: colunas {estado}')
+
+    def fundo_das_colunas_e_transparente(self):
+        """#405: o fundo da camada de canais sobre o vídeo deixa ver o canal (alfa médio abaixo de 0,7)."""
+        bg = self.page.evaluate("() => getComputedStyle(document.querySelector('#colunas .tvc--player')).backgroundImage")
+        import re
+        alfas = [float(a) for a in re.findall(r'rgba\([^)]*,\s*([0-9.]+)\)', bg)]
+        if not alfas or max(alfas) > 0.7:
+            raise AssertionError(f'O fundo devia ser transparente (alfa até 0,7), mas está assim: {bg}')
+        self.evidencias.marcar(self.page.locator('#colunas .tvc--player'))
+        self.evidencias.provar(f'Prova: fundo transparente, alfa máximo {max(alfas):.2f}'.replace('.', ','))
 
     def clicar_uma_vez_no_canal(self, nome):
         self._canal(nome).click()
