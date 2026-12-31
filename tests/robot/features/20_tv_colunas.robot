@@ -146,7 +146,7 @@ Cenário: Barra de ícones do canal e o botão Programação
     E abro o canal "Canal 1 HD"
     E o vídeo está tocando há 1 segundos
     E pressiono a seta "ArrowDown"
-    Então os ícones da barra do player são "Programação, Favorito, Filmes, Séries, Buscar, Faixa de legenda, Faixa de áudio, Diagnóstico"
+    Então os ícones da barra do player são "Categorias, Programação, Favorito, Filmes, Séries, Buscar, Faixa de legenda, Faixa de áudio, Diagnóstico"
     Quando toco no ícone "Programação"
     Então vejo o texto "Programação · Canal 1 HD"
 
@@ -206,6 +206,16 @@ Cenário: Colunas sobre o canal têm fundo transparente e o 1º clique só abre 
     Então as colunas de canais estão fechadas
     E o vídeo está tocando há 1 segundos
 
+Cenário: O ícone Categorias da barra do canal abre as categorias e canais com fundo transparente (#428)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    E abro o canal "Canal 1 HD"
+    E o vídeo está tocando há 1 segundos
+    E pressiono a seta "ArrowDown"
+    E toco no ícone "Categorias"
+    Então as colunas de canais estão abertas
+    E o fundo das colunas deixa ver o canal que está tocando
+
 Cenário: A programação tem abas de data e o canal mostra horário e programa (#173)
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a TV ao Vivo
@@ -251,7 +261,7 @@ Cenário: Esc e o botão ✕ também fecham a camada da Programação (#347)
     Quando aperto Voltar no controle
     Então a camada da programação está fechada
     Quando pressiono a seta "ArrowDown"
-    Então os ícones da barra do player são "Programação, Favorito, Filmes, Séries, Buscar, Faixa de legenda, Faixa de áudio, Diagnóstico"
+    Então os ícones da barra do player são "Categorias, Programação, Favorito, Filmes, Séries, Buscar, Faixa de legenda, Faixa de áudio, Diagnóstico"
     Quando toco no ícone "Programação"
     E toco no botão "Fechar a programação"
     Então a camada da programação está fechada

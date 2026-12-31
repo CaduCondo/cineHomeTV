@@ -49,6 +49,7 @@
     next: 'M9 5l7 7-7 7',
     sort: 'M7 4v16 M4 17l3 3 3-3 M17 20V4 M14 7l3-3 3 3',
     guide: 'M4 5h16v14H4z M4 9h16 M9 9v10',
+    list: 'M9 6h11 M9 12h11 M9 18h11 M4 6h.01 M4 12h.01 M4 18h.01',
     cc: 'M3 6h18v12H3z M11 10.5a2 2 0 1 0 0 3 M17 10.5a2 2 0 1 0 0 3',
     quality: 'M4 6h16v12H4z M8 9v6 M8 12h3 M11 9v6 M14 9h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2z',
     lock: 'M6 11h12v10H6z M8 11V8a4 4 0 0 1 8 0v3 M12 15v2'
