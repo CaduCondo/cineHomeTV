@@ -638,3 +638,12 @@ test('bloqueadoPeloNavegador: site https com provedor http é bloqueado, a não 
   assert.equal(R.bloqueadoPeloNavegador('https:', 'http://provedor.exemplo/x', false, true), false);          // no app instalado
   assert.match(R.mensagemDeErro('bloqueado_pelo_navegador'), /navegador bloqueia/);
 });
+
+test('servidorDoVideo: no site https usa o endereço https do provedor, se existir; senão o principal', () => {
+  const R = require('../../app/js/rules.js');
+  const meta = { server: 'http://prov.exemplo:8080', servers: ['http://prov.exemplo:8080', 'https://seguro.exemplo/'] };
+  assert.equal(R.servidorDoVideo(meta, 'https:', false, false), 'https://seguro.exemplo');
+  assert.equal(R.servidorDoVideo(meta, 'http:', false, false), 'http://prov.exemplo:8080');   // localhost
+  assert.equal(R.servidorDoVideo(meta, 'https:', false, true), 'http://prov.exemplo:8080');   // app instalado
+  assert.equal(R.servidorDoVideo({ server: 'http://so.http', servers: ['http://so.http'] }, 'https:', false, false), 'http://so.http');
+});

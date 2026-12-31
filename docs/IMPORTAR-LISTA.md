@@ -14,7 +14,7 @@ Se aparecer "os servidores do CineHomeTV não conseguiram falar com o servidor d
 1. **Você importa** a lista no **seu computador** (servidor local, `iniciar.bat`).
 2. **Você publica**: painel `Minha lista` > **Publicar para todos**.
 3. **Cada usuário recebe** ao entrar e a cada 6 horas.
-4. **Programação (EPG) não é importada**: cada canal pergunta ao provedor na hora. Ela aparece no app Android/TV e no localhost; no site `https` o navegador bloqueia (mesmo motivo).
+4. **Programação (EPG) não é importada**: cada canal pergunta ao provedor na hora. No app Android/TV e no localhost vai direto; no site `https` passa pelo servidor (`/api/epg`, #366).
 
 Regras do jeito simples: só administrador; usuário e senha do provedor só passam pela chamada (https) e não ficam em log; lista que vem vazia (assinatura vencida) nunca substitui a publicada; gasta ~30 gravações no banco por importação (plano grátis).
 

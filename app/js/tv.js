@@ -218,7 +218,7 @@
       aviso && h('div', { className: 'tvc__aviso', role: 'status' }, aviso),
       st.estado === 'carregando' && h('div', { className: 'msg' }, 'Carregando a programação…'),
       st.estado === 'vazia' && h('div', { className: 'msg' }, 'Este canal não tem programação na lista.'),
-      st.estado === 'erro' && h('div', { className: 'msg err', role: 'alert' }, (CL.bloqueadoPeloNavegador((CL.meta() || {}).server) ? 'O navegador bloqueia a programação deste provedor (site https, provedor http). Ela aparece no app ou pelo localhost.' : 'Não consegui baixar a programação.'), h('button', { type: 'button', className: 'cl-btn', style: { marginTop: 8 }, onClick: carregar }, 'Tentar de novo')),
+      st.estado === 'erro' && h('div', { className: 'msg err', role: 'alert' }, (CL.bloqueadoPeloNavegador((CL.meta() || {}).server) && !(CL.auth && CL.auth.epg) ? 'O navegador bloqueia a programação deste provedor (site https, provedor http). Ela aparece no app ou pelo localhost.' : 'Não consegui baixar a programação.'), h('button', { type: 'button', className: 'cl-btn', style: { marginTop: 8 }, onClick: carregar }, 'Tentar de novo')),
       st.estado === 'ok' && st.parcial && h('div', { className: 'tvc__parcial', role: 'status' }, 'Mostrando os próximos programas; carregando o resto…'),
       st.estado === 'ok' && st.incompleta && h('div', { className: 'tvc__parcial', role: 'status' }, 'Só consegui os próximos programas. ', h('button', { type: 'button', className: 'tvc__dia-hoje', onClick: carregar }, 'Tentar de novo')),
       // Controle de data (#346): um dia por vez com setas, em vez de uma fileira de datas
