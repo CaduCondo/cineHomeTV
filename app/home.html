@@ -32,6 +32,35 @@ function Wide(props) {
     props.progress ? h(C.ProgressBar, { value: props.progress }) : null); // mesma barrinha colorida das capas (issue #119)
 }
 
+/** Banner grande de destaques: troca sozinho a cada 8 s (para quando o mouse/foco está nele) e tem botão Assistir (31/dez/2026). */
+function Banner(props) {
+  var d = props.destaques, s = React.useState(0), i = s[0], setI = s[1], p = React.useState(false), pausa = p[0], setPausa = p[1];
+  React.useEffect(function () {
+    if (pausa || d.length < 2) return;
+    var t = setInterval(function () { setI(function (n) { return (n + 1) % d.length; }); }, 8000);
+    return function () { clearInterval(t); };
+  }, [pausa, d.length]);
+  var atual = d[i], x = atual.item, serie = atual.tipo === 'series';
+  var data = CL.dataBanner(x);
+  function abrir() { location.href = 'detalhe.html?t=' + atual.tipo + '&id=' + encodeURIComponent(x.id); }
+  return h('section', { className: 'home-banner', 'aria-label': 'Destaques', 'data-testid': 'home-banner',
+    onMouseEnter: function () { setPausa(true); }, onMouseLeave: function () { setPausa(false); },
+    onFocus: function () { setPausa(true); }, onBlur: function () { setPausa(false); } },
+    h('div', { className: 'home-banner__fundo', style: { backgroundImage: 'url("' + x.p + '")' } }),
+    h('div', { className: 'home-banner__degrade' }),
+    h('div', { className: 'home-banner__corpo' },
+      h('img', { className: 'home-banner__capa', src: x.p, alt: '', onError: function (e) { e.target.style.display = 'none'; } }),
+      h('div', { className: 'home-banner__texto' },
+        h('span', { className: 'home-banner__tipo' }, serie ? 'Série em destaque' : 'Filme em destaque'),
+        h('h2', { className: 'home-banner__titulo', 'data-testid': 'home-banner-titulo' }, x.n),
+        h('div', { className: 'home-banner__meta' }, [x.r ? '★ ' + String(Number(x.r).toFixed(2)).replace('.', ',') : '', data].filter(Boolean).join(' · ')),
+        h('div', { className: 'home-banner__acoes' },
+          h(C.ActionButton, { variant: 'primary', icon: 'play', onClick: abrir }, 'Assistir'),
+          d.length > 1 && h('div', { className: 'home-banner__pontos', role: 'group', 'aria-label': 'Escolher destaque' }, d.map(function (_, n) {
+            return h('button', { key: n, type: 'button', className: 'home-banner__ponto' + (n === i ? ' is-atual' : ''), 'aria-label': 'Destaque ' + (n + 1), 'aria-current': n === i ? 'true' : undefined, onClick: function () { setI(n); } });
+          }))))));
+}
+
 function App() {
   var s = React.useState({ now: new Date(), aviso: '' }), st = s[0];
   function set(p) { s[1](function (o) { return Object.assign({}, o, p); }); }
@@ -41,6 +70,7 @@ function App() {
   var progFilmes = CL.mapaDeProgresso('movie'), progSeries = CL.mapaDeProgresso('series'); // barrinha nas capas (issue #119)
   var rec = meta.recent || {};
   var filmes = (rec.movie || []).slice(0, 20), series = (rec.series || []).slice(0, 20);
+  var destaques = CLRules.destaquesDaHome(rec, 6);
   var jogos = DEMO ? jogosDeExemplo() : [];
 
   function abrirJogo(j) {
@@ -58,12 +88,7 @@ function App() {
       h('span', { style: { flex: '1 1 260px' } }, CL.avisoDaLista().texto),
       h(C.ActionButton, { variant: 'primary', icon: 'refresh', onClick: function () { location.href = 'lista.html?trocar=1'; } }, 'Atualizar lista')),
 
-    h('div', { className: 'hub3 hub4 hub-home' },
-      h(C.HubTile, { icon: 'live', title: 'TV ao Vivo', subtitle: CL.num(counts.live) + ' canais', onClick: function () { location.href = 'tv.html'; } }),
-      h(C.HubTile, { icon: 'film', title: 'Filmes', subtitle: CL.num(counts.movie) + ' títulos', onClick: function () { location.href = 'filmes.html'; } }),
-      h(C.HubTile, { icon: 'series', title: 'Séries', subtitle: CL.num(counts.series) + ' séries', onClick: function () { location.href = 'series.html'; } }),
-      // 4º card, colorido e com cara de criança (pedido do Cadu, 30/dez/2026); abre a área Kids
-      h(C.HubTile, { kids: true, icon: 'kids', title: 'Kids', subtitle: 'Desenhos e diversão', onClick: function () { location.href = 'kids.html'; } })),
+    destaques.length > 0 && h(Banner, { destaques: destaques }),
 
     filmes.length > 0 && h('div', { className: 'bloco' },
       h(C.Carousel, { titulo: 'Últimos filmes adicionados', tituloHref: 'filmes.html?c=new', perPage: 6 }, filmes.map(function (x) {

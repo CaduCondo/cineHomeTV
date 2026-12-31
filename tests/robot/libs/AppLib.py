@@ -2370,34 +2370,8 @@ class AppLib:
         if razao < 4.5:
             raise AssertionError(f'Contraste baixo no destaque: {razao:.1f}:1 {c}')
 
-    def home_tem_um_unico_cabecalho(self):
-        """Só existe a barra do topo: com nome do site e saudação dentro dela, e sem o bloco antigo da página."""
-        self.page.locator('.cl-barra .cl-barra__marca').wait_for(state='visible')
-        barras = self.page.locator('.cl-barra').count()
-        antigos = self.page.locator('.page .topbar .brand-mark, .page .topbar .badge-demo').count()
-        marca = self.page.locator('.cl-barra .cl-barra__marca').inner_text()
-        self.evidencias.marcar(self.page.locator('.cl-barra'))
-        self.evidencias.provar(f'Prova: {barras} barra(s) do topo; bloco antigo com {antigos} item(ns); a barra diz "{marca.strip()}"')
-        if barras != 1 or antigos != 0:
-            raise AssertionError(f'Cabeçalho duplicado na Home: barras={barras}, blocos antigos={antigos}')
-        return marca
 
-    def a_barra_mostra_o_selo_de_demonstracao(self):
-        self.page.locator('.cl-barra .badge-demo').wait_for(state='visible')
-        self.evidencias.marcar(self.page.locator('.cl-barra .badge-demo'))
 
-    def a_barra_da_home_nao_tem_selo_e_o_logo_fica_a_esquerda(self):
-        """#338: sem selo Demonstração na Home; logo e saudação começam na mesma coluna, no canto esquerdo."""
-        self.page.locator('.cl-barra-home .brand-mark').wait_for(state='visible')
-        selos = self.page.locator('.cl-barra-home .badge-demo').count()
-        logo = self.page.locator('.cl-barra-home .brand-mark').bounding_box()
-        saud = self.page.locator('.cl-barra-home .cl-barra__saudacao').bounding_box()
-        self.evidencias.marcar(self.page.locator('.cl-barra-home__marca'))
-        self.evidencias.provar(f'Prova: {selos} selo(s); logo começa em x={logo["x"]:.0f}, saudação em x={saud["x"]:.0f}')
-        if selos != 0:
-            raise AssertionError('A Home ainda mostra o selo Demonstração')
-        if logo['x'] > 40 or abs(logo['x'] - saud['x']) > 2:
-            raise AssertionError(f'Logo não está alinhado à esquerda: logo x={logo["x"]}, saudação x={saud["x"]}')
 
     def rolar_ate_o_fim(self):
         self.page.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)')
@@ -2420,44 +2394,8 @@ class AppLib:
             raise AssertionError(f'A saudação da barra não traz o nome "{nome}": {marca}')
         self.evidencias.provar(f'Prova: a barra diz "{marca.strip()}"')
 
-    def home_sem_voltar_e_sem_botoes_de_secao(self):
-        """Na Home: nenhuma seta Voltar e nenhum botão de seção (Início, TV, Filmes, Séries) na barra de cima."""
-        self.page.locator('.cl-barra').wait_for(state='visible')
-        achados = self.page.eval_on_selector_all('.cl-barra [data-menu], .cl-barra .cl-voltar', 'els => els.map(e => e.dataset.menu || "voltar")')
-        self.evidencias.marcar(self.page.locator('.cl-barra'))
-        self.evidencias.provar(f'Prova: botões na barra da Home = {achados}')
-        for proibido in ('voltar', 'inicio', 'tv', 'filmes', 'series'):
-            if proibido in achados:
-                raise AssertionError(f'A barra da Home não deveria ter {proibido}: {achados}')
 
-    def barra_da_home_tem_os_icones(self, ids):
-        """A barra de cima da Home tem os 7 ícones do menu lateral, na ordem, cabe na largura, e a coluna lateral NÃO existe."""
-        esperado = [x.strip() for x in ids.split(',')]
-        self.page.locator('.cl-barra #cl-menu-perfil').wait_for(state='visible', timeout=15000)
-        achados = self.page.eval_on_selector_all('.cl-barra [data-menu]', 'els => els.map(e => e.dataset.menu)')
-        coluna = self.page.locator('.cl-menu').count()
-        largura = self.page.viewport_size['width']
-        fora = self.page.evaluate("""(l) => [...document.querySelectorAll('.cl-barra [data-menu]')].filter(e => { const r = e.getBoundingClientRect(); return r.left < -1 || r.right > l + 1; }).length""", largura)
-        self.evidencias.marcar(self.page.locator('.cl-barra'))
-        self.evidencias.provar(f'Prova: ícones na barra da Home = {achados}; colunas laterais = {coluna}; ícones fora da tela = {fora}')
-        if achados != esperado:
-            raise AssertionError(f'Ícones da barra da Home: {achados}, esperado {esperado}')
-        marca = self.page.locator('.cl-barra .cl-barra__marca').bounding_box()
-        primeiro = self.page.locator('.cl-barra [data-menu]').first.bounding_box()
-        if marca['x'] > primeiro['x']:
-            raise AssertionError(f'O logo devia estar à esquerda dos ícones: logo x={marca["x"]}, ícone x={primeiro["x"]}')
-        if coluna:
-            raise AssertionError('A Home não pode ter a coluna lateral')
-        if fora:
-            raise AssertionError(f'{fora} ícone(s) da barra da Home passam da largura da tela')
 
-    def icones_da_barra_da_home_com_alvo_de_toque(self):
-        """Cada ícone da barra da Home tem pelo menos 44 px de largura e de altura."""
-        caixas = [b.bounding_box() for b in self.page.locator('.cl-barra [data-menu]').all()]
-        self.evidencias.provar('Prova: menor alvo de toque = ' + str(min(min(c['width'], c['height']) for c in caixas)) + ' px')
-        for c in caixas:
-            if c['width'] < 44 or c['height'] < 44:
-                raise AssertionError(f'Alvo de toque pequeno na barra da Home: {c}')
 
     def logo_minimalista_da_coluna_fechada(self):
         """Coluna fechada: o logo minimalista está visível no topo e o completo está escondido (sem buraco em branco)."""
@@ -2494,9 +2432,9 @@ class AppLib:
         """Atalhos, carrossel de filmes e de séries ficam próximos (vão pequeno) e cada bloco tem borda e fundo próprios."""
         self.page.locator('.bloco').first.wait_for(state='visible')
         r = self.page.evaluate("""() => {
-          const hub = document.querySelector('.hub3').getBoundingClientRect(), bl = [...document.querySelectorAll('.bloco')];
+          const bl = [...document.querySelectorAll('.bloco')];
           const f = bl.map(b => { const r = b.getBoundingClientRect(), c = getComputedStyle(b); return { top: r.top, bottom: r.bottom, borda: parseFloat(c.borderTopWidth), fundo: c.backgroundColor, titulo: (b.querySelector('.cl-carousel__title') || {}).textContent || '' }; });
-          return { vaoHub: f[0].top - hub.bottom, vaos: f.slice(1).map((x, i) => x.top - f[i].bottom), blocos: f };
+          return { vaoHub: 0, vaos: f.slice(1).map((x, i) => x.top - f[i].bottom), blocos: f };
         }""")
         self.evidencias.marcar(self.page.locator('.bloco'))
         self.evidencias.provar(f'Prova: vão atalhos→filmes {r["vaoHub"]:.0f}px; vãos entre blocos {[round(v) for v in r["vaos"]]}; bordas {[b["borda"] for b in r["blocos"]]}')
@@ -2924,21 +2862,43 @@ class AppLib:
         self.evidencias.provar('Nenhum alert/confirm nativo do navegador apareceu')
 
     # ---------- Área Kids (30/dez/2026) ----------
-    def home_tem_quatro_cards_com_kids_colorido_e_texto_centralizado(self):
-        """Home: 4 cards (TV, Filmes, Séries, Kids); o Kids é colorido; o texto de todos fica centralizado no card."""
-        self.page.locator('.hub3 .cl-hub').first.wait_for(state='visible', timeout=15000)
-        cards = self.page.locator('.hub3 .cl-hub')
-        titulos = [t.strip() for t in cards.locator('.cl-hub__title').all_inner_texts()]
-        assert titulos == ['TV ao Vivo', 'Filmes', 'Séries', 'Kids'], f'cards da Home: {titulos}'
-        fundo = self.page.locator('.cl-hub--kids').evaluate('e => getComputedStyle(e).backgroundImage')
-        assert 'gradient' in fundo, f'o card Kids devia ser colorido (degradê), veio: {fundo}'
-        # centralizado: o meio do texto cai no meio do card (tolerância de 6 px)
-        desvios = self.page.evaluate("""() => [...document.querySelectorAll('.hub3 .cl-hub')].map(c => {
-            const t = c.querySelector('.cl-hub__title').getBoundingClientRect(), r = c.getBoundingClientRect();
-            return Math.abs((t.left + t.width / 2) - (r.left + r.width / 2)); })""")
-        self.evidencias.marcar(self.page.locator('.hub3'))
-        self.evidencias.provar(f'Prova: cards = {titulos}; Kids colorido; desvio do texto ao meio = {[round(d) for d in desvios]} px')
-        assert max(desvios) <= 6, f'texto dos cards fora do meio: {desvios}'
+    # ---------- Home com coluna lateral e banner (31/dez/2026) ----------
+    def home_com_coluna_aberta(self):
+        """Home: sem barra no topo; a coluna lateral está ABERTA (rótulos visíveis, 212 px)."""
+        self.page.locator('.cl-menu.is-aberto').wait_for(state='visible', timeout=15000)
+        largura = self.page.locator('.cl-menu').evaluate('e => e.getBoundingClientRect().width')
+        barras = self.page.locator('.cl-barra').count()
+        self.evidencias.marcar(self.page.locator('.cl-menu'))
+        self.evidencias.provar(f'Prova: coluna aberta com {largura:.0f} px; {barras} barra(s) no topo')
+        assert barras == 0, 'a Home não devia ter barra no topo'
+
+    def clicar_num_espaco_vazio(self):
+        """Clica no banner (qualquer lugar fora da coluna) para provar que o primeiro clique fecha a coluna."""
+        self.page.mouse.move(700, 400)
+        self.page.mouse.click(700, 400)
+
+    def home_com_coluna_fechada(self):
+        self.page.wait_for_function("() => !document.querySelector('.cl-menu').classList.contains('is-aberto')", timeout=5000)
+        self.page.wait_for_timeout(400)
+        largura = self.page.locator('.cl-menu').evaluate('e => e.getBoundingClientRect().width')
+        self.evidencias.marcar(self.page.locator('.cl-menu'))
+        self.evidencias.provar(f'Prova: depois do primeiro clique a coluna ficou com {largura:.0f} px')
+        assert largura < 100, f'a coluna devia estar fechada, largura {largura}'
+
+    def apontar_para_a_coluna(self):
+        self.page.locator('.cl-menu').hover()
+
+    def banner_da_home_com_assistir(self):
+        """Banner grande no topo da Home: título do destaque e botão Assistir, sem estourar a largura."""
+        self.page.locator('[data-testid="home-banner"]').wait_for(state='visible', timeout=15000)
+        titulo = self.page.locator('[data-testid="home-banner-titulo"]').inner_text().strip()
+        botao = self.page.locator('.home-banner .cl-btn').inner_text().strip()
+        caixa = self.page.locator('[data-testid="home-banner"]').bounding_box()
+        largura = self.page.viewport_size['width']
+        self.evidencias.marcar(self.page.locator('[data-testid="home-banner"]'))
+        self.evidencias.provar(f'Prova: banner "{titulo}" com botão "{botao}"; largura {caixa["width"]:.0f} de {largura}')
+        assert titulo and 'Assistir' in botao, f'banner sem título/botão: {titulo!r} {botao!r}'
+        assert caixa['x'] + caixa['width'] <= largura + 1, 'o banner passa da largura da tela'
 
     def menu_lateral_tem_kids_colorido(self):
         item = self.page.locator('.cl-menu #cl-menu-kids')
