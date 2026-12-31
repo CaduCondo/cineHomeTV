@@ -84,6 +84,40 @@
     };
   }
 
-  var API = { estadoDosItens: estadoDosItens, BUFFERS: BUFFERS, bufferPorId: bufferPorId, validade: validade, chavesDoHistorico: chavesDoHistorico, textoDeSuporte: textoDeSuporte, semLinks: semLinks, JANELA_DIAS: JANELA_DIAS };
+  /**
+   * Zoom do ao vivo (#412): amplia o canal em tela cheia para tirar faixas pretas. Vale só no player do ao vivo.
+   * Valor desconhecido vira 100% (sem zoom).
+   */
+  var ZOOMS = [100, 110, 120, 130, 140, 150];
+  function zoomValido(v) { v = Number(v); return ZOOMS.indexOf(v) >= 0 ? v : 100; }
+  function cssDoZoom(v) { v = zoomValido(v); return v === 100 ? '' : 'scale(' + (v / 100) + ')'; }
+
+  /**
+   * Formato do ao vivo (#411). Só dá para escolher quando o painel do provedor informa os DOIS (m3u8 e ts):
+   * senão a opção nem aparece (nada de botão que não faz nada). Sem escolha válida, vale o formato que o app já usava.
+   * Atenção: o TS puro nem todo aparelho toca; o HLS é o padrão e o que funciona no navegador.
+   */
+  function formatosDeAoVivo(meta) {
+    var f = (meta && Array.isArray(meta.formatos)) ? meta.formatos.map(function (x) { return String(x).toLowerCase(); }) : [];
+    if (f.indexOf('m3u8') < 0 || f.indexOf('ts') < 0) return [];
+    return [{ id: 'm3u8', rotulo: 'HLS (.m3u8)', explica: 'Mais estável e toca em todos os aparelhos (padrão).' }, { id: 'ts', rotulo: 'TS direto (.ts)', explica: 'Mais perto do ao vivo, mas pode não abrir em alguns aparelhos.' }];
+  }
+  function formatoEscolhido(meta, pref) {
+    var ok = formatosDeAoVivo(meta).some(function (o) { return o.id === pref; });
+    return ok ? pref : ((meta && meta.liveExt) || 'm3u8');
+  }
+
+  /** Diagnóstico do player (#415): as linhas mostradas, só com o que foi medido. d = { resolucao, bufferS, travamentos, kbps, formato } */
+  function linhasDeDiagnostico(d) {
+    var l = [];
+    l.push('Resolução: ' + (d.resolucao || 'ainda não medida'));
+    l.push('Buffer à frente: ' + (d.bufferS == null ? '—' : Math.max(0, d.bufferS).toFixed(1).replace('.', ',') + ' s'));
+    l.push('Travamentos: ' + (d.travamentos || 0));
+    l.push('Internet medida: ' + (d.kbps > 0 ? (d.kbps / 1000).toFixed(1).replace('.', ',') + ' Mbps' : '—'));
+    if (d.formato) l.push('Formato: ' + String(d.formato).toUpperCase());
+    return l;
+  }
+
+  var API = { ZOOMS: ZOOMS, zoomValido: zoomValido, cssDoZoom: cssDoZoom, formatosDeAoVivo: formatosDeAoVivo, formatoEscolhido: formatoEscolhido, linhasDeDiagnostico: linhasDeDiagnostico, estadoDosItens: estadoDosItens, BUFFERS: BUFFERS, bufferPorId: bufferPorId, validade: validade, chavesDoHistorico: chavesDoHistorico, textoDeSuporte: textoDeSuporte, semLinks: semLinks, JANELA_DIAS: JANELA_DIAS };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLConfigRegras = API;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -59,3 +59,27 @@ test('Sem plano ou sem perfil, o estado cai no texto padrão', () => {
   const e = R.estadoDosItens({ dados: {}, versao: '1', aparelho: '2', validade: R.validade(null, false, agora) });
   assert.equal(e.plano, 'Seu plano e opções'); assert.equal(e.historico, 'Limpar o que você assistiu');
 });
+
+test('Zoom do ao vivo (#412): 100% não muda nada, 120% amplia e valor estranho vira 100%', () => {
+  assert.equal(R.cssDoZoom(100), ''); assert.equal(R.cssDoZoom(120), 'scale(1.2)');
+  assert.equal(R.cssDoZoom(999), ''); assert.equal(R.zoomValido('abc'), 100);
+});
+test('Formato do ao vivo (#411): só aparece quando o provedor informa HLS e TS', () => {
+  assert.equal(R.formatosDeAoVivo({ formatos: ['m3u8', 'ts'] }).length, 2);
+  assert.equal(R.formatosDeAoVivo({ formatos: ['ts'] }).length, 0);
+  assert.equal(R.formatosDeAoVivo({ formatos: ['m3u8'] }).length, 0);
+  assert.equal(R.formatosDeAoVivo({}).length, 0); assert.equal(R.formatosDeAoVivo(null).length, 0);
+});
+test('Formato escolhido: usa a preferência se for válida; senão o formato que o app já usava', () => {
+  const meta = { formatos: ['M3U8', 'TS'], liveExt: 'm3u8' };
+  assert.equal(R.formatoEscolhido(meta, 'ts'), 'ts');
+  assert.equal(R.formatoEscolhido(meta, 'mkv'), 'm3u8');
+  assert.equal(R.formatoEscolhido({ formatos: ['ts'], liveExt: 'ts' }, 'm3u8'), 'ts'); // provedor só tem TS: ignora a preferência
+  assert.equal(R.formatoEscolhido(null, 'ts'), 'm3u8');
+});
+test('Diagnóstico (#415): mostra só o medido e nunca endereço', () => {
+  const l = R.linhasDeDiagnostico({ resolucao: '1920x1080', bufferS: 23.44, travamentos: 2, kbps: 4500, formato: 'm3u8' });
+  assert.deepEqual(l, ['Resolução: 1920x1080', 'Buffer à frente: 23,4 s', 'Travamentos: 2', 'Internet medida: 4,5 Mbps', 'Formato: M3U8']);
+  assert.match(R.linhasDeDiagnostico({}).join(' '), /ainda não medida/);
+  assert.doesNotMatch(l.join(' '), /http/);
+});

@@ -70,6 +70,7 @@
       this.v.addEventListener('ended', function () { if (self.proximo && !self.cancelado) self.irParaProximo(); });
       this.v.addEventListener('pause', function () { self._salvar(); });
       window.addEventListener('pagehide', function () { self._salvar(); });
+      if (this.tipo === 'live') { var z = window.CLConfigRegras.cssDoZoom(CL.get('player.zoomAoVivo', 100)); if (z) { this.v.style.transform = z; document.body.style.overflow = 'hidden'; } } // zoom do ao vivo (#412)
       this._teclas(); this._despertar();
       // ao vivo: Recarregar fica na barra de cima; filme/série: dentro de Reportar > Travando ou carregando
       if (this.url && this.tipo === 'live') this._botao('recarregar', '↻ Recarregar', function () { self.recarregar(); });
@@ -393,7 +394,8 @@
         { id: 'series', icone: 'series', rotulo: 'Séries', cor: '#22c55e', corNome: 'verde' },
         { id: 'buscar', icone: 'search', rotulo: 'Buscar', cor: '#38bdf8', corNome: 'azul' },
         { id: 'legendas', icone: 'cc', rotulo: 'Faixa de legenda' },
-        { id: 'audio', icone: 'speaker', rotulo: 'Faixa de áudio' }
+        { id: 'audio', icone: 'speaker', rotulo: 'Faixa de áudio' },
+        { id: 'diagnostico', icone: 'settings', rotulo: 'Diagnóstico' } // #415
       ];
       if (this.canal && this.canal.variantes && this.canal.variantes.length > 1) itens.push({ id: 'qualidade', icone: 'quality', rotulo: T.rotuloQualidade(this.auto, this.versao) });
       return itens;
@@ -441,6 +443,7 @@
     _acaoDaBarra(id) {
       var self = this, f = this.fonte;
       if (id === 'programacao') return this.abrirCanais({ programacao: true });
+      if (id === 'diagnostico') return this._diagnostico();
       if (id === 'buscar') return this.abrirCanais({ busca: true });
       if (id === 'filmes') { location.href = 'filmes.html'; return; }
       if (id === 'series') { location.href = 'series.html'; return; }
@@ -633,6 +636,19 @@
         // Sem os episódios não há "próximo" nem lista; o vídeo atual continua. Registrado para não sumir em silêncio.
         console.warn('Episódios indisponíveis:', e);
       });
+    }
+
+    /**
+     * Diagnóstico (#415): mostra o que está acontecendo com o vídeo agora (resolução, buffer à frente, travamentos, internet).
+     * Usa as mesmas medições da tela Sobre e suporte. Nunca mostra o endereço do vídeo.
+     */
+    _diagnostico() {
+      var v = this.v, fim = v.buffered && v.buffered.length ? v.buffered.end(v.buffered.length - 1) : null;
+      var linhas = window.CLConfigRegras.linhasDeDiagnostico({
+        resolucao: v.videoWidth ? v.videoWidth + 'x' + v.videoHeight : '', bufferS: fim == null ? null : fim - v.currentTime,
+        travamentos: this.nTravadas || 0, kbps: Number(CL.get('bandaKbps', 0)), formato: this.tipo === 'live' ? ((CL.meta() || {}).liveExt || '') : ''
+      });
+      this._menu('Diagnóstico', linhas.map(function (t) { return { rotulo: t, acao: function () {} }; }), document.querySelector('.barra-tv .tvc__icone'));
     }
 
     /** Cria um botão na barra de cima (antes de `antes`, ou antes da dica). Reaproveitado por todos os atalhos. */

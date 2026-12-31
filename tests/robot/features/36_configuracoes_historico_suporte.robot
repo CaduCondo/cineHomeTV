@@ -73,3 +73,24 @@ Cenário: Os botões de Configurações mostram o estado de cada item (#416)
     Então vejo o texto "Buffer: Normal"
     E vejo o texto "Perfil: Ana"
     E vejo o texto "Nota ligada"
+
+Cenário: Reprodução guarda o zoom do ao vivo e não mostra o formato quando o provedor não informa os dois (#412, #411)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a página "/configuracoes.html"
+    E toco em "Reprodução"
+    Então vejo a modal "Reprodução"
+    E vejo o texto "Zoom do ao vivo"
+    E não vejo o texto "Formato do ao vivo"
+    Quando toco em "120%"
+    Então vejo o texto "Guardado: zoom 120%"
+
+Cenário: Diagnóstico do canal mostra resolução, buffer e travamentos sem endereço (#415)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    Quando abro a TV ao Vivo
+    E abro o canal "Canal 1 HD"
+    E o vídeo está tocando há 1 segundos
+    E pressiono a seta "ArrowDown"
+    E toco no ícone "Diagnóstico"
+    Então vejo o texto "Travamentos:"
+    E vejo o texto "Buffer à frente:"
+    E não vejo o texto "http"
