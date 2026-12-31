@@ -586,6 +586,13 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - Código: `app/js/esportes.js` (regras puras), `app/esportes.html`. Testes: `tests/unit/esportes.test.js`, `tests/unit/escalacao.test.js`, `tests/robot/features/35_esportes.robot`. Escalação: `lib/esportes.js`, `api/escalacao.js`.
 
 
+## Home com menu lateral e banner de destaques (pedido do CaDu, 31/dez/2026)
+
+- A Home **não tem mais barra no topo nem os 4 cards** (TV ao Vivo, Filmes, Séries, Kids): usa a **mesma coluna lateral** das outras telas, e Kids/Esportes ficam só no menu.
+- A coluna **carrega aberta** na Home e fecha no **primeiro clique** em qualquer lugar; depois só abre ao apontar o mouse ou focar com o controle. Enquanto está aberta no início, o conteúdo reserva o espaço dela (não fica por baixo).
+- No topo da Home entra um **banner grande de destaques** (regra `destaquesDaHome` em `rules.js`): filmes e séries recentes intercalados, só os que têm pôster, no máximo 6; troca sozinho a cada 8 s (pausa ao apontar/focar), tem pontinhos para escolher e o botão **Assistir** (abre a tela do filme/série).
+- Saiu da Home a contagem "N títulos/séries/canais" que ficava nos cards.
+
 ## Senha, Adultos, setas e menus (31/dez/2026, pedido do CaDu; #375 a #379)
 
 - **Senha de Bloqueio em modal (#375):** em Filmes, Séries e TV ao Vivo a senha abre numa **modal** por cima da tela (fundo escuro, resto da página inerte). Senha certa: a modal fecha e os títulos/canais carregam. Esc, clicar fora ou "Voltar para Todos" fecham e voltam para Todos.
