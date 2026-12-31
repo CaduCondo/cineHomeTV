@@ -585,6 +585,18 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - O menu da esquerda conta todos os botões (gêneros, streamings, anos, adultos) em **uma passada** pela lista. Com 43 mil filmes a tela passou de ~30 s em "Carregando…" para menos de 1 s de cálculo. A contagem de cada botão continua igual ao que a tela mostra ao clicar nele (teste em `tests/unit/regras-catalogo.test.js`).
 - Site `https` (DEV/produção) **não toca nem consulta** provedor com endereço `http` (conteúdo misto + CORS). Nesse caso o canal e a programação mostram o motivo ("O navegador bloqueia…") em vez de "A conexão com o servidor falhou". Funciona no app Android/TV/Firestick e no localhost (`iniciar.bat`). Regra: `CLRules.bloqueadoPeloNavegador`.
 
+## Esportes do dia (31/dez/2026, pedido do Cadu, issue #367)
+
+- Novo item **Esportes** no menu lateral (depois de Kids), tela `esportes.html`. Não é card da Home.
+- **De onde vêm os jogos:** da programação (EPG) dos canais de esporte da própria lista (categoria ou nome com esporte, futebol, ESPN, Premiere, Combate, NBA, NFL, NHL, UFC, F1, "Jogos do Dia"...). Adulto nunca entra. No máximo 40 canais por consulta, 5 pedidos por vez.
+- **O que é jogo:** programa de hoje com confronto "A x B" (x, vs, ×) ou sinal de evento (ao vivo, rodada, final, GP...). Repetição, melhores momentos, debate e programa de estúdio ficam de fora. O mesmo jogo em vários canais vira um só, com todos os canais.
+- **Esporte certo, sem chute:** o esporte vem do texto do programa (NBA, NHL, NFL, MLB, tênis, vôlei, F1, UFC, rugby, golfe, handebol, futsal, futebol/campeonatos). Só "A x B" sem pista, com clube de futebol conhecido, vira futebol; pelo canal (ex.: NBA TV) vale como dica fraca; sem certeza vai para **Outros**. Nunca campo de futebol atrás de hóquei ou NBA.
+- **Fundo por esporte** (futebol = campo, hóquei = gelo, basquete = quadra, etc.) e filtro por esporte com contagem. Ordem: ao vivo, depois os que vão começar por horário, por último os encerrados.
+- **Cada jogo:** botão **Ir para o canal** (também antes de começar) e, se ainda não começou, **Lembrar** (usa a agenda de lembretes da TV ao Vivo).
+- **Escalação no campo (#368):** jogo de futebol com "A x B" tem o botão **Escalação**: camada com o campo na horizontal (casa à esquerda, fora à direita, cada jogador na posição, com foto e número), placar, formação, técnico e reservas. Fonte: **API-Football** (decisão do Cadu, 31/dez), consultada só pela função de servidor `api/escalacao.js` com a chave na variável `API_FOOTBALL_KEY` da Vercel. Plano grátis = 100 pedidos/dia: os jogos do dia são buscados em 1 pedido e guardados 3 h; cada escalação é guardada 10 min (no Firestore, `cache_titulos`). O jogo da TV é ligado ao da API pelos nomes dos times e pelo horário (±3 h); na dúvida (nenhum ou mais de um) não mostra. Escalação ainda não publicada (sai ~1 h antes), sem chave, plano sem acesso ou limite do dia: a tela explica o motivo, nunca mostra campo vazio.
+- Código: `app/js/esportes.js` (regras puras), `app/esportes.html`. Testes: `tests/unit/esportes.test.js`, `tests/unit/escalacao.test.js`, `tests/robot/features/35_esportes.robot`. Escalação: `lib/esportes.js`, `api/escalacao.js`.
+
+
 ## Home com menu lateral e banner de destaques (pedido do CaDu, 31/dez/2026)
 
 - A Home **não tem mais barra no topo nem os 4 cards** (TV ao Vivo, Filmes, Séries, Kids): usa a **mesma coluna lateral** das outras telas, e Kids/Esportes ficam só no menu.
@@ -609,6 +621,8 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - **Balões (#402):** letra menor e sem quebra dentro do balão; a estrela da nota é amarela.
 - **Streaming (#403):** o logo só aparece abaixo da prévia (acima do TMDB), com 28 px; tocar abre a listagem já no botão da plataforma. Plataforma que a lista do usuário não tem fica sem link (nunca abre lista vazia). Sem logos do TMDB, usa as marcas que a própria lista conhece.
 - **Futuro (#404, não implementado):** nota final juntando TMDB e usuários, com peso maior para os daqui.
+## Temporadas e episódios no site https
+- Site https com provedor http: o navegador bloqueia a consulta dos detalhes. Série e filme pedem então ao servidor (`/api/epg?acao=serie|filme&id=`), com login, só para o provedor da lista publicada. O vídeo continua direto do provedor.
 ## Menu de categorias do tamanho do maior botão (31/dez/2026; #395, #396)
 - Em Filmes e Séries (TV/computador) a coluna do menu tem a **largura do maior texto** (no máximo 340 px) e todos os botões ficam dessa largura; o campo de busca acompanha, sem alargar a coluna.
 - O botão "Adicionados recentemente" passou a **"Últimos adicionados"** (continua com os 100 mais novos).

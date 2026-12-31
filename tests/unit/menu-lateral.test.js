@@ -21,7 +21,7 @@ test('a Home usa a coluna lateral (sem barra de cima), nasce aberta e tem o Iní
   assert.equal(R.menuComecaAberto('home.html'), true);
   assert.equal(R.menuComecaAberto('filmes.html'), false);
   const itens = R.itensDoMenuLateral('home.html', {});
-  assert.deepEqual(itens.map((i) => i.id), ['inicio', 'tv', 'filmes', 'series', 'kids', 'perfil', 'configuracoes', 'sair']);
+  assert.deepEqual(itens.map((i) => i.id), ['inicio', 'tv', 'filmes', 'series', 'kids', 'esportes', 'perfil', 'configuracoes', 'sair']);
   assert.deepEqual(itens.filter((i) => i.atual).map((i) => i.id), ['inicio']);
 });
 
@@ -31,8 +31,8 @@ test('em Perfil e Configurações o ícone da própria tela fica azul', () => {
   assert.deepEqual(ativos('configuracoes.html'), ['configuracoes']);
 });
 
-test('a coluna tem Início, TV ao Vivo, Filmes, Séries, Kids, Perfil, Configurações e Sair, nessa ordem', () => {
-  assert.deepEqual(R.itensDoMenuLateral('filmes.html').map((i) => i.id), ['inicio', 'tv', 'filmes', 'series', 'kids', 'perfil', 'configuracoes', 'sair']);
+test('a coluna tem Início, TV ao Vivo, Filmes, Séries, Kids, Esportes, Perfil, Configurações e Sair, nessa ordem', () => {
+  assert.deepEqual(R.itensDoMenuLateral('filmes.html').map((i) => i.id), ['inicio', 'tv', 'filmes', 'series', 'kids', 'esportes', 'perfil', 'configuracoes', 'sair']);
 });
 
 test('só o ícone da seção atual fica habilitado; os outros ficam apagados', () => {
