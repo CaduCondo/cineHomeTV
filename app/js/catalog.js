@@ -348,7 +348,7 @@
           vistos[o.idioma] = true; idiomas.push({ id: o.x.id, e: o.x.e, idioma: o.idioma, rotulo: rot(o.idioma) });
         }
         var vk = o.idioma + '|' + o.q.nome; // mesma combinação (idioma + qualidade) só uma vez
-        if (!vqs[vk]) { vqs[vk] = true; variantes.push({ id: o.x.id, e: o.x.e, idioma: o.idioma, rotulo: rot(o.idioma), qualidade: o.q.nome, peso: o.q.peso }); }
+        if (!vqs[vk]) { vqs[vk] = true; variantes.push({ id: o.x.id, e: o.x.e, idioma: o.idioma, rotulo: rot(o.idioma), qualidade: o.q.nome, peso: o.q.peso, nome: o.x.n }); }
       });
       var item = Object.assign({}, p, { n: nomeDoTitulo(p.n) });
       item.nb = g.itens.map(function (x) { return x.n; }).join(' '); // nomes originais, só para a busca

@@ -213,6 +213,9 @@
       this._salvar();
     }
 
+    /** Nome do vídeo como o provedor escreve (com 4K, [L]...): o nome mostrado é limpo, mas só este diz a versão que está tocando. */
+    _nomeDoVideo() { return (this.variante && this.variante.nome) || this.q.get('on') || this.titulo; }
+
     /** Opções de idioma (Dublado/Legendado) do título, ou null quando só existe um. A versão mostrada é a mais parecida com a atual. */
     idiomasDisponiveis() {
       var vs = this.variantes || [], atual = this.variante, vistos = {}, out = [];
@@ -508,7 +511,7 @@
         // O navegador diz "formato" também quando o provedor recusa (403). Descobre o motivo real (issue #94).
         return self._sondar().then(function (sonda) {
           var motivo = R.classificarSonda(Object.assign({ status: 200 }, sonda, { nome: self.titulo }));
-          if (codigo === 'decodificacao' && /^formato/.test(motivo)) motivo = R.ehAltaQualidade(self.titulo) ? 'formato_4k' : 'decodificacao';
+          if (codigo === 'decodificacao' && /^formato/.test(motivo)) motivo = R.ehAltaQualidade(self._nomeDoVideo()) ? 'formato_4k' : 'decodificacao';
           self._mostrar(R.mensagemDeErro(motivo), true);
           if (/^formato|decodificacao/.test(motivo)) self._oferecerOutraVersao();
         });
@@ -525,7 +528,7 @@
     /** Filme que não toca: se a lista tem o mesmo título em outra versão (ex.: sem 4K), oferece um botão. */
     _oferecerOutraVersao() {
       if (this.tipo !== 'movie') return;
-      var self = this, atual = { id: this.q.get('id'), n: this.titulo };
+      var self = this, atual = { id: this.q.get('id'), n: this._nomeDoVideo() };
       CL.loadKind('movie').then(function (filmes) {
         var alt = R.outrasVersoes(filmes, atual)[0];
         if (!alt) return;

@@ -374,6 +374,8 @@
     var key = tipo === 'movie' ? 'movie:' + item.id : 'series:' + item.id + ':' + ep.id;
     var title = tipo === 'movie' ? item.n : item.n + ' · T' + temporada + ' E' + ep.num;
     var q = { u: url, title: title, p: ep && ep.img ? ep.img : item.p || '', t: tipo, id: item.id, key: key };
+    // o título mostrado é limpo (sem 4K, [L], ano); o nome original ainda diz se o vídeo é 4K/HDR (mensagem de erro do player)
+    if (item.nomeOriginal && item.nomeOriginal !== item.n) q.on = item.nomeOriginal;
     if (tipo === 'series') { q.s = temporada; q.n = ep.num; q.eid = ep.id; q.pp = item.p || ''; }
     // filme com outras versões na lista (4K, HD...): o player escolhe pela Qualidade da imagem e desce se travar (#119)
     // dublado/legendado/4K do mesmo título: a pessoa troca dentro do vídeo (Configurações › Idioma e Qualidade)
