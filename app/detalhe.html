@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/regras-banner.js"></script><script src="js/rules.js"></script><script src="js/tvaovivo.js"></script><script src="js/regras-assistir.js"></script><script src="js/listagem.js"></script><script src="js/categorias.js"></script><script src="js/bloqueio.js"></script><script src="js/exibicao.js"></script><script src="js/regras-catalogo.js"></script><script src="js/regras-detalhe.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><script src="js/hls.min.js"></script><script src="js/regras-configuracoes.js"></script><script src="js/fonte-video.js"></script><script src="js/ator.js"></script><script src="js/regras-fontes.js"></script><script src="js/fontes.js"></script><title>Detalhe · CineHomeTV</title></head>
+<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/regras-banner.js"></script><script src="js/rules.js"></script><script src="js/tvaovivo.js"></script><script src="js/regras-assistir.js"></script><script src="js/listagem.js"></script><script src="js/categorias.js"></script><script src="js/bloqueio.js"></script><script src="js/exibicao.js"></script><script src="js/regras-paises.js"></script><script src="js/regras-catalogo.js"></script><script src="js/regras-player.js"></script><script src="js/regras-idiomas.js"></script><script src="js/regras-detalhe.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/demo.js"></script><script src="js/hls.min.js"></script><script src="js/regras-configuracoes.js"></script><script src="js/fonte-video.js"></script><script src="js/ator.js"></script><script src="js/regras-fontes.js"></script><script src="js/fontes.js"></script><title>Detalhe · CineHomeTV</title></head>
 <body><div class="page"><div id="root"></div></div>
 <script src="js/regras-serie.js"></script><!-- regras da tela da série (issue #106) -->
 <script>
@@ -41,6 +41,15 @@ function PreviaDoTitulo(props) {
     window.addEventListener('pagehide', guardarOnde);
     return function () { if (v) v.removeEventListener('timeupdate', aoAndar); window.removeEventListener('pagehide', guardarOnde); guardarOnde(); if (fonte.current) fonte.current.parar(); };
   }, [alvo && alvo.url]);
+  // Barra de tempo assistido embaixo da prévia (#397): começa no que já foi visto e cresce enquanto toca
+  var pc = React.useState(alvo ? CL.progressOf(alvo.chave) : 0), pctVisto = pc[0], setPct = pc[1];
+  React.useEffect(function () { setPct(alvo ? CL.progressOf(alvo.chave) : 0); }, [alvo && alvo.chave]);
+  React.useEffect(function () {
+    var v = video.current, ult = 0;
+    function andou() { var n = Date.now(); if (n - ult < 1000 || !(v.duration > 0)) return; ult = n; setPct(Math.min(100, Math.round(v.currentTime / v.duration * 100))); }
+    if (v) v.addEventListener('timeupdate', andou);
+    return function () { if (v) v.removeEventListener('timeupdate', andou); };
+  }, []);
   var ultimoClique = React.useRef(0);
   function clicar() {
     if (!alvo) return setSt({ estado: 'pronto', erro: props.semVideo });
@@ -73,7 +82,8 @@ function PreviaDoTitulo(props) {
     },
       h('video', { ref: video, className: 'previa__video', playsInline: true, preload: 'none', poster: capa || undefined, 'aria-hidden': 'true' }),
       st.estado !== 'tocando' && h('span', { className: 'previa-titulo__play', 'aria-hidden': 'true' }, h(C.Icon, { name: 'play', size: 40, fill: true })),
-      st.erro && h('span', { className: 'previa__erro', role: 'alert' }, st.erro)),
+      st.erro && h('span', { className: 'previa__erro', role: 'alert' }, st.erro),
+      pctVisto > 0 && h(C.ProgressBar, { value: pctVisto })),
     // #201: abaixo da prévia só o crédito (sem o título repetido nem a dica de toque; a dica fica no aria-label do botão)
     props.creditos);
 }
@@ -82,11 +92,36 @@ function PreviaDoTitulo(props) {
  * Créditos bem pequenos abaixo da prévia (pedido do Cadu, 16/dez/2026): o símbolo do streaming (Netflix etc.)
  * vindo do TMDB e o crédito ao TMDB, que aparece sempre (exigência de uso do TMDB).
  */
+/** Linhas "Áudio:" e "Legenda:" do título. Regras em js/regras-idiomas.js (CLIdiomas). */
+function Idiomas(props) {
+  var I = window.CLIdiomas, item = props.item, tmdb = props.tmdb && !props.tmdb.semDados ? props.tmdb : {};
+  var ids = (item.cs && item.cs.length ? item.cs : (item.c != null && item.c !== '' ? [item.c] : [])).map(String);
+  var nomesCats = (props.cats || []).filter(function (c) { return ids.indexOf(String(c.id)) >= 0; }).map(function (c) { return c.name; });
+  var r = I.linhasDeIdioma({ versao: I.versaoDaLista(item.n, nomesCats), original: tmdb.idioma, vistas: CL.faixasVistas(props.tipo, item.id) });
+  var ROTULO_ORIGEM = { confirmado: 'confirmado ao abrir o vídeo', lista: 'segundo a lista', tmdb: 'TMDB' };
+  if (!r.linhas.length && !r.aviso) return null;
+  return h('div', { className: 'idiomas', 'data-testid': 'idiomas' },
+    r.linhas.map(function (l, i) {
+      return h('p', { key: i, className: 'idiomas__linha', 'data-testid': 'idioma-' + l.rotulo.toLowerCase().replace(/\s+/g, '-') },
+        h('strong', null, l.rotulo + ': '), l.valor, h('span', { className: 'idiomas__origem' }, ' (' + ROTULO_ORIGEM[l.origem] + ')'));
+    }),
+    r.aviso && h('p', { className: 'idiomas__aviso', 'data-testid': 'idiomas-aviso' }, r.aviso));
+}
+
 function Creditos(props) {
   var logos = (props.tmdb && props.tmdb.plataformasLogos) || [];
+  // sem logos do TMDB (ex.: demonstração), usa as marcas que a própria lista conhece; cada uma abre a lista filtrada (#403)
+  var marcas = logos.length ? [] : (props.marcas || []);
+  function link(nome) { return window.CLDetalhe.linkDoStreaming(props.tipo, nome, props.lista, props.cats); }
+  function envolve(nome, filho) {
+    var url = link(nome);
+    return url ? h('a', { key: nome, className: 'creditos__link', href: url, 'aria-label': 'Ver títulos de ' + nome, title: nome }, filho)
+               : h('span', { key: nome, className: 'creditos__link', title: nome }, filho);
+  }
   return h('div', { className: 'creditos', id: 'creditos' },
-    logos.length > 0 && h('div', { className: 'creditos__streaming', 'aria-label': 'Disponível em' },
-      logos.slice(0, 4).map(function (l) { return h('img', { key: l.nome, className: 'creditos__logo', src: l.logo, alt: l.nome, title: l.nome }); })),
+    (logos.length > 0 || marcas.length > 0) && h('div', { className: 'creditos__streaming', 'aria-label': 'Disponível em' },
+      logos.slice(0, 4).map(function (l) { return envolve(l.nome, h('img', { className: 'creditos__logo', src: l.logo, alt: l.nome })); }),
+      marcas.slice(0, 4).map(function (m) { return envolve(m.nome, h(C.StreamingMark, { marca: m, className: 'cl-stream--grande' })); })),
     h('a', { className: 'creditos__tmdb', href: 'https://www.themoviedb.org', target: '_blank', rel: 'noopener noreferrer' },
       h('b', null, 'TMDB'), ' Dados e imagens: TMDB'));
 }
@@ -227,14 +262,15 @@ function App() {
         h('h1', { className: 'h-xl', style: { marginBottom: 12 } }, item.n),
         // data (DD/MM/AAAA, ou o ano), nota e gêneros: cada um abre a listagem já filtrada
         h(C.MetaChips, {
-          year: ano || undefined, date: data || undefined, dateLabel: 'Data de Lançamento:', rating: rating || undefined, source: 'Nota', semFonte: true, /* #200: só o número X,XX */ genres: genres,
+          year: ano || undefined, date: data || undefined, dateLabel: 'Data Lançamento:', rating: rating || undefined, source: 'Nota', semFonte: true, /* #200: só o número X,XX */ genres: genres,
           onYear: ano ? function () { irPara(D.linkDoAno(T, ano)); } : undefined,
           onRating: rating ? function () { irPara(D.linkDaNota(T, rating)); } : undefined,
           onGenre: function (g) { irPara(D.linkDoGenero(T, g)); }, genreOk: function (g) { return !!D.linkDoGenero(T, g); },
-          // marca do streaming de origem (#237/#239)
-          extra: K.marcasDoTitulo(item, st.cats).map(function (m) { return h(C.StreamingMark, { key: m.chave, marca: m, className: 'cl-stream--grande' }); })
+          // país de origem: balão que abre a lista filtrada (#401); a marca do streaming saiu daqui e vive abaixo da prévia (#403)
+          countries: pais, countryLabel: 'País origem:', onCountry: function (c) { irPara(D.linkDoPais(T, c)); }
         }),
-        pais.length > 0 && h('p', { className: 'pais' }, 'País: ' + pais.join(', ')),
+        // Áudio e Legenda (31/dez/2026): só o que é real; de onde vem cada linha aparece entre parênteses
+        h(Idiomas, { item: item, tmdb: st.tmdb, cats: st.cats, tipo: T }),
         plot ? h('p', { className: 'plot' }, plot) : h('p', { className: 'plot muted', 'data-testid': 'sinopse-carregando' }, carregando ? 'Carregando sinopse…' : 'Sem sinopse nesta lista.'),
         st.msg && h('div', { className: 'msg', role: 'status', style: { marginBottom: 12 } }, st.msg),
         h('div', { className: 'btns' },
@@ -245,7 +281,7 @@ function App() {
           h(C.ActionButton, { icon: st.fav ? 'check' : 'plus', onClick: function () { set({ fav: CL.toggleFav(T, item.id) }); } }, st.fav ? 'Remover da Lista' : 'Add Lista'),
           // Dar nota → janelinha com 10 estrelas; depois vira "Minha nota"
           h(C.ActionButton, { icon: 'star', iconeAmarelo: !!st.nota, onClick: function () { set({ dandoNota: true }); } }, st.nota ? 'Minha nota: ' + Number(st.nota).toFixed(2).replace('.', ',') : 'Dar nota'))),
-      h(PreviaDoTitulo, { aoAbrirTelaCheia: playMain, creditos: h(Creditos, { tmdb: st.tmdb }), item: item, info: info, alvo: alvoPrevia, semVideo: SEM_VIDEO, rotulo: alvoPrevia ? alvoPrevia.titulo : item.n })),
+      h(PreviaDoTitulo, { aoAbrirTelaCheia: playMain, creditos: h(Creditos, { tmdb: st.tmdb, tipo: T, lista: st.lista, cats: st.cats, marcas: K.marcasDoTitulo(item, st.cats) }), item: item, info: info, alvo: alvoPrevia, semVideo: SEM_VIDEO, rotulo: alvoPrevia ? alvoPrevia.titulo : item.n })),
 
     st.dandoNota && h(C.StarRating, { value: st.nota, onSave: salvarNota, onRemove: function () { salvarNota(0); }, onClose: function () { set({ dandoNota: false }); } }),
 

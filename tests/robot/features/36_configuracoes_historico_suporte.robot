@@ -52,3 +52,17 @@ Cenário: Reprodução guarda o tamanho do buffer (#410)
     Então vejo a modal "Reprodução"
     Quando toco em "Alto"
     Então vejo o texto "Guardado: buffer Alto"
+
+Cenário: Só o administrador vê a Lista em Configurações (#409, #359)
+    Dado que entrei como cliente com o perfil "Ana"
+    Quando abro a página "/configuracoes.html"
+    Então vejo o texto "Reprodução"
+    E não vejo o texto "Atualizar e conferir a lista"
+
+Cenário: O administrador vê o resumo da lista sem usuário nem senha (#409)
+    Dado que entrei como administrador
+    Quando abro a página "/configuracoes.html"
+    E toco em "Atualizar e conferir a lista"
+    Então vejo a modal "Lista"
+    E vejo o texto "Atualizar lista"
+    E não vejo o texto "Usuário da lista"

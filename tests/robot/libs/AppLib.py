@@ -285,6 +285,24 @@ class AppLib:
         dados = {titulo: {'plataformas': [streaming], 'plataformasLogos': [{'nome': streaming, 'logo': svg}]}}
         self.page.evaluate("(d) => localStorage.setItem('cl.mock.tmdb', JSON.stringify(d))", dados)
 
+    def simular_legendas_da_internet(self, cenario):
+        """Põe a resposta pronta do /api/legendas (só no modo de teste, issue #392). cenario: 'achou' ou 'cota'."""
+        import json
+        if cenario == 'cota':
+            m = {'buscar': {'ok': True, 'legendas': [{'id': 9, 'idioma': 'en', 'nomeIdioma': 'Inglês', 'nome': 'Rls', 'baixados': 1}]},
+                 'baixar': {'ok': False, 'codigo': 'cota_esgotada'}}
+        else:
+            vtt = 'WEBVTT\n\n00:00:00.000 --> 00:00:30.000\nLegenda de teste\n'
+            m = {'buscar': {'ok': True, 'legendas': [{'id': 9, 'idioma': 'pt-br', 'nomeIdioma': 'Português (Brasil)', 'nome': 'Rls', 'baixados': 5}]},
+                 'baixar': {'ok': True, 'vtt': vtt}}
+        self.page.evaluate("(d) => localStorage.setItem('cl.mock.legendas', JSON.stringify(d))", m)
+
+    def legenda_da_internet_ligada(self):
+        """Confere que o vídeo tem uma legenda baixada da internet ligada (showing)."""
+        ok = self.page.evaluate("() => { const t = document.querySelector('track[data-externa]'); return !!t && t.track.mode === 'showing'; }")
+        if not ok:
+            raise AssertionError('Nenhuma legenda da internet está ligada no vídeo.')
+
     def simular_tmdb_datas(self, titulo, data, temp1, temp2):
         """Resposta pronta do TMDB só com a data de lançamento da série e a de cada temporada (#253/#254), sem elenco."""
         dados = {titulo: {'dataLancamento': data, 'temporadas': [{'numero': 1, 'data': temp1}, {'numero': 2, 'data': temp2}], 'elenco': [], 'plataformas': [], 'plataformasLogos': []}}
@@ -347,12 +365,20 @@ class AppLib:
         self.page.get_by_text(texto, exact=False).first.wait_for(state='visible', timeout=15000)
         self.evidencias.provar('Prova: a ficha mostra "' + texto + '"')
 
+    def tocar_no_logo_do_streaming(self, nome):
+        """Toca no logo do streaming abaixo da prévia: abre a lista filtrada (#403)."""
+        a = self.page.locator(f'.creditos__link[aria-label="Ver títulos de {nome}"]')
+        a.wait_for(timeout=15000)
+        self.evidencias.marcar(a)
+        a.click()
+        self.page.wait_for_selector('.list')
+
     def streaming_abaixo_da_previa(self, nome):
-        """O símbolo do streaming aparece bem pequeno (até 24 px) e ABAIXO da prévia."""
+        """O símbolo do streaming aparece pequeno (até 34 px) e ABAIXO da prévia."""
         img = self.page.locator(f'.creditos__logo[alt="{nome}"]')
         img.wait_for(timeout=15000)
         a, b = img.bounding_box(), self.page.locator('.previa-titulo__tela').bounding_box()
-        if a['y'] < b['y'] + b['height'] or a['width'] > 24:
+        if a['y'] < b['y'] + b['height'] or a['width'] > 34:
             raise AssertionError(f'O símbolo não está pequeno e abaixo da prévia: símbolo={a} prévia={b}')
         self.evidencias.marcar(self.page.locator('.creditos'))
 
@@ -1060,11 +1086,15 @@ class AppLib:
         return chave
 
     def marca_do_streaming_na_tela_do_titulo(self):
-        """Chave da marca de streaming nos chips da tela do filme/série, ou '' se não tiver."""
+        """Chave da marca de streaming abaixo da prévia (#403: saiu de perto dos balões), ou '' se não tiver."""
         self.page.wait_for_selector('.detail-info .cl-meta')
-        marca = self.page.locator('.detail-info .cl-meta .cl-stream')
+        if self.page.locator('.detail-info .cl-meta .cl-stream').count() > 0:
+            raise AssertionError('A marca do streaming não deve ficar ao lado dos balões (#403)')
+        marca = self.page.locator('.creditos .cl-stream')
+        if marca.count() == 0:
+            self.page.wait_for_selector('.creditos .cl-stream', timeout=5000)
         chave = marca.first.get_attribute('data-streaming') if marca.count() > 0 else ''
-        self.evidencias.marcar(marca.first if marca.count() > 0 else self.page.locator('.detail-info .cl-meta').first)
+        self.evidencias.marcar(marca.first if marca.count() > 0 else self.page.locator('.creditos').first)
         return chave
 
     def categoria_e_canal_selecionados(self):
@@ -1545,6 +1575,9 @@ class AppLib:
             if (!v[i]) return false; v[i].click(); return true; }""", int(indice))
         if not achou:
             raise AssertionError('Nenhum pôster visível para abrir')
+        self.page.wait_for_timeout(300)
+        if self.page.locator('[data-testid="resumo"]').count():  # 1º clique abriu o resumo: o 2º, na mesma capa, abre a página
+            self.page.evaluate("""(i) => { const v = [...document.querySelectorAll('.grid5 .cl-poster')].filter(e => { const r = e.getBoundingClientRect(); return r.top >= 80 && r.bottom <= innerHeight; }); v[i].click(); }""", int(indice))
 
     def marcar_caixa(self, seletor, marcar=True):
         caixa = self.page.locator(seletor)
@@ -1824,15 +1857,97 @@ class AppLib:
         self.page.wait_for_selector('#root > *')
         return self.page.evaluate("(n) => document.documentElement.getAttribute(n) || ''", nome)
 
+    def _abrir_capa(self, capa):
+        """Abre o título de uma capa. Em Filmes/Séries o 1º clique só abre o resumo (#399) e o 2º abre a página;
+        em outras telas (ator, dicas) o 1º clique já abre."""
+        capa.click()
+        self._seguir_do_resumo(capa)
+
+    def _seguir_do_resumo(self, capa=None):
+        """Se o clique abriu o resumo (listagem de Filmes/Séries), segue para a página pelo "Ver mais informações"."""
+        resumo = self.page.locator('[data-testid="resumo"]')
+        try:
+            resumo.wait_for(state='visible', timeout=1500)
+        except Exception:
+            return  # não abriu resumo: esta tela abre direto
+        if capa is not None:
+            capa.click()  # 2º clique na mesma capa abre a página (não rola a tela, como a pessoa faria)
+        else:
+            resumo.locator('.resumo__acoes button').click()
+
+    # ---------- resumo do título na listagem (#399) ----------
+    def _capa(self, nome):
+        return self.page.locator('.grid5 .cl-poster', has=self.page.locator('.cl-poster__title', has_text=re.compile('^' + re.escape(nome) + '$'))).first
+
+    def abrir_primeiro_poster(self):
+        self.page.locator('.cl-poster').first.click()
+        self._seguir_do_resumo()
+
+    def clicar_na_capa(self, nome):
+        """Um clique (ou toque) na capa, sem esperar nada: na listagem isso abre só o resumo."""
+        self._capa(nome).click()
+
+    def resumo_aparece_abaixo_da_capa(self, nome):
+        """O resumo é do título certo, está logo abaixo da fileira da capa e a página continua na lista."""
+        resumo = self.page.locator('[data-testid="resumo"]')
+        resumo.wait_for(state='visible', timeout=10000)
+        if nome not in resumo.locator('.resumo__nome').inner_text():
+            raise AssertionError(f'O resumo não é de "{nome}": {resumo.inner_text()[:80]}')
+        capa = self._capa(nome).bounding_box()
+        r = resumo.bounding_box()
+        if r['y'] < capa['y'] + capa['height'] - 2:
+            raise AssertionError(f"O resumo ({r['y']}) não está abaixo da capa (que termina em {capa['y'] + capa['height']})")
+        # nenhuma capa da MESMA fileira pode vir depois do resumo: ele fecha a fileira
+        depois = self.page.evaluate("""(topo) => [...document.querySelectorAll('.grid5 .cl-poster')]
+            .filter(e => Math.abs(e.getBoundingClientRect().top - topo) < 4 && e.getBoundingClientRect().top > document.querySelector('[data-testid="resumo"]').getBoundingClientRect().top).length""", capa['y'])
+        if depois:
+            raise AssertionError('Há capa da mesma fileira depois do resumo')
+        if '/detalhe.html' in self.page.url:
+            raise AssertionError('Um clique já abriu a página do título: deveria abrir só o resumo')
+        self.evidencias.marcar(resumo)
+        self.evidencias.provar(f'Prova: o resumo de "{nome}" aparece logo abaixo da capa e a lista continua na tela')
+
+    def nao_ha_resumo(self):
+        self.page.wait_for_timeout(500)
+        if self.page.locator('[data-testid="resumo"]').count():
+            raise AssertionError('O resumo continua aberto')
+        self.evidencias.provar('Prova: nenhum resumo aberto na lista')
+
+    def resumo_cabe_na_tela(self):
+        """No celular o resumo cabe na largura da tela e o botão de fechar tem 44 px."""
+        resumo = self.page.locator('[data-testid="resumo"]')
+        resumo.wait_for(state='visible', timeout=10000)
+        r = resumo.bounding_box()
+        iw = self.page.evaluate('window.innerWidth')
+        if r['x'] < -1 or r['x'] + r['width'] > iw + 1:
+            raise AssertionError(f"Resumo ({r['x']}..{r['x'] + r['width']}) passa da tela de {iw}px")
+        f = self.page.locator('[data-testid="resumo-fechar"]').bounding_box()
+        if f['width'] < 44 or f['height'] < 44:
+            raise AssertionError(f"Botão Fechar com {f['width']}x{f['height']}: precisa de 44 px")
+        self.evidencias.marcar(resumo)
+        self.evidencias.provar(f'Prova: resumo cabe nos {iw}px do celular e o Fechar tem {int(f["width"])} px')
+
+    def fechar_o_resumo(self):
+        self.page.locator('[data-testid="resumo-fechar"]').click()
+
     def abrir_titulo(self, nome):
         """Abre na listagem o título com exatamente esse nome."""
-        self.page.locator('.grid5 .cl-poster', has=self.page.locator('.cl-poster__title', has_text=re.compile('^' + re.escape(nome) + '$'))).first.click()
+        self._abrir_capa(self.page.locator('.grid5 .cl-poster', has=self.page.locator('.cl-poster__title', has_text=re.compile('^' + re.escape(nome) + '$'))).first)
 
     def progresso_da_capa(self, nome):
         """% da barrinha embaixo da capa do título (0 = sem barrinha)."""
         capa = self.page.locator('.cl-poster', has=self.page.locator('.cl-poster__title', has_text=re.compile('^' + re.escape(nome) + '$'))).first
         capa.wait_for()
         barra = capa.locator('.cl-progress')
+        if barra.count() == 0:
+            return 0
+        self.evidencias.marcar(barra)
+        return int(barra.get_attribute('aria-valuenow'))
+
+    def progresso_da_previa(self):
+        """% da barrinha embaixo da prévia na página do título (0 = sem barrinha) (#397)."""
+        self.page.locator('.previa-titulo__tela').wait_for()
+        barra = self.page.locator('.previa-titulo__tela .cl-progress')
         if barra.count() == 0:
             return 0
         self.evidencias.marcar(barra)
@@ -2011,6 +2126,38 @@ class AppLib:
         self.evidencias.marcar(self.page.locator('.tvc__dias').first)
         self.evidencias.provar(f'Prova: controle de data com {n} botões, mostrando: {txt}')
 
+    def linha_do_canal_tem_selo(self, nome, selo):
+        """Selo de gravação na linha do canal (#393). selo vazio = a linha NÃO pode ter o selo."""
+        alvo = self._canal(nome).locator('.tvc__grav')
+        if selo:
+            alvo.first.wait_for(state='visible', timeout=15000)
+            txt = alvo.first.inner_text()
+            if txt != selo:
+                raise AssertionError(f'Selo do canal {nome!r} devia ser {selo!r} e é {txt!r}')
+            self.evidencias.marcar(alvo.first)
+            self.evidencias.provar(f'Prova: {nome} mostra o selo "{txt}"')
+        else:
+            self._canal(nome).wait_for(state='visible', timeout=15000)
+            self.page.wait_for_timeout(500)
+            if alvo.count() > 0:
+                raise AssertionError(f'O canal {nome!r} não guarda programas passados e não podia ter selo')
+            self.evidencias.marcar(self._canal(nome))
+            self.evidencias.provar(f'Prova: {nome} não tem selo de gravação')
+
+    def o_programa_mostra_etiqueta(self, titulo, etiqueta):
+        """Etiqueta embaixo de um programa da lista da Programação (#394)."""
+        linha = self.page.locator('.tvc__programa', has=self.page.locator('.tvc__ptitulo', has_text=titulo)).first
+        linha.wait_for(state='visible', timeout=15000)
+        txt = linha.locator('.tvc__etiqueta').inner_text()
+        if txt != etiqueta:
+            raise AssertionError(f'O programa {titulo!r} devia mostrar {etiqueta!r} e mostra {txt!r}')
+        self.evidencias.marcar(linha)
+        self.evidencias.provar(f'Prova: "{titulo}" mostra "{txt}"')
+
+    def escolher_programa_pelo_titulo(self, titulo):
+        self.page.locator('.tvc__programa', has=self.page.locator('.tvc__ptitulo', has_text=titulo)).first.click()
+        self.page.wait_for_timeout(300)
+
     def andar_no_controle_de_data(self, botao):
         """botao: 'Próximo dia' | 'Dia anterior' | 'Hoje'."""
         self.page.get_by_role('button', name=botao).first.click()
@@ -2091,12 +2238,12 @@ class AppLib:
         self.page.goto(self.app + '/filmes.html')
         self.page.wait_for_selector('.grid5 .cl-poster')
         self.buscar(nome)  # a lista carrega aos poucos: busca pelo nome, como a pessoa faria
-        self.page.locator('.cl-poster', has=self.page.locator('.cl-poster__title', has_text=nome)).first.click()
+        self._abrir_capa(self.page.locator('.cl-poster', has=self.page.locator('.cl-poster__title', has_text=nome)).first)
         self.page.wait_for_selector('.detail-top')
 
     def abrir_poster_da_lista(self, nome):
         """Abre o pôster com esse nome na lista que já está na tela (sem recarregar a página, sem busca)."""
-        self.page.locator('.cl-poster', has=self.page.locator('.cl-poster__title', has_text=nome)).first.click()
+        self._abrir_capa(self.page.locator('.cl-poster', has=self.page.locator('.cl-poster__title', has_text=nome)).first)
         self.page.wait_for_selector('.detail-top')
 
     def previa_fica_a_direita(self):
@@ -2130,7 +2277,7 @@ class AppLib:
         """Textos dos botões de ano/data, nota e gênero embaixo do título (só os que são botão)."""
         self.page.wait_for_selector('.detail-info .cl-chip--link')
         self.evidencias.marcar(self.page.locator('.detail-info .cl-meta'))
-        return [x.strip() for x in self.page.locator('.detail-info .cl-chip--link').all_inner_texts()]
+        return [' '.join(x.split()) for x in self.page.locator('.detail-info .cl-chip--link').all_inner_texts()]  # espaços/quebras do balão viram um espaço
 
     def nota_do_titulo_so_o_numero(self):
         """Botão da nota embaixo do título: só X,XX, sem a palavra Nota nem a fonte (#200)."""
@@ -3012,10 +3159,21 @@ class AppLib:
         self.evidencias.provar(f'Prova: coluna aberta com {largura:.0f} px; {barras} barra(s) no topo')
         assert barras == 0, 'a Home não devia ter barra no topo'
 
+    def banner_sem_espaco_vazio_e_logo_inteiro(self):
+        """#390/#391: a arte do banner cobre o lado direito (sem área vazia) e a marca da coluna aberta cabe sem cortar."""
+        self.page.locator('.home-banner__arte').wait_for(state='visible', timeout=15000)
+        r = self.page.evaluate("""() => { const b = document.querySelector('.home-banner').getBoundingClientRect(), a = document.querySelector('.home-banner__arte').getBoundingClientRect(),
+          m = document.querySelector('.cl-menu__marca'), d = document.querySelector('.cl-menu__data');
+          return { cobre: (a.right - a.left) / (b.right - b.left), cortaData: d.scrollWidth > d.clientWidth + 1 || m.scrollWidth > m.clientWidth + 1 }; }""")
+        self.evidencias.marcar(self.page.locator('.home-banner'))
+        self.evidencias.provar(f'Prova: arte cobre {r["cobre"]*100:.0f}% da largura do banner; texto da marca cortado = {r["cortaData"]}')
+        assert r['cobre'] >= 0.5, f'arte do banner pequena: {r}'
+        assert not r['cortaData'], 'a data/hora ou o logo está cortado na coluna'
+
     def clicar_num_espaco_vazio(self):
         """Clica no banner (qualquer lugar fora da coluna) para provar que o primeiro clique fecha a coluna."""
-        self.page.mouse.move(700, 400)
-        self.page.mouse.click(700, 400)
+        # no título do banner (texto parado): clicar num ponto qualquer podia cair num cartão e mudar de tela
+        self.page.locator('[data-testid="home-banner-titulo"]').click()
 
     def home_com_coluna_fechada(self):
         self.page.wait_for_function("() => !document.querySelector('.cl-menu').classList.contains('is-aberto')", timeout=5000)

@@ -312,7 +312,7 @@ Busco por "${texto}"
 
 Abro o primeiro título
     App.Esperar Elementos    .cl-poster
-    App.Clicar No Elemento    .cl-poster    0
+    App.Abrir Primeiro Poster
 
 Abro a página "${caminho}"
     App.Abrir Pagina    ${caminho}
@@ -855,7 +855,7 @@ Não há contagem do próximo episódio
 Abro a primeira série
     App.Clicar No Elemento    .cl-menu__item[aria-label="Séries"]
     App.Esperar Elementos    .cl-poster
-    App.Clicar No Elemento    .cl-poster    0
+    App.Abrir Primeiro Poster
 
 # ---------- Teclado na tela (issue #64) ----------
 O foco entra no campo de busca
@@ -1036,6 +1036,12 @@ A seção "${secao}" tem a opção "${opcao}"
     @{o}=    App.Opcoes Da Secao    ${secao}
     Should Contain    ${o}    ${opcao}
 
+A internet tem legendas de teste "${cenario}"
+    App.Simular Legendas Da Internet    ${cenario}
+
+A legenda da internet está ligada no vídeo
+    App.Legenda Da Internet Ligada
+
 Escolho "${opcao}" nas configurações
     App.Escolher Nas Configuracoes    ${opcao}
 
@@ -1103,9 +1109,28 @@ A página está com ${atributo} "${valor}"
 Abro o título "${nome}"
     App.Abrir Titulo    ${nome}
 
+Clico na capa de "${nome}"
+    App.Clicar Na Capa    ${nome}
+
+Vejo o resumo de "${nome}" logo abaixo da capa
+    App.Resumo Aparece Abaixo Da Capa    ${nome}
+
+Não vejo o resumo do título
+    App.Nao Ha Resumo
+
+O resumo cabe na tela do celular
+    App.Resumo Cabe Na Tela
+
+Fecho o resumo
+    App.Fechar O Resumo
+
 A capa de "${nome}" tem a barrinha de quanto foi assistido
     ${p}=    App.Progresso Da Capa    ${nome}
     Should Be True    ${p} > 0    A capa de "${nome}" não mostra a barrinha de progresso
+
+A prévia do título mostra a barrinha de quanto foi assistido
+    ${p}=    App.Progresso Da Previa
+    Should Be True    ${p} > 0    A prévia da página do título não mostra a barrinha de progresso
 
 O título em foco é "${nome}"
     ${t}=    App.Titulo Em Foco
@@ -1356,6 +1381,9 @@ A ficha mostra "${texto}"
 O símbolo da "${nome}" aparece bem pequeno abaixo da prévia
     App.Streaming Abaixo Da Previa    ${nome}
 
+Toco no logo da "${nome}" abaixo da prévia
+    App.Tocar No Logo Do Streaming    ${nome}
+
 O crédito ao TMDB aparece abaixo da prévia
     App.Credito Tmdb Abaixo Da Previa
 
@@ -1378,6 +1406,18 @@ A linha do canal "${nome}" mostra horário "às" e o nome do programa
 
 A programação tem a aba de hoje marcada
     App.Aba De Hoje Marcada
+
+A linha do canal "${nome}" mostra o selo "${selo}"
+    App.Linha Do Canal Tem Selo    ${nome}    ${selo}
+
+A linha do canal "${nome}" não mostra selo de gravação
+    App.Linha Do Canal Tem Selo    ${nome}    ${EMPTY}
+
+O programa "${titulo}" mostra a etiqueta "${etiqueta}"
+    App.O Programa Mostra Etiqueta    ${titulo}    ${etiqueta}
+
+Escolho o programa "${titulo}"
+    App.Escolher Programa Pelo Titulo    ${titulo}
 
 A programação mostra um dia só, "Hoje", com poucos botões
     App.Aba De Hoje Marcada
@@ -1752,3 +1792,6 @@ Vejo o banner de destaques com título e botão Assistir
 
 Toco em Assistir no banner
     App.Clicar No Elemento    .home-banner .cl-btn
+
+O banner preenche o topo e a marca da coluna aparece inteira
+    App.Banner Sem Espaco Vazio E Logo Inteiro

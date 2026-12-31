@@ -136,6 +136,33 @@ Cenário: Denúncia de direitos autorais pede quem é o dono
     E toco em "Denunciar direitos autorais"
     Então vejo o texto "Conte quem é o dono dos direitos e como falar com ele."
 
+Cenário: Buscar legenda na internet liga a legenda escolhida sobre o vídeo (issue #392)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    E a internet tem legendas de teste "achou"
+    Quando abro a seção "Filmes"
+    E busco por "Título Único"
+    E abro o primeiro título
+    E toco em "Assistir"
+    E o vídeo está tocando há 1 segundos
+    E aperto "Configurações" no player
+    E escolho "Buscar legendas na internet" nas configurações
+    Então a seção "Legendas da internet" tem a opção "Português (Brasil) · Rls"
+    Quando escolho "Português (Brasil) · Rls" nas configurações
+    Então a legenda da internet está ligada no vídeo
+
+Cenário: Quando o limite diário de legendas acaba, a pessoa lê o aviso (issue #392)
+    Dado que entrei com a lista de teste e o perfil "CaDu"
+    E a internet tem legendas de teste "cota"
+    Quando abro a seção "Filmes"
+    E busco por "Título Único"
+    E abro o primeiro título
+    E toco em "Assistir"
+    E o vídeo está tocando há 1 segundos
+    E aperto "Configurações" no player
+    E escolho "Buscar legendas na internet" nas configurações
+    E escolho "Inglês · Rls" nas configurações
+    Então vejo o texto "limite de legendas da internet de hoje"
+
 Cenário: Configurações mostram as faixas e o estilo da legenda
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro a seção "Filmes"
@@ -144,7 +171,7 @@ Cenário: Configurações mostram as faixas e o estilo da legenda
     E toco em "Assistir"
     E o vídeo está tocando há 1 segundos
     E aperto "Configurações" no player
-    Então as configurações têm as seções "Faixas de vídeo,Faixas de áudio,Faixas de legendas,Configurações de legendas"
+    Então as configurações têm as seções "Faixas de vídeo,Faixas de áudio,Faixas de legendas,Legendas da internet,Configurações de legendas"
     E a seção "Faixas de legendas" tem a opção "Desativar"
     E a seção "Faixas de áudio" tem a opção "Desativar"
     Quando escolho "Grande" nas configurações

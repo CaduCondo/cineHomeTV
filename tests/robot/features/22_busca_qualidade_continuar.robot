@@ -82,6 +82,7 @@ Cenário: Filme assistido: volta no título, mostra a barrinha e continua de ond
     Então o vídeo está tocando há 3 segundos
     Quando toco em Voltar no player
     Então vejo o botão "Continuar de 0:0"
+    E a prévia do título mostra a barrinha de quanto foi assistido
     Quando toco na seta Voltar
     Então o título em foco é "Título Único"
     E a capa de "Título Único" tem a barrinha de quanto foi assistido

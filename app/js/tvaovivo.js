@@ -81,7 +81,11 @@
       var melhor = ordenados[0].canal, cs = [];
       g.itens.forEach(function (it) { if (it.canal.c && cs.indexOf(it.canal.c) < 0) cs.push(it.canal.c); });
       var logo = ''; g.itens.some(function (it) { logo = it.canal.p || ''; return !!logo; });
+      // Gravação (#394): vale o maior prazo entre as versões, e toca pela melhor versão que realmente guarda
+      var comGravacao = ordenados.filter(function (it) { return Number(it.canal.arq) > 0; });
       var item = Object.assign({}, melhor, {
+        arq: comGravacao.length ? Math.max.apply(null, comGravacao.map(function (it) { return Number(it.canal.arq); })) : 0,
+        idGravacao: comGravacao.length ? comGravacao[0].canal.id : melhor.id,
         n: g.itens.length > 1 ? g.base : melhor.n,
         p: logo, c: g.itens[0].canal.c, cs: cs,
         a: Math.max.apply(null, g.itens.map(function (it) { return Number(it.canal.a) || 0; })),
@@ -174,11 +178,32 @@
    *  passado → 'gravado' (se o programa ou o canal tem gravação) ou 'sem-gravacao';
    *  agora → 'ao-vivo';  futuro → 'agendar' (lembrete).
    */
-  function acaoDoPrograma(p, agora, canalGrava) {
+  function acaoDoPrograma(p, agora, canalGrava, diasDoCanal) {
     var q = quando(p, agora);
     if (q === 'futuro') return 'agendar';
     if (q === 'agora') return 'ao-vivo';
-    return p.gravado || canalGrava ? 'gravado' : 'sem-gravacao';
+    if (p.gravado) return 'gravado'; // o provedor marcou este programa como gravado
+    if (!canalGrava) return 'sem-gravacao';
+    // o canal guarda só os últimos N dias (tv_archive_duration): mais antigo que isso não toca (#394)
+    if (diasDoCanal > 0 && p.inicio < agora - diasDoCanal * 86400000) return 'fora-do-limite';
+    return 'gravado';
+  }
+  /** Dias de programas passados que o canal guarda (0 = não guarda). */
+  function diasDeGravacao(canal) { return canal && Number(canal.arq) > 0 ? Math.floor(Number(canal.arq)) : 0; }
+  /** Selo curto da linha do canal ("⏪ 7d") ou '' (#393). */
+  function seloDeGravacao(canal) { var d = diasDeGravacao(canal); return d ? '⏪ ' + d + 'd' : ''; }
+  /** Frase fixa da Programação: diz antes do clique se dá para assistir o que já passou (#393). */
+  function fraseDeGravacao(canal) {
+    var d = diasDeGravacao(canal);
+    return d ? 'Você pode assistir programas dos últimos ' + d + (d === 1 ? ' dia.' : ' dias.') : 'Este canal não guarda programas que já passaram.';
+  }
+  /** Etiqueta embaixo do programa na lista (#394). */
+  function etiquetaDoPrograma(p, agora, marcado, canal) {
+    var q = quando(p, agora);
+    if (q === 'agora') return 'Agora';
+    if (q === 'futuro') return marcado ? '⏰ Lembrete marcado' : '⏰ Lembrar';
+    var a = acaoDoPrograma(p, agora, diasDeGravacao(canal) > 0, diasDeGravacao(canal));
+    return a === 'gravado' ? '▶ Assistir gravado' : a === 'fora-do-limite' ? 'Fora do limite (' + diasDeGravacao(canal) + ' dias)' : 'Sem gravação';
   }
 
 
@@ -348,7 +373,7 @@
     filtrarColuna: filtrarColuna, TEMPO_SEGURAR_MS: TEMPO_SEGURAR_MS, ehSegurar: ehSegurar,
     textoDoEpg: textoDoEpg, amostraDeCanais: amostraDeCanais, decodificarPrograma: decodificarPrograma, montarProgramacao: montarProgramacao,
     chaveDoDia: chaveDoDia, rotuloDoDia: rotuloDoDia, diasDaProgramacao: diasDaProgramacao, rotuloDoControle: rotuloDoControle, rotuloLateral: rotuloLateral, agoraGuardadoVale: agoraGuardadoVale, podarGuardado: podarGuardado, diaVizinho: diaVizinho, programasDoDia: programasDoDia, linhaDoPrograma: linhaDoPrograma, DIAS_PARA_TRAS: DIAS_PARA_TRAS,
-    quando: quando, programaDeAgora: programaDeAgora, acaoDoPrograma: acaoDoPrograma, urlDaGravacao: urlDaGravacao, hora: hora,
+    quando: quando, diasDeGravacao: diasDeGravacao, seloDeGravacao: seloDeGravacao, fraseDeGravacao: fraseDeGravacao, etiquetaDoPrograma: etiquetaDoPrograma, programaDeAgora: programaDeAgora, acaoDoPrograma: acaoDoPrograma, urlDaGravacao: urlDaGravacao, hora: hora,
     agendar: agendar, desagendar: desagendar, chaveDoLembrete: chaveDoLembrete, lembretesNaHora: lembretesNaHora, marcarAvisado: marcarAvisado,
     BANDA_KBPS: BANDA_KBPS, qualidadeInicial: qualidadeInicial, qualidadeAbaixo: qualidadeAbaixo,
     TRAVADA_LONGA_MS: TRAVADA_LONGA_MS, travouDemais: travouDemais, recuperacaoHls: recuperacaoHls, rotuloQualidade: rotuloQualidade

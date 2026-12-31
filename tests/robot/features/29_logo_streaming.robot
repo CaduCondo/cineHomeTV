@@ -30,7 +30,7 @@ Cenário: A capa da série da Max mostra a marca da Max (#239)
     Quando abro a seção "Séries"
     Então a capa "Série Streaming Max" mostra a marca do streaming "max"
 
-Cenário: A tela do filme também mostra a marca do streaming (#237)
+Cenário: A tela do filme mostra a marca do streaming só abaixo da prévia (#237, #403)
     Dado que entrei com a lista de teste e o perfil "CaDu"
     Quando abro o filme "Filme Streaming 10"
     Então a tela do título mostra a marca do streaming "netflix"

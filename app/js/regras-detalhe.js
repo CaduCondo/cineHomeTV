@@ -35,6 +35,15 @@
     return nota == null || isNaN(Number(nota)) ? '' : pagina(tipo) + '?c=all&nota=' + Math.floor(Number(nota));
   }
 
+  /** País de origem → Todos com o filtro "País" (#401). */
+  function linkDoPais(tipo, nome) { var c = K.chaveDoPais(nome); return c ? pagina(tipo) + '?c=all&pais=' + encodeURIComponent(c) : ''; }
+
+  /** Streaming → listagem com o botão da plataforma escolhido (#403). Plataforma que a lista não tem → '' (logo sem link). */
+  function linkDoStreaming(tipo, nome, itens, cats) {
+    var c = K.chaveDoStreaming(nome, itens, cats);
+    return c ? pagina(tipo) + '?c=' + encodeURIComponent('s:' + c) : '';
+  }
+
   /** Gênero → listagem com a categoria do gênero escolhida no menu. Gênero fora do menu → '' (chip sem link). */
   function linkDoGenero(tipo, nome) {
     var chave = K.chaveDoGenero(nome);
@@ -178,7 +187,7 @@
   var API = {
     fundoPromocional: fundoPromocional, colunasDoDetalhe: colunasDoDetalhe, acaoDoCliqueNaPrevia: acaoDoCliqueNaPrevia, DUPLO_CLIQUE_MS: DUPLO_CLIQUE_MS,
     dataDoTitulo: dataDoTitulo, dataDoEpisodio: dataDoEpisodio, dataDaTemporada: dataDaTemporada,
-    dataBR: dataBR, anoDe: anoDe, linkDoAno: linkDoAno, linkDaNota: linkDaNota, linkDoGenero: linkDoGenero,
+    dataBR: dataBR, anoDe: anoDe, linkDoAno: linkDoAno, linkDaNota: linkDaNota, linkDoGenero: linkDoGenero, linkDoPais: linkDoPais, linkDoStreaming: linkDoStreaming,
     escolherPessoa: escolherPessoa, urlDaFoto: urlDaFoto, temNoElenco: temNoElenco, tituloLimpo: tituloLimpo, filmesDoAtor: filmesDoAtor, dadosDaObra: dadosDaObra, fichaDoAtor: fichaDoAtor
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLDetalhe = API;
