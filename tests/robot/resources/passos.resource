@@ -1570,8 +1570,8 @@ Abro a tela "${pagina}"
     App.Abrir Pagina    /${pagina}
     App.Esperar Pagina    ${pagina}
 
-Vejo o menu lateral fechado com os 8 ícones
-    App.Menu Lateral Fechado Com Oito Icones
+Vejo o menu lateral fechado com os 9 ícones
+    App.Menu Lateral Fechado Com Nove Icones
 
 Só o ícone "${id}" do menu lateral está habilitado
     App.So Este Icone Do Menu Lateral Esta Habilitado    ${id}

@@ -2781,14 +2781,14 @@ class AppLib:
             [str(filme_id), int(pct), tipo])
 
     # ---------- Menu lateral de ícones (#241 a #246) ----------
-    def menu_lateral_fechado_com_oito_icones(self):
+    def menu_lateral_fechado_com_nove_icones(self):
         self.page.locator('.cl-menu').wait_for(state='visible')
         itens = self.page.locator('.cl-menu__item')
-        assert itens.count() == 8, f'esperava 8 ícones, achei {itens.count()}'
+        assert itens.count() == 9, f'esperava 9 ícones, achei {itens.count()}'
         larg = self.page.locator('.cl-menu').bounding_box()['width']
         assert larg < 100, f'a coluna devia estar fechada (fina), mede {larg}px'
         self.evidencias.marcar(self.page.locator('.cl-menu'))
-        self.evidencias.provar('Prova: coluna fechada com 8 ícones, largura ' + str(round(larg)) + ' px')
+        self.evidencias.provar('Prova: coluna fechada com 9 ícones, largura ' + str(round(larg)) + ' px')
 
     def so_este_icone_do_menu_lateral_esta_habilitado(self, id_):
         ativos = self.page.eval_on_selector_all('.cl-menu__item.is-atual', 'els => els.map(e => e.dataset.menu)')
