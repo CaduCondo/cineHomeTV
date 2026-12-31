@@ -102,17 +102,19 @@
     var ficha = R.fichaDoResumo(est.info, CL.dadosTmdbGuardados(KIND, x.id));
     var generos = ficha.generos.length ? ficha.generos : K.generosDoItem(x, props.mapaCats).map(function (g) { return g.nome; });
     var linha = R.detalhes(x, { generos: generos });
-    var sinopse = R.cortarSinopse(ficha.sinopse, regimeCurto(props.regime) ? 220 : 380);
+    var sinopse = R.cortarSinopse(ficha.sinopse, regimeCurto(props.regime) ? 140 : 240);
     return h('div', { className: 'resumo', 'data-testid': 'resumo', role: 'region', 'aria-label': 'Resumo de ' + x.n },
       h('div', { className: 'resumo__topo' },
         h('h2', { className: 'resumo__nome' }, x.n),
+        // botão no topo, entre o título e o ×: ocupa o espaço que antes ficava vazio e deixa o bloco mais baixo (#399, pedido de 31/dez)
+        h(C.ActionButton, { variant: 'primary', icon: 'play', onClick: props.onAbrir }, 'Ver mais informações'),
         h('button', { type: 'button', className: 'resumo__fechar', 'data-testid': 'resumo-fechar', 'aria-label': 'Fechar resumo', onClick: props.onFechar }, '×')),
       linha.length > 0 && h('div', { className: 'resumo__linha' }, linha.map(function (t, i) { return h('span', { key: i, className: 'resumo__chip' }, t); })),
       sinopse
         ? h('p', { className: 'resumo__sinopse' }, sinopse)
         : h('p', { className: 'resumo__sinopse muted' }, est.carregando ? 'Carregando sinopse…' : est.erro ? 'Não foi possível carregar a sinopse agora.' : 'Sem sinopse nesta lista.'),
-      ficha.elenco.length > 0 && h('p', { className: 'resumo__elenco' }, h('b', null, 'Elenco: '), ficha.elenco.join(', ')),
-      h('div', { className: 'resumo__acoes' }, h(C.ActionButton, { variant: 'primary', icon: 'play', onClick: props.onAbrir }, 'Ver mais informações')));
+      ficha.elenco.length > 0 && h('p', { className: 'resumo__elenco' }, h('b', null, 'Elenco: '), ficha.elenco.slice(0, 4).join(', ')),
+      );
   }
   function regimeCurto(r) { return r === 'phone'; }
 

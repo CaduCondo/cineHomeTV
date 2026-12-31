@@ -96,6 +96,7 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 
 ### Resumo do título na listagem (issue #399, pedido do CaDu de 31/dez/2026) — pronto
 - Em **Filmes** e **Séries**, **1 clique/toque** numa capa (ou o **foco pelas setas**, depois de uma pausa de 0,4 s, para passar rápido não abrir nada) abre um **resumo logo abaixo da fileira** do título destacado, ocupando a largura da grade. A lista não muda de página.
+- **Resumo fino (pedido de 31/dez):** o botão **Ver mais informações** fica no topo, entre o nome e o ×; a sinopse é cortada em 2 linhas e o elenco em 1 (no celular o elenco some), para a fileira de baixo continuar visível.
 - O resumo traz: nome, ano, nota **X,XX**, duração, classificação, país, gêneros (dados do TMDB só quando já guardados), marcas de streaming, **sinopse** (do provedor; se faltar, do TMDB guardado) e elenco principal. Sem sinopse, o bloco avisa ("Sem sinopse nesta lista." / "Carregando sinopse…" / erro claro); nunca fica vazio nem some.
 - **2º clique/OK no mesmo título** ou o botão **Ver mais informações** abre a página completa. Segurar a capa continua pondo/tirando da **Minha lista**.
 - O resumo **fecha** ao trocar de categoria, busca, ordem ou filtro, e pelo botão **×** (44 px no celular). Ao **voltar** da página de um título o foco volta à capa, mas o resumo **não** reabre sozinho.
