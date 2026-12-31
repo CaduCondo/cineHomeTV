@@ -11,7 +11,7 @@ test('Dado o mesmo filme dublado e legendado, Quando agrupo, Então fica um card
   assert.equal(r.itens.length, 1);
   assert.equal(r.itens[0].id, '2', 'o dublado/padrão fica na frente do legendado');
   assert.equal(r.itens[0].n, '(Des)encanto');
-  assert.deepEqual(r.itens[0].idiomas.map(i => i.rotulo), ['Padrão', 'Legendado']);
+  assert.deepEqual(r.itens[0].idiomas.map(i => i.rotulo), ['Dublado', 'Legendado']);
   assert.deepEqual(r.itens[0].cs.sort(), ['10', '11']);
   assert.equal(r.grupoDe['1'], '2', 'favorito antigo do legendado aponta para o card que ficou');
 });
@@ -56,4 +56,31 @@ test('idiomasDe acha as versões de um título na lista crua; sozinho devolve []
 
 test('idsDoGrupoTitulos troca ids antigos, sem repetir', () => {
   assert.deepEqual(K.idsDoGrupoTitulos(['1', '2', '9'], { 1: '2', 2: '2' }), ['2']);
+});
+
+test('Exemplo do CaDu: as 4 versões de "O Morro dos Ventos Uivantes" viram um card só, sem ano, qualidade nem etiqueta', () => {
+  const lista = [
+    { id: '1', n: 'O Morro dos Ventos Uivantes', y: 2026, p: 'a' },
+    { id: '2', n: 'O Morro dos Ventos Uivantes - 2026', y: 2026, p: 'a' },
+    { id: '3', n: 'O Morro dos Ventos Uivantes [L] - 2026', y: 2026, p: 'b' },
+    { id: '4', n: 'O Morro dos Ventos Uivantes 4K [HDR] - 2026', y: 2026, p: 'c' }
+  ];
+  const r = K.agruparTitulos(lista);
+  assert.equal(r.itens.length, 1);
+  assert.equal(r.itens[0].n, 'O Morro dos Ventos Uivantes');
+  assert.equal(r.itens[0].id, '1', 'abre pela versão dublada mais leve');
+  const v = r.itens[0].variantes.map(x => `${x.rotulo}${x.qualidade ? ' ' + x.qualidade : ''}`);
+  assert.deepEqual(v, ['Dublado', 'Dublado 4K', 'Legendado']);
+});
+
+test('Quando o nome tem qualidade, ano e etiquetas, Então só o título sobra (com ou sem hífen)', () => {
+  assert.equal(K.nomeDoTitulo('Filme 4K [HDR] - 2026'), 'Filme');
+  assert.equal(K.nomeDoTitulo('Filme [D] - 2026'), 'Filme');
+  assert.equal(K.nomeDoTitulo('Filme [L] 1080p'), 'Filme');
+  assert.equal(K.nomeDoTitulo('Duna 2'), 'Duna 2');
+  assert.equal(K.nomeDoTitulo('HD Contra [HD]'), 'HD Contra');
+});
+
+test('Filmes 4K de nomes iguais mas anos diferentes continuam separados', () => {
+  assert.equal(K.agruparTitulos([{ id: '1', n: 'Duna 4K - 1984', y: 1984 }, { id: '2', n: 'Duna 4K - 2021', y: 2021 }]).itens.length, 2);
 });

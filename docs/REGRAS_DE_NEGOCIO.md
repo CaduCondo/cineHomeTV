@@ -563,13 +563,15 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - Arquivo .m3u grande é lido em fatias, com andamento na tela. Dica: não baixe o .m3u (o Chrome bloqueia); use **Colar mensagem** ou **Usuário e senha**, que baixam sem criar arquivo.
 - Onde importar uma vez para todos: Painel > Minha lista > **Publicar para todos** (Firestore, plano grátis: 1 GiB, 50 mil leituras/dia; cada aparelho baixa ao entrar e a cada 6 h).
 
-## Títulos repetidos (dublado/legendado) e ano no nome (pedido do CaDu, 30/dez/2026)
+## Títulos repetidos (dublado/legendado/4K) e ano no nome (pedidos do CaDu, 30 e 31/dez/2026; issues #369 a #372)
 
-- Filmes e séries repetidos na lista (dublado e legendado) viram **um card só**. A pessoa escolhe **Dublado/Legendado dentro do vídeo** (Configurações › Idioma), continuando do mesmo ponto. Na série troca para o mesmo episódio (temporada e número) da outra versão.
-- **Quando juntar (regra segura):** mesmo nome (sem ano, acento, pontuação e etiqueta de idioma) **e** mesmo ano. Mesmo nome com anos diferentes (refilmagem, ex.: Duna 1984 e 2021) **nunca** se junta. Sem ano: só junta com outro sem ano, ou com o único título de mesmo nome que tenha o **mesmo pôster**. Na dúvida, fica separado.
-- O card que fica é o dublado (senão o padrão, senão o legendado). Favoritos, notas e "continuar assistindo" antigos dos códigos juntados continuam valendo (`grupoDe`). A lista guardada no aparelho não muda: o agrupamento é feito só na hora de mostrar.
-- O **ano e a etiqueta de idioma saem do nome** mostrado (a data já aparece sobre a capa). Código: `app/js/catalog.js` (`agruparTitulos`, `nomeDoTitulo`, `idiomasDe`); testes em `tests/unit/titulos-repetidos.test.js`.
-- Limite conhecido: títulos com nomes diferentes nas duas versões (ex.: tradução diferente) não são juntados.
+- Filmes e séries repetidos na lista (dublado, legendado [L], 4K/HDR) viram **um card só**. Dentro do vídeo, em Configurações do player, a pessoa escolhe **Idioma** (Dublado/Legendado) e **Qualidade do filme** (4K, HDR...), continuando do mesmo ponto. Na série a troca de idioma vai para o mesmo episódio (temporada e número) da outra versão.
+- **Quando juntar (regra segura):** mesmo nome (sem ano, qualidade, etiqueta de idioma, acento e pontuação) **e** mesmo ano. Mesmo nome com anos diferentes (refilmagem, ex.: Duna 1984 e 2021) **nunca** se junta. Sem ano: só junta com o único título de mesmo nome que tenha o **mesmo pôster**. Na dúvida, fica separado.
+- O card que abre é o **dublado** (nome sem etiqueta conta como dublado quando existe um [L]) e, no mesmo idioma, a versão **mais leve** (sem 4K). Favoritos, notas e "continuar assistindo" antigos dos códigos juntados continuam valendo. A lista guardada no aparelho não muda: o agrupamento é só na hora de mostrar.
+- **Preferência** (Configurações › Qualidade da imagem › "Filmes e séries começam em"): Dublado (padrão) ou Legendado. Vale quando o título tem as duas versões.
+- O **nome mostrado não leva ano, qualidade (4K, HDR, 1080p, HEVC...) nem [L]/[D]**, com ou sem hífen separando. Código: `app/js/catalog.js` (`agruparTitulos`, `nomeDoTitulo`, `idiomasDe`); testes em `tests/unit/titulos-repetidos.test.js`.
+- Limite conhecido: versões com nomes diferentes (tradução diferente) não são juntadas.
+
 ## Área Kids (30/dez/2026, pedido do Cadu)
 
 - Novo item **Kids** no menu lateral (depois de Séries), colorido, e um 4º card colorido na Home. Os textos dos cards da Home ficam **centralizados**.

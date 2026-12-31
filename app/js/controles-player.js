@@ -541,14 +541,14 @@
       var self = this, f = this.f, v = this.r.v, foco = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.item : null;
       this.corpo.innerHTML = '';
 
-      // Idioma do título (Dublado/Legendado), quando a lista tem as duas versões
-      var ids = this.r.idiomasDisponiveis ? this.r.idiomasDisponiveis() : null;
-      if (ids) {
-        var r0 = this.r;
-        this._secao('audio', 'Idioma', ids.map(function (o) {
-          return { id: 'i:' + o.idioma, rotulo: o.rotulo, ativo: r0.idiomaAtual === o.idioma, acao: function () { r0.trocarIdioma(o); } };
-        }));
-      }
+      // Versões do título (Dublado/Legendado e 4K/HDR), quando a lista tem mais de uma
+      var r0 = this.r, ids = r0.idiomasDisponiveis ? r0.idiomasDisponiveis() : null, qs = r0.qualidadesDisponiveis ? r0.qualidadesDisponiveis() : null;
+      if (ids) this._secao('audio', 'Idioma', ids.map(function (o) {
+        return { id: 'i:' + o.idioma, rotulo: o.rotulo, ativo: o.ativo, acao: function () { r0.trocarIdioma(o); } };
+      }));
+      if (qs) this._secao('video', 'Qualidade do filme', qs.map(function (o) {
+        return { id: 'q:' + o.id, rotulo: o.qualidade || 'Padrão', ativo: r0.variante && String(r0.variante.id) === String(o.id), acao: function () { r0.trocarVariante(o); } };
+      }));
 
       // Faixas de vídeo: Automática (se houver várias qualidades), cada qualidade e Desativar (só o som)
       var semImagem = document.body.classList.contains('so-audio');
