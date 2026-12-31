@@ -41,7 +41,7 @@ Registro do que foi pedido e decidido, em ordem. O Claude atualiza este arquivo 
 - Controlar onde o app foi instalado e se está online (limite de telas ao mesmo tempo, que o administrador define). MAC não dá para ler: usar código do aparelho (ver `docs/REGRAS_DE_NEGOCIO.md`).
 - Administrador: usuário `5511982069969` (antes `010101`), plano Grátis, sem limite de dispositivos, com botão **Criar usuário** na home. A senha dele **não** vai para o repositório.
 - Criação de usuário: automático/manual → plano (Grátis, Degustação 2h, Mensal, Trimestral, Semestral, Anual, 2 Anos, 3 Anos) → telas (1 a 5; Degustação é 1) → Criar → **Compartilhar por WhatsApp** com mensagem pronta.
-- Mensagens de erro de login sempre iguais (não dizer qual errou); tratar todas as possibilidades. Tem **Esqueci minha senha** (método escolhido: código por e-mail + redefinição pelo administrador).
+- Mensagens de erro de login sempre iguais (não dizer qual errou); tratar todas as possibilidades. Tem **Esqueci minha senha** (31/dez/2026, CaDu): digita usuário (13 números) ou e-mail; código por e-mail que vale **1 minuto**; com o código certo já abre a home. Em aberto: opção de criar senha nova ali (perguntado ao CaDu).
 - Futuro: usuário recarrega o plano sozinho com **Pix** automático; planos empilham (novo começa quando o atual acaba).
 
 ### Perfil e favoritos (pedido)

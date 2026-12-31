@@ -185,10 +185,10 @@ Cenário: Tela do plano já em uso por outro aparelho: o novo entra
 Cenário: Esqueci minha senha responde igual para usuário que existe e que não existe
     Dado que estou na tela de entrar
     Quando toco em "Esqueci minha senha"
-    E peço a recuperação para o usuário "999999"
-    Então vejo o texto "Se houver um cadastro, enviamos um código"
-    Quando peço a recuperação para o usuário "5511911111111"
-    Então vejo o texto "Se houver um cadastro, enviamos um código"
+    E peço a recuperação para "5599999999999"
+    Então vejo o texto "Se houver um cadastro com e-mail, enviamos um código"
+    Quando peço a recuperação para "5511911111111"
+    Então vejo o texto "Se houver um cadastro com e-mail, enviamos um código"
 
 Cenário: Cliente sai da conta e volta para entrar
     Dado que entrei como cliente com o perfil "Ana"

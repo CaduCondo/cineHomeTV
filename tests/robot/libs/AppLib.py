@@ -417,6 +417,9 @@ class AppLib:
     def preencher_campo(self, indice, valor):
         self.page.locator('.cl-field__input').nth(int(indice)).fill(valor)
 
+    def preencher_campo_por_nome(self, nome, valor):
+        self.page.locator(f'.cl-field__input[name="{nome}"]').fill(valor)
+
     def buscar(self, texto):
         """Escreve na busca de Filmes/Séries. Na TV o teclado na tela abre por cima da página (flutuante, issue #119):
         fecha pelo "‹ Voltar" dele, como a pessoa faria com o controle antes de ir para os títulos."""
@@ -1637,6 +1640,23 @@ class AppLib:
         self.page.wait_for_selector('.cl-digits__caret')
         self.page.wait_for_timeout(150)
         self.page.keyboard.type(usuario, delay=20)
+
+    def instalar_relogio_do_aparelho(self):
+        """Liga o relógio controlável do navegador (o tempo passa normalmente até a gente adiantar)."""
+        self.page.clock.install()
+
+    def adiantar_relogio_do_aparelho(self, segundos):
+        """Adianta o relógio do aparelho (e dispara os temporizadores da tela): testa o código de 1 minuto sem esperar."""
+        self.page.clock.fast_forward(int(float(segundos) * 1000))
+
+    def botao_esta(self, nome, estado):
+        """O botão (nome começa com `nome`) está 'ligado' ou 'desligado' (disabled)."""
+        alvo = self.page.locator('button', has_text=nome).first
+        alvo.wait_for(state='visible')
+        desligado = alvo.is_disabled()
+        if (estado == 'desligado') != desligado:
+            raise AssertionError(f'O botão {nome!r} está {"desligado" if desligado else "ligado"}; esperado {estado}.')
+        self.evidencias.marcar(alvo)
 
     def ver_botao_da_tela_de_entrar(self, nome):
         alvo = self.page.get_by_role('button', name=nome, exact=True)

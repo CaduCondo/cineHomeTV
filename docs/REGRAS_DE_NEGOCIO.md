@@ -52,11 +52,14 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 - **Contas de exemplo** (modo de teste) só existem no computador local (`localhost`), ligadas por `?modoLogin=teste`. No site publicado esse pedido é ignorado.
 - Ainda **pendente no login de verdade**: limite de telas ao mesmo tempo (o servidor precisa registrar o aparelho, issue #20) e envio do código de "Esqueci minha senha" (issue #21).
 
-## 6. Esqueci minha senha
+## 6. Esqueci minha senha (issues #439, #440, #441)
 
-- Se o usuário cadastrou um **e-mail**, recebe um **código de 6 números** (vale 10 minutos, uso único, 5 tentativas). Com o código ele define uma senha nova.
-- A resposta na tela é **a mesma** exista ou não o usuário: "Se houver um cadastro, enviamos um código para o e-mail dele."
-- Quem não tem e-mail pede ao administrador, que gera uma senha nova.
+- A pessoa digita o **usuário (13 números) ou o e-mail** cadastrado. Se a conta existe e tem e-mail, o sistema envia um **código de 6 números** por e-mail.
+- O código **vale 1 minuto**, é de **uso único** e tem **5 tentativas**. Com o código certo o app **já entra** (mesmo caminho do login: confere plano e telas, depois perfis/home). A senha esquecida **não é trocada** nesse caminho.
+- O e-mail pode demorar: a tela mostra a contagem do minuto e o botão **Enviar outro código** (liberado 20 segundos depois do envio, ou quando o código vence). Limite de **5 envios por hora** por conta.
+- A resposta na tela é **a mesma** exista ou não a conta (ou o e-mail): "Se houver um cadastro com e-mail, enviamos um código." Código errado, vencido ou conta bloqueada: sempre "Código inválido ou vencido".
+- **Cadastrar o e-mail:** em **Perfil → Minhas informações → E-mail**. Um e-mail só pode estar em uma conta. Sem e-mail cadastrado não há como receber o código: peça uma senha nova ao administrador.
+- No servidor: `lib/recuperarSenha.js` (função `/api/recuperar`). O código nunca é guardado em texto (só um resumo) e o documento `recuperacoes/{uid}` é só do servidor. O envio usa o Resend (`RESEND_API_KEY` e, para outro remetente, `EMAIL_DE`, na Vercel). No modo de teste (computador, `?modoLogin=teste`) não há e-mail: o código é sempre `123456` e a conta de teste `5511911111111` já tem e-mail.
 
 ## 7. Perfis
 

@@ -340,6 +340,21 @@
     });
   };
 
+  /**
+   * Depois de entrar (com senha ou com o código do Esqueci minha senha): cliente baixa a lista que o administrador
+   * publicou (#97); sem lista publicada e sem lista no aparelho usa o catálogo de exemplo; falhou o download: avisa
+   * (`aviso(texto)` para andamento, `erro(texto)` para falha) e segue com o que tiver. Depois vai para perfis/home.
+   */
+  CL.concluirEntrada = function (papel, aviso, erro) {
+    var seguir = function () { location.href = CL.profile() ? 'home.html' : 'perfis.html'; };
+    var exemplo = function () { return CL.hasList() ? Promise.resolve() : CL.saveCatalog(CL.demoCatalog()); };
+    var lista = papel === 'admin' ? Promise.resolve() : CL.receberListaPublicada(aviso);
+    return lista.then(exemplo).then(seguir, function (e) {
+      erro((e && e.message) || 'Não foi possível baixar a lista.');
+      return exemplo().then(function () { setTimeout(seguir, 2500); });
+    });
+  };
+
   /** Nas telas do cliente: confere a lista publicada no máximo a cada 6 h, em segundo plano. Mudou: recarrega a tela. */
   CL.conferirListaPublicada = function () {
     if (CL.isAdmin() || !CL.auth.versaoPublicada) return;

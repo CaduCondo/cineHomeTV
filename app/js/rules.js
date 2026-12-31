@@ -176,6 +176,39 @@
     return c.join('');
   }
 
+  /* ---------------------------------------------------------------------
+   * ESQUECI MINHA SENHA (issues #439, #440, #441, pedido do Cadu em 31/dez/2026)
+   * A pessoa digita o usuário (13 números) OU o e-mail; recebe por e-mail um código de 6 números
+   * que vale 1 minuto; com o código certo o app já entra.
+   * --------------------------------------------------------------------- */
+  var CODIGO = { TAMANHO: 6, VALIDADE_S: 60, REENVIO_S: 20, MAX_TENTATIVAS: 5, MAX_ENVIOS_HORA: 5 };
+
+  /** E-mail em forma simples: algo@dominio.ext (sem espaços). Não prova que existe; só filtra erro de digitação. */
+  function validarEmail(texto) {
+    var t = String(texto == null ? '' : texto).trim();
+    return t.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t);
+  }
+
+  /** O que a pessoa digitou na recuperação: { tipo:'usuario'|'email', valor } ou { tipo:null }. E-mail vai em minúsculas. */
+  function identificarRecuperacao(texto) {
+    var t = String(texto == null ? '' : texto).trim();
+    if (validarUsuario(t).ok) return { tipo: 'usuario', valor: t };
+    if (validarEmail(t)) return { tipo: 'email', valor: t.toLowerCase() };
+    return { tipo: null, valor: t };
+  }
+
+  /** Caracteres que o campo "usuário ou e-mail" deixa digitar (letra, número, @ . _ + -); só números: no máximo 13. */
+  function limparIdentificador(texto) {
+    var t = String(texto == null ? '' : texto).replace(/[^A-Za-z0-9@._+\-]/g, '').slice(0, 254);
+    return /^\d+$/.test(t) ? t.slice(0, TAM_USUARIO) : t;
+  }
+
+  /** Código de 6 números sorteado com a mesma fonte segura da senha. */
+  function gerarCodigo(rng) {
+    var sorteio = rng || rngSeguro;
+    return String(Math.floor(sorteio() * 1000000)).padStart(CODIGO.TAMANHO, '0');
+  }
+
   /* =====================================================================
    * TELAS ONLINE AO MESMO TEMPO
    * ===================================================================== */
@@ -1000,7 +1033,7 @@
     validarNomeDePerfil: validarNomeDePerfil, CORES_DE_PERFIL: CORES_DE_PERFIL, AVATARES: AVATARES, emojiDoAvatar: emojiDoAvatar, escolhaDoPerfil: escolhaDoPerfil, decidirEntrada: decidirEntrada,
     PLANOS: PLANOS, TELAS_MIN: TELAS_MIN, TELAS_MAX: TELAS_MAX, JANELA_ONLINE_MS: JANELA_ONLINE_MS, MENSAGENS: MENSAGENS,
     planosDisponiveis: planosDisponiveis, adicionarMeses: adicionarMeses, novoPeriodo: novoPeriodo, planoAtivo: planoAtivo,
-    telasPermitidas: telasPermitidas, gerarSenha: gerarSenha, validarUsuario: validarUsuario, validarSenha: validarSenha, TAM_USUARIO: TAM_USUARIO, SENHA_MIN: SENHA_MIN, SENHA_MAX: SENHA_MAX, MSG_SENHA: MSG_SENHA, MSG_USUARIO: MSG_USUARIO,
+    telasPermitidas: telasPermitidas, CODIGO: CODIGO, validarEmail: validarEmail, identificarRecuperacao: identificarRecuperacao, limparIdentificador: limparIdentificador, gerarCodigo: gerarCodigo, gerarSenha: gerarSenha, validarUsuario: validarUsuario, validarSenha: validarSenha, TAM_USUARIO: TAM_USUARIO, SENHA_MIN: SENHA_MIN, SENHA_MAX: SENHA_MAX, MSG_SENHA: MSG_SENHA, MSG_USUARIO: MSG_USUARIO,
     validarUsuarioManual: validarUsuarioManual, limparTelefone: limparTelefone, podeEntrar: podeEntrar, BloqueioTentativas: BloqueioTentativas,
     mensagemDeErro: mensagemDeErro, bloqueadoPeloNavegador: bloqueadoPeloNavegador, servidorDoVideo: servidorDoVideo, textoBoasVindas: textoBoasVindas, linkWhatsApp: linkWhatsApp, dataBR: dataBR, dataHoraBR: dataHoraBR, avisoListaVencida: avisoListaVencida
   };

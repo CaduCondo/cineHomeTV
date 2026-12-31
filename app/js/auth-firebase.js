@@ -53,6 +53,16 @@
     Object.keys(f).forEach(function (k) { o[k] = valor(f[k]); });
     return o;
   }
+  /** uid dentro do token de login (JWT: o meio é um JSON em base64url com `user_id`). '' se não der para ler. */
+  function uidDoToken(idToken) {
+    try {
+      var meio = String(idToken || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (meio.length % 4) meio += '=';
+      var json = typeof atob === 'function' ? atob(meio) : Buffer.from(meio, 'base64').toString('binary');
+      var d = JSON.parse(json);
+      return d.user_id || d.sub || '';
+    } catch (e) { return ''; }
+  }
   /** Períodos guardados (milissegundos) -> com Date, que é o que js/rules.js espera. */
   function periodosComoDatas(lista) {
     return (lista || []).map(function (p) {
@@ -73,7 +83,7 @@
     this.apiBase = opcoes.apiBase || '';
     this.urls = Object.assign({}, URLS_PADRAO, opcoes.urls || {});
     this.modo = 'firebase';
-    this.MSG_RECUPERACAO = 'Se houver um cadastro, enviamos um código para o e-mail dele.';
+    this.MSG_RECUPERACAO = 'Se houver um cadastro com e-mail, enviamos um código. Ele vale 1 minuto.';
   }
 
   /* ---------- armazenamento local (só sessão e token; nunca a senha) ---------- */
@@ -149,25 +159,36 @@
         // Qualquer outro erro (usuário não existe, senha errada, conta desativada): mensagem ÚNICA.
         return falhou('credenciais');
       }
-      var tk = r.corpo, uid = tk.localId;
-      return Promise.all([self._lerDoc('usuarios/' + uid, tk.idToken), self._lerDoc('usuarios/' + uid + '/periodos', tk.idToken)]).then(function (docs) {
-        // Conta sem cadastro no banco: não deveria existir; trata como credencial inválida (não revela nada).
-        if (!docs[0]) return falhou('credenciais');
+      return self._abrirSessao(r.corpo, usuario, aparelhoId, function () {
         chaves.forEach(function (k) { bloq.registrarSucesso(k); });
         salvarBloqueio();
+      }).then(function (res) { return res.codigo === 'credenciais' ? falhou('credenciais') : res; });
+    });
+  };
 
-        var u = campos(docs[0]);
-        var periodos = ((docs[1] && docs[1].documents) || []).map(campos);
-        var limite = R.telasPermitidas(periodosComoDatas(periodos), u.papel, new Date(agora));
-        if (R.podeEntrar([], aparelhoId, limite, agora).motivo === 'plano_vencido') return { ok: false, codigo: 'plano_vencido' };
+  /**
+   * Parte comum de entrar com senha e entrar com código: lê a conta e os planos no banco, confere plano vencido,
+   * guarda token e sessão e avisa o servidor (telas ao mesmo tempo). `aoAutenticar` roda depois de achar a conta
+   * (aqui o login por senha zera as tentativas erradas). Resultado: { ok:true, papel } | { ok:false, codigo }.
+   */
+  ServicoAuthFirebase.prototype._abrirSessao = function (tk, usuario, aparelhoId, aoAutenticar) {
+    var self = this, agora = this.agora(), uid = tk.localId || uidDoToken(tk.idToken); // entrar com código não devolve localId: o uid vem dentro do token
+    return Promise.all([self._lerDoc('usuarios/' + uid, tk.idToken), self._lerDoc('usuarios/' + uid + '/periodos', tk.idToken)]).then(function (docs) {
+      // Conta sem cadastro no banco: não deveria existir; trata como credencial inválida (não revela nada).
+      if (!docs[0]) return { ok: false, codigo: 'credenciais' };
+      if (aoAutenticar) aoAutenticar();
 
-        self._gravar(CHAVE_TOKEN, { idToken: tk.idToken, refreshToken: tk.refreshToken, expiraEm: agora + Number(tk.expiresIn) * 1000 });
-        self._gravar(CHAVE_SESSAO, { usuario: usuario, uid: uid, papel: u.papel, aparelhoId: aparelhoId, entrouEm: agora, periodos: periodos });
-        self._queda = null;
-        // Telas ao mesmo tempo: o servidor registra este aparelho e derruba o mais antigo se passou do limite.
-        // Se o servidor não responder (ex.: computador local, sem funções da Vercel) o login segue sem o controle.
-        return self._avisarSessao('entrar', aparelhoId, tk.idToken).then(function () { return { ok: true, papel: u.papel }; });
-      });
+      var u = campos(docs[0]);
+      var periodos = ((docs[1] && docs[1].documents) || []).map(campos);
+      var limite = R.telasPermitidas(periodosComoDatas(periodos), u.papel, new Date(agora));
+      if (R.podeEntrar([], aparelhoId, limite, agora).motivo === 'plano_vencido') return { ok: false, codigo: 'plano_vencido' };
+
+      self._gravar(CHAVE_TOKEN, { idToken: tk.idToken, refreshToken: tk.refreshToken, expiraEm: agora + Number(tk.expiresIn) * 1000 });
+      self._gravar(CHAVE_SESSAO, { usuario: usuario, uid: uid, papel: u.papel, aparelhoId: aparelhoId, entrouEm: agora, periodos: periodos });
+      self._queda = null;
+      // Telas ao mesmo tempo: o servidor registra este aparelho e derruba o mais antigo se passou do limite.
+      // Se o servidor não responder (ex.: computador local, sem funções da Vercel) o login segue sem o controle.
+      return self._avisarSessao('entrar', aparelhoId, tk.idToken).then(function () { return { ok: true, papel: u.papel }; });
     });
   };
 
@@ -501,9 +522,60 @@
 
   /* ---------- esqueci minha senha ---------- */
 
-  /** Sempre a mesma resposta, exista ou não o usuário (não revela cadastros). Envio de verdade: issue #21. */
-  ServicoAuthFirebase.prototype.pedirRecuperacao = function () {
-    return Promise.resolve({ ok: true, mensagem: this.MSG_RECUPERACAO });
+  /* ---------- esqueci minha senha (issues #439-#441): função /api/recuperar ---------- */
+
+  /**
+   * Pede o código por e-mail. `identificador` = usuário (13 números) ou e-mail. A resposta é SEMPRE a mesma
+   * (não revela se existe cadastro). { ok:true, mensagem, validadeSegundos, reenviarEmSegundos } ou { ok:false, erro }.
+   */
+  ServicoAuthFirebase.prototype.pedirRecuperacao = function (identificador) {
+    var padrao = { ok: true, mensagem: this.MSG_RECUPERACAO, validadeSegundos: R.CODIGO.VALIDADE_S, reenviarEmSegundos: R.CODIGO.REENVIO_S };
+    return this._post(this.apiBase + '/api/recuperar', { acao: 'pedir', identificador: String(identificador || '') }).then(function (r) {
+      if (!r.corpo || !r.ok) return { ok: false, erro: 'Não foi possível enviar agora. Tente de novo em instantes.' };
+      return Object.assign({}, padrao, r.corpo.mensagem ? { mensagem: r.corpo.mensagem } : {});
+    }).catch(function () { return { ok: false, erro: R.MENSAGENS.semRede }; });
+  };
+
+  /**
+   * Confere o código e, estando certo, já entra (como o login normal: plano, telas, sessão).
+   * { ok:true, papel } | { ok:false, codigo:'codigo_invalido'|'plano_vencido'|'sem_rede'|'servidor_indisponivel' }.
+   */
+  ServicoAuthFirebase.prototype.confirmarRecuperacao = function (identificador, codigo, aparelhoId) {
+    var self = this;
+    return this._post(this.apiBase + '/api/recuperar', { acao: 'confirmar', identificador: String(identificador || ''), codigo: String(codigo || '') }).then(function (r) {
+      if (!r.corpo) return { ok: false, codigo: 'servidor_indisponivel' };
+      if (!r.ok || !r.corpo.ok) return { ok: false, codigo: r.corpo.codigo === 'codigo_invalido' ? 'codigo_invalido' : 'servidor_indisponivel' };
+      var url = self.urls.auth + '/v1/accounts:signInWithCustomToken?key=' + encodeURIComponent(self.config.apiKey);
+      return self._post(url, { token: r.corpo.customToken, returnSecureToken: true }).then(function (t) {
+        if (!t.ok) return { ok: false, codigo: 'codigo_invalido' };
+        return self._abrirSessao(t.corpo, r.corpo.usuario, aparelhoId, null).then(function (res) {
+          return res.codigo === 'credenciais' ? { ok: false, codigo: 'codigo_invalido' } : res;
+        });
+      });
+    }).catch(function () { return { ok: false, codigo: 'sem_rede' }; });
+  };
+
+  /** E-mail cadastrado na própria conta (ou ''), lido do banco com o token de quem está logado. */
+  ServicoAuthFirebase.prototype.meuEmail = function () {
+    var self = this, sessao = this.sessao();
+    if (!sessao) return Promise.resolve('');
+    return this._token().then(function (t) {
+      if (!t) return '';
+      return self._lerDoc('usuarios/' + sessao.uid, t).then(function (d) { return d ? (campos(d).email || '') : ''; });
+    }).catch(function () { return ''; });
+  };
+
+  /** Cadastra ou troca o e-mail da própria conta. { ok:true, email } | { ok:false, codigo, erro }. */
+  ServicoAuthFirebase.prototype.salvarEmail = function (email) {
+    var self = this;
+    if (!this.sessao()) return Promise.resolve({ ok: false, codigo: 'nao_autorizado' });
+    return this._token().then(function (idToken) {
+      if (!idToken) return { ok: false, codigo: 'nao_autorizado' };
+      return self._post(self.apiBase + '/api/recuperar', { acao: 'salvar-email', email: String(email || '') }, { Authorization: 'Bearer ' + idToken }).then(function (r) {
+        if (!r.corpo) return { ok: false, codigo: 'servidor_indisponivel', erro: 'O servidor não respondeu. Ele funciona no site publicado (Vercel).' };
+        return r.corpo;
+      });
+    }).catch(function () { return { ok: false, codigo: 'sem_rede', erro: R.MENSAGENS.semRede }; });
   };
 
   var API = { ServicoAuthFirebase: ServicoAuthFirebase, DOMINIO: DOMINIO };
