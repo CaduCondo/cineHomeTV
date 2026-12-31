@@ -100,6 +100,8 @@
         // programa de agora com início e fim (#118) e a barrinha de quanto já passou (#103)
         h('span', { className: 'tvc__agora' }, agora ? T.linhaDoPrograma(agora) : (carregado ? 'Nenhum programa encontrado' : '')),
         agora && agora.fim > agora.inicio ? (function () { var pct = Math.max(2, Math.min(100, Math.round((Date.now() - agora.inicio) / (agora.fim - agora.inicio) * 100))); /* --p: a cor muda com o avanço do programa (CSS), igual à barrinha dos filmes (#127) */ return h('span', { className: 'tvc__prog-barra', 'aria-hidden': 'true', 'data-pct': pct, style: { '--p': pct } }, h('i', { style: { width: pct + '%' } })); })() : null),
+      // selo de gravação (#393): este canal guarda programas que já passaram, por N dias
+      T.seloDeGravacao(c) ? h('span', { className: 'tvc__grav', title: T.fraseDeGravacao(c) }, T.seloDeGravacao(c)) : null,
       c.variantes && c.variantes.length > 1 ? h('span', { className: 'tvc__qual', title: 'Qualidades: ' + c.variantes.map(function (v) { return v.qualidade || 'padrão'; }).join(', ') }, c.variantes[0].qualidade) : null,
       props.fav ? h('span', { className: 'tvc__fav', title: 'Favorito' }, h(C.Icon, { name: 'heart', size: 18, fill: true })) : null);
   }
@@ -193,9 +195,10 @@
     }, [st.estado, st.parcial, dia]);
     function avisar(t) { setAviso(t); clearTimeout(avisar.t); avisar.t = setTimeout(function () { setAviso(''); }, 4000); }
     function escolher(p) {
-      var acao = T.acaoDoPrograma(p, Date.now(), c.arq > 0);
+      var acao = T.acaoDoPrograma(p, Date.now(), c.arq > 0, T.diasDeGravacao(c));
       if (acao === 'ao-vivo') return props.aoAoVivo(c);
       if (acao === 'sem-gravacao') return avisar('Programa indisponível: este canal não guarda gravação dele.');
+      if (acao === 'fora-do-limite') return avisar('Programa indisponível: este canal guarda só os últimos ' + T.diasDeGravacao(c) + ' dias.');
       if (acao === 'gravado') {
         var u = CL.urlDaGravacao(c, p);
         return u ? (location.href = u) : avisar('Programa indisponível: esta lista não tem gravação dele.');
@@ -219,6 +222,8 @@
       st.estado === 'carregando' && h('div', { className: 'msg' }, 'Carregando a programação…'),
       st.estado === 'vazia' && h('div', { className: 'msg' }, 'Este canal não tem programação na lista.'),
       st.estado === 'erro' && h('div', { className: 'msg err', role: 'alert' }, (CL.bloqueadoPeloNavegador((CL.meta() || {}).server) && !(CL.auth && CL.auth.epg) ? 'O navegador bloqueia a programação deste provedor (site https, provedor http). Ela aparece no app ou pelo localhost.' : 'Não consegui baixar a programação.'), h('button', { type: 'button', className: 'cl-btn', style: { marginTop: 8 }, onClick: carregar }, 'Tentar de novo')),
+      // diz ANTES do clique se dá para assistir o que já passou (#393)
+      st.estado !== 'erro' && h('div', { className: 'tvc__grav-frase' + (T.diasDeGravacao(c) ? ' is-sim' : ''), role: 'note' }, T.fraseDeGravacao(c)),
       st.estado === 'ok' && st.parcial && h('div', { className: 'tvc__parcial', role: 'status' }, 'Mostrando os próximos programas; carregando o resto…'),
       st.estado === 'ok' && st.incompleta && h('div', { className: 'tvc__parcial', role: 'status' }, 'Só consegui os próximos programas. ', h('button', { type: 'button', className: 'tvc__dia-hoje', onClick: carregar }, 'Tentar de novo')),
       // Controle de data (#346): um dia por vez com setas, em vez de uma fileira de datas
@@ -233,7 +238,7 @@
       })(),
       st.estado === 'ok' && h('div', { className: 'tvc__lista', ref: lista }, T.programasDoDia(st.lista, dia).map(function (p) {
         var q = T.quando(p, agora), marcado = agenda.some(function (x) { return x.chave === T.chaveDoLembrete(c, p); });
-        var etiqueta = q === 'agora' ? 'Agora' : q === 'futuro' ? (marcado ? '⏰ Lembrete marcado' : '⏰ Lembrar') : (p.gravado || c.arq > 0 ? '▶ Assistir gravado' : 'Já passou');
+        var etiqueta = T.etiquetaDoPrograma(p, agora, marcado, c);
         return h('button', { key: p.inicio + p.titulo, type: 'button', className: 'tvc__programa is-' + q + (marcado ? ' is-marcado' : ''), onClick: function () { escolher(p); } },
           h('span', { className: 'tvc__hora' }, T.hora(p.inicio) + ' – ' + T.hora(p.fim)),
           h('span', { className: 'tvc__ptitulo' }, p.titulo),
