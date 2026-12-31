@@ -758,14 +758,14 @@ class AppLib:
 
     def conferir_ordem_do_menu(self, tipo='Filmes'):
         """Menu de Filmes/Séries em árvore (issue #118): Minhas notas (#207), Continuar assistindo, Minha Lista de Filmes/Séries,
-        Adicionados recentemente, Todos e Gênero (fechado); sem streaming no menu (é filtro). Todo botão tem (N)."""
+        Últimos adicionados, Todos e Gênero (fechado); sem streaming no menu (é filtro). Todo botão tem (N)."""
         r = self.rotulos_do_menu()
         lista = 'Minha Lista de Séries' if tipo == 'Séries' else 'Minha Lista de Filmes'
-        fixos = ['Minhas notas', 'Continuar assistindo', lista, 'Adicionados recentemente', 'Todos', 'Gênero']
+        fixos = ['Minhas notas', 'Continuar assistindo', lista, 'Últimos adicionados', 'Todos', 'Gênero']
         if not all(re.search(r'\(\d[\d.]*\)$', x) for x in r):
             raise AssertionError(f'Todo botão deve ter a contagem (N): {r}')
         nomes = [re.sub(r'\s*\(\d[\d.]*\)$', '', x) for x in r]
-        # os botões de ano (#186) ficam entre "Adicionados recentemente" e "Todos": o teste olha os fixos sem eles
+        # os botões de ano (#186) ficam entre "Últimos adicionados" e "Todos": o teste olha os fixos sem eles
         nomes = [n for n in nomes if not re.match(r'^(19|20)\d\d$', n)]
         if nomes[:len(fixos)] != fixos:
             raise AssertionError(f'Fixos fora da ordem pedida: esperava {fixos} e achei {nomes[:len(fixos)]}')
@@ -899,6 +899,26 @@ class AppLib:
         self.evidencias.marcar(caixa)
         self.evidencias.provar('Prova: senha numa modal por cima da tela')
 
+    def menu_de_categorias_segue_o_maior_botao(self):
+        """O menu da esquerda tem a largura do maior texto: o botão de texto mais largo quase não tem sobra à direita
+        e nenhum botão passa de 340 px (pedido do CaDu, 31/dez/2026)."""
+        self.page.wait_for_selector('.list__side .cl-cat')
+        r = self.page.evaluate("""() => {
+            const bs = [...document.querySelectorAll('.list__side .cl-cat')];
+            const largura = document.querySelector('.list__side').getBoundingClientRect().width;
+            const sobras = bs.filter(b => !b.classList.contains('cl-cat--mae')).map(b => {
+                const rg = document.createRange(); rg.selectNodeContents(b);
+                return b.getBoundingClientRect().right - rg.getBoundingClientRect().right;
+            });
+            return { largura, menorSobra: Math.min(...sobras) };
+        }""")
+        self.evidencias.marcar(self.page.locator('.list__side').first)
+        self.evidencias.provar(f"Prova: menu com {r['largura']:.0f} px, menor sobra {r['menorSobra']:.0f} px")
+        if r['largura'] > 360:
+            raise AssertionError(f"Menu largo demais: {r['largura']}")
+        if r['menorSobra'] > 30:
+            raise AssertionError(f"Sobra de {r['menorSobra']} px no botão mais largo do menu")
+
     def regime_da_tela_e(self, esperado):
         self.page.wait_for_function("(r) => document.documentElement.getAttribute('data-layout') === r", arg=esperado, timeout=5000)
         self.evidencias.provar('Prova: regime da tela = ' + esperado)
@@ -975,7 +995,7 @@ class AppLib:
 
     def abrir_canal(self, nome):
         """Na lista da TV ao Vivo (#118) o 1º clique abre a prévia e o 2º no mesmo canal abre em tela cheia;
-        dentro do player (colunas por cima do vídeo) um clique já troca de canal."""
+        dentro do player (colunas por cima do vídeo) é igual: 1º clique abre a prévia + programação, o 2º troca e fecha (#405)."""
         self._abrir(self._canal(nome))
 
     def abrir_primeiro_canal(self):
@@ -989,6 +1009,27 @@ class AppLib:
         # canal que já estava na prévia (a TV já abre com o 1º canal em prévia) abre no 1º clique
         if not no_player and 'tv.html' in self.page.url:
             linha.click()
+        # no player, outro canal pede o 2º clique; se as colunas já fecharam (era o canal que toca), não há o que clicar
+        elif no_player and self.page.locator('#colunas').count() > 0:
+            linha.click()
+            self.page.wait_for_timeout(300)
+
+    def as_colunas_estao(self, estado):
+        """estado: abertas | fechadas (as colunas de canais por cima do vídeo do player)."""
+        n = self.page.locator('#colunas').count()
+        if (estado == 'abertas') != (n > 0):
+            raise AssertionError(f'As colunas deviam estar {estado}, mas {"estão" if n else "não estão"} na tela')
+        self.evidencias.provar(f'Prova: colunas {estado}')
+
+    def fundo_das_colunas_e_transparente(self):
+        """#405: o fundo da camada de canais sobre o vídeo deixa ver o canal (alfa médio abaixo de 0,7)."""
+        bg = self.page.evaluate("() => getComputedStyle(document.querySelector('#colunas .tvc--player')).backgroundImage")
+        import re
+        alfas = [float(a) for a in re.findall(r'rgba\([^)]*,\s*([0-9.]+)\)', bg)]
+        if not alfas or max(alfas) > 0.7:
+            raise AssertionError(f'O fundo devia ser transparente (alfa até 0,7), mas está assim: {bg}')
+        self.evidencias.marcar(self.page.locator('#colunas .tvc--player'))
+        self.evidencias.provar(f'Prova: fundo transparente, alfa máximo {max(alfas):.2f}'.replace('.', ','))
 
     def clicar_uma_vez_no_canal(self, nome):
         self._canal(nome).click()

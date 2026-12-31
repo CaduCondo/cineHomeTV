@@ -94,7 +94,7 @@ test('itens de cada botão do menu', () => {
   assert.deepEqual(L.itensDoMenu('c:2', b).map((x) => x.id).sort(), ['500', '501']);
 });
 
-test('"Adicionados recentemente" traz os mais novos primeiro', () => {
+test('"Últimos adicionados" traz os mais novos primeiro', () => {
   const b = base();
   assert.equal(L.itensDoMenu('new', b)[0].a, 129);
 });
