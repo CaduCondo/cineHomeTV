@@ -846,7 +846,7 @@ Não há contagem do próximo episódio
 Abro a primeira série
     App.Clicar No Elemento    .cl-menu__item[aria-label="Séries"]
     App.Esperar Elementos    .cl-poster
-    App.Clicar No Elemento    .cl-poster    0
+    App.Abrir Primeiro Poster
 
 # ---------- Teclado na tela (issue #64) ----------
 O foco entra no campo de busca
