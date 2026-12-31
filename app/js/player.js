@@ -388,7 +388,7 @@
       var fav = !!this.canal && T.idsDoGrupo(CL.favs().filter(function (k) { return k.indexOf('live:') === 0; }).map(function (k) { return k.slice(5); }), this._grupoDe()).indexOf(this.canal.id) >= 0;
       var itens = [
         // A cor embaixo de cada botão é a tecla colorida do controle remoto (imagem do Cadu): amarela, vermelha, verde, azul
-        { id: 'categorias', icone: 'list', rotulo: 'Categorias' }, // #428: abre a coluna de categorias e canais
+        { id: 'categorias', icone: 'list', rotulo: 'Canais' }, // #428: abre a coluna de categorias e canais
         { id: 'programacao', icone: 'guide', rotulo: 'Programação' },
         { id: 'favorito', icone: 'heart', rotulo: 'Favorito', ativo: fav, cor: '#fbbf24', corNome: 'amarela' },
         { id: 'filmes', icone: 'film', rotulo: 'Filmes', cor: '#ef4444', corNome: 'vermelha' },
@@ -810,7 +810,7 @@
         // Colunas de canais abertas por cima do vídeo (#98)
         if (self.painelTV) {
           if (e.defaultPrevented) return; // a coluna já tratou (segurar OK, teclado na tela)
-          if (voltar) { e.preventDefault(); return self.painelTV.soProgramacao ? self.fecharCanais() : self.voltar(); }
+          if (voltar) { e.preventDefault(); return self.fecharCanais(); } // Esc/Voltar fecha só a camada e deixa o canal tocando (#438)
           if (noCampo && (k === 'ArrowLeft' || k === 'ArrowRight')) return;
           if (CL.moverFoco(k)) e.preventDefault();
           return;
