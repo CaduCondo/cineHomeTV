@@ -40,6 +40,11 @@ def innerw_tolerancia(page):
     return page.viewport_size['width'] * 0.1
 
 
+# Jogos do dia (#449): a lista de jogos pede a programação de até 40 canais; no CI cheio isso passou de 20 s uma vez.
+# Espera generosa só costuma ser usada quando falha, então não deixa o teste lento.
+ESPERA_JOGOS_MS = 45000
+
+
 class AppLib:
     ROBOT_LIBRARY_SCOPE = 'SUITE'
     # A biblioteca também "ouve" o Robot: sabe quando começa cada cenário e cada passo, para tirar a evidência
@@ -3057,7 +3062,7 @@ class AppLib:
     def _cartao_do_jogo(self, titulo):
         """Cartão do jogo pelo título (espera a programação dos canais chegar)."""
         cartao = self.page.locator('.esp-card').filter(has_text=titulo.split(': ')[-1].split(' x ')[0]).first
-        cartao.wait_for(state='visible', timeout=20000)
+        cartao.wait_for(state='visible', timeout=ESPERA_JOGOS_MS)
         return cartao
 
     def menu_lateral_tem_esportes_depois_de_kids(self):
@@ -3080,18 +3085,18 @@ class AppLib:
         self.evidencias.provar(f'Prova: "{titulo}" está em {esporte}, com o fundo de {esporte}')
 
     def programa_nao_aparece_nos_esportes(self, titulo):
-        self.page.locator('.esp-card').first.wait_for(state='visible', timeout=20000)
+        self.page.locator('.esp-card').first.wait_for(state='visible', timeout=ESPERA_JOGOS_MS)
         self.page.wait_for_timeout(1500)  # deixa chegarem os demais canais
         assert self.page.locator('.esp-card').filter(has_text=titulo).count() == 0, f'"{titulo}" não é jogo e não devia aparecer'
         self.evidencias.provar(f'Prova: "{titulo}" (programa de estúdio) não virou jogo')
 
     def escolher_esporte(self, esporte):
-        self.page.locator('.esp-card').first.wait_for(state='visible', timeout=20000)
+        self.page.locator('.esp-card').first.wait_for(state='visible', timeout=ESPERA_JOGOS_MS)
         self.page.locator(f'[data-esporte-aba="{esporte}"]').click()
 
     def esportes_mostra_so_os_jogos(self, titulos):
         esperado = [x.strip() for x in titulos.split(',')]
-        self.page.locator('.esp-card').first.wait_for(state='visible', timeout=15000)
+        self.page.locator('.esp-card').first.wait_for(state='visible', timeout=ESPERA_JOGOS_MS)
         achados = [t.strip() for t in self.page.locator('.esp-card').evaluate_all("els => els.map(e => e.innerText)")]
         assert len(achados) == len(esperado) and all(e.split(': ')[-1].split(' x ')[0] in a for e, a in zip(esperado, achados)), f'esperava {esperado}, veio {achados}'
         self.evidencias.marcar(self.page.locator('.esp__lista'))
@@ -3139,13 +3144,13 @@ class AppLib:
             self.page.locator('.esc__fechar').click()
             self.page.locator('[data-testid="informacoes"]').wait_for(state='detached', timeout=5000)
         self._cartao_do_jogo(titulo).locator('[data-acao="info"]').click()
-        self.page.locator('[data-testid="informacoes"]').wait_for(state='visible', timeout=10000)
+        self.page.locator('[data-testid="informacoes"]').wait_for(state='visible', timeout=ESPERA_JOGOS_MS)
         if aba != 'resumo':
             self.page.locator(f'[data-info-aba="{aba}"]').click()
 
     def informacoes_mostram(self, texto):
         caixa = self.page.locator('[data-testid="informacoes"]')
-        caixa.get_by_text(texto).first.wait_for(state='visible', timeout=10000)
+        caixa.get_by_text(texto).first.wait_for(state='visible', timeout=ESPERA_JOGOS_MS)
         self.evidencias.marcar(caixa.get_by_text(texto).first)
         self.evidencias.provar(f'Prova: em "Mais informações" aparece "{texto}"')
 
@@ -3162,7 +3167,7 @@ class AppLib:
         self.evidencias.provar(f'Prova: {len(topos)} filtros de esporte, todos na mesma linha')
 
     def campo_mostra_os_dois_times(self, casa, fora):
-        self.page.locator('[data-testid="campo"]').wait_for(state='visible', timeout=10000)
+        self.page.locator('[data-testid="campo"]').wait_for(state='visible', timeout=ESPERA_JOGOS_MS)
         n_casa = self.page.locator('.esc__jogador--casa').count()
         n_fora = self.page.locator('.esc__jogador--fora').count()
         assert (n_casa, n_fora) == (11, 11), f'esperava 11 e 11 jogadores, vieram {n_casa} e {n_fora}'
@@ -3179,7 +3184,7 @@ class AppLib:
 
     def escalacao_avisa(self, texto):
         aviso = self.page.locator('[data-testid="escalacao-vazia"]')
-        aviso.wait_for(state='visible', timeout=10000)
+        aviso.wait_for(state='visible', timeout=ESPERA_JOGOS_MS)
         assert texto in aviso.inner_text(), aviso.inner_text()
         assert self.page.locator('[data-testid="campo"]').count() == 0, 'não devia mostrar campo vazio'
         self.evidencias.marcar(aviso)
@@ -3187,7 +3192,7 @@ class AppLib:
 
     def bloco_jogos_da_home_mostra(self, texto):
         cartao = self.page.locator('[data-jogo-home]').filter(has_text=texto).first
-        cartao.wait_for(state='visible', timeout=20000)
+        cartao.wait_for(state='visible', timeout=ESPERA_JOGOS_MS)
         self.evidencias.marcar(cartao)
         self.evidencias.provar(f'Prova: o bloco "Jogos do dia" da Home mostra o jogo com "{texto}"')
 
