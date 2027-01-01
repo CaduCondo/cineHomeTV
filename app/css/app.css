@@ -1047,3 +1047,46 @@ html[data-layout="phone"] .info__stat { grid-template-columns: 38px 1fr 38px; }
 html[data-layout="phone"] .esp-card { min-height: 0; }
 .esp-card__lembrar { min-width: 44px; padding: 0 10px !important; }
 .esp-card__lembrar.is-marcado { background: #2e7d32; border-color: #fff; color: #fff; }
+
+/* =====================================================================
+   RESPONSIVIDADE — rede de segurança e acabamento (issue #442)
+   ===================================================================== */
+/* Rede de segurança: se por algum motivo o JavaScript deixar a página em modo "tv" numa tela estreita
+   (aconteceu no simulador de celular do Chrome), o CSS desfaz o desenho de 1280 px sozinho. */
+@media (max-width: 999px) {
+  html[data-layout="tv"] .page { width: 100%; zoom: 1 !important; }
+  html[data-layout="tv"] .cl-menu, html[data-layout="tv"] .cl-barra, html[data-layout="tv"] .tvc--player { zoom: 1; }
+  html[data-layout="tv"] .list { grid-template-columns: minmax(0, 1fr); }
+  html[data-layout="tv"] .list__side { position: static; max-height: none; overflow: visible; margin-bottom: 12px; }
+}
+/* Texto cinza nunca empurra a tela para o lado (Perfil em 360 px) */
+.muted { overflow-wrap: anywhere; }
+/* Ordenar (e qualquer combo) cabe na linha do celular */
+html[data-layout="phone"] .cl-select { max-width: 100%; min-width: 0; }
+html[data-layout="phone"] .topbar__tools .cl-select { display: flex; width: 100%; }
+html[data-layout="phone"] .cl-select__input { min-width: 0; max-width: 100%; }
+html[data-layout="phone"] .topbar__tools .cl-select__input { flex: 1 1 auto; width: 100%; }
+/* Nota e data na capa: se a capa for estreita (celular de 360 px) a data desce para a linha de baixo, sem cortar */
+html[data-layout="phone"] .cl-poster__topo { flex-wrap: wrap; row-gap: 2px; }
+/* Alvos de toque de 44 px também no tablet e nos links/pontinhos que eram menores */
+html:not([data-layout="tv"]) .cl-barra .cl-back,
+html:not([data-layout="tv"]) .cl-barra__secao { min-width: 44px; min-height: 44px; }
+html:not([data-layout="tv"]) .esp__aba { min-height: 44px; }
+html:not([data-layout="tv"]) .cl-carousel__link { min-height: 44px; }
+html:not([data-layout="tv"]) .home-banner__pontos { gap: 0; }
+html:not([data-layout="tv"]) .home-banner__ponto { box-sizing: content-box; width: 12px; height: 12px; padding: 16px; background-clip: content-box; }
+html:not([data-layout="tv"]) input[type="checkbox"] { width: 24px; height: 24px; }
+/* Player no celular (#442): rótulos flutuantes dos ícones do topo (só aparecem com mouse/foco) saem da tela em 360 px;
+   botões do rodapé ficam compactos para caber dois por linha e não empurrar para fora da tela */
+html[data-layout="phone"] .pc-acao .pc-rotulo { display: none; }
+html[data-layout="phone"] .pc-botoes { gap: 0 6px; }
+html[data-layout="phone"] .pc-botao { padding: 6px 8px; gap: 6px; font-size: 14px; }
+html[data-layout="phone"] .pc-botao .pc-rotulo { max-width: 28vw; }
+/* TV ao Vivo (#442): dia anterior / hoje / próximo quebram de linha em tela estreita; "Hoje" ocupa a linha de cima */
+html:not([data-layout="tv"]) .tvc__dia { min-height: 44px; }
+html[data-layout="phone"] .tvc__dias { flex-wrap: wrap; }
+html[data-layout="phone"] .tvc__dia-atual { order: -1; flex: 1 1 100%; }
+html[data-layout="phone"] .tvc__dia-seta { flex: 1 1 0; }
+/* Chips de gênero/nota/data e crédito TMDB: aparência igual, mas a área de toque chega a 44 px */
+html:not([data-layout="tv"]) .cl-chip--link, html:not([data-layout="tv"]) .creditos__tmdb { position: relative; }
+html:not([data-layout="tv"]) .cl-chip--link::after, html:not([data-layout="tv"]) .creditos__tmdb::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }

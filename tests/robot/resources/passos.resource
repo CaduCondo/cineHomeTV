@@ -662,6 +662,15 @@ A senha de bloqueio é uma modal por cima da tela
 O menu de categorias segue o tamanho do maior botão
     App.Menu De Categorias Segue O Maior Botao
 
+A tela vira um aparelho de ${l}x${a}
+    App.A Tela Vira Um Aparelho De    ${l}    ${a}
+
+Nenhum item passa da tela
+    App.Nenhum Item Passa Da Tela
+
+Todos os botões e links têm 44 pixels ou mais
+    App.Botoes E Links Tem 44px
+
 O regime da tela é "${regime}"
     App.Regime Da Tela E    ${regime}
 

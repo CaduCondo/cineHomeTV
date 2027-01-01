@@ -803,8 +803,26 @@
    * Responsividade: escolhe o regime da tela (tv | tablet | phone, ver CLRules.regimeDeTela),
    * marca em <html data-layout="..."> (o CSS usa isso) e, só na TV, amplia o desenho de 1280 px.
    */
+  /**
+   * Largura da tela que vale para o layout. Usa duas fontes e, se discordarem (aconteceu no simulador de
+   * celular do Chrome: a página ficou presa no modo TV), vale a do CSS (matchMedia), que é a mesma que
+   * os @media do app.css usam. Assim o JavaScript nunca contradiz o CSS (issue #442).
+   */
+  CL.larguraDaTela = function () {
+    var w = window.innerWidth;
+    try {
+      var larga = window.matchMedia('(min-width: 1000px)').matches;
+      if (larga && w < 1000) w = 1000;
+      if (!larga && w >= 1000) w = 999;
+    } catch (e) { /* navegador antigo sem matchMedia: fica com innerWidth */ }
+    return w;
+  };
+  /**
+   * Responsividade: escolhe o regime da tela (tv | tablet | phone, ver CLRules.regimeDeTela),
+   * marca em <html data-layout="..."> (o CSS usa isso) e, só na TV, amplia o desenho de 1280 px.
+   */
   CL.layout = function () {
-    var R = window.CLRules, w = window.innerWidth, hgt = window.innerHeight;
+    var R = window.CLRules, w = CL.larguraDaTela(), hgt = window.innerHeight;
     var regime = R.regimeDeTela(w, hgt), z = regime === 'tv' ? R.fatorDeZoom(w) : 1;
     var antes = document.documentElement.getAttribute('data-layout');
     document.documentElement.setAttribute('data-layout', regime);
@@ -818,10 +836,29 @@
   };
   CL.fit = CL.layout;
   CL.layout();
+  /* Reavalia em TODO jeito de a tela mudar de tamanho: janela, girar o aparelho, simulador de celular do
+     navegador (que nem sempre manda "resize") e zoom/barra do navegador (#442). Não ouvimos pageshow/visibilitychange:
+     refazer o layout a cada troca de aba deixava os testes de Esportes intermitentes (o card do jogo sumia). */
   window.addEventListener('resize', CL.layout);
   window.addEventListener('orientationchange', CL.layout);
   document.addEventListener('DOMContentLoaded', CL.layout);
   window.addEventListener('load', CL.layout);
+  try { if (window.visualViewport) window.visualViewport.addEventListener('resize', CL.layout); } catch (e) { /* sem visualViewport */ }
+  try {
+    if (window.ResizeObserver) {
+      var larguraVista = 0; // só reage quando a LARGURA muda (o conteúdo crescer para baixo não interessa)
+      new ResizeObserver(function (e) {
+        var w = e[0].contentRect.width;
+        if (w !== larguraVista) { larguraVista = w; CL.layout(); }
+      }).observe(document.documentElement);
+    }
+  } catch (e) { /* sem ResizeObserver: os outros avisos bastam */ }
+  ['(min-width: 1000px)', '(min-width: 600px)'].forEach(function (q) {
+    try {
+      var m = window.matchMedia(q);
+      if (m.addEventListener) m.addEventListener('change', CL.layout); else if (m.addListener) m.addListener(CL.layout);
+    } catch (e) { /* sem matchMedia */ }
+  });
 
   CL.greeting = function () {
     var h = new Date().getHours();

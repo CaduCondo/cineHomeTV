@@ -19,6 +19,15 @@ A página escolhe sozinha (`CL.layout` em `app/js/app.js`, regra `regimeDeTela` 
 - Carrossel: `perPage` é o valor da TV (ex.: 6); nos outros regimes diminui sozinho (`itensPorPagina`). Pode passar `{ tv, tablet, phone }`. No celular o carrossel avança com o **deslize do dedo**.
 - Listagens: fora da TV, as categorias ficam atrás do botão **Categorias**.
 
+## Tela "travada" no modo errado (issue #442)
+
+No simulador de celular do Chrome a página já aberta no computador ficou presa no desenho da TV (1280 px cortado em 440 px). Agora:
+- `CL.layout` reavalia em `resize`, giro do aparelho, `visualViewport`, `ResizeObserver` (só quando a largura muda) e `matchMedia`;
+- a largura usada confere com o CSS (`matchMedia`): se `innerWidth` e o `@media` discordarem, vale o CSS;
+- rede de segurança em `app.css` (`@media (max-width: 999px)`): mesmo com `data-layout="tv"` por engano, a página volta a ser fluida.
+
 ## Como testamos
 
 `tests/robot/features/09_responsivo.robot` (tag `responsivo`) percorre todas as telas em 7 tamanhos (celular 360x740, 390x844, 844x390; tablet 768x1024; TV 1280x720, 1920x1080, 3840x2160) e confere que nada passa da largura, o texto não fica menor que 12 px, a grade tem o número certo de colunas e o carrossel desliza com o dedo.
+
+Cenários da issue #442: trocar o tamanho sem recarregar, 360 px sem nada cortado (`Nenhum item passa da tela`, que também pega o que o `overflow` esconde) e alvos de toque de 44 px no celular e no tablet.
