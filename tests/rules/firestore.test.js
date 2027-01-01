@@ -104,3 +104,16 @@ test('Dado o cache do TMDB, quando um usuário logado lê é permitido; gravar p
   await assertFails(setDoc(doc(como('ana'), 'cache_titulos/filme_y'), { atualizadoEm: 2 }));
   await assertFails(setDoc(doc(como('admin1'), 'cache_titulos/filme_y'), { atualizadoEm: 2 }));
 });
+
+test('Dado o código de recuperação de senha, quando QUALQUER um (até o administrador) tenta ler ou gravar, então é negado (só o servidor mexe)', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'recuperacoes/ana'), { hash: 'x', expira: 1 }); });
+  for (const uid of ['ana', 'admin1']) {
+    await assertFails(getDoc(doc(como(uid), 'recuperacoes/ana')));
+    await assertFails(setDoc(doc(como(uid), 'recuperacoes/ana'), { hash: 'y', expira: 9e15 }));
+  }
+  await assertFails(getDoc(doc(anonimo(), 'recuperacoes/ana')));
+});
+
+test('Dado um cliente, quando tenta gravar o e-mail da própria conta direto no banco, então é negado (só o servidor valida e grava)', async () => {
+  await assertFails(updateDoc(doc(como('ana'), 'usuarios/ana'), { email: 'ana@exemplo.com' }));
+});

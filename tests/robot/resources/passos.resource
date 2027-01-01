@@ -270,10 +270,22 @@ Digito o usuário "${digitos}" no campo manual
 Colo o telefone "${texto}" no campo manual
     App.Preencher Campo    0    ${texto}
 
-Peço a recuperação para o usuário "${usuario}"
+Peço a recuperação para "${quem}"
     App.Abrir Pagina    /recuperar.html
-    App.Digitar No Usuario Da Recuperacao    ${usuario}
+    App.Digitar No Usuario Da Recuperacao    ${quem}
     App.Clicar No Botao    Enviar código
+
+Que estou na tela Esqueci minha senha
+    App.Abrir Pagina    /recuperar.html
+
+Que o relógio do aparelho anda por conta da gente
+    App.Instalar Relogio Do Aparelho
+
+Passam ${segundos} segundos
+    App.Adiantar Relogio Do Aparelho    ${segundos}
+
+O botão "${nome}" está ${estado}
+    App.Botao Esta    ${nome}    ${estado}
 
 Preencho servidor, usuário "${usuario}" e senha "${senha}"
     App.Clicar No Botao    Usuário e senha
@@ -1825,3 +1837,6 @@ O bloco Jogos do dia da Home mostra "${texto}"
 
 O bloco Jogos do dia da Home não tem o aviso "${texto}"
     App.Bloco Jogos Da Home Sem Aviso    ${texto}
+
+Preencho o e-mail da conta com "${email}"
+    App.Preencher Campo Por Nome    email-conta    ${email}

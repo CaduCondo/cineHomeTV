@@ -648,3 +648,27 @@ test('servidorDoVideo: no site https usa o endereço https do provedor, se exist
   assert.equal(R.servidorDoVideo(meta, 'https:', false, true), 'http://prov.exemplo:8080');   // app instalado
   assert.equal(R.servidorDoVideo({ server: 'http://so.http', servers: ['http://so.http'] }, 'https:', false, false), 'http://so.http');
 });
+
+// ---------- Esqueci minha senha (issues #439-#441) ----------
+test('recuperação: reconhece usuário (13 números) e e-mail; o resto não', () => {
+  assert.deepEqual(R.identificarRecuperacao(' 5511982069969 '), { tipo: 'usuario', valor: '5511982069969' });
+  assert.deepEqual(R.identificarRecuperacao('Cadu@Exemplo.com'), { tipo: 'email', valor: 'cadu@exemplo.com' });
+  for (const x of ['11982069969', 'abc', 'a@b', '', null]) assert.equal(R.identificarRecuperacao(x).tipo, null, String(x));
+});
+
+test('recuperação: o campo deixa digitar os 13 números e e-mail, e corta o resto', () => {
+  assert.equal(R.limparIdentificador('5511982069969'), '5511982069969');
+  assert.equal(R.limparIdentificador('55119820699691234'), '5511982069969');
+  assert.equal(R.limparIdentificador('ca du@ex emplo.com!'), 'cadu@exemplo.com');
+});
+
+test('recuperação: código tem 6 números (com zero na frente) e vale 1 minuto', () => {
+  assert.equal(R.gerarCodigo(() => 0.000042), '000042');
+  for (let i = 0; i < 100; i++) assert.match(R.gerarCodigo(), /^\d{6}$/);
+  assert.equal(R.CODIGO.VALIDADE_S, 60);
+});
+
+test('e-mail: aceita nome@dominio.ext e recusa o resto', () => {
+  assert.equal(R.validarEmail('a@b.co'), true);
+  for (const x of ['a@b', '@b.com', 'a b@c.com', 'a@b.c', '']) assert.equal(R.validarEmail(x), false, x);
+});

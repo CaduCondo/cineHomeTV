@@ -29,7 +29,7 @@
    */
   var CONTAS_DE_TESTE = {
     admin: { usuario: '5511982069969', senha: 'Teste@123', papel: 'admin', descricao: 'Administrador de teste (plano Grátis, sem limite de telas)' },
-    cliente: { usuario: '5511911111111', senha: 'Teste@222', papel: 'cliente', descricao: 'Cliente de teste (plano Mensal, 2 telas)' },
+    cliente: { usuario: '5511911111111', senha: 'Teste@222', email: 'cliente@teste.com', papel: 'cliente', descricao: 'Cliente de teste (plano Mensal, 2 telas)' },
     vencido: { usuario: '5511933333333', senha: 'Teste@444', papel: 'cliente', descricao: 'Cliente de teste com plano vencido' },
     pagante4: { usuario: '5511977777777', senha: 'Teste@888', papel: 'cliente', descricao: 'Pagante de teste: Trimestral com 4 telas, e um plano Mensal de 2 telas na fila' },
     lotado: { usuario: '5511955555555', senha: 'Teste@666', papel: 'cliente', descricao: 'Cliente de teste (1 tela) com a tela em uso por outro aparelho' }
@@ -52,7 +52,7 @@
     this.storage = opcoes.storage;
     this.agora = opcoes.relogio || function () { return Date.now(); };
     this.modo = 'teste';
-    this.MSG_RECUPERACAO = 'Se houver um cadastro, enviamos um código para o e-mail dele.';
+    this.MSG_RECUPERACAO = 'Se houver um cadastro com e-mail, enviamos um código. Ele vale 1 minuto.';
   }
 
   /* ---------- armazenamento (troca para o Supabase depois) ---------- */
@@ -74,7 +74,7 @@
     var criar = function (c, periodo) {
       var sal = 's' + c.usuario;
       return hash(sal + ':' + c.senha).then(function (h) {
-        db.usuarios[c.usuario] = { usuario: c.usuario, papel: c.papel, sal: sal, senhaHash: h, email: null, periodos: [periodo] };
+        db.usuarios[c.usuario] = { usuario: c.usuario, papel: c.papel, sal: sal, senhaHash: h, email: c.email || null, periodos: [periodo] };
       });
     };
     return Promise.all([
@@ -139,23 +139,29 @@
         chaves.forEach(function (k) { bloq.registrarSucesso(k); });
         salvarBloqueio();
 
-        var periodos = periodosComoDatas(u);
-        var limite = R.telasPermitidas(periodos, u.papel, new Date(agora));
-        var lista = (db.aparelhos[usuario] || []).map(function (a) { return { id: a.id, entrouEm: a.entrouEm || 0, derrubado: !!a.derrubado, ultimoSinal: a.fixo ? agora : a.ultimoSinal }; });
-        // O NOVO aparelho sempre entra; se passar do limite de telas, o mais antigo é derrubado (e vê o aviso no próximo batimento).
-        var d = R.decidirEntrada(lista, aparelhoId, limite, agora);
-        if (!d.ok) return { ok: false, codigo: 'plano_vencido' };
-
-        var aps = (db.aparelhos[usuario] || []).filter(function (a) { return a.id !== aparelhoId; });
-        aps.forEach(function (a) { if (d.derrubar.indexOf(a.id) >= 0) a.derrubado = true; });
-        aps.push({ id: aparelhoId, entrouEm: agora, ultimoSinal: agora });
-        db.aparelhos[usuario] = aps;
-        u.ultimoAcesso = agora; // relatório "acessaram nos últimos 7 dias" (#95)
-        self._salvarDb(db);
-        self._gravar(CHAVE_SESSAO, { usuario: usuario, papel: u.papel, aparelhoId: aparelhoId, entrouEm: agora });
-        return { ok: true, papel: u.papel };
+        return self._abrirSessao(db, u, usuario, aparelhoId, agora);
       });
     });
+  };
+
+  /** Parte comum de entrar com senha e com código: confere plano e telas, registra o aparelho e guarda a sessão. */
+  ServicoAuth.prototype._abrirSessao = function (db, u, usuario, aparelhoId, agora) {
+    var self = this;
+    var periodos = periodosComoDatas(u);
+    var limite = R.telasPermitidas(periodos, u.papel, new Date(agora));
+    var lista = (db.aparelhos[usuario] || []).map(function (a) { return { id: a.id, entrouEm: a.entrouEm || 0, derrubado: !!a.derrubado, ultimoSinal: a.fixo ? agora : a.ultimoSinal }; });
+    // O NOVO aparelho sempre entra; se passar do limite de telas, o mais antigo é derrubado (e vê o aviso no próximo batimento).
+    var d = R.decidirEntrada(lista, aparelhoId, limite, agora);
+    if (!d.ok) return { ok: false, codigo: 'plano_vencido' };
+
+    var aps = (db.aparelhos[usuario] || []).filter(function (a) { return a.id !== aparelhoId; });
+    aps.forEach(function (a) { if (d.derrubar.indexOf(a.id) >= 0) a.derrubado = true; });
+    aps.push({ id: aparelhoId, entrouEm: agora, ultimoSinal: agora });
+    db.aparelhos[usuario] = aps;
+    u.ultimoAcesso = agora; // relatório "acessaram nos últimos 7 dias" (#95)
+    self._salvarDb(db);
+    self._gravar(CHAVE_SESSAO, { usuario: usuario, papel: u.papel, aparelhoId: aparelhoId, entrouEm: agora });
+    return { ok: true, papel: u.papel };
   };
 
   /** Sessão atual ({usuario, papel, aparelhoId}) ou null. */
@@ -386,9 +392,62 @@
   /* ---------- esqueci minha senha ---------- */
 
   /** Sempre a mesma resposta, exista ou não o usuário (não revela cadastros). */
-  ServicoAuth.prototype.pedirRecuperacao = function (usuario) {
-    return Promise.resolve({ ok: true, mensagem: this.MSG_RECUPERACAO });
+  /**
+   * Esqueci minha senha (modo de teste, sem e-mail de verdade): a resposta é sempre a mesma; o código do teste é
+   * sempre 123456 e vale 1 minuto depois do pedido. No site publicado quem faz isto é o servidor (auth-firebase.js).
+   */
+  ServicoAuth.prototype.pedirRecuperacao = function (identificador) {
+    var self = this, ident = R.identificarRecuperacao(identificador);
+    var resposta = { ok: true, mensagem: this.MSG_RECUPERACAO, validadeSegundos: R.CODIGO.VALIDADE_S, reenviarEmSegundos: R.CODIGO.REENVIO_S };
+    return this._db().then(function (db) {
+      var usuario = self._acharUsuario(db, ident);
+      if (usuario && db.usuarios[usuario].email) { db.pedidos = db.pedidos || {}; db.pedidos[usuario] = { expira: self.agora() + R.CODIGO.VALIDADE_S * 1000, tentativas: 0 }; self._salvarDb(db); }
+      return resposta;
+    });
   };
+  ServicoAuth.prototype._acharUsuario = function (db, ident) {
+    if (ident.tipo === 'usuario') return db.usuarios[ident.valor] ? ident.valor : null;
+    if (ident.tipo === 'email') return Object.keys(db.usuarios).filter(function (k) { return db.usuarios[k].email === ident.valor; })[0] || null;
+    return null;
+  };
+  ServicoAuth.prototype.confirmarRecuperacao = function (identificador, codigo, aparelhoId) {
+    var self = this, ident = R.identificarRecuperacao(identificador), agora = this.agora();
+    return this._db().then(function (db) {
+      var usuario = self._acharUsuario(db, ident), u = usuario && db.usuarios[usuario], p = usuario && (db.pedidos || {})[usuario];
+      var invalido = { ok: false, codigo: 'codigo_invalido' };
+      if (!u || !p || u.bloqueado || agora > p.expira || p.tentativas >= R.CODIGO.MAX_TENTATIVAS) return invalido;
+      if (String(codigo) !== '123456') { p.tentativas++; self._salvarDb(db); return invalido; }
+      delete db.pedidos[usuario];
+      return self._abrirSessao(db, u, usuario, aparelhoId, agora);
+    });
+  };
+  /** Troca a senha da própria conta (modo de teste). Mesma regra da senha do login. */
+  ServicoAuth.prototype.trocarSenha = function (nova) {
+    var s = this.sessao(), self = this, v = R.validarSenha(nova);
+    if (!v.ok) return Promise.resolve({ ok: false, codigo: 'senha_fraca', erro: v.erro, faltando: v.faltando });
+    if (!s) return Promise.resolve({ ok: false, codigo: 'nao_autorizado' });
+    return this._db().then(function (db) {
+      var u = db.usuarios[s.usuario];
+      return hash(u.sal + ':' + String(nova)).then(function (h) { u.senhaHash = h; self._salvarDb(db); return { ok: true }; });
+    });
+  };
+  /** E-mail da própria conta (para a recuperação). */
+  ServicoAuth.prototype.meuEmail = function () {
+    var s = this.sessao();
+    return this._db().then(function (db) { return s && db.usuarios[s.usuario] && db.usuarios[s.usuario].email || ''; });
+  };
+  ServicoAuth.prototype.salvarEmail = function (email) {
+    var s = this.sessao(), self = this, e = String(email || '').trim().toLowerCase();
+    if (!s) return Promise.resolve({ ok: false, codigo: 'nao_autorizado' });
+    if (!R.validarEmail(e)) return Promise.resolve({ ok: false, codigo: 'email_invalido', erro: 'Digite um e-mail válido, como nome@exemplo.com.' });
+    return this._db().then(function (db) {
+      var outro = Object.keys(db.usuarios).some(function (k) { return k !== s.usuario && db.usuarios[k].email === e; });
+      if (outro) return { ok: false, codigo: 'email_em_uso', erro: 'Esse e-mail já está cadastrado em outra conta.' };
+      db.usuarios[s.usuario].email = e; self._salvarDb(db);
+      return { ok: true, email: e };
+    });
+  };
+
 
   var API = { ServicoAuth: ServicoAuth, CONTAS_DE_TESTE: CONTAS_DE_TESTE };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLAuth = API;

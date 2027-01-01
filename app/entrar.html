@@ -38,16 +38,7 @@ function App() {
     set({ busy: true, erro: '', msg: '' });
     CL.auth.entrar(usuario, senha, CL.deviceId()).then(function (r) {
       if (!r.ok) return set({ busy: false, s: '', campo: 's', erro: R.mensagemDeErro(r.codigo, r) });
-      // Cliente: baixa a lista que o administrador publicou para todos (#97). Sem lista publicada e sem lista no
-      // aparelho: catálogo de exemplo. Falhou o download: avisa na tela e segue com o que tiver.
-      var seguir = function () { location.href = CL.profile() ? 'home.html' : 'perfis.html'; };
-      var exemplo = function () { return CL.hasList() ? Promise.resolve() : CL.saveCatalog(CL.demoCatalog()); };
-      var lista = r.papel === 'admin' && CL.hasList() ? Promise.resolve() : // administrador SEM lista no aparelho também recebe a publicada (#357)
-         CL.receberListaPublicada(function (t) { set({ msg: t }); });
-      lista.then(exemplo).then(seguir, function (e) {
-        set({ msg: '', erro: (e && e.message) || 'Não foi possível baixar a lista.' });
-        exemplo().then(function () { setTimeout(seguir, 2500); });
-      });
+      CL.concluirEntrada(r.papel, function (t) { set({ msg: t }); }, function (t) { set({ msg: '', erro: t }); });
     }).catch(function () { set({ busy: false, erro: R.MENSAGENS.semRede }); });
   }
   /* Texto vindo do teclado flutuante: usuário só com números; senha com qualquer caractere; até o tamanho do campo. */

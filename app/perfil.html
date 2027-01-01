@@ -9,8 +9,19 @@ if (!CL.auth.sessao()) { location.replace('entrar.html'); throw new Error('redir
 CL.startHeartbeat();
 var h = React.createElement, C = window.CinemaLivre, R = window.CLRules, prof = CL.profile() || { name: CL.usuario(), color: '#4f7cff', avatar: '' };
 function App() {
-  var s = React.useState({ busy: false, msg: '', err: '' }), st = s[0];
+  var s = React.useState({ busy: false, msg: '', err: '', email: '', emailSalvo: '', emailMsg: '', emailErr: '' }), st = s[0];
   function patch(p) { s[1](function (o) { return Object.assign({}, o, p); }); }
+  /* E-mail da conta (#441): é para onde vai o código do "Esqueci minha senha". */
+  React.useEffect(function () { if (CL.auth.meuEmail) CL.auth.meuEmail().then(function (e) { patch({ email: e || '', emailSalvo: e || '' }); }); }, []);
+  function salvarEmail() {
+    if (!CL.auth.salvarEmail) return;
+    if (!R.validarEmail(st.email)) return patch({ emailErr: 'Digite um e-mail válido, como nome@exemplo.com.', emailMsg: '' });
+    patch({ emailErr: '', emailMsg: 'Salvando…' });
+    CL.auth.salvarEmail(st.email).then(function (r) {
+      if (r.ok) patch({ emailSalvo: r.email, email: r.email, emailMsg: 'E-mail salvo. Ele recebe o código do Esqueci minha senha.', emailErr: '' });
+      else patch({ emailMsg: '', emailErr: r.erro || R.MENSAGENS.generico });
+    });
+  }
   var m = CL.meta() || {};
   var info = R.resumoDoUsuario(CL.auth.periodos(), CL.isAdmin() ? 'admin' : 'cliente', new Date());
   var val = window.CLConfigRegras.validade(info.expiracao, info.semVencimento, new Date());
@@ -50,6 +61,9 @@ function App() {
       h('span', { className: 'muted', style: { font: '500 18px/24px var(--font-sans)' } }, 'Usuário ' + CL.usuario() + (CL.isAdmin() ? ' · administrador' : ''))),
     h('div', { className: 'sec-label' }, 'Minhas informações'),
     linhas(minhas),
+    CL.auth.salvarEmail && h('div', { 'data-testid': 'email-conta', style: { margin: '14px 0 0', maxWidth: 760 } },
+      h(C.Field, { label: 'E-mail (para recuperar a senha)', type: 'email', name: 'email-conta', value: st.email, placeholder: 'nome@exemplo.com', error: st.emailErr || undefined, hint: st.emailMsg || undefined, onChange: function (v) { patch({ email: v, emailErr: '', emailMsg: '' }); } }),
+      h('div', { className: 'btns', style: { marginTop: 8 } }, h(C.ActionButton, { icon: 'check', disabled: !st.email || st.email === st.emailSalvo, onClick: salvarEmail }, 'Salvar e-mail'))),
     /* #408: situação do acesso, dias que faltam e a barra dos últimos 30 dias (regra: CLConfigRegras.validade) */
     !CL.isAdmin() && h('div', { 'data-testid': 'validade', style: { margin: '14px 0 0', maxWidth: 760 } },
       h('div', { 'data-testid': 'validade-texto', style: { font: '700 20px/28px var(--font-sans)' } }, val.texto + (info.expiracao && val.situacao !== 'nenhum' ? ' · até ' + R.dataBR(info.expiracao) : '')),

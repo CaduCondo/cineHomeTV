@@ -45,6 +45,22 @@ function firebaseFalso(opcoes = {}) {
       porToken[tk] = c;
       return resposta(200, { idToken: tk, refreshToken: 'rf-' + c.uid, localId: c.uid, expiresIn: '3600' });
     }
+    if (url.includes('accounts:signInWithCustomToken')) {
+      // como o Firebase de verdade: devolve idToken (JWT com user_id) e NÃO devolve localId
+      const uid = JSON.parse(init.body).token.replace('custom-', '');
+      const c = Object.values(contas).find((x) => x.uid === uid);
+      if (!c) return resposta(400, { error: { message: 'INVALID_CUSTOM_TOKEN' } });
+      const jwt = 'x.' + Buffer.from(JSON.stringify({ user_id: uid })).toString('base64url') + '.y';
+      porToken[jwt] = c;
+      return resposta(200, { idToken: jwt, refreshToken: 'rf-' + uid, expiresIn: '3600' });
+    }
+    if (url.includes('accounts:update')) {
+      const b = JSON.parse(init.body), c = porToken[b.idToken];
+      if (!c) return resposta(400, { error: { message: 'INVALID_ID_TOKEN' } });
+      c.senha = b.password;
+      porToken['novo-' + c.uid] = c;
+      return resposta(200, { idToken: 'novo-' + c.uid, refreshToken: 'rf-' + c.uid, expiresIn: '3600' });
+    }
     if (url.includes('securetoken')) {
       const uid = String(init.body).match(/refresh_token=rf-([^&]+)/)[1];
       const c = Object.values(contas).find((x) => x.uid === uid);
@@ -52,6 +68,20 @@ function firebaseFalso(opcoes = {}) {
       return resposta(200, { id_token: 'tk2-' + uid, refresh_token: 'rf-' + uid, expires_in: '3600' });
     }
     const quem = porToken[((init.headers || {}).Authorization || '').replace('Bearer ', '')];
+    if (url.endsWith('/api/recuperar')) {
+      if (opcoes.apiAusente) return { ok: false, status: 404, json: () => Promise.reject(new SyntaxError('not json')) };
+      const d = JSON.parse(init.body);
+      if (d.acao === 'pedir') { (banco.__pedidos = banco.__pedidos || []).push(d.identificador); return resposta(200, { ok: true, mensagem: 'Se houver um cadastro com e-mail, enviamos um código. Ele vale 1 minuto.', validadeSegundos: 60, reenviarEmSegundos: 20 }); }
+      if (d.acao === 'confirmar') {
+        const c = Object.values(contas).find((x) => x.uid === 'uid-cli');
+        if (d.codigo !== '123456') return resposta(200, { ok: false, codigo: 'codigo_invalido' });
+        return resposta(200, { ok: true, customToken: 'custom-' + c.uid, usuario: '5511911111111' });
+      }
+      if (d.acao === 'salvar-email') {
+        if (!quem) return resposta(401, { ok: false, codigo: 'nao_autorizado' });
+        quem.email = d.email; return resposta(200, { ok: true, email: d.email });
+      }
+    }
     if (url.includes('firestore') && url.includes('/documents/catalogo/')) {
       // Catálogo publicado (#97): logado lê; só administrador grava/apaga (como em firestore.rules).
       const id = url.split('/documents/catalogo/')[1];
@@ -67,7 +97,7 @@ function firebaseFalso(opcoes = {}) {
       if (/\/usuarios\/[^/]+\/periodos$/.test(url)) return resposta(200, { documents: quem.periodos.map(docPeriodo) });
       if (/\/usuarios\/[^/]+$/.test(url)) {
         if (opcoes.semDocumento) return resposta(404, { error: { status: 'NOT_FOUND' } });
-        return resposta(200, { fields: { papel: { stringValue: quem.papel }, usuario: { stringValue: Object.keys(contas).find((k) => contas[k] === quem) } } });
+        return resposta(200, { fields: Object.assign({ papel: { stringValue: quem.papel }, usuario: { stringValue: Object.keys(contas).find((k) => contas[k] === quem) } }, quem.email ? { email: { stringValue: quem.email } } : {}) });
       }
     }
     if (url.endsWith('/api/criar-usuario')) {
@@ -243,11 +273,63 @@ test('Dado o modo Firebase, quando o cliente tenta contratar pelo aparelho, ent�
   assert.equal((await s.contratar({ plano: 'mensal', telas: 1 })).ok, false);
 });
 
-test('Esqueci minha senha responde sempre igual', async () => {
-  const { s } = criar();
+test('Dado usuário ou e-mail, quando pede o código, então a resposta é a mesma e vai para /api/recuperar sem token', async () => {
+  const { s, fb } = criar();
   const a = await s.pedirRecuperacao('5511911111111');
-  const b = await s.pedirRecuperacao('999999');
+  const b = await s.pedirRecuperacao('naoexiste@exemplo.com');
   assert.deepEqual(a, b);
+  assert.equal(a.validadeSegundos, 60);
+  const ch = fb.chamadas.find((c) => c.url.endsWith('/api/recuperar'));
+  assert.equal((ch.init.headers || {}).Authorization, undefined);
+});
+
+test('Dado o código certo, quando confirma, então já entra: sessão, papel e plano vêm do banco (uid lido do token)', async () => {
+  const { s } = criar();
+  const r = await s.confirmarRecuperacao('cliente@exemplo.com', '123456', 'ap-1');
+  assert.deepEqual(r, { ok: true, papel: 'cliente' });
+  assert.equal(s.sessao().usuario, '5511911111111');
+  assert.equal(s.sessao().uid, 'uid-cli');
+  assert.equal(s.planoAtual().plano, 'mensal');
+});
+
+test('Dado o código errado, quando confirma, então a mensagem é única e ninguém entra', async () => {
+  const { s } = criar();
+  assert.deepEqual(await s.confirmarRecuperacao('5511911111111', '000000', 'ap-1'), { ok: false, codigo: 'codigo_invalido' });
+  assert.equal(s.sessao(), null);
+});
+
+test('Dado sem rede ou sem servidor, quando confirma, então avisa o motivo (não finge que o código errou)', async () => {
+  assert.equal((await criar({ semRede: true }).s.confirmarRecuperacao('5511911111111', '123456', 'ap-1')).codigo, 'sem_rede');
+  assert.equal((await criar({ apiAusente: true }).s.confirmarRecuperacao('5511911111111', '123456', 'ap-1')).codigo, 'servidor_indisponivel');
+  assert.equal((await criar({ semRede: true }).s.pedirRecuperacao('5511911111111')).ok, false);
+});
+
+test('Dado o usuário logado, quando salva o e-mail, então o servidor recebe com o token e Minhas informações o lê de volta', async () => {
+  const { s, fb } = criar();
+  await s.entrar('5511911111111', 'Teste@222', 'ap-1');
+  assert.equal(await s.meuEmail(), '');
+  assert.deepEqual(await s.salvarEmail('cliente@exemplo.com'), { ok: true, email: 'cliente@exemplo.com' });
+  assert.equal(await s.meuEmail(), 'cliente@exemplo.com');
+  assert.match(fb.chamadas.filter((c) => c.url.endsWith('/api/recuperar')).pop().init.headers.Authorization, /^Bearer /);
+});
+
+test('Dado o código certo, quando troca a senha, então a nova vale no login e a fraca é recusada sem chamar o servidor', async () => {
+  const { s, fb } = criar();
+  await s.confirmarRecuperacao('5511911111111', '123456', 'ap-1');
+  const fraca = await s.trocarSenha('abc');
+  assert.equal(fraca.codigo, 'senha_fraca');
+  assert.equal(fb.chamadas.some((c) => c.url.includes('accounts:update')), false);
+  assert.deepEqual(await s.trocarSenha('Nova@1234'), { ok: true });
+  await s.sair();
+  assert.equal((await s.entrar('5511911111111', 'Nova@1234', 'ap-2')).ok, true);
+});
+
+test('Dado ninguém logado, quando tenta trocar a senha, então é negado', async () => {
+  assert.equal((await criar().s.trocarSenha('Nova@1234')).codigo, 'nao_autorizado');
+});
+
+test('Dado ninguém logado, quando tenta salvar e-mail, então é negado', async () => {
+  assert.equal((await criar().s.salvarEmail('a@b.com')).codigo, 'nao_autorizado');
 });
 
 /* ---------- painel do administrador (#95) ---------- */

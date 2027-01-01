@@ -7,6 +7,9 @@
       "permanent": false
     }
   ],
+  "rewrites": [
+    { "source": "/api/recuperar", "destination": "/api/sessao" }
+  ],
   "functions": {
     "api/importar.js": {
       "maxDuration": 60
