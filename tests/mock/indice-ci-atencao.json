@@ -1,0 +1,141 @@
+{
+ "versao": 1,
+ "ambientes": {
+  "DEV": [
+   {
+    "rodada": "1",
+    "numero": "1",
+    "data": "2027-01-01T11:00:00Z",
+    "sha": "abc1234",
+    "passou": true,
+    "duracao_total": 1500,
+    "total": 449,
+    "aprovados": 449,
+    "etapas": {},
+    "desempenho": {
+     "data": "2027-01-01T12:00:00Z",
+     "status": "bom",
+     "resumo": "Desempenho bom: 2 medidas dentro dos limites e sem piora.",
+     "telas": [],
+     "carga": [],
+     "itens": [
+      {
+       "id": "tempo-home",
+       "nome": "Abrir Home",
+       "unidade": "ms",
+       "valor": 30,
+       "limite": 400,
+       "antes": 28,
+       "status": "bom",
+       "motivo": ""
+      },
+      {
+       "id": "carga-25",
+       "nome": "25 usuários ao mesmo tempo",
+       "unidade": "ms",
+       "valor": 900,
+       "limite": 2500,
+       "antes": 880,
+       "status": "bom",
+       "motivo": ""
+      }
+     ]
+    }
+   },
+   {
+    "rodada": "2",
+    "numero": "2",
+    "data": "2027-01-01T12:00:00Z",
+    "sha": "abc1234",
+    "passou": true,
+    "duracao_total": 1550,
+    "total": 449,
+    "aprovados": 449,
+    "etapas": {},
+    "desempenho": {
+     "data": "2027-01-01T12:00:00Z",
+     "status": "bom",
+     "resumo": "Desempenho bom: 2 medidas dentro dos limites e sem piora.",
+     "telas": [],
+     "carga": [],
+     "itens": [
+      {
+       "id": "tempo-home",
+       "nome": "Abrir Home",
+       "unidade": "ms",
+       "valor": 30,
+       "limite": 400,
+       "antes": 28,
+       "status": "bom",
+       "motivo": ""
+      },
+      {
+       "id": "carga-25",
+       "nome": "25 usuários ao mesmo tempo",
+       "unidade": "ms",
+       "valor": 900,
+       "limite": 2500,
+       "antes": 880,
+       "status": "bom",
+       "motivo": ""
+      }
+     ]
+    }
+   },
+   {
+    "rodada": "3",
+    "numero": "3",
+    "data": "2027-01-01T13:00:00Z",
+    "sha": "abc1234",
+    "passou": true,
+    "duracao_total": 1560,
+    "total": 449,
+    "aprovados": 449,
+    "etapas": {},
+    "desempenho": {
+     "data": "2027-01-01T12:00:00Z",
+     "status": "atencao",
+     "resumo": "1 pedindo atenção.",
+     "telas": [],
+     "carga": [],
+     "itens": [
+      {
+       "id": "tempo-home",
+       "nome": "Abrir Home",
+       "unidade": "ms",
+       "valor": 30,
+       "limite": 400,
+       "antes": 28,
+       "status": "bom",
+       "motivo": ""
+      },
+      {
+       "id": "carga-25",
+       "nome": "25 usuários ao mesmo tempo",
+       "unidade": "ms",
+       "valor": 2000,
+       "limite": 2500,
+       "antes": 900,
+       "status": "atencao",
+       "motivo": "Ficou 122% pior que nas rodadas anteriores (900 ms)."
+      }
+     ]
+    }
+   }
+  ],
+  "PROD": [
+   {
+    "rodada": "4",
+    "numero": "4",
+    "data": "2027-01-01T14:00:00Z",
+    "sha": "abc1234",
+    "passou": true,
+    "duracao_total": 300,
+    "total": 449,
+    "aprovados": 449,
+    "etapas": {},
+    "desempenho": {}
+   }
+  ]
+ }
+}

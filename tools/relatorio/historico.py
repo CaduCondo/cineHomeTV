@@ -25,14 +25,25 @@ class RegistroDaRodada:
     numero: str = ''   # número da rodada no Actions (#245), o que aparece no relatório
     branch: str = ''
     etapas: dict = field(default_factory=dict)  # nome da etapa do CI -> segundos (rodadas antigas não têm)
+    desempenho: dict = field(default_factory=dict)  # medidas de tempo/peso/carga da rodada (vazio = não mediu; PROD nunca mede)
 
     @classmethod
-    def de_resultado(cls, resultado, ambiente, rodada, data, sha, duracao_total, numero='', branch='', etapas=None):
+    def de_resultado(cls, resultado, ambiente, rodada, data, sha, duracao_total, numero='', branch='', etapas=None, desempenho=None):
         return cls(ambiente=ambiente, rodada=str(rodada), data=data, sha=sha, passou=resultado.passou,
                    duracao_total=round(duracao_total, 2), duracao_dos_testes=round(resultado.duracao_dos_testes, 2),
                    total=resultado.total, aprovados=resultado.aprovados,
                    cenarios={c.chave: {'status': c.status, 'tempo': round(c.duracao, 2)} for c in resultado.cenarios},
-                   numero=str(numero), branch=branch, etapas=dict(etapas or {}))
+                   numero=str(numero), branch=branch, etapas=dict(etapas or {}), desempenho=compactar_desempenho(desempenho))
+
+
+def compactar_desempenho(d):
+    """Só o que vale guardar do desempenho.json (sem repetir o que o painel pode recalcular)."""
+    if not d:
+        return {}
+    campos = ('id', 'nome', 'unidade', 'valor', 'limite', 'antes', 'status', 'motivo')
+    return {'data': d.get('data', ''), 'status': d.get('status', ''), 'resumo': d.get('resumo', ''),
+            'telas': d.get('telas', []), 'carga': d.get('carga', []),
+            'itens': [{k: i.get(k) for k in campos} for i in d.get('itens', [])]}
 
 
 class Historico:
@@ -79,6 +90,19 @@ class Historico:
             apagados.append(velho)
         self._apagar_pastas_sem_rodada()
         return apagados
+
+    @staticmethod
+    def escrever_indice(pasta):
+        """indice.json na raiz do histórico: o resumo das rodadas guardadas de DEV e PROD num arquivo só.
+        O painel do administrador baixa esse arquivo (um pedido só) para mostrar a saúde do sistema."""
+        ambientes = {}
+        for amb in ('DEV', 'PROD'):
+            ambientes[amb] = [{
+                'rodada': r.rodada, 'numero': r.numero, 'data': r.data, 'sha': r.sha, 'passou': r.passou,
+                'duracao_total': r.duracao_total, 'total': r.total, 'aprovados': r.aprovados,
+                'etapas': r.etapas, 'desempenho': r.desempenho} for r in Historico(pasta, amb).anteriores()]
+        with open(os.path.join(pasta, 'indice.json'), 'w', encoding='utf-8') as f:
+            json.dump({'versao': 1, 'ambientes': ambientes}, f, ensure_ascii=False, indent=1)
 
     def _apagar_pastas_sem_rodada(self):
         if not os.path.isdir(self.pasta_rodadas):

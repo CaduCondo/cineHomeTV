@@ -288,3 +288,8 @@ CaDu pediu que tudo o que o usuário salva ou altera fique gravado no aparelho, 
 - **Não feito de propósito:** o gerenciador para liberar a lista importada a outros usuários (a lista tem canais pagos e streaming sem licença aparente). Alternativas oferecidas ao CaDu: cada usuário traz a própria lista, ou um catálogo com licença comprovada.
 - Pendente de decisão: confirmar que o WhatsApp é do dono (código por WhatsApp/SMS/e-mail).
 - Outras partes da mesma mensagem (painel do administrador com valores, usuários e relatórios de CI; velocidade das telas; testes de performance) estão em outras tarefas.
+## 01/jan/2027 — Painel do administrador com saúde e desempenho
+- Pedido do CaDu: ver no painel o CI, usuários ativos e a performance; testes de performance melhores; relatório que destaca quando a performance está ruim ou piorou, inclusive com mais usuários. "Não pode demorar para carregar tela."
+- Feito: aba **Saúde do sistema**, medição de tempo/peso/carga/estresse no CI, alerta de piora, "Entraram nas últimas 24 h". Detalhe em `docs/REGRAS_DE_NEGOCIO.md` ("Desempenho do sistema") e `docs/TESTES.md`.
+- Decisão do Claude (avisada): carga só no servidor local do CI, nunca em produção; CI só reprova por limite fixo ou erro (piora relativa só alerta, para a oscilação da máquina do CI não travar entregas).
+- Em aberto: "valores" (receita/planos) aguardam o CaDu dizer o que quer ver; carga nas rotas `/api` do DEV publicado e Lighthouse ficam nas issues #325-#327.

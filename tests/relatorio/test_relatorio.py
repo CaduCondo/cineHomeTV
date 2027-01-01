@@ -1,6 +1,7 @@
 """Testes do relatório do CI (tools/relatorio), em BDD: cada teste diz Dado/Quando/Então no nome e no corpo.
 Rodar: python -m unittest discover -s tests/relatorio -t .
 """
+import json
 import os
 import tempfile
 import unittest
@@ -10,7 +11,7 @@ from tools.relatorio.publicacao import PublicadorNaIssue, RepositorioDoHistorico
 from tools.relatorio.dados import DadosDoRelatorio, titulo
 from tools.relatorio.pagina import PaginaDoRelatorio
 from tools.relatorio.relatorio_md import ComentarioDoRelatorio, RelatorioCompleto
-from tools.relatorio.historico import Comparacao, Historico, RegistroDaRodada
+from tools.relatorio.historico import Comparacao, Historico, RegistroDaRodada, compactar_desempenho
 from tools.relatorio.issues import AbridorDeIssues, Contexto, GeradorDeIssue
 from tools.relatorio.resultados import Cenario, Etapa, Passo, ResultadoDaRodada, montar_passos
 from tools.relatorio.sanity import argumentos_da_regressao, argumentos_do_robot
@@ -341,6 +342,67 @@ class GravarHistorico(unittest.TestCase):
                 os.makedirs(h.pasta_da_rodada(i))
                 h.guardar(registro(i, f'2026-12-0{i}T10:00:00Z', 60, {}))
             self.assertEqual(sorted(os.listdir(h.pasta_rodadas)), ['2', '3', '4', '5', '6'])
+
+
+class DesempenhoNoRelatorio(unittest.TestCase):
+    """Pedido do CaDu (01/jan/2027): desempenho no relatório e no painel; piora nunca passa em branco."""
+
+    MEDIDAS = {'data': '2027-01-01T10:00:00Z', 'status': 'atencao', 'resumo': '1 pedindo atenção.', 'telas': [], 'carga': [],
+               'itens': [{'id': 'carga-25', 'nome': '25 usuários ao mesmo tempo', 'unidade': 'ms', 'valor': 2100, 'limite': 2500,
+                          'antes': 1200, 'status': 'atencao', 'motivo': 'Ficou 75% pior.', 'lixo': 'não guarda'}]}
+
+    def dados_com(self, desempenho):
+        d = dados_de_exemplo()
+        d.registro.desempenho = compactar_desempenho(desempenho)
+        return d
+
+    def test_dado_desempenho_em_atencao_entao_o_email_avisa_e_a_tabela_mostra_o_antes(self):
+        d = self.dados_com(self.MEDIDAS)
+        self.assertIn('Desempenho: Atenção', ComentarioDoRelatorio(d).markdown())
+        md = RelatorioCompleto(d).markdown()
+        self.assertIn('## Desempenho: Atenção', md)
+        self.assertIn('25 usuários ao mesmo tempo', md)
+        self.assertIn('1200 ms', md)
+
+    def test_dado_desempenho_bom_entao_o_email_nao_e_poluido(self):
+        self.assertNotIn('Desempenho:', ComentarioDoRelatorio(self.dados_com(dict(self.MEDIDAS, status='bom'))).markdown())
+
+    def test_dado_rodada_sem_medida_entao_aparece_como_nao_medido_e_nunca_como_bom(self):
+        md = RelatorioCompleto(dados_de_exemplo()).markdown()
+        self.assertIn('Não medido nesta rodada', md)
+        self.assertNotIn('Desempenho: Bom', md)
+
+    def test_dado_prod_entao_diz_que_carga_nunca_roda_na_producao(self):
+        d = dados_de_exemplo()
+        d.ambiente = 'PROD'
+        self.assertIn('nunca roda na produção', RelatorioCompleto(d).markdown())
+
+    def test_o_registro_guarda_so_o_essencial(self):
+        self.assertNotIn('lixo', compactar_desempenho(self.MEDIDAS)['itens'][0])
+        self.assertEqual(compactar_desempenho(None), {})
+
+    def test_o_indice_junta_dev_e_prod_com_o_desempenho_para_o_painel(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            r = registro(1, '2027-01-01T10:00:00Z', 100, {'a': 1})
+            r.desempenho = compactar_desempenho(self.MEDIDAS)
+            Historico(pasta, 'DEV').guardar(r)
+            Historico.escrever_indice(pasta)
+            with open(os.path.join(pasta, 'indice.json'), encoding='utf-8') as f:
+                indice = json.load(f)
+            self.assertEqual(indice['ambientes']['PROD'], [])
+            self.assertEqual(indice['ambientes']['DEV'][0]['desempenho']['status'], 'atencao')
+
+    def test_historico_antigo_sem_desempenho_ainda_carrega(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            h = Historico(pasta, 'DEV')
+            h.guardar(registro(1, '2027-01-01T10:00:00Z', 100, {'a': 1}))
+            velho = os.path.join(pasta, 'DEV', os.listdir(os.path.join(pasta, 'DEV'))[0])
+            with open(velho, encoding='utf-8') as f:
+                dado = json.load(f)
+            dado.pop('desempenho')
+            with open(velho, 'w', encoding='utf-8') as f:
+                json.dump(dado, f)
+            self.assertEqual(h.anteriores()[0].desempenho, {})
 
 
 class EscolhaDoSanity(unittest.TestCase):

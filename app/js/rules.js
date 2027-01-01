@@ -788,7 +788,7 @@
    * "Vencendo em 7 dias" só conta quem está ativo; "acessaram" conta todo mundo (inclusive o administrador).
    */
   function relatorioDeUsuarios(lista, agora) {
-    var t = agora.getTime(), r = { total: 0, clientes: 0, ativos: 0, vencidos: 0, bloqueados: 0, vencendo7: 0, criadosNoMes: 0, acessaram7: 0, nuncaAcessaram: 0 };
+    var t = agora.getTime(), r = { total: 0, clientes: 0, ativos: 0, vencidos: 0, bloqueados: 0, vencendo7: 0, criadosNoMes: 0, acessaram24h: 0, acessaram7: 0, nuncaAcessaram: 0 };
     (lista || []).forEach(function (u) {
       var s = situacaoDoUsuario(u, agora);
       r.total++;
@@ -800,7 +800,10 @@
       var c = u.criadoEm ? new Date(u.criadoEm) : null;
       if (c && c.getFullYear() === agora.getFullYear() && c.getMonth() === agora.getMonth()) r.criadosNoMes++;
       if (!u.ultimoAcesso) r.nuncaAcessaram++;
-      else if (t - u.ultimoAcesso <= 7 * DIA_MS) r.acessaram7++;
+      else {
+        if (t - u.ultimoAcesso <= DIA_MS) r.acessaram24h++;   // "usuários ativos agora" do painel (#455)
+        if (t - u.ultimoAcesso <= 7 * DIA_MS) r.acessaram7++;
+      }
     });
     return r;
   }
