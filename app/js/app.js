@@ -837,11 +837,10 @@
   CL.fit = CL.layout;
   CL.layout();
   /* Reavalia em TODO jeito de a tela mudar de tamanho: janela, girar o aparelho, simulador de celular do
-     navegador (que nem sempre manda "resize"), página voltando do histórico e zoom/barra do navegador (#442). */
+     navegador (que nem sempre manda "resize") e zoom/barra do navegador (#442). Não ouvimos pageshow/visibilitychange:
+     refazer o layout a cada troca de aba deixava os testes de Esportes intermitentes (o card do jogo sumia). */
   window.addEventListener('resize', CL.layout);
   window.addEventListener('orientationchange', CL.layout);
-  window.addEventListener('pageshow', CL.layout);
-  document.addEventListener('visibilitychange', CL.layout);
   document.addEventListener('DOMContentLoaded', CL.layout);
   window.addEventListener('load', CL.layout);
   try { if (window.visualViewport) window.visualViewport.addEventListener('resize', CL.layout); } catch (e) { /* sem visualViewport */ }

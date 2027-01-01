@@ -22,7 +22,7 @@ A página escolhe sozinha (`CL.layout` em `app/js/app.js`, regra `regimeDeTela` 
 ## Tela "travada" no modo errado (issue #442)
 
 No simulador de celular do Chrome a página já aberta no computador ficou presa no desenho da TV (1280 px cortado em 440 px). Agora:
-- `CL.layout` reavalia em `resize`, giro do aparelho, `pageshow`, `visibilitychange`, `visualViewport`, `ResizeObserver` (só quando a largura muda) e `matchMedia`;
+- `CL.layout` reavalia em `resize`, giro do aparelho, `visualViewport`, `ResizeObserver` (só quando a largura muda) e `matchMedia`;
 - a largura usada confere com o CSS (`matchMedia`): se `innerWidth` e o `@media` discordarem, vale o CSS;
 - rede de segurança em `app.css` (`@media (max-width: 999px)`): mesmo com `data-layout="tv"` por engano, a página volta a ser fluida.
 
