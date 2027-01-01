@@ -148,7 +148,8 @@
     var porChave = {}, lista = [];
     (entradas || []).forEach(function (e) {
       (e.programas || []).forEach(function (p) {
-        if (!ehEvento(p) || !mesmoDia(p.inicio, agora)) return;
+        // "hoje" = o dia do relógio do aparelho (não UTC); jogo que começou ontem à noite e ainda está rolando também conta
+        if (!ehEvento(p) || !(mesmoDia(p.inicio, agora) || (p.inicio <= agora && agora < p.fim))) return;
         var times = separarTimes(p.titulo), partes = dividirTitulo(p.titulo);
         var chave = norm(p.titulo) + '@' + p.inicio;
         var canal = { id: e.canal.id, n: e.canal.n, p: e.canal.p || '' };
