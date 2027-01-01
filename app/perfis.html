@@ -10,7 +10,10 @@ CL.startHeartbeat();
 var h = React.createElement, C = window.CinemaLivre;
 
 /* pano de fundo: pôsteres do catálogo */
-CL.loadKind('movie').then(function (m) {
+// Usa os 24 filmes recentes que a lista já guarda no resumo (CL.meta().recent): ler os 43 mil filmes só para sortear
+// 18 capas de fundo atrasava esta tela. Sem resumo (lista antiga), cai na leitura completa como antes.
+var _recentes = CL.meta() && CL.meta().recent && CL.meta().recent.movie;
+(_recentes && _recentes.length ? Promise.resolve(_recentes) : CL.loadKind('movie')).then(function (m) {
   var pool = m.filter(function (x) { return x.p; }).slice(0, 200);
   for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
   var pick = pool.slice(0, 18);

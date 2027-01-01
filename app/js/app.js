@@ -40,6 +40,8 @@
   // Pede ao navegador para NÃO apagar a lista sozinho quando faltar espaço no computador (#357).
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* sem suporte: segue normal */ }
   CL.idbGet = function (k) { return tx('readonly', function (s) { return s.get(k); }); };
+  /** Só confere se a chave existe, SEM copiar o conteúdo (ler 43 mil filmes só para saber se há lista custava ~0,3 s em TV fraca, em toda tela). */
+  CL.idbTem = function (k) { return tx('readonly', function (s) { return s.count(k); }).then(function (n) { return n > 0; }); };
   CL.idbSet = function (k, v) { return tx('readwrite', function (s) { return s.put(v, k); }); };
   CL.idbClear = function () { return tx('readwrite', function (s) { return s.clear(); }); };
 
@@ -194,11 +196,18 @@
   CL.resumoDoCatalogo = function (data) {
     var cats = data.cats || {};
     var vis = function (tipo, itens) { return CL.organizarCategorias(cats[tipo] || [], itens || []).itens.filter(function (x) { return !x.adulto; }); };
-    var live = window.CLTvAoVivo ? window.CLTvAoVivo.agruparCanais(data.live || []).canais : (data.live || []);
+    var agrupado = {};
+    if (window.CLTvAoVivo) agrupado.live = window.CLTvAoVivo.agruparCanais(data.live || []);
+    var live = agrupado.live ? agrupado.live.canais : (data.live || []);
     // mesmos números da listagem: dublado e legendado do mesmo título contam como um
-    var junta = function (itens) { return window.CLCatalog ? window.CLCatalog.agruparTitulos(itens || []).itens : (itens || []); };
-    var movie = vis('movie', junta(data.movie)), series = vis('series', junta(data.series));
+    var junta = function (tipo, itens) {
+      if (!window.CLCatalog) return itens || [];
+      agrupado[tipo] = window.CLCatalog.agruparTitulos(itens || []); // guardado junto com a lista (ver CL.loadAgrupado): a tela não refaz essa conta
+      return agrupado[tipo].itens;
+    };
+    var movie = vis('movie', junta('movie', data.movie)), series = vis('series', junta('series', data.series));
     return {
+      agrupado: agrupado,
       counts: { movie: movie.length, series: series.length, live: vis('live', live).length },
       recent: {
         movie: movie.slice().sort(byAddedDesc).slice(0, 24),
@@ -225,7 +234,9 @@
     data.meta.recent = resumo.recent;
     // Uma transação só (#357): limpa e grava tudo junto. Se algo falhar no meio (cota cheia, aba fechada), o banco
     // volta ao que era e a lista antiga continua lá. Antes eram 5 passos separados e um erro deixava o banco VAZIO.
-    return CL.idbSubstituirTudo({ movie: data.movie, series: data.series, live: data.live, cats: data.cats })
+    var gravar = { movie: data.movie, series: data.series, live: data.live, cats: data.cats };
+    Object.keys(resumo.agrupado || {}).forEach(function (k) { gravar[k + '.g'] = CL.montarAgrupado(k, resumo.agrupado[k], data.meta.updated); });
+    return CL.idbSubstituirTudo(gravar)
       .then(function () { CL.set('meta', data.meta); CL.set('detail', {}); });
   };
   /** Troca todo o conteúdo do banco numa transação só: ou grava tudo ou não muda nada. */
@@ -243,6 +254,33 @@
   CL.meta = function () { return CL.get('meta', null); };
   CL.hasList = function () { return !!CL.meta(); };
   CL.loadKind = function (kind) { return CL.idbGet(kind).then(function (v) { return v || []; }); };
+  /**
+   * Títulos de Filmes/Séries já juntados (dublado+legendado num card só). Juntar 43 mil filmes custa ~0,2 s num computador
+   * e mais de 1 s numa TV fraca, e era refeito a CADA abertura da tela. Agora o resultado é guardado junto com a lista
+   * (CL.saveCatalog) e só é refeito se a lista mudou ou se a regra de juntar mudou (VERSAO_AGRUPAMENTO).
+   */
+  /** Quem junta cada tipo, e a versão da regra (para o guardado perder a validade quando a regra mudar). */
+  function juntador(kind) {
+    return kind === 'live'
+      ? { versao: window.CLTvAoVivo.VERSAO_AGRUPAMENTO, juntar: function (raw) { return window.CLTvAoVivo.agruparCanais(raw); } }
+      : { versao: window.CLCatalog.VERSAO_AGRUPAMENTO, juntar: function (raw) { return window.CLCatalog.agruparTitulos(raw); } };
+  }
+  CL.montarAgrupado = function (kind, g, atualizadoEm) {
+    // canais: { canais, grupoDe }; filmes/séries: { itens, grupoDe }. Guardamos tal como a regra devolveu.
+    var o = Object.assign({}, g); o.v = juntador(kind).versao + '|' + (atualizadoEm || 0); return o;
+  };
+  CL.loadAgrupado = function (kind) {
+    var m = CL.meta(), jt = juntador(kind), esperado = jt.versao + '|' + ((m && m.updated) || 0);
+    return CL.idbGet(kind + '.g').then(function (c) {
+      if (c && c.v === esperado) return c; // guardado e em dia
+      return CL.loadKind(kind).then(function (raw) {
+        var g = jt.juntar(raw);
+        // guarda para as próximas aberturas (em segundo plano; se falhar, só perde a economia)
+        CL.idbSet(kind + '.g', CL.montarAgrupado(kind, g, m && m.updated)).catch(function (e) { console.warn('Não consegui guardar os títulos juntados.', e && e.message); });
+        return g;
+      });
+    });
+  };
   CL.loadCats = function () { return CL.idbGet('cats').then(function (v) { return v || { movie: [], series: [], live: [] }; }); };
   /**
    * Autocura (#357): se o aparelho diz que tem lista (meta) mas o banco do navegador está vazio (limpeza do Chrome,
@@ -251,8 +289,8 @@
    */
   CL.conferirListaGuardada = function () {
     if (!CL.meta() || CL.meta().kind === 'demo') return Promise.resolve();
-    return Promise.all([CL.idbGet('movie'), CL.idbGet('series'), CL.idbGet('live')]).then(function (r) {
-      if (!(r[0] && r[0].length) && !(r[1] && r[1].length) && !(r[2] && r[2].length)) { CL.del('meta'); CL.del('versaoPublicada'); }
+    return Promise.all([CL.idbTem('movie'), CL.idbTem('series'), CL.idbTem('live')]).then(function (r) {
+      if (!r[0] && !r[1] && !r[2]) { CL.del('meta'); CL.del('versaoPublicada'); }
     }).catch(function (e) { console.warn('Não consegui conferir a lista guardada.', e && e.message); });
   };
   CL.reload = function (progress) {
@@ -1271,8 +1309,8 @@
   };
   var canaisAgrupados = null;
   CL.canaisAoVivo = function () {
-    if (!canaisAgrupados) canaisAgrupados = Promise.all([CL.loadKind('live'), CL.loadCats()]).then(function (r) {
-      var g = TV().agruparCanais(r[0]), cats = r[1].live || [];
+    if (!canaisAgrupados) canaisAgrupados = Promise.all([CL.loadAgrupado('live'), CL.loadCats()]).then(function (r) {
+      var g = r[0], cats = r[1].live || []; // canais já juntados (guardados com a lista)
       // Limpeza das categorias e "Canais Adulto" (issue #116): só na forma de mostrar, a lista guardada não muda
       var o = CL.organizarCategorias(cats, g.canais, window.CLCategorias && CLCategorias.ROTULO_ADULTO_TV);
       return { canais: o.itens, grupoDe: g.grupoDe, cats: o.categorias };

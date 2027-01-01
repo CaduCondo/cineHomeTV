@@ -367,7 +367,11 @@
     return q || 'Padrão';
   }
 
+  /** Sobe quando a regra de juntar canais muda: derruba o resultado guardado (CL.loadAgrupado) e ele é refeito. */
+  var VERSAO_AGRUPAMENTO = 1;
+
   var API = {
+    VERSAO_AGRUPAMENTO: VERSAO_AGRUPAMENTO,
     normalizar: normalizar,
     QUALIDADES: QUALIDADES, qualidadeDoNome: qualidadeDoNome, agruparCanais: agruparCanais, idsDoGrupo: idsDoGrupo,
     filtrarColuna: filtrarColuna, TEMPO_SEGURAR_MS: TEMPO_SEGURAR_MS, ehSegurar: ehSegurar,

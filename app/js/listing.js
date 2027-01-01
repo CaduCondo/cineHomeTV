@@ -150,16 +150,16 @@
     }, []);
 
     React.useEffect(function () {
-      Promise.all([CL.loadKind(KIND), CL.loadCats()]).then(function (r) {
+      Promise.all([CL.loadAgrupado(KIND), CL.loadCats()]).then(function (r) {
         // categorias limpas e conteúdo adulto separado (issue #116); a lista guardada continua como veio
         // Filmes/Séries: a subcategoria adulta fica com o nome do provedor ("Club Do Desejo - Adultos"), issue #118
         // Dublado e legendado do mesmo título viram um card só; o ano some do nome (já aparece sobre a capa). A lista guardada não muda.
-        var juntos = window.CLCatalog.agruparTitulos(r[0]);
+        var juntos = r[0]; // já juntado (CL.loadAgrupado)
         var o = CL.organizarCategorias(r[1][KIND] || [], juntos.itens, window.CLCategorias && CLCategorias.ROTULO_ADULTO, true);
         set({ items: o.itens, cats: o.categorias, grupoDe: juntos.grupoDe });
-        // preenche País e Idioma do catálogo inteiro aos poucos (a tela atualiza os combos a cada 5 lotes, para não pesar)
+        // preenche País e Idioma do catálogo inteiro aos poucos (a tela atualiza os combos a cada 10 lotes, para não pesar)
         var lotes = 0;
-        CL.completarPaises(KIND, o.itens, function (fim) { if (fim || ++lotes % 5 === 0) setVersaoLista(function (v) { return v + 1; }); });
+        CL.completarPaises(KIND, o.itens, function (fim) { if (fim || ++lotes % 10 === 0) setVersaoLista(function (v) { return v + 1; }); });
       });
     }, []);
 
@@ -225,7 +225,15 @@
       CL.bloqueio.liberar(KIND); setLiberado(true); setPinErro({ erro: '', n: 0 });
       setTimeout(function () { var p = document.querySelector('.grid5 .cl-poster'); if (p) p.focus(); }, 0);
     }
-    var opcoes = React.useMemo(function () { return ctx && comFiltros ? K.opcoesDosFiltros(ctx.itens, {}, st.cats, st.filtros.nota) : null; }, [ctx, comFiltros, st.filtros.nota]); // {}: opções do catálogo inteiro, sem encolher com os outros filtros // ctx nulo = lista ainda carregando
+    // {}: opções do catálogo inteiro, sem encolher com os outros filtros. Só os combos que a tela mostra (FILTROS).
+    // Calculado DEPOIS de desenhar as capas (setTimeout): os combos são secundários e a conta passa por todos os títulos,
+    // então antes eles seguravam as capas e o menu numa TV fraca. Até ficarem prontos os combos simplesmente não aparecem.
+    var op = React.useState(null), opcoes = op[0], setOpcoes = op[1];
+    React.useEffect(function () {
+      if (!ctx || !comFiltros) { setOpcoes(null); return; }
+      var t = setTimeout(function () { setOpcoes(K.opcoesDosFiltros(ctx.itens, {}, st.cats, st.filtros.nota, FILTROS.map(function (f) { return f.campo; }))); }, 0);
+      return function () { clearTimeout(t); };
+    }, [ctx, comFiltros, st.filtros.nota]);
     var algumFiltro = Object.keys(st.filtros).some(function (k) { return st.filtros[k]; });
 
     /**
@@ -350,7 +358,7 @@
               h(CampoBusca, { className: 'topbar__busca', label: 'Buscar por título', value: st.q, onChange: function (v) { set({ q: v, limit: PAGE }); }, hint: tocouPouco ? 'Digite pelo menos 3 letras para filtrar.' : undefined, irPara: '.grid5 .cl-poster' }),
               h(C.Select, { label: 'Ordenar', value: ordemEf === 'historico' ? '' : ordemEf, options: ORDENS, onChange: function (v) { set({ ordem: v, limit: PAGE }); } }))),
           h('div', { className: 'sec-label', style: { marginTop: 0 } }, rotuloAtivo + (pedeSenha ? '' : ' · ' + CL.num(list.length) + ' ' + UNIT)),
-          comFiltros && barraDeFiltros(),
+          comFiltros && (opcoes ? barraDeFiltros() : h('div', { className: 'filtros filtros--reservado', 'aria-hidden': 'true' })), // reserva o lugar dos combos enquanto calculam (a tela não pula)
           pedeSenha
             ? h(C.PinPrompt, {
               titulo: 'Categoria bloqueada', modal: true, texto: 'Digite a senha de bloqueio para ver "' + rotuloAtivo + '".',

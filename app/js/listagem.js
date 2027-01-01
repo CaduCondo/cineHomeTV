@@ -28,7 +28,21 @@
     return { ativo: true, itens: itens.filter(function (x) { return normalizarTexto(x.n + ' ' + (x.nb || '')).indexOf(t) >= 0; }) }; // nb = nomes originais dos títulos juntados ("4K", "[L]"...): a busca ainda acha por eles
   }
 
-  function porNome(a, b) { return normalizarTexto(a.n).localeCompare(normalizarTexto(b.n), 'pt-BR'); }
+  /* Ordenar por nome é a conta mais repetida da listagem (43 mil filmes x ~16 comparações cada). Antes cada comparação
+     tirava o acento dos DOIS nomes e criava um comparador novo; agora o nome sem acento é guardado uma vez por título
+     e o comparador (mesma regra pt-BR) é um só. O resultado da ordem é idêntico. */
+  var COMPARADOR_PT = typeof Intl !== 'undefined' && Intl.Collator ? new Intl.Collator('pt-BR') : null;
+  var NOME_NORMAL = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+  function nomeNormal(x) {
+    if (!NOME_NORMAL) return normalizarTexto(x.n);
+    var v = NOME_NORMAL.get(x);
+    if (v === undefined || v.n !== x.n) { v = { n: x.n, t: normalizarTexto(x.n) }; NOME_NORMAL.set(x, v); } // n guardado: se o nome mudar, refaz
+    return v.t;
+  }
+  function porNome(a, b) {
+    var x = nomeNormal(a), y = nomeNormal(b);
+    return COMPARADOR_PT ? COMPARADOR_PT.compare(x, y) : x.localeCompare(y, 'pt-BR');
+  }
   /** Compara números deixando "sem valor" por último; `desc` = do maior para o menor. */
   function porNumero(campo, desc) {
     return function (a, b) {

@@ -287,30 +287,35 @@
    * Devolve o ano (número) ou null.
    */
   function anoSolto(nome, y) {
-    var m = new RegExp('^(.{3,}?)\\s+(' + ANO + ')$').exec(String(nome || '').trim());
+    var m = RE_ANO_SOLTO_COM_NOME.exec(String(nome || '').trim());
     if (!m) return null;
     var ano = Number(m[2]);
     if (ano > new Date().getFullYear() + 1) return null;
     if (y && Number(y) !== ano) return null;
     return ano;
   }
+  /* Expressões do nome montadas UMA vez (antes eram recriadas a cada título: 43 mil filmes x 4 vezes = o grosso da lentidão da tela Filmes). */
+  var RE_ANO_ENTRE_PARENTESES = new RegExp('\\s*[\\(\\[]\\s*' + ANO + '\\s*[\\)\\]]', 'g');
+  var RE_ANO_APOS_HIFEN_NO_FIM = new RegExp('\\s+[-–]\\s*' + ANO + '\\s*$');
+  var RE_ANO_SOLTO_NO_FIM = new RegExp('\\s+' + ANO + '$');
+  var RE_ANO_SOLTO_COM_NOME = new RegExp('^(.{3,}?)\\s+(' + ANO + ')$');
   /** Tira ano entre parênteses, etiquetas de idioma/qualidade e hífens soltos (o ano solto fica para nomeDoTitulo). */
   function nomeSemMarcas(nome) {
     var n = String(nome || '')
-      .replace(new RegExp('\\s*[\\(\\[]\\s*' + ANO + '\\s*[\\)\\]]', 'g'), ' ')
-      .replace(new RegExp('\\s+[-–]\\s*' + ANO + '\\s*$'), '')
+      .replace(RE_ANO_ENTRE_PARENTESES, ' ')
+      .replace(RE_ANO_APOS_HIFEN_NO_FIM, '')
       .replace(TAG_IDIOMA_COLCHETE, ' ')
       .replace(QUALIDADE_COLCHETE, ' ')
       .replace(TAG_IDIOMA_SOLTA, ' ')
       .replace(QUALIDADE_SOLTA, ' ')
-      .replace(new RegExp('\\s+[-–]\\s*' + ANO + '\\s*$'), '')          // o ano pode ter ficado por último depois das etiquetas
+      .replace(RE_ANO_APOS_HIFEN_NO_FIM, '')          // o ano pode ter ficado por último depois das etiquetas
       .replace(/\s+[-–|](?:\s+[-–|])+(?=\s|$)/g, ' -')                      // hífens soltos que sobraram: "A - - B"
       .replace(/\s+/g, ' ').replace(/^[\s\-–|:]+|[\s\-–|:]+$/g, '');
     return n || String(nome || '').trim();
   }
   function nomeDoTitulo(nome, y) {
     var n = nomeSemMarcas(nome);
-    if (anoSolto(n, y)) n = n.replace(new RegExp('\\s+' + ANO + '$'), '');
+    if (anoSolto(n, y)) n = n.replace(RE_ANO_SOLTO_NO_FIM, '');
     return n;
   }
   /** Chave de comparação: o nome para mostrar, sem acento, sem pontuação. */
@@ -338,9 +343,10 @@
   function agruparTitulos(itens) {
     var grupos = [], porChave = {}, porNome = {};
     (itens || []).forEach(function (x) {
-      var base = chaveDoTitulo(x.n, x.y);
+      var sem = nomeSemMarcas(x.n); // uma vez só por título (é a conta mais cara do agrupamento)
+      var base = semAcento(anoSolto(sem, x.y) ? sem.replace(RE_ANO_SOLTO_NO_FIM, '') : sem).replace(/[^a-z0-9]+/g, ' ').trim(); // = chaveDoTitulo(x.n, x.y)
       if (!base) { grupos.push({ itens: [x] }); return; } // sem nome legível: nunca junta
-      var ano = x.y ? String(x.y) : (anoSolto(nomeSemMarcas(x.n), null) || ''), chave = base + '|' + ano, g = porChave[chave];
+      var ano = x.y ? String(x.y) : (anoSolto(sem, null) || ''), chave = base + '|' + ano, g = porChave[chave];
       if (!g) {
         g = porChave[chave] = { base: base, ano: ano, itens: [] }; grupos.push(g);
         (porNome[base] = porNome[base] || []).push(g);
@@ -413,6 +419,9 @@
     return out;
   }
 
-  var K = { agruparTitulos: agruparTitulos, idiomasDe: idiomasDe, idsDoGrupoTitulos: idsDoGrupoTitulos, nomeDoTitulo: nomeDoTitulo, anoSolto: anoSolto, chaveDoTitulo: chaveDoTitulo, idiomaDoNome: idiomaDoNome, qualidadeDoTitulo: qualidadeDoTitulo, parseM3UAsync: parseM3UAsync, listaDeServidores: listaDeServidores, lerMensagemDoProvedor: lerMensagemDoProvedor, credenciaisDoLink: credenciaisDoLink, formatoAoVivo: formatoAoVivo, extensao: extensao, yearOf: yearOf, cleanName: cleanName, rate: rate, normServer: normServer, normalizeXtream: normalizeXtream, parseM3U: parseM3U , fatiarCatalogo: fatiarCatalogo, fatiarParte: fatiarParte, juntarCatalogo: juntarCatalogo, metaParaPublicar: metaParaPublicar, LIMITE_PEDACO: LIMITE_PEDACO }; // lista para todos (#97)
+  /** Sobe quando a regra de juntar títulos muda: derruba o resultado guardado (CL.loadAgrupado) e ele é refeito. */
+  var VERSAO_AGRUPAMENTO = 1;
+
+  var K = { VERSAO_AGRUPAMENTO: VERSAO_AGRUPAMENTO, agruparTitulos: agruparTitulos, idiomasDe: idiomasDe, idsDoGrupoTitulos: idsDoGrupoTitulos, nomeDoTitulo: nomeDoTitulo, anoSolto: anoSolto, chaveDoTitulo: chaveDoTitulo, idiomaDoNome: idiomaDoNome, qualidadeDoTitulo: qualidadeDoTitulo, parseM3UAsync: parseM3UAsync, listaDeServidores: listaDeServidores, lerMensagemDoProvedor: lerMensagemDoProvedor, credenciaisDoLink: credenciaisDoLink, formatoAoVivo: formatoAoVivo, extensao: extensao, yearOf: yearOf, cleanName: cleanName, rate: rate, normServer: normServer, normalizeXtream: normalizeXtream, parseM3U: parseM3U , fatiarCatalogo: fatiarCatalogo, fatiarParte: fatiarParte, juntarCatalogo: juntarCatalogo, metaParaPublicar: metaParaPublicar, LIMITE_PEDACO: LIMITE_PEDACO }; // lista para todos (#97)
   if (typeof module !== 'undefined' && module.exports) module.exports = K; else root.CLCatalog = K;
 })(typeof window !== 'undefined' ? window : globalThis);
