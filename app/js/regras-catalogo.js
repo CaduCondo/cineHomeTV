@@ -494,11 +494,11 @@
    * (assim nunca aparece uma opção que leva a lista vazia). Ano do mais novo ao mais antigo;
    * Gênero na ordem da lista fixa; o resto A–Z. Devolve { ano:[{valor, rotulo, n}], genero, nota, pais, streaming }.
    */
-  function opcoesDosFiltros(itens, filtros, categorias, notaPedida) {
+  function opcoesDosFiltros(itens, filtros, categorias, notaPedida, campos) {
     var cats = mapaCategorias(categorias), out = {};
     itens = L.semAdulto(itens); // os combos são de "Todos", que não mostra conteúdo adulto (issue #116)
     var ordemGenero = GENEROS.map(function (g) { return g.chave; });
-    CAMPOS.forEach(function (campo) {
+    (campos || CAMPOS).forEach(function (campo) { // `campos`: a tela só pede os combos que mostra (Gênero e Streaming são botões do menu e custavam 2 das 8 passadas por 43 mil títulos)
       var base = filtrar(itens, filtros, cats, campo);
       if (campo === 'nota') {
         // a nota pedida pelo link do detalhe (ex.: 3) aparece no combo mesmo fora das faixas fixas

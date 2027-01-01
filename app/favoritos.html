@@ -7,7 +7,12 @@ var h = React.createElement, C = window.CinemaLivre, HIST = !!CL.q('h');
 function App() {
   var s = React.useState(null), all = s[0];
   React.useEffect(function () {
-    Promise.all([CL.loadKind('movie'), CL.loadKind('series'), CL.loadKind('live')]).then(function (r) { s[1]({ movie: r[0], series: r[1], live: r[2] }); });
+    // Só lê do banco o que a tela usa: o Histórico não precisa da lista (tem título e capa guardados) e os Favoritos só
+    // precisam dos tipos que a pessoa favoritou. Antes liam os 58 mil títulos para mostrar meia dúzia.
+    var tipos = HIST ? [] : ['movie', 'series', 'live'].filter(function (t) { return CL.favs().some(function (k) { return k.indexOf(t + ':') === 0; }); });
+    Promise.all(tipos.map(function (t) { return CL.loadKind(t); })).then(function (r) {
+      var o = { movie: [], series: [], live: [] }; tipos.forEach(function (t, i) { o[t] = r[i]; }); s[1](o);
+    });
   }, []);
   if (!all) return h('div', { className: 'msg' }, 'Carregando…');
   var cards = [];
