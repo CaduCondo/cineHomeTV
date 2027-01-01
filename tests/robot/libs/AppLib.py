@@ -3101,7 +3101,18 @@ class AppLib:
     def _cartao_do_jogo(self, titulo):
         """Cartão do jogo pelo título (espera a programação dos canais chegar)."""
         cartao = self.page.locator('.esp-card').filter(has_text=titulo.split(': ')[-1].split(' x ')[0]).first
-        cartao.wait_for(state='visible', timeout=ESPERA_JOGOS_MS)
+        try:
+            cartao.wait_for(state='visible', timeout=ESPERA_JOGOS_MS)
+        except Exception as erro:
+            # Diagnóstico (#451): se o cartão não aparece, o log já diz o que a tela tinha (hora, tamanho, cartões, cartão escondido?)
+            pag = self.page
+            todos = [x.strip().replace('\n', ' | ') for x in pag.locator('.esp-card').evaluate_all('els => els.map(e => e.innerText)')]
+            estado = pag.locator('.esp-card').filter(has_text=titulo.split(': ')[-1].split(' x ')[0]).evaluate_all(
+                'els => els.map(e => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return {w: r.width, h: r.height, display: s.display, vis: s.visibility} })')
+            corpo = pag.locator('body').inner_text()[:400].replace('\n', ' | ')
+            raise AssertionError(f'Cartão de "{titulo}" não apareceu em {ESPERA_JOGOS_MS // 1000} s. Hora do navegador: '
+                                 f'{pag.evaluate("new Date().toString()")}. Tela: {pag.viewport_size}. URL: {pag.url}. Cartões ({len(todos)}): {todos}. '
+                                 f'Cartão procurado no DOM: {estado}. Texto da página: {corpo}') from erro
         return cartao
 
     def menu_lateral_tem_esportes_depois_de_kids(self):

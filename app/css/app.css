@@ -390,7 +390,7 @@ html[data-layout="phone"] .perfis-linha .cl-profile__avatar { width: 76px; heigh
 .tvc--player { position: fixed; inset: 0; z-index: 15; padding: 24px; box-sizing: border-box; background: linear-gradient(90deg, rgba(10, 12, 16, .4) 0%, rgba(10, 12, 16, .28) 55%, rgba(10, 12, 16, .08) 100%); --tvc-alt: calc(100vh / var(--z, 1) - 48px); }
 html[data-layout="tv"] .tvc--player { zoom: var(--z, 1); width: calc(100vw / var(--z, 1)); height: calc(100vh / var(--z, 1)); }
 .tvc--player .tvc__colunas { grid-template-columns: 250px 340px; }
-.tvc--player .tvc__colunas.tem-direita { grid-template-columns: 250px 340px 380px; }
+.tvc--player .tvc__colunas.tem-direita { grid-template-columns: 250px minmax(0, 1fr) minmax(0, 1.15fr); } /* mesmas proporções da tela TV ao Vivo (#438) */
 .tvc--so-prog { background: linear-gradient(90deg, rgba(10, 12, 16, .3) 0%, rgba(10, 12, 16, .2) 420px, transparent 70%); }
 .tvc--so-prog .tvc__direita { width: 400px; max-width: 100%; height: var(--tvc-alt); }
 /* aviso de lembrete (qualquer tela) */
