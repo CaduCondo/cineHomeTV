@@ -85,6 +85,22 @@ Que estou no painel do administrador
     App.Esperar Pagina    admin.html
     App.Esperar Elementos    .adm-usuario
 
+Que estou na Saúde do sistema com o histórico do CI "${arquivo}"
+    Que entrei como administrador
+    App.Abrir Pagina    /admin.html?indice=%2Ftests%2Fmock%2F${arquivo}
+    App.Esperar Pagina    admin.html
+    App.Esperar Elementos    .adm-usuario
+    Escolho "Saúde do sistema"
+
+Vejo o alerta de nível "${nivel}" com o texto "${texto}"
+    App.Alerta Da Saude    ${nivel}    ${texto}
+
+A medida "${medida}" está em "${nivel}"
+    App.Medida Da Saude    ${medida}    ${nivel}
+
+O cartão "${ambiente}" do CI mostra "${texto}"
+    App.Cartao Do Ci    ${ambiente}    ${texto}
+
 Que o administrador publicou a lista de teste para todos
     Que entrei com a lista de teste e o perfil "Admin"
     App.Abrir Pagina    /admin.html

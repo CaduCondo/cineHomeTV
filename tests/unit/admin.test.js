@@ -39,7 +39,7 @@ test('Dado usuários variados, quando abro Relatórios, então vejo os totais ce
     { papel: 'cliente', bloqueado: true, periodos: [per(-5, 25)], criadoEm: agora.getTime() - 3 * DIA, ultimoAcesso: agora.getTime() - 3 * DIA }
   ];
   assert.deepEqual(R.relatorioDeUsuarios(lista, agora), {
-    total: 5, clientes: 4, ativos: 2, vencidos: 1, bloqueados: 1, vencendo7: 1, criadosNoMes: 2, acessaram7: 3, nuncaAcessaram: 1
+    total: 5, clientes: 4, ativos: 2, vencidos: 1, bloqueados: 1, vencendo7: 1, criadosNoMes: 2, acessaram24h: 1, acessaram7: 3, nuncaAcessaram: 1
   });
 });
 

@@ -279,3 +279,9 @@ CaDu pediu que tudo o que o usuário salva ou altera fique gravado no aparelho, 
 
 ## 31/dez/2026 — Resumo do título na listagem (#399)
 - Pedido (imagem 14): em Filmes/Séries, ao destacar um título abrir logo abaixo dele um bloco com informações resumidas (não numa barra no topo). Leitura do Claude: 1º clique/foco abre o resumo; 2º clique/OK ou "Ver mais informações" abre a página completa. Regra em `docs/REGRAS_DE_NEGOCIO.md` (seção 11).
+
+## 01/jan/2027 — Painel do administrador com saúde e desempenho
+- Pedido do CaDu: ver no painel o CI, usuários ativos e a performance; testes de performance melhores; relatório que destaca quando a performance está ruim ou piorou, inclusive com mais usuários. "Não pode demorar para carregar tela."
+- Feito: aba **Saúde do sistema**, medição de tempo/peso/carga/estresse no CI, alerta de piora, "Entraram nas últimas 24 h". Detalhe em `docs/REGRAS_DE_NEGOCIO.md` ("Desempenho do sistema") e `docs/TESTES.md`.
+- Decisão do Claude (avisada): carga só no servidor local do CI, nunca em produção; CI só reprova por limite fixo ou erro (piora relativa só alerta, para a oscilação da máquina do CI não travar entregas).
+- Em aberto: "valores" (receita/planos) aguardam o CaDu dizer o que quer ver; carga nas rotas `/api` do DEV publicado e Lighthouse ficam nas issues #325-#327.

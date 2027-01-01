@@ -680,3 +680,14 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - **Formato do ao vivo (#411):** HLS (.m3u8, padrão) ou TS direto, **só aparece quando o painel do provedor informa os dois**. Listas importadas antes desta versão não guardam essa informação e só mostram a opção depois de importar de novo. O TS pode não abrir em alguns aparelhos; é só voltar para HLS.
 - **Diagnóstico (#415):** botão na barra do canal (↓ no player) com resolução, buffer à frente, travamentos e internet medida. Nunca mostra o endereço do vídeo. Filmes e séries ficam para depois.
 - **Marca do streaming (#429):** não aparece mais nas capas das listagens nem no resumo do título; só na tela do filme/série, abaixo da prévia (ver #403).
+
+## Desempenho do sistema e Saúde do sistema no painel (01/jan/2027, pedido do CaDu)
+
+- O CI mede, a cada rodada de DEV, o **tempo de abrir** e o **peso** das 6 telas principais (Entrar, Home, Filmes, TV ao Vivo, Filme/Série, Player) e o comportamento com **1, 10, 25 e 100 usuários ao mesmo tempo** (o de 100 é o estresse). Só roda no servidor local do CI: **carga nunca roda na produção** nem no site publicado (o script recusa qualquer endereço que não seja localhost).
+- Cada medida tem **limite fixo** (`app/js/desempenho.js`): abrir tela até 400 ms, 25 usuários até 2,5 s, 100 usuários até 10 s, peso até 400 KB comprimidos, **zero erros**.
+- Situação de cada medida: **Ruim** = passou do limite, deu erro, ou mais que dobrou contra a mediana das 5 últimas rodadas. **Atenção** = ficou 50% pior que a mediana das últimas rodadas, ou já usa 80% do limite. **Bom** = o resto. Diferença pequena (menos de 40 ms ou 15 KB) é ruído e não alarma.
+- O CI **reprova** só por algo objetivo (passou do limite fixo ou deu erro). Piora relativa não reprova: aparece como **Atenção/Ruim** no relatório (e-mail) e no painel.
+- O relatório nunca mostra como verde o que não rodou: rodada sem medida diz "Não medido nesta rodada" (em PROD: "carga nunca roda na produção").
+- **Painel do administrador > Saúde do sistema:** alerta no topo quando (a) a última rodada do CI falhou, (b) o desempenho está em Atenção/Ruim, (c) o CI ficou 30% (e mais de 2 min) mais lento que na rodada anterior. Mostra o cartão de DEV e PROD, cada medida com valor, limite e o "antes", e as barras das últimas rodadas. Lê o `indice.json` da branch `historico-ci`.
+- **Painel > Relatórios** ganhou "Entraram nas últimas 24 h" (usuários ativos recentes), ao lado de 7 dias.
+

@@ -8,7 +8,7 @@
 | Funcional / regressão (BDD) | Robot Framework + Playwright (Python), **Page Objects** | `tests/robot` | todo push/PR |
 | Integração (app + banco com RLS) | emuladores do Firebase: regras (`npm run test:rules`) e servidor + login do app (`npm run test:api`) | `tests/rules`, `tests/api` | todo push/PR |
 | Segurança / pentest | testes de RLS e API que devem falhar, OWASP ZAP | `tests/security` | PR + antes de publicar |
-| Carga e estresse | k6 | `tests/load` | manual/agendado + antes de publicar |
+| Desempenho, carga e estresse | `tools/desempenho/medir.js` (Node, sem instalar nada) contra o servidor local do CI; regras em `app/js/desempenho.js` | job "Desempenho, carga e estresse" do `ci.yml` | todo push/PR (nunca contra DEV publicado nem PROD) |
 | Homologação | ambiente de prévia na Vercel | — | todo PR |
 
 **Login nos testes de tela:** o Robot usa por padrão as **contas de exemplo** (modo de teste, só em localhost). O arquivo `13_login_firebase.robot` testa o **login de verdade** com um Google/servidor **falso** (respostas iguais às reais), sem internet. O login contra o Firebase de verdade roda nos emuladores (`tests/api/login-firebase.test.js`).
@@ -101,3 +101,11 @@ Pull Request vermelho não entra.
 ## Meta
 
 100% verde. Todo vermelho tem causa medida (log, print, vídeo): nunca "corrigir por dedução".
+
+## Desempenho, carga e estresse (issues #313, #325-#327 e painel, 01/jan/2027)
+
+- `node tools/desempenho/medir.js --saida results/desempenho` (com `python servidor.py` no ar) mede tempo e peso das 6 telas principais e 1/10/25/100 usuários ao mesmo tempo. Grava `desempenho.json`. Regras de limite e de piora: `docs/REGRAS_DE_NEGOCIO.md` ("Desempenho do sistema").
+- O histórico (5 últimas) guarda as medidas junto de cada rodada na branch `historico-ci`; o relatório tem a seção **Desempenho** e o painel do administrador mostra a aba **Saúde do sistema**.
+- Achado real na primeira medição: o `servidor.py` deixava a tela esperar 1 segundo à toa (fila de conexões de 5); corrigido (`request_queue_size`), tela de 1,2 s para ~20 ms localmente.
+- Ainda NÃO coberto (issues #325-#327 seguem abertas para isso): Lighthouse em navegador real, carga nas rotas `/api` do DEV publicado, teste de duração longa (soak) e limites do plano gratuito do Firebase/Vercel.
+

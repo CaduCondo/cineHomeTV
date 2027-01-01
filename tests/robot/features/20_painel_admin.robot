@@ -88,3 +88,18 @@ Cenário: O administrador confere a programação dos canais da lista (issue #30
     E toco em "Conferir programação"
     Então vejo o texto "canais testados têm programa"
     E vejo o texto "Este aparelho usa o banco: DEV (cinehometv-dev)"
+
+Cenário: Saúde do sistema mostra o CI de DEV e PROD e o desempenho bom sem alertas
+    Dado que estou na Saúde do sistema com o histórico do CI "indice-ci-bom.json"
+    Então vejo o texto "Tudo certo"
+    E o cartão "DEV" do CI mostra "Passou"
+    E o cartão "PROD" do CI mostra "não medido em produção"
+    E a medida "carga-25" está em "bom"
+
+Cenário: Saúde do sistema destaca a piora de desempenho com alerta e a medida em Atenção
+    [Tags]    sanity
+    Dado que estou na Saúde do sistema com o histórico do CI "indice-ci-atencao.json"
+    Então vejo o alerta de nível "atencao" com o texto "DEV: desempenho em atenção"
+    E a medida "carga-25" está em "atencao"
+    E vejo o texto "122% pior"
+    E não vejo o texto "Tudo certo"
