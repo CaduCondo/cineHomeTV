@@ -65,11 +65,11 @@ test('elenco em texto vira lista de atores sem foto nem personagem', () => {
 
 test('elenco em lista mantém foto e personagem e tira repetidos', () => {
   const e = S.elencoDaSerie([
-    { name: 'Tom Hardy', character: 'Harry', img: 'a.jpg' },
-    { name: 'Tom Hardy', character: 'Harry', img: 'a.jpg' },
+    { name: 'Marcos Albuquerque', character: 'Henrique', img: 'a.jpg' },
+    { name: 'Marcos Albuquerque', character: 'Henrique', img: 'a.jpg' },
     { name: '' }
   ]);
-  assert.deepEqual(e, [{ name: 'Tom Hardy', character: 'Harry', img: 'a.jpg' }]);
+  assert.deepEqual(e, [{ name: 'Marcos Albuquerque', character: 'Henrique', img: 'a.jpg' }]);
 });
 
 test('elenco mostra no máximo 16 atores', () => {

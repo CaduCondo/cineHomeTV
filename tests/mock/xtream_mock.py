@@ -22,7 +22,7 @@ import urllib.parse
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 9100
 BASE = f"http://127.0.0.1:{PORT}"
 IMG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "Demo") + os.sep
-POSTERS = ["inception.jpg", "batman-cavaleiro-das-trevas-ressurge.jpg", "mad-max-estrada-da-furia.jpg", "o-regresso.jpg", "dunkirk.jpg", "terra-da-mafia.jpg", "sintel.jpg", "elephants-dream.jpg", "big-buck-bunny.jpg"]
+POSTERS = ["horizonte-partido.jpg", "guardiao-da-meia-noite.jpg", "estrada-de-poeira.jpg", "gelo-e-silencio.jpg", "mare-baixa.jpg", "terra-da-mafia.jpg", "sintel.jpg", "elephants-dream.jpg", "big-buck-bunny.jpg"]
 W = ["Noite", "Rio", "Cidade", "Último", "Verão", "Sombras", "Ponte", "Casa", "Farol", "Cartas", "Maré", "Fronteira", "Vale", "Ouro", "Segredo"]
 
 random.seed(7)

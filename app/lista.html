@@ -5,8 +5,8 @@
 <div class="devcode">Código do aparelho: <b id="dev"></b></div>
 <script>
 var h = React.createElement, C = window.CinemaLivre;
-var shots = ['inception','batman-cavaleiro-das-trevas-ressurge','mad-max-estrada-da-furia','o-regresso','dunkirk','homem-aranha-sem-volta-para-casa','terra-da-mafia','sintel','tears-of-steel','big-buck-bunny','elephants-dream','wet-hot-american-summer','haters-back-off','venom'];
-var ext = { 'tears-of-steel': 'png', 'haters-back-off': 'png', 'venom': 'png' };
+var shots = ['horizonte-partido','guardiao-da-meia-noite','estrada-de-poeira','gelo-e-silencio','mare-baixa','teia-partida','terra-da-mafia','sintel','big-buck-bunny','elephants-dream','simbionte','tears-of-steel','cosmos-laundromat','horizonte-partido'];
+var ext = { 'tears-of-steel': 'png' };
 document.getElementById('bg').innerHTML = shots.concat(shots.slice(0, 4)).map(function (s) { return '<img alt="" src="assets/Demo/' + s + '.' + (ext[s] || 'jpg') + '">'; }).join('');
 document.getElementById('dev').textContent = CL.deviceCode();
 

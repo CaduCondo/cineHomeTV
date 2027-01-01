@@ -79,7 +79,7 @@ Cenário: O elenco fica acima das temporadas com o personagem acima da foto
     E busco por "Terra da Máfia"
     E abro o primeiro título
     Então o elenco aparece acima das temporadas
-    E o personagem "Harry Da Souza" aparece acima da foto
+    E o personagem "Henrique Duarte" aparece acima da foto
 
 Cenário: No fim da série aparece "Você também pode gostar:" com séries do mesmo gênero, abaixo do último episódio
     Dado que entrei com a lista de teste e o perfil "CaDu"

@@ -32,7 +32,7 @@ Cenário: A busca só filtra a partir da terceira letra
     Então vejo pelo menos 10 pôsteres
     Quando busco por "Cas"
     Então vejo o texto "Casamento por Engano"
-    E não vejo o texto "Dunkirk"
+    E não vejo o texto "Maré Baixa"
 
 Cenário: A busca procura a palavra em qualquer parte do nome
     Dado que entrei pela demonstração com o perfil "CaDu"

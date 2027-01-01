@@ -1,3 +1,3 @@
-Fotos de atores usadas em `CastAvatar` e no cabeçalho da tela de ator, vindas do Wikimedia Commons (licenças abertas, com crédito ao autor).
+Fotos de elenco usadas em `CastAvatar` e no cabeçalho da tela de ator na demonstração.
 
-São retratos verticais; o círculo de `CastAvatar` recorta no centro e a tela de ator alinha o foco a 20% do topo. Em produção, substitua pelas fotos da fonte de catálogo licenciada e mostre o crédito.
+São retratos fictícios gerados por `tools/gerar_imagens_demo.py`: nenhuma foto de pessoa real fica no repositório. Em produção, as fotos vêm da fonte de catálogo licenciada, com o crédito.
