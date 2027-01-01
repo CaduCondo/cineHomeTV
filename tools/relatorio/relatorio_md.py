@@ -11,6 +11,7 @@ from urllib.parse import quote
 
 from . import formato
 
+TEXTO_DESEMPENHO = {'bom': 'Bom', 'atencao': 'Atenção', 'ruim': 'Ruim'}
 DONO = 'CaduCondo'  # mencionado no comentário: a menção garante o e-mail mesmo se ele não "assistir" o repositório
 
 
@@ -43,6 +44,10 @@ class ComentarioDoRelatorio:
                 f"- [#{n}]({url}) {_limpo(c.nome_curto, 100)}{'' if nova else ' (já existia, comentada)'}" for c, n, url, nova in d.issues))
         elif d.resultado.falhas:
             partes.append('**Falharam:** ' + ', '.join(_limpo(c.nome_curto, 80) for c in d.resultado.falhas))
+        desemp = d.registro.desempenho
+        if desemp and desemp.get('status') in ('atencao', 'ruim'):  # piora nunca passa em branco no e-mail
+            partes.append(f"{'🔴' if desemp['status'] == 'ruim' else '🟠'} **Desempenho: {TEXTO_DESEMPENHO[desemp['status']]}.** "
+                          f"{desemp.get('resumo', '')} Detalhes no relatório completo e no painel do administrador.")
         atalhos = []
         if self.url_completo:
             atalhos.append(f'📊 [Abrir o relatório com TODOS os cenários e suas evidências]({self.url_completo})')
@@ -131,12 +136,26 @@ class RelatorioCompleto:
             falhas = '## Falhas\n' + _tabela(['Cenário', 'Motivo', 'Issue'], [
                 [_limpo(c.nome_curto, 90), _limpo(c.mensagem, 200),
                  f'[#{por[c.chave][0]}]({por[c.chave][1]})' if c.chave in por else '—'] for c in r.falhas]) + '\n\n'
+        desempenho = self._desempenho()
         commits = '\n'.join(f"- [`{c['sha'][:7]}`]({d.links['repo']}/commit/{c['sha']}) {_limpo(c['assunto'], 140)}"
                             for c in d.commits) or 'Nenhum commit novo desde a rodada anterior.'
-        return (f'{cab}\n\n{resumo}\n\n## Rodadas\n{rodadas}\n\n{etapas}{falhas}## Cenários\n'
+        return (f'{cab}\n\n{resumo}\n\n## Rodadas\n{rodadas}\n\n{etapas}{desempenho}{falhas}## Cenários\n'
                 'Clique no cenário para ver os passos (BDD). Clique no passo de conferência 📷 para ver a evidência '
                 'daquele momento: o item conferido fica com contorno verde e a faixa embaixo diz o que foi provado.\n\n'
                 f'{self._cenarios()}\n\n## Commits do pacote\n{commits}\n')
+
+    def _desempenho(self):
+        """Seção Desempenho: cada medida com o limite, o valor de antes e a situação. Quem não mediu NUNCA aparece como bom."""
+        desemp = self.d.registro.desempenho
+        if not desemp:
+            return ('## Desempenho\n⚪ Não medido nesta rodada'
+                    + (' (por segurança, carga nunca roda na produção).' if self.d.ambiente == 'PROD' else '.') + '\n\n')
+        icone = {'bom': '🟢', 'atencao': '🟠', 'ruim': '🔴'}
+        linhas = [[f"{icone.get(i['status'], '⚪')} {_limpo(i['nome'], 60)}", f"{round(i['valor'])} {i['unidade']}",
+                   f"{i['limite']} {i['unidade']}", '—' if i.get('antes') is None else f"{round(i['antes'])} {i['unidade']}",
+                   _limpo(i.get('motivo') or 'dentro do esperado', 120)] for i in desemp.get('itens', [])]
+        return (f"## Desempenho: {TEXTO_DESEMPENHO.get(desemp['status'], '—')}\n{desemp.get('resumo', '')}\n\n"
+                + _tabela(['Medida', 'Agora', 'Limite', 'Antes (mediana)', 'Situação'], linhas) + '\n\n')
 
     def csv_de_tempos(self):
         linhas = ['cenario;rodada;status;tempo_s;rodada_anterior_s']

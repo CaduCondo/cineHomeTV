@@ -142,6 +142,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
     allow_reuse_address = True
+    # Fila de conexões esperando atendimento. O padrão (5) faz a 6ª conexão simultânea esperar 1 segundo; uma tela abre
+    # ~20 arquivos de uma vez, então a tela demorava sem motivo (achado pelo teste de desempenho, 01/jan/2027).
+    request_queue_size = 128
 
 
 if __name__ == "__main__":

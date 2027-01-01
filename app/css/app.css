@@ -292,6 +292,22 @@ html[data-layout="phone"] .wide-card { height: 120px; }
 .adm-filtros .choice b { font-size: 17px; line-height: 22px; }
 html[data-layout="phone"] .adm-usuarios { grid-template-columns: minmax(0, 1fr); }
 html[data-layout="phone"] .adm-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Saúde do sistema: selo de nível, cartões por medida e barras do tempo do CI (nunca só cor: sempre tem o texto) */
+.adm-selo { display: inline-block; padding: 2px 10px; border-radius: 999px; font: 700 13px/20px var(--font-sans); background: var(--surface-300, var(--line-strong)); }
+.adm-selo.bom { background: var(--brand); color: var(--on-brand); }
+.adm-selo.atencao { background: #f5a524; color: #1a1205; }
+.adm-selo.ruim { background: var(--danger); color: #fff; }
+.adm-medida { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.adm-medida.atencao { border-color: #f5a524; }
+.adm-medida.ruim { border-color: var(--danger); }
+.adm-ci { display: flex; flex-direction: column; gap: 4px; }
+.adm-ci b { font-size: 26px; line-height: 32px; }
+.adm-barras { display: flex; align-items: flex-end; gap: 12px; padding: 12px 0; flex-wrap: wrap; }
+.adm-barra { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 64px; }
+.adm-barra i { display: block; width: 36px; border-radius: 6px 6px 0 0; background: var(--brand); }
+.adm-barra.falhou i { background: var(--danger); }
+.adm-barra span { font: 500 13px/16px var(--font-sans); color: var(--ink-muted); }
+.msg.aviso { border: 2px solid #f5a524; }
 
 /* ---------- Aviso de aparelho derrubado (outro aparelho entrou na mesma conta) ---------- */
 .aviso-derrubado { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; background: rgba(0, 0, 0, .86); }

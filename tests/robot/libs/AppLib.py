@@ -596,6 +596,26 @@ class AppLib:
             raise AssertionError(f'O usuário {usuario} não deveria ter o botão "{texto}".')
         self.evidencias.marcar(self._cartao_usuario(usuario))
 
+    def alerta_da_saude(self, nivel, texto):
+        alvo = self.page.locator(f'[data-alerta="{nivel}"]', has_text=texto).first
+        alvo.wait_for(state='visible', timeout=15000)
+        self.evidencias.marcar(alvo)
+
+    def medida_da_saude(self, medida, nivel):
+        alvo = self.page.locator(f'[data-medida="{medida}"]')
+        alvo.wait_for(state='visible', timeout=15000)
+        selo = alvo.locator('.adm-selo').first.get_attribute('data-nivel')
+        if selo != nivel:
+            raise AssertionError(f'A medida {medida} está em "{selo}"; esperado "{nivel}".')
+        self.evidencias.marcar(alvo)
+
+    def cartao_do_ci(self, ambiente, texto):
+        alvo = self.page.locator(f'[data-ci="{ambiente}"]')
+        alvo.wait_for(state='visible', timeout=15000)
+        if texto not in alvo.inner_text():
+            raise AssertionError(f'O cartão {ambiente} mostra {alvo.inner_text()!r}; esperado conter {texto!r}.')
+        self.evidencias.marcar(alvo)
+
     def indicador_vale(self, chave, valor):
         alvo = self.page.locator(f'.adm-kpi[data-kpi="{chave}"] b')
         alvo.wait_for(state='visible', timeout=15000)

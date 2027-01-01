@@ -131,9 +131,48 @@ jobs:
           path: results
           retention-days: 14
 
+  desempenho:
+    name: Desempenho, carga e estresse (servidor local)
+    # Mede o tempo e o peso de cada tela principal e o comportamento com 1, 10, 25 e 100 usuários ao mesmo tempo.
+    # SÓ roda contra o servidor local desta máquina do CI: carga nunca vai para DEV publicado nem para a produção.
+    # Reprova só por algo objetivo (passou do limite fixo ou deu erro); piora em relação às rodadas anteriores
+    # aparece no relatório e no painel do administrador como "Atenção" (ver app/js/desempenho.js e docs/TESTES.md).
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Juntar as medidas das rodadas anteriores (histórico)
+        run: |
+          mkdir -p results/desempenho
+          if git fetch --depth=1 origin historico-ci 2>/dev/null; then
+            git worktree add ../historico FETCH_HEAD
+            node tools/desempenho/anteriores.js ../historico DEV results/anteriores.json
+          else
+            echo '[]' > results/anteriores.json
+          fi
+      - name: Subir o servidor local
+        run: |
+          python servidor.py > servidor.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:8080/app/entrar.html > /dev/null && break; sleep 1; done
+      - name: Medir desempenho, carga e estresse
+        run: node tools/desempenho/medir.js --base http://localhost:8080 --saida results/desempenho --anteriores results/anteriores.json
+      - name: Guardar as medidas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultado-desempenho
+          path: results
+          retention-days: 14
+
   relatorio:
     name: Relatório (e-mail único, histórico e issues)
-    needs: [logica, regras, portao, regressao]
+    needs: [logica, regras, desempenho, portao, regressao]
     if: always()
     # A branch historico-ci guarda um commit só (push forçado): quem publica (DEV ou PROD) grava um de cada vez.
     # Rodada que não publica (PR) não entra na fila.
@@ -159,6 +198,7 @@ jobs:
           etapas: |
             Lógica (unit)=${{ needs.logica.result }}
             Regras do banco=${{ needs.regras.result }}
+            Desempenho e carga=${{ needs.desempenho.result }}
             Smoke/Sanity=${{ needs.portao.result }}
             Regressão=${{ needs.regressao.result }}
           github-token: ${{ secrets.GITHUB_TOKEN }}

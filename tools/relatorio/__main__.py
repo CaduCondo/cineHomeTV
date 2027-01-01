@@ -16,6 +16,8 @@ from urllib.parse import quote
 
 from . import formato
 from .github import GitHub
+import json
+
 from .historico import Comparacao, Historico, RegistroDaRodada
 from .issues import AbridorDeIssues, Contexto, GeradorDeIssue
 from .publicacao import PublicadorNaIssue, RepositorioDoHistorico
@@ -74,6 +76,15 @@ def _tempo_das_etapas(gh, run_id):
     return saida
 
 
+def _ler_desempenho(resultados):
+    """Medidas de desempenho da rodada (results/desempenho/desempenho.json), ou None se esta rodada não mediu."""
+    caminho = os.path.join(resultados, 'desempenho', 'desempenho.json')
+    if not os.path.exists(caminho):
+        return None
+    with open(caminho, encoding='utf-8') as f:
+        return json.load(f)
+
+
 def _copiar_evidencias(resultados, destino):
     """Copia print e vídeo dos cenários que falharam para a pasta de evidências (linkada nas issues)."""
     os.makedirs(destino, exist_ok=True)
@@ -109,6 +120,8 @@ def relatorio(a):
             etapas.append(leitor.ler(xml, nome))
     resultado = ResultadoDaRodada(etapas, etapas_sem_robot)
 
+    desempenho = _ler_desempenho(a.resultados)
+
     repo = os.environ.get('GITHUB_REPOSITORY', 'CaduCondo/cineHomeTV')
     servidor = os.environ.get('GITHUB_SERVER_URL', 'https://github.com')
     run_id = os.environ.get('GITHUB_RUN_ID', '')
@@ -126,7 +139,7 @@ def relatorio(a):
     registro = RegistroDaRodada.de_resultado(resultado, a.ambiente, rodada, data, sha,
                                              _duracao_total(gh, run_id, resultado.duracao_dos_testes),
                                              os.environ.get('GITHUB_RUN_NUMBER', ''), branch,
-                                             _tempo_das_etapas(gh, run_id))
+                                             _tempo_das_etapas(gh, run_id), desempenho)
     rodadas = (historico.anteriores() + [registro])[-Historico.MAX:]
     comparacao = Comparacao(registro, historico.anteriores())
     links = {
@@ -185,6 +198,7 @@ def relatorio(a):
         # 3) grava histórico, imagem, relatório completo e evidências ANTES de avisar, para tudo já existir no e-mail
         for v in historico.guardar(registro):
             print(f'Histórico: apaguei a rodada mais antiga ({v}).')
+        Historico.escrever_indice(a.historico)  # o painel do administrador lê este resumo (um arquivo só)
         RepositorioDoHistorico(a.historico, a.branch_historico).gravar(f'Histórico {a.ambiente}: rodada {rodada}')
         raw = f'https://raw.githubusercontent.com/{repo}/{a.branch_historico}/'
         comentario = ComentarioDoRelatorio(dados, raw + rel(caminho_png),
