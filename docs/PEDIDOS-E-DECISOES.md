@@ -279,3 +279,12 @@ CaDu pediu que tudo o que o usuário salva ou altera fique gravado no aparelho, 
 
 ## 31/dez/2026 — Resumo do título na listagem (#399)
 - Pedido (imagem 14): em Filmes/Séries, ao destacar um título abrir logo abaixo dele um bloco com informações resumidas (não numa barra no topo). Leitura do Claude: 1º clique/foco abre o resumo; 2º clique/OK ou "Ver mais informações" abre a página completa. Regra em `docs/REGRAS_DE_NEGOCIO.md` (seção 11).
+
+## 01/jan/2027 — Cadastro com WhatsApp e conteúdo grátis (issues #359 e novas)
+- Pedido do CaDu: além de ele incluir usuários, o **próprio usuário se cadastra**; **WhatsApp obrigatório** porque vira a chave e o login. Quem está **sem plano** (nunca teve ou venceu) navega vendo **só o conteúdo grátis que pode ser exibido em sistemas** (filmes, séries e canais livres), e **não vê nada da lista que ele importa**.
+- Decisão anterior mantida (30/dez): plano vencido vira o mesmo tipo "sem plano" e consegue renovar.
+- O bloqueio vale no servidor e nas regras do banco (`planoAte`), não só na tela. Ver `docs/REGRAS_DE_NEGOCIO.md` seção 1A.
+- Conteúdo grátis: só com licença comprovada (`docs/FONTES-GRATIS.md`). Hoje 4 filmes Blender (CC BY); séries e canais ainda sem fonte comprovada.
+- **Não feito de propósito:** o gerenciador para liberar a lista importada a outros usuários (a lista tem canais pagos e streaming sem licença aparente). Alternativas oferecidas ao CaDu: cada usuário traz a própria lista, ou um catálogo com licença comprovada.
+- Pendente de decisão: confirmar que o WhatsApp é do dono (código por WhatsApp/SMS/e-mail).
+- Outras partes da mesma mensagem (painel do administrador com valores, usuários e relatórios de CI; velocidade das telas; testes de performance) estão em outras tarefas.

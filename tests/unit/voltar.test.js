@@ -29,7 +29,7 @@ test('abriu a tela direto (link salvo, F5 em aba nova): vai para a tela "mãe" d
     'filmes.html': 'home.html', 'series.html': 'home.html', 'tv.html': 'home.html', 'favoritos.html': 'home.html',
     'perfil.html': 'home.html', 'configuracoes.html': 'perfil.html', 'plano.html': 'perfil.html', 'criar-usuario.html': 'perfil.html',
     'versao.html': 'configuracoes.html',
-    'embreve.html': 'configuracoes.html', 'recuperar.html': 'entrar.html', 'player.html': 'home.html', 'trailer.html': 'home.html'
+    'embreve.html': 'configuracoes.html', 'recuperar.html': 'entrar.html', 'cadastro.html': 'entrar.html', 'player.html': 'home.html', 'trailer.html': 'home.html'
   };
   for (const [pagina, mae] of Object.entries(casos)) {
     assert.deepEqual(R.destinoDoVoltar(pagina, { anterior: '', temPerfil: true, temLista: true }), ir(mae), pagina);

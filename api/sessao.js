@@ -9,6 +9,8 @@ const { iniciar } = require('../lib/firebaseAdmin');
 const { entrar, batimento, sair, ErroDeAparelho } = require('../lib/aparelhos');
 // Esqueci minha senha vive aqui para não passar de 12 funções na Vercel (plano Hobby); /api/recuperar é reescrito para cá.
 const recuperar = require('../lib/recuperarHandler');
+// Cadastro feito pelo próprio usuário (WhatsApp = login) mora aqui pelo mesmo motivo (limite de 12 funções).
+const { cadastrar, ErroDeCadastro } = require('../lib/cadastro');
 
 const ACOES = { entrar, batimento, sair };
 
@@ -17,6 +19,7 @@ module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ codigo: 'metodo_invalido' });
   // pedir/confirmar não têm login (é justamente quem esqueceu a senha); salvar-email confere o token dentro do handler
   if (req.body && recuperar.ACOES_RECUPERAR.includes(req.body.acao)) return recuperar.handler(req, res);
+  if (req.body && req.body.acao === 'cadastrar') return cadastro(req, res);
   const m = /^Bearer (.+)$/.exec(req.headers.authorization || '');
   if (!m) return res.status(401).json({ codigo: 'nao_autorizado' });
   const corpo = req.body || {};
@@ -40,3 +43,17 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ ok: false, codigo: 'erro_interno' });
   }
 };
+
+/** Cadastro sem login. O IP vem do cabeçalho da Vercel (não do corpo): o aparelho não escolhe o próprio IP. */
+async function cadastro(req, res) {
+  try {
+    const admin = iniciar();
+    const ip = String(req.headers['x-real-ip'] || (req.headers['x-forwarded-for'] || '').split(',')[0] || '').trim();
+    const r = await cadastrar({ auth: admin.auth(), db: admin.firestore(), ip, agora: Date.now }, req.body);
+    return res.status(200).json(r);
+  } catch (e) {
+    if (e instanceof ErroDeCadastro) return res.status(e.status).json({ ok: false, codigo: e.codigo, erro: e.message, campo: e.campo });
+    console.error('cadastro falhou:', e && e.code, e && e.message); // sem WhatsApp nem senha no log
+    return res.status(500).json({ ok: false, codigo: 'erro_interno', erro: 'Não foi possível cadastrar agora. Tente de novo.' });
+  }
+}

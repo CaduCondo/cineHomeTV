@@ -172,10 +172,11 @@ Cenário: Cinco erros seguidos bloqueiam por alguns minutos
     Então vejo o texto "Muitas tentativas"
     E estou na página "entrar.html"
 
-Cenário: Plano vencido avisa depois de acertar a senha
+Cenário: Plano vencido entra como sem plano (só conteúdo grátis), depois de acertar a senha (#359)
     Dado que estou na tela de entrar
     Quando entro com o usuário "5511933333333" e a senha "Teste@444"
-    Então vejo o texto "Seu plano venceu"
+    Então estou na página "perfis.html"
+    E o catálogo deste aparelho é só o conteúdo grátis
 
 Cenário: Tela do plano já em uso por outro aparelho: o novo entra
     Dado que estou na tela de entrar

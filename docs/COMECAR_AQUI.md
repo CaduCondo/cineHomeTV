@@ -47,7 +47,8 @@ O app entra pelas **contas de verdade** (Firebase). No seu computador ele usa o 
 |---|---|---|---|
 | Administrador | 5511982069969 | Teste@123 | vê "Criar usuário" e a importação de lista |
 | Cliente pagante | 5511911111111 | Teste@222 | plano Mensal, 2 telas |
-| Plano vencido | 5511933333333 | Teste@444 | mensagem de plano vencido |
+| Plano vencido | 5511933333333 | Teste@444 | entra como **sem plano**: vê só o conteúdo grátis |
+| Criar conta | (tela Entrar > Criar conta) | — | cadastro pelo próprio usuário: WhatsApp de 13 números + senha; nasce sem plano |
 | Tela em uso | 5511955555555 | Teste@666 | mensagem de limite de telas |
 | Pagante de 4 telas | 5511977777777 | Teste@888 | Trimestral com 4 telas e um Mensal de 2 telas na fila (testa a troca de 4 para 2 telas) |
 

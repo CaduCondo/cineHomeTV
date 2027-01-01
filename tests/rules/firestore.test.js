@@ -22,8 +22,11 @@ beforeEach(async () => {
   await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
     await setDoc(doc(db, 'usuarios/admin1'), { papel: 'admin', usuario: '5511982069969' });
-    await setDoc(doc(db, 'usuarios/ana'), { papel: 'cliente', usuario: '5511911111111' });
-    await setDoc(doc(db, 'usuarios/bia'), { papel: 'cliente', usuario: '5511922222222' });
+    // ana tem plano ativo (planoAte no futuro); bia acabou de se cadastrar (null); caio tinha plano e venceu; dani é conta antiga sem o campo.
+    await setDoc(doc(db, 'usuarios/ana'), { papel: 'cliente', usuario: '5511911111111', planoAte: new Date(Date.now() + 30 * 86400000) });
+    await setDoc(doc(db, 'usuarios/bia'), { papel: 'cliente', usuario: '5511922222222', planoAte: null });
+    await setDoc(doc(db, 'usuarios/caio'), { papel: 'cliente', usuario: '5511933333333', planoAte: new Date(Date.now() - 86400000) });
+    await setDoc(doc(db, 'usuarios/dani'), { papel: 'cliente', usuario: '5511944444444' });
     await setDoc(doc(db, 'usuarios/ana/periodos/p1'), { plano: 'mensal', telas: 2 });
     await setDoc(doc(db, 'catalogo/lista'), { filmes: 10 });
     await setDoc(doc(db, 'segredos/lista'), { url: 'x', senha: 'y' });
@@ -116,4 +119,29 @@ test('Dado o código de recuperação de senha, quando QUALQUER um (até o admin
 
 test('Dado um cliente, quando tenta gravar o e-mail da própria conta direto no banco, então é negado (só o servidor valida e grava)', async () => {
   await assertFails(updateDoc(doc(como('ana'), 'usuarios/ana'), { email: 'ana@exemplo.com' }));
+});
+
+// ---- Tipos de usuário (issue #359): quem vê a lista importada. O bloqueio é do BANCO, não só da tela. ----
+test('Dado um usuário SEM plano (recém-cadastrado), quando tenta ler a lista importada, então o banco nega', async () => {
+  await assertFails(getDoc(doc(como('bia'), 'catalogo/lista')));
+  await assertFails(getDoc(doc(como('bia'), 'catalogo/atual')));
+  await assertFails(getDocs(collection(como('bia'), 'catalogo')));
+});
+test('Dado um usuário cujo plano VENCEU, quando tenta ler a lista importada, então o banco nega (vira sem plano sozinho)', async () => {
+  await assertFails(getDoc(doc(como('caio'), 'catalogo/lista')));
+});
+test('Dado uma conta sem o campo planoAte (o servidor ainda não sincronizou), quando lê a lista, então nega (na dúvida, fecha)', async () => {
+  await assertFails(getDoc(doc(como('dani'), 'catalogo/lista')));
+});
+test('Dado um usuário com plano ativo ou o administrador, quando lê a lista, então consegue', async () => {
+  await assertSucceeds(getDoc(doc(como('ana'), 'catalogo/lista')));
+  await assertSucceeds(getDoc(doc(como('admin1'), 'catalogo/lista')));
+});
+test('Dado um usuário sem plano, quando tenta se dar acesso gravando planoAte, então é negado', async () => {
+  await assertFails(updateDoc(doc(como('bia'), 'usuarios/bia'), { planoAte: new Date(Date.now() + 999 * 86400000) }));
+  await assertFails(setDoc(doc(como('bia'), 'usuarios/bia'), { papel: 'cliente', planoAte: new Date(Date.now() + 999 * 86400000) }));
+});
+test('Dado a coleção de limites do cadastro, quando o aparelho tenta ler ou gravar, então é negado (só o servidor)', async () => {
+  await assertFails(setDoc(doc(como('bia'), 'limites_cadastro/x'), { n: 0 }));
+  await assertFails(getDoc(doc(como('bia'), 'limites_cadastro/x')));
 });

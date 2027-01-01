@@ -108,7 +108,8 @@ function App() {
        "loading" fica DENTRO do botão, sem linha nova que empurre a tela. */
     h('div', { className: 'btns btns--entrar' },
       h(C.ActionButton, { variant: 'primary', icon: 'check', loading: st.busy, onClick: function () { setTeclado(false); entrar(ref.current.u, ref.current.s); } }, st.busy ? 'Entrando' : 'Entrar'),
-      h(C.ActionButton, { icon: 'settings', disabled: st.busy, onClick: function () { location.href = 'recuperar.html'; } }, 'Esqueci minha senha')),
+      h(C.ActionButton, { icon: 'settings', disabled: st.busy, onClick: function () { location.href = 'recuperar.html'; } }, 'Esqueci minha senha'),
+      h(C.ActionButton, { icon: 'plus', disabled: st.busy, onClick: function () { location.href = 'cadastro.html'; } }, 'Criar conta')),
     /* As contas de exemplo só aparecem no modo de teste (computador local); no login de verdade não há dica nenhuma. */
     CL.modoLogin === 'teste' && h('div', { className: 'entrar__aviso' }, 'Modo de teste: administrador 5511982069969 / Teste@123, cliente 5511911111111 / Teste@222 (contas de exemplo).'));
 }

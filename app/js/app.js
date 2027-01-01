@@ -348,6 +348,8 @@
   CL.concluirEntrada = function (papel, aviso, erro) {
     var seguir = function () { location.href = CL.profile() ? 'home.html' : 'perfis.html'; };
     var exemplo = function () { return CL.hasList() ? Promise.resolve() : CL.saveCatalog(CL.demoCatalog()); };
+    // Sem plano (cadastrou-se sozinho ou o plano venceu): NADA da lista importada. Vê só o catálogo grátis e licenciado (#359).
+    if (CL.tipo() === 'sem_plano') return CL.usarCatalogoGratis().then(seguir, function (e) { erro((e && e.message) || 'Não foi possível abrir o conteúdo grátis.'); });
     var lista = papel === 'admin' ? Promise.resolve() : CL.receberListaPublicada(aviso);
     return lista.then(exemplo).then(seguir, function (e) {
       erro((e && e.message) || 'Não foi possível baixar a lista.');
@@ -355,8 +357,28 @@
     });
   };
 
+  /** 'admin' | 'com_plano' | 'sem_plano' (null sem login). Quem decide é js/rules.js; o servidor e o banco fecham a lista de verdade. */
+  CL.tipo = function () { return CL.auth.tipo ? CL.auth.tipo() : null; };
+  CL.veListaImportada = function () { return window.CLRules.veListaImportada(CL.tipo()); };
+  /** O catálogo grátis mora em js/regras-gratis.js; as telas que não o carregam pedem aqui (só o usuário sem plano precisa). */
+  CL.carregarGratis = function () {
+    if (window.CLGratis) return Promise.resolve(window.CLGratis);
+    return new Promise(function (ok, falha) {
+      var sc = document.createElement('script');
+      sc.src = 'js/regras-gratis.js'; sc.onload = function () { ok(window.CLGratis); }; sc.onerror = function () { falha(new Error('Não foi possível abrir o conteúdo grátis.')); };
+      document.head.appendChild(sc);
+    });
+  };
+  /** Troca o catálogo do aparelho pelo grátis (apaga o que havia: a lista importada não pode ficar guardada para quem não tem acesso). */
+  CL.usarCatalogoGratis = function () {
+    return CL.carregarGratis().then(function (G) { return CL.saveCatalog(G.catalogoGratis()); }).then(function () { CL.del('versaoPublicada'); });
+  };
+
   /** Nas telas do cliente: confere a lista publicada no máximo a cada 6 h, em segundo plano. Mudou: recarrega a tela. */
   CL.conferirListaPublicada = function () {
+    // Plano venceu com o app aberto: o catálogo do aparelho vira o grátis na hora (não fica lista importada guardada).
+    var m = CL.meta();
+    if (CL.tipo() === 'sem_plano') { if (!m || m.kind !== 'gratis') CL.usarCatalogoGratis().then(function () { location.reload(); }).catch(function (e) { console.warn('Conteúdo grátis:', e && e.message); }); return; }
     if (CL.isAdmin() || !CL.auth.versaoPublicada) return;
     if (Date.now() - CL.get('ultimaConferenciaLista', 0) < SEIS_HORAS) return;
     CL.receberListaPublicada().then(function (r) { if (r.mudou) location.reload(); })

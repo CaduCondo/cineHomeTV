@@ -856,7 +856,7 @@
     'perfil.html': 'home.html', 'perfis.html': 'home.html', 'player.html': 'home.html', 'trailer.html': 'home.html',
     'configuracoes.html': 'perfil.html', 'plano.html': 'perfil.html', 'criar-usuario.html': 'perfil.html',
     'versao.html': 'configuracoes.html', 
-    'embreve.html': 'configuracoes.html', 'recuperar.html': 'entrar.html', 'lista.html': 'perfil.html',
+    'embreve.html': 'configuracoes.html', 'recuperar.html': 'entrar.html', 'cadastro.html': 'entrar.html', 'lista.html': 'perfil.html',
     'ator.html': 'home.html',
     'exibir-categorias.html': 'configuracoes.html', 'apresentacao-dados.html': 'configuracoes.html'
   };
@@ -865,7 +865,7 @@
    * O botão Início (topo direito) aparece nesta tela? Pedido do Cadu (14/dez/2026): em TODAS as telas.
    * Exceções: a própria Home e as telas de antes de entrar (não há "Início" para onde ir), e sem perfil escolhido.
    */
-  var SEM_INICIO = ['', 'home.html', 'entrar.html', 'index.html', 'recuperar.html'];
+  var SEM_INICIO = ['', 'home.html', 'entrar.html', 'index.html', 'recuperar.html', 'cadastro.html'];
   function mostraInicio(pagina, ctx) {
     return SEM_INICIO.indexOf(pagina || '') < 0 && !!(ctx && ctx.temPerfil);
   }
@@ -960,7 +960,7 @@
    * Telas SEM a coluna lateral (pedido do Cadu, 27/dez/2026: TODAS as telas têm o menu lateral, menos estas):
    * a Home (tem os mesmos ícones na barra de cima), as telas de antes de entrar, o player e o trailer (tela cheia).
    */
-  var SEM_MENU_LATERAL = ['', 'entrar.html', 'index.html', 'recuperar.html', 'perfis.html', 'player.html', 'trailer.html'];
+  var SEM_MENU_LATERAL = ['', 'entrar.html', 'index.html', 'recuperar.html', 'cadastro.html', 'perfis.html', 'player.html', 'trailer.html'];
   /** Itens da coluna, de cima para baixo. `ativoEm` = telas em que o ícone fica azul (habilitado). `arte` = nome do arquivo em assets/menu. */
   var ITENS_DO_MENU_LATERAL = [
     { id: 'inicio', rotulo: 'Início', url: 'home.html', arte: 'home', ativoEm: ['home.html'] },
@@ -1015,7 +1015,43 @@
     return caminho.split('/').pop() || 'index.html';
   }
 
+
+  /* =====================================================================
+   * TIPOS DE USUÁRIO (issue #359) e CADASTRO feito pelo próprio usuário
+   * admin      = o administrador (vê tudo e configura a lista)
+   * com_plano  = cliente com plano ativo
+   * sem_plano  = cliente que só se cadastrou OU cujo plano venceu (decisão do CaDu, 30/dez/2026)
+   * O sem_plano entra e navega, mas só vê o conteúdo GRÁTIS e licenciado (app/js/regras-gratis.js):
+   * nada da lista que o administrador importa (pedido do CaDu, 01/jan/2027).
+   * ===================================================================== */
+
+  /** 'admin' | 'com_plano' | 'sem_plano'. `periodos` com datas (Date), como em planoAtivo. */
+  function tipoDoUsuario(papel, periodos, agora) {
+    if (papel === 'admin') return 'admin';
+    return planoAtivo(periodos || [], agora) ? 'com_plano' : 'sem_plano';
+  }
+  /** Quem pode ver a lista importada. Lista branca de propósito: tipo desconhecido NÃO vê. */
+  function veListaImportada(tipo) { return tipo === 'admin' || tipo === 'com_plano'; }
+  /** Só o administrador vê e mexe em importar/trocar/atualizar lista e categorias. */
+  function podeConfigurarLista(tipo) { return tipo === 'admin'; }
+
+  /**
+   * Cadastro feito pelo próprio usuário. O WhatsApp é obrigatório porque é o usuário (login).
+   * Devolve { ok:true } ou { ok:false, campo:'usuario'|'senha'|'confirmar'|'email', erro } (1 erro por vez, o primeiro da tela).
+   */
+  function validarCadastro(d) {
+    d = d || {};
+    var u = validarUsuario(d.usuario);
+    if (!u.ok) return { ok: false, campo: 'usuario', erro: 'Informe o seu WhatsApp com DDD. ' + u.erro };
+    var s = validarSenha(d.senha);
+    if (!s.ok) return { ok: false, campo: 'senha', erro: s.erro };
+    if (d.senha !== d.confirmar) return { ok: false, campo: 'confirmar', erro: 'As senhas não são iguais.' };
+    if (d.email && !validarEmail(d.email)) return { ok: false, campo: 'email', erro: 'Esse e-mail não parece certo. Pode deixar em branco.' };
+    return { ok: true };
+  }
+
   var API = {
+    tipoDoUsuario: tipoDoUsuario, veListaImportada: veListaImportada, podeConfigurarLista: podeConfigurarLista, validarCadastro: validarCadastro, // tipos de usuário e cadastro (#359)
     mostraMenuLateral: mostraMenuLateral, itensDoMenuLateral: itensDoMenuLateral, mostraBarraDaHome: mostraBarraDaHome, menuComecaAberto: menuComecaAberto, destaquesDaHome: destaquesDaHome, // menu lateral de ícones (#241-#246)
     avisoDeVencimento: avisoDeVencimento, // vencimento da lista do provedor (issue #112)
     compararVersoes: compararVersoes, resumoDoUsuario: resumoDoUsuario,

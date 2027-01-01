@@ -143,7 +143,7 @@ function criar(opcoes = {}) {
 test('Dado um cliente com plano ativo, quando entra com a senha certa, então a sessão guarda usuário, papel e plano', async () => {
   const { s } = criar();
   const r = await s.entrar('5511911111111', 'Teste@222', 'ap-1');
-  assert.deepEqual(r, { ok: true, papel: 'cliente' });
+  assert.deepEqual(r, { ok: true, papel: 'cliente', tipo: 'com_plano' });
   const ses = s.sessao();
   assert.equal(ses.usuario, '5511911111111');
   assert.equal(ses.papel, 'cliente');
@@ -161,7 +161,7 @@ test('Dado o login, quando fala com o Firebase, então usa o e-mail interno do u
 
 test('Dado o administrador, quando entra, então o papel vem do banco (não da tela)', async () => {
   const { s } = criar();
-  assert.deepEqual(await s.entrar('5511982069969', 'Teste@123', 'ap-1'), { ok: true, papel: 'admin' });
+  assert.deepEqual(await s.entrar('5511982069969', 'Teste@123', 'ap-1'), { ok: true, papel: 'admin', tipo: 'admin' });
 });
 
 test('Dado senha errada e usuário que não existe, quando tento entrar, então a resposta é EXATAMENTE a mesma', async () => {
@@ -186,10 +186,26 @@ test('Dado que o Firebase bloqueou por excesso de tentativas, quando tento entra
   assert.equal((await s.entrar('5511911111111', 'Teste@222', 'ap-1')).codigo, 'bloqueado');
 });
 
-test('Dado um usuário com plano vencido, quando entra com a senha certa, então vê "plano vencido" e não fica logado', async () => {
+test('Dado um usuário com plano vencido, quando entra com a senha certa, então ENTRA como sem_plano (decisão do CaDu, #359)', async () => {
   const { s } = criar();
-  assert.equal((await s.entrar('5511933333333', 'Teste@444', 'ap-1')).codigo, 'plano_vencido');
-  assert.equal(s.sessao(), null);
+  const r = await s.entrar('5511933333333', 'Teste@444', 'ap-1');
+  assert.deepEqual(r, { ok: true, papel: 'cliente', tipo: 'sem_plano' });
+  assert.equal(s.tipo(), 'sem_plano');
+  assert.ok(s.sessao());
+});
+test('Dado um usuário sem plano, quando o app dá batimento, então não pinga o servidor (não ocupa tela)', async () => {
+  const { s, fb } = criar();
+  await s.entrar('5511933333333', 'Teste@444', 'ap-1');
+  const antes = fb.chamadas.length;
+  assert.equal(s.batimento(), true);
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(fb.chamadas.length, antes);
+});
+test('Cadastro: dados inválidos nem vão ao servidor; válidos chamam /api/sessao e entram com o mesmo usuário e senha', async () => {
+  const { s, fb } = criar();
+  const ruim = await s.cadastrar({ usuario: '123', senha: 'x', confirmar: 'x' }, 'ap-1');
+  assert.deepEqual([ruim.ok, ruim.codigo, ruim.campo], [false, 'dados_invalidos', 'usuario']);
+  assert.ok(!fb.chamadas.some((c) => c.url.endsWith('/api/sessao') && /cadastrar/.test(c.init.body)));
 });
 
 test('Dado uma conta sem cadastro no banco, quando entra, então recebe a mensagem única de credenciais', async () => {
@@ -286,7 +302,7 @@ test('Dado usuário ou e-mail, quando pede o código, então a resposta é a mes
 test('Dado o código certo, quando confirma, então já entra: sessão, papel e plano vêm do banco (uid lido do token)', async () => {
   const { s } = criar();
   const r = await s.confirmarRecuperacao('cliente@exemplo.com', '123456', 'ap-1');
-  assert.deepEqual(r, { ok: true, papel: 'cliente' });
+  assert.deepEqual(r, { ok: true, papel: 'cliente', tipo: 'com_plano' });
   assert.equal(s.sessao().usuario, '5511911111111');
   assert.equal(s.sessao().uid, 'uid-cli');
   assert.equal(s.planoAtual().plano, 'mensal');
