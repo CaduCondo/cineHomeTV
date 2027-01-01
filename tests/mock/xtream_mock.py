@@ -150,11 +150,19 @@ JOGOS_MOCK = {
 
 
 def programacao_de_jogos(stream_id, so_futuro, limite):
+    """Jogos de hoje que continuam "hoje" mesmo se a rodada de testes cruzar a meia-noite (issue #447):
+    jogo em andamento nunca começa antes das 00:00 de hoje; jogo futuro começa antes das 24:00 de hoje (mínimo 1 min à frente)."""
     agora = int(time.time())
+    lt = time.localtime(agora)
+    meia_noite = int(time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 0, 0, 0, 0, 0, -1)))
+    fim_do_dia = meia_noite + 86400
     out = []
     for k, (ini_min, dur_min, nome) in enumerate(JOGOS_MOCK[str(stream_id)]):
-        ini = agora + ini_min * 60
-        fim = ini + dur_min * 60
+        if ini_min <= 0:
+            ini = max(agora + ini_min * 60, meia_noite)
+        else:
+            ini = min(agora + ini_min * 60, agora + max((fim_do_dia - agora) // 2, 60))
+        fim = max(ini + dur_min * 60, agora + 60) if ini_min <= 0 else ini + dur_min * 60
         if so_futuro and fim <= agora:
             continue
         out.append({"id": f"j{k}", "title": b64(nome), "description": b64(""),

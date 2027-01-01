@@ -608,6 +608,7 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 
 - Novo item **Esportes** no menu lateral (depois de Kids), tela `esportes.html`. Não é card da Home.
 - **De onde vêm os jogos:** da programação (EPG) dos canais de esporte da própria lista (categoria ou nome com esporte, futebol, ESPN, Premiere, Combate, NBA, NFL, NHL, UFC, F1, "Jogos do Dia"...). Adulto nunca entra. No máximo 40 canais por consulta, 5 pedidos por vez.
+- **O que é "hoje":** o dia do relógio do aparelho (não UTC). Jogo que começou ontem à noite e ainda está rolando também aparece, como ao vivo (#447).
 - **O que é jogo:** programa de hoje com confronto "A x B" (x, vs, ×) ou sinal de evento (ao vivo, rodada, final, GP...). Repetição, melhores momentos, debate e programa de estúdio ficam de fora. O mesmo jogo em vários canais vira um só, com todos os canais.
 - **Esporte certo, sem chute:** o esporte vem do texto do programa (NBA, NHL, NFL, MLB, tênis, vôlei, F1, UFC, rugby, golfe, handebol, futsal, futebol/campeonatos). Só "A x B" sem pista, com clube de futebol conhecido, vira futebol; pelo canal (ex.: NBA TV) vale como dica fraca; sem certeza vai para **Outros**. Nunca campo de futebol atrás de hóquei ou NBA.
 - **Fundo por esporte** (futebol = campo, hóquei = gelo, basquete = quadra, etc.) e filtro por esporte com contagem. Ordem: ao vivo, depois os que vão começar por horário, por último os encerrados.

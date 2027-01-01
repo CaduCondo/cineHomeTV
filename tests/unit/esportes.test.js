@@ -61,3 +61,13 @@ test('Dado o menu lateral, Então Esportes vem logo depois de Kids e fica azul s
   assert.deepEqual(R.itensDoMenuLateral('home.html').map((i) => i.id), ['inicio', 'tv', 'filmes', 'series', 'kids', 'esportes', 'perfil', 'configuracoes', 'sair']);
   assert.deepEqual(R.itensDoMenuLateral('esportes.html').filter((i) => i.atual).map((i) => i.id), ['esportes']);
 });
+
+test('Dado um jogo que começou ontem às 23h e acaba hoje à 1h, Quando são 0h30, Então aparece ao vivo; jogo de amanhã não aparece (#447)', () => {
+  const agora = new Date(2027, 0, 1, 0, 30).getTime();
+  const e = [{ canal: { id: '1', n: 'ESPN' }, categoria: 'Esportes', programas: [
+    { titulo: 'NBA: Lakers x Celtics', inicio: new Date(2026, 11, 31, 23, 0).getTime(), fim: new Date(2027, 0, 1, 1, 0).getTime() },
+    { titulo: 'Flamengo x Vasco', inicio: new Date(2027, 0, 2, 20, 0).getTime(), fim: new Date(2027, 0, 2, 22, 0).getTime() },
+    { titulo: 'NHL: Bruins x Rangers', inicio: new Date(2026, 11, 31, 20, 0).getTime(), fim: new Date(2026, 11, 31, 22, 0).getTime() }] }];
+  const j = E.montarJogos(e, agora);
+  assert.deepEqual(j.map((x) => [x.titulo, x.situacao]), [['NBA: Lakers x Celtics', 'agora']]);
+});
