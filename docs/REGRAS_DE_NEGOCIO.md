@@ -30,6 +30,11 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 - **Fora do escopo:** o *gerenciador* que libera a lista do administrador a outros usuários **não existe e não será construído** (canais pagos/streaming sem licença aparente; ver `docs/USUARIOS-E-PROVEDOR.md`).
 - **Limite conhecido:** a lista própria fica só no aparelho; a importação e a programação (EPG) pelo servidor com provedor em http num site https ainda não funcionam para ela (pede guardar a lista de cada um no servidor; fica para outra issue).
 
+### Conteúdo grátis do administrador para todos (pedido do CaDu, 02/jan/2027)
+- No painel **Conteúdo grátis** o administrador inclui, edita e tira **filmes e canais** que aparecem para **todos** (coleção `gratis/{id}`, lida por qualquer conta logada; gravada **só pelo servidor**, `lib/gratisAdmin.js`, que recusa escrita de qualquer outra conta).
+- Cada item exige **licença permitida + link que prova + autor** (mesmo validador do app). **Endereço de provedor de lista** (painel Xtream `get.php`/`player_api`, `/live/usuario/senha/`, usuário/senha no link, `token=`) é **recusado** no servidor e no app. Não existe botão que copie ou publique a lista importada aqui: o catálogo importado (`catalogo/*`) segue só do administrador.
+- Hoje aparece no catálogo de **quem está sem plano** (junto com os 4 filmes do app). **Pendente (issue própria):** mostrar também para quem tem lista própria e para o administrador, e séries.
+
 ### Conteúdo grátis (`app/js/regras-gratis.js`, `docs/FONTES-GRATIS.md`)
 - **"Grátis para assistir" não basta.** Só entra o que tem **licença que permite exibir em outros sistemas** (domínio público, Creative Commons, ou transmissão oficial com incorporação autorizada) **e o link que prova** a licença. O teste `tests/unit/regras-gratis.test.js` barra fonte sem licença permitida, sem prova ou sem autor.
 - Licença e autor aparecem na sinopse (as licenças CC BY exigem o crédito).

@@ -7,6 +7,7 @@
 const { iniciar, projetoEmUso } = require('../lib/firebaseAdmin');
 const { ErroDeNegocio } = require('../lib/criarUsuario');
 const { listarUsuarios, definirBloqueio } = require('../lib/adminUsuarios');
+const { salvarGratis, apagarGratis } = require('../lib/gratisAdmin'); // conteúdo grátis que o admin cadastra para todos
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store'); // dados de usuários: nada de cache
@@ -23,6 +24,8 @@ module.exports = async function handler(req, res) {
       const r = await definirBloqueio(Object.assign(ctx, { uid: corpo.uid, bloquear: corpo.acao === 'bloquear' }));
       return res.status(200).json(Object.assign({ ok: true }, r));
     }
+    if (corpo.acao === 'gratis-salvar') return res.status(200).json(Object.assign({ ok: true }, await salvarGratis({ db: ctx.db, adminUid: ctx.adminUid, item: corpo.item })));
+    if (corpo.acao === 'gratis-apagar') return res.status(200).json(Object.assign({ ok: true }, await apagarGratis({ db: ctx.db, adminUid: ctx.adminUid, id: corpo.id })));
     return res.status(400).json({ ok: false, codigo: 'acao_invalida' });
   } catch (e) {
     if (e instanceof ErroDeNegocio) return res.status(e.status).json({ ok: false, codigo: e.codigo, erro: e.message });

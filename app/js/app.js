@@ -426,7 +426,9 @@
   };
   /** Troca o catálogo do aparelho pelo grátis (apaga o que havia: a lista importada não pode ficar guardada para quem não tem acesso). */
   CL.usarCatalogoGratis = function () {
-    return CL.carregarGratis().then(function (G) { return CL.saveCatalog(G.catalogoGratis()); }).then(function () { CL.del('versaoPublicada'); });
+    // Os 4 filmes do app + o que o administrador cadastrou (já validado no servidor). Sem rede: ficam só os do app.
+    var extras = CL.auth && CL.auth.gratisListar ? CL.auth.gratisListar().then(function (r) { return r && r.ok ? r.itens : []; }, function () { return []; }) : Promise.resolve([]);
+    return Promise.all([CL.carregarGratis(), extras]).then(function (r) { return CL.saveCatalog(r[0].catalogoGratis(r[1])); }).then(function () { CL.del('versaoPublicada'); });
   };
 
   /**

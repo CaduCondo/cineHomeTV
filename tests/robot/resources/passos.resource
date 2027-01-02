@@ -1892,3 +1892,9 @@ Que crio o perfil "${nome}"
     App.Preencher Campo    0    ${nome}
     App.Clicar No Botao    Salvar
     App.Esperar Pagina    home.html
+
+incluo o conteúdo grátis "${nome}" com o endereço "${url}" e a prova "${prova}"
+    App.Incluir Conteudo Gratis    ${nome}    ${url}    ${prova}
+
+o catálogo grátis deste aparelho tem o filme "${nome}"
+    App.Catalogo Gratis Do Aparelho Tem O Filme    ${nome}

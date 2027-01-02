@@ -37,6 +37,18 @@
     // Séries e canais ao vivo: ainda sem fonte com licença comprovada (candidatos e motivos em docs/FONTES-GRATIS.md).
   ];
 
+  /**
+   * Endereço que parece de PROVEDOR de lista paga (painel Xtream, usuário/senha no link): NUNCA entra no catálogo grátis.
+   * Motivo: este catálogo aparece para todos; a lista importada pelo administrador não pode sair por aqui (decisão do CaDu, 02/jan/2027).
+   */
+  function pareceProvedor(u) {
+    u = String(u || '');
+    return /\/\/[^/?#]*@/.test(u)                                   // usuário:senha@host
+      || /(get|player_api|xmltv|panel_api)\.php/i.test(u)            // painel Xtream / M3U do provedor
+      || /[?&;](username|password|user|pass|token)=/i.test(u)        // credenciais no endereço
+      || /\/(live|movie|series|timeshift)\/[^/]+\/[^/]+\/[^/]+/i.test(u); // padrão Xtream: /live/USUARIO/SENHA/ID
+  }
+
   /** Lista de problemas da fonte (vazia = pode entrar). */
   function validarFonte(f) {
     var e = [];
@@ -46,24 +58,26 @@
     if (!f || !/^https:\/\//.test(f.prova || '')) e.push('falta o link que prova a licença');
     if (!f || !f.autor) e.push('falta o autor (crédito)');
     if (!f || !/^https:\/\//.test(f.url || '')) e.push('o endereço do vídeo precisa ser https');
+    if (f && (pareceProvedor(f.url) || pareceProvedor(f.prova))) e.push('endereço de provedor de lista (painel, usuário ou senha no link) não entra no conteúdo grátis');
     return e;
   }
 
   /** Catálogo no mesmo formato da lista do app (CL.saveCatalog). Fonte inválida é ignorada (defesa extra; o teste barra antes). */
-  function catalogoGratis() {
-    var validas = FONTES.filter(function (f) { return validarFonte(f).length === 0; });
+  function catalogoGratis(extras) {
+    var validas = FONTES.concat(extras || []).filter(function (f) { return validarFonte(f).length === 0; });
     function item(f, i) {
       return { id: f.id, n: f.nome, y: f.ano, r: f.nota, p: f.poster, c: 'gratis', a: 100 - i, u: f.url,
         info: { plot: f.sinopse + ' Licença: ' + f.licenca + ' · ' + f.autor + '.', genre: f.genero, cast: [] } };
     }
     var filmes = validas.filter(function (f) { return f.tipo === 'movie'; }).map(item);
+    var canais = validas.filter(function (f) { return f.tipo === 'live'; }).map(item);
     return {
       meta: { kind: 'gratis', name: 'Conteúdo grátis', status: 'Ativa', exp: 0 },
-      movie: filmes, series: [], live: [],
-      cats: { movie: [{ id: 'gratis', name: 'Grátis e livres' }], series: [], live: [] }
+      movie: filmes, series: [], live: canais,
+      cats: { movie: [{ id: 'gratis', name: 'Grátis e livres' }], series: [], live: canais.length ? [{ id: 'gratis', name: 'Grátis e livres' }] : [] }
     };
   }
 
-  var API = { LICENCAS_PERMITIDAS: LICENCAS_PERMITIDAS, FONTES: FONTES, validarFonte: validarFonte, catalogoGratis: catalogoGratis };
+  var API = { LICENCAS_PERMITIDAS: LICENCAS_PERMITIDAS, FONTES: FONTES, validarFonte: validarFonte, pareceProvedor: pareceProvedor, catalogoGratis: catalogoGratis };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLGratis = API;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -13,7 +13,11 @@ const recuperar = require('../lib/recuperarHandler');
 const { cadastrar, pedirCodigoCadastro, ErroDeCadastro } = require('../lib/cadastro');
 const { enviarEmail } = require('../lib/email');
 
-const ACOES = { entrar, batimento, sair };
+// Conteúdo grátis cadastrado pelo administrador: qualquer conta logada (com ou sem plano) lê. Só valida licença; nunca toca em catalogo/*.
+const { listarGratis } = require('../lib/gratisAdmin');
+const gratisListar = async ({ db }) => ({ ok: true, itens: await listarGratis(db) });
+
+const ACOES = { entrar, batimento, sair, 'gratis-listar': gratisListar };
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
