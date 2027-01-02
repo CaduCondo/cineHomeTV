@@ -460,6 +460,23 @@ class AppLib:
             raise AssertionError('Dados de usuários apareceram para quem não é administrador.')
         self.evidencias.provar(f'Saiu de {nome}; agora em {self.pagina_atual()}; nenhum dado de usuário na tela')
 
+    # ---------- Tipos de usuário e conteúdo grátis (issue #359 e cadastro com WhatsApp) ----------
+    def catalogo_do_aparelho_e_so_o_gratis(self):
+        """Prova da regra: quem está sem plano só tem no aparelho o catálogo grátis (com licença), nada da lista importada."""
+        r = self.page.evaluate("""() => CL.loadKind('movie').then(filmes => {
+            const m = JSON.parse(localStorage.getItem('cl.meta') || 'null') || {};
+            return { kind: m.kind, temCredencial: !!(m.user || m.pass || m.server), ids: filmes.map(f => f.id), licencas: filmes.every(f => /Licença:/.test((f.info || {}).plot || '')) };
+        })""")
+        if r['kind'] != 'gratis' or r['temCredencial'] or not r['ids'] or not r['licencas'] or any(not i.startswith('g-') for i in r['ids']):
+            raise AssertionError(f'O aparelho deveria ter só o catálogo grátis com licença, mas tem: {r}')
+        self.evidencias.provar(f'Sem plano: o aparelho só tem {len(r["ids"])} filmes grátis, todos com licença na sinopse; nada da lista importada')
+
+    def catalogo_do_aparelho_nao_e_o_gratis(self):
+        kind = self.page.evaluate("() => (JSON.parse(localStorage.getItem('cl.meta') || 'null') || {}).kind")
+        if kind == 'gratis':
+            raise AssertionError('Quem tem plano não deveria estar só com o catálogo grátis.')
+        self.evidencias.provar(f'Com plano: o catálogo do aparelho é a lista ({kind}), não só o grátis')
+
     # ---------- Lista publicada para todos (issue #97) ----------
     def apagar_lista_do_aparelho(self):
         """Simula outro aparelho: tira a lista e a versão deste navegador (a publicação simulada continua)."""

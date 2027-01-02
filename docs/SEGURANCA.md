@@ -47,3 +47,8 @@ Issue `tipo:bug` com `prioridade:p0` se expõe senha/dado de usuário; correçã
 ## Telas ao mesmo tempo (aparelhos)
 - Quem registra e derruba aparelhos é só o servidor (`api/sessao.js`, `lib/aparelhos.js`); pelas regras do Firestore o aparelho não grava em `usuarios/{uid}/aparelhos`. O usuário vem do **token** de login, nunca do corpo do pedido, e o código do aparelho só aceita letras, números, `_` e `-` (até 64) para ninguém forjar caminho de banco.
 - O token é conferido com revogação (`verifyIdToken(token, true)`): conta bloqueada no painel perde o acesso a esta função na hora.
+
+## Usuário sem plano e cadastro aberto (issue #359, 01/jan/2027)
+- Cadastro aberto = porta nova. Travas: papel/plano/`planoAte` só o servidor grava; limite de 5 cadastros por hora por rede (IP guardado como hash em `limites_cadastro`, coleção sem acesso do aparelho); senha com a regra forte; a mesma resposta de erro do login.
+- A lista importada só é legível para o administrador e quem tem `planoAte` no futuro (`firestore.rules`, testado em `tests/rules`). Conta sem o campo = fechada.
+- Risco conhecido: o cadastro revela se um WhatsApp já tem conta ("já tem cadastro"), e o número não é confirmado. Mitigação: limite por rede; confirmação do número fica para decisão.

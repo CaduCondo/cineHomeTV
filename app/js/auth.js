@@ -151,17 +151,25 @@
     var limite = R.telasPermitidas(periodos, u.papel, new Date(agora));
     var lista = (db.aparelhos[usuario] || []).map(function (a) { return { id: a.id, entrouEm: a.entrouEm || 0, derrubado: !!a.derrubado, ultimoSinal: a.fixo ? agora : a.ultimoSinal }; });
     // O NOVO aparelho sempre entra; se passar do limite de telas, o mais antigo é derrubado (e vê o aviso no próximo batimento).
-    var d = R.decidirEntrada(lista, aparelhoId, limite, agora);
+    // Sem plano (limite 0) ENTRA como tipo "sem_plano" e não ocupa tela (issue #359); os demais seguem a regra das telas.
+    var d = limite <= 0 ? { ok: true, derrubar: [], semPlano: true } : R.decidirEntrada(lista, aparelhoId, limite, agora);
     if (!d.ok) return { ok: false, codigo: 'plano_vencido' };
 
     var aps = (db.aparelhos[usuario] || []).filter(function (a) { return a.id !== aparelhoId; });
     aps.forEach(function (a) { if (d.derrubar.indexOf(a.id) >= 0) a.derrubado = true; });
-    aps.push({ id: aparelhoId, entrouEm: agora, ultimoSinal: agora });
+    if (!d.semPlano) aps.push({ id: aparelhoId, entrouEm: agora, ultimoSinal: agora });
     db.aparelhos[usuario] = aps;
     u.ultimoAcesso = agora; // relatório "acessaram nos últimos 7 dias" (#95)
     self._salvarDb(db);
-    self._gravar(CHAVE_SESSAO, { usuario: usuario, papel: u.papel, aparelhoId: aparelhoId, entrouEm: agora });
-    return { ok: true, papel: u.papel };
+    self._gravar(CHAVE_SESSAO, { usuario: usuario, papel: u.papel, aparelhoId: aparelhoId, entrouEm: agora, periodos: u.periodos || [] });
+    return { ok: true, papel: u.papel, tipo: R.tipoDoUsuario(u.papel, periodos, new Date(agora)) };
+  };
+
+  /** 'admin' | 'com_plano' | 'sem_plano' (ou null sem login). */
+  ServicoAuth.prototype.tipo = function () {
+    var s = this.sessao();
+    if (!s) return null;
+    return R.tipoDoUsuario(s.papel, periodosComoDatas({ periodos: s.periodos }), new Date(this.agora()));
   };
 
   /** Sessão atual ({usuario, papel, aparelhoId}) ou null. */
@@ -186,6 +194,7 @@
   ServicoAuth.prototype.batimento = function () {
     var s = this.sessao();
     if (!s) return false;
+    if (this.tipo() === 'sem_plano') return true; // sem plano não ocupa tela (igual ao login de verdade)
     var db = this._ler(CHAVE_DB, null);
     if (!db) return false;
     var aps = db.aparelhos[s.usuario] || [], achou = false, derrubado = false;
@@ -272,6 +281,25 @@
         db.usuarios[usuario] = { usuario: usuario, papel: 'cliente', sal: sal, senhaHash: h, email: null, periodos: [periodoParaGravar(periodo)], criadoPor: s.usuario };
         self._salvarDb(db);
         return { ok: true, usuario: usuario, senha: senha, periodo: periodo };
+      });
+    });
+  };
+
+  /**
+   * Cadastro feito pelo próprio usuário (modo de teste, no navegador). Mesmas regras do servidor (lib/cadastro.js):
+   * conta de cliente SEM plano; depois entra com o mesmo usuário e senha. Resultado igual ao do login de verdade.
+   */
+  ServicoAuth.prototype.cadastrar = function (dados, aparelhoId) {
+    var self = this, d = dados || {};
+    var v = R.validarCadastro(d);
+    if (!v.ok) return Promise.resolve({ ok: false, codigo: 'dados_invalidos', erro: v.erro, campo: v.campo });
+    return this._db().then(function (db) {
+      if (db.usuarios[d.usuario]) return { ok: false, codigo: 'usuario_existente', erro: 'Esse WhatsApp já tem cadastro. Use Entrar ou Esqueci minha senha.', campo: 'usuario' };
+      var sal = 's' + d.usuario + Math.floor(Math.random() * 1e6);
+      return hash(sal + ':' + d.senha).then(function (h) {
+        db.usuarios[d.usuario] = { usuario: d.usuario, papel: 'cliente', sal: sal, senhaHash: h, email: d.email ? String(d.email).trim().toLowerCase() : null, periodos: [], criadoPor: 'cadastro' };
+        self._salvarDb(db);
+        return self.entrar(d.usuario, d.senha, aparelhoId);
       });
     });
   };

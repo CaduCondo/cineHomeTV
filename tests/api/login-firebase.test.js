@@ -40,7 +40,7 @@ function aparelho(relogio) {
 test('Dado um usuário criado pelo servidor, quando entra pelo app, então entra com o plano lido do banco', async () => {
   const r = await criarUsuario({ auth, db, adminUid: 'adm', dados: { usuario: '5511999990000', plano: 'mensal', telas: 2 } });
   const app = aparelho();
-  assert.deepEqual(await app.entrar(r.usuario, r.senha, 'ap-1'), { ok: true, papel: 'cliente' });
+  assert.deepEqual(await app.entrar(r.usuario, r.senha, 'ap-1'), { ok: true, papel: 'cliente', tipo: 'com_plano' });
   assert.equal(app.planoAtual().plano, 'mensal');
   assert.equal(app.planoAtual().telas, 2);
 });
@@ -54,7 +54,11 @@ test('Dado senha errada e usuário inexistente, quando entra pelo app, então a 
   assert.equal(a.codigo, 'credenciais');
 });
 
-test('Dado um plano vencido no banco, quando entra com a senha certa, então vê plano vencido', async () => {
+test('Dado um plano vencido no banco, quando entra com a senha certa, então ENTRA como sem plano e a regra do banco fecha a lista (#359)', async () => {
   const r = await criarUsuario({ auth, db, adminUid: 'adm', dados: { usuario: '5511999990000', plano: 'mensal', telas: 1 }, agora: new Date('2020-01-01T00:00:00Z') });
-  assert.equal((await aparelho().entrar(r.usuario, r.senha, 'ap-1')).codigo, 'plano_vencido');
+  const e = await aparelho().entrar(r.usuario, r.senha, 'ap-1');
+  assert.deepEqual([e.ok, e.tipo], [true, 'sem_plano']);
+  const conta = await auth.getUserByEmail(r.usuario + '@cinehometv.app');
+  const ate = (await db.doc('usuarios/' + conta.uid).get()).data().planoAte;
+  assert.ok(ate === null || ate.toMillis() <= Date.now(), 'planoAte vazio ou vencido: a regra do banco fecha a lista');
 });

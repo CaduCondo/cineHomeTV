@@ -49,8 +49,16 @@ test('Dado o administrador, quando entra em vários aparelhos, então ninguém �
   for (const id of ['a', 'b', 'c']) assert.deepEqual((await entrar({ db, uid: 'adm', aparelhoId: id, agora: T0 })).derrubados, []);
 });
 
-test('Dado plano vencido, quando tenta registrar, então é recusado', async () => {
-  await assert.rejects(entrar({ db, uid: 'vencido', aparelhoId: 'a', agora: T0 }), { codigo: 'plano_vencido' });
+test('Dado plano vencido (tipo sem_plano), quando entra, então ENTRA sem ocupar tela e o acesso à lista fica fechado', async () => {
+  const r = await entrar({ db, uid: 'vencido', aparelhoId: 'a', agora: T0 });
+  assert.equal(r.ok, true);
+  assert.equal(r.semPlano, true);
+  assert.equal((await db.collection('usuarios/vencido/aparelhos').get()).size, 0, 'sem plano não ocupa vaga de tela');
+  assert.equal((await db.doc('usuarios/vencido').get()).data().planoAte, null);
+});
+test('Dado plano ativo, quando entra, então o servidor grava até quando vale (planoAte), que a regra do banco usa', async () => {
+  await entrar({ db, uid: 'um', aparelhoId: 'tv', agora: T0 });
+  assert.ok((await db.doc('usuarios/um').get()).data().planoAte, 'planoAte gravado');
 });
 
 test('Dado o batimento, quando passa menos de 2 minutos, então não grava no banco (poupa a cota do Firestore)', async () => {
@@ -67,8 +75,10 @@ test('Dado um aparelho que sai, quando sai, então a vaga é liberada e ninguém
   assert.deepEqual((await entrar({ db, uid: 'um', aparelhoId: 'celular', agora: T0 + 1000 })).derrubados, []);
 });
 
-test('Dado um aparelho nunca registrado e conta sem plano, quando dá batimento, então é recusado (plano vencido), sem criar vaga', async () => {
-  await assert.rejects(batimento({ db, uid: 'vencido', aparelhoId: 'fantasma', agora: T0 }), { codigo: 'plano_vencido' });
+test('Dado um aparelho nunca registrado e conta sem plano, quando dá batimento, então segue sem criar vaga', async () => {
+  const r = await batimento({ db, uid: 'vencido', aparelhoId: 'fantasma', agora: T0 });
+  assert.equal(r.ok, true);
+  assert.equal((await db.collection('usuarios/vencido/aparelhos').get()).size, 0);
 });
 
 test('Dado um código de aparelho esquisito, quando registra, então é recusado (nada de caminho de banco forjado)', async () => {

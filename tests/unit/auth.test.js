@@ -42,10 +42,25 @@ test('5 erros bloqueiam; o bloqueio vale também para usuário que não existe e
   assert.equal((await s.entrar(CLI.usuario, CLI.senha, 'b')).ok, true);
 });
 
-test('plano vencido não entra (só depois de acertar a senha)', async () => {
+test('plano vencido ENTRA como sem_plano (só depois de acertar a senha) e não ocupa tela (#359)', async () => {
   const { s } = criar();
-  assert.equal((await s.entrar(VEN.usuario, VEN.senha, 'a')).codigo, 'plano_vencido');
+  const r = await s.entrar(VEN.usuario, VEN.senha, 'a');
+  assert.equal(r.ok, true);
+  assert.equal(r.tipo, 'sem_plano');
+  assert.equal(s.tipo(), 'sem_plano');
+  assert.equal(s.batimento(), true);
+  await s.sair();
   assert.equal((await s.entrar(VEN.usuario, 'errada', 'a')).codigo, 'credenciais');
+});
+test('cadastro pelo próprio usuário: nasce sem plano, entra e não repete o WhatsApp', async () => {
+  const { s } = criar();
+  const d = { usuario: '5511977776666', senha: 'Abc@1234', confirmar: 'Abc@1234' };
+  const r = await s.cadastrar(d, 'a');
+  assert.equal(r.ok, true);
+  assert.equal(r.tipo, 'sem_plano');
+  await s.sair();
+  assert.equal((await s.cadastrar(d, 'b')).codigo, 'usuario_existente');
+  assert.equal((await s.cadastrar({ usuario: '', senha: 'Abc@1234', confirmar: 'Abc@1234' }, 'b')).codigo, 'dados_invalidos');
 });
 
 test('limite de telas: com a tela do plano em uso por outro aparelho, o NOVO entra e o antigo é derrubado', async () => {

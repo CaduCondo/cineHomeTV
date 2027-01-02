@@ -180,16 +180,39 @@
 
       var u = campos(docs[0]);
       var periodos = ((docs[1] && docs[1].documents) || []).map(campos);
-      var limite = R.telasPermitidas(periodosComoDatas(periodos), u.papel, new Date(agora));
-      if (R.podeEntrar([], aparelhoId, limite, agora).motivo === 'plano_vencido') return { ok: false, codigo: 'plano_vencido' };
+      // Sem plano (nunca teve ou venceu) ENTRA como tipo "sem_plano": vê só o conteúdo grátis e ainda consegue renovar (issue #359).
+      // Quem fecha a lista importada é o servidor e a regra do banco; a tela só mostra o que o tipo pode ver.
 
       self._gravar(CHAVE_TOKEN, { idToken: tk.idToken, refreshToken: tk.refreshToken, expiraEm: agora + Number(tk.expiresIn) * 1000 });
       self._gravar(CHAVE_SESSAO, { usuario: usuario, uid: uid, papel: u.papel, aparelhoId: aparelhoId, entrouEm: agora, periodos: periodos });
       self._queda = null;
       // Telas ao mesmo tempo: o servidor registra este aparelho e derruba o mais antigo se passou do limite.
       // Se o servidor não responder (ex.: computador local, sem funções da Vercel) o login segue sem o controle.
-      return self._avisarSessao('entrar', aparelhoId, tk.idToken).then(function () { return { ok: true, papel: u.papel }; });
+      return self._avisarSessao('entrar', aparelhoId, tk.idToken).then(function () {
+        return { ok: true, papel: u.papel, tipo: R.tipoDoUsuario(u.papel, periodosComoDatas(periodos), new Date(agora)) };
+      });
     });
+  };
+
+  /** 'admin' | 'com_plano' | 'sem_plano' (ou null sem login). Calculado na hora: plano que venceu no meio da sessão vira sem_plano. */
+  ServicoAuthFirebase.prototype.tipo = function () {
+    var s = this.sessao();
+    return s ? R.tipoDoUsuario(s.papel, periodosComoDatas(s.periodos || []), new Date(this.agora())) : null;
+  };
+
+  /**
+   * Cadastro feito pelo próprio usuário (WhatsApp = login). O servidor cria a conta SEM plano e o app já entra.
+   * Resultado: { ok:true, papel, tipo } | { ok:false, codigo, erro, campo? }.
+   */
+  ServicoAuthFirebase.prototype.cadastrar = function (dados, aparelhoId) {
+    var self = this, d = dados || {};
+    var v = R.validarCadastro(d);
+    if (!v.ok) return Promise.resolve({ ok: false, codigo: 'dados_invalidos', erro: v.erro, campo: v.campo });
+    return this._post(this.apiBase + '/api/sessao', { acao: 'cadastrar', usuario: d.usuario, senha: d.senha, confirmar: d.confirmar, email: d.email || '' }).then(function (r) {
+      if (!r.corpo) return { ok: false, codigo: 'servidor_indisponivel', erro: 'Não foi possível cadastrar agora. Tente de novo em instantes.' };
+      if (!r.ok || !r.corpo.ok) return { ok: false, codigo: r.corpo.codigo || 'erro_interno', erro: r.corpo.erro || 'Não foi possível cadastrar agora.', campo: r.corpo.campo };
+      return self.entrar(d.usuario, d.senha, aparelhoId); // conta criada: entra com o mesmo usuário e senha
+    }).catch(function () { return { ok: false, codigo: 'sem_rede', erro: R.MENSAGENS.semRede }; });
   };
 
   /** Sessão atual ({usuario, uid, papel, aparelhoId, periodos}) ou null. Síncrono: as telas usam no carregamento. */
@@ -236,6 +259,8 @@
   ServicoAuthFirebase.prototype.batimento = function () {
     var s = this.sessao(), self = this;
     if (!s || this._queda) return false;
+    // Sem plano não ocupa tela nem tem limite a vigiar: não pinga o servidor (poupa o banco grátis quando há muitos cadastros).
+    if (this.tipo() === 'sem_plano') return true;
     if (!this._pingando) {
       this._pingando = true;
       this._token().then(function (idToken) {

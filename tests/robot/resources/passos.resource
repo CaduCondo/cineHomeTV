@@ -439,6 +439,8 @@ Toco no título "${texto}"
 Percorro todas as telas e nada passa da largura
     App.Abrir Pagina    /entrar.html
     App.Conferir Sem Estouro
+    App.Abrir Pagina    /cadastro.html
+    App.Conferir Sem Estouro
     Entro com o usuário "5511982069969" e a senha "Teste@123"
     App.Esperar Pagina    perfis.html
     App.Conferir Sem Estouro
@@ -566,6 +568,25 @@ Os números entram no campo "${rotulo}"
 
 Vejo o texto "${texto}"
     App.Ver Texto    ${texto}
+
+O catálogo deste aparelho é só o conteúdo grátis
+    App.Catalogo Do Aparelho E So O Gratis
+
+O catálogo deste aparelho não é só o conteúdo grátis
+    App.Catalogo Do Aparelho Nao E O Gratis
+
+Que estou na tela de criar conta
+    App.Abrir Pagina    /cadastro.html
+
+Crio a conta com o WhatsApp "${zap}" e a senha "${senha}"
+    [Documentation]    Ao completar os 13 números o cursor vai sozinho para a Senha; Enter avança de campo.
+    App.Abrir Pagina    /cadastro.html
+    App.Digitar    ${zap}
+    App.Digitar    ${senha}
+    App.Pressionar    Enter
+    App.Digitar    ${senha}
+    App.Pressionar    Enter
+    App.Clicar No Botao    Criar conta
 
 O usuário "${usuario}" aparece como "${situacao}"
     App.Situacao Do Usuario E    ${usuario}    ${situacao}

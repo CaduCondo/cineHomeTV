@@ -21,7 +21,7 @@
 
 ## Dados (Firestore) — coleções principais
 
-`usuarios/{uid}` (usuário numérico, papel) com subcoleções `periodos` (plano empilhado), `aparelhos`, `perfis` (com `favoritos` e `historico`) e `mensagens` · `pedidosPix` · `catalogo` · `avisos` · `segredos` (ninguém lê). Regras de negócio em `docs/REGRAS_DE_NEGOCIO.md`; segurança em `docs/SEGURANCA.md`.
+`usuarios/{uid}` (usuário numérico, papel, `planoAte` = até quando o plano vale, gravado só pelo servidor) com subcoleções `periodos` (plano empilhado), `aparelhos`, `perfis` (com `favoritos` e `historico`) e `mensagens` · `pedidosPix` · `catalogo` · `avisos` · `limites_cadastro` (só o servidor) · `segredos` (ninguém lê). Regras de negócio em `docs/REGRAS_DE_NEGOCIO.md`; segurança em `docs/SEGURANCA.md`.
 
 ## Código (hoje)
 

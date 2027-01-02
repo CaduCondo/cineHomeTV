@@ -11,6 +11,25 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 - **Senha de Bloqueio** (canais/filmes/séries adultos) é outra coisa: **4 números**, padrão **0000** (ver abaixo).
 - O administrador é o usuário `5511982069969` (antes `010101`), plano **Grátis**, **sem limite de dispositivos**. A senha dele **nunca** fica no código nem no repositório. A troca no Firebase (DEV e PROD) é feita por `tools/migrar-usuario-admin.js` (issue #309).
 - Só o administrador vê o botão **Criar usuário** na home.
+- **Cadastro pelo próprio usuário** (pedido do CaDu, 01/jan/2027): na tela Entrar, **Criar conta**. **WhatsApp obrigatório** (13 números), porque ele é o usuário/login; senha pela mesma regra; e-mail opcional (serve para o Esqueci minha senha). A conta nasce **cliente sem plano**. Papel, plano e acesso nunca vêm do aparelho. Limite de **5 cadastros por hora por rede**. Um WhatsApp que já tem conta é recusado ("já tem cadastro"). **Ainda não confirmamos que o WhatsApp é da pessoa** (quem digitar o número de outro cria a conta no nome dele); confirmar por código exige serviço de envio e está pendente de decisão.
+
+## 1A. Tipos de usuário (issue #359, decisões do CaDu de 30/dez/2026 e 01/jan/2027)
+
+| Tipo | Quem é | Vê a lista importada pelo administrador | Vê o conteúdo grátis | Configura a lista |
+|---|---|---|---|---|
+| **admin** | o administrador | Sim | Não precisa | Sim (único) |
+| **com_plano** | cliente com plano ativo | Sim (até o gerenciador de liberação, abaixo) | Não (vê a lista) | Não |
+| **sem_plano** | cadastrou-se sozinho **ou plano venceu** | **Não, nada** | **Sim: só o grátis e licenciado** | Não |
+
+- O usuário sem plano **entra e navega** (login não barra mais por plano vencido) e consegue **renovar/contratar plano** do começo ao fim. Não ocupa tela (sem limite de telas) e não manda batimento ao servidor.
+- **O bloqueio vale no servidor e no banco, não só na tela:** o servidor grava em `usuarios/{uid}.planoAte` até quando o plano vale (`lib/acesso.js`, no login, ao criar usuário e em toda mudança de plano); a regra do banco (`firestore.rules`, `temAcessoALista`) só libera `catalogo/*` para o administrador e para quem tem `planoAte` no futuro. Campo ausente ou vencido = **fechado**. O aparelho não consegue gravar `planoAte`. **Antes de publicar a regra nova, rodar uma vez em cada ambiente `node tools/sincronizar-acesso.js dev|prod`** (grava `planoAte` nas contas antigas; sem isso quem já tem plano só volta a ver a lista no próximo login).
+- No aparelho, quem está sem plano tem o catálogo **trocado pelo grátis** (a lista importada não fica guardada); se o plano vencer com o app aberto, a troca acontece na próxima tela.
+- **Fora do escopo / pendente:** o *gerenciador* em que o administrador libera ou não cada usuário para ver a lista importada **não foi construído**: a lista traz canais pagos e streaming sem licença aparente (ver `docs/USUARIOS-E-PROVEDOR.md`). Hoje "com plano" continua vendo a lista como antes; isso deve ser revisto junto com a decisão sobre a origem do conteúdo.
+
+### Conteúdo grátis (`app/js/regras-gratis.js`, `docs/FONTES-GRATIS.md`)
+- **"Grátis para assistir" não basta.** Só entra o que tem **licença que permite exibir em outros sistemas** (domínio público, Creative Commons, ou transmissão oficial com incorporação autorizada) **e o link que prova** a licença. O teste `tests/unit/regras-gratis.test.js` barra fonte sem licença permitida, sem prova ou sem autor.
+- Licença e autor aparecem na sinopse (as licenças CC BY exigem o crédito).
+- Hoje: 4 filmes abertos da Blender Foundation (CC BY). **Séries e canais ao vivo ainda não têm fonte comprovada** (candidatos e motivos em `docs/FONTES-GRATIS.md`).
 
 ## 2. Planos (tempo de acesso)
 
@@ -281,7 +300,7 @@ Decisão do Cadu (09/dez/2026): a lista distribuída é de **conteúdo próprio 
 - O catálogo vai para o banco em pedaços de até ~700 KB (`catalogo/p-<versão>-<n>`) e só depois o `catalogo/atual` passa a apontar para a versão nova; os pedaços antigos são apagados. Quem baixar no meio pega a versão antiga inteira, nunca metade.
 - Cliente: ao entrar, baixa a lista publicada se a versão mudou (ou se o aparelho não tem lista); depois confere a cada 6 horas e, se mudou, recarrega a tela. Sem lista publicada: catálogo de demonstração.
 - Falhou o download ao entrar: a mensagem aparece na tela e o cliente segue com a lista que já tinha (ou a demonstração).
-- Para o vídeo tocar direto do provedor (sem proxy), o endereço/usuário da lista fica legível para quem está logado, como em qualquer player. Por isso só se publica lista própria ou licenciada.
+- Para o vídeo tocar direto do provedor (sem proxy), o endereço/usuário da lista fica legível para quem consegue ler o catálogo. **Desde 01/jan/2027 (#359) o banco só deixa ler o catálogo o administrador e quem tem plano ativo**; usuário sem plano não lê. Por isso só se publica lista própria ou licenciada.
 - A lista nunca vai para o repositório.
 
 ## 20. Preços (rascunho, aguardando confirmação do Cadu — issue #60)

@@ -12,7 +12,7 @@ test('o botão Início aparece em todas as telas de dentro do app', () => {
 });
 
 test('não aparece na própria Home nem nas telas antes de entrar (Entrar, abertura, Esqueci minha senha)', () => {
-  for (const p of ['home.html', 'entrar.html', 'index.html', 'recuperar.html', '']) {
+  for (const p of ['home.html', 'entrar.html', 'index.html', 'recuperar.html', 'cadastro.html', '']) {
     assert.equal(R.mostraInicio(p, { temPerfil: true }), false, p);
   }
 });
