@@ -8,7 +8,7 @@
 const { iniciar, projetoEmUso } = require('../lib/firebaseAdmin');
 const { ErroDeNegocio } = require('../lib/criarUsuario');
 const { listarUsuarios, definirBloqueio } = require('../lib/adminUsuarios');
-const { registrarBaixa, estornarBaixa, listarFinanceiro } = require('../lib/pagamentos');
+const { registrarBaixa, estornarBaixa, listarFinanceiro, descartarPedido } = require('../lib/pagamentos');
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store'); // dados de usuários: nada de cache
@@ -28,6 +28,7 @@ module.exports = async function handler(req, res) {
     if (corpo.acao === 'financeiro') return res.status(200).json(Object.assign({ ok: true }, await listarFinanceiro(ctx)));
     if (corpo.acao === 'baixa') return res.status(200).json(Object.assign({ ok: true }, await registrarBaixa({ db: ctx.db, adminUid: token.uid, dados: corpo })));
     if (corpo.acao === 'estornar') return res.status(200).json(Object.assign({ ok: true }, await estornarBaixa({ db: ctx.db, adminUid: token.uid, pagamentoId: corpo.pagamentoId })));
+    if (corpo.acao === 'descartar-pedido') return res.status(200).json(Object.assign({ ok: true }, await descartarPedido({ db: ctx.db, adminUid: token.uid, uid: corpo.uid })));
     return res.status(400).json({ ok: false, codigo: 'acao_invalida' });
   } catch (e) {
     if (e instanceof ErroDeNegocio) return res.status(e.status).json({ ok: false, codigo: e.codigo, erro: e.message });

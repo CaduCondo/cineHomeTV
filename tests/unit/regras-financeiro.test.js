@@ -101,3 +101,45 @@ test('Data digitada DD/MM/AAAA vira dia certo; data que não existe é recusada'
   assert.ok(Number.isNaN(F.dataBRparaMs('2027-01-15')));
   assert.ok(Number.isNaN(F.dataBRparaMs('')));
 });
+
+test('Tabela de preços do CaDu, valores exatos (sem recalcular pelo desconto)', () => {
+  assert.equal(F.precoDoPlano('mensal', 1), 2999);
+  assert.equal(F.precoDoPlano('trimestral', 1), 8099);
+  assert.equal(F.precoDoPlano('2anos', 1), 46799);
+  assert.equal(F.precoDoPlano('anual', 3), 67499);
+  assert.equal(F.precoDoPlano('2anos', 3), 116999);
+  assert.equal(F.precoDoPlano('semestral', 5), 50999);
+  assert.equal(F.precoDoPlano('2anos', 5), 155999);
+  assert.equal(F.dinheiroBR(F.precoDoPlano('2anos', 4)), 'R$ 1.403,99');
+});
+
+test('Todos os 25 preços existem, e o maior período de cada tela custa mais que o menor', () => {
+  for (let t = 1; t <= 5; t++) {
+    let antes = 0;
+    F.PLANOS_PAGOS.forEach((p) => { const v = F.precoDoPlano(p, t); assert.ok(v > antes, p + ' ' + t); antes = v; });
+  }
+  // mais telas, mais caro, no mesmo período
+  F.PLANOS_PAGOS.forEach((p) => { for (let t = 2; t <= 5; t++) assert.ok(F.precoDoPlano(p, t) > F.precoDoPlano(p, t - 1)); });
+});
+
+test('Combinação que não existe não tem preço', () => {
+  assert.equal(F.precoDoPlano('gratis', 1), null);
+  assert.equal(F.precoDoPlano('mensal', 6), null);
+  assert.equal(F.precoDoPlano('mensal', 0), null);
+});
+
+test('Pedido do usuário: só plano pago e 1 a 5 telas, e o preço vem da tabela', () => {
+  const r = F.validarPedido({ plano: 'anual', telas: 2, centavos: 1 }); // preço mandado pelo aparelho é ignorado
+  assert.deepEqual([r.ok, r.dados.centavos], [true, 49499]);
+  assert.equal(F.validarPedido({ plano: 'gratis', telas: 1 }).ok, false);
+  assert.equal(F.validarPedido({ plano: 'degustacao', telas: 1 }).ok, false);
+  assert.equal(F.validarPedido({ plano: 'mensal', telas: 9 }).codigo, 'telas');
+  assert.equal(F.validarPedido(null).ok, false);
+});
+
+test('Valor da tabela vira texto do campo e volta igual', () => {
+  assert.equal(F.paraCampo(2999), '29,99');
+  assert.equal(F.paraCampo(155999), '1559,99');
+  assert.equal(F.paraCampo(5000), '50,00');
+  assert.equal(F.paraCentavos(F.paraCampo(140399)), 140399);
+});

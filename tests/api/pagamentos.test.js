@@ -5,7 +5,8 @@
 const { test, before, beforeEach, after } = require('node:test');
 const assert = require('node:assert/strict');
 const admin = require('firebase-admin');
-const { registrarBaixa, estornarBaixa, listarFinanceiro } = require('../../lib/pagamentos');
+const { registrarBaixa, estornarBaixa, listarFinanceiro, descartarPedido } = require('../../lib/pagamentos');
+const { pedirPlano, meuPedido, cancelarPedido } = require('../../lib/pedidosPlano');
 const { DOMINIO } = require('../../lib/criarUsuario');
 
 let auth, db;
@@ -27,6 +28,7 @@ beforeEach(async () => {
   await Promise.all(lista.users.map((u) => auth.deleteUser(u.uid)));
   await Promise.all((await db.collection('usuarios').listDocuments()).map((d) => db.recursiveDelete(d)));
   await Promise.all((await db.collection('pagamentos').listDocuments()).map((d) => d.delete()));
+  await Promise.all((await db.collection('pedidosPlano').listDocuments()).map((d) => d.delete()));
   await conta('adm', '5511982069969', 'admin', { plano: 'gratis', telas: 1, inicio: agora.getTime() - 10 * DIA, fim: null });
   await conta('novo', '5511944444444', 'cliente', null, { planoAte: null });
   await conta('ven', '5511922222222', 'cliente', { plano: 'mensal', telas: 1, inicio: agora.getTime() - 40 * DIA, fim: agora.getTime() - DIA }, { planoAte: new Date(agora.getTime() - DIA) });
@@ -96,4 +98,41 @@ test('Financeiro: receita do mês, por plano, vencimentos, e a resposta não tem
   const txt = JSON.stringify(f);
   assert.ok(!txt.includes(DOMINIO) && !txt.includes('registradoPor'));
   await assert.rejects(listarFinanceiro({ auth, db, adminUid: 'ven', agora }), { codigo: 'nao_autorizado' });
+});
+
+test('Pedido de plano: o preço vem da tabela do servidor, nunca do aparelho; fica pendente e não libera nada', async () => {
+  const r = await pedirPlano({ db, uid: 'novo', corpo: { plano: 'anual', telas: 2, centavos: 1 }, agora: agora.getTime() });
+  assert.equal(r.pedido.centavos, 49499);
+  assert.equal((await meuPedido({ db, uid: 'novo' })).pedido.plano, 'anual');
+  assert.equal((await db.doc('usuarios/novo').get()).data().planoAte, null, 'pedir não dá acesso');
+  assert.equal((await db.collection('usuarios/novo/periodos').get()).size, 0);
+});
+
+test('Pedido de plano: plano de administrador, telas demais e o próprio administrador são recusados', async () => {
+  await assert.rejects(pedirPlano({ db, uid: 'novo', corpo: { plano: 'gratis', telas: 1 } }), { codigo: 'plano' });
+  await assert.rejects(pedirPlano({ db, uid: 'novo', corpo: { plano: 'mensal', telas: 9 } }), { codigo: 'telas' });
+  await assert.rejects(pedirPlano({ db, uid: 'adm', corpo: { plano: 'mensal', telas: 1 } }), { codigo: 'admin' });
+  assert.equal((await db.collection('pedidosPlano').get()).size, 0);
+});
+
+test('Pedir de novo troca a escolha (um pedido por usuário) e o usuário pode cancelar', async () => {
+  await pedirPlano({ db, uid: 'novo', corpo: { plano: 'mensal', telas: 1 } });
+  await pedirPlano({ db, uid: 'novo', corpo: { plano: 'semestral', telas: 3 } });
+  assert.equal((await db.collection('pedidosPlano').get()).size, 1);
+  assert.equal((await meuPedido({ db, uid: 'novo' })).pedido.centavos, 38199);
+  await cancelarPedido({ db, uid: 'novo' });
+  assert.equal((await meuPedido({ db, uid: 'novo' })).pedido, null);
+});
+
+test('Painel: pedido pendente aparece com o preço da tabela; a baixa encerra o pedido; o administrador pode descartar', async () => {
+  await pedirPlano({ db, uid: 'novo', corpo: { plano: 'trimestral', telas: 1 }, agora: 1 });
+  await pedirPlano({ db, uid: 'ven', corpo: { plano: 'mensal', telas: 5 }, agora: 2 });
+  let f = await listarFinanceiro({ auth, db, adminUid: 'adm', agora });
+  assert.deepEqual(f.pedidos.map((p) => [p.usuario, p.plano, p.centavos]), [['5511944444444', 'trimestral', 8099], ['5511922222222', 'mensal', 9999]]);
+  await registrarBaixa({ db, adminUid: 'adm', dados: baixa({ plano: 'trimestral', telas: 1, valor: '80,99' }), agora });
+  f = await listarFinanceiro({ auth, db, adminUid: 'adm', agora });
+  assert.deepEqual(f.pedidos.map((p) => p.usuario), ['5511922222222']);
+  await descartarPedido({ db, adminUid: 'adm', uid: 'ven' });
+  assert.equal((await listarFinanceiro({ auth, db, adminUid: 'adm', agora })).pedidos.length, 0);
+  await assert.rejects(descartarPedido({ db, adminUid: 'ven', uid: 'ven' }), { codigo: 'nao_autorizado' });
 });
