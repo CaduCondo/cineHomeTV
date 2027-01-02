@@ -445,6 +445,9 @@ class AppLib:
     def clicar_no_botao_do_usuario(self, usuario, texto):
         self._cartao_usuario(usuario).get_by_role('button', name=texto, exact=True).click()
 
+    def clicar_no_botao_do_pagamento(self, usuario, texto):
+        self.page.locator(f'.adm-usuario[data-pagamento="{usuario}"]').first.get_by_role('button', name=texto, exact=True).click()
+
     def situacao_do_usuario_e(self, usuario, texto):
         sit = self._cartao_usuario(usuario).locator('.adm-sit')
         sit.wait_for(state='visible', timeout=15000)
@@ -636,6 +639,12 @@ class AppLib:
     def indicador_vale(self, chave, valor):
         alvo = self.page.locator(f'.adm-kpi[data-kpi="{chave}"] b')
         alvo.wait_for(state='visible', timeout=15000)
+        try:  # o número pode chegar logo depois de a tela abrir (recarrega do servidor): espera o valor certo em vez de ler na pressa
+            self.page.wait_for_function(
+                '([c, v]) => { const e = document.querySelector(`.adm-kpi[data-kpi="${c}"] b`); return e && e.textContent.trim() === v; }',
+                arg=[chave, str(valor)], timeout=8000)
+        except Exception:
+            pass
         atual = alvo.inner_text().strip()
         if atual != str(valor):
             raise AssertionError(f'Indicador {chave}: esperado {valor}, veio {atual}.')

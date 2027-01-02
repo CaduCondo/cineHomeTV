@@ -96,6 +96,16 @@ test('Dado uma coleção que não existe nas regras, quando alguém tenta usar, 
   await assertFails(getDocs(collection(como('admin1'), 'qualquer')));
 });
 
+test('Dado os pagamentos (baixa manual), quando qualquer aparelho tenta ler ou gravar, então é negado: só o servidor mexe em dinheiro', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'pagamentos/x1'), { uid: 'ana', centavos: 4990 }); });
+  await assertFails(getDoc(doc(como('ana'), 'pagamentos/x1')));
+  await assertFails(getDoc(doc(como('admin1'), 'pagamentos/x1')));
+  await assertFails(getDocs(collection(como('admin1'), 'pagamentos')));
+  await assertFails(setDoc(doc(como('admin1'), 'pagamentos/x2'), { uid: 'ana', centavos: 1 }));
+  await assertFails(updateDoc(doc(como('ana'), 'pagamentos/x1'), { centavos: 1 }));
+  await assertFails(deleteDoc(doc(como('admin1'), 'pagamentos/x1')));
+});
+
 test('Dado um pedido Pix, quando o cliente tenta apagar, então é negado', async () => {
   await assertFails(deleteDoc(doc(como('ana'), 'pedidosPix/o1')));
 });
