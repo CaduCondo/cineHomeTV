@@ -714,3 +714,12 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - **Painel do administrador > Saúde do sistema:** alerta no topo quando (a) a última rodada do CI falhou, (b) o desempenho está em Atenção/Ruim, (c) o CI ficou 30% (e mais de 2 min) mais lento que na rodada anterior. Mostra o cartão de DEV e PROD, cada medida com valor, limite e o "antes", e as barras das últimas rodadas. Lê o `indice.json` da branch `historico-ci`.
 - **Painel > Relatórios** ganhou "Entraram nas últimas 24 h" (usuários ativos recentes), ao lado de 7 dias.
 
+## Pagamentos e baixa manual (02/jan/2027, pedido do CaDu)
+
+- O usuário escolhe o plano e **paga por fora** (Pix etc.). O administrador dá a **baixa manual** no painel (aba **Pagamentos**): usuário (celular de 13 números), plano pago (Mensal, Trimestral, Semestral, Anual ou 2 Anos; Grátis e Degustação não), telas de 1 a 5, valor recebido, como foi pago (Pix, Dinheiro, Transferência, Cartão, Outro) e a data (em branco = hoje).
+- A baixa **renova o plano do app**: cria um período que empilha depois do plano atual (ou começa agora se venceu) e atualiza `planoAte`. **Nunca libera a lista importada pelo administrador**: essa lista é só da conta do administrador.
+- Validação: valor maior que zero e até R$ 10.000,00; data não pode ser futura nem de mais de 1 ano atrás; não existe baixa para o administrador. Dinheiro é guardado em **centavos**.
+- **Estorno:** baixa registrada errada pode ser estornada; ela sai da receita e o período sai do usuário. Só dá para estornar a **última** baixa do usuário (com plano empilhado depois, não). Estornado nunca conta na receita.
+- **Painel financeiro:** receita do mês, do mês anterior e total (mês conta à meia-noite de Brasília), valor médio por baixa, receita por plano, últimos 6 meses, assinaturas vencendo em 7 e 30 dias (com botão Dar baixa e WhatsApp) e vencidos para cobrar, e os últimos 50 pagamentos.
+- Segurança: os recibos ficam em `pagamentos/` (só o servidor lê e grava; nenhuma regra libera aparelho, nem o do administrador). Cada recibo guarda quem deu a baixa e quando.
+

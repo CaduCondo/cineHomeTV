@@ -295,4 +295,9 @@ CaDu pediu que tudo o que o usuário salva ou altera fique gravado no aparelho, 
 - Em aberto: "valores" (receita/planos) aguardam o CaDu dizer o que quer ver; carga nas rotas `/api` do DEV publicado e Lighthouse ficam nas issues #325-#327.
 
 - 02/jan/2027: CaDu criou o Gmail `iptvcinehome@gmail.com` para enviar os códigos. Cadastro agora confirma o **e-mail** com código (não o número). Falta ele salvar `GMAIL_USUARIO` e `GMAIL_SENHA_APP` na Vercel. Controle de pagamentos/baixa manual: não construído (falta ele decidir o que cada plano entrega).
+
+## 02/jan/2027 — Controle de pagamentos (baixa manual)
+- CaDu: o usuário escolhe o plano e paga; ele dá a baixa manualmente e quer o controle de tudo (receita por plano, assinaturas vencendo). No cartão decidiu: o plano cobra pelo uso do app e cada pessoa usa a própria lista; a lista importada dele fica só na conta de administrador.
+- Feito: aba Pagamentos no painel (regras em `docs/REGRAS_DE_NEGOCIO.md`, "Pagamentos e baixa manual"). Decisão do Claude (avisada): sem tabela de preços fixa; o administrador digita o valor recebido em cada baixa, porque os preços ainda não foram definidos.
+
 - 02/jan/2027 (decisão do CaDu, cartão): o plano pago cobra pelo **uso do app**; cada usuário com plano cadastra a **própria lista**; a lista importada pelo administrador fica **só na conta dele** (banco e servidor recusam qualquer outra conta, mesmo com plano ativo). O botão "Publicar para todos" virou "Guardar na nuvem" (só o admin recupera). Substitui a regra antiga "só o admin vê a configuração da lista" (#359).
