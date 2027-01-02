@@ -1887,3 +1887,8 @@ O bloco Jogos do dia da Home não tem o aviso "${texto}"
 
 Preencho o e-mail da conta com "${email}"
     App.Preencher Campo Por Nome    email-conta    ${email}
+
+Que crio o perfil "${nome}"
+    App.Preencher Campo    0    ${nome}
+    App.Clicar No Botao    Salvar
+    App.Esperar Pagina    home.html
