@@ -1898,3 +1898,6 @@ incluo o conteúdo grátis "${nome}" com o endereço "${url}" e a prova "${prova
 
 o catálogo grátis deste aparelho tem o filme "${nome}"
     App.Catalogo Gratis Do Aparelho Tem O Filme    ${nome}
+
+o filme grátis "${nome}" aparece sem ficar gravado na lista guardada
+    App.Gratis Do Admin Aparece Sem Entrar Na Lista Guardada    ${nome}

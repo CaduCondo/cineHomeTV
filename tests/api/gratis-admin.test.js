@@ -46,3 +46,9 @@ test('Item gravado à força com dados ruins nunca é entregue aos usuários', a
   await db.doc('gratis/g-ruim').set(Object.assign({}, ok, { url: 'https://srv.com/get.php?username=a', criadoEm: new Date() }));
   assert.ok(!(await listarGratis(db)).some((i) => i.id === 'g-ruim'));
 });
+test('Série: grava com episódios e recusa episódio de provedor', async () => {
+  const serie = { tipo: 'series', nome: 'Série Livre', licenca: 'CC BY 4.0', prova: 'https://cdn.exemplo.org/l', autor: 'Autora', episodios: [{ titulo: 'Piloto', url: 'https://cdn.exemplo.org/e1.mp4' }] };
+  const r = await salvarGratis({ db, adminUid: 'adm', item: serie });
+  assert.ok((await listarGratis(db)).some((i) => i.id === r.id && i.episodios.length === 1));
+  await assert.rejects(() => salvarGratis({ db, adminUid: 'adm', item: Object.assign({}, serie, { episodios: [{ titulo: 'x', url: 'https://srv.com/series/u/s/1.mp4' }] }) }), (e) => e.codigo === 'item_invalido');
+});

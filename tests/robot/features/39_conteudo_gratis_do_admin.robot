@@ -23,6 +23,17 @@ Cenário: O administrador inclui um filme grátis com licença e quem está sem 
     Então estou na página "perfis.html"
     E o catálogo grátis deste aparelho tem o filme "Filme do Admin"
 
+Cenário: Quem tem lista própria também vê o conteúdo grátis do administrador, sem misturar na lista guardada
+    Dado que entrei com a lista de teste e o perfil "Admin"
+    Quando abro a página "/admin.html"
+    E escolho "Conteúdo grátis"
+    E incluo o conteúdo grátis "Filme do Admin" com o endereço "https://cdn.exemplo.org/livre.mp4" e a prova "https://cdn.exemplo.org/licenca"
+    Então vejo o texto "Já aparece para todos"
+    Quando abro outro aparelho sem lista
+    E entro com o usuário "5511911111111" e a senha "Teste@222"
+    Então estou na página "perfis.html"
+    E o filme grátis "Filme do Admin" aparece sem ficar gravado na lista guardada
+
 Cenário: Endereço de provedor de lista é recusado
     Dado que entrei com a lista de teste e o perfil "Admin"
     Quando abro a página "/admin.html"

@@ -483,6 +483,15 @@ class AppLib:
             raise AssertionError(f'O catálogo grátis do aparelho não tem "{nome}": {nomes}')
         self.evidencias.provar(f'Sem plano: o filme "{nome}", cadastrado pelo administrador com licença, aparece no catálogo grátis')
 
+    def gratis_do_admin_aparece_sem_entrar_na_lista_guardada(self, nome):
+        """Quem tem lista própria (ou o admin) vê o item grátis do administrador, mas ele NÃO é gravado dentro da lista guardada."""
+        self.page.wait_for_function("() => CL.get('gratisAdmin', []).length > 0", timeout=15000)
+        r = self.page.evaluate("""(nome) => Promise.all([CL.loadKind('movie'), CL.loadKindPuro('movie')]).then(([tudo, puro]) =>
+            ({ aparece: tudo.some(f => f.n === nome), naLista: puro.some(f => f.n === nome) }))""", nome)
+        if not r['aparece'] or r['naLista']:
+            raise AssertionError(f'"{nome}" deveria aparecer sem ficar gravado na lista guardada: {r}')
+        self.evidencias.provar(f'Com lista própria: "{nome}" (grátis, do administrador) aparece, mas não está gravado na lista guardada')
+
     def catalogo_do_aparelho_nao_e_o_gratis(self):
         kind = self.page.evaluate("() => (JSON.parse(localStorage.getItem('cl.meta') || 'null') || {}).kind")
         if kind == 'gratis':

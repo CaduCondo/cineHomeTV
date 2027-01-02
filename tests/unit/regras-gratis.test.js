@@ -46,3 +46,17 @@ test('Itens extras (cadastrados pelo administrador) entram no catálogo, filmes 
   assert.equal(c.live.length, 1);
   assert.ok(!c.movie.some((f) => f.id === 'g-a2'));
 });
+test('Série do administrador: precisa de episódios https que não sejam de provedor; vira série com detalhe e episódios tocáveis', () => {
+  const base = { id: 'g-s1', tipo: 'series', nome: 'Série Livre', licenca: 'CC BY 4.0', prova: 'https://cdn.exemplo.org/l', autor: 'Autora' };
+  assert.ok(G.validarFonte(base).length > 0, 'sem episódio não entra');
+  assert.ok(G.validarFonte(Object.assign({ episodios: [{ url: 'https://srv.com/series/u/s/1.mp4' }] }, base)).length > 0, 'episódio de provedor não entra');
+  const boa = Object.assign({ episodios: [{ titulo: 'Piloto', url: 'https://cdn.exemplo.org/e1.mp4' }] }, base);
+  assert.deepEqual(G.validarFonte(boa), []);
+  const c = G.itensGratis([boa]);
+  assert.equal(c.series.length, 1);
+  assert.equal(c.detalhes['g-s1'].eps['1'][0].u, 'https://cdn.exemplo.org/e1.mp4');
+  assert.equal(c.series[0].u, undefined);
+});
+test('itensGratis não carrega "meta" de lista: é só o que se junta a qualquer lista, sem virar a lista', () => {
+  assert.equal(G.itensGratis([]).meta, undefined);
+});

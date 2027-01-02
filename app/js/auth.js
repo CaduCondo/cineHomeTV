@@ -444,7 +444,7 @@
       if (!self._admin(db)) return { ok: false, codigo: 'nao_autorizado' };
       var G = validadorGratis(), id = item.id && /^g-/.test(item.id) ? item.id : 'g-' + self.agora().toString(36);
       var novo = Object.assign({}, item, { id: id }), erros = G ? G.validarFonte(novo) : ['validador indisponível'];
-      if (['movie', 'live'].indexOf(novo.tipo) < 0) erros.push('escolha Filme ou Canal');
+      if (['movie', 'series', 'live'].indexOf(novo.tipo) < 0) erros.push('escolha Filme, Série ou Canal');
       if (erros.length) return { ok: false, codigo: 'item_invalido', erro: 'Não foi possível guardar: ' + erros.join('; ') + '.' };
       var itens = self._ler(CHAVE_GRATIS, []).filter(function (i) { return i.id !== id; });
       itens.push(novo); self._gravar(CHAVE_GRATIS, itens);

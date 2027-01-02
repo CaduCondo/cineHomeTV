@@ -57,27 +57,45 @@
     if (!f || LICENCAS_PERMITIDAS.indexOf(f.licenca) < 0) e.push('licença não permitida: "grátis para assistir" não basta');
     if (!f || !/^https:\/\//.test(f.prova || '')) e.push('falta o link que prova a licença');
     if (!f || !f.autor) e.push('falta o autor (crédito)');
-    if (!f || !/^https:\/\//.test(f.url || '')) e.push('o endereço do vídeo precisa ser https');
+    if (f && f.tipo === 'series') {
+      // Série: cada episódio tem o próprio endereço (https, nunca de provedor). O "url" da série em si não existe.
+      var eps = f.episodios || [];
+      if (!eps.length) e.push('a série precisa de ao menos um episódio');
+      eps.forEach(function (x, i) { if (!x || !/^https:\/\//.test(x.url || '') || pareceProvedor(x.url)) e.push('episódio ' + (i + 1) + ': endereço https válido e que não seja de provedor'); });
+    } else if (!f || !/^https:\/\//.test(f.url || '')) e.push('o endereço do vídeo precisa ser https');
     if (f && (pareceProvedor(f.url) || pareceProvedor(f.prova))) e.push('endereço de provedor de lista (painel, usuário ou senha no link) não entra no conteúdo grátis');
     return e;
   }
 
   /** Catálogo no mesmo formato da lista do app (CL.saveCatalog). Fonte inválida é ignorada (defesa extra; o teste barra antes). */
-  function catalogoGratis(extras) {
-    var validas = FONTES.concat(extras || []).filter(function (f) { return validarFonte(f).length === 0; });
+  /** Só os itens (sem a "meta" de lista): o que o app junta a qualquer lista quando o administrador cadastrou conteúdo para todos. */
+  function itensGratis(fontes) {
+    var validas = (fontes || []).filter(function (f) { return validarFonte(f).length === 0; }), detalhes = {};
     function item(f, i) {
       return { id: f.id, n: f.nome, y: f.ano, r: f.nota, p: f.poster, c: 'gratis', a: 100 - i, u: f.url,
         info: { plot: f.sinopse + ' Licença: ' + f.licenca + ' · ' + f.autor + '.', genre: f.genero, cast: [] } };
     }
     var filmes = validas.filter(function (f) { return f.tipo === 'movie'; }).map(item);
     var canais = validas.filter(function (f) { return f.tipo === 'live'; }).map(item);
-    return {
-      meta: { kind: 'gratis', name: 'Conteúdo grátis', status: 'Ativa', exp: 0 },
-      movie: filmes, series: [], live: canais,
-      cats: { movie: [{ id: 'gratis', name: 'Grátis e livres' }], series: [], live: canais.length ? [{ id: 'gratis', name: 'Grátis e livres' }] : [] }
-    };
+    var series = validas.filter(function (f) { return f.tipo === 'series'; }).map(function (f, i) {
+      var it = item(f, i); delete it.u;
+      // Detalhe no formato que a tela da série espera (CL.fetchInfo): uma temporada, cada episódio com o próprio endereço (u).
+      detalhes[f.id] = { v: 3, plot: it.info.plot, cast: '', genre: f.genero || '', director: '', date: '', backdrop: '', r: f.nota || 0, duration: '', trailer: '',
+        eps: { '1': f.episodios.map(function (x, n) { return { id: f.id + '-e' + (n + 1), num: n + 1, title: x.titulo || ('Episódio ' + (n + 1)), ext: '', img: '', plot: '', rating: '', date: '', u: x.url }; }) } };
+      return it;
+    });
+    var cat = [{ id: 'gratis', name: 'Grátis e livres' }];
+    return { movie: filmes, series: series, live: canais, detalhes: detalhes,
+      cats: { movie: filmes.length ? cat : [], series: series.length ? cat : [], live: canais.length ? cat : [] } };
   }
 
-  var API = { LICENCAS_PERMITIDAS: LICENCAS_PERMITIDAS, FONTES: FONTES, validarFonte: validarFonte, pareceProvedor: pareceProvedor, catalogoGratis: catalogoGratis };
+  function catalogoGratis(extras) {
+    var c = itensGratis(FONTES.concat(extras || []));
+    c.meta = { kind: 'gratis', name: 'Conteúdo grátis', status: 'Ativa', exp: 0 };
+    c.cats.movie = c.cats.movie.length ? c.cats.movie : [{ id: 'gratis', name: 'Grátis e livres' }];
+    return c;
+  }
+
+  var API = { LICENCAS_PERMITIDAS: LICENCAS_PERMITIDAS, FONTES: FONTES, validarFonte: validarFonte, pareceProvedor: pareceProvedor, itensGratis: itensGratis, catalogoGratis: catalogoGratis };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLGratis = API;
 })(typeof window !== 'undefined' ? window : globalThis);

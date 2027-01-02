@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/regras-banner.js"></script><script src="js/rules.js"></script><script src="js/desempenho.js"></script><script src="js/tvaovivo.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><title>Administração · CineHomeTV</title></head>
+<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/regras-banner.js"></script><script src="js/rules.js"></script><script src="js/desempenho.js"></script><script src="js/tvaovivo.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/regras-gratis.js"></script><title>Administração · CineHomeTV</title></head>
 <body><div class="page"><div id="root"></div></div>
 <script>
 /* Painel do administrador (issue #95). Endereço próprio: /admin/ (redireciona para cá).
@@ -81,7 +81,7 @@ function Indicacoes(props) {
 
 /* Conteúdo grátis para TODOS (pedido do CaDu, 02/jan/2027): o administrador inclui, edita e tira filmes e canais. Cada item exige licença
    permitida + link que prova + autor; endereço de provedor de lista é recusado pelo servidor. NÃO é a lista importada. */
-var VAZIO_GRATIS = { id: '', tipo: 'movie', nome: '', ano: '', url: '', poster: '', licenca: 'CC BY 4.0', autor: '', prova: '', sinopse: '' };
+var VAZIO_GRATIS = { id: '', tipo: 'movie', nome: '', ano: '', url: '', episodiosTexto: '', poster: '', licenca: 'CC BY 4.0', autor: '', prova: '', sinopse: '' };
 function ConteudoGratis() {
   var e = React.useState({ itens: [], form: Object.assign({}, VAZIO_GRATIS), msg: '', erro: '', carregando: true }), st = e[0];
   function set(p) { e[1](function (o) { return Object.assign({}, o, p); }); }
@@ -93,7 +93,13 @@ function ConteudoGratis() {
   }
   function guardar() {
     set({ msg: '', erro: '' });
-    CL.auth.gratisSalvar(st.form).then(function (r) {
+    var item = Object.assign({}, st.form);
+    // Série: um episódio por linha, "Título | endereço https"
+    item.episodios = st.form.tipo !== 'series' ? [] : String(st.form.episodiosTexto || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) {
+      var p = l.split('|'); return p.length > 1 ? { titulo: p[0].trim(), url: p.slice(1).join('|').trim() } : { titulo: '', url: l };
+    });
+    if (item.tipo === 'series') item.url = '';
+    CL.auth.gratisSalvar(item).then(function (r) {
       if (!r.ok) return set({ erro: textoDoErro(r) });
       set({ msg: 'Guardado. Já aparece para todos os usuários.', form: Object.assign({}, VAZIO_GRATIS) }); carregar();
     });
@@ -105,8 +111,11 @@ function ConteudoGratis() {
     st.msg && h('div', { className: 'msg ok', role: 'status', id: 'gratis-ok' }, st.msg),
     h('div', { className: 'adm-filtros' },
       h(Escolha, { titulo: 'Filme', on: st.form.tipo === 'movie', onClick: function () { set({ form: Object.assign({}, st.form, { tipo: 'movie' }) }); } }),
+      h(Escolha, { titulo: 'Série', on: st.form.tipo === 'series', onClick: function () { set({ form: Object.assign({}, st.form, { tipo: 'series' }) }); } }),
       h(Escolha, { titulo: 'Canal ao vivo', on: st.form.tipo === 'live', onClick: function () { set({ form: Object.assign({}, st.form, { tipo: 'live' }) }); } })),
-    campo('nome', 'Nome'), campo('url', 'Endereço do vídeo (https)'), campo('poster', 'Pôster (https, opcional)'), campo('ano', 'Ano (opcional)', { type: 'tel' }),
+    campo('nome', 'Nome'), st.form.tipo === 'series'
+      ? h('textarea', { id: 'gratis-episodios', className: 'cl-field__input', rows: 5, value: st.form.episodiosTexto, 'aria-label': 'Episódios, um por linha: Título | endereço https', placeholder: 'Episódio 1 | https://…/ep1.mp4', onChange: function (ev) { set({ form: Object.assign({}, st.form, { episodiosTexto: ev.target.value }) }); }, style: { minHeight: 120, fontSize: 18, padding: 12 } })
+      : campo('url', 'Endereço do vídeo (https)'), campo('poster', 'Pôster (https, opcional)'), campo('ano', 'Ano (opcional)', { type: 'tel' }),
     campo('licenca', 'Licença (Domínio público, CC0, CC BY 4.0…)'), campo('autor', 'Autor (crédito)'), campo('prova', 'Link que prova a licença (https)'), campo('sinopse', 'Sinopse (opcional)'),
     h('div', { className: 'btns' },
       h(C.ActionButton, { variant: 'primary', icon: 'check', onClick: guardar }, st.form.id ? 'Guardar alteração' : 'Incluir'),
@@ -114,9 +123,9 @@ function ConteudoGratis() {
     st.carregando ? h('p', { className: 'muted' }, 'Carregando…')
       : st.itens.length ? h('div', { id: 'gratis-itens', style: { display: 'flex', flexDirection: 'column', gap: 8 } }, st.itens.map(function (i) {
           return h('div', { key: i.id, className: 'msg', 'data-gratis': i.id, style: { display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' } },
-            h('span', null, (i.tipo === 'live' ? 'Canal' : 'Filme') + ': ' + i.nome + ' · ' + i.licenca + ' · ' + i.autor),
+            h('span', null, (i.tipo === 'live' ? 'Canal' : i.tipo === 'series' ? 'Série' : 'Filme') + ': ' + i.nome + ' · ' + i.licenca + ' · ' + i.autor),
             h('span', { className: 'btns' },
-              h(C.ActionButton, { icon: 'settings', onClick: function () { set({ form: Object.assign({}, VAZIO_GRATIS, i), msg: '', erro: '' }); } }, 'Editar'),
+              h(C.ActionButton, { icon: 'settings', onClick: function () { set({ form: Object.assign({}, VAZIO_GRATIS, i, { episodiosTexto: (i.episodios || []).map(function (x) { return (x.titulo ? x.titulo + ' | ' : '') + x.url; }).join('\n') }), msg: '', erro: '' }); } }, 'Editar'),
               h(C.ActionButton, { icon: 'logout', onClick: function () { tirar(i); } }, 'Tirar')));
         }))
       : h('p', { className: 'muted', id: 'gratis-vazio' }, 'Nenhum item cadastrado por você ainda.'));
