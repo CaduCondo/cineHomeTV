@@ -70,14 +70,17 @@ Cenário: Administrador também vê Grátis e Degustação
     Então vejo o texto "Degustação"
     E vejo o texto "Grátis"
 
-Cenário: Contratar com plano ativo empilha para depois do atual
+Cenário: Cliente escolhe plano e telas e vê o preço da tabela, sem ativar nada sozinho
     [Tags]    sanity
     Dado que entrei como cliente com o perfil "Ana"
     Quando abro a página "/plano.html"
     E escolho "Anual"
-    E escolho "1 Tela"
-    E toco em "Contratar"
-    Então vejo o texto "Próximos planos"
+    E escolho "2 Telas"
+    Então vejo o texto "R$ 494,99"
+    E vejo o texto "não fornece canais, filmes nem séries"
+    Quando toco em "Pedir este plano"
+    Então vejo o texto "Pedido pendente: plano Anual, 2 tela(s), R$ 494,99"
+    E não vejo o texto "Próximos planos"
 
 Cenário: Detalhe e demais telas também não têm barra de rolagem lateral
     Dado que entrei pela demonstração com o perfil "Admin"

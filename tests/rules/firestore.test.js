@@ -106,6 +106,14 @@ test('Dado os pagamentos (baixa manual), quando qualquer aparelho tenta ler ou g
   await assertFails(deleteDoc(doc(como('admin1'), 'pagamentos/x1')));
 });
 
+test('Dado os pedidos de plano, quando aparelho (cliente ou administrador) tenta ler ou gravar, então é negado: só o servidor', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'pedidosPlano/ana'), { uid: 'ana', plano: 'mensal', telas: 1, estado: 'pendente' }); });
+  await assertFails(getDoc(doc(como('ana'), 'pedidosPlano/ana')));
+  await assertFails(getDoc(doc(como('admin1'), 'pedidosPlano/ana')));
+  await assertFails(setDoc(doc(como('ana'), 'pedidosPlano/ana'), { uid: 'ana', plano: 'anual', telas: 5, centavos: 1, estado: 'pendente' }));
+  await assertFails(deleteDoc(doc(como('ana'), 'pedidosPlano/ana')));
+});
+
 test('Dado um pedido Pix, quando o cliente tenta apagar, então é negado', async () => {
   await assertFails(deleteDoc(doc(como('ana'), 'pedidosPix/o1')));
 });

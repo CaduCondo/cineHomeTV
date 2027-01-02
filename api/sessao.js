@@ -1,7 +1,7 @@
 /**
  * POST /api/sessao  (função da Vercel) — telas ao mesmo tempo (aparelhos conectados).
  * Cabeçalho: Authorization: Bearer <token de login>
- * Corpo: { acao: 'entrar' | 'batimento' | 'sair', aparelhoId }
+ * Corpo: { acao: 'entrar' | 'batimento' | 'sair', aparelhoId } | { acao: 'pedir-plano', plano, telas } | { acao: 'meu-pedido' } | { acao: 'cancelar-pedido' }
  * Respostas: { ok:true, ... } | { ok:false, codigo:'derrubado' } (aparelho derrubado) | 401 { codigo:'nao_autorizado' }.
  * Quem é o usuário vem do TOKEN (nunca do corpo): ninguém derruba o aparelho de outra conta.
  */
@@ -12,12 +12,14 @@ const recuperar = require('../lib/recuperarHandler');
 // Cadastro feito pelo próprio usuário (WhatsApp = login) mora aqui pelo mesmo motivo (limite de 12 funções).
 const { cadastrar, pedirCodigoCadastro, ErroDeCadastro } = require('../lib/cadastro');
 const { enviarEmail } = require('../lib/email');
+// Pedido de plano do próprio usuário (pagamento por fora + baixa do administrador) também mora aqui: limite de 12 funções.
+const { pedirPlano, meuPedido, cancelarPedido } = require('../lib/pedidosPlano');
 
 // Conteúdo grátis cadastrado pelo administrador: qualquer conta logada (com ou sem plano) lê. Só valida licença; nunca toca em catalogo/*.
 const { listarGratis } = require('../lib/gratisAdmin');
 const gratisListar = async ({ db }) => ({ ok: true, itens: await listarGratis(db) });
 
-const ACOES = { entrar, batimento, sair, 'gratis-listar': gratisListar };
+const ACOES = { entrar, batimento, sair, 'pedir-plano': pedirPlano, 'meu-pedido': meuPedido, 'cancelar-pedido': cancelarPedido, 'gratis-listar': gratisListar };
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -34,7 +36,7 @@ module.exports = async function handler(req, res) {
     const admin = iniciar();
     // true = recusa token de conta bloqueada/desativada (o bloqueio do painel vale na hora)
     const token = await admin.auth().verifyIdToken(m[1], true);
-    const r = await acao({ db: admin.firestore(), uid: token.uid, aparelhoId: corpo.aparelhoId });
+    const r = await acao({ db: admin.firestore(), uid: token.uid, aparelhoId: corpo.aparelhoId, corpo });
     return res.status(200).json(r);
   } catch (e) {
     if (e instanceof ErroDeAparelho) return res.status(e.status).json({ ok: false, codigo: e.codigo, erro: e.message });

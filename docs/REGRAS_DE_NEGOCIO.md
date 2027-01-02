@@ -728,3 +728,12 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - **Painel financeiro:** receita do mês, do mês anterior e total (mês conta à meia-noite de Brasília), valor médio por baixa, receita por plano, últimos 6 meses, assinaturas vencendo em 7 e 30 dias (com botão Dar baixa e WhatsApp) e vencidos para cobrar, e os últimos 50 pagamentos.
 - Segurança: os recibos ficam em `pagamentos/` (só o servidor lê e grava; nenhuma regra libera aparelho, nem o do administrador). Cada recibo guarda quem deu a baixa e quando.
 
+## Preços e pedido de plano do usuário (02/jan/2027, tabela do CaDu)
+
+- **Tabela de preços** (valores exatos, em `app/js/regras-financeiro.js`; não se recalcula pelo desconto, alguns foram arredondados à mão). Telas × período (Mensal, Trimestral, Semestral, Anual, 2 Anos): 1 tela R$ 29,99 / 80,99 / 152,99 / 269,99 / 467,99 · 2 telas 54,99 / 147,99 / 279,99 / 494,99 / 857,99 · 3 telas 74,99 / 201,99 / 381,99 / 674,99 / 1.169,99 · 4 telas 89,99 / 242,99 / 458,99 / 809,99 / 1.403,99 · 5 telas 99,99 / 269,99 / 509,99 / 899,99 / 1.559,99.
+- **Baixa:** ao escolher plano e telas o valor já vem da tabela, mas o administrador pode digitar outro (desconto, acerto).
+- **Usuário pede o plano** (tela Plano): escolhe período e telas, vê o preço e toca em "Pedir este plano". Nasce um **pedido pendente** (um por usuário; pedir de novo troca a escolha; pode cancelar). **Nada é liberado** até o pagamento ser confirmado. O **preço é sempre o da tabela do servidor**, nunca o que o aparelho mandar. Só planos pagos e de 1 a 5 telas.
+- **Administrador:** os pedidos pendentes aparecem em Pagamentos, com "Dar baixa" (preenche usuário, plano, telas e valor) e "Descartar". A baixa encerra o pedido.
+- **Texto da tela Plano:** o plano é pelo uso do app, com a lista que o próprio usuário cadastra; o CineHomeTV não fornece canais, filmes nem séries.
+- **Telas ao mesmo tempo:** o limite do plano **já é aplicado no servidor** (`lib/aparelhos.js`): ao entrar, o aparelho novo sempre entra e o mais antigo é derrubado se passar do limite; sem plano não ocupa tela. Testado em `tests/api/aparelhos.test.js`.
+

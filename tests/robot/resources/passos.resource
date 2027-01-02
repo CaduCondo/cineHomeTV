@@ -100,6 +100,15 @@ Dou baixa ao usuário "${usuario}" de "${valor}" no plano "${plano}" pago por "$
 Toco em "${botao}" no pagamento do usuário "${usuario}"
     App.Clicar No Botao Do Pagamento    ${usuario}    ${botao}
 
+Toco em "${botao}" no pedido do usuário "${usuario}"
+    App.Clicar No Botao Do Pedido    ${usuario}    ${botao}
+
+O pedido do usuário "${usuario}" aparece na lista de pedidos
+    App.Esperar Elementos    [data-pedido="${usuario}"]
+
+O campo de valor da baixa mostra "${valor}"
+    App.Valor Da Baixa E    ${valor}
+
 O usuário "${usuario}" aparece na lista de vencimentos
     App.Esperar Elementos    [data-vencimento="${usuario}"]
 

@@ -371,6 +371,26 @@
   };
   ServicoAuthFirebase.prototype.adminEstornar = function (pagamentoId) { return this._admin({ acao: 'estornar', pagamentoId: pagamentoId }); };
 
+  ServicoAuthFirebase.prototype.adminDescartarPedido = function (uid) { return this._admin({ acao: 'descartar-pedido', uid: uid }); };
+
+  /* ---------- pedido de plano do próprio usuário (função /api/sessao) ---------- */
+  ServicoAuthFirebase.prototype._pedidoPlano = function (corpo) {
+    var self = this;
+    if (!this.sessao()) return Promise.resolve({ ok: false, codigo: 'nao_autorizado' });
+    return this._token().then(function (idToken) {
+      if (!idToken) return { ok: false, codigo: 'nao_autorizado' };
+      return self._post(self.apiBase + '/api/sessao', corpo, { Authorization: 'Bearer ' + idToken }).then(function (r) {
+        if (!r.corpo) return { ok: false, codigo: 'servidor_indisponivel', erro: 'Não foi possível falar com o servidor agora. Tente de novo.' };
+        if (!r.ok || !r.corpo.ok) return { ok: false, codigo: r.corpo.codigo || 'erro_interno', erro: r.corpo.erro };
+        return r.corpo;
+      });
+    }).catch(function () { return { ok: false, codigo: 'sem_rede', erro: R.MENSAGENS.semRede }; });
+  };
+  /** O usuário pede um plano (fica PENDENTE até o administrador dar a baixa). { ok, pedido:{plano,telas,centavos} } */
+  ServicoAuthFirebase.prototype.pedirPlano = function (dados) { return this._pedidoPlano({ acao: 'pedir-plano', plano: (dados || {}).plano, telas: (dados || {}).telas }); };
+  ServicoAuthFirebase.prototype.meuPedido = function () { return this._pedidoPlano({ acao: 'meu-pedido' }); };
+  ServicoAuthFirebase.prototype.cancelarPedido = function () { return this._pedidoPlano({ acao: 'cancelar-pedido' }); };
+
   ServicoAuthFirebase.prototype.adminBloqueio = function (uid, bloquear) {
     return this._admin({ acao: bloquear ? 'bloquear' : 'liberar', uid: uid });
   };

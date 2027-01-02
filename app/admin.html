@@ -215,8 +215,26 @@ function erroDoPagamento(r) { return MSG_PAGTO[r.codigo] || r.erro || 'Não foi 
 function Kpi(props) { return h('div', { className: 'adm-kpi', 'data-kpi': props.id }, h('b', null, props.valor), h('span', null, props.nome)); }
 
 function Pagamentos(props) {
-  var e = React.useState({ carregando: true, erro: '', aviso: '', fin: null, usuario: '', plano: 'mensal', telas: 1, valor: '', forma: 'pix', data: '', enviando: false, estornando: null }), st = e[0];
+  var e = React.useState({ carregando: true, erro: '', aviso: '', fin: null, usuario: '', plano: 'mensal', telas: 1, valor: F.paraCampo(F.precoDoPlano('mensal', 1)), forma: 'pix', data: '', enviando: false, estornando: null, valorEditado: false }), st = e[0];
   function set(p) { e[1](function (o) { return Object.assign({}, o, p); }); }
+  /** Escolheu plano ou telas: o valor já vem da tabela de preços, a menos que o administrador tenha digitado outro. */
+  function escolher(campo, valor) {
+    var novo = { plano: st.plano, telas: st.telas }; novo[campo] = valor;
+    var p = { }; p[campo] = valor;
+    if (!st.valorEditado) { var c = F.precoDoPlano(novo.plano, novo.telas); p.valor = c == null ? '' : F.paraCampo(c); }
+    set(p);
+  }
+  /** Pedido do usuário: já preenche usuário, plano, telas e valor da tabela (continua editável). */
+  function usarPedido(p) {
+    set({ usuario: p.usuario, plano: p.plano, telas: p.telas, valor: F.paraCampo(p.centavos), valorEditado: false, aviso: '', erro: '' });
+    var f = document.getElementById('pagto-formulario'); if (f && f.scrollIntoView) f.scrollIntoView();
+  }
+  function descartar(p) {
+    CL.auth.adminDescartarPedido(p.uid).then(function (r) {
+      if (!r.ok) return set({ erro: erroDoPagamento(r) });
+      set({ aviso: 'Pedido de ' + p.usuario + ' descartado.', erro: '' }); carregar();
+    }).catch(function () { set({ erro: R.MENSAGENS.semRede }); });
+  }
   function carregar() {
     CL.auth.adminFinanceiro().then(function (r) {
       if (!r.ok) return set({ carregando: false, erro: erroDoPagamento(r) });
@@ -234,7 +252,7 @@ function Pagamentos(props) {
     set({ enviando: true, erro: '', aviso: '' });
     CL.auth.adminBaixa({ uid: alvo.uid, plano: st.plano, telas: st.telas, valor: st.valor, forma: st.forma, pagoEm: pagoEm }).then(function (r) {
       if (!r.ok) return set({ enviando: false, erro: erroDoPagamento(r) });
-      set({ enviando: false, usuario: '', valor: '', data: '', aviso: 'Baixa registrada: ' + r.usuario + ' agora tem o plano ' + R.PLANOS[r.periodo.plano].nome + ' até ' + (r.periodo.fim ? R.dataBR(new Date(r.periodo.fim)) : 'sempre') + '.' });
+      set({ enviando: false, usuario: '', valor: '', data: '', valorEditado: false, aviso: 'Baixa registrada: ' + r.usuario + ' agora tem o plano ' + R.PLANOS[r.periodo.plano].nome + ' até ' + (r.periodo.fim ? R.dataBR(new Date(r.periodo.fim)) : 'sempre') + '.' });
       carregar(); props.onMudou();
     }).catch(function () { set({ enviando: false, erro: R.MENSAGENS.semRede }); });
   }
@@ -272,13 +290,24 @@ function Pagamentos(props) {
       h(Kpi, { id: 'ticketMedio', valor: F.dinheiroBR(r.ticketMedio), nome: 'Valor médio por baixa' }),
       h(Kpi, { id: 'vencendo7', valor: String(r.vencendo7.length), nome: 'Vencem em 7 dias' }),
       h(Kpi, { id: 'vencidosTotal', valor: String(r.vencidos.length), nome: 'Vencidos (para cobrar)' })),
+    fin && fin.pedidos && fin.pedidos.length > 0 && h('div', { id: 'pagto-pedidos' },
+      h('h2', { className: 'h-title', style: { fontSize: 22, lineHeight: '28px' } }, 'Pedidos de plano (aguardando pagamento)'),
+      h('div', { className: 'adm-usuarios' }, fin.pedidos.map(function (p) {
+        return h('div', { key: p.uid, className: 'adm-usuario', 'data-pedido': p.usuario },
+          h('div', { className: 'num' }, p.usuario),
+          h('div', { className: 'linha' }, R.PLANOS[p.plano].nome + ' · ' + p.telas + ' tela(s) · ' + F.dinheiroBR(p.centavos)),
+          h('div', { className: 'linha' }, 'Pedido em ' + R.dataHoraBR(new Date(p.criadoEm))),
+          h('div', { className: 'btns' },
+            h(C.ActionButton, { variant: 'primary', icon: 'check', onClick: function () { usarPedido(p); } }, 'Dar baixa'),
+            h(C.ActionButton, { icon: 'eyeoff', onClick: function () { descartar(p); } }, 'Descartar')));
+      }))),
     h('div', { className: 'msg', id: 'pagto-formulario', style: { display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 720 } },
       h('h2', { className: 'h-title', style: { fontSize: 22, lineHeight: '28px' } }, 'Dar baixa em um pagamento'),
       h('p', { className: 'muted' }, 'O usuário escolheu o plano e pagou por fora. Registre aqui quanto você recebeu: o plano do app é renovado na hora. Isto não libera a lista importada.'),
       h(C.Field, { label: 'Usuário (celular com 13 números)', value: st.usuario, placeholder: '5511999999999', type: 'tel', name: 'baixa-usuario', onChange: function (v) { set({ usuario: v }); } }),
-      h('div', { className: 'sec-label' }, 'Plano'), escolhas(PLANOS_PAGOS.map(function (id) { return [id, R.PLANOS[id].nome]; }), st.plano, function (v) { set({ plano: v }); }),
-      h('div', { className: 'sec-label' }, 'Telas ao mesmo tempo'), escolhas([1, 2, 3, 4, 5].map(function (n) { return [n, n + (n === 1 ? ' tela' : ' telas')]; }), st.telas, function (v) { set({ telas: v }); }),
-      h(C.Field, { label: 'Valor recebido (R$)', value: st.valor, placeholder: '49,90', type: 'text', name: 'baixa-valor', onChange: function (v) { set({ valor: v }); } }),
+      h('div', { className: 'sec-label' }, 'Plano'), escolhas(PLANOS_PAGOS.map(function (id) { return [id, R.PLANOS[id].nome]; }), st.plano, function (v) { escolher('plano', v); }),
+      h('div', { className: 'sec-label' }, 'Telas ao mesmo tempo'), escolhas([1, 2, 3, 4, 5].map(function (n) { return [n, n + (n === 1 ? ' tela' : ' telas')]; }), st.telas, function (v) { escolher('telas', v); }),
+      h(C.Field, { label: 'Valor recebido (R$)', value: st.valor, placeholder: '49,90', type: 'text', name: 'baixa-valor', onChange: function (v) { set({ valor: v, valorEditado: true }); } }),
       h('div', { className: 'sec-label' }, 'Como foi pago'), escolhas(Object.keys(F.FORMAS).map(function (k) { return [k, F.FORMAS[k]]; }), st.forma, function (v) { set({ forma: v }); }),
       h(C.Field, { label: 'Data do pagamento (em branco = hoje)', value: st.data, placeholder: 'DD/MM/AAAA', type: 'text', name: 'baixa-data', onChange: function (v) { set({ data: v }); } }),
       h('div', { className: 'btns' }, h(C.ActionButton, { variant: 'primary', icon: 'check', onClick: darBaixa }, st.enviando ? 'Registrando…' : 'Registrar baixa'))),

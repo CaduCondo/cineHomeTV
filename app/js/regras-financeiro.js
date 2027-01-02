@@ -11,6 +11,29 @@
 
   var FORMAS = { pix: 'Pix', dinheiro: 'Dinheiro', transferencia: 'Transferência', cartao: 'Cartão', outro: 'Outro' };
   var VALOR_MAX_CENTAVOS = 1000000; // R$ 10.000,00 por baixa: acima disso é quase certo erro de digitação
+  /** Tabela de preços definida pelo CaDu (02/jan/2027), em centavos. Valores EXATOS da tabela dele: alguns foram
+      arredondados à mão, então NÃO se recalcula pelo percentual de desconto. Linha = telas (1 a 5). */
+  var PLANOS_PAGOS = ['mensal', 'trimestral', 'semestral', 'anual', '2anos'];
+  var PRECOS = {
+    1: { mensal: 2999, trimestral: 8099, semestral: 15299, anual: 26999, '2anos': 46799 },
+    2: { mensal: 5499, trimestral: 14799, semestral: 27999, anual: 49499, '2anos': 85799 },
+    3: { mensal: 7499, trimestral: 20199, semestral: 38199, anual: 67499, '2anos': 116999 },
+    4: { mensal: 8999, trimestral: 24299, semestral: 45899, anual: 80999, '2anos': 140399 },
+    5: { mensal: 9999, trimestral: 26999, semestral: 50999, anual: 89999, '2anos': 155999 }
+  };
+  /** Preço em centavos de um plano pago com N telas, ou null se a combinação não existe (ex.: Grátis, 6 telas). */
+  function precoDoPlano(plano, telas) {
+    var linha = PRECOS[telas];
+    return linha && typeof linha[plano] === 'number' ? linha[plano] : null;
+  }
+  /** Pedido de plano feito pelo próprio usuário: só plano pago e telas 1 a 5. O PREÇO nunca vem do aparelho. */
+  function validarPedido(d) {
+    var plano = R.PLANOS[d && d.plano];
+    if (!plano || plano.soAdmin) return { ok: false, codigo: 'plano', erro: MSG.plano };
+    if (!Number.isInteger(d.telas) || d.telas < R.TELAS_MIN || d.telas > R.TELAS_MAX) return { ok: false, codigo: 'telas', erro: MSG.telas };
+    return { ok: true, dados: { plano: d.plano, telas: d.telas, centavos: precoDoPlano(d.plano, d.telas) } };
+  }
+
   var MSG = {
     usuario: 'Escolha o usuário que pagou.',
     admin: 'O administrador não tem plano a pagar.',
@@ -46,6 +69,9 @@
     var x = new Date(Date.UTC(a, mes - 1, d, 15, 0, 0));
     return x.getUTCFullYear() === a && x.getUTCMonth() === mes - 1 && x.getUTCDate() === d ? x.getTime() : NaN;
   }
+
+  /** 4990 -> "49,90" (para preencher o campo de valor, sem o R$). */
+  function paraCampo(centavos) { return String(Math.floor(centavos / 100)) + ',' + String(centavos % 100).padStart(2, '0'); }
 
   /** Confere a baixa digitada pelo administrador. dados: { usuarioPapel, plano, telas, valor, forma, pagoEm (ms, opcional) }.
       Devolve { ok:true, dados:{ plano, telas, centavos, forma, pagoEm } } ou { ok:false, codigo, erro }. */
@@ -130,6 +156,6 @@
     return r;
   }
 
-  var API = { FORMAS: FORMAS, MSG: MSG, VALOR_MAX_CENTAVOS: VALOR_MAX_CENTAVOS, paraCentavos: paraCentavos, dinheiroBR: dinheiroBR, validarBaixa: validarBaixa, dataBRparaMs: dataBRparaMs, mesDe: mesDe, podeEstornar: podeEstornar, resumoFinanceiro: resumoFinanceiro };
+  var API = { PLANOS_PAGOS: PLANOS_PAGOS, PRECOS: PRECOS, precoDoPlano: precoDoPlano, validarPedido: validarPedido, FORMAS: FORMAS, MSG: MSG, VALOR_MAX_CENTAVOS: VALOR_MAX_CENTAVOS, paraCentavos: paraCentavos, dinheiroBR: dinheiroBR, paraCampo: paraCampo, validarBaixa: validarBaixa, dataBRparaMs: dataBRparaMs, mesDe: mesDe, podeEstornar: podeEstornar, resumoFinanceiro: resumoFinanceiro };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CLFinanceiro = API;
 })(typeof window !== 'undefined' ? window : globalThis);
