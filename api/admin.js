@@ -8,6 +8,7 @@
 const { iniciar, projetoEmUso } = require('../lib/firebaseAdmin');
 const { ErroDeNegocio } = require('../lib/criarUsuario');
 const { listarUsuarios, definirBloqueio } = require('../lib/adminUsuarios');
+const { salvarGratis, apagarGratis } = require('../lib/gratisAdmin'); // conteúdo grátis que o admin cadastra para todos
 const { registrarBaixa, estornarBaixa, listarFinanceiro, descartarPedido } = require('../lib/pagamentos');
 
 module.exports = async function handler(req, res) {
@@ -25,6 +26,8 @@ module.exports = async function handler(req, res) {
       const r = await definirBloqueio(Object.assign(ctx, { uid: corpo.uid, bloquear: corpo.acao === 'bloquear' }));
       return res.status(200).json(Object.assign({ ok: true }, r));
     }
+    if (corpo.acao === 'gratis-salvar') return res.status(200).json(Object.assign({ ok: true }, await salvarGratis({ db: ctx.db, adminUid: ctx.adminUid, item: corpo.item })));
+    if (corpo.acao === 'gratis-apagar') return res.status(200).json(Object.assign({ ok: true }, await apagarGratis({ db: ctx.db, adminUid: ctx.adminUid, id: corpo.id })));
     if (corpo.acao === 'financeiro') return res.status(200).json(Object.assign({ ok: true }, await listarFinanceiro(ctx)));
     if (corpo.acao === 'baixa') return res.status(200).json(Object.assign({ ok: true }, await registrarBaixa({ db: ctx.db, adminUid: token.uid, dados: corpo })));
     if (corpo.acao === 'estornar') return res.status(200).json(Object.assign({ ok: true }, await estornarBaixa({ db: ctx.db, adminUid: token.uid, pagamentoId: corpo.pagamentoId })));

@@ -56,6 +56,13 @@ service cloud.firestore {
     // endereço e o login do provedor, então nem quem tem plano ativo lê: cada usuário cadastra a PRÓPRIA lista. `planoAte` (até quando
     // o plano vale) continua gravado só pelo servidor, mas quem usa é a tela, não esta regra.
     // Atenção: o catálogo publicado leva o endereço e o login do provedor (o aparelho do administrador toca direto do provedor).
+    // Conteúdo GRÁTIS cadastrado pelo administrador (licença comprovada em cada item; ver lib/gratisAdmin.js): qualquer conta logada lê,
+    // ninguém grava pelo aparelho (o servidor valida a licença e recusa endereço de provedor). NÃO tem relação com catalogo/*.
+    match /gratis/{id} {
+      allow read: if logado();
+      allow write: if false;
+    }
+
     match /catalogo/{doc} {
       allow read: if ehAdmin();
       allow write: if ehAdmin();

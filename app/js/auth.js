@@ -528,6 +528,34 @@
     });
   };
 
+  /* ---------- Conteúdo grátis cadastrado pelo administrador, modo de teste (espelha lib/gratisAdmin.js) ---------- */
+  var CHAVE_GRATIS = 'cl.mock.gratis';
+  function validadorGratis() { return (typeof window !== 'undefined' && window.CLGratis) || (typeof require === 'function' ? require('./regras-gratis.js') : null); }
+  ServicoAuth.prototype.gratisListar = function () {
+    return Promise.resolve(this.sessao() ? { ok: true, itens: this._ler(CHAVE_GRATIS, []) } : { ok: false, codigo: 'nao_autorizado' });
+  };
+  ServicoAuth.prototype.gratisSalvar = function (item) {
+    var self = this;
+    return this._db().then(function (db) {
+      if (!self._admin(db)) return { ok: false, codigo: 'nao_autorizado' };
+      var G = validadorGratis(), id = item.id && /^g-/.test(item.id) ? item.id : 'g-' + self.agora().toString(36);
+      var novo = Object.assign({}, item, { id: id }), erros = G ? G.validarFonte(novo) : ['validador indisponível'];
+      if (['movie', 'series', 'live'].indexOf(novo.tipo) < 0) erros.push('escolha Filme, Série ou Canal');
+      if (erros.length) return { ok: false, codigo: 'item_invalido', erro: 'Não foi possível guardar: ' + erros.join('; ') + '.' };
+      var itens = self._ler(CHAVE_GRATIS, []).filter(function (i) { return i.id !== id; });
+      itens.push(novo); self._gravar(CHAVE_GRATIS, itens);
+      return { ok: true, id: id };
+    });
+  };
+  ServicoAuth.prototype.gratisApagar = function (id) {
+    var self = this;
+    return this._db().then(function (db) {
+      if (!self._admin(db)) return { ok: false, codigo: 'nao_autorizado' };
+      self._gravar(CHAVE_GRATIS, self._ler(CHAVE_GRATIS, []).filter(function (i) { return i.id !== id; }));
+      return { ok: true, id: id };
+    });
+  };
+
   /* ---------- esqueci minha senha ---------- */
 
   /** Sempre a mesma resposta, exista ou não o usuário (não revela cadastros). */

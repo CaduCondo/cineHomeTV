@@ -217,7 +217,7 @@
   };
   /** Refaz contagens e recentes da Home com a lista já guardada (depois de um ajuste de categorias). */
   CL.recontarCatalogo = function () {
-    return Promise.all([CL.loadKind('movie'), CL.loadKind('series'), CL.loadKind('live'), CL.loadCats()]).then(function (r) {
+    return Promise.all([CL.loadKindPuro('movie'), CL.loadKindPuro('series'), CL.loadKindPuro('live'), CL.loadCatsPuro()]).then(function (r) {
       var m = CL.meta(); if (!m) return;
       var x = CL.resumoDoCatalogo({ movie: r[0], series: r[1], live: r[2], cats: r[3] });
       m.counts = x.counts; m.recent = x.recent; CL.set('meta', m);
@@ -253,7 +253,29 @@
   };
   CL.meta = function () { return CL.get('meta', null); };
   CL.hasList = function () { return !!CL.meta(); };
-  CL.loadKind = function (kind) { return CL.idbGet(kind).then(function (v) { return v || []; }); };
+  /** SÓ o que está na lista guardada (é isto que conta, agrupa e publica). O conteúdo grátis do administrador nunca é gravado junto. */
+  CL.loadKindPuro = function (kind) { return CL.idbGet(kind).then(function (v) { return v || []; }); };
+  /* Conteúdo grátis do administrador (aparece para TODOS). Fica guardado À PARTE (chave gratisAdmin), nunca dentro da lista importada
+     nem da lista própria, e é juntado só na hora de mostrar. O catálogo "grátis" (quem está sem plano) já o traz no próprio catálogo. */
+  CL.gratisDoAdmin = function (kind) {
+    var m = CL.meta(), G = window.CLGratis, itens = CL.get('gratisAdmin', []);
+    if (!G || !itens.length || (m && m.kind === 'gratis')) return { movie: [], series: [], live: [], cats: { movie: [], series: [], live: [] } };
+    return G.itensGratis(itens);
+  };
+  CL.loadKind = function (kind) {
+    return CL.loadKindPuro(kind).then(function (v) { var x = CL.gratisDoAdmin()[kind]; return x && x.length ? v.concat(x) : v; });
+  };
+  /** Busca o que o administrador cadastrou e guarda à parte (no máximo uma vez por hora). Quem está sem plano recebe junto com o catálogo grátis. */
+  CL.atualizarGratisDoAdmin = function (semRecarregar, forcar) {
+    if (!CL.auth || !CL.auth.gratisListar || CL.tipo() === 'sem_plano') return Promise.resolve();
+    if (!forcar && Date.now() - CL.get('gratisAdminEm', 0) < 3600000) return CL.carregarGratis();
+    return Promise.all([CL.carregarGratis(), CL.auth.gratisListar()]).then(function (r) {
+      if (!r[1] || !r[1].ok) return; // sem rede: fica o que já estava
+      var antes = JSON.stringify(CL.get('gratisAdmin', []));
+      CL.set('gratisAdmin', r[1].itens); CL.set('gratisAdminEm', Date.now());
+      if (!semRecarregar && JSON.stringify(r[1].itens) !== antes) location.reload();
+    }).catch(function (e) { console.warn('Conteúdo grátis do administrador: tento de novo depois.', e && e.message); });
+  };
   /**
    * Títulos de Filmes/Séries já juntados (dublado+legendado num card só). Juntar 43 mil filmes custa ~0,2 s num computador
    * e mais de 1 s numa TV fraca, e era refeito a CADA abertura da tela. Agora o resultado é guardado junto com a lista
@@ -271,9 +293,21 @@
   };
   CL.loadAgrupado = function (kind) {
     var m = CL.meta(), jt = juntador(kind), esperado = jt.versao + '|' + ((m && m.updated) || 0);
+    return CL.loadAgrupadoPuro(kind).then(function (g) {
+      var x = CL.gratisDoAdmin()[kind];
+      if (!x || !x.length) return g;
+      // Junta o grátis do administrador DEPOIS, sem mexer no que está guardado (nada de misturar no armazenamento).
+      var e = jt.juntar(x), o = Object.assign({}, g);
+      if (o.itens) o.itens = o.itens.concat(e.itens); if (o.canais) o.canais = o.canais.concat(e.canais);
+      o.grupoDe = Object.assign({}, g.grupoDe, e.grupoDe);
+      return o;
+    });
+  };
+  CL.loadAgrupadoPuro = function (kind) {
+    var m = CL.meta(), jt = juntador(kind), esperado = jt.versao + '|' + ((m && m.updated) || 0);
     return CL.idbGet(kind + '.g').then(function (c) {
       if (c && c.v === esperado) return c; // guardado e em dia
-      return CL.loadKind(kind).then(function (raw) {
+      return CL.loadKindPuro(kind).then(function (raw) {
         var g = jt.juntar(raw);
         // guarda para as próximas aberturas (em segundo plano; se falhar, só perde a economia)
         CL.idbSet(kind + '.g', CL.montarAgrupado(kind, g, m && m.updated)).catch(function (e) { console.warn('Não consegui guardar os títulos juntados.', e && e.message); });
@@ -281,7 +315,14 @@
       });
     });
   };
-  CL.loadCats = function () { return CL.idbGet('cats').then(function (v) { return v || { movie: [], series: [], live: [] }; }); };
+  CL.loadCatsPuro = function () { return CL.idbGet('cats').then(function (v) { return v || { movie: [], series: [], live: [] }; }); };
+  CL.loadCats = function () {
+    return CL.loadCatsPuro().then(function (c) {
+      var x = CL.gratisDoAdmin().cats, o = Object.assign({}, c);
+      ['movie', 'series', 'live'].forEach(function (k) { if (x[k] && x[k].length) o[k] = (c[k] || []).concat(x[k]); });
+      return o;
+    });
+  };
   /**
    * Autocura (#357): se o aparelho diz que tem lista (meta) mas o banco do navegador está vazio (limpeza do Chrome,
    * outra porta/endereço, gravação interrompida), esquece a meta. Assim o app oferece importar/baixar de novo em vez de
@@ -309,7 +350,7 @@
     var say = progress || function () {}, meta = CL.meta();
     if (!meta) return Promise.resolve({ ok: false, erro: 'Importe a sua lista primeiro (botão Atualizar minha lista).' });
     say('Preparando a lista…');
-    return Promise.all([CL.loadKind('movie'), CL.loadKind('series'), CL.loadKind('live'), CL.loadCats()]).then(function (d) {
+    return Promise.all([CL.loadKindPuro('movie'), CL.loadKindPuro('series'), CL.loadKindPuro('live'), CL.loadCatsPuro()]).then(function (d) {
       var pedacos = K.fatiarCatalogo({ meta: meta, movie: d[0], series: d[1], live: d[2], cats: d[3] });
       say('Enviando ' + pedacos.length + ' parte(s)…');
       return CL.auth.publicarLista(K.metaParaPublicar(meta), pedacos).then(function (r) {
@@ -393,7 +434,8 @@
     if (CL.tipo() === 'sem_plano') return limpar.then(CL.usarCatalogoGratis).then(seguir, function (e) { erro((e && e.message) || 'Não foi possível abrir o conteúdo grátis.'); });
     // Só o ADMINISTRADOR recupera a lista publicada (a que ele guardou na nuvem) num aparelho novo; quem tem plano cadastra a própria.
     var lista = limpar.then(function () { return papel === 'admin' && !CL.hasList() ? CL.receberListaPublicada(aviso) : null; });
-    return lista.then(exemplo).then(seguir, function (e) {
+    // Conteúdo grátis que o administrador cadastrou para todos: já entra com ele (sem recarregar a tela).
+    return lista.then(exemplo).then(function () { return CL.atualizarGratisDoAdmin(true, true); }).then(seguir, function (e) {
       erro((e && e.message) || 'Não foi possível baixar a lista.');
       return exemplo().then(function () { setTimeout(seguir, 2500); });
     });
@@ -426,7 +468,13 @@
   };
   /** Troca o catálogo do aparelho pelo grátis (apaga o que havia: a lista importada não pode ficar guardada para quem não tem acesso). */
   CL.usarCatalogoGratis = function () {
-    return CL.carregarGratis().then(function (G) { return CL.saveCatalog(G.catalogoGratis()); }).then(function () { CL.del('versaoPublicada'); });
+    // Os 4 filmes do app + o que o administrador cadastrou (já validado no servidor). Sem rede: ficam só os do app.
+    var extras = CL.auth && CL.auth.gratisListar ? CL.auth.gratisListar().then(function (r) { return r && r.ok ? r.itens : []; }, function () { return []; }) : Promise.resolve([]);
+    return Promise.all([CL.carregarGratis(), extras]).then(function (r) {
+      var c = r[0].catalogoGratis(r[1]);
+      CL.set('gratisDetalhes', c.detalhes || {}); // episódios das séries grátis (ficam à parte; a tela da série lê daqui)
+      return CL.saveCatalog(c);
+    }).then(function () { CL.del('versaoPublicada'); });
   };
 
   /**
@@ -484,6 +532,11 @@
   /* Detalhes (plot, elenco, episódios) — Xtream sob demanda; cache simples */
   CL.fetchInfo = function (type, item) {
     var m = CL.meta();
+    // Série do conteúdo grátis (ids "g-"): os episódios já vêm no cadastro, não há provedor para perguntar.
+    if (type === 'series' && /^g-/.test(String(item.id))) {
+      var g = (window.CLGratis && (m && m.kind === 'gratis' ? CL.get('gratisDetalhes', {}) : window.CLGratis.itensGratis(CL.get('gratisAdmin', [])).detalhes)) || {};
+      return Promise.resolve(g[item.id] || null);
+    }
     if (!m || m.kind !== 'xtream') return Promise.resolve(null);
     var cache = CL.get('detail', {}), key = type + ':' + item.id;
     // v: versão do formato guardado. Subiu para 2 na issue #106 (nota do episódio) e para 3 na #254 (data do episódio): o que
@@ -892,6 +945,7 @@
     CL.protegerDados();
     CL.autoAtualizar();
     CL.conferirListaPublicada();
+    CL.atualizarGratisDoAdmin(); // conteúdo grátis que o administrador cadastrou para todos (guardado à parte)
     CL.vigiarLembretes();
     return true;
   };

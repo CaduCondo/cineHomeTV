@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/regras-banner.js"></script><script src="js/rules.js"></script><script src="js/desempenho.js"></script><script src="js/regras-financeiro.js"></script><script src="js/tvaovivo.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><title>Administração · CineHomeTV</title></head>
+<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/regras-banner.js"></script><script src="js/rules.js"></script><script src="js/desempenho.js"></script><script src="js/regras-financeiro.js"></script><script src="js/tvaovivo.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><script src="js/regras-gratis.js"></script><title>Administração · CineHomeTV</title></head>
 <body><div class="page"><div id="root"></div></div>
 <script>
 /* Painel do administrador (issue #95). Endereço próprio: /admin/ (redireciona para cá).
@@ -10,7 +10,7 @@ if (!CL.isAdmin()) { location.replace('home.html'); throw new Error('redirect');
 CL.startHeartbeat();
 var h = React.createElement, C = window.CinemaLivre, R = window.CLRules, F = window.CLFinanceiro;
 
-var ABAS = [{ id: 'usuarios', nome: 'Usuários' }, { id: 'relatorios', nome: 'Relatórios' }, { id: 'pagamentos', nome: 'Pagamentos' }, { id: 'saude', nome: 'Saúde do sistema' }, { id: 'lista', nome: 'Minha lista' }, { id: 'indicacoes', nome: 'Indicações da Semana' }];
+var ABAS = [{ id: 'usuarios', nome: 'Usuários' }, { id: 'relatorios', nome: 'Relatórios' }, { id: 'pagamentos', nome: 'Pagamentos' }, { id: 'saude', nome: 'Saúde do sistema' }, { id: 'lista', nome: 'Minha lista' }, { id: 'indicacoes', nome: 'Indicações da Semana' }, { id: 'gratis', nome: 'Conteúdo grátis' }];
 var FILTROS = [{ id: 'todos', nome: 'Todos' }, { id: 'ativo', nome: 'Ativos' }, { id: 'vencido', nome: 'Vencidos' }, { id: 'bloqueado', nome: 'Bloqueados' }];
 var MSG_ERRO = {
   nao_autorizado: 'Esta conta não é de administrador, por isso não tem permissão para usar o painel.',
@@ -78,6 +78,58 @@ function Indicacoes(props) {
     h('div', { className: 'btns' }, h(C.ActionButton, { variant: 'primary', icon: 'check', onClick: salvar }, 'Salvar indicações')));
 }
 
+
+/* Conteúdo grátis para TODOS (pedido do CaDu, 02/jan/2027): o administrador inclui, edita e tira filmes e canais. Cada item exige licença
+   permitida + link que prova + autor; endereço de provedor de lista é recusado pelo servidor. NÃO é a lista importada. */
+var VAZIO_GRATIS = { id: '', tipo: 'movie', nome: '', ano: '', url: '', episodiosTexto: '', poster: '', licenca: 'CC BY 4.0', autor: '', prova: '', sinopse: '' };
+function ConteudoGratis() {
+  var e = React.useState({ itens: [], form: Object.assign({}, VAZIO_GRATIS), msg: '', erro: '', carregando: true }), st = e[0];
+  function set(p) { e[1](function (o) { return Object.assign({}, o, p); }); }
+  function carregar() { return CL.carregarGratis().then(function () { return CL.auth.gratisListar(); }).then(function (r) { set({ itens: r.ok ? r.itens : [], carregando: false }); }); }
+  React.useEffect(function () { carregar(); }, []);
+  function campo(nome, rotulo, extra) {
+    return h(C.Field, Object.assign({ label: rotulo, value: String(st.form[nome] === undefined || st.form[nome] === null ? '' : st.form[nome]), name: 'gratis-' + nome,
+      onChange: function (v) { var f = Object.assign({}, st.form); f[nome] = v; set({ form: f }); } }, extra || {}));
+  }
+  function guardar() {
+    set({ msg: '', erro: '' });
+    var item = Object.assign({}, st.form);
+    // Série: um episódio por linha, "Título | endereço https"
+    item.episodios = st.form.tipo !== 'series' ? [] : String(st.form.episodiosTexto || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) {
+      var p = l.split('|'); return p.length > 1 ? { titulo: p[0].trim(), url: p.slice(1).join('|').trim() } : { titulo: '', url: l };
+    });
+    if (item.tipo === 'series') item.url = '';
+    CL.auth.gratisSalvar(item).then(function (r) {
+      if (!r.ok) return set({ erro: textoDoErro(r) });
+      set({ msg: 'Guardado. Já aparece para todos os usuários.', form: Object.assign({}, VAZIO_GRATIS) }); carregar();
+    });
+  }
+  function tirar(i) { CL.auth.gratisApagar(i.id).then(function (r) { if (!r.ok) return set({ erro: textoDoErro(r) }); set({ msg: 'Tirado de todos os usuários.' }); carregar(); }); }
+  return h('div', { style: { maxWidth: 720, display: 'flex', flexDirection: 'column', gap: 12, marginTop: 16 } },
+    h('p', { className: 'muted' }, 'Aqui entra SÓ conteúdo próprio, de domínio público, com licença aberta ou transmissão oficial autorizada a aparecer em outros sistemas. "Grátis para assistir" não basta: cada item precisa do link que prova a licença. Endereços de lista de provedor (painel, usuário ou senha no link) são recusados. Isto não tem relação com a sua lista importada.'),
+    st.erro && h('div', { className: 'msg err', role: 'alert', id: 'gratis-erro' }, st.erro),
+    st.msg && h('div', { className: 'msg ok', role: 'status', id: 'gratis-ok' }, st.msg),
+    h('div', { className: 'adm-filtros' },
+      h(Escolha, { titulo: 'Filme', on: st.form.tipo === 'movie', onClick: function () { set({ form: Object.assign({}, st.form, { tipo: 'movie' }) }); } }),
+      h(Escolha, { titulo: 'Série', on: st.form.tipo === 'series', onClick: function () { set({ form: Object.assign({}, st.form, { tipo: 'series' }) }); } }),
+      h(Escolha, { titulo: 'Canal ao vivo', on: st.form.tipo === 'live', onClick: function () { set({ form: Object.assign({}, st.form, { tipo: 'live' }) }); } })),
+    campo('nome', 'Nome'), st.form.tipo === 'series'
+      ? h('textarea', { id: 'gratis-episodios', className: 'cl-field__input', rows: 5, value: st.form.episodiosTexto, 'aria-label': 'Episódios, um por linha: Título | endereço https', placeholder: 'Episódio 1 | https://…/ep1.mp4', onChange: function (ev) { set({ form: Object.assign({}, st.form, { episodiosTexto: ev.target.value }) }); }, style: { minHeight: 120, fontSize: 18, padding: 12 } })
+      : campo('url', 'Endereço do vídeo (https)'), campo('poster', 'Pôster (https, opcional)'), campo('ano', 'Ano (opcional)', { type: 'tel' }),
+    campo('licenca', 'Licença (Domínio público, CC0, CC BY 4.0…)'), campo('autor', 'Autor (crédito)'), campo('prova', 'Link que prova a licença (https)'), campo('sinopse', 'Sinopse (opcional)'),
+    h('div', { className: 'btns' },
+      h(C.ActionButton, { variant: 'primary', icon: 'check', onClick: guardar }, st.form.id ? 'Guardar alteração' : 'Incluir'),
+      st.form.id && h(C.ActionButton, { icon: 'refresh', onClick: function () { set({ form: Object.assign({}, VAZIO_GRATIS) }); } }, 'Cancelar edição')),
+    st.carregando ? h('p', { className: 'muted' }, 'Carregando…')
+      : st.itens.length ? h('div', { id: 'gratis-itens', style: { display: 'flex', flexDirection: 'column', gap: 8 } }, st.itens.map(function (i) {
+          return h('div', { key: i.id, className: 'msg', 'data-gratis': i.id, style: { display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' } },
+            h('span', null, (i.tipo === 'live' ? 'Canal' : i.tipo === 'series' ? 'Série' : 'Filme') + ': ' + i.nome + ' · ' + i.licenca + ' · ' + i.autor),
+            h('span', { className: 'btns' },
+              h(C.ActionButton, { icon: 'settings', onClick: function () { set({ form: Object.assign({}, VAZIO_GRATIS, i, { episodiosTexto: (i.episodios || []).map(function (x) { return (x.titulo ? x.titulo + ' | ' : '') + x.url; }).join('\n') }), msg: '', erro: '' }); } }, 'Editar'),
+              h(C.ActionButton, { icon: 'logout', onClick: function () { tirar(i); } }, 'Tirar')));
+        }))
+      : h('p', { className: 'muted', id: 'gratis-vazio' }, 'Nenhum item cadastrado por você ainda.'));
+}
 
 /* Saúde do sistema (pedido do CaDu, 01/jan/2027): resultado do CI, tempo e desempenho sob carga, com alerta quando
    piora. Os dados vêm do indice.json que cada rodada do CI grava na branch historico-ci (repositório público, sem
@@ -361,6 +413,8 @@ function App() {
     corpo = st.dados ? h(Pagamentos, { usuarios: st.dados.usuarios, onMudou: carregar }) : h('p', { className: 'muted', style: { marginTop: 16 } }, 'Carregando…');
   } else if (st.aba === 'indicacoes') {
     corpo = h(Indicacoes);
+  } else if (st.aba === 'gratis') {
+    corpo = h(ConteudoGratis);
   } else if (st.aba === 'lista') {
     var meta = CL.meta(), cont = (meta && meta.counts) || {};
     var pub = CL.get('versaoPublicada');

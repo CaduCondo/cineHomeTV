@@ -30,3 +30,33 @@ test('O catálogo grátis nunca carrega usuário, senha ou servidor de provedor'
   const texto = JSON.stringify(G.catalogoGratis());
   assert.doesNotMatch(texto, /"pass"|"user"|get\.php|player_api|username=/);
 });
+
+test('Endereço de provedor de lista (painel Xtream, usuário/senha no link) NUNCA entra no conteúdo grátis', () => {
+  const base = { id: 'x', tipo: 'movie', nome: 'X', licenca: 'CC BY 3.0', prova: 'https://a.b/licenca', autor: 'Fulano' };
+  for (const url of ['https://srv.com:8080/get.php?username=a&password=b&type=m3u', 'https://srv.com/player_api.php?username=a', 'https://usuario:senha@srv.com/x.mp4',
+    'https://srv.com/live/usuario/senha/123.m3u8', 'https://srv.com/movie/usuario/senha/55.mp4', 'https://srv.com/x.m3u8?token=abc']) {
+    assert.ok(G.validarFonte(Object.assign({ url }, base)).some((m) => /provedor/.test(m)), url);
+  }
+  assert.deepEqual(G.validarFonte(Object.assign({ url: 'https://cdn.exemplo.org/filmes/livre.mp4' }, base)), []);
+});
+test('Itens extras (cadastrados pelo administrador) entram no catálogo, filmes e canais, só se forem válidos', () => {
+  const ok = { id: 'g-a1', tipo: 'live', nome: 'Canal Livre', url: 'https://cdn.exemplo.org/canal.m3u8', licenca: 'CC BY 4.0', prova: 'https://cdn.exemplo.org/licenca', autor: 'Emissora' };
+  const ruim = { id: 'g-a2', tipo: 'movie', nome: 'Do provedor', url: 'https://srv.com/get.php?username=a', licenca: 'CC BY 4.0', prova: 'https://cdn.exemplo.org/l', autor: 'X' };
+  const c = G.catalogoGratis([ok, ruim]);
+  assert.equal(c.live.length, 1);
+  assert.ok(!c.movie.some((f) => f.id === 'g-a2'));
+});
+test('Série do administrador: precisa de episódios https que não sejam de provedor; vira série com detalhe e episódios tocáveis', () => {
+  const base = { id: 'g-s1', tipo: 'series', nome: 'Série Livre', licenca: 'CC BY 4.0', prova: 'https://cdn.exemplo.org/l', autor: 'Autora' };
+  assert.ok(G.validarFonte(base).length > 0, 'sem episódio não entra');
+  assert.ok(G.validarFonte(Object.assign({ episodios: [{ url: 'https://srv.com/series/u/s/1.mp4' }] }, base)).length > 0, 'episódio de provedor não entra');
+  const boa = Object.assign({ episodios: [{ titulo: 'Piloto', url: 'https://cdn.exemplo.org/e1.mp4' }] }, base);
+  assert.deepEqual(G.validarFonte(boa), []);
+  const c = G.itensGratis([boa]);
+  assert.equal(c.series.length, 1);
+  assert.equal(c.detalhes['g-s1'].eps['1'][0].u, 'https://cdn.exemplo.org/e1.mp4');
+  assert.equal(c.series[0].u, undefined);
+});
+test('itensGratis não carrega "meta" de lista: é só o que se junta a qualquer lista, sem virar a lista', () => {
+  assert.equal(G.itensGratis([]).meta, undefined);
+});

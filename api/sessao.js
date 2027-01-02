@@ -15,7 +15,11 @@ const { enviarEmail } = require('../lib/email');
 // Pedido de plano do próprio usuário (pagamento por fora + baixa do administrador) também mora aqui: limite de 12 funções.
 const { pedirPlano, meuPedido, cancelarPedido } = require('../lib/pedidosPlano');
 
-const ACOES = { entrar, batimento, sair, 'pedir-plano': pedirPlano, 'meu-pedido': meuPedido, 'cancelar-pedido': cancelarPedido };
+// Conteúdo grátis cadastrado pelo administrador: qualquer conta logada (com ou sem plano) lê. Só valida licença; nunca toca em catalogo/*.
+const { listarGratis } = require('../lib/gratisAdmin');
+const gratisListar = async ({ db }) => ({ ok: true, itens: await listarGratis(db) });
+
+const ACOES = { entrar, batimento, sair, 'pedir-plano': pedirPlano, 'meu-pedido': meuPedido, 'cancelar-pedido': cancelarPedido, 'gratis-listar': gratisListar };
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');

@@ -347,6 +347,20 @@
       return { ok: false, codigo: 'sem_rede', erro: R.MENSAGENS.semRede };
     });
   };
+  /** Conteúdo grátis cadastrado pelo administrador (aparece para todos): o servidor valida licença e prova. */
+  ServicoAuthFirebase.prototype.gratisSalvar = function (item) { return this._admin({ acao: 'gratis-salvar', item: item }); };
+  ServicoAuthFirebase.prototype.gratisApagar = function (id) { return this._admin({ acao: 'gratis-apagar', id: id }); };
+  /** Qualquer conta logada (com ou sem plano) lê. { ok, itens } */
+  ServicoAuthFirebase.prototype.gratisListar = function () {
+    var self = this;
+    if (!this.sessao()) return Promise.resolve({ ok: false, codigo: 'nao_autorizado' });
+    return this._token().then(function (t) {
+      if (!t) return { ok: false, codigo: 'nao_autorizado' };
+      return self._post(self.apiBase + '/api/sessao', { acao: 'gratis-listar' }, { Authorization: 'Bearer ' + t }).then(function (r) {
+        return r.corpo && r.corpo.ok ? r.corpo : { ok: false, codigo: (r.corpo && r.corpo.codigo) || 'erro_interno' };
+      });
+    }).catch(function () { return { ok: false, codigo: 'sem_rede' }; });
+  };
   /** { ok, usuarios, relatorio } */
   ServicoAuthFirebase.prototype.adminListar = function () { return this._admin({ acao: 'listar' }); };
   /** Bloqueia (true) ou libera (false). { ok, uid, bloqueado } */

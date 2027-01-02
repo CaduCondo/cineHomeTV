@@ -171,3 +171,10 @@ test('Dado a coleção de limites do cadastro, quando o aparelho tenta ler ou gr
   await assertFails(setDoc(doc(como('bia'), 'limites_cadastro/x'), { n: 0 }));
   await assertFails(getDoc(doc(como('bia'), 'limites_cadastro/x')));
 });
+test('Dado o conteúdo grátis do administrador, quando qualquer conta logada lê, então consegue; sem login e gravação pelo aparelho (até admin) são negados', async () => {
+  await assertSucceeds(getDoc(doc(como('bia'), 'gratis/g-x')));
+  await assertSucceeds(getDoc(doc(como('ana'), 'gratis/g-x')));
+  await assertFails(getDoc(doc(anonimo(), 'gratis/g-x')));
+  await assertFails(setDoc(doc(como('admin1'), 'gratis/g-x'), { nome: 'X' })); // só o servidor grava, depois de validar licença e prova
+  await assertFails(setDoc(doc(como('ana'), 'gratis/g-x'), { nome: 'X' }));
+});
