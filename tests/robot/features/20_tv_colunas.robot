@@ -199,8 +199,7 @@ Cenário: Colunas sobre o canal têm fundo transparente e o 1º clique só abre 
     E aperto Voltar no controle
     Então o fundo das colunas deixa ver o canal que está tocando
     Quando clico uma vez no canal "Canal 1 HD"
-    Então vejo o texto "Programação · Canal 1 HD"
-    E a prévia está tocando "Canal 1 HD" sem som
+    Então a prévia está tocando "Canal 1 HD" sem som
     E as colunas de canais estão abertas
     Quando clico uma vez no canal "Canal 1 HD"
     Então as colunas de canais estão fechadas
@@ -293,7 +292,7 @@ Cenário: A lista mostra antes do clique quais canais guardam programas que já 
     Quando paro o foco no canal "Canal 1 HD"
     Então vejo o texto "Você pode assistir programas dos últimos 3 dias."
     Quando paro o foco no canal "Canal 3 HD"
-    Então vejo o texto "Este canal não guarda programas que já passaram."
+    Então não vejo o texto "Este canal não guarda programas que já passaram."
 
 Cenário: Programa de dias atrás: dentro do limite toca, fora do limite avisa antes e depois do clique (#394)
     Dado que entrei com a lista de teste e o perfil "CaDu"

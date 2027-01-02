@@ -949,7 +949,7 @@ class AppLib:
         alvo.focus()
         # a prévia e a programação mudam quando o foco PARA no canal (0,7 s): espera mudar para não ler a do canal anterior
         if self.page.locator('.previa').count():
-            self.page.wait_for_function("(n) => { const e = document.querySelector('.previa__nome'); return e && e.textContent.trim() === n; }", arg=titulo, timeout=10000)
+            self.page.wait_for_function("(n) => { const e = document.querySelector('.previa__video'); return e && (e.getAttribute('aria-label') || '').replace('Prévia de ', '').trim() === n; }", arg=titulo, timeout=10000)
 
     def segurar_canal(self, nome):
         """Segura o OK do controle remoto no canal por 1 s (favoritar/desfavoritar)."""
@@ -1280,7 +1280,7 @@ class AppLib:
         return alvo.inner_text().strip()
 
     def nome_na_previa(self):
-        return self.page.locator('.previa__nome').inner_text().strip()
+        return (self.page.locator('.previa__video').get_attribute('aria-label') or '').replace('Prévia de ', '', 1).strip()
 
     def assistir_canal(self, nome):
         """Abre o canal pela TV ao Vivo, espera tocar e volta (fica no histórico de canais vistos)."""
@@ -1848,6 +1848,19 @@ class AppLib:
             raise AssertionError(f'Cursor em "{recebe}" e foco em "{foco}"; esperado os dois em "{rotulo}"')
         self.evidencias.marcar(tela.campo(rotulo))
         self.evidencias.provar(f'Prova: foco e cursor no campo {rotulo}')
+
+    def erro_do_player_sem_carregar_e_alinhado(self):
+        """#461: com a mensagem de erro o vídeo não tem mais fonte (sem círculo girando) e o botão fica abaixo e no centro."""
+        tem_src = self.page.evaluate("() => { const v = document.querySelector('video'); return [v.getAttribute('src'), !!v.srcObject, v.currentSrc, v.networkState, v.readyState]; }")
+        if tem_src[0] or tem_src[1] or tem_src[3] not in (0, 3):  # sem src e rede ociosa (EMPTY/NO_SOURCE): o navegador não mostra carregando
+            raise AssertionError(f'O vídeo ainda tem fonte ligada ({tem_src}): o círculo de carregando continuaria girando atrás do erro')
+        m = self.page.locator('.status .msg').bounding_box(); b = self.page.locator('#retry').bounding_box()
+        if b['y'] < m['y'] + m['height'] - 1:
+            raise AssertionError('O botão Tentar de novo devia ficar embaixo da mensagem')
+        if abs((b['x'] + b['width'] / 2) - (m['x'] + m['width'] / 2)) > 24:
+            raise AssertionError('O botão Tentar de novo devia ficar centralizado com a mensagem')
+        self.evidencias.marcar(self.page.locator('#retry'))
+        self.evidencias.provar('Prova: erro sem círculo girando e botão centralizado')
 
     def ver_texto(self, texto):
         alvo = self.page.get_by_text(texto, exact=False).first
