@@ -350,6 +350,13 @@
   /** { ok, usuarios, relatorio } */
   ServicoAuthFirebase.prototype.adminListar = function () { return this._admin({ acao: 'listar' }); };
   /** Bloqueia (true) ou libera (false). { ok, uid, bloqueado } */
+  /** Pagamentos (02/jan/2027): { ok, resumo, pagamentos } | baixa { uid, plano, telas, valor, forma, pagoEm? } | estorno. */
+  ServicoAuthFirebase.prototype.adminFinanceiro = function () { return this._admin({ acao: 'financeiro' }); };
+  ServicoAuthFirebase.prototype.adminBaixa = function (dados) {
+    return this._admin({ acao: 'baixa', uid: dados.uid, plano: dados.plano, telas: dados.telas, valor: dados.valor, forma: dados.forma, pagoEm: dados.pagoEm });
+  };
+  ServicoAuthFirebase.prototype.adminEstornar = function (pagamentoId) { return this._admin({ acao: 'estornar', pagamentoId: pagamentoId }); };
+
   ServicoAuthFirebase.prototype.adminBloqueio = function (uid, bloquear) {
     return this._admin({ acao: bloquear ? 'bloquear' : 'liberar', uid: uid });
   };

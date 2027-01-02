@@ -103,3 +103,36 @@ Cenário: Saúde do sistema destaca a piora de desempenho com alerta e a medida 
     E a medida "carga-25" está em "atencao"
     E vejo o texto "122% pior"
     E não vejo o texto "Tudo certo"
+
+Cenário: Dar baixa num usuário vencido renova o plano do app e entra na receita do mês
+    [Tags]    sanity
+    Dado que estou em Pagamentos no painel do administrador
+    Quando dou baixa ao usuário "5511933333333" de "49,90" no plano "Mensal" pago por "Pix"
+    Então vejo o texto "Baixa registrada: 5511933333333"
+    E o indicador "receitaMes" mostra R$ 49,90
+    Quando escolho "Usuários"
+    Então o usuário "5511933333333" aparece como "Ativo"
+
+Cenário: Baixa com valor inválido ou para o administrador é recusada com mensagem clara
+    Dado que estou em Pagamentos no painel do administrador
+    Quando dou baixa ao usuário "5511933333333" de "abc" no plano "Mensal" pago por "Pix"
+    Então vejo o texto "Digite o valor recebido"
+    Quando dou baixa ao usuário "5511982069969" de "49,90" no plano "Mensal" pago por "Pix"
+    Então vejo o texto "O administrador não tem plano a pagar."
+    E o indicador "receitaMes" mostra R$ 0,00
+
+Cenário: Estornar uma baixa tira da receita e devolve o usuário a Vencido
+    Dado que estou em Pagamentos no painel do administrador
+    Quando dou baixa ao usuário "5511933333333" de "49,90" no plano "Mensal" pago por "Pix"
+    E toco em "Estornar" no pagamento do usuário "5511933333333"
+    E toco em "Confirmar estorno" no pagamento do usuário "5511933333333"
+    Então vejo o texto "estornado"
+    E o indicador "receitaMes" mostra R$ 0,00
+    Quando escolho "Usuários"
+    Então o usuário "5511933333333" aparece como "Vencido"
+
+Cenário: Assinaturas perto de vencer aparecem na lista de cobrança
+    Dado que estou em Pagamentos no painel do administrador
+    Então o usuário "5511911111111" aparece na lista de vencimentos
+    E vejo o texto "Vencidos"
+

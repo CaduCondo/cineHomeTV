@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/regras-banner.js"></script><script src="js/rules.js"></script><script src="js/desempenho.js"></script><script src="js/tvaovivo.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><title>Administração · CineHomeTV</title></head>
+<html lang="pt-BR" data-theme="dark"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/bundle.css"><link rel="stylesheet" href="css/app.css"><script src="js/react.production.min.js"></script><script src="js/react-dom.production.min.js"></script><script src="js/bundle.js"></script><script src="js/catalog.js"></script><script src="js/regras-banner.js"></script><script src="js/rules.js"></script><script src="js/desempenho.js"></script><script src="js/regras-financeiro.js"></script><script src="js/tvaovivo.js"></script><script src="js/auth.js"></script><script src="js/firebase-config.js"></script><script src="js/auth-firebase.js"></script><script src="js/app.js"></script><title>Administração · CineHomeTV</title></head>
 <body><div class="page"><div id="root"></div></div>
 <script>
 /* Painel do administrador (issue #95). Endereço próprio: /admin/ (redireciona para cá).
@@ -8,9 +8,9 @@
 if (!CL.auth.sessao()) { location.replace('entrar.html'); throw new Error('redirect'); }
 if (!CL.isAdmin()) { location.replace('home.html'); throw new Error('redirect'); }
 CL.startHeartbeat();
-var h = React.createElement, C = window.CinemaLivre, R = window.CLRules;
+var h = React.createElement, C = window.CinemaLivre, R = window.CLRules, F = window.CLFinanceiro;
 
-var ABAS = [{ id: 'usuarios', nome: 'Usuários' }, { id: 'relatorios', nome: 'Relatórios' }, { id: 'saude', nome: 'Saúde do sistema' }, { id: 'lista', nome: 'Minha lista' }, { id: 'indicacoes', nome: 'Indicações da Semana' }];
+var ABAS = [{ id: 'usuarios', nome: 'Usuários' }, { id: 'relatorios', nome: 'Relatórios' }, { id: 'pagamentos', nome: 'Pagamentos' }, { id: 'saude', nome: 'Saúde do sistema' }, { id: 'lista', nome: 'Minha lista' }, { id: 'indicacoes', nome: 'Indicações da Semana' }];
 var FILTROS = [{ id: 'todos', nome: 'Todos' }, { id: 'ativo', nome: 'Ativos' }, { id: 'vencido', nome: 'Vencidos' }, { id: 'bloqueado', nome: 'Bloqueados' }];
 var MSG_ERRO = {
   nao_autorizado: 'Esta conta não é de administrador, por isso não tem permissão para usar o painel.',
@@ -152,6 +152,119 @@ function Saude(props) {
       h('a', { href: REPO_URL + '/actions', target: '_blank', rel: 'noopener', className: 'muted' }, 'Abrir as rodadas completas no GitHub')));
 }
 
+/* Pagamentos (pedido do CaDu, 02/jan/2027): o usuário escolhe o plano e paga por fora; o administrador dá a BAIXA aqui.
+   A baixa renova o PLANO DO APP (nunca libera a lista importada). Contas de dinheiro: js/regras-financeiro.js. */
+var PLANOS_PAGOS = ['mensal', 'trimestral', 'semestral', 'anual', '2anos'];
+var MSG_PAGTO = {
+  nao_autorizado: MSG_ERRO.nao_autorizado, sessao_invalida: MSG_ERRO.sessao_invalida, usuario_inexistente: MSG_ERRO.usuario_inexistente,
+  pagamento_inexistente: 'Pagamento não encontrado.'
+};
+function erroDoPagamento(r) { return MSG_PAGTO[r.codigo] || r.erro || 'Não foi possível concluir. Tente de novo.'; }
+function Kpi(props) { return h('div', { className: 'adm-kpi', 'data-kpi': props.id }, h('b', null, props.valor), h('span', null, props.nome)); }
+
+function Pagamentos(props) {
+  var e = React.useState({ carregando: true, erro: '', aviso: '', fin: null, usuario: '', plano: 'mensal', telas: 1, valor: '', forma: 'pix', data: '', enviando: false, estornando: null }), st = e[0];
+  function set(p) { e[1](function (o) { return Object.assign({}, o, p); }); }
+  function carregar() {
+    CL.auth.adminFinanceiro().then(function (r) {
+      if (!r.ok) return set({ carregando: false, erro: erroDoPagamento(r) });
+      set({ carregando: false, erro: '', fin: r });
+    }).catch(function () { set({ carregando: false, erro: R.MENSAGENS.semRede }); });
+  }
+  React.useEffect(carregar, []);
+
+  function darBaixa() {
+    if (st.enviando) return;
+    var alvo = props.usuarios.filter(function (u) { return u.usuario === st.usuario.replace(/\D/g, ''); })[0];
+    if (!alvo) return set({ erro: 'Não achei esse usuário. Digite o celular com 13 números, igual ao da aba Usuários.', aviso: '' });
+    var pagoEm = null;
+    if (st.data.trim()) { pagoEm = F.dataBRparaMs(st.data); if (isNaN(pagoEm)) return set({ erro: 'A data precisa ser no formato DD/MM/AAAA (ex.: 15/01/2027), ou deixe em branco para hoje.', aviso: '' }); }
+    set({ enviando: true, erro: '', aviso: '' });
+    CL.auth.adminBaixa({ uid: alvo.uid, plano: st.plano, telas: st.telas, valor: st.valor, forma: st.forma, pagoEm: pagoEm }).then(function (r) {
+      if (!r.ok) return set({ enviando: false, erro: erroDoPagamento(r) });
+      set({ enviando: false, usuario: '', valor: '', data: '', aviso: 'Baixa registrada: ' + r.usuario + ' agora tem o plano ' + R.PLANOS[r.periodo.plano].nome + ' até ' + (r.periodo.fim ? R.dataBR(new Date(r.periodo.fim)) : 'sempre') + '.' });
+      carregar(); props.onMudou();
+    }).catch(function () { set({ enviando: false, erro: R.MENSAGENS.semRede }); });
+  }
+  function estornar(p) {
+    set({ estornando: null, erro: '', aviso: '' });
+    CL.auth.adminEstornar(p.id).then(function (r) {
+      if (!r.ok) return set({ erro: erroDoPagamento(r) });
+      set({ aviso: 'Pagamento de ' + p.usuario + ' estornado. O plano dessa baixa foi retirado.' });
+      carregar(); props.onMudou();
+    }).catch(function () { set({ erro: R.MENSAGENS.semRede }); });
+  }
+
+  if (st.carregando) return h('p', { className: 'muted', style: { marginTop: 16 } }, 'Carregando os pagamentos…');
+  var fin = st.fin, r = fin && fin.resumo;
+  var escolhas = function (lista, valor, aoEscolher, nome) {
+    return h('div', { className: 'adm-filtros' }, lista.map(function (x) { return h(Escolha, { key: x[0], titulo: x[1], on: valor === x[0], onClick: function () { aoEscolher(x[0]); } }); }));
+  };
+  function cartaoVenc(v, vencido) {
+    var txt = vencido ? 'Venceu há ' + v.vencidoHaDias + ' dia(s)' : 'Vence em ' + v.venceEmDias + ' dia(s) · ' + (R.PLANOS[v.plano] || {}).nome;
+    return h('div', { key: v.usuario, className: 'adm-usuario', 'data-vencimento': v.usuario },
+      h('div', { className: 'num' }, v.usuario), h('div', { className: 'linha' }, txt),
+      h('div', { className: 'btns' },
+        h(C.ActionButton, { icon: 'check', onClick: function () { set({ usuario: v.usuario, aviso: '', erro: '' }); } }, 'Dar baixa'),
+        h('a', { href: R.linkWhatsApp(v.usuario, 'Olá! Seu plano do CineHomeTV ' + (vencido ? 'venceu' : 'está perto de vencer') + '. Quer renovar?'), target: '_blank', rel: 'noopener', className: 'muted' }, 'Chamar no WhatsApp')));
+  }
+  var maxMes = r ? Math.max.apply(null, r.porMes.map(function (m) { return m.centavos; }).concat([1])) : 1;
+
+  return h('div', { style: { marginTop: 16, display: 'flex', flexDirection: 'column', gap: 16 } },
+    st.erro && h('div', { className: 'msg err', role: 'alert', id: 'pagto-erro' }, st.erro),
+    st.aviso && h('div', { className: 'msg ok', role: 'status', id: 'pagto-ok' }, st.aviso),
+    r && h('div', { className: 'adm-kpis' },
+      h(Kpi, { id: 'receitaMes', valor: F.dinheiroBR(r.receitaMes), nome: 'Receita do mês (' + r.baixasMes + ' baixa' + (r.baixasMes === 1 ? '' : 's') + ')' }),
+      h(Kpi, { id: 'receitaMesAnterior', valor: F.dinheiroBR(r.receitaMesAnterior), nome: 'Mês anterior' }),
+      h(Kpi, { id: 'receitaTotal', valor: F.dinheiroBR(r.receitaTotal), nome: 'Receita total' }),
+      h(Kpi, { id: 'ticketMedio', valor: F.dinheiroBR(r.ticketMedio), nome: 'Valor médio por baixa' }),
+      h(Kpi, { id: 'vencendo7', valor: String(r.vencendo7.length), nome: 'Vencem em 7 dias' }),
+      h(Kpi, { id: 'vencidosTotal', valor: String(r.vencidos.length), nome: 'Vencidos (para cobrar)' })),
+    h('div', { className: 'msg', id: 'pagto-formulario', style: { display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 720 } },
+      h('h2', { className: 'h-title', style: { fontSize: 22, lineHeight: '28px' } }, 'Dar baixa em um pagamento'),
+      h('p', { className: 'muted' }, 'O usuário escolheu o plano e pagou por fora. Registre aqui quanto você recebeu: o plano do app é renovado na hora. Isto não libera a lista importada.'),
+      h(C.Field, { label: 'Usuário (celular com 13 números)', value: st.usuario, placeholder: '5511999999999', type: 'tel', name: 'baixa-usuario', onChange: function (v) { set({ usuario: v }); } }),
+      h('div', { className: 'sec-label' }, 'Plano'), escolhas(PLANOS_PAGOS.map(function (id) { return [id, R.PLANOS[id].nome]; }), st.plano, function (v) { set({ plano: v }); }),
+      h('div', { className: 'sec-label' }, 'Telas ao mesmo tempo'), escolhas([1, 2, 3, 4, 5].map(function (n) { return [n, n + (n === 1 ? ' tela' : ' telas')]; }), st.telas, function (v) { set({ telas: v }); }),
+      h(C.Field, { label: 'Valor recebido (R$)', value: st.valor, placeholder: '49,90', type: 'text', name: 'baixa-valor', onChange: function (v) { set({ valor: v }); } }),
+      h('div', { className: 'sec-label' }, 'Como foi pago'), escolhas(Object.keys(F.FORMAS).map(function (k) { return [k, F.FORMAS[k]]; }), st.forma, function (v) { set({ forma: v }); }),
+      h(C.Field, { label: 'Data do pagamento (em branco = hoje)', value: st.data, placeholder: 'DD/MM/AAAA', type: 'text', name: 'baixa-data', onChange: function (v) { set({ data: v }); } }),
+      h('div', { className: 'btns' }, h(C.ActionButton, { variant: 'primary', icon: 'check', onClick: darBaixa }, st.enviando ? 'Registrando…' : 'Registrar baixa'))),
+    r && r.porPlano.length > 0 && h('div', null,
+      h('h2', { className: 'h-title', style: { fontSize: 22, lineHeight: '28px' } }, 'Receita por plano (total)'),
+      h('div', { className: 'adm-kpis', style: { marginTop: 8 } }, r.porPlano.map(function (p) {
+        return h('div', { key: p.plano, className: 'adm-kpi', 'data-plano-receita': p.plano }, h('b', null, F.dinheiroBR(p.centavos)), h('span', null, p.nome + ' · ' + p.qtd + ' baixa' + (p.qtd === 1 ? '' : 's')));
+      }))),
+    r && h('div', null,
+      h('h2', { className: 'h-title', style: { fontSize: 22, lineHeight: '28px' } }, 'Receita dos últimos 6 meses'),
+      h('div', { className: 'adm-barras' }, r.porMes.map(function (m) {
+        return h('div', { key: m.mes, className: 'adm-barra', title: m.mes + ': ' + F.dinheiroBR(m.centavos) },
+          h('i', { style: { height: Math.max(4, Math.round(m.centavos / maxMes * 80)) + 'px' } }), h('span', null, m.mes.slice(5) + '/' + m.mes.slice(2, 4)), h('span', null, F.dinheiroBR(m.centavos)));
+      }))),
+    r && r.vencendo30.length > 0 && h('div', null,
+      h('h2', { className: 'h-title', style: { fontSize: 22, lineHeight: '28px' } }, 'Assinaturas vencendo nos próximos 30 dias'),
+      h('div', { className: 'adm-usuarios' }, r.vencendo30.map(function (v) { return cartaoVenc(v, false); }))),
+    r && r.vencidos.length > 0 && h('div', null,
+      h('h2', { className: 'h-title', style: { fontSize: 22, lineHeight: '28px' } }, 'Vencidos'),
+      h('div', { className: 'adm-usuarios' }, r.vencidos.map(function (v) { return cartaoVenc(v, true); }))),
+    h('div', null,
+      h('h2', { className: 'h-title', style: { fontSize: 22, lineHeight: '28px' } }, 'Últimos pagamentos'),
+      fin && fin.pagamentos.length
+        ? h('div', { className: 'adm-usuarios', id: 'pagto-lista' }, fin.pagamentos.map(function (p) {
+            return h('div', { key: p.id, className: 'adm-usuario', 'data-pagamento': p.usuario },
+              h('div', { className: 'num' }, F.dinheiroBR(p.centavos)),
+              h('span', { className: 'adm-sit ' + (p.estornado ? 'bloqueado' : 'ativo') }, p.estornado ? 'Estornado' : 'Pago'),
+              h('div', { className: 'linha' }, p.usuario + ' · ' + (R.PLANOS[p.plano] || {}).nome + ' · ' + p.telas + ' tela(s)'),
+              h('div', { className: 'linha' }, (F.FORMAS[p.forma] || p.forma) + ' · ' + R.dataBR(new Date(p.pagoEm))),
+              !p.estornado && (st.estornando === p.id
+                ? h('div', { className: 'btns' },
+                    h(C.ActionButton, { variant: 'primary', icon: 'check', onClick: function () { estornar(p); } }, 'Confirmar estorno'),
+                    h(C.ActionButton, { icon: 'back', onClick: function () { set({ estornando: null }); } }, 'Cancelar'))
+                : h(C.ActionButton, { icon: 'eyeoff', onClick: function () { set({ estornando: p.id }); } }, 'Estornar')));
+          }))
+        : h('p', { className: 'muted' }, 'Nenhum pagamento registrado ainda.')));
+}
+
 function App() {
   var s = React.useState({ conf: null, prog: null, aba: 'usuarios', carregando: true, erro: '', aviso: '', dados: null, busca: '', filtro: 'todos', ocupado: null }), st = s[0];
   function set(p) { s[1](function (o) { return Object.assign({}, o, p); }); }
@@ -215,6 +328,8 @@ function App() {
   var corpo = null;
   if (st.aba === 'saude') {
     corpo = h(Saude);
+  } else if (st.aba === 'pagamentos') {
+    corpo = st.dados ? h(Pagamentos, { usuarios: st.dados.usuarios, onMudou: carregar }) : h('p', { className: 'muted', style: { marginTop: 16 } }, 'Carregando…');
   } else if (st.aba === 'indicacoes') {
     corpo = h(Indicacoes);
   } else if (st.aba === 'lista') {

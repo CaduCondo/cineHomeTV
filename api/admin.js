@@ -2,11 +2,13 @@
  * POST /api/admin  (função da Vercel) — painel do administrador (issue #95).
  * Cabeçalho: Authorization: Bearer <token de login do administrador>
  * Corpo: { acao: 'listar' } | { acao: 'bloquear' | 'liberar', uid }
+ *        | { acao: 'financeiro' } | { acao: 'baixa', uid, plano, telas, valor, forma, pagoEm? } | { acao: 'estornar', pagamentoId }  (pagamentos, 02/jan/2027)
  * Uma função só para as ações do painel (o plano Hobby da Vercel limita o número de funções).
  */
 const { iniciar, projetoEmUso } = require('../lib/firebaseAdmin');
 const { ErroDeNegocio } = require('../lib/criarUsuario');
 const { listarUsuarios, definirBloqueio } = require('../lib/adminUsuarios');
+const { registrarBaixa, estornarBaixa, listarFinanceiro } = require('../lib/pagamentos');
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store'); // dados de usuários: nada de cache
@@ -23,6 +25,9 @@ module.exports = async function handler(req, res) {
       const r = await definirBloqueio(Object.assign(ctx, { uid: corpo.uid, bloquear: corpo.acao === 'bloquear' }));
       return res.status(200).json(Object.assign({ ok: true }, r));
     }
+    if (corpo.acao === 'financeiro') return res.status(200).json(Object.assign({ ok: true }, await listarFinanceiro(ctx)));
+    if (corpo.acao === 'baixa') return res.status(200).json(Object.assign({ ok: true }, await registrarBaixa({ db: ctx.db, adminUid: token.uid, dados: corpo })));
+    if (corpo.acao === 'estornar') return res.status(200).json(Object.assign({ ok: true }, await estornarBaixa({ db: ctx.db, adminUid: token.uid, pagamentoId: corpo.pagamentoId })));
     return res.status(400).json({ ok: false, codigo: 'acao_invalida' });
   } catch (e) {
     if (e instanceof ErroDeNegocio) return res.status(e.status).json({ ok: false, codigo: e.codigo, erro: e.message });
