@@ -319,14 +319,15 @@ test('Dado o modo de teste, quando o administrador tenta se bloquear ou um clien
 
 /* ---------- lista publicada para todos (#97), modo de teste ---------- */
 
-test('Dado o administrador no modo de teste, quando publica, então o cliente do mesmo navegador recebe a versão e os pedaços', async () => {
+test('Dado o administrador no modo de teste, quando publica, então o administrador recebe a versão e os pedaços, e o cliente NÃO (catalogo/* é só do admin)', async () => {
   const { s, relogio } = criar();
   await s.entrar(ADM.usuario, ADM.senha, 'a');
   const r = await s.publicarLista({ kind: 'm3u', name: 'Minha' }, ['{"n":0,"t":2}', '{"n":1,"t":2}']);
   assert.equal(r.ok, true);
+  const v = await s.versaoPublicada();
   await s.sair();
   await s.entrar(CLI.usuario, CLI.senha, 'b');
-  const v = await s.versaoPublicada();
+  assert.equal((await s.versaoPublicada()).codigo, 'nao_autorizado');
   assert.equal(v.versao, r.versao); assert.equal(v.meta.name, 'Minha'); assert.equal(v.pedacos.length, 2);
   assert.equal(await s.baixarPedaco(v.pedacos[1]), '{"n":1,"t":2}');
   relogio.agora += 1000;
@@ -335,7 +336,7 @@ test('Dado o administrador no modo de teste, quando publica, então o cliente do
 
 test('Dado nenhuma publicação no modo de teste, quando confere, então a versão é vazia', async () => {
   const { s } = criar();
-  await s.entrar(CLI.usuario, CLI.senha, 'b');
+  await s.entrar(ADM.usuario, ADM.senha, 'a');
   assert.deepEqual(await s.versaoPublicada(), { ok: true, versao: null });
 });
 

@@ -9,7 +9,7 @@
  * (o id do provedor muda quando a lista é importada de novo). A lista do provedor não é alterada.
  */
 if (!CL.guard(true)) throw new Error('redirect');
-if (!CL.isAdmin()) location.replace('home.html');
+if (!CL.podeConfigurarLista()) location.replace('home.html');
 var h = React.createElement, C = window.CinemaLivre, G = window.CLCategorias;
 var TIPOS = [['live', 'TV ao Vivo'], ['movie', 'Filmes'], ['series', 'Séries']];
 var OPCOES = [['auto', 'Automático'], ['mostrar', 'Mostrar'], ['esconder', 'Esconder'], ['adulto', 'Adulto']];

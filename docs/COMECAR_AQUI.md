@@ -101,7 +101,7 @@ Passo a passo em `docs/FLUXO-DE-BRANCHES.md`.
 Entre como administrador e abra **/admin/** (no computador: http://localhost:8080/admin/; no site: https://cinehometv.vercel.app/admin/), ou toque em **Painel do administrador** na tela Contas.
 - **Usuários:** busque pelo número, filtre (Ativos, Vencidos, Bloqueados), toque em **Bloquear** e depois em **Confirmar bloqueio**; para desfazer, **Liberar**. **Criar usuário** abre a tela de sempre.
 - **Relatórios:** totais de usuários, ativos, vencidos, bloqueados, quem vence em 7 dias, quem entrou na semana.
-- **Minha lista:** atualize a lista no seu aparelho e aperte **Publicar para todos**. Cada usuário recebe a lista ao entrar (e a cada 6 horas), sem configurar nada.
+- **Minha lista:** atualize a lista no seu aparelho e aperte **Guardar na nuvem**. Ela fica só na sua conta e volta nos seus outros aparelhos. Quem tem plano cadastra a própria lista.
 - No computador, com o login de teste (`?modoLogin=teste`), o painel usa as contas de exemplo. Bloquear de verdade só funciona no site publicado (Vercel).
 
 **Se `/admin/` abrir vazio no seu computador:** a pasta ainda tem a versão antiga. O painel está no Pull Request #96 (ainda não juntado). Para ver no computador: abra o Prompt de Comando na pasta do projeto e digite `git fetch origin claude/project-thread-axlzwa`, depois `git checkout claude/project-thread-axlzwa`, depois `iniciar.bat`. No navegador abra **http://localhost:8080/app/entrar.html?modoLogin=teste**, entre com `010101` / `123456` e abra **http://localhost:8080/admin/**. (No computador o painel usa as contas de exemplo; bloquear de verdade só no site publicado.)

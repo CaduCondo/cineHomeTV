@@ -151,6 +151,6 @@ function App() {
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));
 CL.initNav();
 if (!CL.auth.sessao()) location.replace('entrar.html');
-else if (!CL.isAdmin()) location.replace('home.html');
+else if (!CL.podeConfigurarLista()) location.replace('home.html');
 else if (CL.hasList() && !CL.q('trocar')) location.replace('perfis.html');
 </script></body></html>

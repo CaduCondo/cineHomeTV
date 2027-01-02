@@ -482,6 +482,14 @@ class AppLib:
         """Simula outro aparelho: tira a lista e a versão deste navegador (a publicação simulada continua)."""
         self.page.evaluate("() => CL.signOut().then(() => localStorage.removeItem('cl.versaoPublicada'))")
 
+    def lista_do_aparelho_nao_tem_filmes_do_administrador(self):
+        """Quem não é administrador nunca recebe a lista importada (nem com plano ativo): sem endereço/login do provedor e sem os 299 filmes."""
+        r = self.page.evaluate("""() => { const m = JSON.parse(localStorage.getItem('cl.meta') || 'null') || {};
+            return { qtd: m.counts ? m.counts.movie : 0, cred: !!(m.user || m.pass || m.server) }; }""")
+        if r['qtd'] == 299 or r['cred']:
+            raise AssertionError(f'Este aparelho recebeu a lista do administrador: {r}')
+        self.evidencias.provar('Com plano ou não, o cliente não recebe a lista do administrador (sem filmes dela, sem endereço nem login do provedor)')
+
     def lista_do_aparelho_tem_filmes(self, n):
         qtd = self.page.evaluate("() => { const m = JSON.parse(localStorage.getItem('cl.meta') || 'null'); return m && m.counts ? m.counts.movie : -1; }")
         if int(qtd) != int(n):

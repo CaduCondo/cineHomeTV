@@ -12,7 +12,7 @@ Se aparecer "os servidores do CineHomeTV não conseguiram falar com o servidor d
 
 ## Jeito do computador (alternativa)
 1. **Você importa** a lista no **seu computador** (servidor local, `iniciar.bat`).
-2. **Você publica**: painel `Minha lista` > **Publicar para todos**.
+2. **Você guarda na nuvem**: painel `Minha lista` > **Guardar na nuvem** (só para você; os outros usuários não recebem esta lista).
 3. **Cada usuário recebe** ao entrar e a cada 6 horas.
 4. **Programação (EPG) não é importada**: cada canal pergunta ao provedor na hora. No app Android/TV e no localhost vai direto; no site `https` passa pelo servidor (`/api/epg`, #366).
 
@@ -43,7 +43,7 @@ Seu usuário `010101` precisa existir **nos dois projetos** com `papel = admin` 
 4. Abra http://localhost:8080/admin.html > **Minha lista**.
 5. Confira a linha **"Lista neste aparelho: N filmes, N séries, N canais"** (compare com o que o provedor informa).
 6. Toque **Conferir programação**: testa 20 canais espalhados e diz quantos têm programa.
-7. Toque **Publicar para todos**. Termina com "Lista publicada para todos: ...".
+7. Toque **Guardar na nuvem**.
 8. No site DEV, entre com um usuário comum: a lista chega sozinha.
 
 ## E) Importar e publicar na produção

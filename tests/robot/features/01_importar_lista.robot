@@ -97,7 +97,14 @@ Cenário: Lista perto de vencer avisa o administrador na Home
     Então vejo o texto "A lista do provedor vence em"
     E vejo o texto "Atualizar lista"
 
-Cenário: Cliente não consegue abrir a importação de lista
+Cenário: Cliente com plano abre a importação para cadastrar a PRÓPRIA lista (decisão de 02/jan/2027)
     Dado que entrei como cliente com o perfil "Ana"
+    Quando abro a página "/lista.html?trocar=1"
+    Então estou na página "lista.html"
+
+Cenário: Cliente sem plano não consegue abrir a importação de lista
+    Dado que estou na tela de entrar
+    Quando entro com o usuário "5511933333333" e a senha "Teste@444"
+    Então estou na página "perfis.html"
     Quando abro a página "/lista.html"
-    Então estou na página "home.html"
+    Então estou na página "perfis.html"
