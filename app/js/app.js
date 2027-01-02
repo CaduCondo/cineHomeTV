@@ -237,7 +237,7 @@
     var gravar = { movie: data.movie, series: data.series, live: data.live, cats: data.cats };
     Object.keys(resumo.agrupado || {}).forEach(function (k) { gravar[k + '.g'] = CL.montarAgrupado(k, resumo.agrupado[k], data.meta.updated); });
     return CL.idbSubstituirTudo(gravar)
-      .then(function () { CL.set('meta', data.meta); CL.set('detail', {}); });
+      .then(function () { CL.set('meta', data.meta); CL.set('detail', {}); CL.set('listaDe', CL.usuario()); }); // quem guardou a lista: só ele a mantém no aparelho (ver CL.concluirEntrada)
   };
   /** Troca todo o conteúdo do banco numa transação só: ou grava tudo ou não muda nada. */
   CL.idbSubstituirTudo = function (itens) {
@@ -386,18 +386,35 @@
   CL.concluirEntrada = function (papel, aviso, erro) {
     var seguir = function () { location.href = CL.profile() ? 'home.html' : 'perfis.html'; };
     var exemplo = function () { return CL.hasList() ? Promise.resolve() : CL.saveCatalog(CL.demoCatalog()); };
-    // Sem plano (cadastrou-se sozinho ou o plano venceu): NADA da lista importada. Vê só o catálogo grátis e licenciado (#359).
-    if (CL.tipo() === 'sem_plano') return CL.usarCatalogoGratis().then(seguir, function (e) { erro((e && e.message) || 'Não foi possível abrir o conteúdo grátis.'); });
-    var lista = papel === 'admin' ? Promise.resolve() : CL.receberListaPublicada(aviso);
+    // A lista guardada neste aparelho é de OUTRA conta (ou do tempo em que a do administrador era entregue a todos): sai daqui,
+    // com o endereço e a senha do provedor. Cada conta só fica com a PRÓPRIA lista (decisão do CaDu, 02/jan/2027).
+    var limpar = CL.listaEhDeOutro() ? CL.apagarCatalogoLocal() : Promise.resolve();
+    // Sem plano (cadastrou-se sozinho ou o plano venceu): NADA de lista. Vê só o catálogo grátis e licenciado (#359).
+    if (CL.tipo() === 'sem_plano') return limpar.then(CL.usarCatalogoGratis).then(seguir, function (e) { erro((e && e.message) || 'Não foi possível abrir o conteúdo grátis.'); });
+    // Só o ADMINISTRADOR recupera a lista publicada (a que ele guardou na nuvem) num aparelho novo; quem tem plano cadastra a própria.
+    var lista = limpar.then(function () { return papel === 'admin' && !CL.hasList() ? CL.receberListaPublicada(aviso) : null; });
     return lista.then(exemplo).then(seguir, function (e) {
       erro((e && e.message) || 'Não foi possível baixar a lista.');
       return exemplo().then(function () { setTimeout(seguir, 2500); });
     });
   };
 
+  /** A lista guardada neste aparelho pertence a outra conta? (regra em js/rules.js, listaDoAparelhoEhDeOutro) */
+  CL.listaEhDeOutro = function () {
+    var s = CL.auth.sessao();
+    return window.CLRules.listaDoAparelhoEhDeOutro({ temLista: CL.hasList(), dono: CL.get('listaDe', null), usuario: s ? s.usuario : null, papel: s ? s.papel : null });
+  };
+  /** Apaga a lista deste aparelho (catálogo, detalhes e quem a guardou). Não mexe em perfis, favoritos nem preferências. */
+  CL.apagarCatalogoLocal = function () {
+    ['meta', 'detail', 'versaoPublicada', 'listaDe'].forEach(CL.del);
+    return CL.idbClear();
+  };
+
   /** 'admin' | 'com_plano' | 'sem_plano' (null sem login). Quem decide é js/rules.js; o servidor e o banco fecham a lista de verdade. */
   CL.tipo = function () { return CL.auth.tipo ? CL.auth.tipo() : null; };
   CL.veListaImportada = function () { return window.CLRules.veListaImportada(CL.tipo()); };
+  /** Admin e quem tem plano cadastram, trocam e apagam a PRÓPRIA lista; sem plano não. Decide js/rules.js. */
+  CL.podeConfigurarLista = function () { return window.CLRules.podeConfigurarLista(CL.tipo()); };
   /** O catálogo grátis mora em js/regras-gratis.js; as telas que não o carregam pedem aqui (só o usuário sem plano precisa). */
   CL.carregarGratis = function () {
     if (window.CLGratis) return Promise.resolve(window.CLGratis);
@@ -412,12 +429,16 @@
     return CL.carregarGratis().then(function (G) { return CL.saveCatalog(G.catalogoGratis()); }).then(function () { CL.del('versaoPublicada'); });
   };
 
-  /** Nas telas do cliente: confere a lista publicada no máximo a cada 6 h, em segundo plano. Mudou: recarrega a tela. */
+  /**
+   * Em toda tela: garante que o aparelho só tem a lista a que esta conta tem direito (vale também para quem já estava com o app
+   * aberto quando a regra mudou). Lista de outra conta, ou a do administrador que antes era entregue a todos, sai na hora;
+   * sem plano fica só o catálogo grátis. Só o ADMINISTRADOR confere a lista que guardou na nuvem (num aparelho sem lista).
+   */
   CL.conferirListaPublicada = function () {
-    // Plano venceu com o app aberto: o catálogo do aparelho vira o grátis na hora (não fica lista importada guardada).
-    var m = CL.meta();
-    if (CL.tipo() === 'sem_plano') { if (!m || m.kind !== 'gratis') CL.usarCatalogoGratis().then(function () { location.reload(); }).catch(function (e) { console.warn('Conteúdo grátis:', e && e.message); }); return; }
-    if (CL.isAdmin() || !CL.auth.versaoPublicada) return;
+    var m = CL.meta(), trocar = function (p) { p.then(function () { location.reload(); }).catch(function (e) { console.warn('Lista do aparelho:', e && e.message); }); };
+    if (CL.listaEhDeOutro()) return trocar(CL.apagarCatalogoLocal().then(function () { return CL.tipo() === 'sem_plano' ? CL.usarCatalogoGratis() : CL.saveCatalog(CL.demoCatalog()); }));
+    if (CL.tipo() === 'sem_plano') { if (!m || m.kind !== 'gratis') trocar(CL.usarCatalogoGratis()); return; } // plano venceu com o app aberto
+    if (!CL.isAdmin() || !CL.auth.versaoPublicada || CL.hasList()) return;
     if (Date.now() - CL.get('ultimaConferenciaLista', 0) < SEIS_HORAS) return;
     CL.receberListaPublicada().then(function (r) { if (r.mudou) location.reload(); })
       .catch(function (e) { console.warn('Lista publicada: vou tentar de novo depois.', e && e.message); }); // sem rede: a lista atual continua
@@ -865,7 +886,7 @@
    */
   CL.guard = function (needProfile) {
     if (!CL.auth.sessao()) { location.replace('entrar.html'); return false; }
-    if (!CL.hasList()) { location.replace(CL.isAdmin() ? 'lista.html' : 'entrar.html'); return false; }
+    if (!CL.hasList()) { location.replace(CL.podeConfigurarLista() ? 'lista.html' : 'entrar.html'); return false; }
     if (needProfile && !CL.profile()) { location.replace('perfis.html'); return false; }
     CL.startHeartbeat();
     CL.protegerDados();
@@ -945,7 +966,7 @@
   /* Aviso de vencimento da lista do provedor, só para o administrador (issue #112); null = nada a avisar. */
   CL.avisoDaLista = function () {
     var m = CL.meta();
-    if (!CL.isAdmin() || !m || m.kind !== 'xtream') return null;
+    if (!CL.podeConfigurarLista() || !m || m.kind !== 'xtream') return null;
     return window.CLRules.avisoDeVencimento(m.exp, Date.now());
   };
   /**

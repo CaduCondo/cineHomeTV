@@ -1024,8 +1024,8 @@
    * admin      = o administrador (vê tudo e configura a lista)
    * com_plano  = cliente com plano ativo
    * sem_plano  = cliente que só se cadastrou OU cujo plano venceu (decisão do CaDu, 30/dez/2026)
-   * O sem_plano entra e navega, mas só vê o conteúdo GRÁTIS e licenciado (app/js/regras-gratis.js):
-   * nada da lista que o administrador importa (pedido do CaDu, 01/jan/2027).
+   * O sem_plano entra e navega, mas só vê o conteúdo GRÁTIS e licenciado (app/js/regras-gratis.js).
+   * A lista que o ADMINISTRADOR importa é só da conta dele; quem tem plano paga o uso do app e cadastra a PRÓPRIA lista (02/jan/2027).
    * ===================================================================== */
 
   /** 'admin' | 'com_plano' | 'sem_plano'. `periodos` com datas (Date), como em planoAtivo. */
@@ -1033,10 +1033,25 @@
     if (papel === 'admin') return 'admin';
     return planoAtivo(periodos || [], agora) ? 'com_plano' : 'sem_plano';
   }
-  /** Quem pode ver a lista importada. Lista branca de propósito: tipo desconhecido NÃO vê. */
-  function veListaImportada(tipo) { return tipo === 'admin' || tipo === 'com_plano'; }
-  /** Só o administrador vê e mexe em importar/trocar/atualizar lista e categorias. */
-  function podeConfigurarLista(tipo) { return tipo === 'admin'; }
+  /**
+   * A lista que o ADMINISTRADOR importa é só da conta dele (decisão do CaDu, 02/jan/2027): nem quem tem plano a vê.
+   * Lista branca de propósito: tipo desconhecido NÃO vê.
+   */
+  function veListaImportada(tipo) { return tipo === 'admin'; }
+  /** Admin e quem tem plano cadastram, trocam e apagam a PRÓPRIA lista (o plano paga o uso do app). Sem plano: só o grátis. */
+  function podeConfigurarLista(tipo) { return tipo === 'admin' || tipo === 'com_plano'; }
+  /** Painel, Criar usuário e "guardar a lista na nuvem": só o administrador. */
+  function podeAdministrar(tipo) { return tipo === 'admin'; }
+  /**
+   * A lista guardada neste aparelho pertence a quem a salvou. No login, a de OUTRA conta é apagada (endereço e senha do
+   * provedor não podem passar de uma conta para outra no mesmo aparelho). Lista sem dono (de antes desta regra, quando a do
+   * administrador era entregue a todos) é apagada para todos, menos para o administrador, que fica com a dele.
+   */
+  function listaDoAparelhoEhDeOutro(c) {
+    if (!c.temLista) return false;
+    if (!c.dono) return c.papel !== 'admin';
+    return c.dono !== c.usuario;
+  }
 
   /**
    * Cadastro feito pelo próprio usuário. O WhatsApp é obrigatório porque é o usuário (login); o e-mail também (recebe o código que confirma o cadastro).
@@ -1054,7 +1069,7 @@
   }
 
   var API = {
-    tipoDoUsuario: tipoDoUsuario, veListaImportada: veListaImportada, podeConfigurarLista: podeConfigurarLista, validarCadastro: validarCadastro, // tipos de usuário e cadastro (#359)
+    tipoDoUsuario: tipoDoUsuario, veListaImportada: veListaImportada, podeConfigurarLista: podeConfigurarLista, podeAdministrar: podeAdministrar, listaDoAparelhoEhDeOutro: listaDoAparelhoEhDeOutro, validarCadastro: validarCadastro, // tipos de usuário e cadastro (#359)
     mostraMenuLateral: mostraMenuLateral, itensDoMenuLateral: itensDoMenuLateral, mostraBarraDaHome: mostraBarraDaHome, menuComecaAberto: menuComecaAberto, destaquesDaHome: destaquesDaHome, // menu lateral de ícones (#241-#246)
     avisoDeVencimento: avisoDeVencimento, // vencimento da lista do provedor (issue #112)
     compararVersoes: compararVersoes, resumoDoUsuario: resumoDoUsuario,

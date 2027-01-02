@@ -336,7 +336,7 @@ function App() {
     var meta = CL.meta(), cont = (meta && meta.counts) || {};
     var pub = CL.get('versaoPublicada');
     corpo = h('div', { style: { maxWidth: 720, display: 'flex', flexDirection: 'column', gap: 12, marginTop: 16 } },
-      h('p', { className: 'muted' }, '1. Importe ou atualize a lista neste aparelho. 2. Aperte Publicar para todos: cada usuário recebe a lista ao entrar (e a cada 6 horas), sem configurar nada.'),
+      h('p', { className: 'muted' }, '1. Importe ou atualize a lista neste aparelho. 2. Aperte Guardar na nuvem: a lista fica só na sua conta de administrador e volta sozinha nos seus outros aparelhos. Os outros usuários não recebem esta lista; quem tem plano cadastra a própria.'),
       meta
         ? h('div', { className: 'msg', id: 'lista-local' }, 'Lista neste aparelho: ' + (cont.movie || 0) + ' filmes, ' + (cont.series || 0) + ' séries, ' + (cont.live || 0) + ' canais' + (meta.updated ? ' · atualizada em ' + R.dataHoraBR(new Date(meta.updated)) : ''))
         : h('div', { className: 'msg' }, 'Nenhuma lista neste aparelho ainda.'),
@@ -353,7 +353,7 @@ function App() {
             'Programação: ' + st.prog.comProgramacao + ' de ' + st.prog.testados + ' canais testados têm programa (' + st.prog.semProgramacao + ' sem programação, ' + st.prog.falharam + ' falharam).' + (st.prog.exemplo ? ' Exemplo: ' + st.prog.exemplo : ''))),
       st.publicando && h('div', { className: 'msg', role: 'status' }, st.publicando),
       h('div', { className: 'btns' },
-        h(C.ActionButton, { variant: 'primary', icon: 'related', onClick: publicar }, st.publicando ? 'Publicando…' : 'Publicar para todos'),
+        h(C.ActionButton, { variant: 'primary', icon: 'related', onClick: publicar }, st.publicando ? 'Guardando…' : 'Guardar na nuvem'),
         h(C.ActionButton, { icon: 'refresh', onClick: function () { location.href = 'lista.html?trocar=1'; } }, 'Atualizar minha lista'),
         h(C.ActionButton, { icon: 'check', onClick: conferirProgramacao }, 'Conferir programação'),
         h(C.ActionButton, { icon: 'settings', onClick: conferirAmbiente }, 'Conferir servidor'),

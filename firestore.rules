@@ -14,15 +14,6 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.papel == 'admin';
     }
 
-    // Acesso à lista importada pelo administrador (issue #359; pedido do CaDu, 01/jan/2027): só o administrador e quem tem
-    // plano ATIVO. `planoAte` é gravado só pelo servidor (criar usuário, login, baixa do Pix); ausente ou vencido = sem acesso.
-    // Usuário sem plano (cadastrou-se sozinho ou plano vencido) NÃO lê nada do catálogo: o banco recusa, não só a tela.
-    function temAcessoALista() {
-      return ehAdmin() || (logado() && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
-        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.get('planoAte', null) != null
-        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.planoAte > request.time);
-    }
-
     // Conta: o dono lê a sua; o administrador lê todas. Ninguém escreve pelo aparelho
     // (se pudesse, qualquer um viraria administrador).
     match /usuarios/{uid} {
@@ -61,10 +52,12 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Catálogo da lista única do administrador: quem tem acesso à lista lê (ver temAcessoALista); só o administrador grava.
-    // Aqui fica SÓ o catálogo (títulos, canais). Link e senha do provedor ficam em "segredos".
+    // Catálogo da lista IMPORTADA pelo administrador (issue #359; decisão do CaDu, 02/jan/2027): só o administrador lê e grava. Ele leva o
+    // endereço e o login do provedor, então nem quem tem plano ativo lê: cada usuário cadastra a PRÓPRIA lista. `planoAte` (até quando
+    // o plano vale) continua gravado só pelo servidor, mas quem usa é a tela, não esta regra.
+    // Atenção: o catálogo publicado leva o endereço e o login do provedor (o aparelho do administrador toca direto do provedor).
     match /catalogo/{doc} {
-      allow read: if temAcessoALista();
+      allow read: if ehAdmin();
       allow write: if ehAdmin();
     }
 

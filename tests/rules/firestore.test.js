@@ -66,8 +66,8 @@ test('#353: dados pessoais (perfil, favorito) não vão para o banco: nem na pr�
   await assertFails(setDoc(doc(como('ana'), 'usuarios/bia/perfis/p1'), { nome: 'X' }));
 });
 
-test('Dado a lista única, quando um cliente lê o catálogo, então consegue; gravar, não', async () => {
-  await assertSucceeds(getDoc(doc(como('ana'), 'catalogo/lista')));
+test('Dado a lista do administrador, quando um cliente tenta ler ou gravar o catálogo, então é negado; o administrador grava', async () => {
+  await assertFails(getDoc(doc(como('ana'), 'catalogo/lista'))); // desde 02/jan/2027 nem o cliente com plano lê a lista do administrador
   await assertFails(setDoc(doc(como('ana'), 'catalogo/lista'), { filmes: 1 }));
   await assertSucceeds(setDoc(doc(como('admin1'), 'catalogo/lista'), { filmes: 99 }));
 });
@@ -131,21 +131,25 @@ test('Dado um cliente, quando tenta gravar o e-mail da própria conta direto no 
   await assertFails(updateDoc(doc(como('ana'), 'usuarios/ana'), { email: 'ana@exemplo.com' }));
 });
 
-// ---- Tipos de usuário (issue #359): quem vê a lista importada. O bloqueio é do BANCO, não só da tela. ----
+// ---- A lista importada é SÓ do administrador (issue #359; decisão do CaDu, 02/jan/2027). O bloqueio é do BANCO, não só da tela. ----
 test('Dado um usuário SEM plano (recém-cadastrado), quando tenta ler a lista importada, então o banco nega', async () => {
   await assertFails(getDoc(doc(como('bia'), 'catalogo/lista')));
   await assertFails(getDoc(doc(como('bia'), 'catalogo/atual')));
   await assertFails(getDocs(collection(como('bia'), 'catalogo')));
 });
-test('Dado um usuário cujo plano VENCEU, quando tenta ler a lista importada, então o banco nega (vira sem plano sozinho)', async () => {
+test('Dado um usuário cujo plano VENCEU ou uma conta antiga sem planoAte, quando tenta ler a lista importada, então o banco nega', async () => {
   await assertFails(getDoc(doc(como('caio'), 'catalogo/lista')));
-});
-test('Dado uma conta sem o campo planoAte (o servidor ainda não sincronizou), quando lê a lista, então nega (na dúvida, fecha)', async () => {
   await assertFails(getDoc(doc(como('dani'), 'catalogo/lista')));
 });
-test('Dado um usuário com plano ativo ou o administrador, quando lê a lista, então consegue', async () => {
-  await assertSucceeds(getDoc(doc(como('ana'), 'catalogo/lista')));
+test('Dado um usuário COM plano ativo, quando tenta ler ou gravar a lista importada do administrador, então o banco nega (ele cadastra a PRÓPRIA lista)', async () => {
+  await assertFails(getDoc(doc(como('ana'), 'catalogo/lista')));
+  await assertFails(getDoc(doc(como('ana'), 'catalogo/atual')));
+  await assertFails(getDocs(collection(como('ana'), 'catalogo')));
+  await assertFails(setDoc(doc(como('ana'), 'catalogo/lista'), { filmes: 1 }));
+});
+test('Dado o administrador, quando lê e grava a lista importada, então consegue', async () => {
   await assertSucceeds(getDoc(doc(como('admin1'), 'catalogo/lista')));
+  await assertSucceeds(setDoc(doc(como('admin1'), 'catalogo/lista'), { filmes: 99 }));
 });
 test('Dado um usuário sem plano, quando tenta se dar acesso gravando planoAte, então é negado', async () => {
   await assertFails(updateDoc(doc(como('bia'), 'usuarios/bia'), { planoAte: new Date(Date.now() + 999 * 86400000) }));

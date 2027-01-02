@@ -53,8 +53,17 @@ Cenário: Reprodução guarda o tamanho do buffer (#410)
     Quando toco em "Alto"
     Então vejo o texto "Guardado: buffer Alto"
 
-Cenário: Só o administrador vê a Lista em Configurações (#409, #359)
+Cenário: Quem tem plano e o administrador veem a Lista em Configurações; sem plano não (#409, #359)
     Dado que entrei como cliente com o perfil "Ana"
+    Quando abro a página "/configuracoes.html"
+    Então vejo o texto "Reprodução"
+    E vejo o texto "Atualizar e conferir a lista"
+
+Cenário: Sem plano não vê a Lista em Configurações
+    Dado que estou na tela de entrar
+    Quando entro com o usuário "5511933333333" e a senha "Teste@444"
+    Então estou na página "perfis.html"
+    Quando crio o perfil "Bia"
     Quando abro a página "/configuracoes.html"
     Então vejo o texto "Reprodução"
     E não vejo o texto "Atualizar e conferir a lista"

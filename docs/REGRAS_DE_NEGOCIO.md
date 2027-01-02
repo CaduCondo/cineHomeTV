@@ -17,14 +17,18 @@ Fonte da verdade do que o sistema deve fazer, em linguagem simples. Mudou uma re
 
 | Tipo | Quem é | Vê a lista importada pelo administrador | Vê o conteúdo grátis | Configura a lista |
 |---|---|---|---|---|
-| **admin** | o administrador | Sim | Não precisa | Sim (único) |
-| **com_plano** | cliente com plano ativo | Sim (até o gerenciador de liberação, abaixo) | Não (vê a lista) | Não |
+| **admin** | o administrador | Sim (só ele) | Não precisa | Sim |
+| **com_plano** | cliente com plano ativo | **Não** | Não (vê a própria lista) | **Sim: cadastra, troca e apaga a PRÓPRIA lista** |
 | **sem_plano** | cadastrou-se sozinho **ou plano venceu** | **Não, nada** | **Sim: só o grátis e licenciado** | Não |
 
+**Decisão do CaDu (02/jan/2027):** o plano pago cobra pelo **uso do app**; cada pessoa cadastra uma lista que tem direito de usar. A lista importada pelo administrador fica **só na conta dele** (nem plano ativo a lê). Isso substitui a regra antiga "só o admin vê a configuração da lista".
+
 - O usuário sem plano **entra e navega** (login não barra mais por plano vencido) e consegue **renovar/contratar plano** do começo ao fim. Não ocupa tela (sem limite de telas) e não manda batimento ao servidor.
-- **O bloqueio vale no servidor e no banco, não só na tela:** o servidor grava em `usuarios/{uid}.planoAte` até quando o plano vale (`lib/acesso.js`, no login, ao criar usuário e em toda mudança de plano); a regra do banco (`firestore.rules`, `temAcessoALista`) só libera `catalogo/*` para o administrador e para quem tem `planoAte` no futuro. Campo ausente ou vencido = **fechado**. O aparelho não consegue gravar `planoAte`. **Antes de publicar a regra nova, rodar uma vez em cada ambiente `node tools/sincronizar-acesso.js dev|prod`** (grava `planoAte` nas contas antigas; sem isso quem já tem plano só volta a ver a lista no próximo login).
+- **O bloqueio vale no servidor e no banco, não só na tela:** o servidor grava em `usuarios/{uid}.planoAte` até quando o plano vale (`lib/acesso.js`, no login, ao criar usuário e em toda mudança de plano); a regra do banco (`firestore.rules`) só libera `catalogo/*` (traz endereço e login do provedor) para o **administrador**, mesmo para quem tem plano ativo; a programação (`/api/epg`, que usa a lista do admin no servidor) também é só dele. `planoAte` passa a valer só como "até quando o plano do app vale" (o aparelho não consegue gravá-lo). **Antes de publicar a regra nova, rodar uma vez em cada ambiente `node tools/sincronizar-acesso.js dev|prod`** (grava `planoAte` nas contas antigas; sem isso quem já tem plano só volta a ver a lista no próximo login).
 - No aparelho, quem está sem plano tem o catálogo **trocado pelo grátis** (a lista importada não fica guardada); se o plano vencer com o app aberto, a troca acontece na próxima tela.
-- **Fora do escopo / pendente:** o *gerenciador* em que o administrador libera ou não cada usuário para ver a lista importada **não foi construído**: a lista traz canais pagos e streaming sem licença aparente (ver `docs/USUARIOS-E-PROVEDOR.md`). Hoje "com plano" continua vendo a lista como antes; isso deve ser revisto junto com a decisão sobre a origem do conteúdo.
+- **Lista própria (com plano):** fica só no aparelho de quem a cadastrou (marca `listaDe`). Ao entrar, se o aparelho tem lista de OUTRA conta (ou a do administrador de antes desta regra), ela é apagada na hora (com endereço e senha do provedor) e entra a demonstração (com plano) ou o grátis (sem plano). Sem plano não configura lista.
+- **Fora do escopo:** o *gerenciador* que libera a lista do administrador a outros usuários **não existe e não será construído** (canais pagos/streaming sem licença aparente; ver `docs/USUARIOS-E-PROVEDOR.md`).
+- **Limite conhecido:** a lista própria fica só no aparelho; a importação e a programação (EPG) pelo servidor com provedor em http num site https ainda não funcionam para ela (pede guardar a lista de cada um no servidor; fica para outra issue).
 
 ### Conteúdo grátis (`app/js/regras-gratis.js`, `docs/FONTES-GRATIS.md`)
 - **"Grátis para assistir" não basta.** Só entra o que tem **licença que permite exibir em outros sistemas** (domínio público, Creative Commons, ou transmissão oficial com incorporação autorizada) **e o link que prova** a licença. O teste `tests/unit/regras-gratis.test.js` barra fonte sem licença permitida, sem prova ou sem autor.
@@ -294,13 +298,13 @@ Perfil → **Configurações** abre os botões abaixo e **Senha de Bloqueio** (i
 - O usuário vê "aguardando confirmação do pagamento". O administrador vê um **relatório** com os pedidos e confere no banco; ao marcar **Confirmar pagamento**, só **aquele pedido** soma tempo à expiração (pagou 1 mês de dois pedidos: ganha 1 mês). As telas do plano novo valem quando ele começa.
 - Se o banco puder avisar sozinho, a confirmação passa a ser automática.
 
-## 19. Lista publicada pelo administrador para todos (issue #97)
-Decisão do Cadu (09/dez/2026): a lista distribuída é de **conteúdo próprio ou licenciado**.
-- Só o administrador importa e atualiza a lista (no aparelho dele) e aperta **Publicar para todos** no painel (`/admin/` > Minha lista).
+## 19. Lista do administrador guardada na nuvem (issue #97; desde 02/jan/2027 só para ele)
+Antes a lista era entregue a todos os usuários. **Não é mais**: o botão agora é **Guardar na nuvem** e só o administrador recupera a lista nos outros aparelhos dele.
+- O administrador importa a lista no aparelho dele e aperta **Guardar na nuvem** no painel (`/admin/` > Minha lista).
 - O catálogo vai para o banco em pedaços de até ~700 KB (`catalogo/p-<versão>-<n>`) e só depois o `catalogo/atual` passa a apontar para a versão nova; os pedaços antigos são apagados. Quem baixar no meio pega a versão antiga inteira, nunca metade.
-- Cliente: ao entrar, baixa a lista publicada se a versão mudou (ou se o aparelho não tem lista); depois confere a cada 6 horas e, se mudou, recarrega a tela. Sem lista publicada: catálogo de demonstração.
+- Só o administrador, ao entrar em aparelho sem lista, baixa a lista guardada (e confere a cada 6 h). Cliente (com ou sem plano) **nunca** baixa: o banco e o modo de teste recusam.
 - Falhou o download ao entrar: a mensagem aparece na tela e o cliente segue com a lista que já tinha (ou a demonstração).
-- Para o vídeo tocar direto do provedor (sem proxy), o endereço/usuário da lista fica legível para quem consegue ler o catálogo. **Desde 01/jan/2027 (#359) o banco só deixa ler o catálogo o administrador e quem tem plano ativo**; usuário sem plano não lê. Por isso só se publica lista própria ou licenciada.
+- Para o vídeo tocar direto do provedor (sem proxy), o endereço/usuário da lista fica legível para quem consegue ler o catálogo. **Desde 02/jan/2027 o banco só deixa ler o catálogo o administrador**, com plano ativo ou não.
 - A lista nunca vai para o repositório.
 
 ## 20. Preços (rascunho, aguardando confirmação do Cadu — issue #60)
@@ -327,7 +331,7 @@ Endereço próprio: **/admin/** (leva para `app/admin.html`). Também abre pelo 
 - **Administrador nunca pode ser bloqueado** (nem por ele mesmo), para o dono não se trancar fora do sistema.
 - **Relatórios:** usuários, ativos, vencidos, bloqueados, vencem em 7 dias (só ativos), criados neste mês, entraram nos últimos 7 dias (todos, inclusive o administrador) e nunca entraram.
 - **Busca:** parte do número do usuário + filtro Todos/Ativos/Vencidos/Bloqueados.
-- **Minha lista:** importar/atualizar a lista e **Publicar para todos** (regra 19).
+- **Minha lista:** importar/atualizar a lista e **Guardar na nuvem** (regra 19).
 
 ## 22. App instalável (issue #10)
 - Um APK serve para celular Android, Android TV e Fire TV/Firestick; o iPhone usa o mesmo projeto (`mobile/`).
@@ -593,9 +597,9 @@ Motivo: o sistema roda em planos grátis (Firebase e Vercel). Quanto menos grava
 - A lista é gravada no banco do navegador numa transação só: se falhar, a lista anterior continua.
 - Lista nova **vazia** nunca substitui uma lista existente (ex.: assinatura vencida do provedor).
 - O app pede ao navegador para não apagar o armazenamento sozinho; se a lista guardada sumir, o app esquece a marca de lista e baixa/oferece importar de novo.
-- Administrador sem lista no aparelho recebe a lista publicada ao entrar.
+- Administrador sem lista no aparelho recebe a lista guardada na nuvem ao entrar.
 - Arquivo .m3u grande é lido em fatias, com andamento na tela. Dica: não baixe o .m3u (o Chrome bloqueia); use **Colar mensagem** ou **Usuário e senha**, que baixam sem criar arquivo.
-- Onde importar uma vez para todos: Painel > Minha lista > **Publicar para todos** (Firestore, plano grátis: 1 GiB, 50 mil leituras/dia; cada aparelho baixa ao entrar e a cada 6 h).
+- Onde importar uma vez para todos: Painel > Minha lista > **Guardar na nuvem** (Firestore; só os aparelhos do administrador baixam).
 
 ## Títulos repetidos (dublado/legendado/4K) e ano no nome (pedidos do CaDu, 30 e 31/dez/2026; issues #369 a #372)
 
