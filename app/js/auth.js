@@ -368,7 +368,10 @@
       if (!self._admin(db)) return { ok: false, codigo: 'nao_autorizado' };
       return self.adminListar().then(function (l) {
         var pags = (db.pagamentos || []).slice().sort(function (a, b) { return b.pagoEm - a.pagoEm; });
-        return { ok: true, resumo: F.resumoFinanceiro(pags, l.usuarios, new Date(self.agora())), pagamentos: pags.slice(0, 50) };
+        var pedidos = Object.keys(db.pedidos || {}).map(function (k) { return db.pedidos[k]; }).filter(function (p) { return p.estado === 'pendente'; })
+          .map(function (p) { return { uid: p.uid, usuario: p.usuario, plano: p.plano, telas: p.telas, centavos: F.precoDoPlano(p.plano, p.telas), criadoEm: p.criadoEm }; })
+          .sort(function (a, b) { return a.criadoEm - b.criadoEm; });
+        return { ok: true, resumo: F.resumoFinanceiro(pags, l.usuarios, new Date(self.agora())), pagamentos: pags.slice(0, 50), pedidos: pedidos };
       });
     });
   };
@@ -388,6 +391,7 @@
       alvo.periodos.push(g);
       db.pagamentos = db.pagamentos || [];
       db.pagamentos.push({ id: id, uid: dados.uid, usuario: alvo.usuario, plano: v.dados.plano, telas: v.dados.telas, centavos: v.dados.centavos, forma: v.dados.forma, pagoEm: v.dados.pagoEm, periodoId: g.id, estornado: false });
+      if (db.pedidos) delete db.pedidos[dados.uid]; // a baixa atende o pedido do usuário (se havia)
       self._salvarDb(db);
       return { ok: true, pagamentoId: id, usuario: alvo.usuario, periodo: { plano: periodo.plano, telas: periodo.telas, inicio: periodo.inicio.getTime(), fim: periodo.fim ? periodo.fim.getTime() : null } };
     });
@@ -406,6 +410,47 @@
       pag.estornado = true;
       self._salvarDb(db);
       return { ok: true, pagamentoId: pagamentoId };
+    });
+  };
+
+  /* ---------- pedido de plano do próprio usuário (02/jan/2027), modo de teste ---------- */
+  // Mesmas respostas do servidor (lib/pedidosPlano.js): o pedido só fica PENDENTE; quem dá o plano é a baixa do administrador.
+
+  ServicoAuth.prototype.pedirPlano = function (dados) {
+    var s = this.sessao(), self = this, F = root.CLFinanceiro || (typeof require === 'function' ? require('./regras-financeiro.js') : null);
+    if (!s) return Promise.resolve({ ok: false, codigo: 'nao_autorizado' });
+    return this._db().then(function (db) {
+      var u = db.usuarios[s.usuario];
+      if (!u) return { ok: false, codigo: 'nao_autorizado' };
+      if (u.papel === 'admin') return { ok: false, codigo: 'admin', erro: 'O administrador não precisa pedir plano.' };
+      var v = F.validarPedido(dados || {});
+      if (!v.ok) return { ok: false, codigo: v.codigo, erro: v.erro };
+      db.pedidos = db.pedidos || {};
+      db.pedidos[s.usuario] = { uid: s.usuario, usuario: s.usuario, plano: v.dados.plano, telas: v.dados.telas, centavos: v.dados.centavos, estado: 'pendente', criadoEm: self.agora() };
+      self._salvarDb(db);
+      return { ok: true, pedido: { plano: v.dados.plano, telas: v.dados.telas, centavos: v.dados.centavos } };
+    });
+  };
+  ServicoAuth.prototype.meuPedido = function () {
+    var s = this.sessao();
+    if (!s) return Promise.resolve({ ok: false, codigo: 'nao_autorizado' });
+    return this._db().then(function (db) {
+      var p = db.pedidos && db.pedidos[s.usuario];
+      return { ok: true, pedido: p && p.estado === 'pendente' ? { plano: p.plano, telas: p.telas, centavos: p.centavos } : null };
+    });
+  };
+  ServicoAuth.prototype.cancelarPedido = function () {
+    var s = this.sessao(), self = this;
+    if (!s) return Promise.resolve({ ok: false, codigo: 'nao_autorizado' });
+    return this._db().then(function (db) { if (db.pedidos) delete db.pedidos[s.usuario]; self._salvarDb(db); return { ok: true }; });
+  };
+  ServicoAuth.prototype.adminDescartarPedido = function (uid) {
+    var self = this;
+    return this._db().then(function (db) {
+      if (!self._admin(db)) return { ok: false, codigo: 'nao_autorizado' };
+      if (db.pedidos) delete db.pedidos[uid];
+      self._salvarDb(db);
+      return { ok: true, uid: uid };
     });
   };
 

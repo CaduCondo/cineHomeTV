@@ -136,3 +136,27 @@ Cenário: Assinaturas perto de vencer aparecem na lista de cobrança
     Então o usuário "5511911111111" aparece na lista de vencimentos
     E vejo o texto "Vencidos"
 
+Cenário: O valor da baixa já vem da tabela de preços e continua editável
+    Dado que estou em Pagamentos no painel do administrador
+    Então o campo de valor da baixa mostra "29,99"
+    Quando escolho "Anual"
+    E escolho "3 telas"
+    Então o campo de valor da baixa mostra "674,99"
+    Quando dou baixa ao usuário "5511933333333" de "600,00" no plano "Anual" pago por "Pix"
+    Então o indicador "receitaMes" mostra R$ 600,00
+
+Cenário: O pedido do cliente chega ao painel e a baixa já vem preenchida com o preço da tabela
+    Dado que entrei como cliente com o perfil "Ana"
+    Quando abro a página "/plano.html"
+    E escolho "Semestral"
+    E escolho "3 Telas"
+    E toco em "Pedir este plano"
+    E abro a página "/perfil.html"
+    E toco exatamente em "Sair da conta"
+    E entro com o usuário "5511982069969" e a senha "Teste@123"
+    E abro a página "/admin.html"
+    E escolho "Pagamentos"
+    Então o pedido do usuário "5511911111111" aparece na lista de pedidos
+    Quando toco em "Dar baixa" no pedido do usuário "5511911111111"
+    Então o campo de valor da baixa mostra "381,99"
+

@@ -448,6 +448,17 @@ class AppLib:
     def clicar_no_botao_do_pagamento(self, usuario, texto):
         self.page.locator(f'.adm-usuario[data-pagamento="{usuario}"]').first.get_by_role('button', name=texto, exact=True).click()
 
+    def clicar_no_botao_do_pedido(self, usuario, texto):
+        self.page.locator(f'.adm-usuario[data-pedido="{usuario}"]').first.get_by_role('button', name=texto, exact=True).click()
+
+    def valor_da_baixa_e(self, valor):
+        campo = self.page.locator('.cl-field__input[name="baixa-valor"]')
+        self.page.wait_for_function(
+            '(v) => { const e = document.querySelector(`.cl-field__input[name="baixa-valor"]`); return e && e.value === v; }', arg=valor, timeout=8000)
+        if campo.input_value() != valor:
+            raise AssertionError(f'O valor da baixa é {campo.input_value()!r}; esperado {valor!r}.')
+        self.evidencias.marcar(campo)
+
     def situacao_do_usuario_e(self, usuario, texto):
         sit = self._cartao_usuario(usuario).locator('.adm-sit')
         sit.wait_for(state='visible', timeout=15000)
