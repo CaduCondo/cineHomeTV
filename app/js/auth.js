@@ -286,20 +286,33 @@
   };
 
   /**
-   * Cadastro feito pelo próprio usuário (modo de teste, no navegador). Mesmas regras do servidor (lib/cadastro.js):
+   * Cadastro feito pelo próprio usuário (modo de teste, no navegador; o código é sempre 123456). Mesmas regras do servidor (lib/cadastro.js):
    * conta de cliente SEM plano; depois entra com o mesmo usuário e senha. Resultado igual ao do login de verdade.
    */
+  ServicoAuth.prototype.pedirCodigoCadastro = function (dados) {
+    var d = dados || {}, v = R.validarCadastro(d);
+    if (!v.ok) return Promise.resolve({ ok: false, codigo: 'dados_invalidos', erro: v.erro, campo: v.campo });
+    return this._db().then(function (db) {
+      if (db.usuarios[d.usuario]) return { ok: false, codigo: 'usuario_existente', erro: 'Esse WhatsApp já tem cadastro. Use Entrar ou Esqueci minha senha.', campo: 'usuario' };
+      var email = String(d.email).trim().toLowerCase();
+      if (Object.keys(db.usuarios).some(function (k) { return db.usuarios[k].email === email; })) return { ok: false, codigo: 'email_em_uso', erro: 'Esse e-mail já está cadastrado em outra conta.', campo: 'email' };
+      return { ok: true, validadeSegundos: 600, reenviarEmSegundos: 20 }; // modo de teste: o código é sempre 123456 (nada é enviado)
+    });
+  };
   ServicoAuth.prototype.cadastrar = function (dados, aparelhoId) {
     var self = this, d = dados || {};
     var v = R.validarCadastro(d);
     if (!v.ok) return Promise.resolve({ ok: false, codigo: 'dados_invalidos', erro: v.erro, campo: v.campo });
-    return this._db().then(function (db) {
-      if (db.usuarios[d.usuario]) return { ok: false, codigo: 'usuario_existente', erro: 'Esse WhatsApp já tem cadastro. Use Entrar ou Esqueci minha senha.', campo: 'usuario' };
-      var sal = 's' + d.usuario + Math.floor(Math.random() * 1e6);
-      return hash(sal + ':' + d.senha).then(function (h) {
-        db.usuarios[d.usuario] = { usuario: d.usuario, papel: 'cliente', sal: sal, senhaHash: h, email: d.email ? String(d.email).trim().toLowerCase() : null, periodos: [], criadoPor: 'cadastro' };
-        self._salvarDb(db);
-        return self.entrar(d.usuario, d.senha, aparelhoId);
+    if (String(d.codigo || '') !== '123456') return Promise.resolve({ ok: false, codigo: 'codigo_invalido', erro: 'Código inválido ou vencido. Confira os números ou peça outro código.', campo: 'codigo' });
+    return this.pedirCodigoCadastro(d).then(function (p) {
+      if (!p.ok) return p;
+      return self._db().then(function (db) {
+        var sal = 's' + d.usuario + Math.floor(Math.random() * 1e6);
+        return hash(sal + ':' + d.senha).then(function (h) {
+          db.usuarios[d.usuario] = { usuario: d.usuario, papel: 'cliente', sal: sal, senhaHash: h, email: String(d.email).trim().toLowerCase(), emailConfirmado: true, periodos: [], criadoPor: 'cadastro' };
+          self._salvarDb(db);
+          return self.entrar(d.usuario, d.senha, aparelhoId);
+        });
       });
     });
   };

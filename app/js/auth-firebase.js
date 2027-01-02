@@ -201,18 +201,30 @@
   };
 
   /**
-   * Cadastro feito pelo próprio usuário (WhatsApp = login). O servidor cria a conta SEM plano e o app já entra.
-   * Resultado: { ok:true, papel, tipo } | { ok:false, codigo, erro, campo? }.
+   * Cadastro feito pelo próprio usuário (WhatsApp = login), em 2 passos com confirmação do E-MAIL (não do número).
+   * 1) pedirCodigoCadastro: o servidor manda um código de 6 números para o e-mail.
+   * 2) cadastrar (com o código): o servidor cria a conta SEM plano e o app já entra.
+   * Resultados: { ok:true, ... } | { ok:false, codigo, erro, campo? }.
    */
-  ServicoAuthFirebase.prototype.cadastrar = function (dados, aparelhoId) {
-    var self = this, d = dados || {};
-    var v = R.validarCadastro(d);
-    if (!v.ok) return Promise.resolve({ ok: false, codigo: 'dados_invalidos', erro: v.erro, campo: v.campo });
-    return this._post(this.apiBase + '/api/sessao', { acao: 'cadastrar', usuario: d.usuario, senha: d.senha, confirmar: d.confirmar, email: d.email || '' }).then(function (r) {
+  ServicoAuthFirebase.prototype._cadastroPost = function (corpo) {
+    return this._post(this.apiBase + '/api/sessao', corpo).then(function (r) {
       if (!r.corpo) return { ok: false, codigo: 'servidor_indisponivel', erro: 'Não foi possível cadastrar agora. Tente de novo em instantes.' };
       if (!r.ok || !r.corpo.ok) return { ok: false, codigo: r.corpo.codigo || 'erro_interno', erro: r.corpo.erro || 'Não foi possível cadastrar agora.', campo: r.corpo.campo };
-      return self.entrar(d.usuario, d.senha, aparelhoId); // conta criada: entra com o mesmo usuário e senha
+      return r.corpo;
     }).catch(function () { return { ok: false, codigo: 'sem_rede', erro: R.MENSAGENS.semRede }; });
+  };
+  ServicoAuthFirebase.prototype.pedirCodigoCadastro = function (dados) {
+    var d = dados || {}, v = R.validarCadastro(d);
+    if (!v.ok) return Promise.resolve({ ok: false, codigo: 'dados_invalidos', erro: v.erro, campo: v.campo });
+    return this._cadastroPost({ acao: 'cadastro-pedir', usuario: d.usuario, email: d.email });
+  };
+  ServicoAuthFirebase.prototype.cadastrar = function (dados, aparelhoId) {
+    var self = this, d = dados || {}, v = R.validarCadastro(d);
+    if (!v.ok) return Promise.resolve({ ok: false, codigo: 'dados_invalidos', erro: v.erro, campo: v.campo });
+    return this._cadastroPost({ acao: 'cadastrar', usuario: d.usuario, senha: d.senha, confirmar: d.confirmar, email: d.email, codigo: d.codigo }).then(function (r) {
+      if (!r.ok) return r;
+      return self.entrar(d.usuario, d.senha, aparelhoId); // conta criada: entra com o mesmo usuário e senha
+    });
   };
 
   /** Sessão atual ({usuario, uid, papel, aparelhoId, periodos}) ou null. Síncrono: as telas usam no carregamento. */

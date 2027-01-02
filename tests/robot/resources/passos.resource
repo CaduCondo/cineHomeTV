@@ -578,15 +578,19 @@ O catálogo deste aparelho não é só o conteúdo grátis
 Que estou na tela de criar conta
     App.Abrir Pagina    /cadastro.html
 
-Crio a conta com o WhatsApp "${zap}" e a senha "${senha}"
-    [Documentation]    Ao completar os 13 números o cursor vai sozinho para a Senha; Enter avança de campo.
+Crio a conta com o WhatsApp "${zap}", a senha "${senha}" e o e-mail "${email}"
+    [Documentation]    Ao completar os 13 números o cursor vai sozinho para a Senha; Enter avança de campo. No e-mail, Enter pede o código (modo de teste: sempre 123456).
     App.Abrir Pagina    /cadastro.html
     App.Digitar    ${zap}
     App.Digitar    ${senha}
     App.Pressionar    Enter
     App.Digitar    ${senha}
     App.Pressionar    Enter
-    App.Clicar No Botao    Criar conta
+    App.Digitar    ${email}
+    App.Pressionar    Enter
+    App.Ver Texto    Enviamos um código
+    App.Digitar    123456
+    App.Pressionar    Enter
 
 O usuário "${usuario}" aparece como "${situacao}"
     App.Situacao Do Usuario E    ${usuario}    ${situacao}

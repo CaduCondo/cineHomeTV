@@ -203,8 +203,10 @@ test('Dado um usuário sem plano, quando o app dá batimento, então não pinga 
 });
 test('Cadastro: dados inválidos nem vão ao servidor; válidos chamam /api/sessao e entram com o mesmo usuário e senha', async () => {
   const { s, fb } = criar();
-  const ruim = await s.cadastrar({ usuario: '123', senha: 'x', confirmar: 'x' }, 'ap-1');
+  const ruim = await s.cadastrar({ usuario: '123', senha: 'x', confirmar: 'x', email: 'a@b.com' }, 'ap-1');
   assert.deepEqual([ruim.ok, ruim.codigo, ruim.campo], [false, 'dados_invalidos', 'usuario']);
+  const semEmail = await s.pedirCodigoCadastro({ usuario: '5511977776666', senha: 'Abc@1234', confirmar: 'Abc@1234', email: '' });
+  assert.deepEqual([semEmail.ok, semEmail.campo], [false, 'email']);
   assert.ok(!fb.chamadas.some((c) => c.url.endsWith('/api/sessao') && /cadastrar/.test(c.init.body)));
 });
 

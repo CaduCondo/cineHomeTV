@@ -32,22 +32,22 @@ test('Só o admin mexe na configuração da lista', () => {
 });
 
 test('Cadastro: WhatsApp obrigatório com 13 números', () => {
-  const ok = R.validarCadastro({ usuario: '5511999998888', senha: 'Abc@1234', confirmar: 'Abc@1234' });
+  const ok = R.validarCadastro({ usuario: '5511999998888', senha: 'Abc@1234', confirmar: 'Abc@1234', email: 'a@b.com' });
   assert.equal(ok.ok, true);
-  const sem = R.validarCadastro({ usuario: '', senha: 'Abc@1234', confirmar: 'Abc@1234' });
+  const sem = R.validarCadastro({ usuario: '', senha: 'Abc@1234', confirmar: 'Abc@1234', email: 'a@b.com' });
   assert.equal(sem.ok, false);
   assert.equal(sem.campo, 'usuario');
-  assert.equal(R.validarCadastro({ usuario: '11999998888', senha: 'Abc@1234', confirmar: 'Abc@1234' }).campo, 'usuario');
+  assert.equal(R.validarCadastro({ usuario: '11999998888', senha: 'Abc@1234', confirmar: 'Abc@1234', email: 'a@b.com' }).campo, 'usuario');
 });
 test('Cadastro: senha segue a regra do login e precisa ser repetida igual', () => {
-  const fraca = R.validarCadastro({ usuario: '5511999998888', senha: 'abc', confirmar: 'abc' });
+  const fraca = R.validarCadastro({ usuario: '5511999998888', senha: 'abc', confirmar: 'abc', email: 'a@b.com' });
   assert.deepEqual([fraca.ok, fraca.campo], [false, 'senha']);
-  const diferente = R.validarCadastro({ usuario: '5511999998888', senha: 'Abc@1234', confirmar: 'Abc@12345' });
+  const diferente = R.validarCadastro({ usuario: '5511999998888', senha: 'Abc@1234', confirmar: 'Abc@12345', email: 'a@b.com' });
   assert.deepEqual([diferente.ok, diferente.campo], [false, 'confirmar']);
 });
-test('Cadastro: e-mail é opcional, mas se vier precisa ser válido', () => {
+test('Cadastro: e-mail é obrigatório (recebe o código que confirma) e precisa ser válido', () => {
   const base = { usuario: '5511999998888', senha: 'Abc@1234', confirmar: 'Abc@1234' };
-  assert.equal(R.validarCadastro(Object.assign({ email: '' }, base)).ok, true);
+  assert.deepEqual([R.validarCadastro(Object.assign({ email: '' }, base)).ok, R.validarCadastro(Object.assign({ email: '' }, base)).campo], [false, 'email']);
   assert.equal(R.validarCadastro(Object.assign({ email: 'a@b.com' }, base)).ok, true);
   assert.deepEqual([R.validarCadastro(Object.assign({ email: 'xis' }, base)).ok, R.validarCadastro(Object.assign({ email: 'xis' }, base)).campo], [false, 'email']);
 });
