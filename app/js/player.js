@@ -563,6 +563,8 @@
     }
 
     _mostrar(texto, comBotao) {
+      // com erro o vídeo para de carregar: sem isso o círculo do navegador continua girando atrás da mensagem (#461)
+      if (comBotao && this.fonte) this.fonte.parar();
       this.st.innerHTML = '';
       var caixa = document.createElement('div'); caixa.className = 'msg err'; caixa.setAttribute('role', 'alert'); caixa.textContent = texto;
       this.st.appendChild(caixa);

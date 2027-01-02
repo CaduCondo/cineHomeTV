@@ -29,6 +29,7 @@ Cenário: Formato que o navegador não toca avisa e oferece tentar de novo
     E toco em "Assistir"
     Então vejo o texto "formato que o aparelho não toca"
     E vejo o botão "Tentar de novo"
+    E o vídeo parou de carregar e o botão fica centralizado embaixo da mensagem
 
 Cenário: Filme 4K que o aparelho não toca oferece a versão comum
     [Documentation]    Issue #94: o filme 4K/HDR da lista real não tocava e a mensagem não dizia o que fazer.

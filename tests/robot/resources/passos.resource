@@ -585,6 +585,9 @@ A função do servidor recebeu o token do administrador
 Não há botão Ouvir na tela
     App.Nenhum Botao Ouvir
 
+O vídeo parou de carregar e o botão fica centralizado embaixo da mensagem
+    App.Erro Do Player Sem Carregar E Alinhado
+
 Não vejo o texto "${texto}"
     App.Nao Ver Texto    ${texto}
 

@@ -141,9 +141,8 @@
       h('div', { className: 'previa__tela', onClick: function () { if (x) props.aoAssistir(x); } },
         h('video', { ref: video, className: 'previa__video', muted: true, playsInline: true, autoPlay: true, 'aria-label': x ? 'Prévia de ' + x.n : 'Prévia do canal' }),
         erro && h('div', { className: 'previa__erro', role: 'alert' }, erro)),
-      h('div', { className: 'previa__info' },
-        x ? h('b', { className: 'previa__nome' }, x.n) : null,
-        h('span', { className: 'previa__dica' }, x ? 'OK (ou clique) de novo no canal para tela cheia · segure para favoritar' : 'Pare num canal para ver a prévia')));
+      // Sem nome, dica nem título repetidos embaixo da prévia (#460): o nome já está na linha do canal; o rótulo fica só para leitor de tela
+      x ? null : h('div', { className: 'previa__info' }, h('span', { className: 'previa__dica' }, 'Pare num canal para ver a prévia')));
   }
 
   /* ------------------------------------------------------------------ */
@@ -215,15 +214,17 @@
     }
     var agora = Date.now();
     return h('section', { className: 'tvc__prog', 'aria-label': 'Programação de ' + c.n },
-      h('div', { className: 'tvc__titulo tvc__titulo--fecha' }, h('span', null, 'Programação · ' + c.n),
+      // o título só existe na camada sobre o player, onde tem o ✕ (#347); na tela TV ao Vivo foi tirado (#460)
+      props.aoFechar && h('div', { className: 'tvc__titulo tvc__titulo--fecha' }, h('span', null, 'Programação · ' + c.n),
         // ✕ sempre visível quando a Programação é uma camada sobre o player: nunca fica sem saída (#347)
-        props.aoFechar ? h('button', { type: 'button', className: 'tvc__fechar', 'aria-label': 'Fechar a programação', onClick: props.aoFechar }, '✕') : null),
+        h('button', { type: 'button', className: 'tvc__fechar', 'aria-label': 'Fechar a programação', onClick: props.aoFechar }, '✕')),
       aviso && h('div', { className: 'tvc__aviso', role: 'status' }, aviso),
       st.estado === 'carregando' && h('div', { className: 'msg' }, 'Carregando a programação…'),
       st.estado === 'vazia' && h('div', { className: 'msg' }, 'Este canal não tem programação na lista.'),
       st.estado === 'erro' && h('div', { className: 'msg err', role: 'alert' }, (CL.bloqueadoPeloNavegador((CL.meta() || {}).server) && !(CL.auth && CL.auth.epg) ? 'O navegador bloqueia a programação deste provedor (site https, provedor http). Ela aparece no app ou pelo localhost.' : 'Não consegui baixar a programação.'), h('button', { type: 'button', className: 'cl-btn', style: { marginTop: 8 }, onClick: carregar }, 'Tentar de novo')),
       // diz ANTES do clique se dá para assistir o que já passou (#393)
-      st.estado !== 'erro' && h('div', { className: 'tvc__grav-frase' + (T.diasDeGravacao(c) ? ' is-sim' : ''), role: 'note' }, T.fraseDeGravacao(c)),
+      // só a frase positiva; "não guarda programas" foi tirada (#460)
+      st.estado !== 'erro' && T.diasDeGravacao(c) > 0 && h('div', { className: 'tvc__grav-frase' + (T.diasDeGravacao(c) ? ' is-sim' : ''), role: 'note' }, T.fraseDeGravacao(c)),
       st.estado === 'ok' && st.parcial && h('div', { className: 'tvc__parcial', role: 'status' }, 'Mostrando os próximos programas; carregando o resto…'),
       st.estado === 'ok' && st.incompleta && h('div', { className: 'tvc__parcial', role: 'status' }, 'Só consegui os próximos programas. ', h('button', { type: 'button', className: 'tvc__dia-hoje', onClick: carregar }, 'Tentar de novo')),
       // Controle de data (#346): um dia por vez com setas, em vez de uma fileira de datas
