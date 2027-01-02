@@ -78,10 +78,11 @@ Cenário: Plano vencido vira sem plano: entra, mas NÃO recebe a lista que o adm
     Então estou na página "perfis.html"
     E o catálogo deste aparelho é só o conteúdo grátis
 
-Cenário: Quem tem plano continua recebendo a lista publicada
+Cenário: Quem tem plano NÃO recebe a lista do administrador (cada um cadastra a própria)
+    [Tags]    sanity
     Dado que o administrador publicou a lista de teste para todos
     Quando abro outro aparelho sem lista
     E entro com o usuário "5511911111111" e a senha "Teste@222"
     Então estou na página "perfis.html"
-    E a lista deste aparelho tem 299 filmes
+    E a lista deste aparelho não tem filmes do administrador
     E o catálogo deste aparelho não é só o conteúdo grátis

@@ -375,7 +375,9 @@
     });
   };
   ServicoAuth.prototype.versaoPublicada = function () {
-    if (!this.sessao()) return Promise.resolve({ ok: false, codigo: 'nao_autorizado' });
+    // Espelha a regra do banco: só o administrador lê catalogo/* (tem o endereço e o login do provedor).
+    var sess = this.sessao();
+    if (!sess || sess.papel !== 'admin') return Promise.resolve({ ok: false, codigo: 'nao_autorizado' });
     var p = this._ler(CHAVE_PUBLICADA, null);
     return Promise.resolve(p ? { ok: true, versao: p.versao, meta: p.meta, pedacos: p.pedacos } : { ok: true, versao: null });
   };

@@ -105,7 +105,7 @@ Que o administrador publicou a lista de teste para todos
     Que entrei com a lista de teste e o perfil "Admin"
     App.Abrir Pagina    /admin.html
     Escolho "Minha lista"
-    App.Clicar No Botao Exato    Publicar para todos
+    App.Clicar No Botao Exato    Guardar na nuvem
     App.Ver Texto    Lista publicada para todos
 
 Abro outro aparelho sem lista
@@ -116,6 +116,9 @@ Abro outro aparelho sem lista
 
 A lista deste aparelho tem ${n} filmes
     App.Lista Do Aparelho Tem Filmes    ${n}
+
+A lista deste aparelho não tem filmes do administrador
+    App.Lista Do Aparelho Nao Tem Filmes Do Administrador
 
 Que estou num computador de ${l}x${a}
     # tv=False: computador de verdade, com a detecção automática de TV (sem forçar o teclado na tela)
@@ -1884,3 +1887,8 @@ O bloco Jogos do dia da Home não tem o aviso "${texto}"
 
 Preencho o e-mail da conta com "${email}"
     App.Preencher Campo Por Nome    email-conta    ${email}
+
+Que crio o perfil "${nome}"
+    App.Preencher Campo    0    ${nome}
+    App.Clicar No Botao    Salvar
+    App.Esperar Pagina    home.html

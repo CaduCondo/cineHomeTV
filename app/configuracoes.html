@@ -29,7 +29,7 @@ function desenhar() {
     h(C.HubTile, { icon: 'lock', title: 'Senha de Bloqueio', subtitle: 'Senha, Adultos e categorias', onClick: function () { abrir('senha'); } }),
     h(C.HubTile, { icon: 'refresh', title: 'Dados deste aparelho', subtitle: 'Backup: exportar e importar', onClick: function () { abrir('dados'); } }),
     h(C.HubTile, { icon: 'film', title: 'Reprodução', subtitle: est.reproducao, onClick: function () { abrir('reproducao'); } }),
-    CL.isAdmin() && h(C.HubTile, { icon: 'refresh', title: 'Lista', subtitle: 'Atualizar e conferir a lista', onClick: function () { abrir('lista'); } }),
+    CL.podeConfigurarLista() && h(C.HubTile, { icon: 'refresh', title: 'Lista', subtitle: 'Atualizar e conferir a lista', onClick: function () { abrir('lista'); } }),
     h(C.HubTile, { icon: 'user', title: 'Perfil e histórico', subtitle: est.historico, onClick: function () { abrir('historico'); } }),
     h(C.HubTile, { icon: 'related', title: 'Sobre e suporte', subtitle: est.suporte, onClick: function () { abrir('suporte'); } }),
     h(C.HubTile, { icon: 'settings', title: 'Ajustes', subtitle: 'Preferências', onClick: function () { embreve('Ajustes'); } }),

@@ -19,16 +19,29 @@ test('Dado um cliente que acabou de se cadastrar (sem períodos), então o tipo 
 test('Dado um cliente com plano vencido, então vira sem_plano (decisão do CaDu, 30/dez/2026)', () => {
   assert.equal(R.tipoDoUsuario('cliente', vencido, AGORA), 'sem_plano');
 });
-test('Só admin e com_plano veem a lista importada; sem_plano vê apenas o conteúdo grátis', () => {
+test('Só a lista do ADMINISTRADOR é a importada: ninguém mais a vê, nem quem tem plano (decisão do CaDu, 02/jan/2027)', () => {
   assert.equal(R.veListaImportada('admin'), true);
-  assert.equal(R.veListaImportada('com_plano'), true);
+  assert.equal(R.veListaImportada('com_plano'), false);
   assert.equal(R.veListaImportada('sem_plano'), false);
-  assert.equal(R.veListaImportada('qualquer-coisa'), false, 'na dúvida, não mostra');
 });
-test('Só o admin mexe na configuração da lista', () => {
+test('Admin e quem tem plano cadastram, trocam e apagam a PRÓPRIA lista; sem plano não', () => {
   assert.equal(R.podeConfigurarLista('admin'), true);
-  assert.equal(R.podeConfigurarLista('com_plano'), false);
+  assert.equal(R.podeConfigurarLista('com_plano'), true);
   assert.equal(R.podeConfigurarLista('sem_plano'), false);
+  assert.equal(R.podeConfigurarLista(null), false, 'na dúvida, não');
+});
+test('Só o admin usa o painel, cria usuário e publica a lista na nuvem', () => {
+  assert.equal(R.podeAdministrar('admin'), true);
+  assert.equal(R.podeAdministrar('com_plano'), false);
+  assert.equal(R.podeAdministrar('sem_plano'), false);
+});
+test('Quem dono da lista guardada no aparelho: a de outra conta (ou de antes desta regra, para quem não é admin) é apagada no login', () => {
+  assert.equal(R.listaDoAparelhoEhDeOutro({ temLista: true, dono: 'a', usuario: 'a', papel: 'cliente' }), false);
+  assert.equal(R.listaDoAparelhoEhDeOutro({ temLista: true, dono: 'a', usuario: 'b', papel: 'cliente' }), true);
+  assert.equal(R.listaDoAparelhoEhDeOutro({ temLista: true, dono: 'a', usuario: 'b', papel: 'admin' }), true);
+  assert.equal(R.listaDoAparelhoEhDeOutro({ temLista: true, dono: null, usuario: 'b', papel: 'cliente' }), true, 'lista antiga que o admin publicou para todos');
+  assert.equal(R.listaDoAparelhoEhDeOutro({ temLista: true, dono: null, usuario: 'adm', papel: 'admin' }), false, 'o admin fica com a lista dele de antes');
+  assert.equal(R.listaDoAparelhoEhDeOutro({ temLista: false, dono: 'a', usuario: 'b', papel: 'cliente' }), false);
 });
 
 test('Cadastro: WhatsApp obrigatório com 13 números', () => {

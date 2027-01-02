@@ -11,7 +11,7 @@
   function Lista(p) {
     var s = React.useState({ busy: false, msg: '', err: '', n: 0 }), st = s[0];
     function patch(x) { s[1](function (o) { return Object.assign({}, o, x); }); }
-    if (!CL.isAdmin()) return h('div', { className: 'msg', role: 'status', 'data-testid': 'lista-so-admin' }, 'Esta opção é só do administrador.');
+    if (!CL.podeConfigurarLista()) return h('div', { className: 'msg', role: 'status', 'data-testid': 'lista-so-admin' }, 'Para ter a sua lista, ative um plano.');
     var m = CL.meta() || {}, c = m.counts || {};
     function atualizar() {
       if (st.busy) return;
