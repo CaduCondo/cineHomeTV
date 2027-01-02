@@ -358,6 +358,57 @@
     });
   };
 
+  /* ---------- administrador: pagamentos e baixa manual (02/jan/2027), modo de teste ---------- */
+  // Mesmas respostas do servidor (lib/pagamentos.js). Os pagamentos ficam em db.pagamentos (localStorage do teste).
+  // A conta (validar, empilhar plano, somar receita) é do módulo js/regras-financeiro.js: a mesma do servidor.
+
+  ServicoAuth.prototype.adminFinanceiro = function () {
+    var self = this, F = root.CLFinanceiro || (typeof require === 'function' ? require('./regras-financeiro.js') : null);
+    return this._db().then(function (db) {
+      if (!self._admin(db)) return { ok: false, codigo: 'nao_autorizado' };
+      return self.adminListar().then(function (l) {
+        var pags = (db.pagamentos || []).slice().sort(function (a, b) { return b.pagoEm - a.pagoEm; });
+        return { ok: true, resumo: F.resumoFinanceiro(pags, l.usuarios, new Date(self.agora())), pagamentos: pags.slice(0, 50) };
+      });
+    });
+  };
+
+  ServicoAuth.prototype.adminBaixa = function (dados) {
+    var self = this, F = root.CLFinanceiro || (typeof require === 'function' ? require('./regras-financeiro.js') : null);
+    return this._db().then(function (db) {
+      if (!self._admin(db)) return { ok: false, codigo: 'nao_autorizado' };
+      var alvo = db.usuarios[dados && dados.uid];
+      if (!alvo) return { ok: false, codigo: 'usuario_inexistente', erro: 'Usuário não encontrado.' };
+      var agora = new Date(self.agora());
+      var v = F.validarBaixa(Object.assign({}, dados, { usuarioPapel: alvo.papel }), agora);
+      if (!v.ok) return { ok: false, codigo: v.codigo, erro: v.erro };
+      var periodo = R.novoPeriodo(periodosComoDatas(alvo), v.dados.plano, v.dados.telas, agora);
+      var id = 'pg' + agora.getTime() + '-' + ((db.pagamentos || []).length + 1);
+      var g = periodoParaGravar(periodo); g.id = 'pg-' + id;
+      alvo.periodos.push(g);
+      db.pagamentos = db.pagamentos || [];
+      db.pagamentos.push({ id: id, uid: dados.uid, usuario: alvo.usuario, plano: v.dados.plano, telas: v.dados.telas, centavos: v.dados.centavos, forma: v.dados.forma, pagoEm: v.dados.pagoEm, periodoId: g.id, estornado: false });
+      self._salvarDb(db);
+      return { ok: true, pagamentoId: id, usuario: alvo.usuario, periodo: { plano: periodo.plano, telas: periodo.telas, inicio: periodo.inicio.getTime(), fim: periodo.fim ? periodo.fim.getTime() : null } };
+    });
+  };
+
+  ServicoAuth.prototype.adminEstornar = function (pagamentoId) {
+    var self = this, F = root.CLFinanceiro || (typeof require === 'function' ? require('./regras-financeiro.js') : null);
+    return this._db().then(function (db) {
+      if (!self._admin(db)) return { ok: false, codigo: 'nao_autorizado' };
+      var pag = (db.pagamentos || []).filter(function (p) { return p.id === pagamentoId; })[0];
+      if (!pag) return { ok: false, codigo: 'pagamento_inexistente', erro: 'Pagamento não encontrado.' };
+      var alvo = db.usuarios[pag.uid];
+      var v = F.podeEstornar(pag, (alvo.periodos || []).map(function (p) { return { id: p.id, inicio: p.inicio, fim: p.fim }; }));
+      if (!v.ok) return { ok: false, codigo: v.codigo, erro: { ja_estornado: 'Este pagamento já foi estornado.', estorno_so_da_ultima: 'Só dá para estornar a última baixa do usuário (existe plano empilhado depois dela).', periodo_inexistente: 'O período deste pagamento não existe mais.' }[v.codigo] };
+      alvo.periodos = alvo.periodos.filter(function (p) { return p.id !== pag.periodoId; });
+      pag.estornado = true;
+      self._salvarDb(db);
+      return { ok: true, pagamentoId: pagamentoId };
+    });
+  };
+
   /* ---------- lista publicada para todos (issue #97), modo de teste ---------- */
   // Simula a coleção catalogo/ do banco no próprio navegador: o que o administrador publica, o cliente do mesmo
   // navegador recebe. Mesmos métodos e respostas do login de verdade (js/auth-firebase.js).

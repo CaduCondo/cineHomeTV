@@ -85,6 +85,24 @@ Que estou no painel do administrador
     App.Esperar Pagina    admin.html
     App.Esperar Elementos    .adm-usuario
 
+Que estou em Pagamentos no painel do administrador
+    Que estou no painel do administrador
+    Escolho "Pagamentos"
+    App.Esperar Elementos    \#pagto-formulario
+
+Dou baixa ao usuário "${usuario}" de "${valor}" no plano "${plano}" pago por "${forma}"
+    App.Preencher Campo Por Nome    baixa-usuario    ${usuario}
+    Escolho "${plano}"
+    Escolho "${forma}"
+    App.Preencher Campo Por Nome    baixa-valor    ${valor}
+    App.Clicar No Botao Exato    Registrar baixa
+
+Toco em "${botao}" no pagamento do usuário "${usuario}"
+    App.Clicar No Botao Do Pagamento    ${usuario}    ${botao}
+
+O usuário "${usuario}" aparece na lista de vencimentos
+    App.Esperar Elementos    [data-vencimento="${usuario}"]
+
 Que estou na Saúde do sistema com o histórico do CI "${arquivo}"
     Que entrei como administrador
     App.Abrir Pagina    /admin.html?indice=%2Ftests%2Fmock%2F${arquivo}
