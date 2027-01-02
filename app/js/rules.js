@@ -1039,7 +1039,7 @@
   function podeConfigurarLista(tipo) { return tipo === 'admin'; }
 
   /**
-   * Cadastro feito pelo próprio usuário. O WhatsApp é obrigatório porque é o usuário (login).
+   * Cadastro feito pelo próprio usuário. O WhatsApp é obrigatório porque é o usuário (login); o e-mail também (recebe o código que confirma o cadastro).
    * Devolve { ok:true } ou { ok:false, campo:'usuario'|'senha'|'confirmar'|'email', erro } (1 erro por vez, o primeiro da tela).
    */
   function validarCadastro(d) {
@@ -1049,7 +1049,7 @@
     var s = validarSenha(d.senha);
     if (!s.ok) return { ok: false, campo: 'senha', erro: s.erro };
     if (d.senha !== d.confirmar) return { ok: false, campo: 'confirmar', erro: 'As senhas não são iguais.' };
-    if (d.email && !validarEmail(d.email)) return { ok: false, campo: 'email', erro: 'Esse e-mail não parece certo. Pode deixar em branco.' };
+    if (!d.email || !validarEmail(d.email)) return { ok: false, campo: 'email', erro: 'Informe um e-mail válido: enviamos um código para confirmar o cadastro.' };
     return { ok: true };
   }
 

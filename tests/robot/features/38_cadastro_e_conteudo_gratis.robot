@@ -21,13 +21,28 @@ Cenário: A tela de entrar leva ao cadastro
 
 Cenário: Cadastro com WhatsApp e senha entra já sem plano, só com o conteúdo grátis
     [Tags]    smoke    sanity
-    Quando crio a conta com o WhatsApp "5511977776666" e a senha "Abc@1234"
+    Quando crio a conta com o WhatsApp "5511977776666", a senha "Abc@1234" e o e-mail "novo@exemplo.com"
     Então estou na página "perfis.html"
     E o catálogo deste aparelho é só o conteúdo grátis
 
-Cenário: O WhatsApp é obrigatório
+Cenário: Código errado do e-mail não cria a conta
     Dado que estou na tela de criar conta
-    Quando toco em "Criar conta"
+    Quando digito o usuário "5511977776666"
+    E digito o usuário "Abc@1234"
+    E aperto a tecla "Enter"
+    E digito o usuário "Abc@1234"
+    E aperto a tecla "Enter"
+    E digito o usuário "novo@exemplo.com"
+    E aperto a tecla "Enter"
+    Então vejo o texto "Enviamos um código"
+    Quando digito o usuário "000000"
+    E aperto a tecla "Enter"
+    Então vejo o texto "Código inválido ou vencido"
+    E estou na página "cadastro.html"
+
+Cenário: O WhatsApp é obrigatório (e o e-mail também)
+    Dado que estou na tela de criar conta
+    Quando toco em "Enviar código"
     Então vejo o texto "Informe o seu WhatsApp"
     E estou na página "cadastro.html"
 
@@ -35,12 +50,23 @@ Cenário: Senha fraca é recusada com a regra à vista
     Dado que estou na tela de criar conta
     Quando digito o usuário "5511977776666"
     E digito o usuário "abc"
-    E toco em "Criar conta"
+    E aperto a tecla "Enter"
+    E digito o usuário "abc"
+    E aperto a tecla "Enter"
+    E digito o usuário "novo@exemplo.com"
+    E toco em "Enviar código"
     Então vejo o texto "6 a 10"
     E estou na página "cadastro.html"
 
 Cenário: WhatsApp que já tem cadastro não cria outra conta
-    Quando crio a conta com o WhatsApp "5511911111111" e a senha "Abc@1234"
+    Dado que estou na tela de criar conta
+    Quando digito o usuário "5511911111111"
+    E digito o usuário "Abc@1234"
+    E aperto a tecla "Enter"
+    E digito o usuário "Abc@1234"
+    E aperto a tecla "Enter"
+    E digito o usuário "novo@exemplo.com"
+    E toco em "Enviar código"
     Então vejo o texto "já tem cadastro"
     E estou na página "cadastro.html"
 

@@ -293,3 +293,5 @@ CaDu pediu que tudo o que o usuário salva ou altera fique gravado no aparelho, 
 - Feito: aba **Saúde do sistema**, medição de tempo/peso/carga/estresse no CI, alerta de piora, "Entraram nas últimas 24 h". Detalhe em `docs/REGRAS_DE_NEGOCIO.md` ("Desempenho do sistema") e `docs/TESTES.md`.
 - Decisão do Claude (avisada): carga só no servidor local do CI, nunca em produção; CI só reprova por limite fixo ou erro (piora relativa só alerta, para a oscilação da máquina do CI não travar entregas).
 - Em aberto: "valores" (receita/planos) aguardam o CaDu dizer o que quer ver; carga nas rotas `/api` do DEV publicado e Lighthouse ficam nas issues #325-#327.
+
+- 02/jan/2027: CaDu criou o Gmail `iptvcinehome@gmail.com` para enviar os códigos. Cadastro agora confirma o **e-mail** com código (não o número). Falta ele salvar `GMAIL_USUARIO` e `GMAIL_SENHA_APP` na Vercel. Controle de pagamentos/baixa manual: não construído (falta ele decidir o que cada plano entrega).

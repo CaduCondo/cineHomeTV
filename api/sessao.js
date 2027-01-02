@@ -10,7 +10,8 @@ const { entrar, batimento, sair, ErroDeAparelho } = require('../lib/aparelhos');
 // Esqueci minha senha vive aqui para não passar de 12 funções na Vercel (plano Hobby); /api/recuperar é reescrito para cá.
 const recuperar = require('../lib/recuperarHandler');
 // Cadastro feito pelo próprio usuário (WhatsApp = login) mora aqui pelo mesmo motivo (limite de 12 funções).
-const { cadastrar, ErroDeCadastro } = require('../lib/cadastro');
+const { cadastrar, pedirCodigoCadastro, ErroDeCadastro } = require('../lib/cadastro');
+const { enviarEmail } = require('../lib/email');
 
 const ACOES = { entrar, batimento, sair };
 
@@ -19,7 +20,7 @@ module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ codigo: 'metodo_invalido' });
   // pedir/confirmar não têm login (é justamente quem esqueceu a senha); salvar-email confere o token dentro do handler
   if (req.body && recuperar.ACOES_RECUPERAR.includes(req.body.acao)) return recuperar.handler(req, res);
-  if (req.body && req.body.acao === 'cadastrar') return cadastro(req, res);
+  if (req.body && ['cadastrar', 'cadastro-pedir'].includes(req.body.acao)) return cadastro(req, res);
   const m = /^Bearer (.+)$/.exec(req.headers.authorization || '');
   if (!m) return res.status(401).json({ codigo: 'nao_autorizado' });
   const corpo = req.body || {};
@@ -49,7 +50,8 @@ async function cadastro(req, res) {
   try {
     const admin = iniciar();
     const ip = String(req.headers['x-real-ip'] || (req.headers['x-forwarded-for'] || '').split(',')[0] || '').trim();
-    const r = await cadastrar({ auth: admin.auth(), db: admin.firestore(), ip, agora: Date.now }, req.body);
+    const base = { auth: admin.auth(), db: admin.firestore(), ip, agora: Date.now, enviar: enviarEmail };
+    const r = req.body.acao === 'cadastro-pedir' ? await pedirCodigoCadastro(base, req.body) : await cadastrar(base, req.body);
     return res.status(200).json(r);
   } catch (e) {
     if (e instanceof ErroDeCadastro) return res.status(e.status).json({ ok: false, codigo: e.codigo, erro: e.message, campo: e.campo });

@@ -49,6 +49,6 @@ Issue `tipo:bug` com `prioridade:p0` se expõe senha/dado de usuário; correçã
 - O token é conferido com revogação (`verifyIdToken(token, true)`): conta bloqueada no painel perde o acesso a esta função na hora.
 
 ## Usuário sem plano e cadastro aberto (issue #359, 01/jan/2027)
-- Cadastro aberto = porta nova. Travas: papel/plano/`planoAte` só o servidor grava; limite de 5 cadastros por hora por rede (IP guardado como hash em `limites_cadastro`, coleção sem acesso do aparelho); senha com a regra forte; a mesma resposta de erro do login.
+- Cadastro aberto = porta nova. Travas: papel/plano/`planoAte` só o servidor grava; código de 6 números por e-mail antes de criar a conta (guardado só como resumo em `cadastros_pendentes`, 10 min, 5 tentativas); limite de 8 pedidos por hora por rede (IP guardado como hash em `limites_cadastro`); as duas coleções são só do servidor; senha com a regra forte; a mesma resposta de erro do login.
 - A lista importada só é legível para o administrador e quem tem `planoAte` no futuro (`firestore.rules`, testado em `tests/rules`). Conta sem o campo = fechada.
-- Risco conhecido: o cadastro revela se um WhatsApp já tem conta ("já tem cadastro"), e o número não é confirmado. Mitigação: limite por rede; confirmação do número fica para decisão.
+- Risco conhecido: o cadastro revela se um WhatsApp já tem conta ("já tem cadastro"), e o número de WhatsApp não é confirmado (só o e-mail). Mitigação: código por e-mail e limite por rede.

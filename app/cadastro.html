@@ -5,7 +5,9 @@
 /* Criar conta (cadastro feito pelo próprio usuário; pedido do CaDu, 01/jan/2027).
    - O WhatsApp (13 números: 55 + DDD + celular) é OBRIGATÓRIO: ele é o usuário (login).
    - A conta nasce SEM plano: só aparece o conteúdo grátis e licenciado; a lista do administrador não aparece.
-   - E-mail é opcional (serve para o "Esqueci minha senha"). As regras estão em js/rules.js (validarCadastro). */
+   - O E-MAIL também é obrigatório: em 2 etapas, 1) preenche os dados e recebe um código de 6 números no e-mail; 2) digita o código.
+     O código confirma o E-MAIL (não o número do WhatsApp); o e-mail serve depois para o "Esqueci minha senha".
+   - As regras estão em js/rules.js (validarCadastro). No modo de teste o código é sempre 123456. */
 if (CL.auth.sessao()) { location.replace('index.html'); throw new Error('redirect'); }
 var h = React.createElement, C = window.CinemaLivre, R = window.CLRules;
 var NA_TV = CL.aparelhoEhTv(); // TV: teclado flutuante; celular e computador: teclado do aparelho
@@ -13,15 +15,17 @@ var CAMPOS = [
   { id: 'usuario', rotulo: 'WhatsApp (obrigatório)', max: R.TAM_USUARIO, dica: 'Celular com 55 e DDD (13 números)', soNumeros: true },
   { id: 'senha', rotulo: 'Senha', max: R.SENHA_MAX, dica: '6 a 10 caracteres', secreto: true },
   { id: 'confirmar', rotulo: 'Repita a senha', max: R.SENHA_MAX, dica: 'Igual à senha', secreto: true },
-  { id: 'email', rotulo: 'E-mail (opcional)', max: 254, dica: 'Para recuperar a senha' }
+  { id: 'email', rotulo: 'E-mail (obrigatório)', max: 254, dica: 'Enviamos um código para confirmar' },
+  { id: 'codigo', rotulo: 'Código do e-mail', max: 6, dica: '6 números', soNumeros: true, soCodigo: true }
 ];
 function App() {
-  var s = React.useState({ campo: 0, usuario: '', senha: '', confirmar: '', email: '', ver: false, erro: '', msg: '', busy: false, teclado: false }), st = s[0];
+  var s = React.useState({ etapa: 'dados', campo: 0, usuario: '', senha: '', confirmar: '', email: '', codigo: '', ver: false, erro: '', msg: '', busy: false, teclado: false }), st = s[0];
   var ref = React.useRef(st); ref.current = st;
   var nativa = React.useRef(null), semReabrir = React.useRef(false), pronta = React.useRef(false);
   function set(p) { s[1](function (o) { return Object.assign({}, o, p); }); }
   React.useEffect(function () { var t = setTimeout(function () { pronta.current = true; }, 400); return function () { clearTimeout(t); }; }, []);
   var atual = CAMPOS[st.campo];
+  var visiveis = CAMPOS.map(function (c, i) { return i; }).filter(function (i) { return st.etapa === 'codigo' ? CAMPOS[i].soCodigo : !CAMPOS[i].soCodigo; });
 
   function texto(novo) {
     if (ref.current.busy) return;
@@ -30,7 +34,7 @@ function App() {
     v = c.soNumeros ? v.replace(/\D/g, '') : v.replace(/\s/g, ''); // o WhatsApp é só número (colar com símbolos: ver colou())
     v = v.slice(0, c.max);
     var p = { erro: '' }; p[c.id] = v; set(p);
-    if (c.soNumeros && v.length === c.max) set({ campo: 1 }); // WhatsApp completo: pula para a senha
+    if (c.id === 'usuario' && v.length === c.max) set({ campo: 1 }); // WhatsApp completo: pula para a senha
   }
   /* Colar um número inteiro (ex.: "(11) 99999-8888"): só números e, sem o 55 na frente, o app coloca. Digitar tecla por tecla NÃO passa por aqui. */
   function colou(pedaco) {
@@ -38,21 +42,38 @@ function App() {
     if (c.soNumeros && String(pedaco).length > 1) texto(R.limparTelefone(pedaco)); else texto(ref.current[c.id] + pedaco);
   }
   function irPara(i) { set({ campo: i, erro: '' }); }
-  function cadastrar() {
+  var IDS = CAMPOS.map(function (c) { return c.id; });
+  /* Etapa 1: confere os dados e pede o código por e-mail. */
+  function pedirCodigo(reenvio) {
     var x = ref.current;
     if (x.busy) return;
     var v = R.validarCadastro(x);
-    if (!v.ok) return set({ erro: v.erro, campo: Math.max(0, CAMPOS.map(function (c) { return c.id; }).indexOf(v.campo)), teclado: false });
+    if (!v.ok) return set({ erro: v.erro, campo: Math.max(0, IDS.indexOf(v.campo)), teclado: false });
+    set({ busy: true, teclado: false, erro: '', msg: reenvio ? 'Enviando outro código…' : 'Enviando o código para o seu e-mail…' });
+    CL.auth.pedirCodigoCadastro({ usuario: x.usuario, senha: x.senha, confirmar: x.confirmar, email: x.email }).then(function (r) {
+      if (!r.ok) return set({ busy: false, msg: '', erro: r.erro || R.mensagemDeErro(r.codigo, r), campo: Math.max(0, IDS.indexOf(r.campo)) });
+      set({ busy: false, etapa: 'codigo', campo: IDS.indexOf('codigo'), codigo: '', erro: '', msg: 'Enviamos um código para ' + x.email + '. Se não chegou, confira a caixa de spam.' });
+    }).catch(function () { set({ busy: false, msg: '', erro: R.MENSAGENS.semRede }); });
+  }
+  /* Etapa 2: com o código certo a conta é criada e o app já entra. */
+  function cadastrar() {
+    var x = ref.current;
+    if (x.busy) return;
+    if (!/^\d{6}$/.test(x.codigo)) return set({ erro: 'Digite os 6 números do código.', teclado: false });
     set({ busy: true, teclado: false, erro: '', msg: 'Criando a sua conta…' });
-    CL.auth.cadastrar({ usuario: x.usuario, senha: x.senha, confirmar: x.confirmar, email: x.email }, CL.deviceId()).then(function (r) {
+    CL.auth.cadastrar({ usuario: x.usuario, senha: x.senha, confirmar: x.confirmar, email: x.email, codigo: x.codigo }, CL.deviceId()).then(function (r) {
       if (!r.ok) {
-        var i = CAMPOS.map(function (c) { return c.id; }).indexOf(r.campo);
-        return set({ busy: false, msg: '', erro: r.erro || R.mensagemDeErro(r.codigo, r), campo: i >= 0 ? i : ref.current.campo });
+        var volta = r.campo && r.campo !== 'codigo';
+        return set({ busy: false, msg: '', codigo: '', erro: r.erro || R.mensagemDeErro(r.codigo, r), etapa: volta ? 'dados' : 'codigo', campo: volta ? Math.max(0, IDS.indexOf(r.campo)) : ref.current.campo });
       }
       CL.concluirEntrada(r.papel, function (t) { set({ msg: t }); }, function (t) { set({ busy: false, msg: '', erro: t }); });
     }).catch(function () { set({ busy: false, msg: '', erro: R.MENSAGENS.semRede }); });
   }
-  function avancar() { if (ref.current.campo < CAMPOS.length - 1) irPara(ref.current.campo + 1); else cadastrar(); }
+  function avancar() {
+    var x = ref.current;
+    if (x.etapa === 'codigo') return cadastrar();
+    if (x.campo < IDS.indexOf('email')) set({ campo: x.campo + 1, erro: '' }); else pedirCodigo(false);
+  }
   function tocou(i, ev) {
     set({ campo: i });
     if (NA_TV) {
@@ -76,27 +97,31 @@ function App() {
     return function () { document.removeEventListener('keydown', onKey, true); };
   }, []);
 
-  var ultimo = st.campo === CAMPOS.length - 1;
+  var ultimo = st.etapa === 'codigo' || st.campo === IDS.indexOf('email');
   return h('div', { style: { maxWidth: 520 } },
     h('div', { className: 'brand-mark' }, 'CineHome', h('b', null, 'TV')),
     h('h1', { className: 'h-title', style: { margin: '24px 0 8px' } }, 'Criar conta'),
-    h('p', { className: 'muted', style: { font: '500 18px/26px var(--font-sans)' } }, 'Use o seu WhatsApp como usuário. Depois de criar, você já pode assistir ao conteúdo grátis; para ver mais, é só contratar um plano.'),
+    h('p', { className: 'muted', style: { font: '500 18px/26px var(--font-sans)' } }, 'Use o seu WhatsApp como usuário. Vamos enviar um código para o seu e-mail para confirmar o cadastro. Depois de criar, você já pode assistir ao conteúdo grátis; para ver mais, é só contratar um plano.'),
     h('div', { className: 'form', style: { width: '100%' } },
-      CAMPOS.map(function (c, i) {
+      visiveis.map(function (i) {
+        var c = CAMPOS[i];
         return h(C.DigitField, { key: c.id, label: c.rotulo, value: st[c.id], masked: !!c.secreto, reveal: !!st.ver, onToggleReveal: c.secreto ? function () { set({ ver: !ref.current.ver }); } : undefined,
           placeholder: c.dica, disabled: st.busy, active: st.campo === i, error: !!st.erro && st.campo === i, onClick: function (ev) { tocou(i, ev); } });
       }),
       !NA_TV && h('input', { ref: nativa, className: 'entrar__nativo', type: 'text', inputMode: atual.soNumeros ? 'numeric' : atual.id === 'email' ? 'email' : 'text', autoComplete: 'off', autoCapitalize: 'off', autoCorrect: 'off', spellCheck: false, 'aria-hidden': 'true', tabIndex: -1,
         onInput: function (e) { colou(String(e.target.value)); e.target.value = ''; } }),
       st.teclado && h('div', { className: 'teclado-flutuante' }, h(C.TextKeyboard, {
-        soNumeros: !!atual.soNumeros, value: st[atual.id], onChange: texto, rotuloAvancar: ultimo ? 'Criar' : 'Próximo',
+        soNumeros: !!atual.soNumeros, value: st[atual.id], onChange: texto, rotuloAvancar: st.etapa === 'codigo' ? 'Criar' : ultimo ? 'Enviar código' : 'Próximo',
         onClose: function () { semReabrir.current = true; set({ teclado: false }); var c = document.querySelector('.cl-digits.is-active'); if (c) c.focus(); },
         onDone: avancar })),
       st.erro && h('div', { className: 'msg err', role: 'alert' }, st.erro),
       st.msg && h('div', { className: 'msg', role: 'status' }, st.msg),
       h('div', { className: 'btns' },
-        h(C.ActionButton, { variant: 'primary', icon: 'check', loading: st.busy, onClick: cadastrar }, st.busy ? 'Criando' : 'Criar conta'),
-        h(C.ActionButton, { icon: 'back', disabled: st.busy, onClick: function () { location.href = 'entrar.html'; } }, 'Já tenho conta'))))
+        st.etapa === 'codigo'
+          ? h(C.ActionButton, { variant: 'primary', icon: 'check', loading: st.busy, onClick: cadastrar }, st.busy ? 'Criando' : 'Criar conta')
+          : h(C.ActionButton, { variant: 'primary', icon: 'check', loading: st.busy, onClick: function () { pedirCodigo(false); } }, st.busy ? 'Enviando' : 'Enviar código'),
+        st.etapa === 'codigo' && h(C.ActionButton, { icon: 'refresh', disabled: st.busy, onClick: function () { pedirCodigo(true); } }, 'Enviar outro código'),
+        h(C.ActionButton, { icon: 'back', disabled: st.busy, onClick: function () { if (st.etapa === 'codigo') set({ etapa: 'dados', campo: 0, codigo: '', erro: '', msg: '' }); else location.href = 'entrar.html'; } }, st.etapa === 'codigo' ? 'Voltar' : 'Já tenho conta'))))
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));
 CL.initNav();

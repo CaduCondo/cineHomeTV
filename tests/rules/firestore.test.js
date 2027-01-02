@@ -141,6 +141,10 @@ test('Dado um usuário sem plano, quando tenta se dar acesso gravando planoAte, 
   await assertFails(updateDoc(doc(como('bia'), 'usuarios/bia'), { planoAte: new Date(Date.now() + 999 * 86400000) }));
   await assertFails(setDoc(doc(como('bia'), 'usuarios/bia'), { papel: 'cliente', planoAte: new Date(Date.now() + 999 * 86400000) }));
 });
+test('Dado os códigos pendentes do cadastro, quando o aparelho tenta ler ou gravar, então é negado (só o servidor)', async () => {
+  await assertFails(setDoc(doc(como('bia'), 'cadastros_pendentes/x'), { hash: 'x' }));
+  await assertFails(getDoc(doc(anonimo(), 'cadastros_pendentes/x')));
+});
 test('Dado a coleção de limites do cadastro, quando o aparelho tenta ler ou gravar, então é negado (só o servidor)', async () => {
   await assertFails(setDoc(doc(como('bia'), 'limites_cadastro/x'), { n: 0 }));
   await assertFails(getDoc(doc(como('bia'), 'limites_cadastro/x')));

@@ -52,15 +52,18 @@ test('plano vencido ENTRA como sem_plano (só depois de acertar a senha) e não 
   await s.sair();
   assert.equal((await s.entrar(VEN.usuario, 'errada', 'a')).codigo, 'credenciais');
 });
-test('cadastro pelo próprio usuário: nasce sem plano, entra e não repete o WhatsApp', async () => {
+test('cadastro pelo próprio usuário: pede o código, sem o código certo não cria, com ele nasce sem plano e entra', async () => {
   const { s } = criar();
-  const d = { usuario: '5511977776666', senha: 'Abc@1234', confirmar: 'Abc@1234' };
-  const r = await s.cadastrar(d, 'a');
+  const d = { usuario: '5511977776666', senha: 'Abc@1234', confirmar: 'Abc@1234', email: 'novo@exemplo.com' };
+  assert.equal((await s.pedirCodigoCadastro(d)).ok, true);
+  assert.equal((await s.cadastrar(Object.assign({ codigo: '000000' }, d), 'a')).codigo, 'codigo_invalido');
+  const r = await s.cadastrar(Object.assign({ codigo: '123456' }, d), 'a');
   assert.equal(r.ok, true);
   assert.equal(r.tipo, 'sem_plano');
   await s.sair();
-  assert.equal((await s.cadastrar(d, 'b')).codigo, 'usuario_existente');
-  assert.equal((await s.cadastrar({ usuario: '', senha: 'Abc@1234', confirmar: 'Abc@1234' }, 'b')).codigo, 'dados_invalidos');
+  assert.equal((await s.pedirCodigoCadastro(d)).codigo, 'usuario_existente');
+  assert.equal((await s.pedirCodigoCadastro(Object.assign({}, d, { usuario: '5511977776655' }))).codigo, 'email_em_uso');
+  assert.equal((await s.pedirCodigoCadastro({ usuario: '', senha: 'Abc@1234', confirmar: 'Abc@1234', email: 'a@b.com' })).codigo, 'dados_invalidos');
 });
 
 test('limite de telas: com a tela do plano em uso por outro aparelho, o NOVO entra e o antigo é derrubado', async () => {
