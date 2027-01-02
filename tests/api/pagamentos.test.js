@@ -53,7 +53,9 @@ test('Dado plano vencido, quando dou a baixa, então o novo período começa ago
 test('Dado plano ainda ativo, quando dou outra baixa, então o plano empilha depois do atual', async () => {
   const a = await registrarBaixa({ db, adminUid: 'adm', dados: baixa(), agora });
   const b = await registrarBaixa({ db, adminUid: 'adm', dados: baixa(), agora });
-  assert.equal(b.periodo.inicio, a.periodo.fim);
+  // o primeiro plano vale o dia do vencimento inteiro: o segundo começa à 00:00 de Brasília do dia seguinte (#472)
+  const R = require('../../app/js/rules.js');
+  assert.equal(b.periodo.inicio, R.fimDoPeriodo({ plano: a.periodo.plano, fim: new Date(a.periodo.fim) }).getTime());
 });
 
 test('Dado um cliente, quando tenta dar baixa, então é negado e nada é gravado', async () => {

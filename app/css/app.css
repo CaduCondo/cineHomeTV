@@ -1108,3 +1108,10 @@ html[data-layout="phone"] .tvc__dia-seta { flex: 1 1 0; }
 /* Chips de gênero/nota/data e crédito TMDB: aparência igual, mas a área de toque chega a 44 px */
 html:not([data-layout="tv"]) .cl-chip--link, html:not([data-layout="tv"]) .creditos__tmdb { position: relative; }
 html:not([data-layout="tv"]) .cl-chip--link::after, html:not([data-layout="tv"]) .creditos__tmdb::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+
+/* Linha de aviso fixa no topo para quem está sem plano (issue #472). Colorida (acento), presa no topo, sem barra lateral. */
+.aviso-plano { position: sticky; top: 0; z-index: 900; box-sizing: border-box; width: 100%; padding: 10px 16px; text-align: center; background: var(--accent); color: var(--on-accent); font-size: 16px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.aviso-plano-link { color: inherit; font-weight: 800; text-decoration: underline; display: inline-block; min-height: 44px; line-height: 44px; padding: 0 6px; border-radius: 6px; }
+.aviso-plano-link:focus, .aviso-plano-link:focus-visible { outline: 3px solid var(--on-accent); outline-offset: 2px; background: #ffffff55; }
+html[data-layout="tv"] .aviso-plano { font-size: 24px; padding: 12px 24px; }
+html[data-layout="tv"] .aviso-plano-link { min-height: 56px; line-height: 56px; }

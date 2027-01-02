@@ -12,7 +12,7 @@ const per = (iniDias, fimDias, plano) => ({ plano: plano || 'mensal', telas: 1, 
 
 test('Dado um cliente com plano em dia, quando vejo a situação, então é "ativo" e mostra em quantos dias vence', () => {
   const s = R.situacaoDoUsuario({ papel: 'cliente', periodos: [per(-5, 25)] }, agora);
-  assert.equal(s.codigo, 'ativo'); assert.equal(s.texto, 'Ativo'); assert.equal(s.venceEmDias, 25);
+  assert.equal(s.codigo, 'ativo'); assert.equal(s.texto, 'Ativo'); assert.equal(s.venceEmDias, 26); // o plano vale até o fim do dia do vencimento (00:00 de Brasília do dia seguinte), então sobra 1 dia a mais (issue #472)
 });
 
 test('Dado um cliente com plano vencido, quando vejo a situação, então é "vencido"', () => {

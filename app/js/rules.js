@@ -62,6 +62,23 @@
     }
   }
 
+
+  /**
+   * FIM DO PLANO = o dia inteiro do vencimento (pedido do CaDu, 02/jan/2027): "1 dia antes funciona, no dia funciona,
+   * um dia depois não". O plano que vence no dia D vale até 23:59 de Brasília; só a partir da 00:00 de D+1 acaba.
+   * Brasília = UTC-3 fixo. É idempotente: um fim que já é 00:00 de Brasília fica como está (é o "fim exclusivo").
+   * Degustação (plano de horas) não arredonda: dura exatamente as horas contratadas.
+   */
+  var BRASILIA_MS = 3 * 3600 * 1000, DIA_EM_MS = 86400000;
+  function fimDoPeriodo(p) {
+    if (!p || p.fim === null || p.fim === undefined) return null;
+    var pl = PLANOS[p.plano];
+    if (pl && pl.horas) return p.fim;
+    var t = p.fim.getTime(), local = t - BRASILIA_MS;
+    if (local % DIA_EM_MS === 0) return p.fim;
+    return new Date((Math.floor(local / DIA_EM_MS) + 1) * DIA_EM_MS + BRASILIA_MS);
+  }
+
   /**
    * Cria o período de um plano novo.
    * Regra: se já existe plano ativo, o novo COMEÇA QUANDO O ATUAL TERMINA
@@ -84,7 +101,8 @@
     // início = fim do último plano ainda não vencido; senão, agora
     var inicio = agora;
     (periodos || []).forEach(function (p) {
-      if (p.fim && p.fim.getTime() > inicio.getTime()) inicio = p.fim;
+      var f = fimDoPeriodo(p); // o novo plano começa quando o anterior termina de verdade (fim do dia do vencimento)
+      if (f && f.getTime() > inicio.getTime()) inicio = f;
     });
     return { plano: planoId, telas: telas, inicio: inicio, fim: adicionarMeses(inicio, plano.meses) };
   }
@@ -94,7 +112,7 @@
     var t = agora.getTime();
     var achado = null;
     (periodos || []).forEach(function (p) {
-      if (p.inicio.getTime() <= t && (p.fim === null || t < p.fim.getTime())) achado = p;
+      if (p.inicio.getTime() <= t && (p.fim === null || t < fimDoPeriodo(p).getTime())) achado = p;
     });
     return achado;
   }
@@ -761,7 +779,8 @@
     var fim = 0;
     for (var i = 0; i < (periodos || []).length; i++) {
       if (periodos[i].fim === null) return null;
-      if (periodos[i].fim.getTime() > fim) fim = periodos[i].fim.getTime();
+      var f = fimDoPeriodo(periodos[i]).getTime();
+      if (f > fim) fim = f;
     }
     return fim ? new Date(fim) : null;
   }
@@ -1054,6 +1073,22 @@
   }
 
   /**
+   * Linha colorida fixa no topo de quem está SEM plano (pedido do CaDu, 02/jan/2027). O "aqui" é o link para a tela de planos.
+   * Plano que venceu → pede para atualizar; quem nunca teve plano (só se cadastrou) → pede para escolher. Com plano e o administrador: sem linha.
+   * Devolve null (sem linha) ou { tipo: 'vencido'|'nunca', antes, link, depois } — a tela monta o texto com o link no meio.
+   */
+  function avisoDoPlano(papel, periodos, agora) {
+    if (papel === 'admin' || planoAtivo(periodos || [], agora)) return null;
+    var jaTeve = (periodos || []).length > 0;
+    return {
+      tipo: jaTeve ? 'vencido' : 'nunca',
+      antes: 'Não deixe de ter acesso a todo o conteúdo, ' + (jaTeve ? 'atualize seu plano' : 'escolha seu plano') + ' agora clicando ',
+      link: 'aqui',
+      depois: '.'
+    };
+  }
+
+  /**
    * Cadastro feito pelo próprio usuário. O WhatsApp é obrigatório porque é o usuário (login); o e-mail também (recebe o código que confirma o cadastro).
    * Devolve { ok:true } ou { ok:false, campo:'usuario'|'senha'|'confirmar'|'email', erro } (1 erro por vez, o primeiro da tela).
    */
@@ -1074,7 +1109,7 @@
     avisoDeVencimento: avisoDeVencimento, // vencimento da lista do provedor (issue #112)
     compararVersoes: compararVersoes, resumoDoUsuario: resumoDoUsuario,
     situacaoDoUsuario: situacaoDoUsuario, relatorioDeUsuarios: relatorioDeUsuarios, podeAlterarBloqueio: podeAlterarBloqueio, // painel admin (#95)
-    filtrarUsuarios: filtrarUsuarios, fimDoAcesso: fimDoAcesso, SITUACOES: SITUACOES,
+    filtrarUsuarios: filtrarUsuarios, fimDoAcesso: fimDoAcesso, fimDoPeriodo: fimDoPeriodo, avisoDoPlano: avisoDoPlano, SITUACOES: SITUACOES,
     regimeDeTela: regimeDeTela, fatorDeZoom: fatorDeZoom, itensPorPagina: itensPorPagina,
     classificarErroDeMidia: classificarErroDeMidia, classificarSonda: classificarSonda, pareceAvisoDoProvedor: pareceAvisoDoProvedor, situacaoDaConta: situacaoDaConta, ehAltaQualidade: ehAltaQualidade, nomeBase: nomeBase, outrasVersoes: outrasVersoes, canalVizinho: canalVizinho, posicaoParaRetomar: posicaoParaRetomar,
     CONTAGEM_PROXIMO_S: CONTAGEM_PROXIMO_S, proximoEpisodio: proximoEpisodio,

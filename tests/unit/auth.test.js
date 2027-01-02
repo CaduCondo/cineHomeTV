@@ -223,7 +223,7 @@ test('contratar um plano com outro ativo empilha e mantém as telas atuais até 
   const antes = s.planoAtual();
   const r = await s.contratar({ plano: 'anual', telas: 1 });
   assert.equal(r.ok, true);
-  assert.equal(r.periodo.inicio.getTime(), antes.fim.getTime());
+  assert.equal(r.periodo.inicio.getTime(), R.fimDoPeriodo(antes).getTime()); // o novo começa quando o atual termina de verdade: fim do dia do vencimento (#472)
   assert.equal(s.planoAtual().telas, 2);
 });
 

@@ -1910,3 +1910,16 @@ Que crio o perfil "${nome}"
     App.Preencher Campo    0    ${nome}
     App.Clicar No Botao    Salvar
     App.Esperar Pagina    home.html
+
+# ---------- Linha de aviso de plano (issue #472) ----------
+Vejo a linha de aviso no topo com "${texto}"
+    App.Ver Linha De Aviso De Plano    ${texto}
+
+Não vejo a linha de aviso de plano
+    App.Nao Ver Linha De Aviso De Plano
+
+Toco em "aqui" na linha de aviso
+    App.Tocar No Aqui Da Linha De Aviso
+
+Vejo a linha de aviso fixa no topo sem barra lateral
+    App.Linha De Aviso Fixa No Topo

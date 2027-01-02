@@ -6,7 +6,7 @@
 <script>
 if (!CL.auth.sessao()) { location.replace('entrar.html'); throw new Error('redirect'); }
 if (!CL.hasList()) { location.replace(CL.podeConfigurarLista() ? 'lista.html' : 'entrar.html'); throw new Error('redirect'); }
-CL.startHeartbeat();
+CL.startHeartbeat(); CL.mostrarAvisoDePlano(); // linha de aviso para quem está sem plano (#472)
 var h = React.createElement, C = window.CinemaLivre;
 
 /* pano de fundo: pôsteres do catálogo */
