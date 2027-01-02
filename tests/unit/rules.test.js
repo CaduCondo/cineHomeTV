@@ -41,8 +41,9 @@ test('sem plano ativo, o novo plano começa agora', () => {
 test('faltam 2 meses e contrata 1 ano: começa no fim do atual e dura 1 ano (total 1 ano e 2 meses)', () => {
   const atual = [{ plano: 'mensal', telas: 3, inicio: D('2026-10-27'), fim: D('2027-01-27') }];
   const p = R.novoPeriodo(atual, 'anual', 1, D('2026-11-27'));
-  assert.equal(p.inicio.toISOString().slice(0, 10), '2027-01-27');
-  assert.equal(p.fim.toISOString().slice(0, 10), '2028-01-27');
+  // o atual vale o dia 27/01 inteiro; o novo começa à 00:00 de Brasília de 28/01 (issue #472)
+  assert.equal(p.inicio.toISOString().slice(0, 10), '2027-01-28');
+  assert.equal(p.fim.toISOString().slice(0, 10), '2028-01-28');
 });
 
 test('plano vencido não empilha: o novo começa agora', () => {
@@ -299,7 +300,7 @@ test('resumo do usuário: ativação, expiração, plano atual e próximos plano
   const p2 = R.novoPeriodo([p1], 'anual', 1, D('2026-11-20'));
   const r = R.resumoDoUsuario([p2, p1], 'cliente', D('2026-11-20'));
   assert.equal(r.ativacao.toISOString().slice(0, 10), '2026-11-01');
-  assert.equal(r.expiracao.toISOString().slice(0, 10), '2027-12-01');
+  assert.equal(r.expiracao.toISOString().slice(0, 10), '2027-12-02'); // o segundo plano começa no fim do dia do vencimento do primeiro (#472)
   assert.equal(r.planoAtual.plano, 'mensal');
   assert.equal(r.proximos.length, 1);
   assert.equal(r.proximos[0].plano, 'anual');

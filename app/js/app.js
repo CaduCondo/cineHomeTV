@@ -881,6 +881,31 @@
     sg.persisted().then(function (ja) { return ja || sg.persist(); }).then(function (ok) { CL.dadosProtegidos = !!ok; }).catch(function () { CL.dadosProtegidos = false; });
   };
   /**
+   * Linha colorida fixa no topo para quem está sem plano (pedido do CaDu, 02/jan/2027). Decide js/rules.js (CLRules.avisoDoPlano).
+   * Fica o tempo todo; o "aqui" é um link (focável, Enter abre) para a tela de planos. Não aparece na própria tela de planos
+   * (o link não levaria a lugar nenhum) nem no player (tela cheia de vídeo). Se o plano vence com o app aberto, a linha aparece sozinha.
+   */
+  CL.mostrarAvisoDePlano = function () {
+    var pag = CL.pagina ? CL.pagina() : (location.pathname.split('/').pop() || '');
+    if (pag === 'plano.html' || pag === 'player.html') return;
+    var conferir = function () {
+      var s = CL.auth.sessao(), a = s ? window.CLRules.avisoDoPlano(s.papel, CL.auth.periodos(), new Date(CL.auth.agora())) : null;
+      var el = document.getElementById('aviso-plano');
+      if (!a) { if (el) el.remove(); return; }
+      if (el && el.getAttribute('data-tipo') === a.tipo) return;
+      if (el) el.remove();
+      el = document.createElement('div');
+      el.id = 'aviso-plano'; el.className = 'aviso-plano'; el.setAttribute('data-tipo', a.tipo); el.setAttribute('role', 'status');
+      var link = document.createElement('a');
+      link.href = 'plano.html'; link.id = 'aviso-plano-link'; link.className = 'aviso-plano-link'; link.textContent = a.link;
+      el.appendChild(document.createTextNode(a.antes)); el.appendChild(link); el.appendChild(document.createTextNode(a.depois));
+      document.body.insertBefore(el, document.body.firstChild);
+    };
+    conferir();
+    if (!CL._avisoPlanoTimer) CL._avisoPlanoTimer = setInterval(conferir, 30000);
+  };
+
+  /**
    * Protege a página: exige login, lista carregada e (opcionalmente) perfil escolhido.
    * A conferência de verdade é do servidor; aqui é só para levar a pessoa ao lugar certo.
    */
@@ -893,6 +918,7 @@
     CL.autoAtualizar();
     CL.conferirListaPublicada();
     CL.vigiarLembretes();
+    CL.mostrarAvisoDePlano();
     return true;
   };
   /**

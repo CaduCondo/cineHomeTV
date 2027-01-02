@@ -127,7 +127,7 @@ test('sincronizarAcesso: plano ativo grava o fim; vencido ou nenhum grava null; 
   assert.equal((await db.doc('usuarios/' + c.uid).get()).data().planoAte, null);
   await db.doc('usuarios/' + c.uid + '/periodos/a').set({ plano: 'mensal', telas: 1, inicio: new Date('2027-01-01T00:00:00Z'), fim: new Date('2027-02-01T00:00:00Z') });
   await sincronizarAcesso({ db, uid: c.uid, agora });
-  assert.equal((await db.doc('usuarios/' + c.uid).get()).data().planoAte.toMillis(), Date.parse('2027-02-01T00:00:00Z'));
+  assert.equal((await db.doc('usuarios/' + c.uid).get()).data().planoAte.toMillis(), Date.parse('2027-02-01T03:00:00Z')); // vale o dia do vencimento inteiro (#472);
   await sincronizarAcesso({ db, uid: c.uid, agora: Date.parse('2027-03-01T00:00:00Z') });
   assert.equal((await db.doc('usuarios/' + c.uid).get()).data().planoAte, null);
 });

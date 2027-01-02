@@ -1875,6 +1875,42 @@ class AppLib:
         alvo.wait_for(state='visible', timeout=15000)
         self.evidencias.marcar(alvo)
 
+    # ---------- Linha de aviso de plano (issue #472) ----------
+    def ver_linha_de_aviso_de_plano(self, texto):
+        """A linha colorida fixa no topo existe, tem o texto e o "aqui" é um link para a tela de planos."""
+        linha = self.page.locator('#aviso-plano')
+        linha.wait_for(state='visible', timeout=15000)
+        atual = linha.inner_text().strip()
+        if texto not in atual:
+            raise AssertionError(f'A linha de aviso diz "{atual}", esperava "{texto}"')
+        if self.page.locator('#aviso-plano a#aviso-plano-link').get_attribute('href') != 'plano.html':
+            raise AssertionError('O "aqui" da linha de aviso não leva para plano.html')
+        self.evidencias.marcar(linha)
+
+    def nao_ver_linha_de_aviso_de_plano(self):
+        self.page.wait_for_timeout(500)
+        if self.page.locator('#aviso-plano').count() > 0:
+            raise AssertionError('A linha de aviso de plano não deveria aparecer para esta conta')
+        self.evidencias.provar('Prova: não há linha de aviso de plano no topo desta tela')
+
+    def tocar_no_aqui_da_linha_de_aviso(self):
+        alvo = self.page.locator('#aviso-plano-link')
+        alvo.wait_for(state='visible', timeout=15000)
+        self.evidencias.marcar(alvo)
+        alvo.click()
+
+    def linha_de_aviso_fixa_no_topo(self):
+        """Fica presa no topo mesmo rolando a tela, e a página não ganha barra de rolagem lateral."""
+        self.page.locator('#aviso-plano').wait_for(state='visible', timeout=15000)
+        self.page.evaluate('window.scrollTo(0, 400)')
+        topo = self.page.evaluate("document.getElementById('aviso-plano').getBoundingClientRect().top")
+        if abs(topo) > 1:
+            raise AssertionError(f'A linha de aviso saiu do topo ao rolar (top={topo})')
+        largura = self.page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')
+        if largura > 0:
+            raise AssertionError(f'A linha de aviso criou barra de rolagem lateral ({largura}px a mais)')
+        self.evidencias.provar('Prova: a linha de aviso continua no topo ao rolar e não há barra lateral')
+
     def nao_ver_texto(self, texto):
         if self.page.get_by_text(texto, exact=False).count() > 0:
             raise AssertionError(f'O texto "{texto}" não deveria aparecer')
